@@ -10,11 +10,11 @@
 
 **Purpose**: Inicialización del proyecto, dependencias base y configuración de herramientas de desarrollo.
 
-- [ ] T001 Initialize React 18 and TypeScript project with npm and Vite in package.json and index.html
-- [ ] T002 [P] Configure strict TypeScript compiler options in tsconfig.json and tsconfig.node.json
-- [ ] T003 [P] Configure Tailwind CSS 3 and PostCSS with Autoprefixer in tailwind.config.js and postcss.config.js
-- [ ] T004 [P] Configure ESLint and Prettier for React 18 and TypeScript in .eslintrc.cjs and .prettierrc
-- [ ] T005 [P] Configure Vitest and React Testing Library setup in vite.config.ts and src/test/setup.ts
+- [x] T001 Initialize React 18 and TypeScript project with npm and Vite in package.json and index.html
+- [x] T002 [P] Configure strict TypeScript compiler options in tsconfig.json and tsconfig.node.json
+- [x] T003 [P] Configure Tailwind CSS 3 and PostCSS with Autoprefixer in tailwind.config.js and postcss.config.js
+- [x] T004 [P] Configure ESLint and Prettier for React 18 and TypeScript in .eslintrc.cjs and .prettierrc
+- [x] T005 [P] Configure Vitest and React Testing Library setup in vite.config.ts and src/test/setup.ts
 
 ---
 
@@ -24,11 +24,11 @@
 
 **⚠️ CRITICAL**: Ninguna tarea de historia de usuario puede comenzar hasta completar esta fase.
 
-- [ ] T006 Setup environment variables template in .env.example defining VITE_API_BASE_URL=http://localhost:8080, VITE_APP_TITLE, and VITE_ENABLE_MOCK_API
-- [ ] T007 [P] Create TypeScript DTO interfaces HealthResponse ('status': 'UP'|'DOWN', 'timestamp': ISO-8601 UTC string, 'version': string, 'components': Record<string, ComponentHealth>) and ComponentHealth in src/types/health.ts
-- [ ] T008 [P] Implement centralized Axios client instance with baseURL from import.meta.env.VITE_API_BASE_URL and timeout in src/services/apiClient.ts
-- [ ] T009 [P] Setup global CSS stylesheet importing Tailwind directives @tailwind base, @tailwind components, @tailwind utilities in src/index.css
-- [ ] T010 Create base HTML shell and root mounting point in index.html and application entry script in src/main.tsx
+- [x] T006 Setup environment variables template in .env.example defining VITE_API_BASE_URL=http://localhost:8080, VITE_APP_TITLE, and VITE_ENABLE_MOCK_API
+- [x] T007 [P] Create TypeScript DTO interfaces HealthResponse ('status': 'UP'|'DOWN', 'timestamp': ISO-8601 UTC string, 'version': string, 'components': Record<string, ComponentHealth>) and ComponentHealth in src/types/health.ts
+- [x] T008 [P] Implement centralized Axios client instance with baseURL from import.meta.env.VITE_API_BASE_URL and timeout in src/services/apiClient.ts
+- [x] T009 [P] Setup global CSS stylesheet importing Tailwind directives @tailwind base, @tailwind components, @tailwind utilities in src/index.css
+- [x] T010 Create base HTML shell and root mounting point in index.html and application entry script in src/main.tsx
 
 **Checkpoint**: Base foundational completa. Las historias de usuario pueden desarrollarse de forma independiente.
 
@@ -41,14 +41,14 @@
 **Independent Test**: Ejecutar `npm run dev`, abrir `http://localhost:5173/` en el navegador y comprobar que renderiza la estructura principal con Tailwind CSS aplicado correctamente.
 
 ### Tests for User Story 1
-- [ ] T011 [P] [US1] Unit test for initial application root rendering in src/App.test.tsx
+- [x] T011 [P] [US1] Unit test for initial application root rendering in src/App.test.tsx
 
 ### Implementation for User Story 1
-- [ ] T012 [P] [US1] Create atomic Button component with variant and size props in src/components/ui/Button.tsx
-- [ ] T013 [P] [US1] Create layout Header component with AlToque branding in src/components/layout/Header.tsx
-- [ ] T014 [P] [US1] Create layout Footer component in src/components/layout/Footer.tsx
-- [ ] T015 [US1] Implement main App component integrating Header, Footer, and responsive container in src/App.tsx
-- [ ] T016 [US1] Verify development and build scripts execute cleanly in package.json
+- [x] T012 [P] [US1] Create atomic Button component with variant and size props in src/components/ui/Button.tsx
+- [x] T013 [P] [US1] Create layout Header component with AlToque branding in src/components/layout/Header.tsx
+- [x] T014 [P] [US1] Create layout Footer component in src/components/layout/Footer.tsx
+- [x] T015 [US1] Implement main App component integrating Header, Footer, and responsive container in src/App.tsx
+- [x] T016 [US1] Verify development and build scripts execute cleanly in package.json
 
 **Checkpoint**: User Story 1 completada y testeable de forma independiente (MVP alcanzado).
 
@@ -61,16 +61,16 @@
 **Independent Test**: Iniciar frontend con backend activo: visualiza tarjetas verdes ("Sistema Operativo", PostgreSQL UP). Iniciar frontend sin backend: visualiza banner amigable de error de conexión con botón de reintento sin excepciones en consola.
 
 ### Tests for User Story 2
-- [ ] T017 [P] [US2] Contract and unit test for healthService.getHealthStatus() in src/services/health.test.ts
-- [ ] T018 [P] [US2] Unit test for StatusBadge and HealthStatusCard components in src/components/ui/HealthStatusCard.test.tsx
+- [x] T017 [P] [US2] Contract and unit test for healthService.getHealthStatus() in src/services/health.test.ts
+- [x] T018 [P] [US2] Unit test for StatusBadge and HealthStatusCard components in src/components/ui/HealthStatusCard.test.tsx
 
 ### Implementation for User Story 2
-- [ ] T019 [P] [US2] Create visual StatusBadge component for 'UP' and 'DOWN' statuses in src/components/ui/StatusBadge.tsx
-- [ ] T020 [P] [US2] Create HealthStatusCard component displaying subsystem diagnostics in src/components/ui/HealthStatusCard.tsx
-- [ ] T021 [US2] Implement healthService with getHealthStatus() method calling /api/v1/health using apiClient in src/services/health.ts
-- [ ] T022 [US2] Implement useHealthCheck custom hook managing HealthCheckUIState (isLoading, data, errorMessage, lastCheckedAt) and retry in src/hooks/useHealthCheck.ts
-- [ ] T023 [US2] Implement HomePage view displaying AlToque welcome hero and live health diagnostic cards in src/pages/HomePage.tsx
-- [ ] T024 [US2] Integrate HomePage into src/App.tsx and verify reactive state transitions
+- [x] T019 [P] [US2] Create visual StatusBadge component for 'UP' and 'DOWN' statuses in src/components/ui/StatusBadge.tsx
+- [x] T020 [P] [US2] Create HealthStatusCard component displaying subsystem diagnostics in src/components/ui/HealthStatusCard.tsx
+- [x] T021 [US2] Implement healthService with getHealthStatus() method calling /api/v1/health using apiClient in src/services/health.ts
+- [x] T022 [US2] Implement useHealthCheck custom hook managing HealthCheckUIState (isLoading, data, errorMessage, lastCheckedAt) and retry in src/hooks/useHealthCheck.ts
+- [x] T023 [US2] Implement HomePage view displaying AlToque welcome hero and live health diagnostic cards in src/pages/HomePage.tsx
+- [x] T024 [US2] Integrate HomePage into src/App.tsx and verify reactive state transitions
 
 **Checkpoint**: User Stories 1 y 2 operativas e integradas.
 
@@ -83,12 +83,12 @@
 **Independent Test**: Modificar `VITE_API_BASE_URL` en `.env` y constatar que las peticiones se redirigen a la nueva URL sin tocar código fuente; ejecutar `npm run typecheck` con cero errores.
 
 ### Tests for User Story 3
-- [ ] T025 [P] [US3] Unit test validating environment variable loading and apiClient baseURL configuration in src/services/apiClient.test.ts
+- [x] T025 [P] [US3] Unit test validating environment variable loading and apiClient baseURL configuration in src/services/apiClient.test.ts
 
 ### Implementation for User Story 3
-- [ ] T026 [P] [US3] Configure path aliases (@/components, @/services, @/types, @/hooks) in vite.config.ts and tsconfig.json
-- [ ] T027 [US3] Add npm scripts typecheck (tsc --noEmit) and lint (eslint . --ext ts,tsx) in package.json
-- [ ] T028 [US3] Audit codebase to enforce strict typing without any across all files in src/
+- [x] T026 [P] [US3] Configure path aliases (@/components, @/services, @/types, @/hooks) in vite.config.ts and tsconfig.json
+- [x] T027 [US3] Add npm scripts typecheck (tsc --noEmit) and lint (eslint . --ext ts,tsx) in package.json
+- [x] T028 [US3] Audit codebase to enforce strict typing without any across all files in src/
 
 **Checkpoint**: Arquitectura limpia y gobernanza constitucional verificada.
 
@@ -101,7 +101,7 @@
 **Independent Test**: Seguir las instrucciones del `README.md` desde una terminal limpia y verificar que el flujo de arranque funciona al primer intento.
 
 ### Implementation for User Story 4
-- [ ] T029 [US4] Update README.md with frontend tech stack details, Node.js and npm prerequisites, environment setup with .env.example, and command reference (npm run dev, build, test, lint)
+- [x] T029 [US4] Update README.md with frontend tech stack details, Node.js and npm prerequisites, environment setup with .env.example, and command reference (npm run dev, build, test, lint)
 
 ---
 
@@ -109,9 +109,9 @@
 
 **Purpose**: Mejoras transversales de empaquetado, exclusión y validación integral.
 
-- [ ] T030 [P] Setup optional Dockerfile for multi-stage build (Node build to Nginx alpine) in Dockerfile and docker-compose.yml
-- [ ] T031 [P] Configure .gitignore ensuring node_modules, dist, .env, and editor files are properly excluded in .gitignore
-- [ ] T032 Execute end-to-end validation scenarios documented in specs/001-frontend-init/quickstart.md
+- [x] T030 [P] Setup optional Dockerfile for multi-stage build (Node build to Nginx alpine) in Dockerfile and docker-compose.yml
+- [x] T031 [P] Configure .gitignore ensuring node_modules, dist, .env, and editor files are properly excluded in .gitignore
+- [x] T032 Execute end-to-end validation scenarios documented in specs/001-frontend-init/quickstart.md
 
 ---
 

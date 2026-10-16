@@ -65,9 +65,69 @@ Desarrollado por el **Grupo 1** para el segundo cuatrimestre de **GDSI (FIUBA)**
 ---
 
 ## 🛠️ 6. Instalación y Configuración
-Para levantar el entorno de desarrollo localmente:
 
-1. **Clonar el repositorio:**
+### Prerrequisitos
+
+- **Node.js**: Versión 18.x LTS o superior (`node -v`).
+- **npm**: Versión 9.x o superior (`npm -v`).
+- *(Opcional)* **Docker & Docker Compose**: Para levantar el frontend mediante contenedor.
+- *(Recomendado)*: Backend de AlToque ejecutándose en `http://localhost:8080`.
+
+### Tech Stack Frontend
+
+| Capa | Tecnología |
+| :--- | :--- |
+| Lenguaje | TypeScript (modo estricto) |
+| UI | React 19 |
+| Bundler | Vite |
+| Estilos | Tailwind CSS 3 |
+| HTTP Client | Axios |
+| Testing | Vitest + React Testing Library |
+| Linting | ESLint + Prettier |
+
+### Pasos para levantar el proyecto
+
+1. **Clonar e ingresar al directorio del frontend:**
    ```bash
-   git [https://github.com/tu-usuario/altoque-repo.git](https://github.com/tu-usuario/altoque-repo.git)
-   cd altoque-repo
+   git clone https://github.com/GDSIAlToque/Frontend_AlToque.git
+   cd Frontend_AlToque
+   ```
+
+2. **Configurar variables de entorno:**
+   ```bash
+   cp .env.example .env
+   ```
+   Verificar que `VITE_API_BASE_URL` apunte a `http://localhost:8080`.
+
+3. **Instalar dependencias:**
+   ```bash
+   npm install
+   ```
+
+4. **Levantar el servidor de desarrollo:**
+   ```bash
+   npm run dev
+   ```
+   Abrir `http://localhost:5173/` en el navegador.
+
+### Comandos disponibles
+
+| Comando | Descripción |
+| :--- | :--- |
+| `npm run dev` | Levanta el servidor de desarrollo (Vite) en `http://localhost:5173/` |
+| `npm run build` | Compila TypeScript y genera el bundle de producción en `dist/` |
+| `npm run preview` | Previsualiza el build de producción en `http://localhost:4173/` |
+| `npm run test` | Ejecuta la suite de tests con Vitest |
+| `npm run test:watch` | Ejecuta los tests en modo watch |
+| `npm run typecheck` | Verifica tipos TypeScript sin generar archivos (`tsc --noEmit`) |
+| `npm run lint` | Ejecuta ESLint sobre el código fuente |
+
+### Levantar con Docker (opcional)
+
+```bash
+docker compose up --build
+```
+
+El frontend quedará disponible en `http://localhost:4173/`.
+
+> **Nota:** En Docker, Nginx proxyea las peticiones `/api/*` al backend (`altoque-backend:8080`) automáticamente. Asegurate de que el backend también esté levantado con Docker Compose en la misma red (`altoque-network`).

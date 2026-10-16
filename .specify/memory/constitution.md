@@ -1,50 +1,45 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# AlToque Frontend Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Component & Service Separation (NON-NEGOTIABLE)
+El frontend debe mantener un desacoplamiento estricto entre la capa visual y la capa de comunicación de red:
+`Component (UI) -> Service (API Client) -> Backend API`
+- Los **Componentes** (`src/components/`, `src/pages/`) son responsables exclusivos de la presentación visual, estado de interfaz y captura de eventos. Prohibido realizar llamadas `fetch` o `axios` directas dentro de componentes de UI.
+- Los **Servicios** (`src/services/`) encapsulan todas las peticiones HTTP, manejo de endpoints, serialización y parametrización de cabeceras/tokens.
+- Los **Hooks personalizados** (`src/hooks/`) orquestan el ciclo de vida y estado asíncrono entre servicios y componentes.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Strict Type Safety & Backend DTO Parity (NON-NEGOTIABLE)
+- Todas las estructuras de datos intercambiadas con la API deben tener interfaces TypeScript explícitas e inmutables definidas en `src/types/`.
+- Dichas interfaces deben coincidir exactamente con los esquemas de Request y Response DTOs expuestos por el backend de AlToque.
+- Se prohíbe el uso de `any` para modelos de datos y respuestas de red; cualquier caso excepcional de tipado dinámico debe utilizar `unknown` con type guards o validación en runtime.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Client-Side Form & State Validation (NON-NEGOTIABLE)
+- Todo formulario o captura de datos de usuario debe validarse exhaustivamente en el cliente antes de despachar una solicitud HTTP al backend.
+- Esto garantiza feedback inmediato al usuario (UX ágil), previene peticiones inválidas innecesarias al servidor y asegura coherencia con las reglas de validación del backend.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Environment-Driven Configuration (12-Factor App)
+- Toda la configuración dependiente del entorno (URL base de la API backend, puertos, variables públicas) debe parametrizarse mediante variables de entorno (ej. prefijo `VITE_`).
+- Se prohíbe hardcodear URLs absolutas en el código fuente.
+- Se debe proveer un archivo `.env.example` con valores predeterminados para desarrollo local sin requerir configuración manual compleja.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Developer Experience & Local Readiness
+- El proyecto debe permitir a cualquier integrante del equipo clonar el repositorio y ejecutar la aplicación localmente mediante un único comando estandarizado (usando Docker / Docker Compose o script `npm run dev`).
+- La documentación del repositorio (`README.md`) debe mantenerse actualizada y contener instrucciones claras de instalación, ejecución y verificación.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## Technical Stack & Standards
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
-
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
-
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+- **Lenguaje:** TypeScript (modo estricto)
+- **Librería UI:** React 18
+- **Estilos:** Tailwind CSS / CSS modular
+- **Bundler / Build Tool:** Vite (propuesta a confirmar)
+- **Cliente HTTP:** Axios / Fetch nativo (propuesta a confirmar: Axios)
+- **Linter & Formatter:** ESLint + Prettier
+- **Testing:** Vitest / React Testing Library (propuesta a confirmar)
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- Esta constitución rige todas las decisiones de diseño, especificaciones, planes y código del frontend de AlToque.
+- Cualquier excepción a estos principios debe justificarse explícitamente en la sección de Complexity Tracking del plan de implementación.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-10-15 | **Last Amended**: 2026-10-15

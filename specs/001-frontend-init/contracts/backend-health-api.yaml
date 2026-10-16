@@ -1,0 +1,58 @@
+openapi: 3.0.3
+info:
+  title: AlToque Backend - Health Check API Contract (Frontend Consumer)
+  description: Contrato de API del endpoint de diagnóstico consumido por el frontend de AlToque.
+  version: 1.0.0
+paths:
+  /api/v1/health:
+    get:
+      summary: Obtener estado de salud de la aplicación y base de datos
+      description: Endpoint público consumido por el cliente HTTP del frontend para validar conectividad.
+      responses:
+        '200':
+          description: Sistema completamente operativo (UP).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '503':
+          description: Falla en uno o más subsistemas (DOWN).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      required:
+        - status
+        - timestamp
+        - version
+        - components
+      properties:
+        status:
+          type: string
+          enum: [UP, DOWN]
+        timestamp:
+          type: string
+          format: date-time
+        version:
+          type: string
+        components:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/ComponentHealth'
+
+    ComponentHealth:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum: [UP, DOWN]
+        details:
+          type: object
+          additionalProperties: true

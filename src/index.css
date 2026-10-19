@@ -1,3 +1,47 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --blue: #035C97;
+  --cyan: #0481AC;
+  --cyan2: #0498BA;
+  --ice: #F1F6FB;
+  --bg: #ffffff;
+  --card: #ffffff;
+  --ink: #2B3137;
+  --muted: #5C6670;
+  --line: #E2E9F0;
+  --link: #035C97;
+  --tint-b: #E4EEF8;
+  --tint-r: #FDE9E7;
+  --red: #D92D20;
+
+  /* Identidad Cliente (Verde) y Profesional (Azul marca) */
+  --cred: #178052;
+  --credd: #11663F;
+  --cblue: #035C97;
+  --cblued: #024A7A;
+  --on-c: #ffffff;
+  --ic: rgba(255, 255, 255, .22);
+  --on-accent: #ffffff;
+  --ctint: #E6F4EC;
+  --cdeep: #11663F;
+
+  --field: #ffffff;
+  --page: #F7F2F1;
+  --soft: #F3EEED;
+}
+
+@layer base {
+  body {
+    @apply font-sans text-brand-ink bg-white;
+    line-height: 1.5;
+  }
+
+  h1, h2 {
+    @apply font-heading tracking-tight;
+    line-height: 1.2;
+  }
+}

@@ -1,6 +1,10 @@
+import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import { useHealthCheck } from '../hooks/useHealthCheck';
 import { HealthStatusCard } from '../components/ui/HealthStatusCard';
 import { Button } from '../components/ui/Button';
+
+const SAMPLE_PROFESSIONAL_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
 
 export function HomePage() {
   const { isLoading, data, errorMessage, lastCheckedAt, retry } = useHealthCheck();
@@ -9,12 +13,33 @@ export function HomePage() {
 
   return (
     <div className="space-y-8">
-      <section className="rounded-xl bg-gradient-to-r from-blue-700 to-blue-500 p-8 text-white shadow-lg">
+      <section className="rounded-card bg-gradient-to-r from-brand-blue to-brand-cyan p-8 text-white shadow-lg">
         <h1 className="text-3xl font-bold">Bienvenido a AlToque</h1>
         <p className="mt-2 max-w-2xl text-blue-100">
           Conectamos clientes que necesitan resolver reparaciones, mantenimiento o mejoras en el
           hogar con profesionales de oficio verificados.
         </p>
+      </section>
+
+      <section className="rounded-card border border-brand-line bg-white p-6 shadow-sm">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-heading text-lg font-bold text-brand-ink">
+              Profesionales en AlToque
+            </h2>
+            <p className="mt-1 text-sm text-brand-muted">
+              Conocé la ficha pública de un profesional de ejemplo con credenciales, reputación y
+              portfolio.
+            </p>
+          </div>
+          <Link
+            to={`/profesionales/${SAMPLE_PROFESSIONAL_ID}`}
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-blue px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-brand-blue-dark focus:outline-none focus:ring-2 focus:ring-brand-blue focus:ring-offset-2"
+          >
+            Ver perfil de ejemplo
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
       </section>
 
       <section>

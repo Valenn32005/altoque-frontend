@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { vi } from 'vitest';
+import { beforeEach, vi } from 'vitest';
 import App from './App';
 
 vi.mock('./services/health', () => ({
@@ -13,7 +13,27 @@ vi.mock('./services/health', () => ({
   },
 }));
 
+vi.mock('./services/professionalService', () => ({
+  professionalService: {
+    getProfessionalProfile: vi.fn().mockResolvedValue({
+      id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479',
+      fullName: 'Mariano Rodríguez',
+      profileImageUrl: null,
+      trades: [],
+      specialties: [],
+      credentials: [],
+      ratingSummary: { averageRating: null, totalReviews: 0, hasReviews: false },
+      recentReviews: [],
+      portfolio: [],
+    }),
+  },
+}));
+
 describe('App', () => {
+  beforeEach(() => {
+    window.history.pushState({}, '', '/');
+  });
+
   it('renderiza el header con el branding AlToque', () => {
     render(<App />);
     expect(screen.getByText('AlToque')).toBeInTheDocument();
@@ -32,5 +52,23 @@ describe('App', () => {
   it('renderiza la sección de diagnóstico del sistema', () => {
     render(<App />);
     expect(screen.getByText('Diagnóstico del Sistema')).toBeInTheDocument();
+  });
+
+  it('renderiza el perfil al navegar a /profesionales/:id', async () => {
+    window.history.pushState({}, '', '/profesionales/f47ac10b-58cc-4372-a567-0e02b2c3d479');
+
+    render(<App />);
+
+    expect(
+      await screen.findByRole('heading', { name: 'Mariano Rodríguez' }),
+    ).toBeInTheDocument();
+  });
+
+  it('renderiza una página 404 para rutas desconocidas', () => {
+    window.history.pushState({}, '', '/ruta-inexistente');
+
+    render(<App />);
+
+    expect(screen.getByRole('heading', { name: 'Página no encontrada' })).toBeInTheDocument();
   });
 });

@@ -5,12 +5,12 @@ import vitest from 'vitest/config'
 
 export default defineConfig({
   plugins: [react(), tsconfigPaths()],
-  base: './',
+  base: '/',
   build: {
     outDir: 'dist',
   },
   server: {
-    port: 5173,
+    port: 4173,
   },
   test: {
     globals: true,

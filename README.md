@@ -108,13 +108,13 @@ Desarrollado por el **Grupo 1** para el segundo cuatrimestre de **GDSI (FIUBA)**
    ```bash
    npm run dev
    ```
-   Abrir `http://localhost:5173/` en el navegador.
+   Abrir `http://localhost:4173/` en el navegador.
 
 ### Comandos disponibles
 
 | Comando | Descripción |
 | :--- | :--- |
-| `npm run dev` | Levanta el servidor de desarrollo (Vite) en `http://localhost:5173/` |
+| `npm run dev` | Levanta el servidor de desarrollo (Vite) en `http://localhost:4173/` |
 | `npm run build` | Compila TypeScript y genera el bundle de producción en `dist/` |
 | `npm run preview` | Previsualiza el build de producción en `http://localhost:4173/` |
 | `npm run test` | Ejecuta la suite de tests con Vitest |

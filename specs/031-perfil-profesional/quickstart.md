@@ -130,3 +130,4 @@ npm run lint
 3. **Resultado Esperado**:
    - Tras el intento de conexión, se muestra un banner/tarjeta de error de conexión con un botón de **"Reintentar"**.
    - Al pulsar **"Reintentar"**, el frontend reejecuta la solicitud sin requerir recargar la pestaña del navegador.
+   

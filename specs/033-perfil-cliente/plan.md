@@ -1,6 +1,6 @@
 # Implementation Plan: US 32 - Ver Perfil del Cliente (Frontend)
 
-**Feature**: `002-perfil-cliente` | **Date**: 2026-10-19 | **Spec**: [spec.md](spec.md)
+**Feature**: `033-perfil-cliente` | **Date**: 2026-10-19 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 

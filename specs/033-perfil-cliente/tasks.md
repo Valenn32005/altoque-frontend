@@ -1,6 +1,6 @@
 # Implementation Tasks: US 32 - Ver Perfil del Cliente (Frontend)
 
-**Feature**: `002-perfil-cliente` | **Branch**: `feature/us-32-perfil-cliente` | **Date**: 2026-10-19  
+**Feature**: `033-perfil-cliente` | **Branch**: `feature/us-32-perfil-cliente` | **Date**: 2026-10-19  
 
 ## Phase 1: Data Contracts & Infrastructure
 - [x] T001 Define TypeScript DTO interfaces `ClientReview`, `ClientProfile`, `ApiErrorResponse`, and `ClientProfileUIState` in `src/types/clientProfile.ts`

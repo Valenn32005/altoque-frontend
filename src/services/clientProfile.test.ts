@@ -11,10 +11,10 @@ vi.mock('./apiClient', () => ({
 
 const mockGet = apiClient.get as unknown as ReturnType<typeof vi.fn>;
 
-const validClientId = '8a5c3451-b8f4-4ec5-a0a3-f9382f7cf479';
+const validClientId = '1001';
 
 const mockProfile: ClientProfile = {
-  clientId: validClientId,
+  clientId: 1001,
   fullName: 'Martín Gómez',
   avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
   approximateZone: 'Palermo, CABA',
@@ -25,7 +25,7 @@ const mockProfile: ClientProfile = {
   completedHiringsCount: 4,
   reviews: [
     {
-      reviewId: '11111111-2222-3333-4444-555555555555',
+      reviewId: 3001,
       rating: 5,
       comment: 'Excelente cliente, puntual y claro con el requerimiento.',
       createdAt: '2026-10-10T14:30:00Z',
@@ -72,13 +72,16 @@ describe('clientProfileService', () => {
     vi.clearAllMocks();
   });
 
-  describe('isValidUuid', () => {
-    it('debe validar UUIDs v4 correctamente', () => {
-      expect(clientProfileService.isValidUuid('8a5c3451-b8f4-4ec5-a0a3-f9382f7cf479')).toBe(true);
-      expect(clientProfileService.isValidUuid('8A5C3451-B8F4-4EC5-A0A3-F9382F7CF479')).toBe(true);
-      expect(clientProfileService.isValidUuid('invalido')).toBe(false);
-      expect(clientProfileService.isValidUuid('12345')).toBe(false);
-      expect(clientProfileService.isValidUuid('')).toBe(false);
+  describe('isValidClientId', () => {
+    it('debe validar identificadores numéricos positivos (Long del backend)', () => {
+      expect(clientProfileService.isValidClientId('1001')).toBe(true);
+      expect(clientProfileService.isValidClientId(' 42 ')).toBe(true);
+      expect(clientProfileService.isValidClientId('invalido')).toBe(false);
+      expect(clientProfileService.isValidClientId('8a5c3451-b8f4-4ec5-a0a3-f9382f7cf479')).toBe(false);
+      expect(clientProfileService.isValidClientId('1.5')).toBe(false);
+      expect(clientProfileService.isValidClientId('-1')).toBe(false);
+      expect(clientProfileService.isValidClientId('0')).toBe(false);
+      expect(clientProfileService.isValidClientId('')).toBe(false);
     });
   });
 
@@ -93,7 +96,7 @@ describe('clientProfileService', () => {
         { headers: {} },
       );
       expect(result).toEqual(mockProfile);
-      expect(result.clientId).toBe(validClientId);
+      expect(result.clientId).toBe(1001);
       expect(result.reviews).toHaveLength(1);
     });
 
@@ -113,7 +116,7 @@ describe('clientProfileService', () => {
         timestamp: '2026-10-19T10:00:00Z',
         status: 400,
         error: 'Bad Request',
-        message: 'El identificador del cliente no es un UUID válido',
+        message: 'El identificador del cliente no tiene un formato válido',
         path: '/api/v1/clients/invalido/profile',
       };
       mockGet.mockRejectedValueOnce(createAxiosError(400, apiError));
@@ -126,7 +129,7 @@ describe('clientProfileService', () => {
         const error = err as ClientProfileApiError;
         expect(error.statusCode).toBe(400);
         expect(error.apiError?.status).toBe(400);
-        expect(error.message).toBe('El identificador del cliente no es un UUID válido');
+        expect(error.message).toBe('El identificador del cliente no tiene un formato válido');
       }
     });
 

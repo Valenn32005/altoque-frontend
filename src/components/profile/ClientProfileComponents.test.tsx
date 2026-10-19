@@ -109,7 +109,7 @@ describe('ClientProfile Components', () => {
   describe('ClientReviewsList', () => {
     const mockReviews: ClientReview[] = [
       {
-        reviewId: 'r1',
+        reviewId: 3001,
         rating: 5,
         comment: 'Excelente comunicación y trato profesional.',
         createdAt: '2026-10-12T10:00:00Z',
@@ -246,7 +246,7 @@ describe('ClientProfile Components', () => {
   describe('ClientProfileCard', () => {
     it('ensambla y renderiza todas las secciones del perfil completo', () => {
       const mockProfile: ClientProfile = {
-        clientId: '8a5c3451-b8f4-4ec5-a0a3-f9382f7cf479',
+        clientId: 1001,
         fullName: 'Martín Alonso',
         avatarUrl: null,
         approximateZone: 'Recoleta, CABA',
@@ -257,7 +257,7 @@ describe('ClientProfile Components', () => {
         completedHiringsCount: 8,
         reviews: [
           {
-            reviewId: 'r1',
+            reviewId: 3002,
             rating: 5,
             comment: 'Excelente cliente, todo diez puntos.',
             createdAt: '2026-10-15T00:00:00Z',

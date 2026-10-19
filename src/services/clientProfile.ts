@@ -21,11 +21,18 @@ export class ClientProfileApiError extends Error {
   }
 }
 
-const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 export const clientProfileService = {
-  isValidUuid(id: string): boolean {
-    return UUID_REGEX.test(id.trim());
+  /**
+   * El backend identifica a los usuarios con un BIGSERIAL (Long), por lo que
+   * el clientId de la ruta debe ser un entero positivo.
+   */
+  isValidClientId(id: string): boolean {
+    const trimmedId = id.trim();
+    if (!/^\d+$/.test(trimmedId)) {
+      return false;
+    }
+    const numericId = Number(trimmedId);
+    return Number.isSafeInteger(numericId) && numericId > 0;
   },
 
   async getClientProfile(clientId: string, token?: string): Promise<ClientProfile> {

@@ -43,25 +43,25 @@ export function HomePage() {
 
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Link
-            to="/clients/8a5c3451-b8f4-4ec5-a0a3-f9382f7cf479"
+            to="/clients/1001"
             className="flex flex-col justify-between rounded-lg border border-gray-200 p-3.5 hover:border-blue-500 hover:bg-blue-50/30 transition-colors"
           >
             <div>
               <p className="text-xs font-semibold text-blue-700">Desde Detalle de Solicitud</p>
               <p className="mt-1 text-sm font-medium text-gray-900">Cliente con historial</p>
             </div>
-            <span className="mt-3 text-xs text-gray-500 font-mono">/clients/8a5c3451... →</span>
+            <span className="mt-3 text-xs text-gray-500 font-mono">/clients/1001 →</span>
           </Link>
 
           <Link
-            to="/clients/11111111-2222-3333-4444-555555555555"
+            to="/clients/1002"
             className="flex flex-col justify-between rounded-lg border border-gray-200 p-3.5 hover:border-blue-500 hover:bg-blue-50/30 transition-colors"
           >
             <div>
               <p className="text-xs font-semibold text-emerald-700">Desde Chat Activo</p>
               <p className="mt-1 text-sm font-medium text-gray-900">Cliente sin reseñas</p>
             </div>
-            <span className="mt-3 text-xs text-gray-500 font-mono">/clients/11111111... →</span>
+            <span className="mt-3 text-xs text-gray-500 font-mono">/clients/1002 →</span>
           </Link>
 
           <Link
@@ -70,20 +70,20 @@ export function HomePage() {
           >
             <div>
               <p className="text-xs font-semibold text-amber-700">Simulación Error 400</p>
-              <p className="mt-1 text-sm font-medium text-gray-900">UUID inválido</p>
+              <p className="mt-1 text-sm font-medium text-gray-900">ID inválido</p>
             </div>
             <span className="mt-3 text-xs text-gray-500 font-mono">/clients/id-invalido →</span>
           </Link>
 
           <Link
-            to="/clients/00000000-0000-0000-0000-000000000000"
+            to="/clients/999999"
             className="flex flex-col justify-between rounded-lg border border-red-200 p-3.5 hover:border-red-500 hover:bg-red-50/30 transition-colors"
           >
             <div>
               <p className="text-xs font-semibold text-red-700">Simulación Error 404</p>
               <p className="mt-1 text-sm font-medium text-gray-900">Cliente inexistente</p>
             </div>
-            <span className="mt-3 text-xs text-gray-500 font-mono">/clients/00000000... →</span>
+            <span className="mt-3 text-xs text-gray-500 font-mono">/clients/999999 →</span>
           </Link>
         </div>
       </section>

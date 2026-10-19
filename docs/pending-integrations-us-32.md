@@ -56,11 +56,11 @@ La aplicación cuenta con las siguientes rutas operativas para consultar el perf
 
 | Ruta | Descripción |
 | :--- | :--- |
-| `/clients/:clientId` | Vista del perfil de Cliente para profesionales (UUID de cliente en URL). |
+| `/clients/:clientId` | Vista del perfil de Cliente para profesionales (ID numérico de cliente en URL). |
 | `/clientes/:clientId` | Alias en español para la misma vista. |
 
 Además, desde la página principal (`/`), se dispone de una sección interactiva de simulación que permite probar:
 1. Acceso simulado desde Detalle de Solicitud (Cliente con historial y reseñas).
 2. Acceso simulado desde Chat Activo (Cliente sin reseñas registradas).
-3. Simulación de Error 400 (UUID con formato inválido).
+3. Simulación de Error 400 (ID con formato inválido).
 4. Simulación de Error 404 (Cliente no encontrado).

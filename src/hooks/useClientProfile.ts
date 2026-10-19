@@ -46,8 +46,8 @@ export function useClientProfile(
 
     const trimmedId = clientId.trim();
 
-    // Validación client-side de formato UUID
-    if (!clientProfileService.isValidUuid(trimmedId)) {
+    // Validación client-side de identificador numérico (Long del backend)
+    if (!clientProfileService.isValidClientId(trimmedId)) {
       setState({
         isLoading: false,
         data: null,

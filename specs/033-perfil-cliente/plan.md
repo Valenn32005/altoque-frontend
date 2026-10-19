@@ -19,6 +19,6 @@ Implementación en el frontend de la visualización del perfil de un Cliente par
 | :--- | :---: | :--- |
 | **I. Component & Service Separation** | PASSED | Componentes visuales delegan en el hook `useClientProfile`, el cual consume `clientProfileService`, que a su vez utiliza `apiClient`. Cero llamadas Axios en componentes. |
 | **II. Strict Type Safety & Backend DTO Parity** | PASSED | `ClientProfile`, `ClientReview` y `ApiErrorResponse` modelados en `src/types/clientProfile.ts` replicando exactamente `ClientProfileResponseDTO` y `ClientReviewDTO`. Cero `any`. |
-| **III. Client-Side Form & State Validation** | PASSED | Validación client-side del parámetro UUID antes o durante el procesamiento y captura estructurada de códigos de error 400, 401, 403, 404 y red. |
+| **III. Client-Side Form & State Validation** | PASSED | Validación client-side del parámetro `clientId` numérico (Long del backend) antes o durante el procesamiento y captura estructurada de códigos de error 400, 401, 403, 404 y red. |
 | **IV. Environment-Driven Configuration** | PASSED | Todas las peticiones se realizan a través de `apiClient` con `VITE_API_BASE_URL`. |
 | **V. Developer Experience & Local Readiness** | PASSED | Cobertura completa de tests con `npm test`, verificación tipada con `npm run typecheck` y linting con `npm run lint`. |

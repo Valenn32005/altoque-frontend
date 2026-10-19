@@ -29,7 +29,7 @@ Consume `GET /api/v1/clients/{clientId}/profile` con encabezado `Authorization: 
 ### Respuesta Exitosa (HTTP 200)
 ```json
 {
-  "clientId": "uuid",
+  "clientId": 1001,
   "fullName": "Nombre y Apellido",
   "avatarUrl": "https://... o null",
   "approximateZone": "Palermo, CABA",
@@ -40,7 +40,7 @@ Consume `GET /api/v1/clients/{clientId}/profile` con encabezado `Authorization: 
   "completedHiringsCount": 4,
   "reviews": [
     {
-      "reviewId": "uuid",
+      "reviewId": 3001,
       "rating": 5,
       "comment": "Excelente cliente, muy clara la comunicación y pago al toque.",
       "createdAt": "2026-10-10T14:30:00Z",

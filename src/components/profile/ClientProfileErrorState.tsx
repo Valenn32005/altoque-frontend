@@ -24,7 +24,7 @@ const ERROR_CONFIG: Record<ClientProfileErrorType, (msg?: string | null) => Erro
     title: 'Identificador no válido',
     badge: 'Error 400 · Formato incorrecto',
     description:
-      msg || 'El identificador del cliente no tiene un formato válido (se requiere un UUID).',
+      msg || 'El identificador del cliente no tiene un formato válido (se requiere un ID numérico).',
     remediation:
       'Verificá el enlace desde el cual ingresaste o solicitá nuevamente la referencia de la solicitud o chat.',
     canRetry: false,

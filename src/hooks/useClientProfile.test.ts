@@ -6,7 +6,7 @@ import type { ClientProfile } from '../types/clientProfile';
 
 vi.mock('../services/clientProfile', () => ({
   clientProfileService: {
-    isValidUuid: vi.fn(),
+    isValidClientId: vi.fn(),
     getClientProfile: vi.fn(),
   },
   ClientProfileApiError: class extends Error {
@@ -23,13 +23,13 @@ vi.mock('../services/clientProfile', () => ({
   },
 }));
 
-const mockIsValidUuid = clientProfileService.isValidUuid as unknown as ReturnType<typeof vi.fn>;
+const mockIsValidClientId = clientProfileService.isValidClientId as unknown as ReturnType<typeof vi.fn>;
 const mockGetClientProfile = clientProfileService.getClientProfile as unknown as ReturnType<typeof vi.fn>;
 
-const validClientId = '8a5c3451-b8f4-4ec5-a0a3-f9382f7cf479';
+const validClientId = '1001';
 
 const mockProfileData: ClientProfile = {
-  clientId: validClientId,
+  clientId: 1001,
   fullName: 'Ana María Rossi',
   avatarUrl: 'https://example.com/avatar.jpg',
   approximateZone: 'Caballito, CABA',
@@ -40,7 +40,7 @@ const mockProfileData: ClientProfile = {
   completedHiringsCount: 6,
   reviews: [
     {
-      reviewId: 'rev-1',
+      reviewId: 3001,
       rating: 5,
       comment: 'Muy buena comunicación.',
       createdAt: '2026-10-01T15:00:00Z',
@@ -55,7 +55,7 @@ describe('useClientProfile', () => {
   });
 
   it('debe iniciar con estado de carga', () => {
-    mockIsValidUuid.mockReturnValue(true);
+    mockIsValidClientId.mockReturnValue(true);
     mockGetClientProfile.mockReturnValue(new Promise(() => {})); // pending promise
 
     const { result } = renderHook(() => useClientProfile(validClientId));
@@ -66,7 +66,7 @@ describe('useClientProfile', () => {
   });
 
   it('debe retornar los datos del perfil al completarse la petición con éxito', async () => {
-    mockIsValidUuid.mockReturnValue(true);
+    mockIsValidClientId.mockReturnValue(true);
     mockGetClientProfile.mockResolvedValueOnce(mockProfileData);
 
     const { result } = renderHook(() => useClientProfile(validClientId));
@@ -82,7 +82,7 @@ describe('useClientProfile', () => {
   });
 
   it('debe manejar error 400 cuando el clientId no es válido', async () => {
-    mockIsValidUuid.mockReturnValue(false);
+    mockIsValidClientId.mockReturnValue(false);
 
     const { result } = renderHook(() => useClientProfile('id-invalido'));
 
@@ -110,7 +110,7 @@ describe('useClientProfile', () => {
   });
 
   it('debe manejar error 401 cuando no está autenticado', async () => {
-    mockIsValidUuid.mockReturnValue(true);
+    mockIsValidClientId.mockReturnValue(true);
     mockGetClientProfile.mockRejectedValueOnce(
       new ClientProfileApiError('Unauthorized', 401),
     );
@@ -127,7 +127,7 @@ describe('useClientProfile', () => {
   });
 
   it('debe manejar error 403 cuando el usuario no es Profesional', async () => {
-    mockIsValidUuid.mockReturnValue(true);
+    mockIsValidClientId.mockReturnValue(true);
     mockGetClientProfile.mockRejectedValueOnce(
       new ClientProfileApiError('Forbidden', 403),
     );
@@ -144,7 +144,7 @@ describe('useClientProfile', () => {
   });
 
   it('debe manejar error 404 cuando el cliente no existe', async () => {
-    mockIsValidUuid.mockReturnValue(true);
+    mockIsValidClientId.mockReturnValue(true);
     mockGetClientProfile.mockRejectedValueOnce(
       new ClientProfileApiError('Not Found', 404),
     );
@@ -161,7 +161,7 @@ describe('useClientProfile', () => {
   });
 
   it('debe manejar error de conexión de red', async () => {
-    mockIsValidUuid.mockReturnValue(true);
+    mockIsValidClientId.mockReturnValue(true);
     mockGetClientProfile.mockRejectedValueOnce(
       new ClientProfileApiError('Network Error', undefined, undefined, true),
     );
@@ -178,7 +178,7 @@ describe('useClientProfile', () => {
   });
 
   it('debe permitir reintentar la solicitud con retry()', async () => {
-    mockIsValidUuid.mockReturnValue(true);
+    mockIsValidClientId.mockReturnValue(true);
     mockGetClientProfile
       .mockRejectedValueOnce(new ClientProfileApiError('Network Error', undefined, undefined, true))
       .mockResolvedValueOnce(mockProfileData);

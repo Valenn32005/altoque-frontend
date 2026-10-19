@@ -16,9 +16,9 @@ vi.mock('./services/health', () => ({
 
 vi.mock('./services/clientProfile', () => ({
   clientProfileService: {
-    isValidUuid: vi.fn().mockReturnValue(true),
+    isValidClientId: vi.fn().mockReturnValue(true),
     getClientProfile: vi.fn().mockResolvedValue({
-      clientId: '8a5c3451-b8f4-4ec5-a0a3-f9382f7cf479',
+      clientId: 1001,
       fullName: 'Carlos Gómez',
       avatarUrl: null,
       approximateZone: 'Palermo, CABA',
@@ -74,7 +74,7 @@ describe('App', () => {
 
   it('renderiza la ruta /clients/:clientId con el perfil de cliente', async () => {
     render(
-      <MemoryRouter initialEntries={['/clients/8a5c3451-b8f4-4ec5-a0a3-f9382f7cf479']}>
+      <MemoryRouter initialEntries={['/clients/1001']}>
         <AppRoutes />
       </MemoryRouter>,
     );
@@ -89,7 +89,7 @@ describe('App', () => {
 
   it('renderiza la ruta en español /clientes/:clientId con el perfil de cliente', async () => {
     render(
-      <MemoryRouter initialEntries={['/clientes/8a5c3451-b8f4-4ec5-a0a3-f9382f7cf479']}>
+      <MemoryRouter initialEntries={['/clientes/1001']}>
         <AppRoutes />
       </MemoryRouter>,
     );

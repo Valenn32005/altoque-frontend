@@ -3,7 +3,7 @@
  * Refleja exactamente ClientReviewDTO del backend.
  */
 export interface ClientReview {
-  reviewId: string;
+  reviewId: number;
   rating: number; // Entero de 1 a 5
   comment: string;
   createdAt: string; // ISO 8601 date string
@@ -15,10 +15,10 @@ export interface ClientReview {
  * Refleja exactamente ClientProfileResponseDTO del backend.
  */
 export interface ClientProfile {
-  clientId: string;
+  clientId: number;
   fullName: string;
   avatarUrl: string | null;
-  approximateZone: string;
+  approximateZone: string | null;
   memberSince: string; // ISO 8601 date string
   averageRating: number;
   totalReviewsCount: number;

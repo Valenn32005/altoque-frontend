@@ -7,7 +7,7 @@
  * DTO para representar una calificación y comentario individual otorgado por un Profesional.
  */
 export interface ClientReview {
-  reviewId: string;
+  reviewId: number;
   rating: number; // Entero de 1 a 5
   comment: string;
   createdAt: string; // ISO-8601 UTC string
@@ -18,10 +18,10 @@ export interface ClientReview {
  * DTO para la respuesta del perfil completo de un Cliente consumido desde GET /api/v1/clients/{clientId}/profile
  */
 export interface ClientProfile {
-  clientId: string;
+  clientId: number;
   fullName: string;
   avatarUrl: string | null;
-  approximateZone: string;
+  approximateZone: string | null;
   memberSince: string; // ISO-8601 UTC string
   averageRating: number;
   totalReviewsCount: number;

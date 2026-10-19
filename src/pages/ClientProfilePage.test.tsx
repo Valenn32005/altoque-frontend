@@ -11,10 +11,10 @@ vi.mock('../hooks/useClientProfile', () => ({
 
 const mockUseClientProfile = useClientProfile as unknown as ReturnType<typeof vi.fn>;
 
-const validClientId = '8a5c3451-b8f4-4ec5-a0a3-f9382f7cf479';
+const validClientId = '1001';
 
 const mockProfile: ClientProfile = {
-  clientId: validClientId,
+  clientId: 1001,
   fullName: 'Esteban Quito',
   avatarUrl: null,
   approximateZone: 'Belgrano, CABA',
@@ -25,7 +25,7 @@ const mockProfile: ClientProfile = {
   completedHiringsCount: 5,
   reviews: [
     {
-      reviewId: 'rev-1',
+      reviewId: 3001,
       rating: 5,
       comment: 'Trabajo coordinado sin demoras.',
       createdAt: '2026-10-05T00:00:00Z',
@@ -110,7 +110,7 @@ describe('ClientProfilePage', () => {
     expect(screen.getByText('Todavía no hay comentarios')).toBeInTheDocument();
   });
 
-  it('renderiza mensaje para error 400 (formato UUID inválido)', () => {
+  it('renderiza mensaje para error 400 (identificador numérico inválido)', () => {
     mockUseClientProfile.mockReturnValue({
       isLoading: false,
       data: null,

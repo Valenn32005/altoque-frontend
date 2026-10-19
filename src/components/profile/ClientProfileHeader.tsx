@@ -3,7 +3,7 @@ import { useState } from 'react';
 export interface ClientProfileHeaderProps {
   fullName: string;
   avatarUrl: string | null;
-  approximateZone: string;
+  approximateZone: string | null;
   memberSince?: string;
 }
 
@@ -98,7 +98,9 @@ export function ClientProfileHeader({
                 d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
               />
             </svg>
-            <span className="font-medium text-gray-700">{approximateZone}</span>
+            <span className="font-medium text-gray-700">
+              {approximateZone || 'Zona no especificada'}
+            </span>
           </div>
 
           {memberSince && (

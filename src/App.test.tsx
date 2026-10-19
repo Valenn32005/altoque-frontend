@@ -40,9 +40,26 @@ vi.mock('./services/clientProfile', () => ({
   },
 }));
 
+vi.mock('./services/professionalService', () => ({
+  professionalService: {
+    getProfessionalProfile: vi.fn().mockResolvedValue({
+      id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479',
+      fullName: 'Mariano Rodríguez',
+      profileImageUrl: null,
+      trades: [],
+      specialties: [],
+      credentials: [],
+      ratingSummary: { averageRating: null, totalReviews: 0, hasReviews: false },
+      recentReviews: [],
+      portfolio: [],
+    }),
+  },
+}));
+
 describe('App', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    window.history.pushState({}, '', '/');
   });
 
   it('renderiza el header con el branding AlToque', async () => {
@@ -61,12 +78,12 @@ describe('App', () => {
     });
   });
 
-  it('renderiza el hero de bienvenida y la sección de US 32 en HomePage', async () => {
+  it('renderiza el hero y los accesos a perfiles de HomePage', async () => {
     render(<App />);
     expect(screen.getByText('Bienvenido a AlToque')).toBeInTheDocument();
-    expect(
-      screen.getByText(/US 32 · Ver Perfil del Cliente/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Profesionales en AlToque')).toBeInTheDocument();
+    expect(screen.getByText('Ver perfil de ejemplo')).toBeInTheDocument();
+    expect(screen.getByText(/US 32 · Ver Perfil del Cliente/i)).toBeInTheDocument();
     await waitFor(() => {
       expect(screen.getByText('Diagnóstico del Sistema')).toBeInTheDocument();
     });
@@ -80,9 +97,7 @@ describe('App', () => {
     );
 
     await waitFor(() => {
-      expect(
-        screen.getByRole('heading', { name: 'Carlos Gómez' }),
-      ).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Carlos Gómez' })).toBeInTheDocument();
     });
     expect(screen.getByText('Palermo, CABA')).toBeInTheDocument();
   });
@@ -95,10 +110,30 @@ describe('App', () => {
     );
 
     await waitFor(() => {
-      expect(
-        screen.getByRole('heading', { name: 'Carlos Gómez' }),
-      ).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Carlos Gómez' })).toBeInTheDocument();
     });
     expect(screen.getByText('Palermo, CABA')).toBeInTheDocument();
+  });
+
+  it('renderiza el perfil al navegar a /profesionales/:id', async () => {
+    render(
+      <MemoryRouter initialEntries={['/profesionales/f47ac10b-58cc-4372-a567-0e02b2c3d479']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Mariano Rodríguez' }),
+    ).toBeInTheDocument();
+  });
+
+  it('renderiza una página 404 para rutas desconocidas', () => {
+    render(
+      <MemoryRouter initialEntries={['/ruta-inexistente']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole('heading', { name: 'Página no encontrada' })).toBeInTheDocument();
   });
 });

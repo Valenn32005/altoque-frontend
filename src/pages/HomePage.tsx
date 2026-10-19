@@ -1,7 +1,10 @@
 import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import { useHealthCheck } from '../hooks/useHealthCheck';
 import { HealthStatusCard } from '../components/ui/HealthStatusCard';
 import { Button } from '../components/ui/Button';
+
+const SAMPLE_PROFESSIONAL_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
 
 export function HomePage() {
   const { isLoading, data, errorMessage, lastCheckedAt, retry } = useHealthCheck();
@@ -10,7 +13,7 @@ export function HomePage() {
 
   return (
     <div className="space-y-8">
-      <section className="rounded-xl bg-gradient-to-r from-blue-700 to-blue-500 p-8 text-white shadow-lg">
+      <section className="rounded-card bg-gradient-to-r from-brand-blue to-brand-cyan p-8 text-white shadow-lg">
         <h1 className="text-3xl font-bold">Bienvenido a AlToque</h1>
         <p className="mt-2 max-w-2xl text-blue-100">
           Conectamos clientes que necesitan resolver reparaciones, mantenimiento o mejoras en el
@@ -18,77 +21,99 @@ export function HomePage() {
         </p>
       </section>
 
-      {/* Acceso y simulación de historias de usuario */}
-      <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-        <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+      <section className="rounded-card border border-brand-line bg-white p-6 shadow-sm">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">
-              US 32 · Ver Perfil del Cliente (Comunidad de Profesionales)
+            <h2 className="font-heading text-lg font-bold text-brand-ink">
+              Profesionales en AlToque
             </h2>
-            <p className="mt-1 text-sm text-gray-600">
-              Permite a los profesionales revisar la reputación, historial y calificaciones de un cliente antes de cotizar.
+            <p className="mt-1 text-sm text-brand-muted">
+              Conocé la ficha pública de un profesional de ejemplo con credenciales, reputación y
+              portfolio.
             </p>
           </div>
-          <span className="inline-flex items-center rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
+          <Link
+            to={`/profesionales/${SAMPLE_PROFESSIONAL_ID}`}
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-blue px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-brand-blue-dark focus:outline-none focus:ring-2 focus:ring-brand-blue focus:ring-offset-2"
+          >
+            Ver perfil de ejemplo
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
+
+      <section className="rounded-card border border-brand-line bg-white p-6 shadow-sm">
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-heading text-lg font-bold text-brand-ink">
+              US 32 · Ver Perfil del Cliente (Comunidad de Profesionales)
+            </h2>
+            <p className="mt-1 text-sm text-brand-muted">
+              Permite a los profesionales revisar la reputación, historial y calificaciones de un
+              cliente antes de cotizar.
+            </p>
+          </div>
+          <span className="inline-flex items-center rounded-full bg-brand-green-tint px-3 py-1 text-xs font-semibold text-brand-green-dark">
             US 32 Activa
           </span>
         </div>
 
-        <div className="mt-4 rounded-lg border border-blue-100 bg-blue-50/50 p-4 text-xs text-blue-800">
+        <div className="mt-4 rounded-mark border border-brand-blue-tint bg-brand-ice p-4 text-xs text-brand-ink">
           <p className="font-semibold">Puntos de acceso en la plataforma:</p>
-          <p className="mt-0.5 text-blue-700">
-            El Profesional puede acceder a este perfil desde la visualización del detalle de una Solicitud o desde un chat activo. Mientras se desarrollan dichas historias, podés utilizar estos accesos de prueba:
+          <p className="mt-0.5 text-brand-muted">
+            El Profesional puede acceder a este perfil desde la visualización del detalle de una
+            Solicitud o desde un chat activo. Mientras se desarrollan dichas historias, podés
+            utilizar estos accesos de prueba:
           </p>
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Link
             to="/clients/1001"
-            className="flex flex-col justify-between rounded-lg border border-gray-200 p-3.5 hover:border-blue-500 hover:bg-blue-50/30 transition-colors"
+            className="flex flex-col justify-between rounded-mark border border-brand-line p-3.5 transition-colors hover:border-brand-blue hover:bg-brand-ice"
           >
             <div>
-              <p className="text-xs font-semibold text-blue-700">Desde Detalle de Solicitud</p>
-              <p className="mt-1 text-sm font-medium text-gray-900">Cliente con historial</p>
+              <p className="text-xs font-semibold text-brand-blue">Desde Detalle de Solicitud</p>
+              <p className="mt-1 text-sm font-medium text-brand-ink">Cliente con historial</p>
             </div>
-            <span className="mt-3 text-xs text-gray-500 font-mono">/clients/1001 →</span>
+            <span className="mt-3 font-mono text-xs text-brand-muted">/clients/1001 →</span>
           </Link>
 
           <Link
             to="/clients/1002"
-            className="flex flex-col justify-between rounded-lg border border-gray-200 p-3.5 hover:border-blue-500 hover:bg-blue-50/30 transition-colors"
+            className="flex flex-col justify-between rounded-mark border border-brand-line p-3.5 transition-colors hover:border-brand-green hover:bg-brand-green-tint"
           >
             <div>
-              <p className="text-xs font-semibold text-emerald-700">Desde Chat Activo</p>
-              <p className="mt-1 text-sm font-medium text-gray-900">Cliente sin reseñas</p>
+              <p className="text-xs font-semibold text-brand-green-dark">Desde Chat Activo</p>
+              <p className="mt-1 text-sm font-medium text-brand-ink">Cliente sin reseñas</p>
             </div>
-            <span className="mt-3 text-xs text-gray-500 font-mono">/clients/1002 →</span>
+            <span className="mt-3 font-mono text-xs text-brand-muted">/clients/1002 →</span>
           </Link>
 
           <Link
-            to="/clients/id-con-formato-invalido"
-            className="flex flex-col justify-between rounded-lg border border-amber-200 p-3.5 hover:border-amber-500 hover:bg-amber-50/30 transition-colors"
+            to="/clients/id-invalido"
+            className="flex flex-col justify-between rounded-mark border border-brand-line p-3.5 transition-colors hover:border-brand-blue hover:bg-brand-ice"
           >
             <div>
-              <p className="text-xs font-semibold text-amber-700">Simulación Error 400</p>
-              <p className="mt-1 text-sm font-medium text-gray-900">ID inválido</p>
+              <p className="text-xs font-semibold text-brand-blue">Simulación Error 400</p>
+              <p className="mt-1 text-sm font-medium text-brand-ink">ID inválido</p>
             </div>
-            <span className="mt-3 text-xs text-gray-500 font-mono">/clients/id-invalido →</span>
+            <span className="mt-3 font-mono text-xs text-brand-muted">/clients/id-invalido →</span>
           </Link>
 
           <Link
             to="/clients/999999"
-            className="flex flex-col justify-between rounded-lg border border-red-200 p-3.5 hover:border-red-500 hover:bg-red-50/30 transition-colors"
+            className="flex flex-col justify-between rounded-mark border border-brand-line p-3.5 transition-colors hover:border-brand-red hover:bg-brand-red-tint"
           >
             <div>
-              <p className="text-xs font-semibold text-red-700">Simulación Error 404</p>
-              <p className="mt-1 text-sm font-medium text-gray-900">Cliente inexistente</p>
+              <p className="text-xs font-semibold text-brand-red">Simulación Error 404</p>
+              <p className="mt-1 text-sm font-medium text-brand-ink">Cliente inexistente</p>
             </div>
-            <span className="mt-3 text-xs text-gray-500 font-mono">/clients/999999 →</span>
+            <span className="mt-3 font-mono text-xs text-brand-muted">/clients/999999 →</span>
           </Link>
         </div>
       </section>
 
-      {/* Sección de Diagnóstico del Sistema */}
       <section>
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-gray-900">Diagnóstico del Sistema</h2>

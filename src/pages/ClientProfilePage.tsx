@@ -1,0 +1,67 @@
+import { useNavigate, useParams } from 'react-router-dom';
+import { useClientProfile } from '../hooks/useClientProfile';
+import { ClientProfileCard } from '../components/profile/ClientProfileCard';
+import { ClientProfileLoadingSkeleton } from '../components/profile/ClientProfileLoadingSkeleton';
+import { ClientProfileErrorState } from '../components/profile/ClientProfileErrorState';
+
+export interface ClientProfilePageProps {
+  /**
+   * Identificador opcional para testing directo sin depender de useParams.
+   */
+  clientId?: string;
+}
+
+export function ClientProfilePage({ clientId: propClientId }: ClientProfilePageProps) {
+  const params = useParams<{ clientId: string }>();
+  const navigate = useNavigate();
+
+  const effectiveClientId = propClientId || params.clientId;
+
+  const { isLoading, data, errorType, errorMessage, statusCode, retry } =
+    useClientProfile(effectiveClientId);
+
+  const handleBack = () => {
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate('/');
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Banner de contexto de la Historia de Usuario para Profesionales */}
+      <nav aria-label="Miga de pan" className="flex items-center text-xs text-gray-500">
+        <button
+          type="button"
+          onClick={() => navigate('/')}
+          className="hover:text-blue-700 transition-colors"
+        >
+          Inicio
+        </button>
+        <span className="mx-2 text-gray-300">/</span>
+        <span className="text-gray-400">Clientes</span>
+        <span className="mx-2 text-gray-300">/</span>
+        <span className="font-semibold text-gray-700 truncate max-w-xs">
+          {data?.fullName || effectiveClientId || 'Perfil'}
+        </span>
+      </nav>
+
+      {isLoading && <ClientProfileLoadingSkeleton />}
+
+      {!isLoading && (errorType || !data) && (
+        <ClientProfileErrorState
+          errorType={errorType}
+          errorMessage={errorMessage}
+          statusCode={statusCode}
+          onRetry={retry}
+          onBack={handleBack}
+        />
+      )}
+
+      {!isLoading && data && (
+        <ClientProfileCard profile={data} onBack={handleBack} />
+      )}
+    </div>
+  );
+}

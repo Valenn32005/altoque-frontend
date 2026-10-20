@@ -1,8 +1,8 @@
 # Tasks: Inicio de Sesión de Usuario
 
-**Branch**: `004-login-de-cuenta` | **Date**: 2026-10-19  
-**Spec**: [specs/004-login-de-cuenta/spec.md](spec.md) | **Plan**: [specs/004-login-de-cuenta/plan.md](plan.md)  
-**Input**: Documentos de diseño desde `/specs/004-login-de-cuenta/`
+**Branch**: `03-login-de-cuenta` | **Date**: 2026-10-19  
+**Spec**: [specs/03-login-de-cuenta/spec.md](spec.md) | **Plan**: [specs/03-login-de-cuenta/plan.md](plan.md)  
+**Input**: Documentos de diseño desde `/specs/03-login-de-cuenta/`
 
 ---
 

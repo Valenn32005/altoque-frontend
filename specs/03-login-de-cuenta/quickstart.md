@@ -1,6 +1,6 @@
 # Quickstart: Validación de Inicio de Sesión de Usuario
 
-**Feature**: `004-login-de-cuenta`  
+**Feature**: `03-login-de-cuenta`  
 **Date**: 2026-10-19  
 
 Esta guía describe los prerrequisitos, comandos de arranque y escenarios de prueba manuales y automatizados para validar de extremo a extremo la funcionalidad de inicio de sesión de AlToque.

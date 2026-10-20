@@ -3,7 +3,7 @@
  *
  * Fusiona los contratos de las dos features de autenticación:
  *  - Registro de cuentas (client / professional) — fuente: rama dev de altoque_backend
- *  - Inicio de sesión (login tradicional y federado) — specs/004-login-de-cuenta
+ *  - Inicio de sesión (login tradicional y federado) — specs/03-login-de-cuenta
  *
  * Conviven dos modelos de error porque cada feature define el suyo en backend:
  *  - `ApiErrorResponse` / `AuthApiError` (servicio) para registro y verificación.
@@ -129,7 +129,7 @@ export interface ResendVerificationResponse {
 }
 
 // ==========================================
-// 7. Inicio de sesión (specs/004-login-de-cuenta)
+// 7. Inicio de sesión (specs/03-login-de-cuenta)
 // ==========================================
 
 /** Payload para el inicio de sesión tradicional. `POST /api/v1/login` */

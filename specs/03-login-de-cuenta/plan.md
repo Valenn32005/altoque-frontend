@@ -1,8 +1,8 @@
 # Implementation Plan: Inicio de Sesión de Usuario
 
-**Branch**: `004-login-de-cuenta` | **Date**: 2026-10-19 | **Spec**: [specs/004-login-de-cuenta/spec.md](spec.md)
+**Branch**: `03-login-de-cuenta` | **Date**: 2026-10-19 | **Spec**: [specs/03-login-de-cuenta/spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/004-login-de-cuenta/spec.md`
+**Input**: Feature specification from `/specs/03-login-de-cuenta/spec.md`
 
 ## Summary
 
@@ -63,7 +63,7 @@ El diseño se estructura bajo un estricto desacoplamiento por capas: componentes
 ### Documentation (this feature)
 
 ```text
-specs/004-login-de-cuenta/
+specs/03-login-de-cuenta/
 ├── spec.md              # Especificación funcional de la feature
 ├── plan.md              # Este archivo (/speckit-plan)
 ├── research.md          # Fase 0: Decisiones arquitectónicas y justificaciones

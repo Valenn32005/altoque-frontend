@@ -151,7 +151,7 @@ Servicios que quedan corriendo:
 
 ### Flujo de Inicio de Sesión
 
-La feature `004-login-de-cuenta` implementa el acceso a AlToque:
+La feature `03-login-de-cuenta` implementa el acceso a AlToque:
 
 1. **Login con email y contraseña**: el formulario (`src/components/auth/LoginForm.tsx`) valida los campos en el cliente (< 100ms) antes de despachar `POST /api/v1/login`. Ante éxito, persiste la sesión en `localStorage` (clave `al_toque_session`) y redirige a Home (`/`).
 2. **Validación y seguridad**: mensajes de error genéricos ante credenciales inválidas (401) para prevenir enumeración de cuentas; el botón se deshabilita durante el envío (`isSubmitting`).

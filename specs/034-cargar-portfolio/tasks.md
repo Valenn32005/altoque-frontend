@@ -71,7 +71,7 @@
   - **Tests**: Alta válida, cupo lleno, formato inválido, tamaño excedido, texto largo, edición con `null`/`""`/texto, borrado y recompactado desde 0, reorder válido, reorder con IDs faltantes/duplicados/ajenos/inexistentes y `reset`. Verificar que los stubs de object URLs estén disponibles en jsdom.
   - **Commit sugerido**: `feat(portfolio): add in-memory portfolio mock`
 
-- [ ] T006 Agregar la selección real/mock con `VITE_ENABLE_MOCK_API` en `src/services/portfolioService.ts` y ampliar `src/services/portfolioService.test.ts`.
+- [x] T006 Agregar la selección real/mock con `VITE_ENABLE_MOCK_API` en `src/services/portfolioService.ts` y ampliar `src/services/portfolioService.test.ts`.
   - **Detalle**: Exportar `portfolioService` como `portfolioMockService` cuando `import.meta.env.VITE_ENABLE_MOCK_API === 'true'`; en caso contrario, `portfolioServiceReal`. Mantener `portfolioServiceReal` exportado para tests. No usar MSW ni interceptores de red. Evitar ciclos de importación: el mock no debe importar `portfolioService.ts`.
   - **Tests**: Usar `vi.stubEnv`/`vi.resetModules` para verificar ambas ramas sin cargar el mock en la suite del servicio real.
   - **Commit sugerido**: `feat(portfolio): switch service implementation via env flag`

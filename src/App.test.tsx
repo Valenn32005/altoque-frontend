@@ -40,6 +40,18 @@ vi.mock('./services/clientProfile', () => ({
   },
 }));
 
+vi.mock('./services/authService', async () => {
+  const actual =
+    await vi.importActual<typeof import('./services/authService')>('./services/authService');
+  return {
+    ...actual,
+    authService: {
+      ...actual.authService,
+      listTrades: vi.fn().mockResolvedValue([]),
+    },
+  };
+});
+
 vi.mock('./services/professionalService', () => ({
   professionalService: {
     getProfessionalProfile: vi.fn().mockResolvedValue({
@@ -124,6 +136,35 @@ describe('App', () => {
 
     expect(
       await screen.findByRole('heading', { name: 'Mariano Rodríguez' }),
+    ).toBeInTheDocument();
+  });
+
+  it('renderiza la vista unificada de registro en /registro', () => {
+    render(
+      <MemoryRouter initialEntries={['/registro']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    expect(
+      screen.getByRole('heading', { name: '¿Cómo querés usar AlToque?' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Soy cliente')).toBeInTheDocument();
+    expect(screen.getByText('Soy profesional')).toBeInTheDocument();
+  });
+
+  it('renderiza la ruta /registro/profesional sin alterar las demás', async () => {
+    render(
+      <MemoryRouter initialEntries={['/registro/profesional']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Datos de cuenta' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Ofrezco mis servicios de oficio' }),
     ).toBeInTheDocument();
   });
 

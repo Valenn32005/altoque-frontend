@@ -118,7 +118,80 @@ describe('VerifyAccountPage', () => {
     expect(
       screen.getByRole('heading', { name: 'No pudimos verificar tu cuenta' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('El enlace no incluye un token de verificación.')).toBeInTheDocument();
+    expect(screen.getByText('El enlace de verificación no es válido.')).toBeInTheDocument();
     expect(mockedVerifyEmail).not.toHaveBeenCalled();
+  });
+
+  it('traduce INVALID_TOKEN sin mostrar el mensaje técnico del backend', async () => {
+    mockedVerifyEmail.mockRejectedValueOnce({
+      code: 'INVALID_TOKEN',
+      message: 'Invalid token',
+    });
+
+    renderPage('/verificar-cuenta?token=bad-token');
+
+    expect(
+      await screen.findByRole('heading', { name: 'No pudimos verificar tu cuenta' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('El enlace de verificación no es válido.')).toBeInTheDocument();
+    expect(screen.queryByText('Invalid token')).not.toBeInTheDocument();
+  });
+
+  it('usa copy neutro en el éxito y no ofrece volver al inicio', async () => {
+    mockedVerifyEmail.mockResolvedValueOnce({
+      message: 'Email verificado exitosamente',
+      accessToken: 'jwt-neutral',
+    });
+
+    renderPage('/verificar-cuenta?token=valid-token');
+
+    const sub = await screen.findByText(/Tu cuenta ya está activa/);
+    expect(sub).not.toHaveTextContent(/cliente/i);
+    expect(sub).not.toHaveTextContent(/profesional/i);
+    expect(
+      screen.getByRole('button', { name: 'Continuar a la aplicación' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Volver al inicio' })).not.toBeInTheDocument();
+    expect(mockedSetAuthToken).toHaveBeenCalledWith('jwt-neutral');
+  });
+
+  it('muestra "Volver al inicio" solo en error y navega al inicio', async () => {
+    mockedVerifyEmail.mockRejectedValueOnce({
+      code: 'TOKEN_EXPIRED',
+      message: 'expired',
+    });
+
+    renderPage('/verificar-cuenta?token=expired-token');
+
+    await screen.findByRole('heading', { name: 'Este enlace ya no es válido' });
+    const backHome = screen.getByRole('button', { name: 'Volver al inicio' });
+    fireEvent.click(backHome);
+
+    expect(await screen.findByText('Inicio autenticado')).toBeInTheDocument();
+  });
+
+  it('informa ACCOUNT_ALREADY_VERIFIED al reenviar la verificación', async () => {
+    mockedVerifyEmail.mockRejectedValueOnce({
+      code: 'TOKEN_EXPIRED',
+      message: 'expired',
+    });
+    mockedResendVerification.mockRejectedValueOnce({
+      code: 'ACCOUNT_ALREADY_VERIFIED',
+      message: 'Already verified',
+    });
+
+    renderPage('/verificar-cuenta?token=expired-token');
+
+    await screen.findByRole('heading', { name: 'Este enlace ya no es válido' });
+    fireEvent.change(screen.getByLabelText('Email de tu cuenta'), {
+      target: { value: 'ana@example.com' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Reenviar verificación' }));
+
+    expect(
+      await screen.findByText(
+        'La cuenta ya está activa. No es necesario reenviar la verificación.',
+      ),
+    ).toBeInTheDocument();
   });
 });

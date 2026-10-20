@@ -1,32 +1,52 @@
 import { useEffect, useId, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { ClipboardEvent, FormEvent } from 'react';
 import type {
   ApiErrorResponse,
   RegisterClientRequest,
+  RegisterGoogleRequest,
 } from '../../types/auth';
 import { hasResendVerificationAvailable } from '../../types/auth';
-import {
-  getAuthErrorCode,
-  getAuthErrorMessage,
-} from '../../services/authService';
+import { getAuthErrorCode } from '../../services/authService';
+import { mapClientRegistrationError } from '../../utils/authErrorMessages';
+import { sanitizeDni, validateDni } from '../../utils/dni';
+import { decodeGoogleIdToken } from '../../utils/googleIdentity';
 import { PasswordRequirementList } from './PasswordRequirementList';
 
 export interface ClientRegisterFormProps {
   onSubmit: (values: RegisterClientRequest) => Promise<void>;
-  onGoogleSuccess: (idToken: string) => Promise<void>;
+  onGoogleSubmit: (values: RegisterGoogleRequest) => Promise<void>;
   onResendVerification?: (email: string) => Promise<void>;
+  onClearServerError?: () => void;
   isLoading?: boolean;
   serverError?: ApiErrorResponse | null;
 }
 
-type FieldName = 'full_name' | 'email' | 'password';
+type FieldName = 'full_name' | 'email' | 'password' | 'dni';
 type FieldErrors = Partial<Record<FieldName, string>>;
+type GoogleStatus = 'idle' | 'authorizing' | 'ready' | 'expired' | 'unavailable' | 'error';
+type Notice = { type: 'info' | 'error'; message: string };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const RESEND_COOLDOWN_SECONDS = 30;
+const GOOGLE_AUTOCOMPLETE_NOTICE =
+  'Completá contraseña y DNI para terminar tu registro. El nombre y el email de Google no se pueden editar.';
+const GOOGLE_UNAVAILABLE_NOTICE =
+  'El registro con Google no está disponible en este entorno. Podés crear tu cuenta con email.';
+const GOOGLE_GENERIC_ERROR =
+  'No pudimos completar el registro con Google. Intentá nuevamente o continuá con email.';
+const GOOGLE_CANCELLED =
+  'No se completó el acceso con Google. Podés intentarlo nuevamente o continuar con email.';
+const GOOGLE_TOKEN_EXPIRED =
+  'El acceso con Google venció o no es válido. Volvé a tocar «Registrarme con Google» para renovarlo; no se perdió nada de lo que completaste.';
 
 interface GoogleCredentialResponse {
   credential: string;
+}
+
+interface GoogleMomentNotification {
+  isNotDisplayed?: () => boolean;
+  isSkippedMoment?: () => boolean;
+  isDismissedMoment?: () => boolean;
 }
 
 interface GoogleAccountsId {
@@ -34,18 +54,16 @@ interface GoogleAccountsId {
     client_id: string;
     callback: (response: GoogleCredentialResponse) => void;
   }) => void;
-  prompt: () => void;
+  prompt: (callback?: (notification: GoogleMomentNotification) => void) => void;
 }
 
-declare global {
-  interface Window {
-    google?: {
-      accounts?: {
-        id?: GoogleAccountsId;
-      };
+type GoogleWindow = Window & {
+  google?: {
+    accounts?: {
+      id?: GoogleAccountsId;
     };
-  }
-}
+  };
+};
 
 let googleScriptPromise: Promise<void> | null = null;
 
@@ -54,7 +72,7 @@ function loadGoogleScript(): Promise<void> {
     return Promise.reject(new Error('Google Identity Services no está disponible.'));
   }
 
-  if (window.google?.accounts?.id) {
+  if ((window as GoogleWindow).google?.accounts?.id) {
     return Promise.resolve();
   }
 
@@ -148,8 +166,9 @@ function Spinner() {
 
 export function ClientRegisterForm({
   onSubmit,
-  onGoogleSuccess,
+  onGoogleSubmit,
   onResendVerification,
+  onClearServerError,
   isLoading = false,
   serverError = null,
 }: ClientRegisterFormProps) {
@@ -158,13 +177,16 @@ export function ClientRegisterForm({
     full_name: '',
     email: '',
     password: '',
+    dni: '',
   });
   const [touched, setTouched] = useState<Record<FieldName, boolean>>({
     full_name: false,
     email: false,
     password: false,
+    dni: false,
   });
   const [errors, setErrors] = useState<FieldErrors>({});
+  const [localFormError, setLocalFormError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isResending, setIsResending] = useState(false);
@@ -173,30 +195,52 @@ export function ClientRegisterForm({
     message: string;
   } | null>(null);
   const [cooldown, setCooldown] = useState(0);
-  const [isGoogleBusy, setIsGoogleBusy] = useState(false);
-  const [isGoogleDisabled, setIsGoogleDisabled] = useState(false);
-  const [googleNotice, setGoogleNotice] = useState<{
-    type: 'info' | 'error';
-    message: string;
-  } | null>(null);
+  const [method, setMethod] = useState<'email' | 'google'>('email');
+  const [googleStatus, setGoogleStatus] = useState<GoogleStatus>('idle');
+  const [googleToken, setGoogleToken] = useState<string | null>(null);
+  const [identityLocked, setIdentityLocked] = useState(false);
+  const [googleNotice, setGoogleNotice] = useState<Notice | null>(null);
 
+  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim() ?? '';
+  const isGoogleConfigured = Boolean(googleClientId);
   const isBusy = isLoading || isSubmitting;
+  const isAuthorizing = googleStatus === 'authorizing';
+  const requiresGoogleReauth = method === 'google' && googleStatus === 'expired';
+  const isIdentityLocked = method === 'google' && identityLocked;
+
+  const errorMapping = serverError ? mapClientRegistrationError(serverError) : null;
   const resendAvailable = hasResendVerificationAvailable(serverError);
+  const isDuplicateEmail = Boolean(errorMapping?.isDuplicateEmail);
 
   useEffect(() => {
-    if (!serverError?.fields?.length) {
+    if (!serverError) {
       return;
     }
 
+    const mapping = mapClientRegistrationError(serverError);
     const fieldErrors: FieldErrors = {};
-    serverError.fields.forEach((field) => {
-      if (field.field === 'full_name' || field.field === 'email' || field.field === 'password') {
-        fieldErrors[field.field] = field.message;
+    (['full_name', 'email', 'password', 'dni'] as const).forEach((field) => {
+      if (mapping.fieldErrors[field]) {
+        fieldErrors[field] = mapping.fieldErrors[field];
       }
     });
 
     if (Object.keys(fieldErrors).length > 0) {
       setErrors((current) => ({ ...current, ...fieldErrors }));
+    }
+
+    if (mapping.requiresGoogleReauth) {
+      setMethod('google');
+      setGoogleStatus('expired');
+      setGoogleToken(null);
+      setIdentityLocked(true);
+      setGoogleNotice(null);
+    } else if (mapping.isGoogleNotConfigured) {
+      setMethod('email');
+      setGoogleStatus('unavailable');
+      setGoogleToken(null);
+      setIdentityLocked(false);
+      setGoogleNotice(null);
     }
   }, [serverError]);
 
@@ -212,13 +256,16 @@ export function ClientRegisterForm({
 
   const updateField = (field: FieldName, value: string) => {
     setValues((current) => ({ ...current, [field]: value }));
+    setLocalFormError(null);
     if (touched[field]) {
       const message =
         field === 'full_name'
           ? validateName(value)
           : field === 'email'
             ? validateEmail(value)
-            : validatePassword(value);
+            : field === 'password'
+              ? validatePassword(value)
+              : validateDni(value);
       setErrors((current) => ({ ...current, [field]: message }));
     }
   };
@@ -230,8 +277,30 @@ export function ClientRegisterForm({
         ? validateName(values.full_name)
         : field === 'email'
           ? validateEmail(values.email)
-          : validatePassword(values.password);
+          : field === 'password'
+            ? validatePassword(values.password)
+            : validateDni(values.dni);
     setErrors((current) => ({ ...current, [field]: message }));
+  };
+
+  const handleDniChange = (value: string) => {
+    updateField('dni', sanitizeDni(value));
+  };
+
+  const handleDniPaste = (event: ClipboardEvent<HTMLInputElement>) => {
+    const pasted = event.clipboardData?.getData('text') ?? '';
+    if (!pasted) {
+      return;
+    }
+
+    event.preventDefault();
+    const input = event.currentTarget;
+    const start = input.selectionStart ?? values.dni.length;
+    const end = input.selectionEnd ?? start;
+    const next = sanitizeDni(
+      `${values.dni.slice(0, start)}${pasted}${values.dni.slice(end)}`,
+    );
+    updateField('dni', next);
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -241,25 +310,43 @@ export function ClientRegisterForm({
       full_name: validateName(values.full_name),
       email: validateEmail(values.email),
       password: validatePassword(values.password),
+      dni: validateDni(values.dni),
     };
 
-    setTouched({ full_name: true, email: true, password: true });
+    setTouched({ full_name: true, email: true, password: true, dni: true });
     setErrors(nextErrors);
     setResendFeedback(null);
+    setLocalFormError(null);
+    onClearServerError?.();
 
     if (Object.values(nextErrors).some(Boolean)) {
       return;
     }
 
+    if (method === 'google' && !googleToken) {
+      setGoogleStatus('expired');
+      setLocalFormError(GOOGLE_TOKEN_EXPIRED);
+      return;
+    }
+
     setIsSubmitting(true);
     try {
-      await onSubmit({
-        full_name: values.full_name.trim(),
-        email: values.email.trim(),
-        password: values.password,
-      });
+      if (method === 'google' && googleToken) {
+        await onGoogleSubmit({
+          id_token: googleToken,
+          dni: sanitizeDni(values.dni),
+          password: values.password,
+        });
+      } else {
+        await onSubmit({
+          full_name: values.full_name.trim(),
+          email: values.email.trim(),
+          password: values.password,
+          dni: sanitizeDni(values.dni),
+        });
+      }
     } catch {
-      // El contenedor (página) es responsable de mapear el error a `serverError`.
+      // La página es responsable de mapear el error a `serverError`.
     } finally {
       setIsSubmitting(false);
     }
@@ -281,14 +368,25 @@ export function ClientRegisterForm({
       });
       setCooldown(RESEND_COOLDOWN_SECONDS);
     } catch (error) {
-      if (getAuthErrorCode(error) === 'TOO_MANY_RESENDS') {
+      const code = getAuthErrorCode(error);
+      if (code === 'TOO_MANY_RESENDS') {
         setResendFeedback({
           type: 'error',
           message:
             'Alcanzaste el límite de reenvíos. Esperá unos minutos antes de intentar de nuevo.',
         });
+      } else if (code === 'ACCOUNT_ALREADY_VERIFIED') {
+        setResendFeedback({
+          type: 'error',
+          message: 'La cuenta ya está activa. No es necesario reenviar la verificación.',
+        });
       } else {
-        setResendFeedback({ type: 'error', message: getAuthErrorMessage(error) });
+        setResendFeedback({
+          type: 'error',
+          message:
+            mapClientRegistrationError(error).formError ??
+            'No pudimos reenviar la verificación. Intentá nuevamente.',
+        });
       }
     } finally {
       setIsResending(false);
@@ -296,63 +394,75 @@ export function ClientRegisterForm({
   };
 
   const handleGoogleClick = async () => {
-    if (isGoogleDisabled || isGoogleBusy || isBusy) {
+    if (!isGoogleConfigured || isAuthorizing || isBusy) {
       return;
     }
 
-    const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim();
-    if (!googleClientId) {
-      setGoogleNotice({
-        type: 'info',
-        message: 'El registro con Google no está configurado en este entorno.',
-      });
-      setIsGoogleDisabled(true);
-      return;
-    }
-
-    setIsGoogleBusy(true);
+    setGoogleStatus('authorizing');
     setGoogleNotice(null);
+    setLocalFormError(null);
+    onClearServerError?.();
 
     try {
       await loadGoogleScript();
-      const googleId = window.google?.accounts?.id;
+      const googleId = (window as GoogleWindow).google?.accounts?.id;
       if (!googleId) {
         throw new Error('Google Identity Services no está disponible.');
       }
 
       googleId.initialize({
         client_id: googleClientId,
-        callback: async (response) => {
-          try {
-            await onGoogleSuccess(response.credential);
-          } catch (error) {
-            if (getAuthErrorCode(error) === 'GOOGLE_NOT_CONFIGURED') {
-              setIsGoogleDisabled(true);
-              setGoogleNotice({
-                type: 'info',
-                message:
-                  'El registro con Google no está disponible en este entorno. Podés crear tu cuenta con email y contraseña.',
-              });
-            } else {
-              setGoogleNotice({ type: 'error', message: getAuthErrorMessage(error) });
-            }
+        callback: (response) => {
+          const identity = decodeGoogleIdToken(response.credential);
+          if (!identity) {
+            setGoogleStatus('error');
+            setGoogleNotice({ type: 'error', message: GOOGLE_GENERIC_ERROR });
+            return;
           }
+
+          setMethod('google');
+          setGoogleStatus('ready');
+          setGoogleToken(response.credential);
+          setIdentityLocked(true);
+          setGoogleNotice({ type: 'info', message: GOOGLE_AUTOCOMPLETE_NOTICE });
+          setValues((current) => ({
+            ...current,
+            full_name: identity.full_name,
+            email: identity.email,
+          }));
+          setErrors((current) => ({
+            ...current,
+            full_name: undefined,
+            email: undefined,
+          }));
         },
       });
-      googleId.prompt();
-    } catch (error) {
-      setGoogleNotice({
-        type: 'error',
-        message: getAuthErrorMessage(error),
+
+      googleId.prompt((moment) => {
+        if (
+          moment?.isNotDisplayed?.() ||
+          moment?.isSkippedMoment?.() ||
+          moment?.isDismissedMoment?.()
+        ) {
+          setGoogleStatus((current) => (current === 'ready' ? current : 'idle'));
+          setGoogleNotice({ type: 'info', message: GOOGLE_CANCELLED });
+        }
       });
-    } finally {
-      setIsGoogleBusy(false);
+    } catch {
+      setGoogleStatus('error');
+      setGoogleNotice({ type: 'error', message: GOOGLE_GENERIC_ERROR });
     }
   };
 
   const nameErrorId = `${idPrefix}-name-error`;
   const emailErrorId = `${idPrefix}-email-error`;
   const passwordErrorId = `${idPrefix}-password-error`;
+  const dniErrorId = `${idPrefix}-dni-error`;
+  const dniHintId = `${idPrefix}-dni-hint`;
+
+  const displayedFormError = localFormError ?? errorMapping?.formError ?? null;
+  const showFormError = Boolean(displayedFormError) && !isDuplicateEmail;
+  const errorIsInfo = errorMapping?.isGoogleNotConfigured ?? false;
 
   return (
     <form className="card" onSubmit={handleSubmit} noValidate>
@@ -365,13 +475,19 @@ export function ClientRegisterForm({
         type="button"
         className="gbtn"
         onClick={handleGoogleClick}
-        disabled={isGoogleDisabled || isGoogleBusy || isBusy}
+        disabled={!isGoogleConfigured || isAuthorizing || isBusy}
       >
-        {isGoogleBusy ? <Spinner /> : <GoogleIcon />}
-        {isGoogleBusy ? 'Conectando con Google...' : 'Registrarme con Google'}
+        {isAuthorizing ? <Spinner /> : <GoogleIcon />}
+        {isAuthorizing ? 'Conectando con Google...' : 'Registrarme con Google'}
       </button>
 
-      {googleNotice && (
+      {!isGoogleConfigured && (
+        <p className="note" role="status">
+          {GOOGLE_UNAVAILABLE_NOTICE}
+        </p>
+      )}
+
+      {isGoogleConfigured && googleNotice && (
         <p
           className={googleNotice.type === 'error' ? 'err' : 'note'}
           role={googleNotice.type === 'error' ? 'alert' : 'status'}
@@ -385,7 +501,7 @@ export function ClientRegisterForm({
       </div>
 
       <label className="fl" htmlFor={`${idPrefix}-full-name`}>
-        Nombre completo
+        {isIdentityLocked ? 'Nombre de tu cuenta de Google' : 'Nombre completo'}
         <input
           id={`${idPrefix}-full-name`}
           type="text"
@@ -395,6 +511,8 @@ export function ClientRegisterForm({
           onBlur={() => handleBlur('full_name')}
           placeholder="Ej: Martín Gómez"
           autoComplete="name"
+          readOnly={isIdentityLocked}
+          aria-readonly={isIdentityLocked ? 'true' : undefined}
           aria-label="Nombre completo"
           aria-invalid={Boolean(errors.full_name)}
           aria-describedby={errors.full_name ? nameErrorId : undefined}
@@ -407,7 +525,7 @@ export function ClientRegisterForm({
       )}
 
       <label className="fl" htmlFor={`${idPrefix}-email`}>
-        Email
+        {isIdentityLocked ? 'Email de tu cuenta de Google' : 'Email'}
         <input
           id={`${idPrefix}-email`}
           type="email"
@@ -417,12 +535,14 @@ export function ClientRegisterForm({
           onBlur={() => handleBlur('email')}
           placeholder="nombre@email.com"
           autoComplete="email"
+          readOnly={isIdentityLocked}
+          aria-readonly={isIdentityLocked ? 'true' : undefined}
           aria-label="Email"
           aria-invalid={Boolean(errors.email)}
           aria-describedby={errors.email ? emailErrorId : undefined}
         />
       </label>
-      {errors.email && (
+      {errors.email && !isDuplicateEmail && (
         <p className="err" id={emailErrorId} role="alert">
           {errors.email}
         </p>
@@ -467,43 +587,82 @@ export function ClientRegisterForm({
         </p>
       )}
 
-      {resendAvailable && serverError && (
-        <div className="note" role="alert">
-          <p>{serverError.message}</p>
-          <p>
-            Tu cuenta ya existe pero todavía no está verificada. Podés solicitar un nuevo enlace
-            de activación.
-          </p>
-          {resendFeedback && (
-            <p
-              className={resendFeedback.type === 'ok' ? 'ok' : 'err'}
-              role={resendFeedback.type === 'ok' ? 'status' : 'alert'}
-            >
-              {resendFeedback.message}
-            </p>
-          )}
-          <button
-            type="button"
-            className="btn out c sm"
-            onClick={handleResend}
-            disabled={isResending || cooldown > 0 || !onResendVerification}
-          >
-            {isResending
-              ? 'Reenviando...'
-              : cooldown > 0
-                ? `Reenviar en ${cooldown}s`
-                : 'Reenviar verificación'}
-          </button>
-        </div>
-      )}
-
-      {serverError && !resendAvailable && (
-        <p className="err" role="alert">
-          {serverError.message}
+      <label className="fl" htmlFor={`${idPrefix}-dni`}>
+        DNI
+        <input
+          id={`${idPrefix}-dni`}
+          type="text"
+          name="dni"
+          value={values.dni}
+          onChange={(event) => handleDniChange(event.target.value)}
+          onPaste={handleDniPaste}
+          onBlur={() => handleBlur('dni')}
+          placeholder="12345678"
+          inputMode="numeric"
+          autoComplete="off"
+          maxLength={20}
+          aria-label="DNI"
+          aria-invalid={Boolean(errors.dni)}
+          aria-describedby={errors.dni ? `${dniErrorId} ${dniHintId}` : dniHintId}
+        />
+      </label>
+      <p className="hint" id={dniHintId}>
+        Ingresá 7 u 8 números, sin puntos ni espacios.
+      </p>
+      {errors.dni && (
+        <p className="err" id={dniErrorId} role="alert">
+          {errors.dni}
         </p>
       )}
 
-      <button className="go" type="submit" disabled={isBusy}>
+      {isDuplicateEmail && errorMapping && (
+        <div className="note" role="alert">
+          <p>{errorMapping.formError}</p>
+          {resendAvailable && (
+            <>
+              <p>
+                Tu cuenta ya existe pero todavía no está verificada. Podés solicitar un nuevo
+                enlace de activación.
+              </p>
+              {resendFeedback && (
+                <p
+                  className={resendFeedback.type === 'ok' ? 'ok' : 'err'}
+                  role={resendFeedback.type === 'ok' ? 'status' : 'alert'}
+                >
+                  {resendFeedback.message}
+                </p>
+              )}
+              <button
+                type="button"
+                className="btn out c sm"
+                onClick={handleResend}
+                disabled={isResending || cooldown > 0 || !onResendVerification}
+              >
+                {isResending
+                  ? 'Reenviando...'
+                  : cooldown > 0
+                    ? `Reenviar en ${cooldown}s`
+                    : 'Reenviar verificación'}
+              </button>
+            </>
+          )}
+        </div>
+      )}
+
+      {showFormError && (
+        <p
+          className={errorIsInfo ? 'note' : 'err'}
+          role={errorIsInfo ? 'status' : 'alert'}
+        >
+          {displayedFormError}
+        </p>
+      )}
+
+      <button
+        className="go"
+        type="submit"
+        disabled={isBusy || requiresGoogleReauth}
+      >
         {isBusy ? (
           <>
             <Spinner /> Creando cuenta...

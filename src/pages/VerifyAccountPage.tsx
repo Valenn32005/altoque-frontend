@@ -9,6 +9,7 @@ import {
   getAuthErrorMessage,
 } from '../services/authService';
 import { setAuthToken } from '../services/apiClient';
+import { mapProfessionalRegistrationError } from '../utils/authErrorMessages';
 
 type VerificationStatus = 'verifying' | 'success' | 'error';
 
@@ -31,7 +32,7 @@ export function VerifyAccountPage() {
     token ? undefined : 'INVALID_TOKEN',
   );
   const [errorMessage, setErrorMessage] = useState(
-    token ? '' : 'El enlace no incluye un token de verificación.',
+    token ? '' : 'El enlace de verificación no es válido.',
   );
 
   const [email, setEmail] = useState('');
@@ -50,7 +51,7 @@ export function VerifyAccountPage() {
     if (!token) {
       setStatus('error');
       setErrorCode('INVALID_TOKEN');
-      setErrorMessage('El enlace no incluye un token de verificación.');
+      setErrorMessage('El enlace de verificación no es válido.');
       return;
     }
 
@@ -77,8 +78,13 @@ export function VerifyAccountPage() {
         if (!active) {
           return;
         }
-        setErrorCode(getAuthErrorCode(error));
-        setErrorMessage(getAuthErrorMessage(error));
+        const mapping = mapProfessionalRegistrationError(error);
+        setErrorCode(getAuthErrorCode(error) ?? (mapping.code as AuthErrorCode) ?? undefined);
+        setErrorMessage(
+          mapping.formError ??
+            getAuthErrorMessage(error) ??
+            'No pudimos verificar tu cuenta. Intentá nuevamente.',
+        );
         setStatus('error');
       });
 
@@ -104,14 +110,27 @@ export function VerifyAccountPage() {
         message: 'Te enviamos un nuevo correo de verificación. Revisá tu bandeja de entrada.',
       });
     } catch (error) {
-      if (getAuthErrorCode(error) === 'TOO_MANY_RESENDS') {
+      const code = getAuthErrorCode(error);
+      const mapping = mapProfessionalRegistrationError(error);
+
+      if (code === 'TOO_MANY_RESENDS') {
         setResendFeedback({
           type: 'error',
           message:
             'Alcanzaste el límite de reenvíos. Esperá unos minutos antes de solicitar otro correo.',
         });
+      } else if (code === 'ACCOUNT_ALREADY_VERIFIED') {
+        setResendFeedback({
+          type: 'error',
+          message: 'La cuenta ya está activa. No es necesario reenviar la verificación.',
+        });
       } else {
-        setResendFeedback({ type: 'error', message: getAuthErrorMessage(error) });
+        setResendFeedback({
+          type: 'error',
+          message:
+            mapping.formError ??
+            'No pudimos reenviar la verificación. Intentá nuevamente.',
+        });
       }
     } finally {
       setIsResending(false);
@@ -123,7 +142,9 @@ export function VerifyAccountPage() {
   const errorDetail =
     errorCode === 'TOKEN_EXPIRED'
       ? 'El enlace venció o ya fue utilizado. Podés solicitar un nuevo correo de verificación.'
-      : errorMessage;
+      : errorCode === 'INVALID_TOKEN'
+        ? 'El enlace de verificación no es válido.'
+        : errorMessage;
 
   return (
     <div className="reg-page">
@@ -146,8 +167,8 @@ export function VerifyAccountPage() {
               </div>
               <h2>¡Cuenta verificada!</h2>
               <p className="sub">
-                Tu cuenta ya está activa y tu sesión se inició automáticamente. Ya podés publicar
-                solicitudes y contratar profesionales.
+                Tu cuenta ya está activa y tu sesión se inició automáticamente. Ya podés
+                continuar en AlToque.
               </p>
               <button className="go" type="button" onClick={() => navigate('/')}>
                 Continuar a la aplicación
@@ -188,15 +209,13 @@ export function VerifyAccountPage() {
                 </button>
               </form>
 
-              <p className="sub">
-                También podés volver al formulario de registro.
-              </p>
+              <p className="sub">También podés volver al inicio.</p>
               <button
                 type="button"
                 className="btn out c sm"
-                onClick={() => navigate('/registro/cliente')}
+                onClick={() => navigate('/')}
               >
-                Ir al registro de cliente
+                Volver al inicio
               </button>
             </>
           )}

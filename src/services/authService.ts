@@ -5,12 +5,17 @@ import type {
   ApiFieldError,
   AuthErrorCode,
   AuthServiceContract,
+  ProfessionalGoogleRegisterRequest,
+  ProfessionalGoogleRegisterResponse,
+  ProfessionalRegisterRequest,
+  ProfessionalRegisterResponse,
   RegisterClientRequest,
   RegisterClientResponse,
   RegisterGoogleRequest,
   RegisterGoogleResponse,
   ResendVerificationRequest,
   ResendVerificationResponse,
+  Trade,
   VerifyEmailRequest,
   VerifyEmailResponse,
 } from '../types/auth';
@@ -87,6 +92,43 @@ export const authService: AuthServiceContract = {
     try {
       const response = await apiClient.post<RegisterGoogleResponse>(
         '/api/v1/register/google',
+        data,
+      );
+      return response.data;
+    } catch (error) {
+      mapError(error);
+    }
+  },
+
+  async listTrades(): Promise<Trade[]> {
+    try {
+      const response = await apiClient.get<Trade[]>('/api/v1/trades');
+      return response.data;
+    } catch (error) {
+      mapError(error);
+    }
+  },
+
+  async registerProfessional(
+    data: ProfessionalRegisterRequest,
+  ): Promise<ProfessionalRegisterResponse> {
+    try {
+      const response = await apiClient.post<ProfessionalRegisterResponse>(
+        '/api/v1/register/professional',
+        data,
+      );
+      return response.data;
+    } catch (error) {
+      mapError(error);
+    }
+  },
+
+  async registerProfessionalWithGoogle(
+    data: ProfessionalGoogleRegisterRequest,
+  ): Promise<ProfessionalGoogleRegisterResponse> {
+    try {
+      const response = await apiClient.post<ProfessionalGoogleRegisterResponse>(
+        '/api/v1/register/professional/google',
         data,
       );
       return response.data;

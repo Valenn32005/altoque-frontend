@@ -30,6 +30,10 @@ describe('PasswordRequirementList', () => {
     expect(requirement('Al menos una letra minúscula')).toHaveAttribute('data-state', 'met');
     expect(requirement('Solo caracteres permitidos (/ # $ %)')).toHaveAttribute(
       'data-state',
+      'met',
+    );
+    expect(requirement('Al menos un carácter especial (/ # $ %)')).toHaveAttribute(
+      'data-state',
       'pending',
     );
 
@@ -49,10 +53,14 @@ describe('PasswordRequirementList', () => {
     );
   });
 
-  it('no considera cumplido el requisito de caracteres sin un símbolo permitido', () => {
+  it('separa el carácter especial del conjunto de caracteres permitidos', () => {
     render(<PasswordRequirementList password="Password123" />);
 
     expect(requirement('Solo caracteres permitidos (/ # $ %)')).toHaveAttribute(
+      'data-state',
+      'met',
+    );
+    expect(requirement('Al menos un carácter especial (/ # $ %)')).toHaveAttribute(
       'data-state',
       'pending',
     );

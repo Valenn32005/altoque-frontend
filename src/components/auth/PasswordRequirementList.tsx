@@ -29,9 +29,14 @@ export function getPasswordRequirements(password: string): Requirement[] {
       met: /[a-z]/.test(password),
     },
     {
+      id: 'special-character',
+      label: 'Al menos un carácter especial (/ # $ %)',
+      met: hasSpecialCharacter,
+    },
+    {
       id: 'allowed-characters',
       label: 'Solo caracteres permitidos (/ # $ %)',
-      met: allowedCharacters && hasSpecialCharacter,
+      met: allowedCharacters,
     },
   ];
 }

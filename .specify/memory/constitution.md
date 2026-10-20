@@ -1,8 +1,9 @@
 <!--
 Sync Impact Report:
-- Version change: 1.1.0 → 1.1.1 (PATCH: Refinement of UI reference path in Principle VI)
-- Modified principles:
-  - Principle VI. Visual Fidelity & UI Reference Compliance (NON-NEGOTIABLE): Removed deprecated path 'docs/design/base.html'; established 'docs/ui-reference/base.html' as the sole canonical reference.
+- Version change: 1.1.1 → 1.2.0 (MINOR: Technical stack updated to React 19)
+- Modified principles: None (Principles I-VI remain unchanged).
+- Modified sections:
+  - Technical Stack & Standards: React 18 → React 19, matching the installed dependency and the implementation plan.
 - Added sections: None
 - Removed sections: None
 - Follow-up TODOs: None
@@ -48,7 +49,7 @@ Toda pantalla, vista y componente del frontend DEBE seguir estrictamente el form
 ## Technical Stack & Standards
 
 - **Lenguaje:** TypeScript (modo estricto)
-- **Librería UI:** React 18
+- **Librería UI:** React 19
 - **Estilos:** Tailwind CSS / CSS modular
 - **Bundler / Build Tool:** Vite (propuesta a confirmar)
 - **Cliente HTTP:** Axios / Fetch nativo (propuesta a confirmar: Axios)
@@ -60,4 +61,4 @@ Toda pantalla, vista y componente del frontend DEBE seguir estrictamente el form
 - Esta constitución rige todas las decisiones de diseño, especificaciones, planes y código del frontend de AlToque.
 - Cualquier excepción a estos principios debe justificarse explícitamente en la sección de Complexity Tracking del plan de implementación.
 
-**Version**: 1.1.1 | **Ratified**: 2026-10-15 | **Last Amended**: 2026-10-19
+**Version**: 1.2.0 | **Ratified**: 2026-10-15 | **Last Amended**: 2026-10-20

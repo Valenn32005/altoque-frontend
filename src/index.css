@@ -55,10 +55,40 @@
 }
 
 /* ==========================================================================
-   Registro de cliente / verificación de cuenta
-   Clases y tokens tomados de docs/ui-reference/base.html (Principio VI).
+   Registro unificado de cliente / profesional y verificación de cuenta
+   Clases y tokens tomados de docs/ui-reference/AlToque_flujo_completo_v2.html.
    ========================================================================== */
 
+/* Vista unificada de registro: selector de rol y formulario en la misma capa. */
+.reg-choose,
+.reg-view {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+}
+
+.reg-choose {
+  background: var(--page);
+  color: var(--ink);
+}
+
+.reg-view {
+  --accent: var(--cred);
+  --on-accent: var(--on-c);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Identidad visual de Profesional (azul) */
+.reg-view.reg-pro {
+  --accent: var(--cblue);
+  --on-accent: #ffffff;
+  --ctint: var(--tint-b);
+  --cdeep: var(--blue);
+}
+
+/* Página de verificación: tarjeta centrada sobre el fondo de marca. */
 .reg-page {
   --accent: var(--cred);
   --on-accent: var(--on-c);
@@ -68,6 +98,364 @@
   color: var(--on-accent);
   border-radius: 20px;
   padding: clamp(32px, 5vw, 64px) clamp(16px, 5vw, 72px);
+}
+
+.reg-page.reg-pro {
+  --accent: var(--cblue);
+  --on-accent: #ffffff;
+  --ctint: var(--tint-b);
+  --cdeep: var(--blue);
+}
+
+.reg-choose .logo,
+.reg-view .logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  font-size: 26px;
+  line-height: 1;
+  color: #035C97;
+}
+
+.reg-choose .logo .mark,
+.reg-view .logo .mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 15px;
+  background: #035C97;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.reg-choose .logo .mark svg,
+.reg-view .logo .mark svg {
+  width: 24px;
+  height: 24px;
+  stroke: #ffffff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.reg-view .logo.inv {
+  color: #ffffff;
+}
+
+.reg-view .logo.inv .mark {
+  background: #ffffff;
+}
+
+.reg-view .logo.inv .mark svg {
+  stroke: #035C97;
+}
+
+.reg-view .back,
+.reg-choose .back {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: var(--on-accent);
+  background: transparent;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  z-index: 8;
+}
+
+.reg-choose .back {
+  color: var(--ink);
+  background: var(--page);
+}
+
+.reg-view .back:hover,
+.reg-choose .back:hover {
+  background: rgba(128, 128, 128, 0.22);
+}
+
+.brand-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent);
+  pointer-events: none;
+  z-index: 6;
+}
+
+.reg-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: 76px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: flex;
+  padding: 8px clamp(16px, 5vw, 96px) 24px;
+}
+
+/* Selector de rol: misma ventana que el formulario, según la maqueta. */
+.chw {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.chtop {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 76px;
+  padding: 0 24px 0 76px;
+}
+
+.chm {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 16px 14px;
+}
+
+.chm h1 {
+  flex: none;
+  text-align: center;
+  font-size: clamp(26px, 3.4vw, 36px);
+  margin: 0 0 18px;
+}
+
+.cards {
+  flex: 1;
+  min-height: 360px;
+  display: grid;
+  grid-template-columns: 1.45fr 0.85fr;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 18px;
+  padding: 6px;
+  transition: grid-template-columns 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cards[data-a="p"] {
+  grid-template-columns: 0.85fr 1.45fr;
+}
+
+.k {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  padding: clamp(28px, 4vw, 48px);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  color: #ffffff;
+  min-height: 0;
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.45s ease,
+    box-shadow 0.45s ease,
+    opacity 0.45s ease;
+}
+
+.k::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 18, 28, 0.42);
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.k > * {
+  position: relative;
+  z-index: 2;
+}
+
+.k.c {
+  background: var(--cred);
+  color: var(--on-c);
+}
+
+.k.p {
+  background: var(--cblue);
+  color: #ffffff;
+}
+
+.cards[data-a="c"] .k.c {
+  transform: translateY(-4px) scale(1);
+  box-shadow: 0 22px 44px -12px rgba(23, 128, 82, 0.45);
+  filter: brightness(1.03);
+}
+
+.cards[data-a="p"] .k.p {
+  transform: translateY(-4px) scale(1);
+  box-shadow: 0 22px 44px -12px rgba(3, 92, 151, 0.48);
+  filter: brightness(1.03);
+}
+
+.cards:not([data-a="c"]) .k.c,
+.cards:not([data-a="p"]) .k.p {
+  transform: scale(0.965);
+  filter: saturate(0.75) brightness(0.72);
+}
+
+.cards:not([data-a="c"]) .k.c::after,
+.cards:not([data-a="p"]) .k.p::after {
+  opacity: 1;
+}
+
+.k .lb {
+  font-size: 13px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.22);
+  align-self: flex-start;
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+  backdrop-filter: blur(4px);
+}
+
+.k h2 {
+  font-size: clamp(24px, 3.2vw, 36px);
+  max-width: 82%;
+  color: #ffffff;
+  transition: transform 0.4s ease;
+}
+
+.k svg.bg {
+  position: absolute;
+  right: -2%;
+  top: 6%;
+  width: clamp(130px, 26vmin, 300px);
+  height: auto;
+  opacity: 0.16;
+  pointer-events: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  z-index: 1;
+  transition:
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s ease;
+}
+
+.cards[data-a="c"] .k.c svg.bg,
+.cards[data-a="p"] .k.p svg.bg {
+  transform: scale(1.08) rotate(-4deg);
+  opacity: 0.26;
+}
+
+.k .det {
+  margin-top: auto;
+  padding-top: 24px;
+  max-height: 640px;
+  overflow: hidden;
+  transition:
+    max-height 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.35s ease,
+    transform 0.4s ease,
+    padding 0.35s ease;
+  transform: translateY(0);
+}
+
+.k ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  font-size: 16px;
+}
+
+.k li {
+  display: flex;
+  gap: 10px;
+}
+
+.k li::before {
+  content: "✓";
+  font-weight: 700;
+  opacity: 0.9;
+}
+
+.k .pick {
+  margin-top: 22px;
+  background: #ffffff;
+  color: #1a1a1a;
+  border: 0;
+  border-radius: 999px;
+  padding: 14px 26px;
+  font-weight: 700;
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.k .pick:hover {
+  transform: translateX(4px) scale(1.02);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.22);
+}
+
+.k .pick:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.cards:not([data-a="c"]) .k.c .det,
+.cards:not([data-a="p"]) .k.p .det {
+  max-height: 0;
+  opacity: 0;
+  padding-top: 0;
+  transform: translateY(12px);
+}
+
+.chf {
+  flex: none;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+  margin: 12px 0 0;
+}
+
+.chin {
+  font-size: 14px;
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.chin:hover {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+.k .tap {
+  display: none;
 }
 
 .reg-lay {
@@ -210,6 +598,60 @@
   }
 }
 
+@media (max-width: 700px) {
+  .cards,
+  .cards[data-a="p"] {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+  }
+
+  .k {
+    padding: 22px;
+    border-radius: 20px;
+  }
+
+  .k h2 {
+    font-size: clamp(22px, 6vw, 28px);
+    max-width: 85%;
+  }
+
+  .chm {
+    flex: none;
+    padding: 0 12px 16px;
+  }
+
+  .cards {
+    flex: none;
+    min-height: 0;
+  }
+
+  .chw {
+    overflow: auto;
+  }
+
+  .chf {
+    flex: none;
+  }
+
+  .cards:not([data-a="c"]) .k.c .tap,
+  .cards:not([data-a="p"]) .k.p .tap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.85);
+    position: relative;
+    z-index: 2;
+  }
+
+  .cards:not([data-a="c"]) .k.c .tap::after,
+  .cards:not([data-a="p"]) .k.p .tap::after {
+    content: "↓";
+  }
+}
+
 @media (max-width: 520px) {
   .card-wrap {
     margin-top: 96px;
@@ -301,6 +743,91 @@
   margin: 0;
   accent-color: var(--accent, var(--cred));
   cursor: pointer;
+}
+
+/* Selector múltiple de oficios (portado de la referencia visual) */
+.dd {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--field);
+  color: var(--ink);
+  text-align: left;
+  font-size: 16px;
+}
+
+.dd:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  background: var(--tint-b);
+  color: var(--link);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ph {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 16px;
+}
+
+.list {
+  display: none;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 6px 12px;
+  margin: -8px 0 14px;
+  background: var(--card);
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.list.open {
+  display: block;
+}
+
+.list label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 0;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.list label input {
+  accent-color: var(--accent, var(--cred));
+}
+
+.reg-pro .req li[data-state="met"] {
+  color: var(--cdeep);
+}
+
+.reg-pro .req li[data-state="met"]::before {
+  color: var(--accent);
+}
+
+.reg-pro .btn.out.c {
+  color: var(--cdeep);
+  border-color: var(--cdeep);
 }
 
 .go {

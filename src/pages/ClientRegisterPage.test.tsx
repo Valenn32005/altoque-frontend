@@ -1,8 +1,14 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { vi } from 'vitest';
+import { afterEach, vi } from 'vitest';
 import { ClientRegisterPage } from './ClientRegisterPage';
 import { authService } from '../services/authService';
+import { setAuthToken } from '../services/apiClient';
+
+vi.mock('../services/apiClient', () => ({
+  default: {},
+  setAuthToken: vi.fn(),
+}));
 
 vi.mock('../services/authService', async () => {
   const actual =
@@ -19,6 +25,37 @@ vi.mock('../services/authService', async () => {
 });
 
 const mockedRegisterClient = vi.mocked(authService.registerClient);
+const mockedRegisterWithGoogle = vi.mocked(authService.registerWithGoogle);
+const mockedSetAuthToken = vi.mocked(setAuthToken);
+
+function toBase64Url(value: string): string {
+  const bytes = new TextEncoder().encode(value);
+  const binary = Array.from(bytes)
+    .map((byte) => String.fromCharCode(byte))
+    .join('');
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+const GOOGLE_TOKEN = `${toBase64Url('{"alg":"none"}')}.${toBase64Url(
+  JSON.stringify({ name: 'Martín Gómez', email: 'martin@example.com' }),
+)}.signature`;
+
+function installGoogle() {
+  let credentialCallback: ((response: { credential: string }) => void) | undefined;
+  const initialize = vi.fn(
+    (config: { callback: (response: { credential: string }) => void }) => {
+      credentialCallback = config.callback;
+    },
+  );
+  const prompt = vi.fn();
+  window.google = { accounts: { id: { initialize, prompt } } };
+
+  return {
+    initialize,
+    prompt,
+    deliverCredential: () => credentialCallback?.({ credential: GOOGLE_TOKEN }),
+  };
+}
 
 function renderPage() {
   render(
@@ -41,6 +78,9 @@ function fillValidFields() {
   fireEvent.change(screen.getByLabelText('Contraseña'), {
     target: { value: 'Password123#' },
   });
+  fireEvent.change(screen.getByLabelText('DNI'), {
+    target: { value: '12345678' },
+  });
 }
 
 describe('ClientRegisterPage', () => {
@@ -48,17 +88,22 @@ describe('ClientRegisterPage', () => {
     vi.clearAllMocks();
   });
 
+  afterEach(() => {
+    delete window.google;
+    vi.unstubAllEnvs();
+  });
+
   it('muestra el panel informativo de cliente y el formulario', () => {
     renderPage();
 
-    expect(screen.getByText('Cliente')).toBeInTheDocument();
+    expect(screen.getByText('Soy cliente')).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: 'Necesito resolver un problema en casa' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Registro de cliente' })).toBeInTheDocument();
   });
 
-  it('transiciona a la vista de confirmación tras un registro exitoso', async () => {
+  it('envía el DNI en el alta con email, sin guardar sesión', async () => {
     mockedRegisterClient.mockResolvedValueOnce({
       user_id: 42,
       message: 'Registro exitoso',
@@ -73,12 +118,93 @@ describe('ClientRegisterPage', () => {
         full_name: 'Juan Pérez',
         email: 'juan.perez@example.com',
         password: 'Password123#',
+        dni: '12345678',
       });
     });
+    expect(mockedSetAuthToken).not.toHaveBeenCalled();
 
     expect(
       await screen.findByRole('heading', { name: 'Revisá tu correo' }),
     ).toBeInTheDocument();
     expect(screen.getByText('juan.perez@example.com')).toBeInTheDocument();
+  });
+
+  it('crea la cuenta recién al enviar el formulario completo con Google y guarda sesión', async () => {
+    vi.stubEnv('VITE_GOOGLE_CLIENT_ID', 'test-client-id');
+    const google = installGoogle();
+    mockedRegisterWithGoogle.mockResolvedValueOnce({
+      user_id: 202,
+      full_name: 'Martín Gómez',
+      email: 'martin@example.com',
+      profile_photo_url: 'https://lh3.googleusercontent.com/photo.jpg',
+      access_token: 'jwt-google-client',
+    });
+
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: 'Registrarme con Google' }));
+
+    await waitFor(() => {
+      expect(google.initialize).toHaveBeenCalled();
+      expect(google.prompt).toHaveBeenCalled();
+    });
+
+    await act(async () => {
+      google.deliverCredential();
+    });
+
+    expect(mockedRegisterWithGoogle).not.toHaveBeenCalled();
+    expect(mockedSetAuthToken).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('Nombre completo')).toHaveValue('Martín Gómez');
+    expect(screen.getByLabelText('Nombre completo')).toHaveAttribute('readonly');
+    expect(screen.getByLabelText('Email')).toHaveAttribute('readonly');
+
+    fireEvent.change(screen.getByLabelText('Contraseña'), {
+      target: { value: 'Password123#' },
+    });
+    fireEvent.change(screen.getByLabelText('DNI'), {
+      target: { value: '12345678' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
+
+    await waitFor(() => {
+      expect(mockedRegisterWithGoogle).toHaveBeenCalledWith({
+        id_token: GOOGLE_TOKEN,
+        dni: '12345678',
+        password: 'Password123#',
+      });
+    });
+
+    const payload = mockedRegisterWithGoogle.mock.calls[0][0] as unknown as Record<
+      string,
+      unknown
+    >;
+    expect(payload).not.toHaveProperty('full_name');
+    expect(payload).not.toHaveProperty('email');
+    expect(payload).not.toHaveProperty('profile_photo_url');
+    expect(mockedSetAuthToken).toHaveBeenCalledWith('jwt-google-client');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Tu cuenta ya está activa.' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Revisá tu correo' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/completar perfil/i)).not.toBeInTheDocument();
+    expect(document.querySelector('img')).not.toBeInTheDocument();
+  });
+
+  it('muestra el error de DNI del backend bajo el campo y conserva los datos', async () => {
+    mockedRegisterClient.mockRejectedValueOnce({
+      code: 'DNI_ALREADY_REGISTERED',
+      message: 'Technical backend message',
+      fields: [{ field: 'dni', message: 'Technical backend message' }],
+    });
+
+    renderPage();
+    fillValidFields();
+    fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
+
+    expect(await screen.findByText('Ya existe una cuenta con ese DNI.')).toBeInTheDocument();
+    expect(screen.queryByText('Technical backend message')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('DNI')).toHaveValue('12345678');
+    expect(screen.getByLabelText('Email')).toHaveValue('juan.perez@example.com');
   });
 });

@@ -5,6 +5,12 @@ import { ClientRegisterPage } from './ClientRegisterPage';
 import { authService } from '../services/authService';
 import { setAuthToken } from '../services/apiClient';
 
+const { mockEstablishSession } = vi.hoisted(() => ({ mockEstablishSession: vi.fn() }));
+
+vi.mock('../hooks/useAuth', () => ({
+  useAuth: () => ({ establishSession: mockEstablishSession }),
+}));
+
 vi.mock('../services/apiClient', () => ({
   default: {},
   setAuthToken: vi.fn(),
@@ -181,7 +187,15 @@ describe('ClientRegisterPage', () => {
     expect(payload).not.toHaveProperty('full_name');
     expect(payload).not.toHaveProperty('email');
     expect(payload).not.toHaveProperty('profile_photo_url');
-    expect(mockedSetAuthToken).toHaveBeenCalledWith('jwt-google-client');
+    expect(mockEstablishSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 202,
+        fullName: 'Martín Gómez',
+        email: 'martin@example.com',
+        profilePhotoUrl: 'https://lh3.googleusercontent.com/photo.jpg',
+        token: 'jwt-google-client',
+      }),
+    );
 
     expect(
       await screen.findByRole('heading', { name: 'Tu cuenta ya está activa.' }),

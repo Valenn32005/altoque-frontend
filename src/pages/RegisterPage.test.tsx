@@ -4,6 +4,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { RegisterPage } from './RegisterPage';
 import { authService } from '../services/authService';
 
+const { mockEstablishSession } = vi.hoisted(() => ({ mockEstablishSession: vi.fn() }));
+
+vi.mock('../hooks/useAuth', () => ({
+  useAuth: () => ({ establishSession: mockEstablishSession }),
+}));
+
 vi.mock('../services/apiClient', () => ({
   default: {},
   setAuthToken: vi.fn(),

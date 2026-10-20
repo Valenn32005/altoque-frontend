@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { AuthProvider } from './AuthContext';
 import { useAuth } from '../hooks/useAuth';
 import { authService } from '../services/authService';
-import { SESSION_STORAGE_KEY } from '../services/apiClient';
+import { SESSION_STORAGE_KEY, setAuthToken, getAuthToken } from '../services/apiClient';
 import type { LoginResponse, UserSession } from '../types/auth';
 
 vi.mock('../services/authService', async (importOriginal) => {
@@ -46,7 +46,8 @@ const storedSession: UserSession = {
 
 /** Componente sonda que expone el contexto de auth para aserciones. */
 function AuthProbe() {
-  const { user, isAuthenticated, isInitializing, login, loginWithGoogle, logout } = useAuth();
+  const { user, isAuthenticated, isInitializing, login, loginWithGoogle, establishSession, logout } =
+    useAuth();
 
   return (
     <div>
@@ -57,6 +58,18 @@ function AuthProbe() {
         login
       </button>
       <button onClick={() => void loginWithGoogle('google-id-token')}>google</button>
+      <button
+        onClick={() =>
+          establishSession({
+            id: 1,
+            fullName: 'Ana Registro',
+            email: 'ana@ejemplo.com',
+            token: 'jwt-registro',
+          })
+        }
+      >
+        establish
+      </button>
       <button onClick={logout}>logout</button>
     </div>
   );
@@ -133,6 +146,49 @@ describe('AuthContext', () => {
     );
     expect(mockAuthService.clearSession).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId('user-name').textContent).toBe('invitado');
+  });
+
+  it('logout también limpia el token persistido por el flujo de registro', async () => {
+    const user = userEvent.setup();
+    mockAuthService.getStoredSession.mockReturnValue(storedSession);
+    // Escenario: el usuario se registró (flujo de registro guarda su token)
+    // y luego inicia sesión con el flujo de login.
+    setAuthToken('token-del-registro');
+
+    renderWithProvider();
+    await waitFor(() => expect(screen.getByTestId('is-authenticated').textContent).toBe('true'));
+
+    await user.click(screen.getByText('logout'));
+
+    await waitFor(() =>
+      expect(screen.getByTestId('is-authenticated').textContent).toBe('false'),
+    );
+    expect(getAuthToken()).toBeNull();
+  });
+
+  it('establishSession persiste la sesión, sincroniza el token y actualiza el estado', async () => {
+    const user = userEvent.setup();
+
+    renderWithProvider();
+    await waitFor(() =>
+      expect(screen.getByTestId('is-initializing').textContent).toBe('false'),
+    );
+
+    await user.click(screen.getByText('establish'));
+
+    await waitFor(() => expect(screen.getByTestId('is-authenticated').textContent).toBe('true'));
+    expect(screen.getByTestId('user-name').textContent).toBe('Ana Registro');
+    expect(mockAuthService.saveSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 1,
+        fullName: 'Ana Registro',
+        email: 'ana@ejemplo.com',
+        token: 'jwt-registro',
+        profilePhotoUrl: null,
+      }),
+    );
+    // La clave legada del registro queda sincronizada para el interceptor.
+    expect(getAuthToken()).toBe('jwt-registro');
   });
 
   it('loginWithGoogle persiste la sesión federada', async () => {

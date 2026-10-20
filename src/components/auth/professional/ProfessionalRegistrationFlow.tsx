@@ -13,7 +13,10 @@ import type {
   ResendFeedback,
 } from '../../../types/professionalRegistration';
 import { authService } from '../../../services/authService';
-import { setAuthToken } from '../../../services/apiClient';
+import {
+  savePendingRegistrationUser,
+} from '../../../services/pendingRegistration';
+import { useAuth } from '../../../hooks/useAuth';
 import { mapProfessionalRegistrationError } from '../../../utils/authErrorMessages';
 import {
   buildDeclarationText,
@@ -60,6 +63,7 @@ type AccountField = 'full_name' | 'email' | 'password' | 'dni';
  */
 export function ProfessionalRegistrationFlow() {
   const navigate = useNavigate();
+  const { establishSession } = useAuth();
   const catalog = useTradesCatalog();
 
   const [step, setStep] = useState<ProfessionalRegistrationStep>(1);
@@ -280,7 +284,15 @@ export function ProfessionalRegistrationFlow() {
           declaration_accepted: true,
         });
 
-        setAuthToken(response.access_token);
+        // La cuenta de Google ya está activa: la sesión se establece al
+        // instante y queda reflejada en el `AuthContext` (Header).
+        establishSession({
+          id: response.user_id,
+          fullName: response.full_name,
+          email: response.email,
+          profilePhotoUrl: response.profile_photo_url ?? null,
+          token: response.access_token,
+        });
         setRegisteredEmail(response.email);
         setIsActiveAccount(true);
       } else {
@@ -294,6 +306,13 @@ export function ProfessionalRegistrationFlow() {
         };
         const response = await authService.registerProfessional(payload);
 
+        // La verificación por email devuelve solo un token: guardamos los
+        // datos del usuario para poder establecer la sesión al activar.
+        savePendingRegistrationUser({
+          id: response.user_id,
+          fullName: payload.full_name,
+          email: payload.email,
+        });
         setRegisteredEmail(response.email);
         setIsActiveAccount(false);
       }
@@ -306,6 +325,7 @@ export function ProfessionalRegistrationFlow() {
   }, [
     applyError,
     declarationAccepted,
+    establishSession,
     google.idToken,
     method,
     selectedCodes,

@@ -3,12 +3,13 @@ import type { FormEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CheckCircle2 } from 'lucide-react';
 import type { AuthErrorCode, VerifyEmailResponse } from '../types/auth';
-import {
-  authService,
-  getAuthErrorCode,
-  getAuthErrorMessage,
-} from '../services/authService';
+import { authService, getAuthErrorCode, getAuthErrorMessage } from '../services/authService';
 import { setAuthToken } from '../services/apiClient';
+import {
+  clearPendingRegistrationUser,
+  consumePendingRegistrationUser,
+} from '../services/pendingRegistration';
+import { useAuth } from '../hooks/useAuth';
 import { mapProfessionalRegistrationError } from '../utils/authErrorMessages';
 
 type VerificationStatus = 'verifying' | 'success' | 'error';
@@ -24,6 +25,7 @@ function Spinner() {
 
 export function VerifyAccountPage() {
   const navigate = useNavigate();
+  const { establishSession } = useAuth();
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
 
@@ -71,7 +73,17 @@ export function VerifyAccountPage() {
         if (!active) {
           return;
         }
-        setAuthToken(response.accessToken);
+        // Si el registro guardó los datos del usuario, la sesión se establece
+        // completa en el `AuthContext` (Header) y no solo el token en el
+        // `apiClient`. En el caso contrario (enlace abierto en otro navegador)
+        // se mantiene el comportamiento legado de solo-token.
+        const pending = consumePendingRegistrationUser();
+        if (pending) {
+          establishSession({ ...pending, token: response.accessToken });
+        } else {
+          clearPendingRegistrationUser();
+          setAuthToken(response.accessToken);
+        }
         setStatus('success');
       })
       .catch((error: unknown) => {
@@ -91,7 +103,7 @@ export function VerifyAccountPage() {
     return () => {
       active = false;
     };
-  }, [token]);
+  }, [token, establishSession]);
 
   const handleResend = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

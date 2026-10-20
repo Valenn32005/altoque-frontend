@@ -6,7 +6,8 @@ import type {
   RegisterGoogleRequest,
 } from '../../types/auth';
 import { authService, toApiErrorResponse } from '../../services/authService';
-import { setAuthToken } from '../../services/apiClient';
+import { savePendingRegistrationUser } from '../../services/pendingRegistration';
+import { useAuth } from '../../hooks/useAuth';
 import { ClientRegisterForm } from './ClientRegisterForm';
 import { VerificationNotice } from './VerificationNotice';
 
@@ -16,6 +17,7 @@ import { VerificationNotice } from './VerificationNotice';
  */
 export function ClientRegistrationFlow() {
   const navigate = useNavigate();
+  const { establishSession } = useAuth();
   const [registeredEmail, setRegisteredEmail] = useState<string | null>(null);
   const [isActiveAccount, setIsActiveAccount] = useState(false);
   const [serverError, setServerError] = useState<ApiErrorResponse | null>(null);
@@ -23,7 +25,14 @@ export function ClientRegistrationFlow() {
   const handleSubmit = async (values: RegisterClientRequest) => {
     setServerError(null);
     try {
-      await authService.registerClient(values);
+      const response = await authService.registerClient(values);
+      // La verificación por email devuelve solo un token: guardamos los datos
+      // del usuario para poder establecer la sesión al activar la cuenta.
+      savePendingRegistrationUser({
+        id: response.user_id,
+        fullName: values.full_name,
+        email: values.email,
+      });
       setRegisteredEmail(values.email);
       setIsActiveAccount(false);
     } catch (error) {
@@ -35,7 +44,15 @@ export function ClientRegistrationFlow() {
     setServerError(null);
     try {
       const response = await authService.registerWithGoogle(values);
-      setAuthToken(response.access_token);
+      // La cuenta de Google ya está activa: la sesión se establece al instante
+      // y queda reflejada en el `AuthContext` (Header).
+      establishSession({
+        id: response.user_id,
+        fullName: response.full_name,
+        email: response.email,
+        profilePhotoUrl: response.profile_photo_url ?? null,
+        token: response.access_token,
+      });
       setRegisteredEmail(response.email);
       setIsActiveAccount(true);
     } catch (error) {

@@ -36,6 +36,9 @@ export function useTradesCatalog(): UseTradesCatalogResult {
   const requestId = useRef(0);
 
   useEffect(() => {
+    // React StrictMode invoca setup->cleanup->setup en desarrollo: el flag
+    // debe restablecerse en cada setup para no descartar resultados válidos.
+    mounted.current = true;
     return () => {
       mounted.current = false;
     };

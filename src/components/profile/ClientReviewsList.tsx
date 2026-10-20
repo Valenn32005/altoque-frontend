@@ -1,7 +1,16 @@
+import { useState } from 'react';
 import type { ClientReview } from '../../types/clientProfile';
+
+/** Cantidad de reseñas visibles al ingresar (las más recientes). */
+const VISIBLE_REVIEWS_LIMIT = 5;
+
+/** Tope de reseñas acumuladas por perfil que retorna el backend. */
+const MAX_RETAINED_REVIEWS = 50;
 
 export interface ClientReviewsListProps {
   reviews: ClientReview[];
+  /** Total real de reseñas recibidas por el cliente (para el aviso de histórico recortado). */
+  totalReviewsCount?: number;
 }
 
 export function formatReviewDate(isoDate: string): string {
@@ -18,7 +27,13 @@ export function formatReviewDate(isoDate: string): string {
   }
 }
 
-export function ClientReviewsList({ reviews }: ClientReviewsListProps) {
+export function ClientReviewsList({ reviews, totalReviewsCount }: ClientReviewsListProps) {
+  const [showAll, setShowAll] = useState(false);
+  const hasOverflow = reviews.length > VISIBLE_REVIEWS_LIMIT;
+  const visibleReviews = hasOverflow && !showAll
+    ? reviews.slice(0, VISIBLE_REVIEWS_LIMIT)
+    : reviews;
+
   return (
     <section className="space-y-3">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
@@ -64,7 +79,7 @@ export function ClientReviewsList({ reviews }: ClientReviewsListProps) {
         </div>
       ) : (
         <ul className="divide-y divide-gray-100 rounded-lg border border-gray-200 bg-white shadow-sm" role="list">
-          {reviews.map((review) => (
+          {visibleReviews.map((review) => (
             <li key={review.reviewId} className="p-4 sm:p-5">
               <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-2">
@@ -104,6 +119,38 @@ export function ClientReviewsList({ reviews }: ClientReviewsListProps) {
             </li>
           ))}
         </ul>
+      )}
+
+      {hasOverflow && !showAll && (
+        <div className="mt-3 flex justify-center">
+          <button
+            type="button"
+            className="inline-flex items-center gap-1.5 rounded-md border border-blue-200 bg-blue-50 px-3 py-1.5 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-100"
+            onClick={() => setShowAll(true)}
+            aria-expanded={false}
+          >
+            Ver más comentarios
+          </button>
+        </div>
+      )}
+
+      {showAll && hasOverflow && (
+        <div className="mt-3 flex justify-center">
+          <button
+            type="button"
+            className="rounded-md border border-gray-200 bg-gray-50 px-3 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100"
+            onClick={() => setShowAll(false)}
+            aria-expanded={true}
+          >
+            Ver menos comentarios
+          </button>
+        </div>
+      )}
+
+      {typeof totalReviewsCount === 'number' && totalReviewsCount > MAX_RETAINED_REVIEWS && (
+        <p className="mt-2 text-center text-xs text-gray-500">
+          {`Mostrando las últimas ${MAX_RETAINED_REVIEWS} de ${totalReviewsCount}`}
+        </p>
       )}
     </section>
   );

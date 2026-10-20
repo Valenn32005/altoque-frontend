@@ -33,6 +33,12 @@ vi.mock('../services/apiClient', () => ({
   setAuthToken: vi.fn(),
 }));
 
+const { mockEstablishSession } = vi.hoisted(() => ({ mockEstablishSession: vi.fn() }));
+
+vi.mock('../hooks/useAuth', () => ({
+  useAuth: () => ({ establishSession: mockEstablishSession }),
+}));
+
 vi.mock('../components/auth/professional/GoogleRegisterButton', () => ({
   GoogleRegisterButton: ({
     onIdentity,
@@ -377,7 +383,14 @@ describe('ProfessionalRegisterPage — errores', () => {
         declaration_accepted: true,
       });
     });
-    expect(mockedSetAuthToken).toHaveBeenCalledWith('new-jwt');
+    expect(mockEstablishSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 1,
+        fullName: 'Martín Gómez',
+        email: 'martin@example.com',
+        token: 'new-jwt',
+      }),
+    );
   });
 
   it('vuelve a email ante GOOGLE_NOT_CONFIGURED y permite terminar el alta', async () => {
@@ -427,6 +440,7 @@ describe('ProfessionalRegisterPage — errores', () => {
     });
     expect(mockedRegisterProfessionalWithGoogle).toHaveBeenCalledTimes(1);
     expect(mockedSetAuthToken).not.toHaveBeenCalled();
+    expect(mockEstablishSession).not.toHaveBeenCalled();
   });
 
   it('muestra un error amigable ante 500 y conserva el formulario', async () => {

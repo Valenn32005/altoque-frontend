@@ -4,6 +4,13 @@ import { vi } from 'vitest';
 import { VerifyAccountPage } from './VerifyAccountPage';
 import { authService } from '../services/authService';
 import { setAuthToken } from '../services/apiClient';
+import { savePendingRegistrationUser } from '../services/pendingRegistration';
+
+const { mockEstablishSession } = vi.hoisted(() => ({ mockEstablishSession: vi.fn() }));
+
+vi.mock('../hooks/useAuth', () => ({
+  useAuth: () => ({ establishSession: mockEstablishSession }),
+}));
 
 vi.mock('../services/apiClient', () => ({
   default: {},
@@ -42,6 +49,37 @@ function renderPage(initialEntry: string) {
 describe('VerifyAccountPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.removeItem('al_toque_pending_registration');
+  });
+
+  afterEach(() => {
+    localStorage.removeItem('al_toque_pending_registration');
+  });
+
+  it('establece la sesión con los datos pendientes del registro y consume el stash', async () => {
+    savePendingRegistrationUser({
+      id: 7,
+      fullName: 'Juan Pérez',
+      email: 'juan.perez@example.com',
+    });
+    mockedVerifyEmail.mockResolvedValueOnce({
+      message: 'Email verificado exitosamente',
+      accessToken: 'jwt-verify',
+    });
+
+    renderPage('/verificar-cuenta?token=valid-token');
+
+    expect(
+      await screen.findByRole('heading', { name: '¡Cuenta verificada!' }),
+    ).toBeInTheDocument();
+    expect(mockEstablishSession).toHaveBeenCalledWith({
+      id: 7,
+      fullName: 'Juan Pérez',
+      email: 'juan.perez@example.com',
+      token: 'jwt-verify',
+    });
+    // El stash se consume: una segunda visita del enlace no recrea la sesión.
+    expect(localStorage.getItem('al_toque_pending_registration')).toBeNull();
   });
 
   it('despacha automáticamente el token y guarda la sesión al verificar', async () => {

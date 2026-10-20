@@ -6,6 +6,12 @@ import { ProfessionalRegisterPage } from './ProfessionalRegisterPage';
 import { authService } from '../services/authService';
 import { setAuthToken } from '../services/apiClient';
 
+const { mockEstablishSession } = vi.hoisted(() => ({ mockEstablishSession: vi.fn() }));
+
+vi.mock('../hooks/useAuth', () => ({
+  useAuth: () => ({ establishSession: mockEstablishSession }),
+}));
+
 vi.mock('../services/apiClient', () => ({
   default: {},
   setAuthToken: vi.fn(),
@@ -208,7 +214,14 @@ describe('ProfessionalRegisterPage', () => {
     expect(payload).not.toHaveProperty('full_name');
     expect(payload).not.toHaveProperty('email');
     expect(payload).not.toHaveProperty('profile_photo_url');
-    expect(mockedSetAuthToken).toHaveBeenCalledWith('jwt-google-professional');
+    expect(mockEstablishSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 102,
+        fullName: 'Martín Gómez',
+        email: 'martin@example.com',
+        token: 'jwt-google-professional',
+      }),
+    );
     expect(
       await screen.findByRole('heading', { name: 'Tu cuenta ya está activa' }),
     ).toBeInTheDocument();

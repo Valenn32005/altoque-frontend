@@ -94,7 +94,7 @@ describe('ProfessionalProfilePage', () => {
     ).toBeInTheDocument();
     expect(screen.getAllByText('Gasista Matriculado').length).toBeGreaterThan(0);
     expect(screen.getByText('Instalación y calibración de calderas')).toBeInTheDocument();
-    expect(screen.getByText('Matrícula verificada')).toBeInTheDocument();
+    expect(screen.getByText('Matrícula Nacional Gasista de 1ra Categoría')).toBeInTheDocument();
     expect(screen.getAllByText('4.8').length).toBeGreaterThan(0);
     expect(screen.getByText('Gonzalo P.')).toBeInTheDocument();
     expect(screen.getByAltText('Instalación de caldera dual')).toBeInTheDocument();

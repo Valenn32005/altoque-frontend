@@ -48,7 +48,10 @@ export function ClientProfileCard({ profile, onBack }: ClientProfileCardProps) {
       />
 
       {/* Listado de Reseñas de otros Profesionales */}
-      <ClientReviewsList reviews={profile.reviews} />
+      <ClientReviewsList
+        reviews={profile.reviews}
+        totalReviewsCount={profile.totalReviewsCount}
+      />
 
       {/* Nota informativa para el Profesional */}
       <div className="rounded-lg border border-blue-100 bg-blue-50/60 p-4 text-xs text-blue-800">

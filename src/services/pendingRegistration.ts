@@ -1,0 +1,68 @@
+/**
+ * Datos del usuario disponibles al momento del registro por email, que se
+ * guardan localmente para completar la sesión cuando el usuario activa la
+ * cuenta desde el enlace de verificación (``POST /api/v1/verify`` solo
+ * devuelve ``accessToken``, sin datos del usuario).
+ */
+export interface PendingRegistrationUser {
+  id: number;
+  fullName: string;
+  email: string;
+}
+
+const PENDING_REGISTRATION_KEY = 'al_toque_pending_registration';
+
+/**
+ * Guarda (o reemplaza) el usuario pendiente de activación en `localStorage`.
+ * Nunca lanza: si el storage no está disponible, la verificación cae en el
+ * comportamiento legado (solo token, sin sesión en el `AuthContext`).
+ */
+export function savePendingRegistrationUser(user: PendingRegistrationUser): void {
+  try {
+    window.localStorage.setItem(PENDING_REGISTRATION_KEY, JSON.stringify(user));
+  } catch {
+    // Almacenamiento no disponible (modo privado / cuota excedida).
+  }
+}
+
+/**
+ * Lee y consume el usuario pendiente de activación. Se elimina al leerse para
+ * que un segundo uso del enlace no vuelva a crear una sesión con datos viejos.
+ * Devuelve `null` si no existe, el JSON es inválido o el storage falla.
+ */
+export function consumePendingRegistrationUser(): PendingRegistrationUser | null {
+  try {
+    const raw = window.localStorage.getItem(PENDING_REGISTRATION_KEY);
+    if (!raw) {
+      return null;
+    }
+    window.localStorage.removeItem(PENDING_REGISTRATION_KEY);
+
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== 'object' || parsed === null) {
+      return null;
+    }
+
+    const candidate = parsed as Partial<PendingRegistrationUser>;
+    if (
+      typeof candidate.id !== 'number' ||
+      typeof candidate.fullName !== 'string' ||
+      typeof candidate.email !== 'string'
+    ) {
+      return null;
+    }
+
+    return { id: candidate.id, fullName: candidate.fullName, email: candidate.email };
+  } catch {
+    return null;
+  }
+}
+
+/** Elimina cualquier dato pendiente de activación (cleanup defensivo). */
+export function clearPendingRegistrationUser(): void {
+  try {
+    window.localStorage.removeItem(PENDING_REGISTRATION_KEY);
+  } catch {
+    // Sin acción.
+  }
+}

@@ -117,6 +117,14 @@ describe('ClientProfile Components', () => {
       },
     ];
 
+    function buildReviews(count: number): ClientReview[] {
+      return Array.from({ length: count }, (_, index) => ({
+        ...mockReviews[0],
+        reviewId: index + 1,
+        professionalName: `Profesional ${index + 1}`,
+      }));
+    }
+
     it('muestra el aviso de que los comentarios son visibles únicamente para profesionales', () => {
       render(<ClientReviewsList reviews={mockReviews} />);
 
@@ -142,6 +150,44 @@ describe('ClientProfile Components', () => {
       expect(screen.getByText('Todavía no hay comentarios')).toBeInTheDocument();
       expect(
         screen.getByText(/Este cliente aún no ha recibido reseñas/i),
+      ).toBeInTheDocument();
+    });
+
+    it('muestra solo las últimas 5 reseñas y despliega el resto con "Ver más comentarios"', () => {
+      render(<ClientReviewsList reviews={buildReviews(8)} />);
+
+      expect(screen.getAllByText(/Profesional \d/)).toHaveLength(5);
+      expect(screen.queryByText('Profesional 8')).not.toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Ver más comentarios' }));
+
+      expect(screen.getAllByText(/Profesional \d/)).toHaveLength(8);
+      expect(screen.getByText('Profesional 8')).toBeInTheDocument();
+    });
+
+    it('permite plegar nuevamente con "Ver menos comentarios"', () => {
+      render(<ClientReviewsList reviews={buildReviews(6)} />);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Ver más comentarios' }));
+      expect(screen.getAllByText(/Profesional \d/)).toHaveLength(6);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Ver menos comentarios' }));
+      expect(screen.getAllByText(/Profesional \d/)).toHaveLength(5);
+    });
+
+    it('no muestra el botón desplegable con 5 reseñas o menos', () => {
+      render(<ClientReviewsList reviews={buildReviews(5)} />);
+
+      expect(
+        screen.queryByRole('button', { name: 'Ver más comentarios' }),
+      ).not.toBeInTheDocument();
+    });
+
+    it('avisa cuando el backend recortó el histórico a las últimas 50', () => {
+      render(<ClientReviewsList reviews={buildReviews(50)} totalReviewsCount={77} />);
+
+      expect(
+        screen.getByText('Mostrando las últimas 50 de 77'),
       ).toBeInTheDocument();
     });
   });

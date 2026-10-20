@@ -2,6 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import App, { AppRoutes } from './App';
+import { AuthProvider } from './context/AuthContext';
 
 vi.mock('./services/health', () => ({
   healthService: {
@@ -179,7 +180,9 @@ describe('App', () => {
   it('renderiza la vista unificada de registro en /registro', () => {
     render(
       <MemoryRouter initialEntries={['/registro']}>
-        <AppRoutes />
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
       </MemoryRouter>,
     );
 
@@ -193,7 +196,9 @@ describe('App', () => {
   it('renderiza la ruta /registro/profesional sin alterar las demás', async () => {
     render(
       <MemoryRouter initialEntries={['/registro/profesional']}>
-        <AppRoutes />
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
       </MemoryRouter>,
     );
 

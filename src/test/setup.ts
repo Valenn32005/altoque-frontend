@@ -28,5 +28,5 @@ Object.defineProperty(URL, 'createObjectURL', {
 Object.defineProperty(URL, 'revokeObjectURL', {
   configurable: true,
   writable: true,
-  value: vi.fn((_url: string) => undefined),
+  value: vi.fn(() => undefined),
 });

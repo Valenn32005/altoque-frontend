@@ -1,18 +1,49 @@
-import { vi } from 'vitest';
-import apiClient from './apiClient';
-import { AuthApiError, authService } from './authService';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { AxiosError, AxiosHeaders } from 'axios';
+import apiClient, { SESSION_STORAGE_KEY } from './apiClient';
+import { authService, AuthApiError, AUTH_MESSAGES } from './authService';
+import { AuthServiceError } from '../types/auth';
+import type { LoginResponse, UserSession } from '../types/auth';
 
 vi.mock('./apiClient', () => ({
   default: {
     get: vi.fn(),
     post: vi.fn(),
   },
+  SESSION_STORAGE_KEY: 'al_toque_session',
 }));
 
-const mockedGet = vi.mocked(apiClient.get);
-const mockedPost = vi.mocked(apiClient.post);
+const mockGet = apiClient.get as unknown as ReturnType<typeof vi.fn>;
+const mockPost = apiClient.post as unknown as ReturnType<typeof vi.fn>;
 
-function axiosError(status: number, data?: unknown) {
+const mockLoginResponse: LoginResponse = {
+  id: 1,
+  fullName: 'Juan Pérez',
+  email: 'usuario@ejemplo.com',
+  profilePhotoUrl: 'https://ejemplo.com/avatar.jpg',
+  token: 'jwt-token-de-prueba',
+};
+
+/** Construye un `AxiosError` con respuesta HTTP para simular códigos de estado. */
+function buildHttpError(status: number, data?: unknown): AxiosError {
+  const error = new AxiosError('Request failed');
+  error.response = {
+    status,
+    statusText: '',
+    data,
+    headers: new AxiosHeaders(),
+    config: { headers: new AxiosHeaders() },
+  } as AxiosError['response'];
+  return error;
+}
+
+/** Construye un `AxiosError` sin respuesta (fallo de red / timeout). */
+function buildNetworkError(): AxiosError {
+  return new AxiosError('Network Error', AxiosError.ERR_NETWORK);
+}
+
+/** Construye un objeto con forma de error Axios para el flujo de registro. */
+function axiosError(status: number | undefined, data?: unknown) {
   return {
     isAxiosError: true,
     message: 'Request failed',
@@ -20,11 +51,233 @@ function axiosError(status: number, data?: unknown) {
   };
 }
 
-describe('authService', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
+beforeEach(() => {
+  vi.clearAllMocks();
+  localStorage.clear();
+});
+
+/* ================================================================== *
+ * Login (specs/03-login-de-cuenta)
+ * ================================================================== */
+
+describe('authService · login', () => {
+  it('despacha POST /api/v1/login con el email normalizado', async () => {
+    mockPost.mockResolvedValueOnce({ data: mockLoginResponse });
+
+    await authService.login({ email: '  Usuario@Ejemplo.com  ', password: 'Password123#' });
+
+    expect(mockPost).toHaveBeenCalledWith('/api/v1/login', {
+      email: 'usuario@ejemplo.com',
+      password: 'Password123#',
+    });
   });
 
+  it('retorna el LoginResponse del backend', async () => {
+    mockPost.mockResolvedValueOnce({ data: mockLoginResponse });
+
+    const result = await authService.login({
+      email: 'usuario@ejemplo.com',
+      password: 'Password123#',
+    });
+
+    expect(result).toEqual(mockLoginResponse);
+    expect(result.token).toBe('jwt-token-de-prueba');
+  });
+
+  it('no trunca contraseñas con caracteres especiales', async () => {
+    mockPost.mockResolvedValueOnce({ data: mockLoginResponse });
+
+    await authService.login({ email: 'usuario@ejemplo.com', password: 'clave /# $% con espacios' });
+
+    expect(mockPost).toHaveBeenCalledWith('/api/v1/login', {
+      email: 'usuario@ejemplo.com',
+      password: 'clave /# $% con espacios',
+    });
+  });
+});
+
+describe('authService · loginWithGoogle', () => {
+  it('despacha POST /api/v1/login/google con el idToken', async () => {
+    mockPost.mockResolvedValueOnce({ data: mockLoginResponse });
+
+    const result = await authService.loginWithGoogle({ idToken: 'google-id-token' });
+
+    expect(mockPost).toHaveBeenCalledWith('/api/v1/login/google', {
+      idToken: 'google-id-token',
+    });
+    expect(result).toEqual(mockLoginResponse);
+  });
+
+  it('propaga el error estructurado ante un idToken inválido (400)', async () => {
+    mockPost.mockRejectedValueOnce(buildHttpError(400, { status: 400 }));
+
+    await expect(authService.loginWithGoogle({ idToken: 'invalido' })).rejects.toBeInstanceOf(
+      AuthServiceError,
+    );
+  });
+
+  it('mapea un fallo de red a feedback de conexión', async () => {
+    mockPost.mockRejectedValueOnce(buildNetworkError());
+
+    await expect(authService.loginWithGoogle({ idToken: 'token' })).rejects.toMatchObject({
+      feedbackType: 'network_error',
+      status: 0,
+    });
+  });
+});
+
+describe('authService · persistencia de sesión', () => {
+  it('saveSession persiste la sesión con la clave al_toque_session', () => {
+    const session: UserSession = {
+      ...mockLoginResponse,
+      profilePhotoUrl: null,
+      authenticatedAt: Date.now(),
+    };
+
+    authService.saveSession(session);
+
+    const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+    expect(raw).not.toBeNull();
+    expect(JSON.parse(raw as string)).toEqual(session);
+  });
+
+  it('getStoredSession recupera la sesión persistida', () => {
+    const session: UserSession = {
+      ...mockLoginResponse,
+      profilePhotoUrl: null,
+      authenticatedAt: Date.now(),
+    };
+    authService.saveSession(session);
+
+    expect(authService.getStoredSession()).toEqual(session);
+  });
+
+  it('getStoredSession retorna null si no hay sesión', () => {
+    expect(authService.getStoredSession()).toBeNull();
+  });
+
+  it('getStoredSession retorna null si el JSON está corrupto', () => {
+    localStorage.setItem(SESSION_STORAGE_KEY, '{ json-invalido');
+    expect(authService.getStoredSession()).toBeNull();
+  });
+
+  it('getStoredSession retorna null si faltan campos obligatorios', () => {
+    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ id: 1, fullName: 'X' }));
+    expect(authService.getStoredSession()).toBeNull();
+  });
+
+  it('clearSession elimina la sesión almacenada', () => {
+    const session: UserSession = {
+      ...mockLoginResponse,
+      profilePhotoUrl: null,
+      authenticatedAt: Date.now(),
+    };
+    authService.saveSession(session);
+
+    authService.clearSession();
+
+    expect(localStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
+    expect(authService.getStoredSession()).toBeNull();
+  });
+});
+
+describe('authService · mapeo de errores HTTP (login)', () => {
+  async function expectAuthError() {
+    try {
+      await authService.login({ email: 'usuario@ejemplo.com', password: 'Password123#' });
+      throw new Error('La promesa debió rechazarse');
+    } catch (error) {
+      expect(error).toBeInstanceOf(AuthServiceError);
+      return error as AuthServiceError;
+    }
+  }
+
+  it('mapea 401 a un mensaje genérico anti-enumeración', async () => {
+    mockPost.mockRejectedValueOnce(buildHttpError(401, { status: 401, message: 'detalle interno' }));
+
+    const error = await expectAuthError();
+
+    expect(error.feedbackType).toBe('invalid_credentials');
+    expect(error.status).toBe(401);
+    expect(error.message).toBe(AUTH_MESSAGES.invalidCredentials);
+    // No debe filtrar el mensaje crudo del backend.
+    expect(error.message).not.toContain('detalle interno');
+  });
+
+  it('mapea 400 a errores por campo sin exponer detalles técnicos', async () => {
+    mockPost.mockRejectedValueOnce(
+      buildHttpError(400, {
+        status: 400,
+        message: 'Validation failed',
+        errors: [{ field: 'email', message: 'Formato de email inválido' }],
+      }),
+    );
+
+    const error = await expectAuthError();
+
+    expect(error.status).toBe(400);
+    expect(error.fieldErrors).toEqual([{ field: 'email', message: 'Formato de email inválido' }]);
+  });
+
+  it('mapea 403 a cuenta no verificada', async () => {
+    mockPost.mockRejectedValueOnce(buildHttpError(403, { status: 403 }));
+
+    const error = await expectAuthError();
+
+    expect(error.feedbackType).toBe('unverified_account');
+    expect(error.status).toBe(403);
+    expect(error.message).toBe(AUTH_MESSAGES.unverifiedAccount);
+  });
+
+  it('mapea 429 a rate limiting con mensaje de espera', async () => {
+    mockPost.mockRejectedValueOnce(buildHttpError(429, { status: 429 }));
+
+    const error = await expectAuthError();
+
+    expect(error.feedbackType).toBe('rate_limited');
+    expect(error.status).toBe(429);
+    expect(error.message).toBe(AUTH_MESSAGES.rateLimited);
+  });
+
+  it('mapea un error de red a mensaje de contingencia', async () => {
+    mockPost.mockRejectedValueOnce(buildNetworkError());
+
+    const error = await expectAuthError();
+
+    expect(error.feedbackType).toBe('network_error');
+    expect(error.status).toBe(0);
+    expect(error.message).toBe(AUTH_MESSAGES.networkError);
+  });
+
+  it('mapea un 500 a mensaje de contingencia sin exponer detalles', async () => {
+    mockPost.mockRejectedValueOnce(buildHttpError(500, { status: 500, message: 'stacktrace' }));
+
+    const error = await expectAuthError();
+
+    expect(error.feedbackType).toBe('network_error');
+    expect(error.message).toBe(AUTH_MESSAGES.networkError);
+    expect(error.message).not.toContain('stacktrace');
+  });
+});
+
+describe('authService · resendVerificationEmail (login)', () => {
+  it('despacha POST /api/v1/resend-verification con el correo normalizado', async () => {
+    mockPost.mockResolvedValueOnce({ data: { message: 'Correo reenviado' } });
+
+    const result = await authService.resendVerificationEmail('  Usuario@Ejemplo.com  ');
+
+    expect(mockPost).toHaveBeenCalledWith('/api/v1/resend-verification', {
+      email: 'usuario@ejemplo.com',
+    });
+    expect(result.message).toBe('Correo reenviado');
+  });
+});
+
+/* ================================================================== *
+ * Registro y verificación (dev)
+ * ================================================================== */
+
+describe('authService · registro', () => {
   it('registra un cliente por email y contraseña en POST /api/v1/register', async () => {
     const request = {
       full_name: 'Juan Pérez',
@@ -33,10 +286,10 @@ describe('authService', () => {
       dni: '12345678',
     };
     const response = { user_id: 42, message: 'Registro exitoso' };
-    mockedPost.mockResolvedValueOnce({ data: response });
+    mockPost.mockResolvedValueOnce({ data: response });
 
     await expect(authService.registerClient(request)).resolves.toEqual(response);
-    expect(mockedPost).toHaveBeenCalledWith('/api/v1/register', request);
+    expect(mockPost).toHaveBeenCalledWith('/api/v1/register', request);
   });
 
   it('registra con Google en POST /api/v1/register/google con id_token, dni y password', async () => {
@@ -52,10 +305,10 @@ describe('authService', () => {
       profile_photo_url: 'https://example.com/photo.png',
       access_token: 'jwt-google',
     };
-    mockedPost.mockResolvedValueOnce({ data: response });
+    mockPost.mockResolvedValueOnce({ data: response });
 
     await expect(authService.registerWithGoogle(request)).resolves.toEqual(response);
-    expect(mockedPost).toHaveBeenCalledWith('/api/v1/register/google', request);
+    expect(mockPost).toHaveBeenCalledWith('/api/v1/register/google', request);
   });
 
   it('obtiene el catálogo de oficios en GET /api/v1/trades', async () => {
@@ -63,10 +316,10 @@ describe('authService', () => {
       { code: 'electricidad', name: 'Electricidad' },
       { code: 'plomeria', name: 'Plomería' },
     ];
-    mockedGet.mockResolvedValueOnce({ data: response });
+    mockGet.mockResolvedValueOnce({ data: response });
 
     await expect(authService.listTrades()).resolves.toEqual(response);
-    expect(mockedGet).toHaveBeenCalledWith('/api/v1/trades');
+    expect(mockGet).toHaveBeenCalledWith('/api/v1/trades');
   });
 
   it('registra un profesional por email con DNI, oficios y declaración', async () => {
@@ -85,10 +338,10 @@ describe('authService', () => {
       message: 'Registro exitoso. Revisá tu correo para verificar la cuenta.',
       verification_required: true as const,
     };
-    mockedPost.mockResolvedValueOnce({ data: response });
+    mockPost.mockResolvedValueOnce({ data: response });
 
     await expect(authService.registerProfessional(request)).resolves.toEqual(response);
-    expect(mockedPost).toHaveBeenCalledWith('/api/v1/register/professional', request);
+    expect(mockPost).toHaveBeenCalledWith('/api/v1/register/professional', request);
   });
 
   it('registra un profesional con Google sin enviar nombre, email ni foto', async () => {
@@ -109,39 +362,43 @@ describe('authService', () => {
       message: 'Registro exitoso. Tu cuenta profesional ya está activa.',
       verification_required: false as const,
     };
-    mockedPost.mockResolvedValueOnce({ data: response });
+    mockPost.mockResolvedValueOnce({ data: response });
 
     await expect(authService.registerProfessionalWithGoogle(request)).resolves.toEqual(response);
-    expect(mockedPost).toHaveBeenCalledWith('/api/v1/register/professional/google', request);
-    const payload = mockedPost.mock.calls[0][1] as Record<string, unknown>;
+    expect(mockPost).toHaveBeenCalledWith('/api/v1/register/professional/google', request);
+    const payload = mockPost.mock.calls[0][1] as Record<string, unknown>;
     expect(payload).not.toHaveProperty('full_name');
     expect(payload).not.toHaveProperty('email');
     expect(payload).not.toHaveProperty('profile_photo_url');
   });
+});
 
+describe('authService · verificación de email', () => {
   it('verifica el email en POST /api/v1/verify devolviendo accessToken en camelCase', async () => {
     const request = { token: 'verify-token' };
     const response = { message: 'Email verificado exitosamente', accessToken: 'jwt-verify' };
-    mockedPost.mockResolvedValueOnce({ data: response });
+    mockPost.mockResolvedValueOnce({ data: response });
 
     const result = await authService.verifyEmail(request);
 
     expect(result).toEqual(response);
     expect(result.accessToken).toBe('jwt-verify');
-    expect(mockedPost).toHaveBeenCalledWith('/api/v1/verify', request);
+    expect(mockPost).toHaveBeenCalledWith('/api/v1/verify', request);
   });
 
   it('reenvía la verificación en POST /api/v1/resend-verification', async () => {
     const request = { email: 'juan@example.com' };
     const response = { message: 'Correo reenviado' };
-    mockedPost.mockResolvedValueOnce({ data: response });
+    mockPost.mockResolvedValueOnce({ data: response });
 
     await expect(authService.resendVerification(request)).resolves.toEqual(response);
-    expect(mockedPost).toHaveBeenCalledWith('/api/v1/resend-verification', request);
+    expect(mockPost).toHaveBeenCalledWith('/api/v1/resend-verification', request);
   });
+});
 
+describe('authService · mapeo de errores del registro', () => {
   it('mapea errores 409 con resend_verification conservando el código y los campos', async () => {
-    mockedPost.mockRejectedValueOnce(
+    mockPost.mockRejectedValueOnce(
       axiosError(409, {
         code: 'EMAIL_ALREADY_REGISTERED',
         message: 'El email ya está registrado',
@@ -166,7 +423,7 @@ describe('authService', () => {
   });
 
   it('mapea INVALID_DNI, DNI_ALREADY_REGISTERED, INVALID_DECLARATION y GOOGLE_INVALID_TOKEN', async () => {
-    mockedPost.mockRejectedValueOnce(
+    mockPost.mockRejectedValueOnce(
       axiosError(400, {
         code: 'INVALID_DNI',
         message: 'El DNI debe tener exactamente 7 u 8 dígitos',
@@ -184,7 +441,7 @@ describe('authService', () => {
       }),
     ).rejects.toMatchObject({ code: 'INVALID_DNI', status: 400 });
 
-    mockedPost.mockRejectedValueOnce(
+    mockPost.mockRejectedValueOnce(
       axiosError(409, {
         code: 'DNI_ALREADY_REGISTERED',
         message: 'El DNI ya está registrado',
@@ -200,7 +457,7 @@ describe('authService', () => {
       }),
     ).rejects.toMatchObject({ code: 'DNI_ALREADY_REGISTERED', status: 409 });
 
-    mockedPost.mockRejectedValueOnce(
+    mockPost.mockRejectedValueOnce(
       axiosError(400, {
         code: 'INVALID_DECLARATION',
         message: 'La declaración jurada debe ser aceptada.',
@@ -218,7 +475,7 @@ describe('authService', () => {
       }),
     ).rejects.toMatchObject({ code: 'INVALID_DECLARATION', status: 400 });
 
-    mockedPost.mockRejectedValueOnce(
+    mockPost.mockRejectedValueOnce(
       axiosError(403, {
         code: 'GOOGLE_INVALID_TOKEN',
         message: 'Token de Google inválido',
@@ -237,7 +494,7 @@ describe('authService', () => {
   });
 
   it('mapea errores 410 y 429 del backend', async () => {
-    mockedPost.mockRejectedValueOnce(
+    mockPost.mockRejectedValueOnce(
       axiosError(410, {
         code: 'TOKEN_EXPIRED',
         message: 'El token expiró o ya fue utilizado',
@@ -250,7 +507,7 @@ describe('authService', () => {
       status: 410,
     });
 
-    mockedPost.mockRejectedValueOnce(
+    mockPost.mockRejectedValueOnce(
       axiosError(429, {
         code: 'TOO_MANY_RESENDS',
         message: 'Alcanzaste el límite de reenvíos',
@@ -267,9 +524,7 @@ describe('authService', () => {
   });
 
   it('mapea errores de red a un mensaje amigable', async () => {
-    mockedPost.mockRejectedValueOnce(
-      axiosError(undefined as unknown as number, undefined),
-    );
+    mockPost.mockRejectedValueOnce(axiosError(undefined, undefined));
 
     const promise = authService.resendVerification({ email: 'juan@example.com' });
 

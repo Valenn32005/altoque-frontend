@@ -12,13 +12,23 @@ const officialLicense: Credential = {
 };
 
 describe('CredentialsCard', () => {
-  it('muestra matrícula oficial verificada con emisor y número', () => {
+  it('muestra la credencial declarada con emisor y número', () => {
     render(<CredentialsCard credentials={[officialLicense]} />);
 
     expect(screen.getByText('Matrícula Nacional Gasista de 1ra Categoría')).toBeInTheDocument();
     expect(screen.getByText(/ENARGAS/)).toBeInTheDocument();
     expect(screen.getByText(/MN-48291/)).toBeInTheDocument();
-    expect(screen.getByText('Matrícula verificada')).toBeInTheDocument();
+  });
+
+  it('no menciona validación ni verificación por parte de AlToque', () => {
+    render(<CredentialsCard credentials={[officialLicense]} />);
+
+    expect(screen.queryByText(/Matrícula oficial verificada/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Matrícula verificada/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Pendiente de verificación/i)).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/AlToque no las valida ni certifica su autenticidad/),
+    ).toBeInTheDocument();
   });
 
   it('distingue una declaración jurada de una matrícula oficial', () => {
@@ -34,20 +44,13 @@ describe('CredentialsCard', () => {
     render(<CredentialsCard credentials={[swornStatement]} />);
 
     expect(screen.getByText(/Declaración jurada/)).toBeInTheDocument();
-    expect(screen.queryByText('Matrícula verificada')).not.toBeInTheDocument();
-    expect(screen.queryByText(/Matrícula oficial verificada/)).not.toBeInTheDocument();
-  });
-
-  it('no muestra insignia de matrícula verificada si la credencial no fue validada', () => {
-    render(<CredentialsCard credentials={[{ ...officialLicense, isVerified: false }]} />);
-
-    expect(screen.queryByText('Matrícula verificada')).not.toBeInTheDocument();
-    expect(screen.getByText('Pendiente de verificación')).toBeInTheDocument();
+    expect(screen.queryByText(/Matrícula oficial/)).not.toBeInTheDocument();
   });
 
   it('muestra un estado vacío sin credenciales', () => {
     render(<CredentialsCard credentials={[]} />);
 
     expect(screen.getByText('Sin credenciales registradas.')).toBeInTheDocument();
+    expect(screen.queryByText(/AlToque no las valida/)).not.toBeInTheDocument();
   });
 });

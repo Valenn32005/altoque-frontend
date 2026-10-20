@@ -71,7 +71,7 @@ Desarrollado por el **Grupo 1** para el segundo cuatrimestre de **GDSI (FIUBA)**
 - **Node.js**: Versión 18.x LTS o superior (`node -v`).
 - **npm**: Versión 9.x o superior (`npm -v`).
 - *(Opcional)* **Docker & Docker Compose**: Para levantar el frontend mediante contenedor.
-- *(Recomendado)*: Backend de AlToque ejecutándose en `http://localhost:8080`.
+- **Backend de AlToque** ejecutándose en `http://localhost:8080` (ver sección [Levantar el Backend](#levantar-el-backend-antes-de-empezar) con el paso a paso).
 
 ### Tech Stack Frontend
 
@@ -84,6 +84,47 @@ Desarrollado por el **Grupo 1** para el segundo cuatrimestre de **GDSI (FIUBA)**
 | HTTP Client | Axios |
 | Testing | Vitest + React Testing Library |
 | Linting | ESLint + Prettier |
+
+### Levantar el Backend (antes de empezar)
+
+El frontend espera un backend AlToque en `http://localhost:8080`. Está en el repositorio hermano `Backend_AlToque` y se levanta con Docker Compose:
+
+1. **Clonar e ingresar al directorio del backend:**
+   ```bash
+   git clone https://github.com/GDSIAlToque/Backend_AlToque.git
+   cd Backend_AlToque
+   ```
+
+2. **Configurar variables de entorno y setear `JWT_SECRET`** (obligatorio, mínimo 32 caracteres):
+   ```bash
+   cp .env.example .env
+   openssl rand -base64 48   # generar un secreto seguro (base64 de 48 bytes)
+   ```
+   Pegá el resultado en el `.env`, en la línea `JWT_SECRET=`:
+   ```bash
+   JWT_SECRET=<el_secreto_generado>
+   ```
+
+3. **Levantar backend + PostgreSQL + Mailpit:**
+   ```bash
+   docker compose up --build -d
+   ```
+
+4. **Verificar que esté operativo:**
+   ```bash
+   curl -i http://localhost:8080/api/v1/health
+   # HTTP 200 — {"status":"UP", ..., "components":{"database":{"status":"UP", ...}}}
+   ```
+
+Servicios que quedan corriendo:
+
+| Servicio | Dirección |
+| :--- | :--- |
+| **Backend API** | http://localhost:8080 |
+| Mailpit (UI de correos de verificación) | http://localhost:8025 |
+| PostgreSQL | `localhost:5432` (uso interno del backend) |
+
+> **Nota:** sin backend corriendo, el frontend sirve la UI pero todas las llamadas a la API fallan. Si ya levantaste el backend con su Docker Compose, podés saltear esta sección.
 
 ### Pasos para levantar el proyecto
 
@@ -98,6 +139,28 @@ Desarrollado por el **Grupo 1** para el segundo cuatrimestre de **GDSI (FIUBA)**
    cp .env.example .env
    ```
    Verificar que `VITE_API_BASE_URL` apunte a `http://localhost:8080`.
+
+### Variables de Entorno
+
+| Variable | Obligatoria | Valor por defecto | Descripción |
+| :--- | :---: | :--- | :--- |
+| `VITE_API_BASE_URL` | Sí | `http://localhost:8080` | URL base de la API backend de AlToque. |
+| `VITE_APP_TITLE` | No | `AlToque` | Título de la aplicación. |
+| `VITE_ENABLE_MOCK_API` | No | `false` | Habilita la API simulada local. |
+| `VITE_GOOGLE_CLIENT_ID` | No | *(vacío)* | Client ID público de Google OAuth 2.0 (Google Identity Services). Si está vacío, el botón "Continuar con Google" opera en modo informativo/simulado. Nunca coloques un `client_secret` en el frontend. |
+
+### Flujo de Inicio de Sesión
+
+La feature `03-login-de-cuenta` implementa el acceso a AlToque:
+
+1. **Login con email y contraseña**: el formulario (`src/components/auth/LoginForm.tsx`) valida los campos en el cliente (< 100ms) antes de despachar `POST /api/v1/login`. Ante éxito, persiste la sesión en `localStorage` (clave `al_toque_session`) y redirige a Home (`/`).
+2. **Validación y seguridad**: mensajes de error genéricos ante credenciales inválidas (401) para prevenir enumeración de cuentas; el botón se deshabilita durante el envío (`isSubmitting`).
+3. **Cuentas no verificadas (403)**: alerta informativa con acción para reenviar el correo de activación (`POST /api/v1/auth/resend-verification`).
+4. **Resiliencia (429 / red)**: avisos comprensibles ante límite de intentos o fallos de conexión.
+5. **Google OAuth**: `GoogleLoginButton` carga Google Identity Services y delega el ID token a `POST /api/v1/login/google`.
+6. **Sesión persistente**: `AuthContext` hidrata la sesión desde `localStorage`, por lo que se preserva al recargar la página; el Header muestra el usuario autenticado y permite cerrar sesión. Un usuario autenticado que visite `/login` es redirigido a Home.
+
+La arquitectura respeta la separación de capas: componentes de UI → `AuthContext`/`useAuth` → `authService` → `apiClient` (Axios con interceptor `Authorization: Bearer <token>`).
 
 3. **Instalar dependencias:**
    ```bash

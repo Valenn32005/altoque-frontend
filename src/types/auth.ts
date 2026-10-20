@@ -1,7 +1,13 @@
 /**
  * Auth Types & DTOs
- * Fuente de verdad: rama dev de altoque_backend
- * (Controllers: AuthController, GlobalExceptionHandler | DTOs: com.altoque.backend.dto.*)
+ *
+ * Fusiona los contratos de las dos features de autenticación:
+ *  - Registro de cuentas (client / professional) — fuente: rama dev de altoque_backend
+ *  - Inicio de sesión (login tradicional y federado) — specs/03-login-de-cuenta
+ *
+ * Conviven dos modelos de error porque cada feature define el suyo en backend:
+ *  - `ApiErrorResponse` / `AuthApiError` (servicio) para registro y verificación.
+ *  - `AuthErrorResponse` / `AuthServiceError` (types) para login.
  */
 
 // ==========================================
@@ -98,7 +104,7 @@ export interface RegisterGoogleResponse {
 }
 
 // ==========================================
-// 3. Verificación de Email (POST /api/v1/verify) -> HTTP 200
+// 5. Verificación de Email (POST /api/v1/verify) -> HTTP 200
 // NOTA IMPORTANTE: En el backend VerifyResponse.java NO tiene @JsonProperty("access_token"),
 // por lo que Jackson serializa 'accessToken' en camelCase (confirmado en RegistrationFlowIT).
 // ==========================================
@@ -112,7 +118,7 @@ export interface VerifyEmailResponse {
 }
 
 // ==========================================
-// 4. Reenvío de Verificación (POST /api/v1/resend-verification) -> HTTP 200
+// 6. Reenvío de Verificación
 // ==========================================
 export interface ResendVerificationRequest {
   email: string;
@@ -123,11 +129,60 @@ export interface ResendVerificationResponse {
 }
 
 // ==========================================
-// 5. Estructura Unificada de Errores (GlobalExceptionHandler)
+// 7. Inicio de sesión (specs/03-login-de-cuenta)
 // ==========================================
+
+/** Payload para el inicio de sesión tradicional. `POST /api/v1/login` */
+export interface LoginRequest {
+  /** Correo normalizado (`trim().toLowerCase()`). */
+  email: string;
+  /** Contraseña en texto plano (mín. 8 caracteres). */
+  password: string;
+}
+
+/** Respuesta exitosa (HTTP 200) de login tradicional y federado. */
+export interface LoginResponse {
+  id: number;
+  fullName: string;
+  email: string;
+  /** Opcional / nullable. */
+  profilePhotoUrl?: string | null;
+  /** Token JWT portador de la sesión activa. */
+  token: string;
+}
+
+/** Payload para el inicio de sesión federado. `POST /api/v1/login/google` */
+export interface GoogleLoginRequest {
+  /** JWT ID Token emitido por Google Identity Services. */
+  idToken: string;
+}
+
+// ==========================================
+// 8. Estructura unificada de errores (GlobalExceptionHandler)
+// ==========================================
+
+/** Detalle de error de validación por campo devuelto por el backend. */
 export interface ApiFieldError {
   field: string;
   message: string;
+}
+
+/** Alias histórico del flujo de login; misma forma que `ApiFieldError`. */
+export type AuthFieldError = ApiFieldError;
+
+/** Estructura estándar de error del backend para registro / verificación. */
+export interface ApiErrorResponse {
+  code: AuthErrorCode | string;
+  message: string;
+  /** `[]`, `null` o ausente según el error; se tratan de forma equivalente. */
+  fields?: ApiFieldError[] | null;
+}
+
+/** Estructura de error del backend para login (400, 401, 403, 429, 500). */
+export interface AuthErrorResponse {
+  status: number;
+  message: string;
+  errors?: ApiFieldError[];
 }
 
 export type AuthErrorCode =
@@ -144,13 +199,6 @@ export type AuthErrorCode =
   | 'INTERNAL_ERROR'            // HTTP 500 - Error no controlado del servidor
   | 'GOOGLE_NOT_CONFIGURED';    // HTTP 503 - google.client-id vacío o no configurado
 
-export interface ApiErrorResponse {
-  code: AuthErrorCode | string;
-  message: string;
-  /** `[]`, `null` o ausente según el error; se tratan de forma equivalente. */
-  fields?: ApiFieldError[] | null;
-}
-
 /**
  * Función utilitaria para determinar si un error 409 permite el reenvío de correo de activación.
  * En el backend, GlobalExceptionHandler agrega a fields: { field: "resend_verification", message: "true" }
@@ -165,21 +213,123 @@ export function hasResendVerificationAvailable(error: ApiErrorResponse | null | 
 }
 
 // ==========================================
-// 6. Contrato del Servicio en Frontend
+// 9. Modelos de dominio y estado del cliente (login)
+// ==========================================
+
+/** Sesión activa persistida en `localStorage` bajo la clave `al_toque_session`. */
+export interface UserSession {
+  id: number;
+  fullName: string;
+  email: string;
+  profilePhotoUrl: string | null;
+  token: string;
+  /** Timestamp en milisegundos en el que se inició la sesión local. */
+  authenticatedAt: number;
+}
+
+/** Estado global reactivo gestionado por `AuthContext`. */
+export interface AuthState {
+  user: UserSession | null;
+  isAuthenticated: boolean;
+  /** `true` mientras se hidrata la sesión inicial desde `localStorage`. */
+  isInitializing: boolean;
+  /** `true` mientras una operación asíncrona de login está en curso. */
+  isAuthenticating: boolean;
+  authError: string | null;
+}
+
+/** Errores de validación del formulario de login. */
+export interface LoginFormErrors {
+  email?: string;
+  password?: string;
+  general?: string;
+}
+
+/** Tipos de retroalimentación del formulario de login. */
+export type AuthFeedbackType =
+  | 'idle'
+  | 'submitting'
+  | 'invalid_credentials' // 401
+  | 'unverified_account' // 403
+  | 'rate_limited' // 429
+  | 'network_error' // Fallo de red / 5xx
+  | 'resend_success'; // Confirmación de reenvío de activación
+
+export interface StatusFeedback {
+  type: AuthFeedbackType;
+  message: string;
+  canResendVerification?: boolean;
+}
+
+/** Estado local reactivo del formulario `LoginForm`. */
+export interface LoginFormState {
+  email: string;
+  password: string;
+  errors: LoginFormErrors;
+  feedback: StatusFeedback;
+  isSubmitting: boolean;
+  isResendingVerification: boolean;
+}
+
+// ==========================================
+// 10. Errores de login tipados
+// ==========================================
+
+/**
+ * Clase de error normalizada que `authService` lanza hacia las capas superiores
+ * en el flujo de login. Permite a la UI decidir el tipo de alerta con
+ * `feedbackType`, sin inspeccionar los detalles crudos de Axios.
+ */
+export class AuthServiceError extends Error {
+  readonly status: number;
+  readonly feedbackType: AuthFeedbackType;
+  readonly fieldErrors: ApiFieldError[];
+
+  constructor(
+    message: string,
+    status: number,
+    feedbackType: AuthFeedbackType,
+    fieldErrors: ApiFieldError[] = [],
+  ) {
+    super(message);
+    this.name = 'AuthServiceError';
+    this.status = status;
+    this.feedbackType = feedbackType;
+    this.fieldErrors = fieldErrors;
+  }
+}
+
+/** Type guard para reconocer los errores estructurados del servicio de login. */
+export function isAuthServiceError(error: unknown): error is AuthServiceError {
+  return error instanceof AuthServiceError;
+}
+
+// ==========================================
+// 11. Contrato del Servicio en Frontend
 // ==========================================
 export interface AuthServiceContract {
-  // --- Cliente ---
+  // --- Registro (dev) ---
   registerClient(data: RegisterClientRequest): Promise<RegisterClientResponse>;
   registerWithGoogle(data: RegisterGoogleRequest): Promise<RegisterGoogleResponse>;
 
-  // --- Profesional ---
+  // --- Profesional (dev) ---
   listTrades(): Promise<Trade[]>;
   registerProfessional(data: ProfessionalRegisterRequest): Promise<ProfessionalRegisterResponse>;
   registerProfessionalWithGoogle(
     data: ProfessionalGoogleRegisterRequest,
   ): Promise<ProfessionalGoogleRegisterResponse>;
 
-  // --- Compartidos ---
+  // --- Verificación (dev) ---
   verifyEmail(data: VerifyEmailRequest): Promise<VerifyEmailResponse>;
   resendVerification(data: ResendVerificationRequest): Promise<ResendVerificationResponse>;
+
+  // --- Login (specs/004) ---
+  login(credentials: LoginRequest): Promise<LoginResponse>;
+  loginWithGoogle(request: GoogleLoginRequest): Promise<LoginResponse>;
+  resendVerificationEmail(email: string): Promise<ResendVerificationResponse>;
+
+  // --- Sesión de login (specs/004) ---
+  saveSession(session: UserSession): void;
+  getStoredSession(): UserSession | null;
+  clearSession(): void;
 }

@@ -326,4 +326,10 @@ export interface AuthServiceContract {
   // --- Login (specs/004) ---
   login(credentials: LoginRequest): Promise<LoginResponse>;
   loginWithGoogle(request: GoogleLoginRequest): Promise<LoginResponse>;
+  resendVerificationEmail(email: string): Promise<ResendVerificationResponse>;
+
+  // --- Sesión de login (specs/004) ---
+  saveSession(session: UserSession): void;
+  getStoredSession(): UserSession | null;
+  clearSession(): void;
 }

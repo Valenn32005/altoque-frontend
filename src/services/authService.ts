@@ -12,6 +12,8 @@ import {
   type LoginResponse,
   type ProfessionalGoogleRegisterRequest,
   type ProfessionalGoogleRegisterResponse,
+  type ProfessionalRegisterRequest,
+  type ProfessionalRegisterResponse,
   type RegisterClientRequest,
   type RegisterClientResponse,
   type RegisterGoogleRequest,

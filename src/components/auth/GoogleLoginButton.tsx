@@ -30,15 +30,13 @@ interface GoogleAccountsId {
   prompt: (listener?: (notification: unknown) => void) => void;
 }
 
-interface GoogleNamespace {
-  accounts: { id: GoogleAccountsId };
-}
-
-declare global {
-  interface Window {
-    google?: GoogleNamespace;
-  }
-}
+type GoogleWindow = Window & {
+  google?: {
+    accounts?: {
+      id?: GoogleAccountsId;
+    };
+  };
+};
 
 /**
  * Carga asíncrona del script de Google Identity Services (una sola vez).
@@ -156,10 +154,11 @@ export function GoogleLoginButton({
 
     loadGisScript()
       .then(() => {
-        if (!isMounted || !window.google?.accounts.id) {
+        const gis = (window as GoogleWindow).google?.accounts?.id;
+        if (!isMounted || !gis) {
           return;
         }
-        window.google.accounts.id.initialize({
+        gis.initialize({
           client_id: clientId,
           callback: (response) => void handleCredential(response.credential),
         });
@@ -191,7 +190,7 @@ export function GoogleLoginButton({
             );
             return;
           }
-          window.google?.accounts.id.prompt();
+          (window as GoogleWindow).google?.accounts?.id?.prompt();
         }}
         className="flex w-full items-center justify-center gap-2 rounded-md border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-300 disabled:cursor-not-allowed disabled:opacity-50"
       >

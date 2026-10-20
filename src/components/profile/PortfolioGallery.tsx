@@ -11,15 +11,20 @@ interface PortfolioThumbnailProps {
   onOpen: (item: PortfolioItem) => void;
 }
 
+function getDisplayTitle(title: string | null): string | null {
+  return title?.trim() || null;
+}
+
 function PortfolioThumbnail({ item, onOpen }: PortfolioThumbnailProps) {
   const [hasImageError, setHasImageError] = useState(false);
+  const displayTitle = getDisplayTitle(item.title);
 
   return (
     <button
       type="button"
       onClick={() => onOpen(item)}
       className="group overflow-hidden rounded-mark border border-brand-line bg-brand-ice text-left focus:outline-none focus:ring-2 focus:ring-brand-blue"
-      aria-label={`Ver proyecto ${item.title}`}
+      aria-label={`Ver proyecto ${displayTitle ?? 'sin título'}`}
     >
       <div className="aspect-[4/3] w-full overflow-hidden">
         {hasImageError ? (
@@ -30,7 +35,7 @@ function PortfolioThumbnail({ item, onOpen }: PortfolioThumbnailProps) {
         ) : (
           <img
             src={item.imageUrl}
-            alt={item.title}
+            alt={displayTitle ?? 'Trabajo del portfolio'}
             onError={() => setHasImageError(true)}
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
@@ -38,7 +43,9 @@ function PortfolioThumbnail({ item, onOpen }: PortfolioThumbnailProps) {
       </div>
 
       <div className="p-3">
-        <p className="text-sm font-semibold text-brand-ink">{item.title}</p>
+        {displayTitle && (
+          <p className="text-sm font-semibold text-brand-ink">{displayTitle}</p>
+        )}
         {item.description && (
           <p className="mt-1 line-clamp-2 text-xs text-brand-muted">{item.description}</p>
         )}
@@ -52,6 +59,7 @@ export function PortfolioGallery({ portfolio }: PortfolioGalleryProps) {
   const orderedPortfolio = [...portfolio].sort(
     (first, second) => first.displayOrder - second.displayOrder,
   );
+  const selectedDisplayTitle = selectedItem ? getDisplayTitle(selectedItem.title) : null;
 
   return (
     <section className="rounded-card border border-brand-line bg-white p-6 shadow-sm">
@@ -79,7 +87,7 @@ export function PortfolioGallery({ portfolio }: PortfolioGalleryProps) {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={`Proyecto ${selectedItem.title}`}
+          aria-label={`Proyecto ${selectedDisplayTitle ?? 'sin título'}`}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) {
@@ -99,13 +107,13 @@ export function PortfolioGallery({ portfolio }: PortfolioGalleryProps) {
 
             <img
               src={selectedItem.imageUrl}
-              alt={selectedItem.title}
+              alt={selectedDisplayTitle ?? 'Trabajo del portfolio'}
               className="max-h-[60vh] w-full rounded-mark object-contain"
             />
 
             <div className="p-2">
               <h3 className="font-heading text-xl font-bold text-brand-ink">
-                {selectedItem.title}
+                {selectedDisplayTitle ?? 'Trabajo del portfolio'}
               </h3>
               {selectedItem.description && (
                 <p className="mt-2 text-sm text-brand-muted">{selectedItem.description}</p>

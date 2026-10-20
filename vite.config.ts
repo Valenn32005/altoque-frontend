@@ -11,6 +11,10 @@ export default defineConfig({
   },
   server: {
     port: 4173,
+    proxy: {
+      '/api': { target: 'http://localhost:8080', changeOrigin: true },
+      '/media': { target: 'http://localhost:8080', changeOrigin: true },
+    },
   },
   test: {
     globals: true,

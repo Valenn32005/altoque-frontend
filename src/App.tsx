@@ -9,6 +9,8 @@ import { ClientRegisterPage } from './pages/ClientRegisterPage';
 import { ProfessionalRegisterPage } from './pages/ProfessionalRegisterPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { VerifyAccountPage } from './pages/VerifyAccountPage';
+import { LoginPage } from './pages/LoginPage';
+import { AuthProvider } from './context/AuthContext';
 
 function NotFoundPage() {
   return (
@@ -31,6 +33,7 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
+      <Route path="/login" element={<LoginPage />} />
       <Route path="/registro" element={<RegisterPage />} />
       <Route path="/registro/cliente" element={<ClientRegisterPage />} />
       <Route path="/registro/profesional" element={<ProfessionalRegisterPage />} />
@@ -46,14 +49,16 @@ export function AppRoutes() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <div className="flex min-h-screen flex-col bg-brand-ice">
-        <Header />
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8">
-          <AppRoutes />
-        </main>
-        <Footer />
-      </div>
-    </BrowserRouter>
+    <AuthProvider>
+      <BrowserRouter>
+        <div className="flex min-h-screen flex-col bg-brand-ice">
+          <Header />
+          <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8">
+            <AppRoutes />
+          </main>
+          <Footer />
+        </div>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }

@@ -1,0 +1,260 @@
+openapi: 3.0.3
+info:
+  title: AlToque Authentication API - User Login
+  description: Contrato de servicios de backend para el flujo de autenticación de clientes y profesionales en AlToque.
+  version: 1.0.0
+paths:
+  /api/v1/login:
+    post:
+      summary: Iniciar sesión con email y contraseña
+      description: Valida las credenciales de un usuario registrado, comprueba el estado de activación de su cuenta y retorna el token JWT junto con la información básica del perfil.
+      operationId: login
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              email: "usuario@ejemplo.com"
+              password: "Password123#"
+      responses:
+        '200':
+          description: Inicio de sesión exitoso. Retorna el token y los datos de perfil del usuario.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+              example:
+                id: 1
+                fullName: "Juan Pérez"
+                email: "usuario@ejemplo.com"
+                profilePhotoUrl: "https://ejemplo.com/avatar.jpg"
+                token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        '400':
+          description: Errores de validación sintáctica o campos requeridos ausentes.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: 400
+                message: "Validation failed"
+                errors:
+                  - field: "email"
+                    message: "Formato de email inválido"
+                  - field: "password"
+                    message: "La contraseña es obligatoria"
+        '401':
+          description: Credenciales inválidas. Correo inexistente o contraseña incorrecta (mensaje genérico para prevenir enumeración).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: 401
+                message: "Correo electrónico o contraseña incorrectos"
+        '403':
+          description: Cuenta no verificada. Requiere confirmación por correo previa al ingreso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: 403
+                message: "Cuenta no verificada. Por favor revise su correo para activar su cuenta."
+        '429':
+          description: Demasiados intentos fallidos (protección contra fuerza bruta).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: 429
+                message: "Demasiados intentos fallidos. Por favor intente más tarde."
+
+  /api/v1/login/google:
+    post:
+      summary: Iniciar sesión federada con Google OAuth
+      description: Valida el ID token emitido por Google Identity Services. Si el usuario existe, inicia sesión; si es nuevo, provisiona la cuenta verificada automáticamente.
+      operationId: loginGoogle
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoogleLoginRequest'
+            example:
+              idToken: "eyJhbGciOiJSUzI1NiIsImtpZCI6IjEyMy..."
+      responses:
+        '200':
+          description: Autenticación con Google exitosa.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+              example:
+                id: 2
+                fullName: "María González"
+                email: "maria.gonzalez@gmail.com"
+                profilePhotoUrl: "https://lh3.googleusercontent.com/a/..."
+                token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        '400':
+          description: ID Token inválido o ausente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: 400
+                message: "Google ID token inválido o expirado"
+        '401':
+          description: Error de verificación de identidad con el proveedor Google.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: 401
+                message: "No fue posible verificar la cuenta de Google"
+
+  /api/v1/auth/resend-verification:
+    post:
+      summary: Reenviar correo de activación de cuenta
+      description: Envía un nuevo correo electrónico con el enlace de confirmación a una cuenta registrada que aún no se encuentra verificada.
+      operationId: resendVerification
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResendVerificationRequest'
+            example:
+              email: "usuario@ejemplo.com"
+      responses:
+        '200':
+          description: Solicitud de reenvío procesada exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResendVerificationResponse'
+              example:
+                message: "Correo de verificación reenviado exitosamente."
+        '400':
+          description: Formato de correo electrónico inválido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                status: 400
+                message: "Formato de email inválido"
+
+components:
+  schemas:
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          description: Dirección de correo electrónico del usuario.
+        password:
+          type: string
+          description: Contraseña del usuario.
+          minLength: 8
+
+    LoginResponse:
+      type: object
+      required:
+        - id
+        - fullName
+        - email
+        - token
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Identificador único del usuario.
+        fullName:
+          type: string
+          description: Nombre completo del usuario.
+        email:
+          type: string
+          format: email
+          description: Correo electrónico del usuario.
+        profilePhotoUrl:
+          type: string
+          nullable: true
+          description: URL pública de la foto de perfil.
+        token:
+          type: string
+          description: Token JWT portador (Bearer token).
+
+    GoogleLoginRequest:
+      type: object
+      required:
+        - idToken
+      properties:
+        idToken:
+          type: string
+          description: JWT ID Token emitido por Google Identity Services.
+
+    ResendVerificationRequest:
+      type: object
+      required:
+        - email
+      properties:
+        email:
+          type: string
+          format: email
+          description: Correo electrónico de la cuenta no verificada.
+
+    ResendVerificationResponse:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          description: Mensaje de confirmación del reenvío.
+
+    ErrorResponse:
+      type: object
+      required:
+        - status
+        - message
+      properties:
+        status:
+          type: integer
+          description: Código de estado HTTP.
+        message:
+          type: string
+          description: Mensaje descriptivo del error.
+        errors:
+          type: array
+          description: Lista detallada de fallos de validación por campo.
+          items:
+            $ref: '#/components/schemas/FieldError'
+
+    FieldError:
+      type: object
+      required:
+        - field
+        - message
+      properties:
+        field:
+          type: string
+          description: Nombre del campo con error.
+        message:
+          type: string
+          description: Descripción del error de validación.

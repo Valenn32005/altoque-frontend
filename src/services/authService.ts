@@ -327,11 +327,11 @@ export const authService: AuthServiceContract = {
     }
   },
 
-  /** Reenvía el correo de activación. `POST /api/v1/auth/resend-verification` */
+  /** Reenvía el correo de activación. `POST /api/v1/resend-verification` */
   async resendVerificationEmail(email: string): Promise<ResendVerificationResponse> {
     try {
       const response = await apiClient.post<ResendVerificationResponse>(
-        '/api/v1/auth/resend-verification',
+        '/api/v1/resend-verification',
         { email: normalizeEmail(email) },
       );
       return response.data;

@@ -92,7 +92,7 @@
 
 ### Implementation for User Story 3
 
-- [x] T025 [US3] Implementar método `resendVerificationEmail(email)` con llamada `POST /api/v1/auth/resend-verification` y tipado en `src/services/authService.ts`
+- [x] T025 [US3] Implementar método `resendVerificationEmail(email)` con llamada `POST /api/v1/resend-verification` y tipado en `src/services/authService.ts`
 - [x] T027 [US3] Integrar detección de código 403 en `LoginForm` con alerta informativa amarilla y botón interactivo para disparar `resendVerificationEmail` con feedback visual de confirmación en `src/components/auth/LoginForm.tsx`
 
 **Checkpoint**: Flujo de cuentas no verificadas completo y asistido.

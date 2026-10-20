@@ -261,12 +261,12 @@ describe('authService · mapeo de errores HTTP (login)', () => {
 });
 
 describe('authService · resendVerificationEmail (login)', () => {
-  it('despacha POST /api/v1/auth/resend-verification con el correo normalizado', async () => {
+  it('despacha POST /api/v1/resend-verification con el correo normalizado', async () => {
     mockPost.mockResolvedValueOnce({ data: { message: 'Correo reenviado' } });
 
     const result = await authService.resendVerificationEmail('  Usuario@Ejemplo.com  ');
 
-    expect(mockPost).toHaveBeenCalledWith('/api/v1/auth/resend-verification', {
+    expect(mockPost).toHaveBeenCalledWith('/api/v1/resend-verification', {
       email: 'usuario@ejemplo.com',
     });
     expect(result.message).toBe('Correo reenviado');

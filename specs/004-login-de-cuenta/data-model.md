@@ -223,7 +223,7 @@ stateDiagram-v2
 | **RequestDispatched** | Servidor responde 403 | **Unauthenticated** | Despliega alerta: *"Cuenta no verificada"* con botón para reenviar. |
 | **RequestDispatched** | Servidor responde 429 | **Unauthenticated** | Despliega alerta: *"Demasiados intentos fallidos. Intente más tarde"*. |
 | **RequestDispatched** | Falla de conexión o timeout | **Unauthenticated** | Despliega alerta: *"No fue posible conectar con el servidor"*. |
-| **UnverifiedAccount** | Usuario presiona "Reenviar correo" | **ResendingVerification** | Despacha `POST /api/v1/auth/resend-verification`. |
+| **UnverifiedAccount** | Usuario presiona "Reenviar correo" | **ResendingVerification** | Despacha `POST /api/v1/resend-verification`. |
 | **ResendingVerification**| Servidor responde 200 OK | **Unauthenticated** | Notifica: *"Nuevo enlace de activación enviado a su correo"*. |
 | **Authenticated** | Usuario presiona "Cerrar sesión" | **Unauthenticated** | Limpia `localStorage` y redirige a `/login`. |
 | **Authenticated** | Usuario intenta acceder a `/login` | **Authenticated** | Redirección inmediata a `/` (Home). |

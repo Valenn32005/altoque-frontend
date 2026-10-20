@@ -84,7 +84,7 @@
 
 **Checkpoint**: `useMyPortfolio` cubre carga inicial, alta, edición, borrado, reorder optimista con rollback, 401 sin redirect y 409 con refetch.
 
-- [ ] T007 Implementar `src/hooks/useMyPortfolio.ts` y sus pruebas en `src/hooks/useMyPortfolio.test.ts`.
+- [x] T007 Implementar `src/hooks/useMyPortfolio.ts` y sus pruebas en `src/hooks/useMyPortfolio.test.ts`.
   - **Detalle**: Exponer `items`, `isLoading`, `error`, `operation`, `refetch`, `addItem`, `updateItem`, `deleteItem`, `reorderItems` y `clearError`. Cargar con `list()` al montar y ordenar por `displayOrder` base 0. En `addItem`, usar la respuesta del servicio. En `reorderItems`, guardar snapshot, aplicar orden optimista, llamar a `reorder()` y reemplazar la lista con la devuelta por `PUT /order`; si falla, restaurar el snapshot. Evitar doble envío bloqueando operaciones concurrentes. Un `401` setea el mensaje de sesión no válida sin navegar; un `409` setea error y ejecuta `refetch()`. Evitar actualizaciones después del desmontaje.
   - **Tests**: Carga exitosa, error de carga, add, update, delete, reorder exitoso con lista del servidor, rollback por error, doble submit, 401 sin redirect y 409 con `refetch`.
   - **Commit sugerido**: `feat(portfolio): add useMyPortfolio hook`
@@ -97,12 +97,12 @@
 
 **Checkpoint**: El formulario no permite archivos inválidos, no dispara doble subida y libera las object URLs al desmontar o reemplazar el archivo.
 
-- [ ] T008 [P] [US1] Implementar `src/components/portfolio/PortfolioCounter.tsx` y su prueba en `src/components/portfolio/PortfolioCounter.test.tsx`.
+- [x] T008 [P] [US1] Implementar `src/components/portfolio/PortfolioCounter.tsx` y su prueba en `src/components/portfolio/PortfolioCounter.test.tsx`.
   - **Detalle**: Mostrar `X/5` y el aviso "Límite de 5 fotos alcanzado" cuando `count >= maxItems`. Aceptar `count` y `maxItems` opcional (default 5). Reutilizar `components/ui/Button` solo si se agrega una acción; para el contador alcanza con texto accesible.
   - **Tests**: `0/5`, `3/5`, `5/5`, aviso de límite y `aria-live`/texto accesible.
   - **Commit sugerido**: `feat(portfolio): add portfolio counter`
 
-- [ ] T009 [P] [US2] Implementar `src/components/portfolio/PortfolioUploadForm.tsx` y crear `src/components/portfolio/PortfolioUploadForm.test.tsx`.
+- [x] T009 [P] [US2] Implementar `src/components/portfolio/PortfolioUploadForm.tsx` y crear `src/components/portfolio/PortfolioUploadForm.test.tsx`.
   - **Detalle**: Input `type="file"` con `accept=".jpg,.jpeg,.png,image/jpeg,image/png"`. Exponer `inputRef` (o `forwardRef`) y asignarlo al input para que la página pueda enfocarlo desde el empty state. Previsualización con `URL.createObjectURL` y limpieza con `URL.revokeObjectURL` al reemplazar, limpiar o desmontar. Validar con `validatePortfolioFile` antes de llamar a `onUpload`. Título y descripción opcionales con `maxLength={200}` y contador `n/200`. Botón deshabilitado si no hay archivo, hay error, está subiendo o el cupo está lleno. Limpiar el formulario tras un alta exitosa.
   - **Tests**: Preview y revocación usando los stubs de T005, archivo inválido, archivo mayor a 5 MB, cupo lleno, contadores de texto, botón deshabilitado durante `isUploading`, doble clic, limpieza posterior al éxito y que `inputRef.current` apunte al input file.
   - **Commit sugerido**: `feat(portfolio): add portfolio upload form`
@@ -115,12 +115,12 @@
 
 **Checkpoint**: La tarjeta tolera títulos nulos, la edición distingue `null` de `""`, los botones de movimiento se deshabilitan en los extremos y el borrado nunca ocurre sin confirmación.
 
-- [ ] T010 [P] [US3] Implementar `src/components/portfolio/PortfolioPhotoCard.tsx` y su prueba en `src/components/portfolio/PortfolioPhotoCard.test.tsx`.
+- [x] T010 [P] [US3] Implementar `src/components/portfolio/PortfolioPhotoCard.tsx` y su prueba en `src/components/portfolio/PortfolioPhotoCard.test.tsx`.
   - **Detalle**: Mostrar imagen con fallback ante error de carga (`onError` con placeholder), título y descripción con fallback para `null`/vacío. Modo edición inline con `maxLength={200}` y contadores. Al guardar, construir el payload comparando con el original: sin cambios → `null`, borrado → `""`, cambio → texto normalizado; si ambos campos quedan sin cambios, no llamar al servicio. Incluir botones "Mover izquierda" y "Mover derecha" con iconos `ChevronLeft`/`ChevronRight` de `lucide-react`, deshabilitados en los extremos y durante `isBusy`. Incluir botón "Eliminar" que dispara `onDeleteRequest`. Reutilizar `components/ui/Button`.
   - **Tests**: Render con título, título `null`, descripción `null`, imagen rota con fallback, edición de título, borrado de descripción, payload `null` sin cambios, botones deshabilitados en extremos, callbacks de mover y eliminar.
   - **Commit sugerido**: `feat(portfolio): add editable portfolio photo card`
 
-- [ ] T011 [P] [US4] Implementar `src/components/portfolio/DeleteConfirmationDialog.tsx` y su prueba en `src/components/portfolio/DeleteConfirmationDialog.test.tsx`.
+- [x] T011 [P] [US4] Implementar `src/components/portfolio/DeleteConfirmationDialog.tsx` y su prueba en `src/components/portfolio/DeleteConfirmationDialog.test.tsx`.
   - **Detalle**: Modal con `role="dialog"`, `aria-modal="true"` y `aria-labelledby`. Foco inicial en "Cancelar", cierre con Escape y restauración de foco. Cancelar no modifica nada; confirmar invoca `onConfirm`. Deshabilitar acciones mientras `isDeleting`. Reutilizar `components/ui/Button`.
   - **Tests**: Render del nombre de la foto, cancelar, confirmar, Escape, foco inicial y restauración, estado `isDeleting`.
   - **Commit sugerido**: `feat(portfolio): add delete confirmation dialog`
@@ -133,17 +133,17 @@
 
 **Checkpoint**: La página muestra correctamente los estados y mensajes por código; la ruta responde sin tocar `Header` ni `HomePage`.
 
-- [ ] T012 [P] [US1] Implementar `src/components/portfolio/PortfolioEmptyState.tsx` y su prueba en `src/components/portfolio/PortfolioEmptyState.test.tsx`.
+- [x] T012 [P] [US1] Implementar `src/components/portfolio/PortfolioEmptyState.tsx` y su prueba en `src/components/portfolio/PortfolioEmptyState.test.tsx`.
   - **Detalle**: Mostrar mensaje "Todavía no cargaste fotos de tus trabajos" y CTA "Subir mi primera foto" que invoca `onUploadClick`; la página conecta ese callback con el foco del input del formulario. Reutilizar `components/ui/Button`.
   - **Tests**: Texto visible, CTA accesible y callback.
   - **Commit sugerido**: `feat(portfolio): add portfolio empty state`
 
-- [ ] T013 [P] [US6] Implementar `src/components/portfolio/PortfolioErrorMessage.tsx` y su prueba en `src/components/portfolio/PortfolioErrorMessage.test.tsx`.
+- [x] T013 [P] [US6] Implementar `src/components/portfolio/PortfolioErrorMessage.tsx` y su prueba en `src/components/portfolio/PortfolioErrorMessage.test.tsx`.
   - **Detalle**: `role="alert"`; mostrar `error.message`. Si hay `onRetry`, mostrar "Reintentar". Incluir el mensaje de sesión no válida para 401 y el de acceso denegado para 403, sin navegación.
   - **Tests**: Mensaje genérico, 401, 403, 409, 413, 415, 400, 404, botón de reintento y ausencia de redirect.
   - **Commit sugerido**: `feat(portfolio): add portfolio error message`
 
-- [ ] T014 [P] [US1] Implementar `src/components/portfolio/PortfolioLoadingState.tsx` y su prueba en `src/components/portfolio/PortfolioLoadingState.test.tsx`.
+- [x] T014 [P] [US1] Implementar `src/components/portfolio/PortfolioLoadingState.tsx` y su prueba en `src/components/portfolio/PortfolioLoadingState.test.tsx`.
   - **Detalle**: Skeleton con `animate-pulse` para encabezado, contador y tarjetas. Usar `aria-busy="true"` y texto accesible "Cargando portfolio".
   - **Tests**: Render del skeleton y atributo `aria-busy`.
   - **Commit sugerido**: `feat(portfolio): add portfolio loading state`
@@ -166,12 +166,12 @@
 
 **Checkpoint**: El proxy redirige `/api` y `/media`; el quickstart explica `localStorage.setItem('authToken', ...)` y `VITE_ENABLE_MOCK_API`.
 
-- [ ] T017 [P] Agregar `server.proxy` para `/api` y `/media` hacia `http://localhost:8080` en `vite.config.ts`.
+- [x] T017 [P] Agregar `server.proxy` para `/api` y `/media` hacia `http://localhost:8080` en `vite.config.ts`.
   - **Detalle**: Mantener `port: 4173` y la configuración de Vitest. Usar `changeOrigin: true`. No tocar `apiClient` ni `package.json`. El proxy aplica a requests relativas; documentar esa condición en T018.
   - **Tests**: No aplica test unitario; se valida con `npm run build` y arranque de Vite. No debe romper `npm test`.
   - **Commit sugerido**: `chore(dev): proxy api and media to backend`
 
-- [ ] T018 [P] Actualizar `specs/034-cargar-portfolio/quickstart.md` con la inyección del token y el flag de mock.
+- [x] T018 [P] Actualizar `specs/034-cargar-portfolio/quickstart.md` con la inyección del token y el flag de mock.
   - **Detalle**: Documentar `localStorage.setItem('authToken', '<jwt>')`, que `apiClient` lo lee con `getAuthToken()`, cómo activar `VITE_ENABLE_MOCK_API=true`, cómo volver al servicio real y la diferencia entre usar el proxy de Vite y `VITE_API_BASE_URL` absoluto. No modificar código fuente.
   - **Tests**: No aplica test unitario; revisión manual de los comandos y escenarios.
   - **Commit sugerido**: `docs(portfolio): document auth token and mock flag`

@@ -99,6 +99,28 @@ Desarrollado por el **Grupo 1** para el segundo cuatrimestre de **GDSI (FIUBA)**
    ```
    Verificar que `VITE_API_BASE_URL` apunte a `http://localhost:8080`.
 
+### Variables de Entorno
+
+| Variable | Obligatoria | Valor por defecto | Descripción |
+| :--- | :---: | :--- | :--- |
+| `VITE_API_BASE_URL` | Sí | `http://localhost:8080` | URL base de la API backend de AlToque. |
+| `VITE_APP_TITLE` | No | `AlToque` | Título de la aplicación. |
+| `VITE_ENABLE_MOCK_API` | No | `false` | Habilita la API simulada local. |
+| `VITE_GOOGLE_CLIENT_ID` | No | *(vacío)* | Client ID público de Google OAuth 2.0 (Google Identity Services). Si está vacío, el botón "Continuar con Google" opera en modo informativo/simulado. Nunca coloques un `client_secret` en el frontend. |
+
+### Flujo de Inicio de Sesión
+
+La feature `004-login-de-cuenta` implementa el acceso a AlToque:
+
+1. **Login con email y contraseña**: el formulario (`src/components/auth/LoginForm.tsx`) valida los campos en el cliente (< 100ms) antes de despachar `POST /api/v1/login`. Ante éxito, persiste la sesión en `localStorage` (clave `al_toque_session`) y redirige a Home (`/`).
+2. **Validación y seguridad**: mensajes de error genéricos ante credenciales inválidas (401) para prevenir enumeración de cuentas; el botón se deshabilita durante el envío (`isSubmitting`).
+3. **Cuentas no verificadas (403)**: alerta informativa con acción para reenviar el correo de activación (`POST /api/v1/auth/resend-verification`).
+4. **Resiliencia (429 / red)**: avisos comprensibles ante límite de intentos o fallos de conexión.
+5. **Google OAuth**: `GoogleLoginButton` carga Google Identity Services y delega el ID token a `POST /api/v1/login/google`.
+6. **Sesión persistente**: `AuthContext` hidrata la sesión desde `localStorage`, por lo que se preserva al recargar la página; el Header muestra el usuario autenticado y permite cerrar sesión. Un usuario autenticado que visite `/login` es redirigido a Home.
+
+La arquitectura respeta la separación de capas: componentes de UI → `AuthContext`/`useAuth` → `authService` → `apiClient` (Axios con interceptor `Authorization: Bearer <token>`).
+
 3. **Instalar dependencias:**
    ```bash
    npm install

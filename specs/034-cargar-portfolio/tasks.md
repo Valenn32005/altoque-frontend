@@ -22,12 +22,12 @@
 
 **Checkpoint**: `PortfolioItem.title` es `string | null`; la galería pública no renderiza `"null"` y el typecheck sigue pasando.
 
-- [ ] T001 [P] Crear los tipos y el error de API en `src/types/portfolio.ts` y sus pruebas en `src/types/portfolio.test.ts`.
+- [x] T001 [P] Crear los tipos y el error de API en `src/types/portfolio.ts` y sus pruebas en `src/types/portfolio.test.ts`.
   - **Detalle**: Definir `PortfolioErrorCode`, `PortfolioApiError` con `code: PortfolioErrorCode`, `statusCode?: number`, `isNetworkError: boolean` y `message: string` heredado de `Error`, y los tipos `CreatePortfolioItemRequest`, `UpdatePortfolioItemRequest`, `ReorderPortfolioRequest`, `PortfolioUiError` y `PortfolioOperation`. No duplicar `PortfolioItem`; importarlo desde `src/types/professional.ts`. Sin `any`.
   - **Tests**: Verificar construcción de `PortfolioApiError`, `instanceof Error`, propagación de `code`/`statusCode`/`isNetworkError`/`message` y compatibilidad de los tipos de request.
   - **Commit sugerido**: `feat(portfolio): define api error and request types`
 
-- [ ] T002 [P] [US7] Cambiar `PortfolioItem.title` a `string | null` en `src/types/professional.ts`, adaptar `src/components/profile/PortfolioGallery.tsx` y actualizar `src/components/profile/PortfolioGallery.test.tsx`.
+- [x] T002 [P] [US7] Cambiar `PortfolioItem.title` a `string | null` en `src/types/professional.ts`, adaptar `src/components/profile/PortfolioGallery.tsx` y actualizar `src/components/profile/PortfolioGallery.test.tsx`.
   - **Detalle**: Calcular un título visible con `item.title?.trim() || null`; usar fallback en `alt`, `aria-label` del botón y encabezado del modal. Corregir cualquier otro uso de `title` que rompa el typecheck (`src/pages/ProfessionalProfilePage.tsx`, fixtures o tests existentes). No renderizar la cadena `"null"`.
   - **Tests**: Casos `title: null`, `title: ''`, `title: '   '` y `title: 'Trabajo válido'`; verificar `alt`, `aria-label` y encabezado del modal.
   - **Commit sugerido**: `fix(profile): tolerate null portfolio titles`

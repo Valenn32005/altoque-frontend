@@ -40,7 +40,7 @@
 
 **Checkpoint**: Las reglas de formato, tamaño, cupo y longitud están cubiertas por tests unitarios.
 
-- [ ] T003 [P] Implementar `src/utils/portfolioValidation.ts` y sus pruebas en `src/utils/portfolioValidation.test.ts`.
+- [x] T003 [P] Implementar `src/utils/portfolioValidation.ts` y sus pruebas en `src/utils/portfolioValidation.test.ts`.
   - **Detalle**: Exportar `MAX_PORTFOLIO_ITEMS = 5`, `MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024`, `MAX_TEXT_LENGTH = 200`, extensiones `jpg/jpeg/png` y MIME `image/jpeg`/`image/png`. Implementar `validatePortfolioFile(file, currentCount)`, `validatePortfolioText(value)`, `normalizePortfolioText(value)` y `validateReorder(ids, currentIds)`. Rechazar archivo vacío, formato inválido, archivo mayor a 5 MB, cupo lleno y textos mayores a 200 caracteres. `normalizePortfolioText` devuelve `null` si el texto queda vacío. `validateReorder` rechaza IDs mal formados (`INVALID_ID`), duplicados, longitudes distintas o conjuntos distintos (`INVALID_REORDER`); acepta dos listas vacías.
   - **Tests**: Archivo válido JPG/PNG, `.gif`/`.pdf`, MIME incorrecto, archivo de 5 MB exactos, archivo de 5 MB + 1 byte, cupo 4/5 y 5/5, texto de 200/201 caracteres, normalización con espacios, reorder válido, IDs faltantes/duplicados/ajenos, ID mal formado y listas vacías.
   - **Commit sugerido**: `feat(portfolio): add client-side validation helpers`

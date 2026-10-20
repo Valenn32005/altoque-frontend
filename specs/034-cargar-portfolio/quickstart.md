@@ -40,6 +40,36 @@ VITE_ENABLE_MOCK_API=true
 - `VITE_ENABLE_MOCK_API=false` usa el servicio real sobre `apiClient`.
 - El token se lee con `getAuthToken()` desde `apiClient.ts`; no se hardcodea.
 
+### Inyección del token
+
+La sección `/mi-portfolio` requiere un profesional autenticado. Para pruebas manuales, guardá un JWT válido en `localStorage` antes de entrar a la página:
+
+```js
+localStorage.setItem('authToken', '<jwt>');
+```
+
+`apiClient.ts` lee ese valor mediante `getAuthToken()` y lo adjunta a las requests del portfolio. Para cerrar la sesión de prueba:
+
+```js
+localStorage.removeItem('authToken');
+```
+
+### Alternar mock y servicio real
+
+Con el servidor de desarrollo detenido, cambiá el flag en `.env` y volvé a levantarlo:
+
+```env
+VITE_ENABLE_MOCK_API=true
+```
+
+Ese valor selecciona `portfolioService.mock.ts` y no requiere backend. Para volver al servicio real:
+
+```env
+VITE_ENABLE_MOCK_API=false
+```
+
+Vite solo relee las variables de entorno al iniciar, así que reiniciá `npm run dev` después de modificarlas. El mock mantiene los datos en memoria y se reinicia al recargar la aplicación.
+
 ### Proxy de desarrollo
 
 `vite.config.ts` incluye:

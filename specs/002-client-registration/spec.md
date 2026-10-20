@@ -1,6 +1,6 @@
 # Feature Specification: Registro de Clientes en Frontend
 
-**Feature Branch**: `feature/registro-de-cuenta-de-cliente`
+**Feature Branch**: `feature/registro-de-cuenta-para-cliente`
 
 **Created**: 2026-10-19
 

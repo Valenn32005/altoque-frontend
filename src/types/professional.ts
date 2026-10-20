@@ -38,7 +38,7 @@ export interface Review {
 
 export interface PortfolioItem {
   readonly id: string;
-  readonly title: string;
+  readonly title: string | null;
   readonly description?: string | null;
   readonly imageUrl: string;
   readonly displayOrder: number;

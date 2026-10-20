@@ -1,0 +1,420 @@
+openapi: 3.0.3
+
+info:
+  title: AlToque Marketplace - Professional Portfolio API
+  description: |
+    API REST para la gestión del portfolio del profesional autenticado (US-33).
+    Permite listar, subir, editar, eliminar y reordenar las fotos del portfolio.
+    Requiere token JWT con rol PROFESSIONAL en el header Authorization.
+    Máximo 5 fotos; JPG/JPEG/PNG de hasta 5 MB; textos de hasta 200 caracteres.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080
+    description: Entorno local / Docker Compose
+
+security:
+  - bearerAuth: []
+
+tags:
+  - name: Portfolio
+    description: Gestión del portfolio del profesional autenticado
+
+paths:
+  /api/v1/professionals/me/portfolio:
+    get:
+      tags: [Portfolio]
+      summary: Listar las fotos del portfolio
+      description: Devuelve las fotos del profesional autenticado ordenadas por displayOrder ascendente (base 0).
+      operationId: listMyPortfolio
+      responses:
+        '200':
+          description: Lista de fotos (puede estar vacía)
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 5
+                items:
+                  $ref: '#/components/schemas/PortfolioItemDTO'
+              examples:
+                conFotos:
+                  summary: Portfolio con una foto sin título
+                  value:
+                    - id: 7d1f4b9e-2c3a-4f5d-9a8b-1c2d3e4f5a6b
+                      title: Instalación de caldera dual
+                      description: Renovación integral de sala de máquinas.
+                      imageUrl: https://cdn.altoque.com/portfolio/caldera.jpg
+                      displayOrder: 0
+                    - id: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+                      title: null
+                      description: Trabajo realizado en Villa Urquiza.
+                      imageUrl: https://cdn.altoque.com/portfolio/trabajo-2.jpg
+                      displayOrder: 1
+                vacio:
+                  summary: Portfolio sin fotos
+                  value: []
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: El profesional no tiene perfil asociado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      tags: [Portfolio]
+      summary: Subir una foto al portfolio
+      description: |
+        Crea una foto nueva. El archivo se envía como multipart/form-data.
+        Título y descripción son opcionales. Responde 409 si el cupo está lleno,
+        413 si el archivo supera 5 MB y 415 si el formato no es JPG/JPEG/PNG.
+      operationId: createPortfolioItem
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Imagen JPG, JPEG o PNG de hasta 5 MB.
+                title:
+                  type: string
+                  maxLength: 200
+                  nullable: true
+                  description: Título opcional.
+                description:
+                  type: string
+                  maxLength: 200
+                  nullable: true
+                  description: Descripción opcional.
+            encoding:
+              file:
+                contentType: image/jpeg, image/png
+      responses:
+        '201':
+          description: Foto creada correctamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortfolioItemDTO'
+              examples:
+                creada:
+                  summary: Foto creada sin título
+                  value:
+                    id: 9b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e
+                    title: null
+                    description: Reparación de pérdida en cocina.
+                    imageUrl: https://cdn.altoque.com/portfolio/nueva.jpg
+                    displayOrder: 2
+        '400':
+          description: Archivo vacío, textos mayores a 200 o payload inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: El portfolio ya alcanzó el máximo de 5 fotos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-10-19T14:30:00Z'
+                status: 409
+                error: Conflict
+                message: Ya alcanzaste el límite de 5 fotos en tu portfolio.
+                path: /api/v1/professionals/me/portfolio
+        '413':
+          description: El archivo supera los 5 MB
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '415':
+          description: Formato de archivo no admitido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v1/professionals/me/portfolio/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: UUID de la foto del portfolio
+        schema:
+          type: string
+          format: uuid
+          example: 7d1f4b9e-2c3a-4f5d-9a8b-1c2d3e4f5a6b
+
+    patch:
+      tags: [Portfolio]
+      summary: Editar título y descripción de una foto
+      description: |
+        Semántica de campos:
+          - `null`: no modifica el campo.
+          - `""`: borra el texto.
+          - `"texto"`: reemplaza el valor.
+      operationId: updatePortfolioItem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePortfolioItemRequest'
+            examples:
+              soloTitulo:
+                summary: Cambiar solo el título
+                value:
+                  title: Reparación de caldera
+                  description: null
+              borrarDescripcion:
+                summary: Borrar la descripción
+                value:
+                  title: null
+                  description: ''
+      responses:
+        '200':
+          description: Foto actualizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortfolioItemDTO'
+        '400':
+          description: Textos mayores a 200 o payload inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: La foto no existe o el profesional no tiene perfil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    delete:
+      tags: [Portfolio]
+      summary: Eliminar una foto del portfolio
+      operationId: deletePortfolioItem
+      responses:
+        '204':
+          description: Foto eliminada correctamente (sin body)
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: La foto no existe o el profesional no tiene perfil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v1/professionals/me/portfolio/order:
+    put:
+      tags: [Portfolio]
+      summary: Reordenar las fotos del portfolio
+      description: |
+        Persiste el nuevo orden. `itemIds` debe incluir exactamente todos los IDs
+        actuales, sin duplicados ni omisiones. El índice 0 es la primera posición.
+      operationId: reorderPortfolio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReorderPortfolioRequest'
+            example:
+              itemIds:
+                - 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+                - 7d1f4b9e-2c3a-4f5d-9a8b-1c2d3e4f5a6b
+      responses:
+        '200':
+          description: Lista reordenada
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 5
+                items:
+                  $ref: '#/components/schemas/PortfolioItemDTO'
+        '400':
+          description: Cualquier desajuste de IDs, incluidos faltantes, duplicados, ajenos o inexistentes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: El profesional no tiene perfil asociado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Token JWT del profesional autenticado.
+
+  schemas:
+    PortfolioItemDTO:
+      type: object
+      required:
+        - id
+        - title
+        - imageUrl
+        - displayOrder
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          maxLength: 200
+          nullable: true
+          description: Título de la foto. Puede ser null.
+        description:
+          type: string
+          maxLength: 200
+          nullable: true
+          description: Descripción de la foto. Puede ser null.
+        imageUrl:
+          type: string
+          format: uri
+        displayOrder:
+          type: integer
+          minimum: 0
+          description: Posición base 0 dentro del portfolio.
+      example:
+        id: 7d1f4b9e-2c3a-4f5d-9a8b-1c2d3e4f5a6b
+        title: Instalación de caldera dual
+        description: Renovación integral de sala de máquinas.
+        imageUrl: https://cdn.altoque.com/portfolio/caldera.jpg
+        displayOrder: 0
+
+    UpdatePortfolioItemRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 200
+          nullable: true
+          description: 'null = no cambiar; "" = borrar; texto = reemplazar.'
+        description:
+          type: string
+          maxLength: 200
+          nullable: true
+          description: 'null = no cambiar; "" = borrar; texto = reemplazar.'
+      additionalProperties: false
+
+    ReorderPortfolioRequest:
+      type: object
+      required:
+        - itemIds
+      properties:
+        itemIds:
+          type: array
+          minItems: 0
+          maxItems: 5
+          uniqueItems: true
+          items:
+            type: string
+            format: uuid
+          description: Todos los IDs actuales en el nuevo orden.
+      additionalProperties: false
+
+    ErrorResponse:
+      type: object
+      required:
+        - timestamp
+        - status
+        - error
+        - message
+        - path
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: integer
+        error:
+          type: string
+        message:
+          type: string
+          description: Mensaje legible para el usuario.
+        path:
+          type: string
+      example:
+        timestamp: '2026-10-19T14:30:00Z'
+        status: 409
+        error: Conflict
+        message: Ya alcanzaste el límite de 5 fotos en tu portfolio.
+        path: /api/v1/professionals/me/portfolio
+
+  responses:
+    Unauthorized:
+      description: Falta el token o la sesión expiró
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            timestamp: '2026-10-19T14:30:00Z'
+            status: 401
+            error: Unauthorized
+            message: Sesión no válida. Iniciá sesión nuevamente.
+            path: /api/v1/professionals/me/portfolio
+    Forbidden:
+      description: El usuario no tiene rol PROFESSIONAL
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            timestamp: '2026-10-19T14:30:00Z'
+            status: 403
+            error: Forbidden
+            message: Esta sección es exclusiva para profesionales.
+            path: /api/v1/professionals/me/portfolio
+    InternalServerError:
+      description: Error interno del servidor
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'

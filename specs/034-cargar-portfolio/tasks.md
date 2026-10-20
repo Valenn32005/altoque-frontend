@@ -148,12 +148,12 @@
   - **Tests**: Render del skeleton y atributo `aria-busy`.
   - **Commit sugerido**: `feat(portfolio): add portfolio loading state`
 
-- [ ] T015 [US1] Implementar `src/pages/MyPortfolioPage.tsx` y su prueba en `src/pages/MyPortfolioPage.test.tsx`.
+- [x] T015 [US1] Implementar `src/pages/MyPortfolioPage.tsx` y su prueba en `src/pages/MyPortfolioPage.test.tsx`.
   - **Detalle**: Usar `useMyPortfolio()`. Crear `uploadInputRef` y pasarlo a `PortfolioUploadForm`; conectar `PortfolioEmptyState.onUploadClick` con `uploadInputRef.current?.focus()`. Componer breadcrumb, título "Mi Portfolio", `PortfolioCounter`, `PortfolioUploadForm`, galería de `PortfolioPhotoCard`, `PortfolioEmptyState`, `PortfolioLoadingState`, `PortfolioErrorMessage` y `DeleteConfirmationDialog`. Mostrar loading, vacío, error y éxito. Ante 401 mostrar "Sesión no válida. Iniciá sesión nuevamente." sin redirigir; ante 403 mostrar "Esta sección es exclusiva para profesionales."; mapear 409, 413, 415, 400 y 404 a mensajes claros. Mantener el estado del diálogo de borrado en la página. No tocar `Header` ni `HomePage`.
   - **Tests**: Loading, vacío, éxito, error 401 sin redirect, error 403, mensajes 409/413/415/400/404, apertura/cancelación/confirmación de borrado, alta, reorder y foco del input al presionar el CTA del empty state.
   - **Commit sugerido**: `feat(portfolio): add My Portfolio page`
 
-- [ ] T016 [US1] Agregar la ruta `/mi-portfolio` en `src/App.tsx` y actualizar `src/App.test.tsx`.
+- [x] T016 [US1] Agregar la ruta `/mi-portfolio` en `src/App.tsx` y actualizar `src/App.test.tsx`.
   - **Detalle**: Importar `MyPortfolioPage` y registrar `<Route path="/mi-portfolio" element={<MyPortfolioPage />} />`. No modificar `HomePage` ni `Header`. Mantener las rutas existentes.
   - **Tests**: Navegar a `/mi-portfolio` y verificar el título de la página; mockear `useMyPortfolio` o `portfolioService` para evitar red.
   - **Commit sugerido**: `feat(portfolio): expose mi-portfolio route`
@@ -184,7 +184,7 @@
 
 **Checkpoint**: Typecheck, suite completa y build pasan sin errores.
 
-- [ ] T019 Ejecutar la verificación final con `npm run typecheck`, `npm test` y `npm run build`.
+- [x] T019 Ejecutar la verificación final con `npm run typecheck`, `npm test` y `npm run build`.
   - **Detalle**: Corregir cualquier error de tipado, test o build antes de cerrar. Verificar que no se agregaron dependencias a `package.json`, que no hay `any` nuevos y que no se tocaron `Header` ni `HomePage`. `npm run build` ejecuta `tsc && vite build`.
   - **Criterio de aceptación**: Los tres comandos terminan con código 0.
   - **Commit sugerido**: No aplica; es una tarea de verificación sin cambios de archivos.

@@ -3,18 +3,17 @@ import { MemoryRouter } from 'react-router-dom';
 import { Header } from './Header';
 
 describe('Header', () => {
-  it('ofrece el acceso al registro profesional y conserva el de cliente', () => {
+  it('ofrece únicamente el acceso “Crear cuenta” al selector de rol', () => {
     render(
       <MemoryRouter>
         <Header />
       </MemoryRouter>,
     );
 
-    const professional = screen.getByRole('link', {
-      name: 'Registrarme como profesional',
-    });
-    expect(professional).toHaveTextContent('Soy profesional');
-    expect(professional).toHaveAttribute('href', '/registro/profesional');
+    expect(
+      screen.queryByRole('link', { name: 'Registrarme como profesional' }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText('Soy profesional')).not.toBeInTheDocument();
 
     const client = screen.getByRole('link', { name: 'Crear cuenta' });
     expect(client).toHaveAttribute('href', '/registro');

@@ -224,7 +224,7 @@ Esperado: `200` con `{ "message": ..., "accessToken": ... }` en verificación y 
 ### Escenario 1 — Acceso y fidelidad visual
 
 1. Abrir `http://localhost:4173/`.
-2. Verificar en el header los accesos “Soy profesional” (abre `/registro/profesional` con el rol preseleccionado) y “Crear cuenta” (abre el selector en `/registro`); ambos usan la misma vista unificada.
+2. Verificar que el header muestre únicamente “Crear cuenta” y que abra el selector de rol en `/registro`; “Soy profesional” ya no debe aparecer en la barra superior.
 3. Comprobar el selector “¿Cómo querés usar AlToque?” con las dos tarjetas de rol y los botones “Crear cuenta de cliente →” y “Crear cuenta de profesional →”.
 4. Elegir “Crear cuenta de profesional” y comprobar:
    - Fondo azul de Profesional (`#035C97`) en la misma ventana.
@@ -444,7 +444,7 @@ Cobertura esperada:
 - `GoogleRegisterButton.test.tsx`: obtención del `id_token`, autocompletado, sin alta ni sesión, cancelación y renovación tras `expired`.
 - `ClientRegisterForm.test.tsx` y `ClientRegisterPage.test.tsx`: DNI, Google con formulario completo, nombre/email de solo lectura, foto no renderizada, `access_token` solo tras el `201`, errores reales y ausencia de “completar perfil”.
 - `ProfessionalVerificationNotice.test.tsx`: correo, reenvío, cuenta activa, variante Google y “Volver al inicio”.
-- `Header.test.tsx` y `App.test.tsx`: acceso “Soy profesional” y ruta `/registro/profesional` sin romper las existentes.
+- `Header.test.tsx` y `App.test.tsx`: “Crear cuenta” apunta a `/registro`, sin acceso “Soy profesional” en la barra superior, y las rutas existentes siguen funcionando.
 - `PasswordRequirementList.test.tsx`: cinco indicadores, incluido el carácter especial separado del conjunto permitido.
 - `TradeMultiSelect.test.tsx`: selección múltiple, máximo 8, deshabilitado de no seleccionados y accesibilidad básica.
 - `VerifyAccountPage.test.tsx`: verificación, reenvío, copy neutro y `accessToken` obligatorio.

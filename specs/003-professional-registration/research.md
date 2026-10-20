@@ -181,7 +181,7 @@ Se reutilizan:
 
 ### 2.13 Acceso en la navegación
 
-**Decisión**: agregar en `Header.tsx` un enlace “Soy profesional” a `/registro/profesional`, con estilo outline diferenciado, manteniendo “Crear cuenta” para cliente.
+**Decisión**: dejar en `Header.tsx` un único enlace “Crear cuenta” a `/registro`, donde se elige el rol. El registro profesional sigue disponible desde el selector y por acceso directo a `/registro/profesional`.
 
 ### 2.14 Texto exacto de la declaración
 

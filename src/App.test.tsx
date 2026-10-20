@@ -77,6 +77,13 @@ describe('App', () => {
   it('renderiza el header con el branding AlToque', async () => {
     render(<App />);
     expect(screen.getByText('AlToque')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: 'Registrarme como profesional' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Crear cuenta' })).toHaveAttribute(
+      'href',
+      '/registro',
+    );
     await waitFor(() => {
       expect(screen.getByText('Diagnóstico del Sistema')).toBeInTheDocument();
     });

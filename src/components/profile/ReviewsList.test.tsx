@@ -21,6 +21,14 @@ const ratingSummary: RatingSummary = {
   hasReviews: true,
 };
 
+function buildReviews(count: number): Review[] {
+  return Array.from({ length: count }, (_, index) => ({
+    ...review,
+    id: `review-${index}`,
+    clientName: `Cliente ${index + 1}`,
+  }));
+}
+
 describe('ReviewsList', () => {
   it('renderiza las reseñas recibidas', () => {
     render(<ReviewsList reviews={[review]} ratingSummary={ratingSummary} />);
@@ -40,6 +48,55 @@ describe('ReviewsList', () => {
 
     expect(
       screen.getByText('Profesional sin calificaciones registradas'),
+    ).toBeInTheDocument();
+  });
+
+  it('muestra solo las últimas 5 reseñas y despliega el resto con "Ver más opiniones"', () => {
+    render(
+      <ReviewsList reviews={buildReviews(8)} ratingSummary={ratingSummary} />,
+    );
+
+    // Solo las 5 más recientes son visibles al ingreso.
+    expect(screen.getAllByText(/Cliente \d/)).toHaveLength(5);
+    expect(screen.queryByText('Cliente 8')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ver más opiniones' }));
+
+    expect(screen.getAllByText(/Cliente \d/)).toHaveLength(8);
+    expect(screen.getByText('Cliente 8')).toBeInTheDocument();
+  });
+
+  it('permite plegar nuevamente con "Ver menos opiniones"', () => {
+    render(
+      <ReviewsList reviews={buildReviews(6)} ratingSummary={ratingSummary} />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ver más opiniones' }));
+    expect(screen.getAllByText(/Cliente \d/)).toHaveLength(6);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ver menos opiniones' }));
+    expect(screen.getAllByText(/Cliente \d/)).toHaveLength(5);
+  });
+
+  it('no muestra el botón cuando hay 5 reseñas o menos', () => {
+    render(<ReviewsList reviews={buildReviews(5)} ratingSummary={ratingSummary} />);
+
+    expect(screen.queryByRole('button', { name: 'Ver más opiniones' })).not.toBeInTheDocument();
+    expect(screen.getAllByText(/Cliente \d/)).toHaveLength(5);
+  });
+
+  it('indica cuando el backend recortó el histórico a las últimas 50', () => {
+    render(
+      <ReviewsList
+        reviews={buildReviews(50)}
+        ratingSummary={{ averageRating: 4.5, totalReviews: 71, hasReviews: true }}
+      />,
+    );
+
+    expect(screen.getByText((_, el) => el?.textContent === '71 opiniones' && el?.tagName === 'SPAN')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Ver más opiniones' }));
+    expect(
+      screen.getByText('Mostrando las últimas 50 de 71'),
     ).toBeInTheDocument();
   });
 });

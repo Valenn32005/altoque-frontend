@@ -4,6 +4,7 @@ import { Footer } from './components/layout/Footer';
 import { HomePage } from './pages/HomePage';
 import { ClientProfilePage } from './pages/ClientProfilePage';
 import { ProfessionalProfilePage } from './pages/ProfessionalProfilePage';
+import { MyPortfolioPage } from './pages/MyPortfolioPage';
 
 function NotFoundPage() {
   return (
@@ -29,6 +30,7 @@ export function AppRoutes() {
       <Route path="/clients/:clientId" element={<ClientProfilePage />} />
       <Route path="/clientes/:clientId" element={<ClientProfilePage />} />
       <Route path="/profesionales/:id" element={<ProfessionalProfilePage />} />
+      <Route path="/mi-portfolio" element={<MyPortfolioPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );

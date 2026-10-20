@@ -56,6 +56,21 @@ vi.mock('./services/professionalService', () => ({
   },
 }));
 
+vi.mock('./hooks/useMyPortfolio', () => ({
+  useMyPortfolio: vi.fn().mockReturnValue({
+    items: [],
+    isLoading: false,
+    error: null,
+    operation: null,
+    refetch: vi.fn().mockResolvedValue(undefined),
+    addItem: vi.fn().mockResolvedValue(true),
+    updateItem: vi.fn().mockResolvedValue(true),
+    deleteItem: vi.fn().mockResolvedValue(true),
+    reorderItems: vi.fn().mockResolvedValue(true),
+    clearError: vi.fn(),
+  }),
+}));
+
 describe('App', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -124,6 +139,21 @@ describe('App', () => {
 
     expect(
       await screen.findByRole('heading', { name: 'Mariano Rodríguez' }),
+    ).toBeInTheDocument();
+  });
+
+  it('renderiza la ruta /mi-portfolio con el título de la página', async () => {
+    render(
+      <MemoryRouter initialEntries={['/mi-portfolio']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Mi Portfolio' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Todavía no cargaste fotos de tus trabajos'),
     ).toBeInTheDocument();
   });
 

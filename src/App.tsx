@@ -5,6 +5,10 @@ import { HomePage } from './pages/HomePage';
 import { ClientProfilePage } from './pages/ClientProfilePage';
 import { ProfessionalProfilePage } from './pages/ProfessionalProfilePage';
 import { MyPortfolioPage } from './pages/MyPortfolioPage';
+import { ClientRegisterPage } from './pages/ClientRegisterPage';
+import { ProfessionalRegisterPage } from './pages/ProfessionalRegisterPage';
+import { RegisterPage } from './pages/RegisterPage';
+import { VerifyAccountPage } from './pages/VerifyAccountPage';
 
 function NotFoundPage() {
   return (
@@ -27,6 +31,10 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
+      <Route path="/registro" element={<RegisterPage />} />
+      <Route path="/registro/cliente" element={<ClientRegisterPage />} />
+      <Route path="/registro/profesional" element={<ProfessionalRegisterPage />} />
+      <Route path="/verificar-cuenta" element={<VerifyAccountPage />} />
       <Route path="/clients/:clientId" element={<ClientProfilePage />} />
       <Route path="/clientes/:clientId" element={<ClientProfilePage />} />
       <Route path="/profesionales/:id" element={<ProfessionalProfilePage />} />

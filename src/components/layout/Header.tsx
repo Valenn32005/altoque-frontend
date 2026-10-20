@@ -8,9 +8,15 @@ export function Header() {
           <span className="font-heading text-2xl font-bold tracking-tight">AlToque</span>
           <span className="hidden text-sm text-blue-100 sm:inline">Marketplace de Servicios</span>
         </Link>
-        <nav className="flex gap-4 text-sm">
+        <nav className="flex items-center gap-4 text-sm">
           <Link to="/" className="transition-colors hover:text-blue-100">
             Inicio
+          </Link>
+          <Link
+            to="/registro"
+            className="rounded-full bg-brand-green px-4 py-2 font-bold text-white transition-colors hover:bg-brand-green-dark"
+          >
+            Crear cuenta
           </Link>
         </nav>
       </div>

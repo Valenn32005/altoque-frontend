@@ -1,6 +1,6 @@
 # Implementation Plan: Registro de Clientes en Frontend
 
-**Branch**: `feature/registro-de-cuenta-para-cliente` | **Date**: 2026-10-19 | **Spec**: [spec.md](./spec.md)
+**Branch**: `feature/registro-de-cuenta-de-cliente` | **Date**: 2026-10-19 | **Spec**: [spec.md](./spec.md)
 
 **Input**: Feature specification from `/specs/002-client-registration/spec.md`
 

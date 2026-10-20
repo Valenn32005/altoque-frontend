@@ -1,3 +1,13 @@
+<!--
+Sync Impact Report:
+- Version change: 1.1.0 → 1.1.1 (PATCH: Refinement of UI reference path in Principle VI)
+- Modified principles:
+  - Principle VI. Visual Fidelity & UI Reference Compliance (NON-NEGOTIABLE): Removed deprecated path 'docs/design/base.html'; established 'docs/ui-reference/base.html' as the sole canonical reference.
+- Added sections: None
+- Removed sections: None
+- Follow-up TODOs: None
+-->
+
 # AlToque Frontend Constitution
 
 ## Core Principles
@@ -27,6 +37,14 @@ El frontend debe mantener un desacoplamiento estricto entre la capa visual y la 
 - El proyecto debe permitir a cualquier integrante del equipo clonar el repositorio y ejecutar la aplicación localmente mediante un único comando estandarizado (usando Docker / Docker Compose o script `npm run dev`).
 - La documentación del repositorio (`README.md`) debe mantenerse actualizada y contener instrucciones claras de instalación, ejecución y verificación.
 
+### VI. Visual Fidelity & UI Reference Compliance (NON-NEGOTIABLE)
+Toda pantalla, vista y componente del frontend DEBE seguir estrictamente el formato visual, maquetación y diseño definidos en la referencia base (`docs/ui-reference/base.html`):
+- **Layout y Espaciados:** Respetar los contenedores, paddings, margins, grid y márgenes responsivos definidos en la referencia.
+- **Paleta de Colores y Tokens:** Utilizar exclusivamente los tokens de color (`--blue`, `--cyan`, `--ice`, `--ink`, `--muted`, `--line`, variables de identidad de Cliente y Profesional) y sus equivalentes en Tailwind / CSS variables.
+- **Tipografía:** Utilizar exclusivamente las fuentes y pesos especificados (`Poppins` para encabezados y `Figtree` para cuerpo y elementos de interfaz).
+- **Componentes y Estados:** Reutilizar la estructura HTML semántica, estilos de botones, campos de entrada, tarjetas y estados (hover, active, disabled, focus) de la referencia base.
+- **Prohibición de Estilos Desalineados:** Queda terminantemente prohibido introducir estilos ad-hoc o patrones visuales arbitrarios que se aparten del sistema de diseño establecido en dicho archivo de referencia.
+
 ## Technical Stack & Standards
 
 - **Lenguaje:** TypeScript (modo estricto)
@@ -42,4 +60,4 @@ El frontend debe mantener un desacoplamiento estricto entre la capa visual y la 
 - Esta constitución rige todas las decisiones de diseño, especificaciones, planes y código del frontend de AlToque.
 - Cualquier excepción a estos principios debe justificarse explícitamente en la sección de Complexity Tracking del plan de implementación.
 
-**Version**: 1.0.0 | **Ratified**: 2026-10-15 | **Last Amended**: 2026-10-15
+**Version**: 1.1.1 | **Ratified**: 2026-10-15 | **Last Amended**: 2026-10-19

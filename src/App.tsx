@@ -4,6 +4,8 @@ import { Footer } from './components/layout/Footer';
 import { HomePage } from './pages/HomePage';
 import { ClientProfilePage } from './pages/ClientProfilePage';
 import { ProfessionalProfilePage } from './pages/ProfessionalProfilePage';
+import { ClientRegisterPage } from './pages/ClientRegisterPage';
+import { VerifyAccountPage } from './pages/VerifyAccountPage';
 
 function NotFoundPage() {
   return (
@@ -26,6 +28,8 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
+      <Route path="/registro/cliente" element={<ClientRegisterPage />} />
+      <Route path="/verificar-cuenta" element={<VerifyAccountPage />} />
       <Route path="/clients/:clientId" element={<ClientProfilePage />} />
       <Route path="/clientes/:clientId" element={<ClientProfilePage />} />
       <Route path="/profesionales/:id" element={<ProfessionalProfilePage />} />

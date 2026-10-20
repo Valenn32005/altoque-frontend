@@ -1,42 +1,33 @@
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 
-export interface HeaderProps {
-  /** Navegación hacia la pantalla de inicio de sesión. */
-  onNavigateLogin?: () => void;
-  /** Navegación hacia la pantalla principal (Home). */
-  onNavigateHome?: () => void;
-}
-
-export function Header({ onNavigateLogin, onNavigateHome }: HeaderProps) {
+export function Header() {
   const { user, isAuthenticated, isInitializing, logout } = useAuth();
-
-  const handleHome = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    if (onNavigateHome) {
-      event.preventDefault();
-      onNavigateHome();
-    }
-  };
+  const navigate = useNavigate();
 
   return (
-    <header className="bg-blue-700 text-white shadow-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4">
-        <div className="flex items-center gap-2">
-          <a href="/" onClick={handleHome} className="text-2xl font-bold tracking-tight">
-            AlToque
-          </a>
-          <span className="hidden text-sm text-blue-200 sm:inline">Marketplace de Servicios</span>
-        </div>
-
+    <header className="bg-brand-blue text-white shadow-md">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4">
+        <Link to="/" className="flex items-center gap-2 hover:opacity-95 transition-opacity">
+          <span className="font-heading text-2xl font-bold tracking-tight">AlToque</span>
+          <span className="hidden text-sm text-blue-100 sm:inline">Marketplace de Servicios</span>
+        </Link>
         <nav className="flex items-center gap-4 text-sm">
-          <a href="/" onClick={handleHome} className="transition-colors hover:text-blue-200">
+          <Link to="/" className="transition-colors hover:text-blue-100">
             Inicio
-          </a>
+          </Link>
+          <Link
+            to="/registro"
+            className="rounded-full bg-brand-green px-4 py-2 font-bold text-white transition-colors hover:bg-brand-green-dark"
+          >
+            Crear cuenta
+          </Link>
 
           {!isInitializing && !isAuthenticated && (
             <button
               type="button"
-              onClick={onNavigateLogin}
-              className="rounded-md bg-white px-3 py-1.5 font-medium text-blue-700 transition-colors hover:bg-blue-50"
+              onClick={() => navigate('/login')}
+              className="rounded-full border border-white/70 px-4 py-2 font-bold text-white transition-colors hover:bg-white/10"
             >
               Iniciar Sesión
             </button>
@@ -52,7 +43,7 @@ export function Header({ onNavigateLogin, onNavigateHome }: HeaderProps) {
                     className="h-8 w-8 rounded-full object-cover"
                   />
                 ) : (
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-500 font-semibold text-white">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-cyan font-semibold text-white">
                     {user.fullName.charAt(0).toUpperCase()}
                   </span>
                 )}
@@ -61,7 +52,7 @@ export function Header({ onNavigateLogin, onNavigateHome }: HeaderProps) {
               <button
                 type="button"
                 onClick={logout}
-                className="rounded-md border border-blue-300 px-3 py-1.5 font-medium text-white transition-colors hover:bg-blue-600"
+                className="rounded-full border border-white/70 px-3 py-1.5 font-medium text-white transition-colors hover:bg-white/10"
               >
                 Cerrar Sesión
               </button>

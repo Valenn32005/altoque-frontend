@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { Header } from './Header';
 import { AuthProvider } from '../../context/AuthContext';
 import { authService } from '../../services/authService';
@@ -11,6 +12,7 @@ vi.mock('../../services/authService', async (importOriginal) => {
   return {
     ...actual,
     authService: {
+      ...actual.authService,
       login: vi.fn(),
       loginWithGoogle: vi.fn(),
       resendVerificationEmail: vi.fn(),
@@ -40,13 +42,53 @@ const storedSession: UserSession = {
   authenticatedAt: 1700000000000,
 };
 
-function renderHeader(props: Parameters<typeof Header>[0] = {}) {
+/** Renderiza el Header con un Router de prueba que expone marcadores por ruta. */
+function renderHeader(initialPath = '/') {
   return render(
-    <AuthProvider>
-      <Header {...props} />
-    </AuthProvider>,
+    <MemoryRouter initialEntries={[initialPath]}>
+      <AuthProvider>
+        <Header />
+        <Routes>
+          <Route path="/login" element={<p>marcador-login</p>} />
+          <Route path="/registro" element={<p>marcador-registro</p>} />
+        </Routes>
+      </AuthProvider>
+    </MemoryRouter>,
   );
 }
+
+describe('Header · estructura y navegación', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+    mockAuthService.getStoredSession.mockReturnValue(null);
+  });
+
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  it('ofrece únicamente el acceso “Crear cuenta” al selector de rol', () => {
+    renderHeader();
+
+    expect(
+      screen.queryByRole('link', { name: 'Registrarme como profesional' }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText('Soy profesional')).not.toBeInTheDocument();
+
+    const client = screen.getByRole('link', { name: 'Crear cuenta' });
+    expect(client).toHaveAttribute('href', '/registro');
+  });
+
+  it('navega a /registro al hacer clic en "Crear cuenta"', async () => {
+    const user = userEvent.setup();
+    renderHeader();
+
+    await user.click(screen.getByRole('link', { name: 'Crear cuenta' }));
+
+    expect(await screen.findByText('marcador-registro')).toBeInTheDocument();
+  });
+});
 
 describe('Header · visitante', () => {
   beforeEach(() => {
@@ -59,7 +101,7 @@ describe('Header · visitante', () => {
     localStorage.clear();
   });
 
-  it('muestra el enlace "Iniciar Sesión" y oculta el logout', async () => {
+  it('muestra el botón "Iniciar Sesión" y oculta el logout', async () => {
     renderHeader();
 
     await waitFor(() =>
@@ -68,17 +110,17 @@ describe('Header · visitante', () => {
     expect(screen.queryByRole('button', { name: /Cerrar Sesión/i })).not.toBeInTheDocument();
   });
 
-  it('invoca onNavigateLogin al hacer clic', async () => {
-    const onNavigateLogin = vi.fn();
+  it('navega a /login al hacer clic en "Iniciar Sesión"', async () => {
     const user = userEvent.setup();
+    renderHeader();
 
-    renderHeader({ onNavigateLogin });
     await waitFor(() =>
       expect(screen.getByRole('button', { name: /Iniciar Sesión/i })).toBeInTheDocument(),
     );
 
     await user.click(screen.getByRole('button', { name: /Iniciar Sesión/i }));
-    expect(onNavigateLogin).toHaveBeenCalledTimes(1);
+
+    expect(await screen.findByText('marcador-login')).toBeInTheDocument();
   });
 });
 

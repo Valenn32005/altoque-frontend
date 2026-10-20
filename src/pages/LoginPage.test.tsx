@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { LoginPage } from './LoginPage';
 import { AuthProvider } from '../context/AuthContext';
 import { authService } from '../services/authService';
@@ -10,6 +11,7 @@ vi.mock('../services/authService', async (importOriginal) => {
   return {
     ...actual,
     authService: {
+      ...actual.authService,
       login: vi.fn(),
       loginWithGoogle: vi.fn(),
       resendVerificationEmail: vi.fn(),
@@ -33,11 +35,16 @@ const storedSession: UserSession = {
   authenticatedAt: 1700000000000,
 };
 
-function renderPage(props: Parameters<typeof LoginPage>[0] = {}) {
+function renderPage() {
   return render(
-    <AuthProvider>
-      <LoginPage {...props} />
-    </AuthProvider>,
+    <MemoryRouter initialEntries={['/login']}>
+      <AuthProvider>
+        <LoginPage />
+        <Routes>
+          <Route path="/" element={<p>marcador-home</p>} />
+        </Routes>
+      </AuthProvider>
+    </MemoryRouter>,
   );
 }
 
@@ -65,10 +72,9 @@ describe('LoginPage', () => {
 
   it('redirige al Home si ya hay una sesión activa (FR-014)', async () => {
     mockAuthService.getStoredSession.mockReturnValue(storedSession);
-    const onNavigateHome = vi.fn();
 
-    renderPage({ onNavigateHome });
+    renderPage();
 
-    await waitFor(() => expect(onNavigateHome).toHaveBeenCalled());
+    expect(await screen.findByText('marcador-home')).toBeInTheDocument();
   });
 });

@@ -1,17 +1,19 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { AxiosError, AxiosHeaders } from 'axios';
 import apiClient, { SESSION_STORAGE_KEY } from './apiClient';
-import { authService, AUTH_MESSAGES } from './authService';
+import { authService, AuthApiError, AUTH_MESSAGES } from './authService';
 import { AuthServiceError } from '../types/auth';
 import type { LoginResponse, UserSession } from '../types/auth';
 
 vi.mock('./apiClient', () => ({
   default: {
+    get: vi.fn(),
     post: vi.fn(),
   },
   SESSION_STORAGE_KEY: 'al_toque_session',
 }));
 
+const mockGet = apiClient.get as unknown as ReturnType<typeof vi.fn>;
 const mockPost = apiClient.post as unknown as ReturnType<typeof vi.fn>;
 
 const mockLoginResponse: LoginResponse = {
@@ -40,16 +42,25 @@ function buildNetworkError(): AxiosError {
   return new AxiosError('Network Error', AxiosError.ERR_NETWORK);
 }
 
+/** Construye un objeto con forma de error Axios para el flujo de registro. */
+function axiosError(status: number | undefined, data?: unknown) {
+  return {
+    isAxiosError: true,
+    message: 'Request failed',
+    response: status === undefined ? undefined : { status, data },
+  };
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  localStorage.clear();
+});
+
+/* ================================================================== *
+ * Login (specs/004-login-de-cuenta)
+ * ================================================================== */
+
 describe('authService · login', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    localStorage.clear();
-  });
-
-  afterEach(() => {
-    localStorage.clear();
-  });
-
   it('despacha POST /api/v1/login con el email normalizado', async () => {
     mockPost.mockResolvedValueOnce({ data: mockLoginResponse });
 
@@ -85,16 +96,37 @@ describe('authService · login', () => {
   });
 });
 
+describe('authService · loginWithGoogle', () => {
+  it('despacha POST /api/v1/login/google con el idToken', async () => {
+    mockPost.mockResolvedValueOnce({ data: mockLoginResponse });
+
+    const result = await authService.loginWithGoogle({ idToken: 'google-id-token' });
+
+    expect(mockPost).toHaveBeenCalledWith('/api/v1/login/google', {
+      idToken: 'google-id-token',
+    });
+    expect(result).toEqual(mockLoginResponse);
+  });
+
+  it('propaga el error estructurado ante un idToken inválido (400)', async () => {
+    mockPost.mockRejectedValueOnce(buildHttpError(400, { status: 400 }));
+
+    await expect(authService.loginWithGoogle({ idToken: 'invalido' })).rejects.toBeInstanceOf(
+      AuthServiceError,
+    );
+  });
+
+  it('mapea un fallo de red a feedback de conexión', async () => {
+    mockPost.mockRejectedValueOnce(buildNetworkError());
+
+    await expect(authService.loginWithGoogle({ idToken: 'token' })).rejects.toMatchObject({
+      feedbackType: 'network_error',
+      status: 0,
+    });
+  });
+});
+
 describe('authService · persistencia de sesión', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    localStorage.clear();
-  });
-
-  afterEach(() => {
-    localStorage.clear();
-  });
-
   it('saveSession persiste la sesión con la clave al_toque_session', () => {
     const session: UserSession = {
       ...mockLoginResponse,
@@ -149,12 +181,7 @@ describe('authService · persistencia de sesión', () => {
   });
 });
 
-describe('authService · mapeo de errores HTTP', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    localStorage.clear();
-  });
-
+describe('authService · mapeo de errores HTTP (login)', () => {
   async function expectAuthError() {
     try {
       await authService.login({ email: 'usuario@ejemplo.com', password: 'Password123#' });
@@ -233,12 +260,7 @@ describe('authService · mapeo de errores HTTP', () => {
   });
 });
 
-describe('authService · resendVerificationEmail', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    localStorage.clear();
-  });
-
+describe('authService · resendVerificationEmail (login)', () => {
   it('despacha POST /api/v1/auth/resend-verification con el correo normalizado', async () => {
     mockPost.mockResolvedValueOnce({ data: { message: 'Correo reenviado' } });
 
@@ -251,37 +273,264 @@ describe('authService · resendVerificationEmail', () => {
   });
 });
 
-describe('authService · loginWithGoogle', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    localStorage.clear();
+/* ================================================================== *
+ * Registro y verificación (dev)
+ * ================================================================== */
+
+describe('authService · registro', () => {
+  it('registra un cliente por email y contraseña en POST /api/v1/register', async () => {
+    const request = {
+      full_name: 'Juan Pérez',
+      email: 'juan@example.com',
+      password: 'Password123#',
+      dni: '12345678',
+    };
+    const response = { user_id: 42, message: 'Registro exitoso' };
+    mockPost.mockResolvedValueOnce({ data: response });
+
+    await expect(authService.registerClient(request)).resolves.toEqual(response);
+    expect(mockPost).toHaveBeenCalledWith('/api/v1/register', request);
   });
 
-  it('despacha POST /api/v1/login/google con el idToken', async () => {
-    mockPost.mockResolvedValueOnce({ data: mockLoginResponse });
+  it('registra con Google en POST /api/v1/register/google con id_token, dni y password', async () => {
+    const request = {
+      id_token: 'google-id-token',
+      dni: '12345678',
+      password: 'Password123#',
+    };
+    const response = {
+      user_id: 7,
+      full_name: 'Martín Gómez',
+      email: 'martin@gmail.com',
+      profile_photo_url: 'https://example.com/photo.png',
+      access_token: 'jwt-google',
+    };
+    mockPost.mockResolvedValueOnce({ data: response });
 
-    const result = await authService.loginWithGoogle({ idToken: 'google-id-token' });
-
-    expect(mockPost).toHaveBeenCalledWith('/api/v1/login/google', {
-      idToken: 'google-id-token',
-    });
-    expect(result).toEqual(mockLoginResponse);
+    await expect(authService.registerWithGoogle(request)).resolves.toEqual(response);
+    expect(mockPost).toHaveBeenCalledWith('/api/v1/register/google', request);
   });
 
-  it('propaga el error estructurado ante un idToken inválido (400)', async () => {
-    mockPost.mockRejectedValueOnce(buildHttpError(400, { status: 400 }));
+  it('obtiene el catálogo de oficios en GET /api/v1/trades', async () => {
+    const response = [
+      { code: 'electricidad', name: 'Electricidad' },
+      { code: 'plomeria', name: 'Plomería' },
+    ];
+    mockGet.mockResolvedValueOnce({ data: response });
 
-    await expect(authService.loginWithGoogle({ idToken: 'invalido' })).rejects.toBeInstanceOf(
-      AuthServiceError,
+    await expect(authService.listTrades()).resolves.toEqual(response);
+    expect(mockGet).toHaveBeenCalledWith('/api/v1/trades');
+  });
+
+  it('registra un profesional por email con DNI, oficios y declaración', async () => {
+    const request = {
+      full_name: 'Ana Pérez',
+      email: 'ana@example.com',
+      password: 'Password1#',
+      dni: '12345678',
+      trades: ['electricidad', 'plomeria'],
+      declaration_accepted: true as const,
+    };
+    const response = {
+      user_id: 101,
+      professional_id: 55,
+      email: 'ana@example.com',
+      message: 'Registro exitoso. Revisá tu correo para verificar la cuenta.',
+      verification_required: true as const,
+    };
+    mockPost.mockResolvedValueOnce({ data: response });
+
+    await expect(authService.registerProfessional(request)).resolves.toEqual(response);
+    expect(mockPost).toHaveBeenCalledWith('/api/v1/register/professional', request);
+  });
+
+  it('registra un profesional con Google sin enviar nombre, email ni foto', async () => {
+    const request = {
+      id_token: 'google-id-token',
+      dni: '12345678',
+      password: 'Password1#',
+      trades: ['electricidad'],
+      declaration_accepted: true as const,
+    };
+    const response = {
+      user_id: 102,
+      professional_id: 56,
+      full_name: 'Ana Pérez',
+      email: 'ana@example.com',
+      profile_photo_url: null,
+      access_token: 'jwt-google-professional',
+      message: 'Registro exitoso. Tu cuenta profesional ya está activa.',
+      verification_required: false as const,
+    };
+    mockPost.mockResolvedValueOnce({ data: response });
+
+    await expect(authService.registerProfessionalWithGoogle(request)).resolves.toEqual(response);
+    expect(mockPost).toHaveBeenCalledWith('/api/v1/register/professional/google', request);
+    const payload = mockPost.mock.calls[0][1] as Record<string, unknown>;
+    expect(payload).not.toHaveProperty('full_name');
+    expect(payload).not.toHaveProperty('email');
+    expect(payload).not.toHaveProperty('profile_photo_url');
+  });
+});
+
+describe('authService · verificación de email', () => {
+  it('verifica el email en POST /api/v1/verify devolviendo accessToken en camelCase', async () => {
+    const request = { token: 'verify-token' };
+    const response = { message: 'Email verificado exitosamente', accessToken: 'jwt-verify' };
+    mockPost.mockResolvedValueOnce({ data: response });
+
+    const result = await authService.verifyEmail(request);
+
+    expect(result).toEqual(response);
+    expect(result.accessToken).toBe('jwt-verify');
+    expect(mockPost).toHaveBeenCalledWith('/api/v1/verify', request);
+  });
+
+  it('reenvía la verificación en POST /api/v1/resend-verification', async () => {
+    const request = { email: 'juan@example.com' };
+    const response = { message: 'Correo reenviado' };
+    mockPost.mockResolvedValueOnce({ data: response });
+
+    await expect(authService.resendVerification(request)).resolves.toEqual(response);
+    expect(mockPost).toHaveBeenCalledWith('/api/v1/resend-verification', request);
+  });
+});
+
+describe('authService · mapeo de errores del registro', () => {
+  it('mapea errores 409 con resend_verification conservando el código y los campos', async () => {
+    mockPost.mockRejectedValueOnce(
+      axiosError(409, {
+        code: 'EMAIL_ALREADY_REGISTERED',
+        message: 'El email ya está registrado',
+        fields: [{ field: 'resend_verification', message: 'true' }],
+      }),
     );
+
+    await expect(
+      authService.registerClient({
+        full_name: 'Juan Pérez',
+        email: 'juan@example.com',
+        password: 'Password123#',
+        dni: '12345678',
+      }),
+    ).rejects.toMatchObject({
+      name: 'AuthApiError',
+      code: 'EMAIL_ALREADY_REGISTERED',
+      status: 409,
+      message: 'El email ya está registrado',
+      fields: [{ field: 'resend_verification', message: 'true' }],
+    });
   });
 
-  it('mapea un fallo de red a feedback de conexión', async () => {
-    mockPost.mockRejectedValueOnce(buildNetworkError());
+  it('mapea INVALID_DNI, DNI_ALREADY_REGISTERED, INVALID_DECLARATION y GOOGLE_INVALID_TOKEN', async () => {
+    mockPost.mockRejectedValueOnce(
+      axiosError(400, {
+        code: 'INVALID_DNI',
+        message: 'El DNI debe tener exactamente 7 u 8 dígitos',
+        fields: [{ field: 'dni', message: 'El DNI debe tener exactamente 7 u 8 dígitos' }],
+      }),
+    );
+    await expect(
+      authService.registerProfessional({
+        full_name: 'Ana Pérez',
+        email: 'ana@example.com',
+        password: 'Password1#',
+        dni: '123',
+        trades: ['electricidad'],
+        declaration_accepted: true,
+      }),
+    ).rejects.toMatchObject({ code: 'INVALID_DNI', status: 400 });
 
-    await expect(authService.loginWithGoogle({ idToken: 'token' })).rejects.toMatchObject({
-      feedbackType: 'network_error',
-      status: 0,
+    mockPost.mockRejectedValueOnce(
+      axiosError(409, {
+        code: 'DNI_ALREADY_REGISTERED',
+        message: 'El DNI ya está registrado',
+        fields: [{ field: 'dni', message: 'El DNI ya está registrado' }],
+      }),
+    );
+    await expect(
+      authService.registerClient({
+        full_name: 'Ana Pérez',
+        email: 'ana@example.com',
+        password: 'Password1#',
+        dni: '12345678',
+      }),
+    ).rejects.toMatchObject({ code: 'DNI_ALREADY_REGISTERED', status: 409 });
+
+    mockPost.mockRejectedValueOnce(
+      axiosError(400, {
+        code: 'INVALID_DECLARATION',
+        message: 'La declaración jurada debe ser aceptada.',
+        fields: [{ field: 'declaration_accepted', message: 'Debe aceptar' }],
+      }),
+    );
+    await expect(
+      authService.registerProfessional({
+        full_name: 'Ana Pérez',
+        email: 'ana@example.com',
+        password: 'Password1#',
+        dni: '12345678',
+        trades: ['electricidad'],
+        declaration_accepted: true,
+      }),
+    ).rejects.toMatchObject({ code: 'INVALID_DECLARATION', status: 400 });
+
+    mockPost.mockRejectedValueOnce(
+      axiosError(403, {
+        code: 'GOOGLE_INVALID_TOKEN',
+        message: 'Token de Google inválido',
+        fields: [],
+      }),
+    );
+    await expect(
+      authService.registerProfessionalWithGoogle({
+        id_token: 'expired',
+        dni: '12345678',
+        password: 'Password1#',
+        trades: ['electricidad'],
+        declaration_accepted: true,
+      }),
+    ).rejects.toMatchObject({ code: 'GOOGLE_INVALID_TOKEN', status: 403 });
+  });
+
+  it('mapea errores 410 y 429 del backend', async () => {
+    mockPost.mockRejectedValueOnce(
+      axiosError(410, {
+        code: 'TOKEN_EXPIRED',
+        message: 'El token expiró o ya fue utilizado',
+        fields: null,
+      }),
+    );
+
+    await expect(authService.verifyEmail({ token: 'expired' })).rejects.toMatchObject({
+      code: 'TOKEN_EXPIRED',
+      status: 410,
+    });
+
+    mockPost.mockRejectedValueOnce(
+      axiosError(429, {
+        code: 'TOO_MANY_RESENDS',
+        message: 'Alcanzaste el límite de reenvíos',
+        fields: null,
+      }),
+    );
+
+    await expect(
+      authService.resendVerification({ email: 'juan@example.com' }),
+    ).rejects.toMatchObject({
+      code: 'TOO_MANY_RESENDS',
+      status: 429,
+    });
+  });
+
+  it('mapea errores de red a un mensaje amigable', async () => {
+    mockPost.mockRejectedValueOnce(axiosError(undefined, undefined));
+
+    const promise = authService.resendVerification({ email: 'juan@example.com' });
+
+    await expect(promise).rejects.toBeInstanceOf(AuthApiError);
+    await expect(promise).rejects.toMatchObject({
+      message: expect.stringContaining('No pudimos conectarnos'),
     });
   });
 });

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { AxiosHeaders } from 'axios';
 import type { InternalAxiosRequestConfig } from 'axios';
-import apiClient, { SESSION_STORAGE_KEY } from './apiClient';
+import apiClient, { SESSION_STORAGE_KEY, setAuthToken, getAuthToken } from './apiClient';
 import type { UserSession } from '../types/auth';
 
 /**
@@ -39,15 +39,7 @@ const validSession: UserSession = {
   authenticatedAt: Date.now(),
 };
 
-describe('apiClient', () => {
-  beforeEach(() => {
-    localStorage.clear();
-  });
-
-  afterEach(() => {
-    localStorage.clear();
-  });
-
+describe('apiClient · configuración base', () => {
   it('debe tener baseURL configurada desde VITE_API_BASE_URL', () => {
     expect(apiClient.defaults.baseURL).toBe(import.meta.env.VITE_API_BASE_URL);
   });
@@ -70,13 +62,38 @@ describe('apiClient', () => {
   });
 });
 
-describe('apiClient · interceptor de autenticación', () => {
+describe('apiClient · gestión de token (setAuthToken / getAuthToken)', () => {
   beforeEach(() => {
     localStorage.clear();
+    setAuthToken(null);
   });
 
   afterEach(() => {
     localStorage.clear();
+    setAuthToken(null);
+  });
+
+  it('debe permitir almacenar y recuperar el token de autenticación', () => {
+    setAuthToken('test-jwt-token');
+    expect(getAuthToken()).toBe('test-jwt-token');
+  });
+
+  it('debe limpiar el token de autenticación al pasar null', () => {
+    setAuthToken('test-jwt-token');
+    setAuthToken(null);
+    expect(getAuthToken()).toBeNull();
+  });
+});
+
+describe('apiClient · interceptor de autenticación (sesión de login)', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    setAuthToken(null);
+  });
+
+  afterEach(() => {
+    localStorage.clear();
+    setAuthToken(null);
   });
 
   it('inyecta Authorization: Bearer <token> cuando hay sesión activa', async () => {

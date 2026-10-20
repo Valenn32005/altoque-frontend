@@ -1,27 +1,21 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { LoginForm } from '../components/auth/LoginForm';
 import { GoogleLoginButton } from '../components/auth/GoogleLoginButton';
 import { Alert } from '../components/ui/Alert';
 import { useAuth } from '../hooks/useAuth';
-import { useNavigation } from '../hooks/useNavigation';
 
-export interface LoginPageProps {
-  /** Navegación de retorno al Home tras un login exitoso. */
-  onNavigateHome?: () => void;
-}
-
-export function LoginPage({ onNavigateHome }: LoginPageProps) {
+export function LoginPage() {
   const { isAuthenticated, isInitializing } = useAuth();
-  const { replace } = useNavigation();
+  const navigate = useNavigate();
   const [googleError, setGoogleError] = useState<string | null>(null);
-  const navigateHome = onNavigateHome ?? (() => replace('/'));
 
   // FR-014: un usuario con sesión activa no debe permanecer en /login.
   useEffect(() => {
     if (!isInitializing && isAuthenticated) {
-      navigateHome();
+      navigate('/', { replace: true });
     }
-  }, [isAuthenticated, isInitializing, navigateHome]);
+  }, [isAuthenticated, isInitializing, navigate]);
 
   return (
     <div className="mx-auto w-full max-w-md">
@@ -33,7 +27,7 @@ export function LoginPage({ onNavigateHome }: LoginPageProps) {
       </div>
 
       <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-        <LoginForm onSuccess={navigateHome} />
+        <LoginForm onSuccess={() => navigate('/')} />
 
         <div className="my-5 flex items-center gap-3" aria-hidden="true">
           <span className="h-px flex-1 bg-gray-200" />
@@ -48,7 +42,7 @@ export function LoginPage({ onNavigateHome }: LoginPageProps) {
         )}
 
         <GoogleLoginButton
-          onSuccess={navigateHome}
+          onSuccess={() => navigate('/')}
           onError={(error) => setGoogleError(error.message)}
         />
       </div>

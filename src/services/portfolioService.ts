@@ -1,5 +1,6 @@
 import axios from 'axios';
 import apiClient from './apiClient';
+import { portfolioMockService } from './portfolioService.mock';
 import type { PortfolioItem } from '../types/professional';
 import type {
   CreatePortfolioItemRequest,
@@ -186,3 +187,8 @@ export const portfolioServiceReal: IPortfolioService = {
     }
   },
 };
+
+export const portfolioService: IPortfolioService =
+  import.meta.env.VITE_ENABLE_MOCK_API === 'true'
+    ? portfolioMockService
+    : portfolioServiceReal;

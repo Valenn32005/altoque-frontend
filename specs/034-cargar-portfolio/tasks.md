@@ -53,7 +53,7 @@
 
 **Checkpoint**: `portfolioServiceReal` cubre GET, POST, PATCH, DELETE y PUT `/order`; el header multipart y los errores 400/401/403/404/409/413/415 están testeados.
 
-- [ ] T004 Implementar la interfaz `IPortfolioService` y la implementación real en `src/services/portfolioService.ts`, con pruebas en `src/services/portfolioService.test.ts`.
+- [x] T004 Implementar la interfaz `IPortfolioService` y la implementación real en `src/services/portfolioService.ts`, con pruebas en `src/services/portfolioService.test.ts`.
   - **Detalle**: Exportar `IPortfolioService` y `portfolioServiceReal`. Usar exclusivamente `apiClient`. Endpoints: `GET /api/v1/professionals/me/portfolio`, `POST` multipart, `PATCH /{id}`, `DELETE /{id}` y `PUT /order`. En `create`, armar `FormData` con `file`, `title` y `description`, fijar `Content-Type: multipart/form-data` en esa llamada y usar timeout de 60 s. En `update`/`remove`, validar IDs UUID con el utilitario existente `src/utils/uuid.ts`. Mapear errores Axios a `PortfolioApiError`: `statusCode` desde `response.status`, `code` según la tabla de `data-model.md` (`400` → `VALIDATION_ERROR`, `401` → `UNAUTHORIZED`, `403` → `FORBIDDEN`, `404` → `NOT_FOUND`, `409` → `LIMIT_REACHED`, `413` → `FILE_TOO_LARGE`, `415` → `INVALID_FORMAT`, `5xx` → `SERVER_ERROR`, sin response → `NETWORK_ERROR`, otro → `UNKNOWN`), `isNetworkError: true` solo cuando no hay response, y `message` priorizando `response.data.message`. El token lo resuelve `apiClient` con `getAuthToken()`.
   - **Tests**: Verificar URLs y payloads de list/create/update/remove/reorder; verificar que `create` envía `FormData` y el header `Content-Type: multipart/form-data`; verificar mapeo de `409`, `413`, `415`, `400`, `404`, `401` y `403`, incluyendo `code`, `statusCode`, `isNetworkError`, el mensaje del cuerpo y el fallback cuando no hay body.
   - **Commit sugerido**: `feat(portfolio): implement portfolio api service`
@@ -66,7 +66,7 @@
 
 **Checkpoint**: `VITE_ENABLE_MOCK_API=true` usa el mock; `false` usa el servicio real. Ambos comparten interfaz y reglas.
 
-- [ ] T005 Implementar `src/services/portfolioService.mock.ts`, agregar los stubs de object URLs en `src/test/setup.ts` y crear `src/services/portfolioService.mock.test.ts`.
+- [x] T005 Implementar `src/services/portfolioService.mock.ts`, agregar los stubs de object URLs en `src/test/setup.ts` y crear `src/services/portfolioService.mock.test.ts`.
   - **Detalle**: Implementar `IPortfolioService` en memoria, sin red. Estado inicial con 3 fotos, una con `title: null`, y `displayOrder` base 0 (`0`, `1`, `2`). Reglas: máximo 5, 5 MB, JPG/JPEG/PNG, textos de 200 caracteres, IDs UUID, `title`/`description` nulos, borrado con recompactado de `displayOrder` desde 0, y `reorder` que exige exactamente todos los IDs actuales usando `validateReorder`. Lanzar `PortfolioApiError` con `statusCode` y `code` correspondientes (`400`/`VALIDATION_ERROR`, `404`/`NOT_FOUND`, `409`/`LIMIT_REACHED`, `413`/`FILE_TOO_LARGE`, `415`/`INVALID_FORMAT`). Generar `imageUrl` con `URL.createObjectURL(file)`. Agregar stubs de `URL.createObjectURL` y `URL.revokeObjectURL` en `src/test/setup.ts` porque el mock los usa. Exponer `reset()` para tests.
   - **Tests**: Alta válida, cupo lleno, formato inválido, tamaño excedido, texto largo, edición con `null`/`""`/texto, borrado y recompactado desde 0, reorder válido, reorder con IDs faltantes/duplicados/ajenos/inexistentes y `reset`. Verificar que los stubs de object URLs estén disponibles en jsdom.
   - **Commit sugerido**: `feat(portfolio): add in-memory portfolio mock`

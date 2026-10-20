@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import apiClient from './apiClient';
 import { portfolioServiceReal } from './portfolioService';
 import { PortfolioApiError } from '../types/portfolio';
@@ -275,5 +275,35 @@ describe('portfolioServiceReal', () => {
       isNetworkError: false,
       message: 'Fallo inesperado',
     });
+  });
+});
+
+describe('selección de portfolioService', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  it('usa el mock cuando VITE_ENABLE_MOCK_API es true', async () => {
+    vi.stubEnv('VITE_ENABLE_MOCK_API', 'true');
+    vi.resetModules();
+
+    const [{ portfolioService }, { portfolioMockService }] = await Promise.all([
+      import('./portfolioService'),
+      import('./portfolioService.mock'),
+    ]);
+
+    expect(portfolioService).toBe(portfolioMockService);
+  });
+
+  it('usa el servicio real cuando VITE_ENABLE_MOCK_API no es true', async () => {
+    vi.stubEnv('VITE_ENABLE_MOCK_API', 'false');
+    vi.resetModules();
+
+    const { portfolioService, portfolioServiceReal: selectedRealService } = await import(
+      './portfolioService'
+    );
+
+    expect(portfolioService).toBe(selectedRealService);
   });
 });

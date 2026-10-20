@@ -71,6 +71,7 @@ export function MyPortfolioPage() {
   const isInRouter = useInRouterContext();
   const uploadInputRef = useRef<HTMLInputElement | null>(null);
   const [itemToDelete, setItemToDelete] = useState<PortfolioItem | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const displayError = error ? getDisplayError(error) : null;
   const isUploading = operation?.type === 'upload';
@@ -82,15 +83,27 @@ export function MyPortfolioPage() {
 
   const handleUpload = async (input: CreatePortfolioItemRequest): Promise<boolean> => {
     clearError();
-    return addItem(input);
+    setSuccessMessage(null);
+    const success = await addItem(input);
+    if (success) {
+      setSuccessMessage('Foto subida correctamente.');
+    }
+    return success;
   };
 
-  const handleUpdate = (
+  const handleUpdate = async (
     id: string,
     payload: UpdatePortfolioItemRequest,
-  ): Promise<boolean> => updateItem(id, payload);
+  ): Promise<boolean> => {
+    setSuccessMessage(null);
+    const success = await updateItem(id, payload);
+    if (success) {
+      setSuccessMessage('Textos actualizados correctamente.');
+    }
+    return success;
+  };
 
-  const handleMove = (id: string, direction: 'left' | 'right') => {
+  const handleMove = async (id: string, direction: 'left' | 'right') => {
     const currentIndex = items.findIndex((item) => item.id === id);
     if (currentIndex < 0) {
       return;
@@ -107,7 +120,11 @@ export function MyPortfolioPage() {
       orderedIds[currentIndex],
     ];
 
-    void reorderItems(orderedIds);
+    setSuccessMessage(null);
+    const success = await reorderItems(orderedIds);
+    if (success) {
+      setSuccessMessage('Orden actualizado correctamente.');
+    }
   };
 
   const handleUploadClick = () => {
@@ -119,9 +136,11 @@ export function MyPortfolioPage() {
       return;
     }
 
+    setSuccessMessage(null);
     const success = await deleteItem(itemToDelete.id);
     if (success) {
       setItemToDelete(null);
+      setSuccessMessage('Foto eliminada correctamente.');
     }
   };
 
@@ -154,6 +173,16 @@ export function MyPortfolioPage() {
           ordenarlas como prefieras.
         </p>
       </header>
+
+      {successMessage && (
+        <p
+          role="status"
+          aria-live="polite"
+          className="rounded-mark border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900"
+        >
+          {successMessage}
+        </p>
+      )}
 
       {isLoading ? (
         <PortfolioLoadingState />

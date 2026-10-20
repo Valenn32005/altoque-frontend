@@ -191,6 +191,7 @@ describe('MyPortfolioPage', () => {
 
     await waitFor(() => expect(result.deleteItem).toHaveBeenCalledWith(items[0].id));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(screen.getByText('Foto eliminada correctamente.')).toBeInTheDocument();
   });
 
   it('conecta el alta del formulario con el hook', async () => {
@@ -213,9 +214,31 @@ describe('MyPortfolioPage', () => {
       }),
     );
     expect(result.clearError).toHaveBeenCalled();
+    expect(screen.getByText('Foto subida correctamente.')).toBeInTheDocument();
   });
 
-  it('conecta el reordenamiento con los botones de mover', () => {
+  it('muestra feedback de éxito al editar los textos de una foto', async () => {
+    const result = createHookResult({ items });
+    mockedUseMyPortfolio.mockReturnValue(result);
+
+    renderPage();
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Editar' })[0]);
+    fireEvent.change(screen.getByLabelText('Título'), {
+      target: { value: 'Título actualizado' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    await waitFor(() =>
+      expect(result.updateItem).toHaveBeenCalledWith(items[0].id, {
+        title: 'Título actualizado',
+        description: null,
+      }),
+    );
+    expect(screen.getByText('Textos actualizados correctamente.')).toBeInTheDocument();
+  });
+
+  it('conecta el reordenamiento con los botones de mover', async () => {
     const result = createHookResult({ items });
     mockedUseMyPortfolio.mockReturnValue(result);
 
@@ -223,6 +246,9 @@ describe('MyPortfolioPage', () => {
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Mover derecha' })[0]);
 
-    expect(result.reorderItems).toHaveBeenCalledWith([items[1].id, items[0].id]);
+    await waitFor(() =>
+      expect(result.reorderItems).toHaveBeenCalledWith([items[1].id, items[0].id]),
+    );
+    expect(screen.getByText('Orden actualizado correctamente.')).toBeInTheDocument();
   });
 });

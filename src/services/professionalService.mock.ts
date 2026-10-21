@@ -1,0 +1,386 @@
+import type { IProfessionalService } from './professionalService';
+import type { ApiErrorResponse } from '../types/clientProfile';
+import type {
+  CreateCredentialRequest,
+  Credential,
+  CredentialResponseDTO,
+  ProfessionalProfile,
+  ProfessionalProfileOwnResponse,
+  Specialty,
+  UpdateProfessionalProfileRequest,
+} from '../types/professional';
+import { validateProfileDocument } from '../utils/profileValidation';
+
+export interface IProfessionalMockService extends IProfessionalService {
+  reset(): void;
+}
+
+class MockProfessionalError extends Error {
+  readonly statusCode?: number;
+  readonly apiError?: ApiErrorResponse;
+  readonly isNetworkError: boolean;
+
+  constructor(
+    message: string,
+    statusCode?: number,
+    apiError?: ApiErrorResponse,
+    isNetworkError = false,
+  ) {
+    super(message);
+    this.name = 'ProfessionalApiError';
+    this.statusCode = statusCode;
+    this.apiError = apiError;
+    this.isNetworkError = isNetworkError;
+  }
+}
+
+const ALL_KNOWN_SPECIALTIES: readonly Specialty[] = [
+  { id: 'spec-tableros', tradeName: 'Electricidad', name: 'Tableros e Instalaciones' },
+  { id: 'spec-iluminacion', tradeName: 'Electricidad', name: 'Iluminación LED y Automatización' },
+  { id: 'spec-aire', tradeName: 'Electricidad', name: 'Instalación de Aire Acondicionado' },
+];
+
+const INITIAL_PROFESSIONAL_PROFILE: ProfessionalProfileOwnResponse = {
+  id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479',
+  fullName: 'Mariano Rodríguez',
+  profileImageUrl: 'https://cdn.altoque.com/avatars/mariano.jpg',
+  phone: '+541155554444',
+  active: true,
+  trades: [{ id: 'trade-electricidad', name: 'Electricidad', iconUrl: null }],
+  specialties: [
+    { id: 'spec-tableros', tradeName: 'Electricidad', name: 'Tableros e Instalaciones' },
+    { id: 'spec-iluminacion', tradeName: 'Electricidad', name: 'Iluminación LED y Automatización' },
+  ],
+  credentials: [
+    {
+      id: 'cred-1',
+      type: 'OFFICIAL_LICENSE',
+      title: 'Matrícula COPIME',
+      issuer: 'COPIME',
+      licenseNumber: 'COP-9876',
+      isVerified: true,
+    },
+  ],
+  ratingSummary: {
+    averageRating: 4.9,
+    totalReviews: 12,
+    hasReviews: true,
+  },
+  recentReviews: [
+    {
+      id: 'rev-1',
+      clientName: 'Ana López',
+      rating: 5,
+      comment: 'Excelente trabajo con la térmica.',
+      serviceCategory: 'Electricidad',
+      createdAt: '2026-03-01T10:00:00Z',
+    },
+  ],
+  portfolio: [
+    {
+      id: 'port-1',
+      title: 'Tablero trifásico',
+      description: 'Instalación completa de tablero trifásico.',
+      imageUrl: 'https://cdn.altoque.com/portfolio/tablero.jpg',
+      displayOrder: 0,
+    },
+  ],
+};
+
+function cloneProfile(profile: ProfessionalProfileOwnResponse): ProfessionalProfileOwnResponse {
+  return {
+    ...profile,
+    trades: profile.trades.map((t) => ({ ...t })),
+    specialties: profile.specialties.map((s) => ({ ...s })),
+    credentials: profile.credentials.map((c) => ({ ...c })),
+    ratingSummary: { ...profile.ratingSummary },
+    recentReviews: profile.recentReviews.map((r) => ({ ...r })),
+    portfolio: profile.portfolio.map((p) => ({ ...p })),
+  };
+}
+
+let currentProfile: ProfessionalProfileOwnResponse = cloneProfile(INITIAL_PROFESSIONAL_PROFILE);
+const credentialDocuments = new Map<string, Blob>();
+let nextCredentialNumber = 100;
+
+export const professionalMockService: IProfessionalMockService = {
+  async getMyProfile(): Promise<ProfessionalProfileOwnResponse> {
+    return cloneProfile(currentProfile);
+  },
+
+  async updateMyProfile(
+    payload: UpdateProfessionalProfileRequest,
+  ): Promise<ProfessionalProfileOwnResponse> {
+    // full_name: vacío o solo espacios rechaza con 400
+    if (payload.full_name !== undefined && payload.full_name !== null) {
+      const trimmedName = payload.full_name.trim();
+      if (trimmedName.length === 0) {
+        throw new MockProfessionalError(
+          'El nombre completo no puede estar vacío ni contener solo espacios.',
+          400,
+          {
+            timestamp: new Date().toISOString(),
+            status: 400,
+            error: 'Bad Request',
+            message: 'El nombre completo no puede estar vacío ni contener solo espacios.',
+            path: '/api/v1/professionals/me/profile',
+          },
+        );
+      }
+      currentProfile = { ...currentProfile, fullName: trimmedName };
+    }
+
+    // active: conmutar disponibilidad operativa
+    if (typeof payload.active === 'boolean') {
+      currentProfile = { ...currentProfile, active: payload.active };
+    }
+
+    // phone: "" limpia a null, texto actualiza, null u omitido conserva
+    if (payload.phone !== undefined) {
+      if (payload.phone === '') {
+        currentProfile = { ...currentProfile, phone: null };
+      } else if (payload.phone !== null) {
+        currentProfile = { ...currentProfile, phone: payload.phone.trim() };
+      }
+    }
+
+    // profile_image_url: "" limpia a null, texto actualiza, null u omitido conserva
+    if (payload.profile_image_url !== undefined) {
+      if (payload.profile_image_url === '') {
+        currentProfile = { ...currentProfile, profileImageUrl: null };
+      } else if (payload.profile_image_url !== null) {
+        currentProfile = { ...currentProfile, profileImageUrl: payload.profile_image_url.trim() };
+      }
+    }
+
+    // specialty_ids:
+    // [] vacío rechaza con 400 (debe conservar al menos una especialidad)
+    // ids desconocidos rechazan con 404
+    // texto válido actualiza la lista de especialidades
+    if (payload.specialty_ids !== undefined && payload.specialty_ids !== null) {
+      if (payload.specialty_ids.length === 0) {
+        throw new MockProfessionalError(
+          'Debe conservar al menos una especialidad.',
+          400,
+          {
+            timestamp: new Date().toISOString(),
+            status: 400,
+            error: 'Bad Request',
+            message: 'Debe conservar al menos una especialidad.',
+            path: '/api/v1/professionals/me/profile',
+          },
+        );
+      }
+
+      const nextSpecialties: Specialty[] = [];
+      for (const id of payload.specialty_ids) {
+        const found =
+          ALL_KNOWN_SPECIALTIES.find((s) => s.id === id) ||
+          currentProfile.specialties.find((s) => s.id === id);
+
+        if (!found) {
+          throw new MockProfessionalError(
+            `Especialidad con id ${id} no encontrada.`,
+            404,
+            {
+              timestamp: new Date().toISOString(),
+              status: 404,
+              error: 'Not Found',
+              message: `Especialidad con id ${id} no encontrada.`,
+              path: '/api/v1/professionals/me/profile',
+            },
+          );
+        }
+        nextSpecialties.push({ ...found });
+      }
+
+      currentProfile = {
+        ...currentProfile,
+        specialties: nextSpecialties,
+      };
+    }
+
+    return cloneProfile(currentProfile);
+  },
+
+  async createCredential(payload: CreateCredentialRequest): Promise<CredentialResponseDTO> {
+    const trimmedTitle = payload.title?.trim() ?? '';
+    if (trimmedTitle.length === 0) {
+      throw new MockProfessionalError(
+        'El título de la credencial es obligatorio.',
+        400,
+        {
+          timestamp: new Date().toISOString(),
+          status: 400,
+          error: 'Bad Request',
+          message: 'El título de la credencial es obligatorio.',
+          path: '/api/v1/professionals/me/credentials',
+        },
+      );
+    }
+
+    nextCredentialNumber += 1;
+    const credId = `cred-${nextCredentialNumber}`;
+
+    const newCredential: Credential = {
+      id: credId,
+      type: payload.type,
+      title: trimmedTitle,
+      issuer: payload.issuer?.trim() || null,
+      licenseNumber: payload.licenseNumber?.trim() || null,
+      isVerified: false,
+    };
+
+    currentProfile = {
+      ...currentProfile,
+      credentials: [...currentProfile.credentials, newCredential],
+    };
+
+    return {
+      id: credId,
+      type: newCredential.type,
+      title: newCredential.title,
+      issuer: newCredential.issuer ?? null,
+      licenseNumber: newCredential.licenseNumber ?? null,
+      status: 'PENDING',
+      documentUrl: null,
+    };
+  },
+
+  async uploadCredentialDocument(
+    credentialId: string,
+    file: File,
+  ): Promise<CredentialResponseDTO> {
+    const credential = currentProfile.credentials.find((c) => c.id === credentialId);
+    if (!credential) {
+      throw new MockProfessionalError(
+        'Credencial no encontrada.',
+        404,
+        {
+          timestamp: new Date().toISOString(),
+          status: 404,
+          error: 'Not Found',
+          message: 'Credencial no encontrada.',
+          path: `/api/v1/professionals/me/credentials/${credentialId}/document`,
+        },
+      );
+    }
+
+    const validation = validateProfileDocument(file);
+    if (!validation.valid) {
+      let statusCode = 400;
+      if (validation.code === 'FILE_TOO_LARGE') {
+        statusCode = 413;
+      } else if (validation.code === 'INVALID_FORMAT') {
+        statusCode = 415;
+      }
+
+      const message = validation.message ?? 'Documento no válido.';
+      throw new MockProfessionalError(
+        message,
+        statusCode,
+        {
+          timestamp: new Date().toISOString(),
+          status: statusCode,
+          error: statusCode === 413 ? 'Payload Too Large' : statusCode === 415 ? 'Unsupported Media Type' : 'Bad Request',
+          message,
+          path: `/api/v1/professionals/me/credentials/${credentialId}/document`,
+        },
+      );
+    }
+
+    credentialDocuments.set(credentialId, file);
+
+    return {
+      id: credential.id,
+      type: credential.type,
+      title: credential.title,
+      issuer: credential.issuer ?? null,
+      licenseNumber: credential.licenseNumber ?? null,
+      status: 'PENDING',
+      documentUrl: `/api/v1/professionals/${currentProfile.id}/credentials/${credentialId}/document`,
+    };
+  },
+
+  async getCredentialDocument(publicId: string, credentialId: string): Promise<Blob> {
+    if (publicId !== currentProfile.id) {
+      throw new MockProfessionalError(
+        'Profesional no encontrado.',
+        404,
+        {
+          timestamp: new Date().toISOString(),
+          status: 404,
+          error: 'Not Found',
+          message: 'Profesional no encontrado.',
+          path: `/api/v1/professionals/${publicId}/credentials/${credentialId}/document`,
+        },
+      );
+    }
+
+    const blob = credentialDocuments.get(credentialId);
+    if (!blob) {
+      throw new MockProfessionalError(
+        'Documento no encontrado.',
+        404,
+        {
+          timestamp: new Date().toISOString(),
+          status: 404,
+          error: 'Not Found',
+          message: 'Documento respaldatorio no encontrado para la credencial.',
+          path: `/api/v1/professionals/${publicId}/credentials/${credentialId}/document`,
+        },
+      );
+    }
+
+    return blob;
+  },
+
+  async getProfessionalProfile(id: string): Promise<ProfessionalProfile> {
+    if (id !== currentProfile.id) {
+      throw new MockProfessionalError(
+        'Profesional no encontrado.',
+        404,
+        {
+          timestamp: new Date().toISOString(),
+          status: 404,
+          error: 'Not Found',
+          message: 'Profesional no encontrado.',
+          path: `/api/professionals/${id}`,
+        },
+      );
+    }
+
+    if (!currentProfile.active) {
+      throw new MockProfessionalError(
+        'Profesional no disponible o inactivo.',
+        404,
+        {
+          timestamp: new Date().toISOString(),
+          status: 404,
+          error: 'Not Found',
+          message: 'El profesional no está disponible actualmente.',
+          path: `/api/professionals/${id}`,
+        },
+      );
+    }
+
+    const profile = cloneProfile(currentProfile);
+    return {
+      id: profile.id,
+      fullName: profile.fullName,
+      profileImageUrl: profile.profileImageUrl,
+      trades: profile.trades,
+      specialties: profile.specialties,
+      credentials: profile.credentials,
+      ratingSummary: profile.ratingSummary,
+      recentReviews: profile.recentReviews,
+      portfolio: profile.portfolio,
+    };
+  },
+
+  reset(): void {
+    currentProfile = cloneProfile(INITIAL_PROFESSIONAL_PROFILE);
+    credentialDocuments.clear();
+    nextCredentialNumber = 100;
+  },
+};

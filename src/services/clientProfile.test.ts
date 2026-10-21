@@ -1,6 +1,10 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import apiClient from './apiClient';
-import { clientProfileService, ClientProfileApiError } from './clientProfile';
+import {
+  clientProfileService,
+  clientProfileServiceReal,
+  ClientProfileApiError,
+} from './clientProfile';
 import type {
   ApiErrorResponse,
   ClientProfile,
@@ -314,6 +318,39 @@ describe('clientProfileService', () => {
       } catch (err) {
         expect((err as ClientProfileApiError).isNetworkError).toBe(true);
       }
+    });
+  });
+
+  describe('interoperabilidad clientProfileServiceReal', () => {
+    it('exporta clientProfileServiceReal igual a clientProfileService', () => {
+      expect(clientProfileServiceReal).toBe(clientProfileService);
+    });
+  });
+
+  describe('selección de clientProfileService', () => {
+    afterEach(() => {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    });
+
+    it('usa el mock cuando VITE_ENABLE_MOCK_API es true', async () => {
+      vi.stubEnv('VITE_ENABLE_MOCK_API', 'true');
+      vi.resetModules();
+
+      const [{ clientProfileService: service }, { clientProfileMockService }] =
+        await Promise.all([import('./clientProfile'), import('./clientProfile.mock')]);
+
+      expect(service).toBe(clientProfileMockService);
+    });
+
+    it('usa el servicio real cuando VITE_ENABLE_MOCK_API no es true', async () => {
+      vi.stubEnv('VITE_ENABLE_MOCK_API', 'false');
+      vi.resetModules();
+
+      const { clientProfileService: service, clientProfileServiceReal: real } =
+        await import('./clientProfile');
+
+      expect(service).toBe(real);
     });
   });
 });

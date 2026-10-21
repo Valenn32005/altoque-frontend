@@ -81,15 +81,15 @@
 
 **Checkpoint**: `clientProfile.mock.ts` y `professionalService.mock.ts` operan en memoria sin backend; `professionalService.mock.ts` cubre `getProfessionalProfile(id)` para US 31.
 
-- [ ] T009 [P] Implementar `src/services/clientProfile.mock.ts` y crear `src/services/clientProfile.mock.test.ts`.
+- [X] T009 [P] Implementar `src/services/clientProfile.mock.ts` y crear `src/services/clientProfile.mock.test.ts`.
   - **Detalle**: Implementar `getMyProfile` y `updateMyProfile` en memoria. Estado inicial con cliente de prueba (`clientId: 101`, `fullName: 'Juan Pérez (Cliente)'`, `phone: '+541198765432'`, `avatarUrl: null`, `approximateZone: 'Palermo, CABA'`). En `updateMyProfile`, aplicar semántica PATCH: `null` conserva, `""` limpia el campo, y texto actualiza. Exponer `reset()` para tests.
   - **Tests**: Consulta de perfil propio, actualización parcial, borrado con cadena vacía, y restauración con `reset()`.
 
-- [ ] T010 [P] Implementar `src/services/professionalService.mock.ts` y crear `src/services/professionalService.mock.test.ts`.
+- [X] T010 [P] Implementar `src/services/professionalService.mock.ts` y crear `src/services/professionalService.mock.test.ts`.
   - **Detalle**: Implementar `IProfessionalService` en memoria. Cubrir `getMyProfile`, `updateMyProfile`, `createCredential`, `uploadCredentialDocument`, `getCredentialDocument` y `getProfessionalProfile(id)` (cubriendo la ficha pública de US 31 con datos mock coherentes). Emular subida documental asociando el Blob y retorno de Blob en descarga; emular 404 si la credencial no tiene documento. Exponer `reset()` para tests.
   - **Tests**: Consulta de perfil propio, actualización técnica (conmutar `active`, actualizar `specialty_ids`), creación de credencial en PENDING, subida y descarga de documento como Blob, consulta pública `getProfessionalProfile(id)`, y `reset()`.
 
-- [ ] T011 Configurar la selección real/mock mediante `VITE_ENABLE_MOCK_API` en `src/services/clientProfile.ts` y `src/services/professionalService.ts`, y verificar `src/test/setup.ts`.
+- [X] T011 Configurar la selección real/mock mediante `VITE_ENABLE_MOCK_API` en `src/services/clientProfile.ts` y `src/services/professionalService.ts`, y verificar `src/test/setup.ts`.
   - **Detalle**: Exportar `clientProfileService` y `professionalService` condicionados a `import.meta.env.VITE_ENABLE_MOCK_API === 'true'` (utilizando el mock correspondiente si es true, o la implementación real si es false). Mantener exportadas las instancias reales para pruebas unitarias. Comprobar que `src/test/setup.ts` cuenta con los stubs de `URL.createObjectURL` y `URL.revokeObjectURL` sin duplicar.
   - **Tests**: Usar `vi.stubEnv` para verificar la selección dinámica del servicio en ambos casos (`true` y `false`).
 

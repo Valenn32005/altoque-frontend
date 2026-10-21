@@ -1,5 +1,6 @@
 import axios from 'axios';
 import apiClient from './apiClient';
+import { clientProfileMockService } from './clientProfile.mock';
 import type {
   ApiErrorResponse,
   ClientProfile,
@@ -57,7 +58,7 @@ export interface IClientProfileService {
   updateMyProfile(payload: UpdateClientProfileRequest): Promise<ClientProfile>;
 }
 
-export const clientProfileService: IClientProfileService = {
+export const clientProfileServiceReal: IClientProfileService = {
   /**
    * El backend identifica a los usuarios con un BIGSERIAL (Long), por lo que
    * el clientId de la ruta debe ser un entero positivo.
@@ -111,3 +112,8 @@ export const clientProfileService: IClientProfileService = {
     }
   },
 };
+
+export const clientProfileService: IClientProfileService =
+  import.meta.env.VITE_ENABLE_MOCK_API === 'true'
+    ? clientProfileMockService
+    : clientProfileServiceReal;

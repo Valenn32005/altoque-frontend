@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import apiClient from './apiClient';
 import {
   ProfessionalApiError,
@@ -396,6 +396,33 @@ describe('professionalService', () => {
   describe('interoperabilidad professionalServiceReal', () => {
     it('exporta professionalServiceReal igual a professionalService', () => {
       expect(professionalServiceReal).toBe(professionalService);
+    });
+  });
+
+  describe('selección de professionalService', () => {
+    afterEach(() => {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    });
+
+    it('usa el mock cuando VITE_ENABLE_MOCK_API es true', async () => {
+      vi.stubEnv('VITE_ENABLE_MOCK_API', 'true');
+      vi.resetModules();
+
+      const [{ professionalService: service }, { professionalMockService }] =
+        await Promise.all([import('./professionalService'), import('./professionalService.mock')]);
+
+      expect(service).toBe(professionalMockService);
+    });
+
+    it('usa el servicio real cuando VITE_ENABLE_MOCK_API no es true', async () => {
+      vi.stubEnv('VITE_ENABLE_MOCK_API', 'false');
+      vi.resetModules();
+
+      const { professionalService: service, professionalServiceReal: real } =
+        await import('./professionalService');
+
+      expect(service).toBe(real);
     });
   });
 });

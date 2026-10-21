@@ -1,5 +1,6 @@
 import axios from 'axios';
 import apiClient from './apiClient';
+import { professionalMockService } from './professionalService.mock';
 import type { ApiErrorResponse } from '../types/clientProfile';
 import type {
   CreateCredentialRequest,
@@ -162,4 +163,7 @@ export const professionalServiceReal: IProfessionalService = {
   },
 };
 
-export const professionalService: IProfessionalService = professionalServiceReal;
+export const professionalService: IProfessionalService =
+  import.meta.env.VITE_ENABLE_MOCK_API === 'true'
+    ? professionalMockService
+    : professionalServiceReal;

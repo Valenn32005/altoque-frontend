@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import App, { AppRoutes } from './App';
 import { AuthProvider } from './context/AuthContext';
+import { SESSION_STORAGE_KEY } from './services/apiClient';
 
 vi.mock('./services/health', () => ({
   healthService: {
@@ -30,6 +31,20 @@ vi.mock('./services/clientProfile', () => ({
       completedHiringsCount: 4,
       reviews: [],
     }),
+    getMyProfile: vi.fn().mockResolvedValue({
+      clientId: 1001,
+      fullName: 'Carlos Gómez',
+      avatarUrl: null,
+      phone: '+54 11 9876-5432',
+      approximateZone: 'Palermo, CABA',
+      memberSince: '2026-01-15T00:00:00Z',
+      averageRating: 4.8,
+      totalReviewsCount: 3,
+      totalRequestsCount: 5,
+      completedHiringsCount: 4,
+      reviews: [],
+    }),
+    updateMyProfile: vi.fn().mockResolvedValue({}),
   },
   ClientProfileApiError: class extends Error {
     readonly statusCode?: number;
@@ -66,6 +81,20 @@ vi.mock('./services/professionalService', () => ({
       recentReviews: [],
       portfolio: [],
     }),
+    getMyProfile: vi.fn().mockResolvedValue({
+      id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479',
+      fullName: 'Mariano Rodríguez',
+      profileImageUrl: null,
+      phone: '+54 11 1122-3344',
+      active: true,
+      trades: [],
+      specialties: [],
+      credentials: [],
+      ratingSummary: { averageRating: null, totalReviews: 0, hasReviews: false },
+      recentReviews: [],
+      portfolio: [],
+    }),
+    updateMyProfile: vi.fn().mockResolvedValue({}),
   },
 }));
 
@@ -220,5 +249,88 @@ describe('App', () => {
     );
 
     expect(screen.getByRole('heading', { name: 'Página no encontrada' })).toBeInTheDocument();
+  });
+
+  it('redirige a /login al acceder a /mi-perfil sin sesión activa', async () => {
+    localStorage.clear();
+    render(
+      <MemoryRouter initialEntries={['/mi-perfil']}>
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Iniciá sesión en AlToque' }),
+    ).toBeInTheDocument();
+  });
+
+  it('renderiza la página de perfil propio al acceder a /mi-perfil con sesión autenticada', async () => {
+    localStorage.setItem(
+      SESSION_STORAGE_KEY,
+      JSON.stringify({
+        id: 101,
+        fullName: 'Carlos Gómez',
+        email: 'carlos@altoque.com',
+        role: 'CLIENT',
+        token: 'jwt-token-123',
+        authenticatedAt: Date.now(),
+      }),
+    );
+
+    render(
+      <MemoryRouter initialEntries={['/mi-perfil']}>
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Carlos Gómez' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Rol Cliente')).toBeInTheDocument();
+  });
+
+  it('redirige a /login al acceder a /mi-perfil/editar sin sesión activa', async () => {
+    localStorage.clear();
+    render(
+      <MemoryRouter initialEntries={['/mi-perfil/editar']}>
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Iniciá sesión en AlToque' }),
+    ).toBeInTheDocument();
+  });
+
+  it('renderiza la página de edición de perfil al acceder a /mi-perfil/editar con sesión autenticada', async () => {
+    localStorage.setItem(
+      SESSION_STORAGE_KEY,
+      JSON.stringify({
+        id: 101,
+        fullName: 'Carlos Gómez',
+        email: 'carlos@altoque.com',
+        role: 'CLIENT',
+        token: 'jwt-token-123',
+        authenticatedAt: Date.now(),
+      }),
+    );
+
+    render(
+      <MemoryRouter initialEntries={['/mi-perfil/editar']}>
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Editar perfil' }),
+    ).toBeInTheDocument();
   });
 });

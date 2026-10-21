@@ -4,6 +4,8 @@ import { Footer } from './components/layout/Footer';
 import { HomePage } from './pages/HomePage';
 import { ClientProfilePage } from './pages/ClientProfilePage';
 import { ProfessionalProfilePage } from './pages/ProfessionalProfilePage';
+import { MyProfilePage } from './pages/MyProfilePage';
+import { EditProfilePage } from './pages/EditProfilePage';
 import { MyPortfolioPage } from './pages/MyPortfolioPage';
 import { ClientRegisterPage } from './pages/ClientRegisterPage';
 import { ProfessionalRegisterPage } from './pages/ProfessionalRegisterPage';
@@ -11,6 +13,7 @@ import { RegisterPage } from './pages/RegisterPage';
 import { VerifyAccountPage } from './pages/VerifyAccountPage';
 import { LoginPage } from './pages/LoginPage';
 import { AuthProvider } from './context/AuthContext';
+import { ProtectedRoute } from './components/routing/ProtectedRoute';
 
 function NotFoundPage() {
   return (
@@ -41,6 +44,22 @@ export function AppRoutes() {
       <Route path="/clients/:clientId" element={<ClientProfilePage />} />
       <Route path="/clientes/:clientId" element={<ClientProfilePage />} />
       <Route path="/profesionales/:id" element={<ProfessionalProfilePage />} />
+      <Route
+        path="/mi-perfil"
+        element={
+          <ProtectedRoute>
+            <MyProfilePage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/mi-perfil/editar"
+        element={
+          <ProtectedRoute>
+            <EditProfilePage />
+          </ProtectedRoute>
+        }
+      />
       <Route path="/mi-portfolio" element={<MyPortfolioPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

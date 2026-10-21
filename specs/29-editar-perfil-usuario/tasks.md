@@ -213,15 +213,15 @@
 
 **Checkpoint**: La navegación completa entre Header, Mi perfil, Editar perfil y Mi Portfolio opera fluidamente con guardias y control de sesión.
 
-- [ ] T030 [P] [US4] [US5] Implementar `src/pages/MyProfilePage.tsx` y su prueba en `src/pages/MyProfilePage.test.tsx`.
+- [X] T030 [P] [US4] [US5] Implementar `src/pages/MyProfilePage.tsx` y su prueba en `src/pages/MyProfilePage.test.tsx`.
   - **Detalle**: Página de perfil propio (`/mi-perfil`): consulta el rol del usuario desde `useAuth()`. Si `user.role === 'CLIENT'`, renderiza `ClientProfileCard` con el hook `useMyClientProfile`; si `user.role === 'PROFESSIONAL'`, renderiza `ProfessionalProfileCard` con `useMyProfessionalProfile`. Maneja estados de carga (skeletons), banner de error con reintento, y aviso de reautenticación si `user.role` es `undefined`.
   - **Tests**: Renderizado de perfil de cliente, renderizado de perfil de profesional, estado cargando, reintento ante fallo, y aviso ante rol no definido.
 
-- [ ] T031 [P] [US4] [US5] Implementar `src/pages/EditProfilePage.tsx` y su prueba en `src/pages/EditProfilePage.test.tsx`.
+- [X] T031 [P] [US4] [US5] Implementar `src/pages/EditProfilePage.tsx` y su prueba en `src/pages/EditProfilePage.test.tsx`.
   - **Detalle**: Página de edición (`/mi-perfil/editar`): según `user.role`, renderiza `ClientProfileEditForm` o `ProfessionalProfileEditForm`. En el caso del profesional, integra `CredentialsEditList`, `CredentialFormModal`, `DocumentUploadModal` y `DocumentViewerModal`. Maneja estados cargando, guardando con bloqueo de botón, banner de éxito y error. Conecta el botón "Mi Portfolio" hacia `/mi-portfolio`.
   - **Tests**: Despacho de formulario según rol, integración y renderizado de la lista de credenciales (`CredentialsEditList`), apertura de modales de credencial y documento en profesional, feedback visual de guardado exitoso, y navegación hacia `/mi-portfolio`.
 
-- [ ] T032 [US4] Actualizar `src/App.tsx` y su prueba `src/App.test.tsx`.
+- [X] T032 [US4] Actualizar `src/App.tsx` y su prueba `src/App.test.tsx`.
   - **Detalle**: Registrar las rutas protegidas:
     - `<Route path="/mi-perfil" element={<ProtectedRoute><MyProfilePage /></ProtectedRoute>} />`
     - `<Route path="/mi-perfil/editar" element={<ProtectedRoute><EditProfilePage /></ProtectedRoute>} />`

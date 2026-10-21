@@ -44,11 +44,11 @@
 
 **Checkpoint**: Tests unitarios de validación y mensajes de error cubren el 100% de los límites del contrato y códigos HTTP (400, 401, 403, 404, 413, 415).
 
-- [ ] T005 [P] Implementar `src/utils/profileValidation.ts` y sus pruebas en `src/utils/profileValidation.test.ts`.
+- [X] T005 [P] Implementar `src/utils/profileValidation.ts` y sus pruebas en `src/utils/profileValidation.test.ts`.
   - **Detalle**: Validar en cliente: `full_name` obligatorio (no vacío ni espacios en blanco, máx. 255 para cliente, máx. 150 para profesional); `phone` opcional (máx. 30); `profile_photo_url`/`profile_image_url` opcional (máx. 512/500, formato URL válido); `location_zone` opcional (máx. 150); credencial `type` obligatorio, `title` obligatorio (máx. 150), `issuer` opcional (máx. 150), `licenseNumber` opcional (máx. 100); archivo documental de hasta 5 MB (`MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024` importado de `portfolioValidation.ts`), extensiones `pdf`, `jpg`, `jpeg`, `png`, tipos MIME `application/pdf`, `image/jpeg`, `image/png` y rechazo de archivo vacío.
   - **Tests**: Casos válidos, nombres con puros espacios, longitudes excedidas, archivos > 5 MB, formatos no admitidos (`.zip`, `.txt`), y archivos vacíos.
 
-- [ ] T006 [P] Implementar `src/utils/profileErrorMessages.ts` y sus pruebas en `src/utils/profileErrorMessages.test.ts`.
+- [X] T006 [P] Implementar `src/utils/profileErrorMessages.ts` y sus pruebas en `src/utils/profileErrorMessages.test.ts`.
   - **Detalle**: Centralizar el mapeo de errores del backend: 400 (extraer `response.data.message` o fallback de validación), 401 ("Tu sesión ha expirado. Por favor, iniciá sesión nuevamente."), 403 ("No tenés permiso para ver esta página o gestionar este recurso."), 404 para visor ("El documento no está disponible") y para perfil ("Perfil no encontrado."), 413 ("El archivo supera el tamaño máximo permitido de 5 MB."), 415 ("Formato no permitido. Solo se aceptan archivos PDF, JPG, JPEG o PNG."), y errores de red o 5xx ("No fue posible conectar con el servidor. Revisá tu conexión a internet.").
   - **Tests**: Comprobar cada código HTTP con y sin mensaje en el cuerpo de la respuesta, y fallos de red sin respuesta del servidor.
 

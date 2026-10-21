@@ -132,6 +132,9 @@ export interface ResendVerificationResponse {
 // 7. Inicio de sesión (specs/03-login-de-cuenta)
 // ==========================================
 
+/** Roles de usuario admitidos en la plataforma. */
+export type UserRole = 'CLIENT' | 'PROFESSIONAL';
+
 /** Payload para el inicio de sesión tradicional. `POST /api/v1/login` */
 export interface LoginRequest {
   /** Correo normalizado (`trim().toLowerCase()`). */
@@ -145,6 +148,8 @@ export interface LoginResponse {
   id: number;
   fullName: string;
   email: string;
+  /** Rol del usuario si el backend lo informa (opcional para compatibilidad con dev). */
+  role?: UserRole;
   /** Opcional / nullable. */
   profilePhotoUrl?: string | null;
   /** Token JWT portador de la sesión activa. */
@@ -221,6 +226,8 @@ export interface UserSession {
   id: number;
   fullName: string;
   email: string;
+  /** Rol del usuario en la plataforma (opcional para tolerar sesiones legadas o respuestas sin rol). */
+  role?: UserRole;
   profilePhotoUrl: string | null;
   token: string;
   /** Timestamp en milisegundos en el que se inició la sesión local. */

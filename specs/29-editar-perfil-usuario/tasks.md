@@ -21,18 +21,18 @@
 
 **Checkpoint**: `npm run typecheck` compila exitosamente; `isUserSession` admite sesiones con o sin `role`, y `ClientProfile` incorpora `phone?: string | null`.
 
-- [ ] T001 [P] Actualizar tipos de sesión y login en `src/types/auth.ts` y crear `src/types/authRole.test.ts`.
+- [X] T001 [P] Actualizar tipos de sesión y login en `src/types/auth.ts` y crear `src/types/authRole.test.ts`.
   - **Detalle**: Definir `UserRole = 'CLIENT' | 'PROFESSIONAL'`. Agregar `role?: UserRole` en `UserSession` y `LoginResponse`. Validar en `src/types/authRole.test.ts` la compatibilidad de tipos con y sin rol. Sin `any`.
 
-- [ ] T002 Adaptar `isUserSession` y `toUserSession` en `src/services/authService.ts` y actualizar `src/services/authService.test.ts`.
+- [X] T002 Adaptar `isUserSession` y `toUserSession` en `src/services/authService.ts` y actualizar `src/services/authService.test.ts`.
   - **Detalle**: En `isUserSession`, verificar que acepte sesiones sin rol o con rol válido (`typeof value.role === 'undefined' || value.role === 'CLIENT' || value.role === 'PROFESSIONAL'`). En `toUserSession`, asignar `role: response.role`. Las sesiones en `localStorage` sin rol siguen siendo válidas para el inicio general de la app.
   - **Tests**: Verificar hidratación de sesión con rol `CLIENT`, con rol `PROFESSIONAL`, sin rol (sesión legada aceptada), y rechazo si `role` tiene un valor inválido (ej. `"ADMIN"` o número).
 
-- [ ] T003 [P] Reutilizar `ClientProfile` con `phone` opcional y definir `UpdateClientProfileRequest` en `src/types/clientProfile.ts` y crear `src/types/clientProfileTypes.test.ts`.
+- [X] T003 [P] Reutilizar `ClientProfile` con `phone` opcional y definir `UpdateClientProfileRequest` en `src/types/clientProfile.ts` y crear `src/types/clientProfileTypes.test.ts`.
   - **Detalle**: Extender `ClientProfile` con `phone?: string | null` (nullable/opcional). Definir `UpdateClientProfileRequest` con campos en snake_case: `full_name?: string | null` (máx. 255), `phone?: string | null` (máx. 30), `profile_photo_url?: string | null` (máx. 512), `location_zone?: string | null` (máx. 150).
   - **Tests**: Validar compatibilidad de interfaces y asignaciones parciales en `src/types/clientProfileTypes.test.ts`.
 
-- [ ] T004 [P] Definir tipos de perfil profesional propio y credenciales en `src/types/professional.ts` y crear `src/types/professionalTypes.test.ts`.
+- [X] T004 [P] Definir tipos de perfil profesional propio y credenciales en `src/types/professional.ts` y crear `src/types/professionalTypes.test.ts`.
   - **Detalle**: Definir `ProfessionalProfileOwnResponse` con `phone?: string | null` (opcional/ausente) y `active: boolean`. Definir `UpdateProfessionalProfileRequest` con campos en snake_case: `full_name?: string | null` (máx. 150), `phone?: string | null` (máx. 30), `profile_image_url?: string | null` (máx. 500), `active?: boolean | null`, `specialty_ids?: readonly string[] | null`. Definir `CreateCredentialRequest` en camelCase (`type`, `title`, `issuer?`, `licenseNumber?`) y `CredentialResponseDTO` (`id`, `type`, `title`, `issuer`, `licenseNumber`, `status`, `documentUrl`).
   - **Tests**: Validar en `src/types/professionalTypes.test.ts` la correcta estructura y campos de requests y responses.
 

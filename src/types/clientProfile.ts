@@ -17,6 +17,7 @@ export interface ClientReview {
 export interface ClientProfile {
   clientId: number;
   fullName: string;
+  phone?: string | null;
   avatarUrl: string | null;
   approximateZone: string | null;
   memberSince: string; // ISO 8601 date string
@@ -59,4 +60,13 @@ export interface ClientProfileUIState {
   errorType: ClientProfileErrorType | null;
   errorMessage: string | null;
   statusCode: number | null;
+}
+
+export interface UseClientProfileOptions {
+  /** Token opcional; si no se pasa, el interceptor de apiClient usa la sesión. */
+  authToken?: string;
+  /** Usa `GET /api/v1/clients/me/profile` en lugar del perfil público. */
+  useOwnProfile?: boolean;
+  /** Permite posponer la consulta hasta que termine la hidratación de auth. */
+  autoFetch?: boolean;
 }

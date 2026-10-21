@@ -14,6 +14,12 @@ vi.mock('../../services/professionalService', () => ({
   },
 }));
 
+vi.mock('../../services/clientProfile', () => ({
+  clientProfileService: {
+    getMyClientProfile: vi.fn().mockRejectedValue(new Error('not client')),
+  },
+}));
+
 vi.mock('../../services/authService', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../services/authService')>();
   return {
@@ -184,7 +190,7 @@ describe('Header · autenticado', () => {
     );
   });
 
-  it('no muestra "Ver mi perfil" cuando el usuario es cliente', async () => {
+  it('muestra "Ver mi perfil" apuntando a /clientes/me cuando el usuario es cliente', async () => {
     mockAuthService.getStoredSession.mockReturnValue({
       ...storedSession,
       role: 'CLIENT',
@@ -194,7 +200,10 @@ describe('Header · autenticado', () => {
     renderHeader();
 
     await waitFor(() => expect(screen.getByText('Juan Pérez')).toBeInTheDocument());
-    expect(screen.queryByRole('link', { name: 'Ver mi perfil' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ver mi perfil' })).toHaveAttribute(
+      'href',
+      '/clientes/me',
+    );
   });
 
   it('limpia la sesión al cerrar sesión', async () => {

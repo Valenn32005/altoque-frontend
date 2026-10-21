@@ -3,6 +3,7 @@ import { clientProfileService, ClientProfileApiError } from '../services/clientP
 import type {
   ClientProfile,
   ClientProfileUIState,
+  UseClientProfileOptions,
 } from '../types/clientProfile';
 
 export const ERROR_MESSAGES = {
@@ -16,16 +17,26 @@ export const ERROR_MESSAGES = {
   UNKNOWN: 'Ocurrió un error inesperado al cargar el perfil del cliente.',
 } as const;
 
+export const OWN_PROFILE_ERROR_MESSAGES = {
+  ...ERROR_MESSAGES,
+  UNAUTHORIZED: 'Debés iniciar sesión para ver tu perfil.',
+  FORBIDDEN: 'No tenés permisos para ver tu perfil de cliente.',
+  NOT_FOUND: 'No se encontró tu perfil de cliente.',
+} as const;
+
 export interface UseClientProfileReturn extends ClientProfileUIState {
   retry: () => void;
 }
 
 export function useClientProfile(
   clientId: string | undefined,
-  authToken?: string,
+  options: UseClientProfileOptions = {},
 ): UseClientProfileReturn {
+  const { authToken, useOwnProfile = false, autoFetch = true } = options;
+  const messages = useOwnProfile ? OWN_PROFILE_ERROR_MESSAGES : ERROR_MESSAGES;
+
   const [state, setState] = useState<ClientProfileUIState>({
-    isLoading: true,
+    isLoading: autoFetch && (useOwnProfile || Boolean(clientId?.trim())),
     data: null,
     errorType: null,
     errorMessage: null,
@@ -33,29 +44,19 @@ export function useClientProfile(
   });
 
   const fetchProfile = useCallback(async () => {
-    if (!clientId || !clientId.trim()) {
-      setState({
-        isLoading: false,
-        data: null,
-        errorType: 'INVALID_ID',
-        errorMessage: ERROR_MESSAGES.INVALID_ID,
-        statusCode: 400,
-      });
-      return;
-    }
+    const trimmedId = clientId?.trim() ?? '';
 
-    const trimmedId = clientId.trim();
-
-    // Validación client-side de identificador numérico (Long del backend)
-    if (!clientProfileService.isValidClientId(trimmedId)) {
-      setState({
-        isLoading: false,
-        data: null,
-        errorType: 'INVALID_ID',
-        errorMessage: ERROR_MESSAGES.INVALID_ID,
-        statusCode: 400,
-      });
-      return;
+    if (!useOwnProfile) {
+      if (!trimmedId || !clientProfileService.isValidClientId(trimmedId)) {
+        setState({
+          isLoading: false,
+          data: null,
+          errorType: 'INVALID_ID',
+          errorMessage: ERROR_MESSAGES.INVALID_ID,
+          statusCode: 400,
+        });
+        return;
+      }
     }
 
     setState({
@@ -67,10 +68,9 @@ export function useClientProfile(
     });
 
     try {
-      const data: ClientProfile = await clientProfileService.getClientProfile(
-        trimmedId,
-        authToken,
-      );
+      const data: ClientProfile = useOwnProfile
+        ? await clientProfileService.getMyClientProfile(authToken)
+        : await clientProfileService.getClientProfile(trimmedId, authToken);
       setState({
         isLoading: false,
         data,
@@ -85,7 +85,7 @@ export function useClientProfile(
             isLoading: false,
             data: null,
             errorType: 'NETWORK_ERROR',
-            errorMessage: ERROR_MESSAGES.NETWORK_ERROR,
+            errorMessage: messages.NETWORK_ERROR,
             statusCode: null,
           });
           return;
@@ -97,7 +97,7 @@ export function useClientProfile(
               isLoading: false,
               data: null,
               errorType: 'INVALID_ID',
-              errorMessage: ERROR_MESSAGES.INVALID_ID,
+              errorMessage: messages.INVALID_ID,
               statusCode: 400,
             });
             break;
@@ -106,7 +106,7 @@ export function useClientProfile(
               isLoading: false,
               data: null,
               errorType: 'UNAUTHORIZED',
-              errorMessage: ERROR_MESSAGES.UNAUTHORIZED,
+              errorMessage: messages.UNAUTHORIZED,
               statusCode: 401,
             });
             break;
@@ -115,7 +115,7 @@ export function useClientProfile(
               isLoading: false,
               data: null,
               errorType: 'FORBIDDEN',
-              errorMessage: ERROR_MESSAGES.FORBIDDEN,
+              errorMessage: messages.FORBIDDEN,
               statusCode: 403,
             });
             break;
@@ -124,7 +124,7 @@ export function useClientProfile(
               isLoading: false,
               data: null,
               errorType: 'NOT_FOUND',
-              errorMessage: ERROR_MESSAGES.NOT_FOUND,
+              errorMessage: messages.NOT_FOUND,
               statusCode: 404,
             });
             break;
@@ -133,7 +133,7 @@ export function useClientProfile(
               isLoading: false,
               data: null,
               errorType: 'UNKNOWN',
-              errorMessage: err.message || ERROR_MESSAGES.UNKNOWN,
+              errorMessage: err.message || messages.UNKNOWN,
               statusCode: err.statusCode || 500,
             });
             break;
@@ -143,16 +143,19 @@ export function useClientProfile(
           isLoading: false,
           data: null,
           errorType: 'UNKNOWN',
-          errorMessage: ERROR_MESSAGES.UNKNOWN,
+          errorMessage: messages.UNKNOWN,
           statusCode: 500,
         });
       }
     }
-  }, [clientId, authToken]);
+  }, [clientId, authToken, useOwnProfile, messages]);
 
   useEffect(() => {
-    fetchProfile();
-  }, [fetchProfile]);
+    if (!autoFetch) {
+      return;
+    }
+    void fetchProfile();
+  }, [autoFetch, fetchProfile]);
 
   return { ...state, retry: fetchProfile };
 }

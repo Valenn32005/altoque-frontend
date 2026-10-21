@@ -6,6 +6,7 @@ export interface ClientProfileErrorStateProps {
   errorType: ClientProfileErrorType | null;
   errorMessage?: string | null;
   statusCode?: number | null;
+  isOwnProfile?: boolean;
   onRetry?: () => void;
   onBack?: () => void;
 }
@@ -140,11 +141,28 @@ export function ClientProfileErrorState({
   errorType,
   errorMessage,
   statusCode,
+  isOwnProfile = false,
   onRetry,
   onBack,
 }: ClientProfileErrorStateProps) {
   const resolvedType: ClientProfileErrorType = errorType || 'UNKNOWN';
-  const config = ERROR_CONFIG[resolvedType](errorMessage);
+  const baseConfig = ERROR_CONFIG[resolvedType](errorMessage);
+  const config: ErrorDetails =
+    isOwnProfile && resolvedType === 'UNAUTHORIZED'
+      ? {
+          ...baseConfig,
+          title: 'Sesión requerida',
+          description: errorMessage || 'Debés iniciar sesión para ver tu perfil.',
+          remediation: 'Iniciá sesión nuevamente para acceder a tu perfil de cliente.',
+        }
+      : isOwnProfile && resolvedType === 'FORBIDDEN'
+        ? {
+            ...baseConfig,
+            title: 'Sin permisos para ver tu perfil',
+            description: errorMessage || 'No tenés permisos para ver tu perfil de cliente.',
+            remediation: 'Verificá que tu sesión corresponda a una cuenta de cliente.',
+          }
+        : baseConfig;
 
   return (
     <div

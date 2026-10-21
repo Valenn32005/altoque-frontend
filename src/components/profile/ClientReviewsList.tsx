@@ -11,6 +11,8 @@ export interface ClientReviewsListProps {
   reviews: ClientReview[];
   /** Total real de reseñas recibidas por el cliente (para el aviso de histórico recortado). */
   totalReviewsCount?: number;
+  /** Ajusta los textos cuando el cliente está viendo su propio perfil. */
+  isOwnProfile?: boolean;
 }
 
 export function formatReviewDate(isoDate: string): string {
@@ -27,7 +29,11 @@ export function formatReviewDate(isoDate: string): string {
   }
 }
 
-export function ClientReviewsList({ reviews, totalReviewsCount }: ClientReviewsListProps) {
+export function ClientReviewsList({
+  reviews,
+  totalReviewsCount,
+  isOwnProfile = false,
+}: ClientReviewsListProps) {
   const [showAll, setShowAll] = useState(false);
   const hasOverflow = reviews.length > VISIBLE_REVIEWS_LIMIT;
   const visibleReviews = hasOverflow && !showAll
@@ -49,7 +55,9 @@ export function ClientReviewsList({ reviews, totalReviewsCount }: ClientReviewsL
               d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
             />
           </svg>
-          Visible únicamente para la comunidad de profesionales
+          {isOwnProfile
+            ? 'Visible para la comunidad de profesionales'
+            : 'Visible únicamente para la comunidad de profesionales'}
         </span>
       </div>
 

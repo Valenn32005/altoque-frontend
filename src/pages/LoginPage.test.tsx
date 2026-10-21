@@ -13,6 +13,12 @@ vi.mock('../services/professionalService', () => ({
   },
 }));
 
+vi.mock('../services/clientProfile', () => ({
+  clientProfileService: {
+    getMyClientProfile: vi.fn().mockRejectedValue(new Error('not client')),
+  },
+}));
+
 vi.mock('../services/authService', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../services/authService')>();
   return {

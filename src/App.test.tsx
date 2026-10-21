@@ -15,31 +15,37 @@ vi.mock('./services/health', () => ({
   },
 }));
 
-vi.mock('./services/clientProfile', () => ({
-  clientProfileService: {
-    isValidClientId: vi.fn().mockReturnValue(true),
-    getClientProfile: vi.fn().mockResolvedValue({
-      clientId: 1001,
-      fullName: 'Carlos Gómez',
-      avatarUrl: null,
-      approximateZone: 'Palermo, CABA',
-      memberSince: '2026-01-15T00:00:00Z',
-      averageRating: 4.8,
-      totalReviewsCount: 3,
-      totalRequestsCount: 5,
-      completedHiringsCount: 4,
-      reviews: [],
-    }),
-  },
-  ClientProfileApiError: class extends Error {
-    readonly statusCode?: number;
-    constructor(message: string, statusCode?: number) {
-      super(message);
-      this.name = 'ClientProfileApiError';
-      this.statusCode = statusCode;
-    }
-  },
-}));
+vi.mock('./services/clientProfile', () => {
+  const profile = {
+    clientId: 1001,
+    fullName: 'Carlos Gómez',
+    phone: '+541112345678',
+    avatarUrl: null,
+    approximateZone: 'Palermo, CABA',
+    memberSince: '2026-01-15T00:00:00Z',
+    averageRating: 4.8,
+    totalReviewsCount: 3,
+    totalRequestsCount: 5,
+    completedHiringsCount: 4,
+    reviews: [],
+  };
+
+  return {
+    clientProfileService: {
+      isValidClientId: vi.fn().mockReturnValue(true),
+      getClientProfile: vi.fn().mockResolvedValue(profile),
+      getMyClientProfile: vi.fn().mockResolvedValue(profile),
+    },
+    ClientProfileApiError: class extends Error {
+      readonly statusCode?: number;
+      constructor(message: string, statusCode?: number) {
+        super(message);
+        this.name = 'ClientProfileApiError';
+        this.statusCode = statusCode;
+      }
+    },
+  };
+});
 
 vi.mock('./services/authService', async () => {
   const actual =
@@ -129,7 +135,9 @@ describe('App', () => {
   it('renderiza la ruta /clients/:clientId con el perfil de cliente', async () => {
     render(
       <MemoryRouter initialEntries={['/clients/1001']}>
-        <AppRoutes />
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
       </MemoryRouter>,
     );
 
@@ -142,7 +150,9 @@ describe('App', () => {
   it('renderiza la ruta en español /clientes/:clientId con el perfil de cliente', async () => {
     render(
       <MemoryRouter initialEntries={['/clientes/1001']}>
-        <AppRoutes />
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
       </MemoryRouter>,
     );
 
@@ -150,6 +160,22 @@ describe('App', () => {
       expect(screen.getByRole('heading', { name: 'Carlos Gómez' })).toBeInTheDocument();
     });
     expect(screen.getByText('Palermo, CABA')).toBeInTheDocument();
+  });
+
+  it('renderiza la ruta /clientes/me con el perfil propio', async () => {
+    render(
+      <MemoryRouter initialEntries={['/clientes/me']}>
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Carlos Gómez' })).toBeInTheDocument();
+    });
+    expect(screen.getByText('Tu perfil de cliente')).toBeInTheDocument();
+    expect(screen.getByText('+541112345678')).toBeInTheDocument();
   });
 
   it('renderiza el perfil al navegar a /profesionales/:id', async () => {

@@ -6,10 +6,11 @@ import type { ClientProfile } from '../../types/clientProfile';
 
 export interface ClientProfileCardProps {
   profile: ClientProfile;
+  isOwnProfile?: boolean;
   onBack?: () => void;
 }
 
-export function ClientProfileCard({ profile, onBack }: ClientProfileCardProps) {
+export function ClientProfileCard({ profile, isOwnProfile = false, onBack }: ClientProfileCardProps) {
   return (
     <article className="mx-auto max-w-4xl space-y-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
       {onBack && (
@@ -30,6 +31,7 @@ export function ClientProfileCard({ profile, onBack }: ClientProfileCardProps) {
       {/* Cabecera del Cliente */}
       <ClientProfileHeader
         fullName={profile.fullName}
+        phone={profile.phone}
         avatarUrl={profile.avatarUrl}
         approximateZone={profile.approximateZone}
         memberSince={profile.memberSince}
@@ -51,15 +53,24 @@ export function ClientProfileCard({ profile, onBack }: ClientProfileCardProps) {
       <ClientReviewsList
         reviews={profile.reviews}
         totalReviewsCount={profile.totalReviewsCount}
+        isOwnProfile={isOwnProfile}
       />
 
-      {/* Nota informativa para el Profesional */}
-      <div className="rounded-lg border border-blue-100 bg-blue-50/60 p-4 text-xs text-blue-800">
-        <p className="font-semibold">Información para Profesionales</p>
-        <p className="mt-0.5 text-blue-700">
-          Revisá el historial y la reputación antes de enviar tu cotización. Al cotizar, tu propuesta competirá de forma transparente dentro de la solicitud del cliente.
-        </p>
-      </div>
+      {isOwnProfile ? (
+        <div className="rounded-lg border border-emerald-100 bg-emerald-50/60 p-4 text-xs text-emerald-800">
+          <p className="font-semibold">Tu perfil de cliente</p>
+          <p className="mt-0.5 text-emerald-700">
+            Así ven los profesionales tu historial y reputación cuando recibís una solicitud.
+          </p>
+        </div>
+      ) : (
+        <div className="rounded-lg border border-blue-100 bg-blue-50/60 p-4 text-xs text-blue-800">
+          <p className="font-semibold">Información para Profesionales</p>
+          <p className="mt-0.5 text-blue-700">
+            Revisá el historial y la reputación antes de enviar tu cotización. Al cotizar, tu propuesta competirá de forma transparente dentro de la solicitud del cliente.
+          </p>
+        </div>
+      )}
     </article>
   );
 }

@@ -21,6 +21,46 @@ export class ClientProfileApiError extends Error {
   }
 }
 
+function buildHeaders(token?: string): Record<string, string> {
+  const headers: Record<string, string> = {};
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  return headers;
+}
+
+async function requestProfile(path: string, token?: string): Promise<ClientProfile> {
+  try {
+    const response = await apiClient.get<ClientProfile>(path, {
+      headers: buildHeaders(token),
+    });
+    return response.data;
+  } catch (err: unknown) {
+    if (axios.isAxiosError(err)) {
+      if (err.response) {
+        const status = err.response.status;
+        const apiError = err.response.data as ApiErrorResponse;
+        const message =
+          apiError?.message || `Error en la solicitud con código ${status}`;
+        throw new ClientProfileApiError(message, status, apiError, false);
+      }
+      if (err.request) {
+        throw new ClientProfileApiError(
+          'Fallo de conexión de red al comunicarse con el servidor.',
+          undefined,
+          undefined,
+          true,
+        );
+      }
+      throw new ClientProfileApiError(err.message);
+    }
+    if (err instanceof Error) {
+      throw new ClientProfileApiError(err.message);
+    }
+    throw new ClientProfileApiError('Ocurrió un error inesperado.');
+  }
+}
+
 export const clientProfileService = {
   /**
    * El backend identifica a los usuarios con un BIGSERIAL (Long), por lo que
@@ -37,41 +77,10 @@ export const clientProfileService = {
 
   async getClientProfile(clientId: string, token?: string): Promise<ClientProfile> {
     const trimmedId = clientId ? clientId.trim() : '';
+    return requestProfile(`/api/v1/clients/${trimmedId}/profile`, token);
+  },
 
-    const headers: Record<string, string> = {};
-    if (token) {
-      headers.Authorization = `Bearer ${token}`;
-    }
-
-    try {
-      const response = await apiClient.get<ClientProfile>(
-        `/api/v1/clients/${trimmedId}/profile`,
-        { headers },
-      );
-      return response.data;
-    } catch (err: unknown) {
-      if (axios.isAxiosError(err)) {
-        if (err.response) {
-          const status = err.response.status;
-          const apiError = err.response.data as ApiErrorResponse;
-          const message =
-            apiError?.message || `Error en la solicitud con código ${status}`;
-          throw new ClientProfileApiError(message, status, apiError, false);
-        }
-        if (err.request) {
-          throw new ClientProfileApiError(
-            'Fallo de conexión de red al comunicarse con el servidor.',
-            undefined,
-            undefined,
-            true,
-          );
-        }
-        throw new ClientProfileApiError(err.message);
-      }
-      if (err instanceof Error) {
-        throw new ClientProfileApiError(err.message);
-      }
-      throw new ClientProfileApiError('Ocurrió un error inesperado.');
-    }
+  async getMyClientProfile(token?: string): Promise<ClientProfile> {
+    return requestProfile('/api/v1/clients/me/profile', token);
   },
 };

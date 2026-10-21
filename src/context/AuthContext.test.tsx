@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { AuthProvider } from './AuthContext';
 import { useAuth } from '../hooks/useAuth';
 import { authService } from '../services/authService';
+import { clientProfileService } from '../services/clientProfile';
 import { professionalService } from '../services/professionalService';
 import { SESSION_STORAGE_KEY, setAuthToken, getAuthToken } from '../services/apiClient';
 import type { LoginResponse, UserSession } from '../types/auth';
@@ -12,6 +13,12 @@ vi.mock('../services/professionalService', () => ({
   professionalService: {
     getProfessionalProfile: vi.fn(),
     getMyProfessionalProfile: vi.fn().mockRejectedValue(new Error('not professional')),
+  },
+}));
+
+vi.mock('../services/clientProfile', () => ({
+  clientProfileService: {
+    getMyClientProfile: vi.fn().mockRejectedValue(new Error('not client')),
   },
 }));
 
@@ -39,6 +46,7 @@ const mockAuthService = authService as unknown as {
 };
 
 const mockGetMyProfessionalProfile = vi.mocked(professionalService.getMyProfessionalProfile);
+const mockGetMyClientProfile = vi.mocked(clientProfileService.getMyClientProfile);
 
 const mockLoginResponse: LoginResponse = {
   id: 1,
@@ -147,6 +155,36 @@ describe('AuthContext', () => {
         expect.objectContaining({
           role: 'PROFESSIONAL',
           professionalId,
+        }),
+      ),
+    );
+    expect(screen.getByTestId('user-name').textContent).toBe('Juan Pérez');
+  });
+
+  it('completa el rol de una sesión vieja de cliente', async () => {
+    mockAuthService.getStoredSession.mockReturnValue(storedSession);
+    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(storedSession));
+    mockGetMyClientProfile.mockResolvedValueOnce({
+      clientId: 1,
+      fullName: 'Juan Pérez',
+      phone: '+541112345678',
+      avatarUrl: null,
+      approximateZone: 'Palermo, CABA',
+      memberSince: '2026-01-10T00:00:00Z',
+      averageRating: 0,
+      totalReviewsCount: 0,
+      totalRequestsCount: 0,
+      completedHiringsCount: 0,
+      reviews: [],
+    });
+
+    renderWithProvider();
+
+    await waitFor(() =>
+      expect(mockAuthService.saveSession).toHaveBeenCalledWith(
+        expect.objectContaining({
+          role: 'CLIENT',
+          professionalId: null,
         }),
       ),
     );

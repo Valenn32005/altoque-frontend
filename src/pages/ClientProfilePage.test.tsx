@@ -3,13 +3,19 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { ClientProfilePage } from './ClientProfilePage';
 import { useClientProfile } from '../hooks/useClientProfile';
+import { useAuth } from '../hooks/useAuth';
 import type { ClientProfile } from '../types/clientProfile';
 
 vi.mock('../hooks/useClientProfile', () => ({
   useClientProfile: vi.fn(),
 }));
 
+vi.mock('../hooks/useAuth', () => ({
+  useAuth: vi.fn(),
+}));
+
 const mockUseClientProfile = useClientProfile as unknown as ReturnType<typeof vi.fn>;
+const mockUseAuth = useAuth as unknown as ReturnType<typeof vi.fn>;
 
 const validClientId = '1001';
 
@@ -39,6 +45,7 @@ const renderWithRouter = (initialRoute = `/clients/${validClientId}`) => {
     <MemoryRouter initialEntries={[initialRoute]}>
       <Routes>
         <Route path="/clients/:clientId" element={<ClientProfilePage />} />
+        <Route path="/clientes/:clientId" element={<ClientProfilePage />} />
         <Route path="/" element={<div>Página de Inicio</div>} />
       </Routes>
     </MemoryRouter>,
@@ -48,6 +55,16 @@ const renderWithRouter = (initialRoute = `/clients/${validClientId}`) => {
 describe('ClientProfilePage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockUseAuth.mockReturnValue({
+      user: null,
+      isAuthenticated: false,
+      isInitializing: false,
+      isAuthenticating: false,
+      login: vi.fn(),
+      loginWithGoogle: vi.fn(),
+      establishSession: vi.fn(),
+      logout: vi.fn(),
+    });
   });
 
   it('renderiza el esqueleto de carga cuando isLoading es true', () => {
@@ -193,5 +210,66 @@ describe('ClientProfilePage', () => {
     const retryBtn = screen.getByRole('button', { name: /Reintentar/i });
     fireEvent.click(retryBtn);
     expect(handleRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it('renderiza el perfil propio en /clientes/me con teléfono y sin la nota para profesionales', () => {
+    mockUseAuth.mockReturnValue({
+      user: { id: 1001, role: 'CLIENT' },
+      isAuthenticated: true,
+      isInitializing: false,
+      isAuthenticating: false,
+      login: vi.fn(),
+      loginWithGoogle: vi.fn(),
+      establishSession: vi.fn(),
+      logout: vi.fn(),
+    });
+    mockUseClientProfile.mockReturnValue({
+      isLoading: false,
+      data: { ...mockProfile, phone: '+541112345678' },
+      errorType: null,
+      errorMessage: null,
+      statusCode: 200,
+      retry: vi.fn(),
+    });
+
+    renderWithRouter('/clientes/me');
+
+    expect(screen.getByRole('heading', { name: 'Esteban Quito' })).toBeInTheDocument();
+    expect(screen.getByText('+541112345678')).toBeInTheDocument();
+    expect(screen.getByText('Tu perfil de cliente')).toBeInTheDocument();
+    expect(screen.queryByText('Información para Profesionales')).not.toBeInTheDocument();
+    expect(mockUseClientProfile).toHaveBeenCalledWith('me', {
+      useOwnProfile: true,
+      autoFetch: true,
+    });
+  });
+
+  it('muestra el esqueleto mientras la autenticación se está inicializando', () => {
+    mockUseAuth.mockReturnValue({
+      user: null,
+      isAuthenticated: false,
+      isInitializing: true,
+      isAuthenticating: false,
+      login: vi.fn(),
+      loginWithGoogle: vi.fn(),
+      establishSession: vi.fn(),
+      logout: vi.fn(),
+    });
+    mockUseClientProfile.mockReturnValue({
+      isLoading: false,
+      data: null,
+      errorType: null,
+      errorMessage: null,
+      statusCode: null,
+      retry: vi.fn(),
+    });
+
+    renderWithRouter('/clientes/me');
+
+    expect(screen.getByRole('status')).toBeInTheDocument();
+    expect(mockUseClientProfile).toHaveBeenCalledWith('me', {
+      useOwnProfile: true,
+      autoFetch: false,
+    });
   });
 });

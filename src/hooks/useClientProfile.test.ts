@@ -1,6 +1,10 @@
 import { renderHook, waitFor, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { useClientProfile, ERROR_MESSAGES } from './useClientProfile';
+import {
+  useClientProfile,
+  ERROR_MESSAGES,
+  OWN_PROFILE_ERROR_MESSAGES,
+} from './useClientProfile';
 import { clientProfileService, ClientProfileApiError } from '../services/clientProfile';
 import type { ClientProfile } from '../types/clientProfile';
 
@@ -8,6 +12,7 @@ vi.mock('../services/clientProfile', () => ({
   clientProfileService: {
     isValidClientId: vi.fn(),
     getClientProfile: vi.fn(),
+    getMyClientProfile: vi.fn(),
   },
   ClientProfileApiError: class extends Error {
     readonly statusCode?: number;
@@ -25,6 +30,7 @@ vi.mock('../services/clientProfile', () => ({
 
 const mockIsValidClientId = clientProfileService.isValidClientId as unknown as ReturnType<typeof vi.fn>;
 const mockGetClientProfile = clientProfileService.getClientProfile as unknown as ReturnType<typeof vi.fn>;
+const mockGetMyClientProfile = clientProfileService.getMyClientProfile as unknown as ReturnType<typeof vi.fn>;
 
 const validClientId = '1001';
 
@@ -199,5 +205,49 @@ describe('useClientProfile', () => {
 
     expect(result.current.data).toEqual(mockProfileData);
     expect(result.current.errorType).toBeNull();
+  });
+
+  it('debe consultar el perfil propio sin validar el id como numérico', async () => {
+    mockGetMyClientProfile.mockResolvedValueOnce(mockProfileData);
+
+    const { result } = renderHook(() =>
+      useClientProfile('me', { useOwnProfile: true }),
+    );
+
+    await waitFor(() => {
+      expect(result.current.isLoading).toBe(false);
+    });
+
+    expect(mockGetMyClientProfile).toHaveBeenCalledTimes(1);
+    expect(mockGetClientProfile).not.toHaveBeenCalled();
+    expect(mockIsValidClientId).not.toHaveBeenCalled();
+    expect(result.current.data).toEqual(mockProfileData);
+  });
+
+  it('debe usar mensajes propios ante un 403 del perfil propio', async () => {
+    mockGetMyClientProfile.mockRejectedValueOnce(
+      new ClientProfileApiError('Forbidden', 403),
+    );
+
+    const { result } = renderHook(() =>
+      useClientProfile('me', { useOwnProfile: true }),
+    );
+
+    await waitFor(() => {
+      expect(result.current.isLoading).toBe(false);
+    });
+
+    expect(result.current.errorType).toBe('FORBIDDEN');
+    expect(result.current.errorMessage).toBe(OWN_PROFILE_ERROR_MESSAGES.FORBIDDEN);
+    expect(result.current.statusCode).toBe(403);
+  });
+
+  it('no debe consultar si autoFetch es false', () => {
+    const { result } = renderHook(() =>
+      useClientProfile('me', { useOwnProfile: true, autoFetch: false }),
+    );
+
+    expect(mockGetMyClientProfile).not.toHaveBeenCalled();
+    expect(result.current.isLoading).toBe(false);
   });
 });

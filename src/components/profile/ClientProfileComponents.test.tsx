@@ -27,6 +27,19 @@ describe('ClientProfile Components', () => {
       expect(screen.getByText('Rol Cliente')).toBeInTheDocument();
     });
 
+    it('muestra el teléfono cuando está disponible', () => {
+      render(
+        <ClientProfileHeader
+          fullName="Valentina Rossi"
+          phone="+541112345678"
+          avatarUrl={null}
+          approximateZone="Villa Urquiza, CABA"
+        />,
+      );
+
+      expect(screen.getByText('+541112345678')).toBeInTheDocument();
+    });
+
     it('muestra el avatar por defecto con las iniciales cuando avatarUrl es null', () => {
       render(
         <ClientProfileHeader
@@ -131,6 +144,17 @@ describe('ClientProfile Components', () => {
       expect(
         screen.getByText(/Visible únicamente para la comunidad de profesionales/i),
       ).toBeInTheDocument();
+    });
+
+    it('adapta el aviso cuando el cliente ve su propio perfil', () => {
+      render(<ClientReviewsList reviews={mockReviews} isOwnProfile />);
+
+      expect(
+        screen.getByText('Visible para la comunidad de profesionales'),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByText(/Visible únicamente para la comunidad de profesionales/i),
+      ).not.toBeInTheDocument();
     });
 
     it('renderiza las reseñas con nombre del profesional, estrellas, comentario y fecha', () => {
@@ -241,6 +265,36 @@ describe('ClientProfile Components', () => {
       expect(screen.getByText('HTTP 403')).toBeInTheDocument();
     });
 
+    it('adapta los textos de 401 y 403 cuando es el perfil propio', () => {
+      const { rerender } = render(
+        <ClientProfileErrorState
+          errorType="UNAUTHORIZED"
+          errorMessage="Debés iniciar sesión para ver tu perfil."
+          statusCode={401}
+          isOwnProfile
+        />,
+      );
+
+      expect(screen.getByText('Sesión requerida')).toBeInTheDocument();
+      expect(
+        screen.getByText('Debés iniciar sesión para ver tu perfil.'),
+      ).toBeInTheDocument();
+
+      rerender(
+        <ClientProfileErrorState
+          errorType="FORBIDDEN"
+          errorMessage="No tenés permisos para ver tu perfil de cliente."
+          statusCode={403}
+          isOwnProfile
+        />,
+      );
+
+      expect(screen.getByText('Sin permisos para ver tu perfil')).toBeInTheDocument();
+      expect(
+        screen.getByText('No tenés permisos para ver tu perfil de cliente.'),
+      ).toBeInTheDocument();
+    });
+
     it('renderiza mensaje para error 404 (NOT_FOUND)', () => {
       render(
         <ClientProfileErrorState
@@ -326,6 +380,30 @@ describe('ClientProfile Components', () => {
       const backBtn = screen.getByRole('button', { name: /Volver a la vista anterior/i });
       fireEvent.click(backBtn);
       expect(handleBack).toHaveBeenCalledTimes(1);
+    });
+
+    it('muestra la variante de perfil propio con teléfono y sin la nota para profesionales', () => {
+      const mockProfile: ClientProfile = {
+        clientId: 1001,
+        fullName: 'Martín Alonso',
+        phone: '+541112345678',
+        avatarUrl: null,
+        approximateZone: 'Recoleta, CABA',
+        memberSince: '2026-01-20T00:00:00Z',
+        averageRating: 0,
+        totalReviewsCount: 0,
+        totalRequestsCount: 0,
+        completedHiringsCount: 0,
+        reviews: [],
+      };
+
+      render(<ClientProfileCard profile={mockProfile} isOwnProfile />);
+
+      expect(screen.getByText('+541112345678')).toBeInTheDocument();
+      expect(screen.getByText('Tu perfil de cliente')).toBeInTheDocument();
+      expect(
+        screen.queryByText('Información para Profesionales'),
+      ).not.toBeInTheDocument();
     });
   });
 });

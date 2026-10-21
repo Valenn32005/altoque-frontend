@@ -181,4 +181,41 @@ describe('clientProfileService', () => {
       }
     });
   });
+
+  describe('getMyClientProfile', () => {
+    it('debe invocar GET a /api/v1/clients/me/profile y retornar la data propia', async () => {
+      const ownProfile = { ...mockProfile, phone: '+541112345678' };
+      mockGet.mockResolvedValueOnce({ data: ownProfile });
+
+      const result = await clientProfileService.getMyClientProfile();
+
+      expect(mockGet).toHaveBeenCalledWith('/api/v1/clients/me/profile', {
+        headers: {},
+      });
+      expect(result).toEqual(ownProfile);
+      expect(result.phone).toBe('+541112345678');
+    });
+
+    it('debe incluir cabecera Authorization cuando se pasa un token', async () => {
+      mockGet.mockResolvedValueOnce({ data: mockProfile });
+
+      await clientProfileService.getMyClientProfile('jwt-token-123');
+
+      expect(mockGet).toHaveBeenCalledWith('/api/v1/clients/me/profile', {
+        headers: { Authorization: 'Bearer jwt-token-123' },
+      });
+    });
+
+    it('debe mapear errores HTTP del perfil propio', async () => {
+      mockGet.mockRejectedValueOnce(createAxiosError(401));
+
+      try {
+        await clientProfileService.getMyClientProfile();
+        expect.unreachable('Debería haber lanzado error');
+      } catch (err) {
+        const error = err as ClientProfileApiError;
+        expect(error.statusCode).toBe(401);
+      }
+    });
+  });
 });

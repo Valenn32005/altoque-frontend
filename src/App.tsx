@@ -1,4 +1,4 @@
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
 import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
 import { HomePage } from './pages/HomePage';
@@ -66,17 +66,32 @@ export function AppRoutes() {
   );
 }
 
+function AppLayout() {
+  const location = useLocation();
+  const isHome = location.pathname === '/';
+
+  return (
+    <div className="flex min-h-screen flex-col bg-white">
+      <Header />
+      <main
+        className={
+          isHome
+            ? 'flex-1 w-full overflow-x-hidden'
+            : 'mx-auto w-full max-w-7xl flex-1 px-4 py-8'
+        }
+      >
+        <AppRoutes />
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <div className="flex min-h-screen flex-col bg-brand-ice">
-          <Header />
-          <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8">
-            <AppRoutes />
-          </main>
-          <Footer />
-        </div>
+        <AppLayout />
       </BrowserRouter>
     </AuthProvider>
   );

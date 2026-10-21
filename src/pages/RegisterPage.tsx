@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth';
 import { ClientRegistrationFlow } from '../components/auth/ClientRegistrationFlow';
 import { ProfessionalRegistrationFlow } from '../components/auth/professional/ProfessionalRegistrationFlow';
 
@@ -174,8 +175,15 @@ function RoleChooser({ onPick, onBack }: RoleChooserProps) {
 }
 
 export function RegisterPage({ initialRole }: RegisterPageProps) {
+  const { isAuthenticated, isInitializing } = useAuth();
   const navigate = useNavigate();
   const [role, setRole] = useState<RegistrationRole | null>(initialRole ?? null);
+
+  useEffect(() => {
+    if (!isInitializing && isAuthenticated) {
+      navigate('/', { replace: true });
+    }
+  }, [isAuthenticated, isInitializing, navigate]);
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;

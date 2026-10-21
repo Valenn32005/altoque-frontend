@@ -68,21 +68,22 @@ export function Header() {
           <Link to="/" className="transition-colors hover:text-blue-100">
             Inicio
           </Link>
-          <Link
-            to="/registro"
-            className="rounded-full bg-brand-green px-4 py-2 font-bold text-white transition-colors hover:bg-brand-green-dark"
-          >
-            Crear cuenta
-          </Link>
-
           {!isInitializing && !isAuthenticated && (
-            <button
-              type="button"
-              onClick={() => navigate('/login')}
-              className="rounded-full border border-white/70 px-4 py-2 font-bold text-white transition-colors hover:bg-white/10"
-            >
-              Iniciar Sesión
-            </button>
+            <>
+              <Link
+                to="/registro"
+                className="rounded-full bg-brand-green px-4 py-2 font-bold text-white transition-colors hover:bg-brand-green-dark"
+              >
+                Crear cuenta
+              </Link>
+              <button
+                type="button"
+                onClick={() => navigate('/login')}
+                className="rounded-full border border-white/70 px-4 py-2 font-bold text-white transition-colors hover:bg-white/10"
+              >
+                Iniciar Sesión
+              </button>
+            </>
           )}
 
           {!isInitializing && isAuthenticated && user && (

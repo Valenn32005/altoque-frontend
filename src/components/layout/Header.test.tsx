@@ -174,6 +174,14 @@ describe('Header · autenticado', () => {
     expect(screen.getByRole('menuitem', { name: 'Editar perfil' })).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: 'Cerrar sesión' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Iniciar Sesión/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Crear cuenta' })).not.toBeInTheDocument();
+  });
+
+  it('no muestra el acceso a "Crear cuenta" cuando el usuario está autenticado', async () => {
+    renderHeader();
+
+    await waitFor(() => expect(screen.getByText('Juan Pérez')).toBeInTheDocument());
+    expect(screen.queryByRole('link', { name: 'Crear cuenta' })).not.toBeInTheDocument();
   });
 
   it('limpia la sesión al seleccionar "Cerrar sesión" dentro del menú', async () => {
@@ -188,6 +196,7 @@ describe('Header · autenticado', () => {
     await waitFor(() =>
       expect(screen.getByRole('button', { name: /Iniciar Sesión/i })).toBeInTheDocument(),
     );
+    expect(screen.getByRole('link', { name: 'Crear cuenta' })).toBeInTheDocument();
   });
 
   it('navega a /mi-perfil y cierra el menú al hacer clic en "Mi perfil"', async () => {

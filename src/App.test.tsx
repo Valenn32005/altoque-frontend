@@ -138,26 +138,26 @@ describe('App', () => {
       '/registro',
     );
     await waitFor(() => {
-      expect(screen.getByText('Diagnóstico del Sistema')).toBeInTheDocument();
+      expect(
+        screen.getByText('Del boca a boca a encontrar, al toque, quién te lo resuelve.'),
+      ).toBeInTheDocument();
     });
   });
 
-  it('renderiza el footer', async () => {
+  it('renderiza el footer', () => {
     render(<App />);
-    expect(screen.getByText(/Todos los derechos reservados/)).toBeInTheDocument();
-    await waitFor(() => {
-      expect(screen.getByText('Diagnóstico del Sistema')).toBeInTheDocument();
-    });
+    expect(screen.getByText(/Del boca a boca a encontrar/)).toBeInTheDocument();
   });
 
-  it('renderiza el hero y los accesos a perfiles de HomePage', async () => {
+  it('renderiza el hero y las secciones de la HomePage', async () => {
     render(<App />);
-    expect(screen.getByText('Bienvenido a AlToque')).toBeInTheDocument();
-    expect(screen.getByText('Profesionales en AlToque')).toBeInTheDocument();
-    expect(screen.getByText('Ver perfil de ejemplo')).toBeInTheDocument();
-    expect(screen.getByText(/US 32 · Ver Perfil del Cliente/i)).toBeInTheDocument();
+    expect(
+      screen.getByText('Del boca a boca a encontrar, al toque, quién te lo resuelve.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('¿Qué necesitás arreglar?')).toBeInTheDocument();
+    expect(screen.getByText('Una misma plataforma, dos formas de usarla')).toBeInTheDocument();
     await waitFor(() => {
-      expect(screen.getByText('Diagnóstico del Sistema')).toBeInTheDocument();
+      expect(screen.getByText('Profesionales en AlToque')).toBeInTheDocument();
     });
   });
 

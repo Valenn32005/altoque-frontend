@@ -1,15 +1,66 @@
-import { vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import apiClient from './apiClient';
-import { professionalService } from './professionalService';
-import type { ProfessionalProfile } from '../types/professional';
+import {
+  ProfessionalApiError,
+  professionalService,
+  professionalServiceReal,
+} from './professionalService';
+import type {
+  CreateCredentialRequest,
+  CredentialResponseDTO,
+  ProfessionalProfile,
+  ProfessionalProfileOwnResponse,
+  UpdateProfessionalProfileRequest,
+} from '../types/professional';
 
 vi.mock('./apiClient', () => ({
   default: {
     get: vi.fn(),
+    post: vi.fn(),
+    patch: vi.fn(),
   },
 }));
 
 const mockedGet = vi.mocked(apiClient.get);
+const mockedPost = vi.mocked(apiClient.post);
+const mockedPatch = vi.mocked(apiClient.patch);
+
+interface MockAxiosError extends Error {
+  isAxiosError: boolean;
+  response?: {
+    status: number;
+    data: unknown;
+  };
+  request?: Record<string, unknown>;
+}
+
+const createAxiosError = (
+  status?: number,
+  data?: unknown,
+  isNetwork = false,
+): MockAxiosError => {
+  const message =
+    typeof data === 'object' &&
+    data !== null &&
+    'message' in data &&
+    typeof (data as { message: unknown }).message === 'string'
+      ? (data as { message: string }).message
+      : 'Axios error';
+  const error = new Error(message) as MockAxiosError;
+  error.isAxiosError = true;
+  if (status) {
+    error.response = {
+      status,
+      data: data || {
+        status,
+        message: `Error con status ${status}`,
+      },
+    };
+  } else if (isNetwork) {
+    error.request = {};
+  }
+  return error;
+};
 
 const profile: ProfessionalProfile = {
   id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479',
@@ -23,29 +74,328 @@ const profile: ProfessionalProfile = {
   portfolio: [],
 };
 
+const ownProfile: ProfessionalProfileOwnResponse = {
+  ...profile,
+  phone: '+541155554444',
+  active: true,
+};
+
 describe('professionalService', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it('deserializa la respuesta 200 OK del backend', async () => {
-    mockedGet.mockResolvedValueOnce({ data: profile });
+  describe('getProfessionalProfile (existente - US 31)', () => {
+    it('deserializa la respuesta 200 OK del backend', async () => {
+      mockedGet.mockResolvedValueOnce({ data: profile });
 
-    await expect(professionalService.getProfessionalProfile(profile.id)).resolves.toEqual(profile);
-    expect(mockedGet).toHaveBeenCalledWith(`/api/professionals/${profile.id}`);
+      await expect(professionalService.getProfessionalProfile(profile.id)).resolves.toEqual(profile);
+      expect(mockedGet).toHaveBeenCalledWith(`/api/professionals/${profile.id}`);
+    });
+
+    it('propaga el error HTTP 404', async () => {
+      const notFound = new Error('Not Found');
+      mockedGet.mockRejectedValueOnce(notFound);
+
+      await expect(professionalService.getProfessionalProfile(profile.id)).rejects.toBe(notFound);
+    });
+
+    it('propaga el error HTTP 500', async () => {
+      const serverError = new Error('Internal Server Error');
+      mockedGet.mockRejectedValueOnce(serverError);
+
+      await expect(professionalService.getProfessionalProfile(profile.id)).rejects.toBe(serverError);
+    });
   });
 
-  it('propaga el error HTTP 404', async () => {
-    const notFound = new Error('Not Found');
-    mockedGet.mockRejectedValueOnce(notFound);
+  describe('getMyProfile (nuevo - US 29)', () => {
+    it('invoca GET a /api/v1/professionals/me/profile y retorna el perfil propio', async () => {
+      mockedGet.mockResolvedValueOnce({ data: ownProfile });
 
-    await expect(professionalService.getProfessionalProfile(profile.id)).rejects.toBe(notFound);
+      const result = await professionalService.getMyProfile();
+
+      expect(mockedGet).toHaveBeenCalledWith('/api/v1/professionals/me/profile');
+      expect(result).toEqual(ownProfile);
+      expect(result.active).toBe(true);
+      expect(result.phone).toBe('+541155554444');
+    });
+
+    it('mapea errores 401, 403, 404 y de red a ProfessionalApiError', async () => {
+      mockedGet.mockRejectedValueOnce(createAxiosError(401));
+      await expect(professionalService.getMyProfile()).rejects.toThrow(ProfessionalApiError);
+
+      mockedGet.mockRejectedValueOnce(createAxiosError(403));
+      await expect(professionalService.getMyProfile()).rejects.toThrow(ProfessionalApiError);
+
+      mockedGet.mockRejectedValueOnce(createAxiosError(404));
+      await expect(professionalService.getMyProfile()).rejects.toThrow(ProfessionalApiError);
+
+      mockedGet.mockRejectedValueOnce(createAxiosError(undefined, undefined, true));
+      try {
+        await professionalService.getMyProfile();
+        expect.unreachable('Debe lanzar error');
+      } catch (err) {
+        expect(err).toBeInstanceOf(ProfessionalApiError);
+        expect((err as ProfessionalApiError).isNetworkError).toBe(true);
+      }
+    });
   });
 
-  it('propaga el error HTTP 500', async () => {
-    const serverError = new Error('Internal Server Error');
-    mockedGet.mockRejectedValueOnce(serverError);
+  describe('updateMyProfile (nuevo - US 29)', () => {
+    it('invoca PATCH a /api/v1/professionals/me/profile con payload snake_case', async () => {
+      const payload: UpdateProfessionalProfileRequest = {
+        full_name: 'Mariano Rodríguez Editado',
+        phone: '+541133332222',
+        profile_image_url: 'https://ejemplo.com/avatar.jpg',
+        active: false,
+        specialty_ids: ['spec-1', 'spec-2'],
+      };
+      const updatedProfile: ProfessionalProfileOwnResponse = {
+        ...ownProfile,
+        fullName: 'Mariano Rodríguez Editado',
+        phone: '+541133332222',
+        profileImageUrl: 'https://ejemplo.com/avatar.jpg',
+        active: false,
+      };
+      mockedPatch.mockResolvedValueOnce({ data: updatedProfile });
 
-    await expect(professionalService.getProfessionalProfile(profile.id)).rejects.toBe(serverError);
+      const result = await professionalService.updateMyProfile(payload);
+
+      expect(mockedPatch).toHaveBeenCalledWith('/api/v1/professionals/me/profile', payload);
+      expect(result).toEqual(updatedProfile);
+      expect(result.active).toBe(false);
+    });
+
+    it('mapea 400 con mensaje del backend a ProfessionalApiError', async () => {
+      mockedPatch.mockRejectedValueOnce(
+        createAxiosError(400, { message: 'El nombre no puede superar los 150 caracteres' }),
+      );
+
+      try {
+        await professionalService.updateMyProfile({ full_name: 'Demasiado largo' });
+        expect.unreachable('Debe lanzar error');
+      } catch (err) {
+        expect(err).toBeInstanceOf(ProfessionalApiError);
+        const error = err as ProfessionalApiError;
+        expect(error.statusCode).toBe(400);
+        expect(error.message).toBe('El nombre no puede superar los 150 caracteres');
+      }
+    });
+
+    it('mapea 401, 403, 500 y red a ProfessionalApiError', async () => {
+      mockedPatch.mockRejectedValueOnce(createAxiosError(401));
+      await expect(professionalService.updateMyProfile({})).rejects.toThrow(ProfessionalApiError);
+
+      mockedPatch.mockRejectedValueOnce(createAxiosError(403));
+      await expect(professionalService.updateMyProfile({})).rejects.toThrow(ProfessionalApiError);
+
+      mockedPatch.mockRejectedValueOnce(createAxiosError(500));
+      await expect(professionalService.updateMyProfile({})).rejects.toThrow(ProfessionalApiError);
+
+      mockedPatch.mockRejectedValueOnce(createAxiosError(undefined, undefined, true));
+      try {
+        await professionalService.updateMyProfile({});
+        expect.unreachable('Debe lanzar error');
+      } catch (err) {
+        expect((err as ProfessionalApiError).isNetworkError).toBe(true);
+      }
+    });
+  });
+
+  describe('createCredential (nuevo - US 29)', () => {
+    it('invoca POST a /api/v1/professionals/me/credentials con payload camelCase', async () => {
+      const payload: CreateCredentialRequest = {
+        type: 'OFFICIAL_LICENSE',
+        title: 'Matrícula Gasista de Primera',
+        issuer: 'ENARGAS',
+        licenseNumber: 'MAT-998877',
+      };
+      const responseDto: CredentialResponseDTO = {
+        id: 'cred-1234',
+        type: 'OFFICIAL_LICENSE',
+        title: 'Matrícula Gasista de Primera',
+        issuer: 'ENARGAS',
+        licenseNumber: 'MAT-998877',
+        status: 'PENDING',
+        documentUrl: null,
+      };
+      mockedPost.mockResolvedValueOnce({ data: responseDto });
+
+      const result = await professionalService.createCredential(payload);
+
+      expect(mockedPost).toHaveBeenCalledWith('/api/v1/professionals/me/credentials', payload);
+      expect(result).toEqual(responseDto);
+      expect(result.status).toBe('PENDING');
+    });
+
+    it('mapea errores 400, 401, 403 y red a ProfessionalApiError', async () => {
+      mockedPost.mockRejectedValueOnce(
+        createAxiosError(400, { message: 'El título de la credencial es obligatorio' }),
+      );
+      try {
+        await professionalService.createCredential({
+          type: 'OFFICIAL_LICENSE',
+          title: '',
+        });
+        expect.unreachable('Debe lanzar error');
+      } catch (err) {
+        expect((err as ProfessionalApiError).statusCode).toBe(400);
+        expect((err as ProfessionalApiError).message).toBe(
+          'El título de la credencial es obligatorio',
+        );
+      }
+
+      mockedPost.mockRejectedValueOnce(createAxiosError(401));
+      await expect(
+        professionalService.createCredential({ type: 'OFFICIAL_LICENSE', title: 'T' }),
+      ).rejects.toThrow(ProfessionalApiError);
+
+      mockedPost.mockRejectedValueOnce(createAxiosError(undefined, undefined, true));
+      try {
+        await professionalService.createCredential({ type: 'OFFICIAL_LICENSE', title: 'T' });
+        expect.unreachable('Debe lanzar error');
+      } catch (err) {
+        expect((err as ProfessionalApiError).isNetworkError).toBe(true);
+      }
+    });
+  });
+
+  describe('uploadCredentialDocument (nuevo - US 29)', () => {
+    it('invoca POST multipart a /api/v1/professionals/me/credentials/{id}/document con timeout 60000', async () => {
+      const file = new File(['contenido-binario'], 'matricula.pdf', {
+        type: 'application/pdf',
+      });
+      const responseDto: CredentialResponseDTO = {
+        id: 'cred-1234',
+        type: 'OFFICIAL_LICENSE',
+        title: 'Matrícula Gasista',
+        issuer: 'ENARGAS',
+        licenseNumber: 'MAT-1',
+        status: 'PENDING',
+        documentUrl: 'https://al-toque.s3.amazonaws.com/credentials/matricula.pdf',
+      };
+      mockedPost.mockResolvedValueOnce({ data: responseDto });
+
+      const result = await professionalService.uploadCredentialDocument('cred-1234', file);
+
+      expect(mockedPost).toHaveBeenCalledWith(
+        '/api/v1/professionals/me/credentials/cred-1234/document',
+        expect.any(FormData),
+        {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+          timeout: 60000,
+        },
+      );
+      expect(result).toEqual(responseDto);
+      expect(result.documentUrl).toContain('matricula.pdf');
+    });
+
+    it('mapea errores 400, 401, 403, 404, 413, 415 y red a ProfessionalApiError', async () => {
+      const file = new File(['x'], 'test.png', { type: 'image/png' });
+
+      mockedPost.mockRejectedValueOnce(createAxiosError(400));
+      await expect(
+        professionalService.uploadCredentialDocument('cred-1', file),
+      ).rejects.toThrow(ProfessionalApiError);
+
+      mockedPost.mockRejectedValueOnce(createAxiosError(401));
+      await expect(
+        professionalService.uploadCredentialDocument('cred-1', file),
+      ).rejects.toThrow(ProfessionalApiError);
+
+      mockedPost.mockRejectedValueOnce(createAxiosError(403));
+      await expect(
+        professionalService.uploadCredentialDocument('cred-1', file),
+      ).rejects.toThrow(ProfessionalApiError);
+
+      mockedPost.mockRejectedValueOnce(createAxiosError(404));
+      await expect(
+        professionalService.uploadCredentialDocument('cred-1', file),
+      ).rejects.toThrow(ProfessionalApiError);
+
+      mockedPost.mockRejectedValueOnce(createAxiosError(413));
+      await expect(
+        professionalService.uploadCredentialDocument('cred-1', file),
+      ).rejects.toThrow(ProfessionalApiError);
+
+      mockedPost.mockRejectedValueOnce(createAxiosError(415));
+      await expect(
+        professionalService.uploadCredentialDocument('cred-1', file),
+      ).rejects.toThrow(ProfessionalApiError);
+
+      mockedPost.mockRejectedValueOnce(createAxiosError(undefined, undefined, true));
+      try {
+        await professionalService.uploadCredentialDocument('cred-1', file);
+        expect.unreachable('Debe lanzar error');
+      } catch (err) {
+        expect((err as ProfessionalApiError).isNetworkError).toBe(true);
+      }
+    });
+  });
+
+  describe('getCredentialDocument (nuevo - US 29)', () => {
+    it('invoca GET con responseType blob a /api/v1/professionals/{publicId}/credentials/{credentialId}/document', async () => {
+      const blob = new Blob(['archivo-binario-pdf'], { type: 'application/pdf' });
+      mockedGet.mockResolvedValueOnce({ data: blob });
+
+      const result = await professionalService.getCredentialDocument('pro-public-1', 'cred-1234');
+
+      expect(mockedGet).toHaveBeenCalledWith(
+        '/api/v1/professionals/pro-public-1/credentials/cred-1234/document',
+        {
+          responseType: 'blob',
+        },
+      );
+      expect(result).toBe(blob);
+    });
+
+    it('mapea error 404 (incluso si el cuerpo de error es un Blob) a ProfessionalApiError', async () => {
+      const errorBlob = new Blob(['{"status":404,"error":"Not Found"}'], {
+        type: 'application/json',
+      });
+      mockedGet.mockRejectedValueOnce(createAxiosError(404, errorBlob));
+
+      try {
+        await professionalService.getCredentialDocument('pro-1', 'cred-1');
+        expect.unreachable('Debe lanzar error');
+      } catch (err) {
+        expect(err).toBeInstanceOf(ProfessionalApiError);
+        const error = err as ProfessionalApiError;
+        expect(error.statusCode).toBe(404);
+      }
+    });
+
+    it('mapea errores 401, 403, 500 y fallo de red a ProfessionalApiError', async () => {
+      mockedGet.mockRejectedValueOnce(createAxiosError(401));
+      await expect(
+        professionalService.getCredentialDocument('pro-1', 'cred-1'),
+      ).rejects.toThrow(ProfessionalApiError);
+
+      mockedGet.mockRejectedValueOnce(createAxiosError(403));
+      await expect(
+        professionalService.getCredentialDocument('pro-1', 'cred-1'),
+      ).rejects.toThrow(ProfessionalApiError);
+
+      mockedGet.mockRejectedValueOnce(createAxiosError(500));
+      await expect(
+        professionalService.getCredentialDocument('pro-1', 'cred-1'),
+      ).rejects.toThrow(ProfessionalApiError);
+
+      mockedGet.mockRejectedValueOnce(createAxiosError(undefined, undefined, true));
+      try {
+        await professionalService.getCredentialDocument('pro-1', 'cred-1');
+        expect.unreachable('Debe lanzar error');
+      } catch (err) {
+        expect((err as ProfessionalApiError).isNetworkError).toBe(true);
+      }
+    });
+  });
+
+  describe('interoperabilidad professionalServiceReal', () => {
+    it('exporta professionalServiceReal igual a professionalService', () => {
+      expect(professionalServiceReal).toBe(professionalService);
+    });
   });
 });

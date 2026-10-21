@@ -1,6 +1,10 @@
 import axios from 'axios';
 import apiClient from './apiClient';
-import type { ApiErrorResponse, ClientProfile } from '../types/clientProfile';
+import type {
+  ApiErrorResponse,
+  ClientProfile,
+  UpdateClientProfileRequest,
+} from '../types/clientProfile';
 
 export class ClientProfileApiError extends Error {
   readonly statusCode?: number;
@@ -21,7 +25,39 @@ export class ClientProfileApiError extends Error {
   }
 }
 
-export const clientProfileService = {
+function mapClientProfileError(err: unknown): never {
+  if (axios.isAxiosError(err)) {
+    if (err.response) {
+      const status = err.response.status;
+      const apiError = err.response.data as ApiErrorResponse;
+      const message =
+        apiError?.message || `Error en la solicitud con código ${status}`;
+      throw new ClientProfileApiError(message, status, apiError, false);
+    }
+    if (err.request) {
+      throw new ClientProfileApiError(
+        'Fallo de conexión de red al comunicarse con el servidor.',
+        undefined,
+        undefined,
+        true,
+      );
+    }
+    throw new ClientProfileApiError(err.message);
+  }
+  if (err instanceof Error) {
+    throw new ClientProfileApiError(err.message);
+  }
+  throw new ClientProfileApiError('Ocurrió un error inesperado.');
+}
+
+export interface IClientProfileService {
+  isValidClientId(id: string): boolean;
+  getClientProfile(clientId: string, token?: string): Promise<ClientProfile>;
+  getMyProfile(): Promise<ClientProfile>;
+  updateMyProfile(payload: UpdateClientProfileRequest): Promise<ClientProfile>;
+}
+
+export const clientProfileService: IClientProfileService = {
   /**
    * El backend identifica a los usuarios con un BIGSERIAL (Long), por lo que
    * el clientId de la ruta debe ser un entero positivo.
@@ -50,28 +86,28 @@ export const clientProfileService = {
       );
       return response.data;
     } catch (err: unknown) {
-      if (axios.isAxiosError(err)) {
-        if (err.response) {
-          const status = err.response.status;
-          const apiError = err.response.data as ApiErrorResponse;
-          const message =
-            apiError?.message || `Error en la solicitud con código ${status}`;
-          throw new ClientProfileApiError(message, status, apiError, false);
-        }
-        if (err.request) {
-          throw new ClientProfileApiError(
-            'Fallo de conexión de red al comunicarse con el servidor.',
-            undefined,
-            undefined,
-            true,
-          );
-        }
-        throw new ClientProfileApiError(err.message);
-      }
-      if (err instanceof Error) {
-        throw new ClientProfileApiError(err.message);
-      }
-      throw new ClientProfileApiError('Ocurrió un error inesperado.');
+      mapClientProfileError(err);
+    }
+  },
+
+  async getMyProfile(): Promise<ClientProfile> {
+    try {
+      const response = await apiClient.get<ClientProfile>('/api/v1/clients/me/profile');
+      return response.data;
+    } catch (err: unknown) {
+      mapClientProfileError(err);
+    }
+  },
+
+  async updateMyProfile(payload: UpdateClientProfileRequest): Promise<ClientProfile> {
+    try {
+      const response = await apiClient.patch<ClientProfile>(
+        '/api/v1/clients/me/profile',
+        payload,
+      );
+      return response.data;
+    } catch (err: unknown) {
+      mapClientProfileError(err);
     }
   },
 };

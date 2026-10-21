@@ -1,13 +1,165 @@
+import axios from 'axios';
 import apiClient from './apiClient';
-import type { ProfessionalProfile } from '../types/professional';
+import type { ApiErrorResponse } from '../types/clientProfile';
+import type {
+  CreateCredentialRequest,
+  CredentialResponseDTO,
+  ProfessionalProfile,
+  ProfessionalProfileOwnResponse,
+  UpdateProfessionalProfileRequest,
+} from '../types/professional';
+
+export class ProfessionalApiError extends Error {
+  readonly statusCode?: number;
+  readonly apiError?: ApiErrorResponse;
+  readonly isNetworkError: boolean;
+
+  constructor(
+    message: string,
+    statusCode?: number,
+    apiError?: ApiErrorResponse,
+    isNetworkError = false,
+  ) {
+    super(message);
+    this.name = 'ProfessionalApiError';
+    this.statusCode = statusCode;
+    this.apiError = apiError;
+    this.isNetworkError = isNetworkError;
+  }
+}
+
+function mapProfessionalError(err: unknown): never {
+  if (axios.isAxiosError(err)) {
+    if (err.response) {
+      const status = err.response.status;
+      let apiError: ApiErrorResponse | undefined;
+      let message = `Error en la solicitud con código ${status}`;
+
+      if (
+        typeof err.response.data === 'object' &&
+        err.response.data !== null &&
+        !(err.response.data instanceof Blob)
+      ) {
+        apiError = err.response.data as ApiErrorResponse;
+        if (apiError.message) {
+          message = apiError.message;
+        }
+      }
+
+      throw new ProfessionalApiError(message, status, apiError, false);
+    }
+    if (err.request) {
+      throw new ProfessionalApiError(
+        'Fallo de conexión de red al comunicarse con el servidor.',
+        undefined,
+        undefined,
+        true,
+      );
+    }
+    throw new ProfessionalApiError(err.message);
+  }
+  if (err instanceof Error) {
+    throw new ProfessionalApiError(err.message);
+  }
+  throw new ProfessionalApiError('Ocurrió un error inesperado.');
+}
 
 export interface IProfessionalService {
   getProfessionalProfile(id: string): Promise<ProfessionalProfile>;
+  getMyProfile(): Promise<ProfessionalProfileOwnResponse>;
+  updateMyProfile(
+    payload: UpdateProfessionalProfileRequest,
+  ): Promise<ProfessionalProfileOwnResponse>;
+  createCredential(payload: CreateCredentialRequest): Promise<CredentialResponseDTO>;
+  uploadCredentialDocument(credentialId: string, file: File): Promise<CredentialResponseDTO>;
+  getCredentialDocument(publicId: string, credentialId: string): Promise<Blob>;
 }
 
-export const professionalService: IProfessionalService = {
+export const professionalServiceReal: IProfessionalService = {
   async getProfessionalProfile(id: string): Promise<ProfessionalProfile> {
     const response = await apiClient.get<ProfessionalProfile>(`/api/professionals/${id}`);
     return response.data;
   },
+
+  async getMyProfile(): Promise<ProfessionalProfileOwnResponse> {
+    try {
+      const response = await apiClient.get<ProfessionalProfileOwnResponse>(
+        '/api/v1/professionals/me/profile',
+      );
+      return response.data;
+    } catch (err: unknown) {
+      mapProfessionalError(err);
+    }
+  },
+
+  async updateMyProfile(
+    payload: UpdateProfessionalProfileRequest,
+  ): Promise<ProfessionalProfileOwnResponse> {
+    try {
+      const response = await apiClient.patch<ProfessionalProfileOwnResponse>(
+        '/api/v1/professionals/me/profile',
+        payload,
+      );
+      return response.data;
+    } catch (err: unknown) {
+      mapProfessionalError(err);
+    }
+  },
+
+  async createCredential(
+    payload: CreateCredentialRequest,
+  ): Promise<CredentialResponseDTO> {
+    try {
+      const response = await apiClient.post<CredentialResponseDTO>(
+        '/api/v1/professionals/me/credentials',
+        payload,
+      );
+      return response.data;
+    } catch (err: unknown) {
+      mapProfessionalError(err);
+    }
+  },
+
+  async uploadCredentialDocument(
+    credentialId: string,
+    file: File,
+  ): Promise<CredentialResponseDTO> {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      const response = await apiClient.post<CredentialResponseDTO>(
+        `/api/v1/professionals/me/credentials/${credentialId}/document`,
+        formData,
+        {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+          timeout: 60000,
+        },
+      );
+      return response.data;
+    } catch (err: unknown) {
+      mapProfessionalError(err);
+    }
+  },
+
+  async getCredentialDocument(
+    publicId: string,
+    credentialId: string,
+  ): Promise<Blob> {
+    try {
+      const response = await apiClient.get<Blob>(
+        `/api/v1/professionals/${publicId}/credentials/${credentialId}/document`,
+        {
+          responseType: 'blob',
+        },
+      );
+      return response.data;
+    } catch (err: unknown) {
+      mapProfessionalError(err);
+    }
+  },
 };
+
+export const professionalService: IProfessionalService = professionalServiceReal;

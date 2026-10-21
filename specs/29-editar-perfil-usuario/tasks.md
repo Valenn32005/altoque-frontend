@@ -60,11 +60,11 @@
 
 **Checkpoint**: `clientProfileService` y `professionalService` ejecutan peticiones autenticadas y mapean errores a `ClientProfileApiError` y `ProfessionalApiError`.
 
-- [ ] T007 Extender `src/services/clientProfile.ts` y actualizar `src/services/clientProfile.test.ts`.
+- [X] T007 Extender `src/services/clientProfile.ts` y actualizar `src/services/clientProfile.test.ts`.
   - **Detalle**: Agregar a `clientProfileService`: `getMyProfile(): Promise<ClientProfile>` (`GET /api/v1/clients/me/profile`) y `updateMyProfile(payload: UpdateClientProfileRequest): Promise<ClientProfile>` (`PATCH /api/v1/clients/me/profile`). Reutilizar manejo de errores existente mapeando a `ClientProfileApiError`.
   - **Tests**: Verificar URLs, verbos HTTP (GET y PATCH), envío de payload en snake_case, recepción de DTO en camelCase, y captura de errores 400, 401, 403, 500 y fallo de red.
 
-- [ ] T008 Extender `src/services/professionalService.ts` y actualizar `src/services/professionalService.test.ts`.
+- [X] T008 Extender `src/services/professionalService.ts` y actualizar `src/services/professionalService.test.ts`.
   - **Detalle**: Definir `IProfessionalService` ampliada y exportar `professionalServiceReal`. Agregar:
     - `getMyProfile(): Promise<ProfessionalProfileOwnResponse>` (`GET /api/v1/professionals/me/profile`).
     - `updateMyProfile(payload: UpdateProfessionalProfileRequest): Promise<ProfessionalProfileOwnResponse>` (`PATCH /api/v1/professionals/me/profile`).

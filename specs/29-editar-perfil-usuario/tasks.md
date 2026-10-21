@@ -161,15 +161,15 @@
 
 **Checkpoint**: El profesional puede editar datos, conmutar disponibilidad (`active`), y quitar especialidades con confirmación obligatoria asegurando que quede al menos una.
 
-- [ ] T021 [P] [US2] Implementar `src/components/profile/ProfessionalProfileCard.tsx` y su prueba en `src/components/profile/ProfessionalProfileCard.test.tsx`.
+- [X] T021 [P] [US2] Implementar `src/components/profile/ProfessionalProfileCard.tsx` y su prueba en `src/components/profile/ProfessionalProfileCard.test.tsx`.
   - **Detalle**: Renderizar datos del profesional autenticado: avatar, nombre, badges de oficios y especialidades, indicador visible de disponibilidad operativa ("Disponible para recibir solicitudes" o "No disponible"), teléfono (o "Sin completar" si falta o es null), bloque de credenciales con leyenda legal, acceso al portfolio y reseñas. Botón "Editar perfil" hacia `/mi-perfil/editar`.
   - **Tests**: Renderizado con `active: true` y `active: false`, renderizado tolerando `phone` ausente como "Sin completar", lista de especialidades y botón a edición.
 
-- [ ] T022 [P] [US2] Implementar `src/components/profile/edit/SpecialtyDeleteDialog.tsx` y su prueba en `src/components/profile/edit/SpecialtyDeleteDialog.test.tsx`.
+- [X] T022 [P] [US2] Implementar `src/components/profile/edit/SpecialtyDeleteDialog.tsx` y su prueba en `src/components/profile/edit/SpecialtyDeleteDialog.test.tsx`.
   - **Detalle**: Modal accesible (`role="dialog"`, `aria-modal="true"`) que solicita confirmación explícita para quitar una especialidad técnica: *"¿Estás seguro de quitar la especialidad [nombre]? Al no contar con catálogo público de especialidades, no podrás volver a agregarla desde la plataforma."* Botones "Cancelar" (foco inicial) y "Quitar especialidad" (destructivo).
   - **Tests**: Renderizado del nombre de la especialidad, confirmación, cancelación y cierre con Escape.
 
-- [ ] T023 [US2] Implementar `src/components/profile/edit/ProfessionalProfileEditForm.tsx` y su prueba en `src/components/profile/edit/ProfessionalProfileEditForm.test.tsx`.
+- [X] T023 [US2] Implementar `src/components/profile/edit/ProfessionalProfileEditForm.tsx` y su prueba en `src/components/profile/edit/ProfessionalProfileEditForm.test.tsx`.
   - **Detalle**: Formulario de edición técnica: `full_name` obligatorio (máx. 150), `email` en solo lectura de `UserSession.email`, `phone` opcional (máx. 30), `profile_image_url` opcional (máx. 500), control interactivo de disponibilidad (`active: boolean`). Sección de especialidades: lista de especialidades actuales con botón "Quitar" que abre `SpecialtyDeleteDialog`; si solo queda 1 especialidad, deshabilitar el botón de quitar con aviso. Sección de Portfolio con botón "Mi Portfolio (X de 5 fotos)" que enlaza a `/mi-portfolio`. Botón de guardado con bloqueo contra doble submit (FR-005, FR-006, FR-008, FR-017, FR-021, FR-025).
   - **Tests**: Guardado de datos y disponibilidad, bloqueo de `full_name` vacío, eliminación de especialidad confirmada, botón deshabilitado cuando queda 1 sola especialidad, tolerancia a `phone` ausente, y enlace a `/mi-portfolio`.
 

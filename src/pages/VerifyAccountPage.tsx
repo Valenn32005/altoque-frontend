@@ -79,7 +79,13 @@ export function VerifyAccountPage() {
         // se mantiene el comportamiento legado de solo-token.
         const pending = consumePendingRegistrationUser();
         if (pending) {
-          establishSession({ ...pending, token: response.accessToken });
+          establishSession({
+            id: pending.id,
+            fullName: pending.fullName,
+            email: pending.email,
+            token: response.accessToken,
+            ...(pending.role !== undefined ? { role: pending.role } : {}),
+          });
         } else {
           clearPendingRegistrationUser();
           setAuthToken(response.accessToken);

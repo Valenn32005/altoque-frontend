@@ -1,0 +1,293 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { EditProfilePage } from './EditProfilePage';
+import type { ClientProfile } from '../types/clientProfile';
+import type { ProfessionalProfileOwnResponse } from '../types/professional';
+
+const mockNavigate = vi.fn();
+vi.mock('react-router-dom', async () => {
+  const actual = await vi.importActual('react-router-dom');
+  return {
+    ...actual,
+    useNavigate: () => mockNavigate,
+  };
+});
+
+let mockAuthUser: {
+  id: number;
+  fullName: string;
+  email: string;
+  role?: 'CLIENT' | 'PROFESSIONAL';
+  token: string;
+} | null = null;
+
+const mockLogout = vi.fn();
+
+vi.mock('../hooks/useAuth', () => ({
+  useAuth: () => ({
+    user: mockAuthUser,
+    isAuthenticated: mockAuthUser !== null,
+    logout: mockLogout,
+    updateSessionUser: vi.fn(),
+  }),
+}));
+
+const mockClientProfile: ClientProfile = {
+  clientId: 101,
+  fullName: 'Valentina Rossi',
+  avatarUrl: null,
+  phone: '+54 11 4455-6677',
+  approximateZone: 'Palermo, CABA',
+  memberSince: '2026-01-10T12:00:00Z',
+  averageRating: 4.8,
+  totalReviewsCount: 3,
+  totalRequestsCount: 8,
+  completedHiringsCount: 6,
+  reviews: [],
+};
+
+const mockProfessionalProfile: ProfessionalProfileOwnResponse = {
+  id: 'pro-201',
+  fullName: 'Esteban Quito',
+  profileImageUrl: null,
+  phone: '+54 11 5566-7788',
+  active: true,
+  trades: [{ id: 'trade-1', name: 'Electricidad' }],
+  specialties: [
+    { id: 'sp-1', name: 'Instalaciones monofásicas', tradeName: 'Electricidad' },
+    { id: 'sp-2', name: 'Tableros eléctricos', tradeName: 'Electricidad' },
+  ],
+  credentials: [
+    {
+      id: 'cred-1',
+      type: 'OFFICIAL_LICENSE',
+      title: 'Matrícula Oficial de Electricista',
+      issuer: 'COPIME',
+      licenseNumber: 'COP-1234',
+      isVerified: true,
+    },
+  ],
+  ratingSummary: {
+    averageRating: 4.7,
+    totalReviews: 5,
+    hasReviews: true,
+  },
+  recentReviews: [],
+  portfolio: [
+    {
+      id: 'port-1',
+      title: 'Tablero eléctrico',
+      imageUrl: 'https://cdn.altoque.com/port/1.jpg',
+      displayOrder: 1,
+    },
+  ],
+};
+
+const mockClientHookState = {
+  profile: mockClientProfile,
+  isFetching: false,
+  isSubmitting: false,
+  errorMessage: null,
+  successMessage: null,
+  updateProfile: vi.fn().mockResolvedValue(true),
+  refetch: vi.fn(),
+  clearMessages: vi.fn(),
+};
+
+const mockProfessionalHookState = {
+  profile: mockProfessionalProfile,
+  isFetching: false,
+  isSubmitting: false,
+  errorMessage: null,
+  successMessage: null,
+  updateProfile: vi.fn().mockResolvedValue(true),
+  addCredential: vi.fn().mockResolvedValue({ id: 'cred-new' }),
+  uploadDocument: vi.fn().mockResolvedValue(true),
+  removeSpecialty: vi.fn().mockResolvedValue(true),
+  refetch: vi.fn(),
+  clearMessages: vi.fn(),
+};
+
+const mockDocHookState = {
+  isLoading: false,
+  blobUrl: null as string | null,
+  errorMessage: null as string | null,
+  fetchDocument: vi.fn().mockResolvedValue(undefined),
+  closeDocument: vi.fn(),
+};
+
+vi.mock('../hooks/useMyClientProfile', () => ({
+  useMyClientProfile: () => mockClientHookState,
+}));
+
+vi.mock('../hooks/useMyProfessionalProfile', () => ({
+  useMyProfessionalProfile: () => mockProfessionalHookState,
+}));
+
+vi.mock('../hooks/useCredentialDocument', () => ({
+  useCredentialDocument: () => mockDocHookState,
+}));
+
+describe('EditProfilePage', () => {
+  beforeEach(() => {
+    mockNavigate.mockClear();
+    mockLogout.mockClear();
+    mockAuthUser = {
+      id: 101,
+      fullName: 'Valentina Rossi',
+      email: 'valen@altoque.com',
+      role: 'CLIENT',
+      token: 'jwt-123',
+    };
+  });
+
+  it('despacha y renderiza el formulario de cliente cuando user.role es CLIENT', () => {
+    mockAuthUser = {
+      id: 101,
+      fullName: 'Valentina Rossi',
+      email: 'valen@altoque.com',
+      role: 'CLIENT',
+      token: 'jwt-123',
+    };
+
+    render(
+      <MemoryRouter>
+        <EditProfilePage />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole('heading', { name: 'Editar perfil' })).toBeInTheDocument();
+    expect(screen.getByLabelText(/Ubicación/i)).toBeInTheDocument();
+    expect(screen.queryByText('Disponibilidad operativa')).not.toBeInTheDocument();
+  });
+
+  it('despacha y renderiza el formulario técnico y la lista de credenciales cuando user.role es PROFESSIONAL', () => {
+    mockAuthUser = {
+      id: 201,
+      fullName: 'Esteban Quito',
+      email: 'esteban@altoque.com',
+      role: 'PROFESSIONAL',
+      token: 'jwt-pro',
+    };
+
+    render(
+      <MemoryRouter>
+        <EditProfilePage />
+      </MemoryRouter>,
+    );
+
+    expect(
+      screen.getByRole('heading', { name: 'Editar perfil profesional' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Disponibilidad operativa')).toBeInTheDocument();
+    expect(screen.getByText('Credenciales técnicas')).toBeInTheDocument();
+    expect(screen.getByText('Matrícula Oficial de Electricista')).toBeInTheDocument();
+  });
+
+  it('permite abrir el modal de agregar credencial y el modal de subir comprobante', () => {
+    mockAuthUser = {
+      id: 201,
+      fullName: 'Esteban Quito',
+      email: 'esteban@altoque.com',
+      role: 'PROFESSIONAL',
+      token: 'jwt-pro',
+    };
+
+    render(
+      <MemoryRouter>
+        <EditProfilePage />
+      </MemoryRouter>,
+    );
+
+    // Abrir modal de agregar credencial
+    const addCredBtn = screen.getByRole('button', { name: /Agregar credencial/i });
+    fireEvent.click(addCredBtn);
+    const credModal = screen.getByRole('dialog', { name: 'Agregar credencial técnica' });
+    expect(credModal).toBeInTheDocument();
+
+    // Cancelar modal de credencial
+    const cancelAddBtn = within(credModal).getByRole('button', { name: 'Cancelar' });
+    fireEvent.click(cancelAddBtn);
+
+    // Abrir modal de comprobante
+    const uploadBtn = screen.getByRole('button', {
+      name: /Subir o reemplazar documento para Matrícula Oficial de Electricista/i,
+    });
+    fireEvent.click(uploadBtn);
+    expect(
+      screen.getByRole('dialog', { name: 'Subir comprobante respaldatorio' }),
+    ).toBeInTheDocument();
+  });
+
+  it('permite abrir el visor de documento al pulsar "Ver documento"', () => {
+    mockAuthUser = {
+      id: 201,
+      fullName: 'Esteban Quito',
+      email: 'esteban@altoque.com',
+      role: 'PROFESSIONAL',
+      token: 'jwt-pro',
+    };
+
+    render(
+      <MemoryRouter>
+        <EditProfilePage />
+      </MemoryRouter>,
+    );
+
+    const viewDocBtn = screen.getByRole('button', {
+      name: /Ver documento de Matrícula Oficial de Electricista/i,
+    });
+    fireEvent.click(viewDocBtn);
+
+    expect(mockDocHookState.fetchDocument).toHaveBeenCalledWith(
+      'pro-201',
+      'cred-1',
+    );
+    expect(
+      screen.getByRole('dialog', { name: 'Comprobante respaldatorio' }),
+    ).toBeInTheDocument();
+  });
+
+  it('conecta el enlace "Mi Portfolio (X de 5 fotos)" hacia /mi-portfolio', () => {
+    mockAuthUser = {
+      id: 201,
+      fullName: 'Esteban Quito',
+      email: 'esteban@altoque.com',
+      role: 'PROFESSIONAL',
+      token: 'jwt-pro',
+    };
+
+    render(
+      <MemoryRouter>
+        <EditProfilePage />
+      </MemoryRouter>,
+    );
+
+    const portfolioLink = screen.getByRole('link', {
+      name: 'Mi Portfolio (1 de 5 fotos)',
+    });
+    expect(portfolioLink).toBeInTheDocument();
+    expect(portfolioLink).toHaveAttribute('href', '/mi-portfolio');
+  });
+
+  it('muestra aviso de re-login cuando user.role es undefined', () => {
+    mockAuthUser = {
+      id: 401,
+      fullName: 'Usuario Sin Rol',
+      email: 'sinrol@altoque.com',
+      role: undefined,
+      token: 'jwt-sinrol',
+    };
+
+    render(
+      <MemoryRouter>
+        <EditProfilePage />
+      </MemoryRouter>,
+    );
+
+    expect(
+      screen.getByText('Para ver tu perfil necesitamos que vuelvas a iniciar sesión'),
+    ).toBeInTheDocument();
+  });
+});

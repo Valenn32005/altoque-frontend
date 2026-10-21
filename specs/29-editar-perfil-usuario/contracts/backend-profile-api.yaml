@@ -1,0 +1,483 @@
+openapi: 3.0.3
+info:
+  title: AlToque User Profile API
+  description: API REST para la edición de perfil de usuario (Cliente y Profesional) y gestión/consulta de documentación profesional en AlToque (US 29).
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+    description: Servidor de desarrollo local
+
+security:
+  - bearerAuth: []
+
+paths:
+  /api/v1/clients/me/profile:
+    get:
+      summary: Consulta del perfil propio del cliente autenticado
+      description: |
+        Permite al cliente autenticado consultar sus datos de perfil actualizados,
+        incluyendo el teléfono de contacto (`phone`) y sus datos personales.
+      operationId: getMyClientProfile
+      tags:
+        - Client Profile
+      responses:
+        '200':
+          description: Perfil propio del cliente obtenido exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientProfileResponseDTO'
+        '401':
+          description: No autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDTO'
+        '403':
+          description: Acceso denegado (requiere rol CLIENT)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDTO'
+    patch:
+      summary: Actualización de datos personales del cliente autenticado
+      description: |
+        Permite al cliente editar sus datos de perfil (semántica PATCH).
+        Convenciones de campos en el payload:
+        - Campo omitido o valor `null`: conserva el valor existente en el perfil.
+        - `full_name`: si se envía un valor de texto, no puede estar vacío ni contener solo espacios (`@NotBlank`). Si viene vacío (`""` o `"   "`), se rechaza con 400 Bad Request. Si se omite (`null`), se conserva el actual.
+        - `phone`, `profile_photo_url`, `location_zone`: campos opcionales. Omitidos o `null` conservan el valor actual. Cadena vacía `""` o espacios en blanco limpia el campo (guarda `null` en BD). Valores no vacíos actualizan el dato.
+      operationId: updateClientProfile
+      tags:
+        - Client Profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateClientProfileRequest'
+      responses:
+        '200':
+          description: Perfil de cliente actualizado exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientProfileResponseDTO'
+        '400':
+          description: Datos de validación inválidos (ej. nombre con espacios en blanco)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDTO'
+        '401':
+          description: No autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDTO'
+        '403':
+          description: Acceso no autorizado (usuario no posee rol CLIENT)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDTO'
+
+  /api/v1/professionals/me/profile:
+    get:
+      summary: Consulta del perfil técnico propio del profesional autenticado
+      description: |
+        Permite al profesional autenticado consultar sus datos de perfil técnico consolidados,
+        incluyendo teléfono (`phone`) y disponibilidad operativa (`active`), incluso cuando `active` sea false.
+      operationId: getMyProfessionalProfile
+      tags:
+        - Professional Profile
+      responses:
+        '200':
+          description: Perfil propio del profesional obtenido exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfessionalProfileResponse'
+        '401':
+          description: No autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDTO'
+        '403':
+          description: Acceso denegado (requiere rol PROFESSIONAL)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDTO'
+    patch:
+      summary: Actualización de datos técnicos y disponibilidad del profesional
+      description: |
+        Permite al profesional editar sus datos técnicos (semántica PATCH).
+        Convenciones de campos en el payload:
+        - Campo omitido o valor `null`: conserva el valor existente en el perfil.
+        - `full_name`: si se envía un valor de texto, no puede estar vacío ni contener solo espacios (`@NotBlank`). Si viene vacío (`""` o `"   "`), se rechaza con 400 Bad Request. Si se omite (`null`), se conserva el actual.
+        - `phone`, `profile_image_url`: campos opcionales. Omitidos o `null` conservan el valor actual. Cadena vacía `""` o espacios en blanco limpia el campo (guarda `null` en BD). Valores no vacíos actualizan el dato.
+        - `active`: booleano que representa la disponibilidad operativa para recibir solicitudes. Si se omite (`null`), se conserva el estado actual.
+        - `specialty_ids`: lista de identificadores UUID de especialidades que reemplaza la asignación actual. Si se omite o es `null`, se conservan las especialidades previas. Si se envía una lista vacía `[]`, se rechaza con 400 Bad Request, ya que el profesional debe conservar al menos una especialidad.
+      operationId: updateProfessionalProfile
+      tags:
+        - Professional Profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProfessionalProfileRequest'
+      responses:
+        '200':
+          description: Perfil profesional actualizado exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfessionalProfileResponse'
+        '400':
+          description: Datos de validación inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDTO'
+        '401':
+          description: No autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDTO'
+        '403':
+          description: Acceso no autorizado (usuario no posee rol PROFESSIONAL)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDTO'
+
+  /api/v1/professionals/me/credentials:
+    post:
+      summary: Registrar una credencial técnica o matrícula
+      description: |
+        Permite al profesional registrar una credencial técnica autodeclarada.
+        La credencial nace obligatoriamente con estado inicial PENDING.
+        Esta historia no implementa procesos de aprobación ni verificación externa con organismos públicos.
+      operationId: createCredential
+      tags:
+        - Credentials
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCredentialRequest'
+      responses:
+        '201':
+          description: Credencial registrada exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CredentialResponseDTO'
+        '400':
+          description: Título o tipo inválido
+        '401':
+          description: No autenticado
+        '403':
+          description: Rol no autorizado
+
+  /api/v1/professionals/me/credentials/{credentialId}/document:
+    post:
+      summary: Cargar archivo de comprobante documental para una credencial propia
+      description: |
+        Carga un archivo documental en formato PDF o imagen (JPG, JPEG, PNG) de hasta 5 MB.
+        Vincula el comprobante a la credencial pero NO cambia automáticamente su estado: permanece en PENDING.
+        Esta historia no implementa procesos de aprobación ni verificación externa con organismos públicos.
+      operationId: uploadCredentialDocument
+      tags:
+        - Credentials
+      parameters:
+        - name: credentialId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: |
+                    Archivo documental en formato PDF (application/pdf) o imagen JPG/JPEG (image/jpeg), PNG (image/png) de hasta 5 MB.
+                    Se valida extensión, tipo MIME y magic bytes de contenido real.
+              required:
+                - file
+      responses:
+        '200':
+          description: Documento cargado y vinculado exitosamente a la credencial
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CredentialResponseDTO'
+        '400':
+          description: Archivo vacío o parámetros de solicitud inválidos
+        '401':
+          description: No autenticado
+        '403':
+          description: La credencial no pertenece al profesional autenticado
+        '404':
+          description: Credencial no encontrada
+        '413':
+          description: El archivo supera el límite máximo de 5 MB
+        '415':
+          description: Formato de archivo no permitido o discrepancia entre extensión, MIME y contenido real
+
+  /api/v1/professionals/{publicId}/credentials/{credentialId}/document:
+    get:
+      summary: Consultar o descargar documentación técnica profesional
+      description: |
+        Permite a usuarios autenticados consultar el documento respaldatorio de una credencial técnica.
+        Reglas de autorización y seguridad:
+        - El profesional dueño puede consultar la documentación de sus propias credenciales, incluso si se encuentra inactivo (`active=false`).
+        - Cualquier cliente autenticado puede consultar la documentación del profesional activo cuyo perfil está visualizando (sin requerir relación previa de contratación). Si el profesional está inactivo (`active=false`), responde 404 Not Found.
+        - El backend verifica rigurosamente que la credencial pertenezca efectivamente al profesional especificado por `{publicId}`.
+        - Si un usuario intenta acceder a la credencial de otro profesional manipulando `{publicId}`, `{credentialId}` o parámetros, o si un profesional intenta acceder a credenciales de otro profesional, el backend rechaza la solicitud con 404 Not Found (evitando revelar la existencia de recursos ajenos). El código 403 Forbidden se reserva exclusivamente para solicitudes sin el rol requerido.
+      operationId: getCredentialDocument
+      tags:
+        - Credentials
+      parameters:
+        - name: publicId
+          in: path
+          required: true
+          description: UUID público del profesional
+          schema:
+            type: string
+            format: uuid
+        - name: credentialId
+          in: path
+          required: true
+          description: UUID de la credencial asociada
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Archivo documental retornado (documento PDF o imagen JPG, JPEG, PNG)
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: No autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDTO'
+        '404':
+          description: Profesional o credencial no encontrada, o la credencial no pertenece al profesional especificado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponseDTO'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    UpdateClientProfileRequest:
+      type: object
+      properties:
+        full_name:
+          type: string
+          nullable: true
+          maxLength: 255
+          example: Juan Perez
+        phone:
+          type: string
+          nullable: true
+          maxLength: 30
+          example: "+541198765432"
+        profile_photo_url:
+          type: string
+          nullable: true
+          maxLength: 512
+          example: "http://localhost:8080/media/avatar-juan.jpg"
+        location_zone:
+          type: string
+          nullable: true
+          maxLength: 150
+          example: "Palermo, CABA"
+
+    UpdateProfessionalProfileRequest:
+      type: object
+      properties:
+        full_name:
+          type: string
+          nullable: true
+          maxLength: 150
+          example: Martin Gomez
+        phone:
+          type: string
+          nullable: true
+          maxLength: 30
+          example: "+541144445555"
+        profile_image_url:
+          type: string
+          nullable: true
+          maxLength: 500
+          example: "http://localhost:8080/media/pro-martin.jpg"
+        active:
+          type: boolean
+          description: Disponibilidad operativa del profesional para recibir solicitudes
+          example: true
+        specialty_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          example: ["123e4567-e89b-12d3-a456-426614174000"]
+
+    CreateCredentialRequest:
+      type: object
+      required:
+        - type
+        - title
+      properties:
+        type:
+          type: string
+          enum: [OFFICIAL_LICENSE, SWORN_STATEMENT, TECHNICAL_CERTIFICATION]
+          example: OFFICIAL_LICENSE
+        title:
+          type: string
+          maxLength: 150
+          example: "Matrícula Nacional de Gasista"
+        issuer:
+          type: string
+          nullable: true
+          maxLength: 150
+          example: "ENARGAS"
+        license_number:
+          type: string
+          nullable: true
+          maxLength: 100
+          example: "GAS-88492"
+
+    CredentialResponseDTO:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          type: string
+        title:
+          type: string
+        issuer:
+          type: string
+          nullable: true
+        license_number:
+          type: string
+          nullable: true
+        status:
+          type: string
+        document_url:
+          type: string
+          nullable: true
+
+    ClientProfileResponseDTO:
+      type: object
+      properties:
+        client_id:
+          type: integer
+          format: int64
+        full_name:
+          type: string
+        avatar_url:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        approximate_zone:
+          type: string
+          nullable: true
+        member_since:
+          type: string
+          format: date-time
+        average_rating:
+          type: number
+        total_reviews_count:
+          type: integer
+        total_requests_count:
+          type: integer
+        completed_hirings_count:
+          type: integer
+
+    ProfessionalProfileResponse:
+      type: object
+      description: |
+        Ficha técnica de perfil del profesional.
+        Nota sobre exposición de campos: `phone` y `active` solo se incluyen al consultar el perfil propio
+        (GET /api/v1/professionals/me/profile). En la ficha pública del profesional (US 31 - GET /api/professionals/{id}),
+        ambos campos son omitidos (@JsonInclude NON_NULL) para garantizar el aislamiento de datos sensibles.
+      properties:
+        id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        profile_image_url:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+          description: Solo presente en GET /api/v1/professionals/me/profile. Omitido en la ficha pública.
+        active:
+          type: boolean
+          description: Disponibilidad operativa del profesional. Solo presente en GET /api/v1/professionals/me/profile. Omitido en la ficha pública.
+        trades:
+          type: array
+          items:
+            type: object
+        specialties:
+          type: array
+          items:
+            type: object
+        credentials:
+          type: array
+          items:
+            type: object
+
+    ErrorResponseDTO:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: integer
+        error:
+          type: string
+        message:
+          type: string
+        path:
+          type: string

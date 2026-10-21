@@ -191,6 +191,15 @@ function isUserSession(value: unknown): value is UserSession {
     return false;
   }
 
+  const hasValidRole =
+    typeof value.role === 'undefined' ||
+    value.role === 'CLIENT' ||
+    value.role === 'PROFESSIONAL';
+
+  if (!hasValidRole) {
+    return false;
+  }
+
   return (
     typeof value.id === 'number' &&
     typeof value.fullName === 'string' &&
@@ -206,9 +215,9 @@ export function toUserSession(response: LoginResponse): UserSession {
     id: response.id,
     fullName: response.fullName,
     email: response.email,
+    ...(response.role !== undefined ? { role: response.role } : {}),
     profilePhotoUrl: response.profilePhotoUrl ?? null,
     token: response.token,
-    role: response.role,
     professionalId: response.professionalId ?? null,
     authenticatedAt: Date.now(),
   };

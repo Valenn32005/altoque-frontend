@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { CredentialsCard } from './CredentialsCard';
 import type { Credential } from '../../types/professional';
 
@@ -29,6 +30,11 @@ describe('CredentialsCard', () => {
     expect(
       screen.getByText(/AlToque no las valida ni certifica su autenticidad/),
     ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /AlToque permite cargar y almacenar documentación técnica, pero no verifica su autenticidad ni realiza consultas o cruzamientos con organismos públicos externos/,
+      ),
+    ).toBeInTheDocument();
   });
 
   it('distingue una declaración jurada de una matrícula oficial', () => {
@@ -52,5 +58,33 @@ describe('CredentialsCard', () => {
 
     expect(screen.getByText('Sin credenciales registradas.')).toBeInTheDocument();
     expect(screen.queryByText(/AlToque no las valida/)).not.toBeInTheDocument();
+  });
+
+  it('no renderiza el botón "Ver documento" si no se proporciona onViewDocument', () => {
+    render(<CredentialsCard credentials={[officialLicense]} />);
+
+    expect(screen.queryByRole('button', { name: /Ver documento/i })).not.toBeInTheDocument();
+  });
+
+  it('renderiza el botón "Ver documento" y llama a onViewDocument con el ID de la credencial', () => {
+    const handleViewDocument = vi.fn();
+
+    render(
+      <CredentialsCard
+        credentials={[officialLicense]}
+        professionalPublicId="pro-123"
+        onViewDocument={handleViewDocument}
+      />,
+    );
+
+    const viewBtn = screen.getByRole('button', {
+      name: `Ver documento de ${officialLicense.title}`,
+    });
+    expect(viewBtn).toBeInTheDocument();
+
+    fireEvent.click(viewBtn);
+
+    expect(handleViewDocument).toHaveBeenCalledTimes(1);
+    expect(handleViewDocument).toHaveBeenCalledWith(officialLicense.id);
   });
 });

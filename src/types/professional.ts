@@ -58,6 +58,51 @@ export interface ProfessionalProfile {
   readonly portfolio: readonly PortfolioItem[];
 }
 
+/**
+ * Perfil propio del profesional autenticado (GET /api/v1/professionals/me/profile).
+ * Extiende ProfessionalProfile agregando disponibilidad operativa y teléfono de contacto.
+ */
+export interface ProfessionalProfileOwnResponse extends ProfessionalProfile {
+  readonly phone?: string | null;
+  readonly active: boolean;
+}
+
+/**
+ * Payload para la actualización técnica del perfil profesional (PATCH /api/v1/professionals/me/profile).
+ * Nombres de campo en snake_case según contrato del backend.
+ */
+export interface UpdateProfessionalProfileRequest {
+  readonly full_name?: string | null;
+  readonly phone?: string | null;
+  readonly profile_image_url?: string | null;
+  readonly active?: boolean | null;
+  readonly specialty_ids?: readonly string[] | null;
+}
+
+/**
+ * Payload para registrar una credencial autodeclarada (POST /api/v1/professionals/me/credentials).
+ * En camelCase según contrato del backend (licenseNumber).
+ */
+export interface CreateCredentialRequest {
+  readonly type: CredentialType;
+  readonly title: string;
+  readonly issuer?: string | null;
+  readonly licenseNumber?: string | null;
+}
+
+/**
+ * DTO de respuesta tras registrar credencial o subir comprobante respaldatorio.
+ */
+export interface CredentialResponseDTO {
+  readonly id: string;
+  readonly type: CredentialType;
+  readonly title: string;
+  readonly issuer: string | null;
+  readonly licenseNumber: string | null;
+  readonly status: string;
+  readonly documentUrl: string | null;
+}
+
 export type ProfileFetchErrorType =
   | 'NOT_FOUND'
   | 'NETWORK_ERROR'

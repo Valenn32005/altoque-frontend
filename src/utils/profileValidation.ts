@@ -1,0 +1,289 @@
+import { MAX_FILE_SIZE_BYTES } from './portfolioValidation';
+import type { CredentialType } from '../types/professional';
+
+export { MAX_FILE_SIZE_BYTES };
+
+export const CLIENT_NAME_MAX_LENGTH = 255;
+export const PROFESSIONAL_NAME_MAX_LENGTH = 150;
+export const PHONE_MAX_LENGTH = 30;
+export const CLIENT_PHOTO_URL_MAX_LENGTH = 512;
+export const PROFESSIONAL_PHOTO_URL_MAX_LENGTH = 500;
+export const LOCATION_ZONE_MAX_LENGTH = 150;
+export const CREDENTIAL_TITLE_MAX_LENGTH = 150;
+export const CREDENTIAL_ISSUER_MAX_LENGTH = 150;
+export const CREDENTIAL_LICENSE_NUMBER_MAX_LENGTH = 100;
+
+export const ALLOWED_DOCUMENT_EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png'] as const;
+export const ALLOWED_DOCUMENT_MIME_TYPES = [
+  'application/pdf',
+  'image/jpeg',
+  'image/png',
+] as const;
+
+export const VALID_CREDENTIAL_TYPES: readonly CredentialType[] = [
+  'OFFICIAL_LICENSE',
+  'SWORN_STATEMENT',
+  'TECHNICAL_CERTIFICATION',
+] as const;
+
+export interface ProfileValidationResult {
+  readonly valid: boolean;
+  readonly code?:
+    | 'REQUIRED_FIELD'
+    | 'TEXT_TOO_LONG'
+    | 'INVALID_URL'
+    | 'INVALID_TYPE'
+    | 'EMPTY_FILE'
+    | 'INVALID_FORMAT'
+    | 'FILE_TOO_LARGE';
+  readonly message?: string;
+}
+
+/** Comprueba si una cadena de texto es una URL absoluta válida con protocolo http o https únicamente. */
+export function isValidHttpUrl(urlString: string): boolean {
+  const trimmed = urlString.trim();
+  if (trimmed.length === 0) {
+    return false;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+/** Valida el nombre completo según el rol del usuario (obligatorio, no vacío ni espacios). */
+export function validateFullName(
+  value: string,
+  role: 'CLIENT' | 'PROFESSIONAL' = 'CLIENT',
+): ProfileValidationResult {
+  if (value.trim().length === 0) {
+    return {
+      valid: false,
+      code: 'REQUIRED_FIELD',
+      message: 'El nombre no puede quedar vacío.',
+    };
+  }
+
+  const maxLength = role === 'CLIENT' ? CLIENT_NAME_MAX_LENGTH : PROFESSIONAL_NAME_MAX_LENGTH;
+  if (value.trim().length > maxLength) {
+    return {
+      valid: false,
+      code: 'TEXT_TOO_LONG',
+      message: `El nombre no puede superar los ${maxLength} caracteres.`,
+    };
+  }
+
+  return { valid: true };
+}
+
+export function validateClientFullName(value: string): ProfileValidationResult {
+  return validateFullName(value, 'CLIENT');
+}
+
+export function validateProfessionalFullName(value: string): ProfileValidationResult {
+  return validateFullName(value, 'PROFESSIONAL');
+}
+
+/** Valida el teléfono de contacto (opcional; si se provee, máximo 30 caracteres). */
+export function validatePhone(value?: string | null): ProfileValidationResult {
+  if (!value || value.trim().length === 0) {
+    return { valid: true };
+  }
+
+  if (value.trim().length > PHONE_MAX_LENGTH) {
+    return {
+      valid: false,
+      code: 'TEXT_TOO_LONG',
+      message: `El teléfono no puede superar los ${PHONE_MAX_LENGTH} caracteres.`,
+    };
+  }
+
+  return { valid: true };
+}
+
+/** Valida la URL de fotografía de perfil (opcional; si se provee, URL válida http/https y límite según rol). */
+export function validatePhotoUrl(
+  value?: string | null,
+  role: 'CLIENT' | 'PROFESSIONAL' = 'CLIENT',
+): ProfileValidationResult {
+  if (!value || value.trim().length === 0) {
+    return { valid: true };
+  }
+
+  const maxLength =
+    role === 'CLIENT' ? CLIENT_PHOTO_URL_MAX_LENGTH : PROFESSIONAL_PHOTO_URL_MAX_LENGTH;
+
+  if (value.trim().length > maxLength) {
+    return {
+      valid: false,
+      code: 'TEXT_TOO_LONG',
+      message: `La URL de la foto no puede superar los ${maxLength} caracteres.`,
+    };
+  }
+
+  if (!isValidHttpUrl(value)) {
+    return {
+      valid: false,
+      code: 'INVALID_URL',
+      message: 'Ingresá una URL válida con protocolo http o https.',
+    };
+  }
+
+  return { valid: true };
+}
+
+export function validateClientPhotoUrl(value?: string | null): ProfileValidationResult {
+  return validatePhotoUrl(value, 'CLIENT');
+}
+
+export function validateProfessionalPhotoUrl(value?: string | null): ProfileValidationResult {
+  return validatePhotoUrl(value, 'PROFESSIONAL');
+}
+
+/** Valida la zona o ubicación aproximada (opcional; si se provee, máximo 150 caracteres). */
+export function validateLocationZone(value?: string | null): ProfileValidationResult {
+  if (!value || value.trim().length === 0) {
+    return { valid: true };
+  }
+
+  if (value.trim().length > LOCATION_ZONE_MAX_LENGTH) {
+    return {
+      valid: false,
+      code: 'TEXT_TOO_LONG',
+      message: `La ubicación no puede superar los ${LOCATION_ZONE_MAX_LENGTH} caracteres.`,
+    };
+  }
+
+  return { valid: true };
+}
+
+/** Valida el tipo de credencial autodeclarada (obligatorio dentro de los tipos permitidos). */
+export function validateCredentialType(type: unknown): ProfileValidationResult {
+  if (typeof type === 'string' && VALID_CREDENTIAL_TYPES.includes(type as CredentialType)) {
+    return { valid: true };
+  }
+
+  return {
+    valid: false,
+    code: 'INVALID_TYPE',
+    message: 'Seleccioná un tipo de credencial válido.',
+  };
+}
+
+/** Valida el título de la credencial (obligatorio, no blanco, máximo 150 caracteres). */
+export function validateCredentialTitle(title: string): ProfileValidationResult {
+  if (!title || title.trim().length === 0) {
+    return {
+      valid: false,
+      code: 'REQUIRED_FIELD',
+      message: 'El título no puede quedar vacío.',
+    };
+  }
+
+  if (title.trim().length > CREDENTIAL_TITLE_MAX_LENGTH) {
+    return {
+      valid: false,
+      code: 'TEXT_TOO_LONG',
+      message: `El título no puede superar los ${CREDENTIAL_TITLE_MAX_LENGTH} caracteres.`,
+    };
+  }
+
+  return { valid: true };
+}
+
+/** Valida la entidad emisora de la credencial (opcional; si se provee, máximo 150 caracteres). */
+export function validateCredentialIssuer(issuer?: string | null): ProfileValidationResult {
+  if (!issuer || issuer.trim().length === 0) {
+    return { valid: true };
+  }
+
+  if (issuer.trim().length > CREDENTIAL_ISSUER_MAX_LENGTH) {
+    return {
+      valid: false,
+      code: 'TEXT_TOO_LONG',
+      message: `El emisor no puede superar los ${CREDENTIAL_ISSUER_MAX_LENGTH} caracteres.`,
+    };
+  }
+
+  return { valid: true };
+}
+
+/** Valida el número de matrícula o credencial (opcional; si se provee, máximo 100 caracteres). */
+export function validateCredentialLicenseNumber(
+  licenseNumber?: string | null,
+): ProfileValidationResult {
+  if (!licenseNumber || licenseNumber.trim().length === 0) {
+    return { valid: true };
+  }
+
+  if (licenseNumber.trim().length > CREDENTIAL_LICENSE_NUMBER_MAX_LENGTH) {
+    return {
+      valid: false,
+      code: 'TEXT_TOO_LONG',
+      message: `La matrícula no puede superar los ${CREDENTIAL_LICENSE_NUMBER_MAX_LENGTH} caracteres.`,
+    };
+  }
+
+  return { valid: true };
+}
+
+/** Valida que el profesional conserve al menos una especialidad técnica. */
+export function validateSpecialties(specialtyIds: readonly string[]): ProfileValidationResult {
+  if (!specialtyIds || specialtyIds.length === 0) {
+    return {
+      valid: false,
+      code: 'REQUIRED_FIELD',
+      message: 'Debés conservar al menos una especialidad.',
+    };
+  }
+
+  return { valid: true };
+}
+
+function isAllowedDocumentExtension(extension: string): boolean {
+  return ALLOWED_DOCUMENT_EXTENSIONS.some((ext) => ext === extension);
+}
+
+function isAllowedDocumentMimeType(mimeType: string): boolean {
+  return ALLOWED_DOCUMENT_MIME_TYPES.some((m) => m === mimeType);
+}
+
+/**
+ * Valida un archivo de comprobante documental para credencial técnica.
+ * Cumple con límites de tamaño (<= 5 MB), tipos MIME (PDF, JPG, JPEG, PNG) y contenido no vacío.
+ */
+export function validateProfileDocument(file: File): ProfileValidationResult {
+  if (file.size <= 0) {
+    return {
+      valid: false,
+      code: 'EMPTY_FILE',
+      message: 'Seleccioná un archivo no vacío.',
+    };
+  }
+
+  const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
+  const mimeType = file.type.trim().toLowerCase();
+
+  if (
+    !isAllowedDocumentExtension(extension) ||
+    (mimeType !== '' && !isAllowedDocumentMimeType(mimeType))
+  ) {
+    return {
+      valid: false,
+      code: 'INVALID_FORMAT',
+      message: 'Formato no permitido',
+    };
+  }
+
+  if (file.size > MAX_FILE_SIZE_BYTES) {
+    return {
+      valid: false,
+      code: 'FILE_TOO_LARGE',
+      message: 'El archivo supera el límite máximo de 5 MB',
+    };
+  }
+
+  return { valid: true };
+}

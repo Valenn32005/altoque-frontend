@@ -1,15 +1,25 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import apiClient from './apiClient';
-import { clientProfileService, ClientProfileApiError } from './clientProfile';
-import type { ApiErrorResponse, ClientProfile } from '../types/clientProfile';
+import {
+  clientProfileService,
+  clientProfileServiceReal,
+  ClientProfileApiError,
+} from './clientProfile';
+import type {
+  ApiErrorResponse,
+  ClientProfile,
+  UpdateClientProfileRequest,
+} from '../types/clientProfile';
 
 vi.mock('./apiClient', () => ({
   default: {
     get: vi.fn(),
+    patch: vi.fn(),
   },
 }));
 
 const mockGet = apiClient.get as unknown as ReturnType<typeof vi.fn>;
+const mockPatch = apiClient.patch as unknown as ReturnType<typeof vi.fn>;
 
 const validClientId = '1001';
 
@@ -182,40 +192,165 @@ describe('clientProfileService', () => {
     });
   });
 
-  describe('getMyClientProfile', () => {
-    it('debe invocar GET a /api/v1/clients/me/profile y retornar la data propia', async () => {
-      const ownProfile = { ...mockProfile, phone: '+541112345678' };
-      mockGet.mockResolvedValueOnce({ data: ownProfile });
-
-      const result = await clientProfileService.getMyClientProfile();
-
-      expect(mockGet).toHaveBeenCalledWith('/api/v1/clients/me/profile', {
-        headers: {},
-      });
-      expect(result).toEqual(ownProfile);
-      expect(result.phone).toBe('+541112345678');
-    });
-
-    it('debe incluir cabecera Authorization cuando se pasa un token', async () => {
+  describe('getMyProfile', () => {
+    it('debe invocar GET a /api/v1/clients/me/profile sin parámetros y retornar el perfil propio', async () => {
       mockGet.mockResolvedValueOnce({ data: mockProfile });
 
-      await clientProfileService.getMyClientProfile('jwt-token-123');
+      const result = await clientProfileService.getMyProfile();
 
-      expect(mockGet).toHaveBeenCalledWith('/api/v1/clients/me/profile', {
-        headers: { Authorization: 'Bearer jwt-token-123' },
-      });
+      expect(mockGet).toHaveBeenCalledWith('/api/v1/clients/me/profile');
+      expect(result).toEqual(mockProfile);
+      expect(result.clientId).toBe(1001);
     });
 
-    it('debe mapear errores HTTP del perfil propio', async () => {
+    it('debe mapear errores 401 a ClientProfileApiError', async () => {
       mockGet.mockRejectedValueOnce(createAxiosError(401));
 
+      await expect(clientProfileService.getMyProfile()).rejects.toThrow(ClientProfileApiError);
+      mockGet.mockRejectedValueOnce(createAxiosError(401));
       try {
-        await clientProfileService.getMyClientProfile();
-        expect.unreachable('Debería haber lanzado error');
+        await clientProfileService.getMyProfile();
       } catch (err) {
-        const error = err as ClientProfileApiError;
-        expect(error.statusCode).toBe(401);
+        expect((err as ClientProfileApiError).statusCode).toBe(401);
       }
+    });
+
+    it('debe mapear errores 403 a ClientProfileApiError', async () => {
+      mockGet.mockRejectedValueOnce(createAxiosError(403));
+
+      try {
+        await clientProfileService.getMyProfile();
+        expect.unreachable('Debe lanzar error');
+      } catch (err) {
+        expect((err as ClientProfileApiError).statusCode).toBe(403);
+      }
+    });
+
+    it('debe mapear errores 404 a ClientProfileApiError', async () => {
+      mockGet.mockRejectedValueOnce(createAxiosError(404));
+
+      try {
+        await clientProfileService.getMyProfile();
+        expect.unreachable('Debe lanzar error');
+      } catch (err) {
+        expect((err as ClientProfileApiError).statusCode).toBe(404);
+      }
+    });
+
+    it('debe mapear errores 500 y de red a ClientProfileApiError', async () => {
+      mockGet.mockRejectedValueOnce(createAxiosError(500));
+      try {
+        await clientProfileService.getMyProfile();
+        expect.unreachable('Debe lanzar error');
+      } catch (err) {
+        expect((err as ClientProfileApiError).statusCode).toBe(500);
+      }
+
+      mockGet.mockRejectedValueOnce(createAxiosError(undefined, undefined, true));
+      try {
+        await clientProfileService.getMyProfile();
+        expect.unreachable('Debe lanzar error');
+      } catch (err) {
+        expect((err as ClientProfileApiError).isNetworkError).toBe(true);
+      }
+    });
+  });
+
+  describe('updateMyProfile', () => {
+    it('debe invocar PATCH a /api/v1/clients/me/profile con el payload en snake_case y retornar el perfil actualizado', async () => {
+      const payload: UpdateClientProfileRequest = {
+        full_name: 'Martín Gómez Editado',
+        phone: '+541198765432',
+        profile_photo_url: 'https://ejemplo.com/nueva-foto.jpg',
+        location_zone: 'Belgrano, CABA',
+      };
+      const updatedProfile: ClientProfile = {
+        ...mockProfile,
+        fullName: 'Martín Gómez Editado',
+        phone: '+541198765432',
+        avatarUrl: 'https://ejemplo.com/nueva-foto.jpg',
+        approximateZone: 'Belgrano, CABA',
+      };
+      mockPatch.mockResolvedValueOnce({ data: updatedProfile });
+
+      const result = await clientProfileService.updateMyProfile(payload);
+
+      expect(mockPatch).toHaveBeenCalledWith('/api/v1/clients/me/profile', payload);
+      expect(result).toEqual(updatedProfile);
+      expect(result.fullName).toBe('Martín Gómez Editado');
+    });
+
+    it('debe mapear error 400 con mensaje de validación del backend', async () => {
+      const apiError: ApiErrorResponse = {
+        timestamp: '2026-10-20T10:00:00Z',
+        status: 400,
+        error: 'Bad Request',
+        message: 'El nombre no puede quedar vacío',
+        path: '/api/v1/clients/me/profile',
+      };
+      mockPatch.mockRejectedValueOnce(createAxiosError(400, apiError));
+
+      try {
+        await clientProfileService.updateMyProfile({ full_name: '' });
+        expect.unreachable('Debe lanzar error');
+      } catch (err) {
+        expect(err).toBeInstanceOf(ClientProfileApiError);
+        const error = err as ClientProfileApiError;
+        expect(error.statusCode).toBe(400);
+        expect(error.message).toBe('El nombre no puede quedar vacío');
+      }
+    });
+
+    it('debe mapear 401, 403, 500 y fallo de red a ClientProfileApiError', async () => {
+      mockPatch.mockRejectedValueOnce(createAxiosError(401));
+      await expect(clientProfileService.updateMyProfile({})).rejects.toThrow(ClientProfileApiError);
+
+      mockPatch.mockRejectedValueOnce(createAxiosError(403));
+      await expect(clientProfileService.updateMyProfile({})).rejects.toThrow(ClientProfileApiError);
+
+      mockPatch.mockRejectedValueOnce(createAxiosError(500));
+      await expect(clientProfileService.updateMyProfile({})).rejects.toThrow(ClientProfileApiError);
+
+      mockPatch.mockRejectedValueOnce(createAxiosError(undefined, undefined, true));
+      try {
+        await clientProfileService.updateMyProfile({});
+        expect.unreachable('Debe lanzar error');
+      } catch (err) {
+        expect((err as ClientProfileApiError).isNetworkError).toBe(true);
+      }
+    });
+  });
+
+  describe('interoperabilidad clientProfileServiceReal', () => {
+    it('exporta clientProfileServiceReal igual a clientProfileService', () => {
+      expect(clientProfileServiceReal).toBe(clientProfileService);
+    });
+  });
+
+  describe('selección de clientProfileService', () => {
+    afterEach(() => {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    });
+
+    it('usa el mock cuando VITE_ENABLE_MOCK_API es true', async () => {
+      vi.stubEnv('VITE_ENABLE_MOCK_API', 'true');
+      vi.resetModules();
+
+      const [{ clientProfileService: service }, { clientProfileMockService }] =
+        await Promise.all([import('./clientProfile'), import('./clientProfile.mock')]);
+
+      expect(service).toBe(clientProfileMockService);
+    });
+
+    it('usa el servicio real cuando VITE_ENABLE_MOCK_API no es true', async () => {
+      vi.stubEnv('VITE_ENABLE_MOCK_API', 'false');
+      vi.resetModules();
+
+      const { clientProfileService: service, clientProfileServiceReal: real } =
+        await import('./clientProfile');
+
+      expect(service).toBe(real);
     });
   });
 });

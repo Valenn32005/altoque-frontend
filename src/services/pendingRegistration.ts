@@ -23,7 +23,15 @@ const PENDING_REGISTRATION_KEY = 'al_toque_pending_registration';
  */
 export function savePendingRegistrationUser(user: PendingRegistrationUser): void {
   try {
-    window.localStorage.setItem(PENDING_REGISTRATION_KEY, JSON.stringify(user));
+    const payload: PendingRegistrationUser = {
+      id: user.id,
+      fullName: user.fullName,
+      email: user.email,
+    };
+    if (user.role !== undefined) {
+      payload.role = user.role;
+    }
+    window.localStorage.setItem(PENDING_REGISTRATION_KEY, JSON.stringify(payload));
   } catch {
     // Almacenamiento no disponible (modo privado / cuota excedida).
   }

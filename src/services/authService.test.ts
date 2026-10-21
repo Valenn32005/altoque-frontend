@@ -179,6 +179,58 @@ describe('authService · persistencia de sesión', () => {
     expect(authService.getStoredSession()).toBeNull();
   });
 
+  it('getStoredSession acepta sesiones con rol CLIENT y PROFESSIONAL', () => {
+    const clientSession: UserSession = {
+      ...mockLoginResponse,
+      role: 'CLIENT',
+      profilePhotoUrl: null,
+      authenticatedAt: Date.now(),
+    };
+    authService.saveSession(clientSession);
+    expect(authService.getStoredSession()).toEqual(clientSession);
+
+    const proSession: UserSession = {
+      ...mockLoginResponse,
+      role: 'PROFESSIONAL',
+      profilePhotoUrl: null,
+      authenticatedAt: Date.now(),
+    };
+    authService.saveSession(proSession);
+    expect(authService.getStoredSession()).toEqual(proSession);
+  });
+
+  it('getStoredSession acepta sesiones legadas sin rol', () => {
+    const legacySession: UserSession = {
+      ...mockLoginResponse,
+      profilePhotoUrl: null,
+      authenticatedAt: Date.now(),
+    };
+    authService.saveSession(legacySession);
+
+    const stored = authService.getStoredSession();
+    expect(stored).toEqual(legacySession);
+    expect(stored?.role).toBeUndefined();
+  });
+
+  it('getStoredSession rechaza sesiones con rol inválido (ADMIN, número o null)', () => {
+    const base = {
+      id: 1,
+      fullName: 'Usuario',
+      email: 'u@ejemplo.com',
+      token: 'jwt-token',
+      authenticatedAt: Date.now(),
+    };
+
+    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ ...base, role: 'ADMIN' }));
+    expect(authService.getStoredSession()).toBeNull();
+
+    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ ...base, role: 123 }));
+    expect(authService.getStoredSession()).toBeNull();
+
+    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ ...base, role: null }));
+    expect(authService.getStoredSession()).toBeNull();
+  });
+
   it('clearSession elimina la sesión almacenada', () => {
     const session: UserSession = {
       ...mockLoginResponse,
@@ -191,6 +243,36 @@ describe('authService · persistencia de sesión', () => {
 
     expect(localStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
     expect(authService.getStoredSession()).toBeNull();
+  });
+});
+
+describe('toUserSession', () => {
+  it('incluye el rol si viene definido en LoginResponse', () => {
+    const clientResponse: LoginResponse = {
+      ...mockLoginResponse,
+      role: 'CLIENT',
+    };
+    const clientSession = toUserSession(clientResponse);
+    expect(clientSession.role).toBe('CLIENT');
+    expect('role' in clientSession).toBe(true);
+
+    const proResponse: LoginResponse = {
+      ...mockLoginResponse,
+      role: 'PROFESSIONAL',
+    };
+    const proSession = toUserSession(proResponse);
+    expect(proSession.role).toBe('PROFESSIONAL');
+    expect('role' in proSession).toBe(true);
+  });
+
+  it('no incluye la propiedad role si response.role es undefined', () => {
+    const responseWithoutRole: LoginResponse = {
+      ...mockLoginResponse,
+      role: undefined,
+    };
+    const session = toUserSession(responseWithoutRole);
+    expect('role' in session).toBe(false);
+    expect(session.role).toBeUndefined();
   });
 });
 

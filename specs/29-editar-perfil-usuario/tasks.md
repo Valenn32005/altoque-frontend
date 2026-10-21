@@ -181,27 +181,27 @@
 
 **Checkpoint**: Credenciales se crean en PENDING; lista de credenciales en edición expone acciones de subir/reemplazar y ver comprobante; documentos se descargan como Blob con manejo de 404; `CredentialsCard` muestra "Ver documento" a clientes autenticados sin alterar tests de US 31.
 
-- [ ] T024 [P] [US3] Implementar `src/components/profile/edit/CredentialFormModal.tsx` y su prueba en `src/components/profile/edit/CredentialFormModal.test.tsx`.
+- [X] T024 [P] [US3] Implementar `src/components/profile/edit/CredentialFormModal.tsx` y su prueba en `src/components/profile/edit/CredentialFormModal.test.tsx`.
   - **Detalle**: Modal accesible para registrar credencial autodeclarada: selector de tipo (`OFFICIAL_LICENSE`, `SWORN_STATEMENT`, `TECHNICAL_CERTIFICATION`), campo `title` obligatorio (máx. 150), `issuer` opcional (máx. 150) y `licenseNumber` opcional (máx. 100). Envía en camelCase a `addCredential`. Leyenda legal visible obligatoria: *"AlToque permite cargar y almacenar documentación técnica, pero no verifica su autenticidad ni realiza consultas o cruzamientos con organismos públicos externos"*.
   - **Tests**: Validación de título obligatorio, envío de payload camelCase, cierre y reseteo del formulario.
 
-- [ ] T025 [P] [US3] Implementar `src/components/profile/edit/DocumentUploadModal.tsx` y su prueba en `src/components/profile/edit/DocumentUploadModal.test.tsx`.
+- [X] T025 [P] [US3] Implementar `src/components/profile/edit/DocumentUploadModal.tsx` y su prueba en `src/components/profile/edit/DocumentUploadModal.test.tsx`.
   - **Detalle**: Modal accesible para subir comprobante documental a una credencial: input file con `accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"`. Validación inmediata con `validateProfileDocument`: archivo no vacío, tipos permitidos y tamaño `<= 5 MB`. Indicador de carga durante la subida multipart (timeout 60s), botón deshabilitado mientras sube para prevenir doble envío, y mensaje de éxito tras confirmación (FR-012, FR-013, FR-025).
   - **Tests**: Validación de archivos > 5 MB, formatos no admitidos, archivo vacío, subida exitosa y bloqueo de botón durante carga.
 
-- [ ] T026 [P] [US3] Implementar `src/components/profile/DocumentViewerModal.tsx` y su prueba en `src/components/profile/DocumentViewerModal.test.tsx`.
+- [X] T026 [P] [US3] Implementar `src/components/profile/DocumentViewerModal.tsx` y su prueba en `src/components/profile/DocumentViewerModal.test.tsx`.
   - **Detalle**: Modal accesible (`role="dialog"`, `aria-modal="true"`) para visualizar el documento descargado: si es PDF, renderiza `<iframe src={blobUrl} title="Documento respaldatorio" />` con botón de descarga accesible; si es imagen JPG/PNG, renderiza `<img src={blobUrl} alt="Comprobante de credencial" />`. Estado de carga, manejo de error 404 mostrando *"El documento no está disponible"*, y llamada a `onClose` que revoca la URL de objeto (FR-014, FR-026).
   - **Tests**: Visualización de PDF en iframe, visualización de imagen, estado de carga, renderizado de mensaje ante error 404, y revocación de URL al cerrar.
 
-- [ ] T027 [P] [US3] Implementar `src/components/profile/edit/CredentialsEditList.tsx` y su prueba en `src/components/profile/edit/CredentialsEditList.test.tsx`.
+- [X] T027 [P] [US3] Implementar `src/components/profile/edit/CredentialsEditList.tsx` y su prueba en `src/components/profile/edit/CredentialsEditList.test.tsx`.
   - **Detalle**: Renderizar la lista de credenciales autodeclaradas del profesional en la vista de edición (FR-022, FR-026): mostrar título, emisor y número de matrícula/licencia; botón "Subir o reemplazar documento" (asociado a la credencial específica); botón "Ver documento" por credencial (activo si cuenta con comprobante disponible); y botón para abrir el modal de registro de credencial nueva (`CredentialFormModal`). Incluir leyenda legal visible y accesible: *"AlToque permite cargar y almacenar documentación técnica, pero no verifica su autenticidad ni realiza consultas o cruzamientos con organismos públicos externos"*. Nunca exhibir "Verificada" (FR-015, FR-016).
   - **Tests**: Renderizado de credenciales con datos completos o parciales (sin emisor ni número), renderizado de botones de subida/reemplazo y visualización de documento, apertura de modal para nueva credencial, y presencia obligatoria de la leyenda legal sin mostrar menciones de "Verificada".
 
-- [ ] T028 [P] [US3] Modificar `src/components/profile/CredentialsCard.tsx` y actualizar `src/components/profile/CredentialsCard.test.tsx`.
+- [X] T028 [P] [US3] Modificar `src/components/profile/CredentialsCard.tsx` y actualizar `src/components/profile/CredentialsCard.test.tsx`.
   - **Detalle**: Agregar props opcionales `professionalPublicId?: string` y `onViewDocument?: (credentialId: string) => void`. Si se proveen y existen credenciales, renderizar el botón interactivo "Ver documento" junto a cada credencial (FR-026). Conservar idéntica la estructura de badges y el texto legal exacto (*"AlToque permite cargar y almacenar documentación técnica, pero no verifica su autenticidad ni realiza consultas o cruzamientos con organismos públicos externos"*). Nunca mostrar "Verificada" (FR-015, FR-016).
   - **Tests**: Verificar que los tests existentes de US 31 pasen intactos; agregar nuevos tests comprobando renderizado del botón "Ver documento" y llamada al callback `onViewDocument(id)` al hacer clic.
 
-- [ ] T029 [US3] Modificar `src/pages/ProfessionalProfilePage.tsx` y actualizar `src/pages/ProfessionalProfilePage.test.tsx`.
+- [X] T029 [US3] Modificar `src/pages/ProfessionalProfilePage.tsx` y actualizar `src/pages/ProfessionalProfilePage.test.tsx`.
   - **Detalle**: En la página pública del profesional (US 31), integrar el hook `useCredentialDocument` y el componente `DocumentViewerModal`. Inspeccionar `useAuth()`: pasar `professionalPublicId={profile.id}` y `onViewDocument` a `CredentialsCard` **únicamente cuando el usuario autenticado tiene `role === 'CLIENT'`**. Si el visitante es anónimo o un profesional, no pasar esas props para no renderizar la acción.
   - **Tests**: Ficha pública vista por cliente autenticado muestra botón "Ver documento" y abre visor modal; ficha vista por visitante anónimo u otro profesional no muestra el botón.
 

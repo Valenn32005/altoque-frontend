@@ -1,4 +1,7 @@
+import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth';
+import { useCredentialDocument } from '../hooks/useCredentialDocument';
 import { useProfessionalProfile } from '../hooks/useProfessionalProfile';
 import { ProfileHeader } from '../components/profile/ProfileHeader';
 import { SpecialtiesList } from '../components/profile/SpecialtiesList';
@@ -8,11 +11,24 @@ import { ReviewsList } from '../components/profile/ReviewsList';
 import { PortfolioGallery } from '../components/profile/PortfolioGallery';
 import { ProfileSkeleton } from '../components/profile/ProfileSkeleton';
 import { ProfileErrorView } from '../components/profile/ProfileErrorView';
+import { DocumentViewerModal } from '../components/profile/DocumentViewerModal';
 
 export function ProfessionalProfilePage() {
   const { id } = useParams<{ id: string }>();
   const { profile, isLoading, error, refetch } = useProfessionalProfile(id);
+  const { user } = useAuth();
   const navigate = useNavigate();
+
+  const {
+    isLoading: isDocLoading,
+    blobUrl,
+    errorMessage: docErrorMessage,
+    fetchDocument,
+    closeDocument,
+  } = useCredentialDocument();
+
+  const [isDocModalOpen, setIsDocModalOpen] = useState(false);
+  const [selectedCredentialTitle, setSelectedCredentialTitle] = useState('Comprobante de credencial');
 
   const handleBack = () => {
     if (window.history.length > 1) {
@@ -37,6 +53,20 @@ export function ProfessionalProfilePage() {
     );
   }
 
+  const isClient = user?.role === 'CLIENT';
+
+  const handleViewDocument = (credentialId: string) => {
+    const cred = profile.credentials.find((c) => c.id === credentialId);
+    setSelectedCredentialTitle(cred?.title ?? 'Comprobante de credencial');
+    setIsDocModalOpen(true);
+    fetchDocument(profile.id, credentialId);
+  };
+
+  const handleCloseDocModal = () => {
+    setIsDocModalOpen(false);
+    closeDocument();
+  };
+
   return (
     <div className="space-y-6">
       <ProfileHeader
@@ -58,10 +88,23 @@ export function ProfessionalProfilePage() {
         </div>
 
         <div className="space-y-6">
-          <CredentialsCard credentials={profile.credentials} />
+          <CredentialsCard
+            credentials={profile.credentials}
+            professionalPublicId={isClient ? profile.id : undefined}
+            onViewDocument={isClient ? handleViewDocument : undefined}
+          />
           <RatingSummaryCard ratingSummary={profile.ratingSummary} />
         </div>
       </div>
+
+      <DocumentViewerModal
+        isOpen={isDocModalOpen}
+        title={selectedCredentialTitle}
+        blobUrl={blobUrl}
+        isLoading={isDocLoading}
+        errorMessage={docErrorMessage}
+        onClose={handleCloseDocModal}
+      />
     </div>
   );
 }

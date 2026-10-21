@@ -1,17 +1,36 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProfessionalProfilePage } from './ProfessionalProfilePage';
 import { professionalService } from '../services/professionalService';
 import type { ProfessionalProfile } from '../types/professional';
 
+let mockAuthUser: {
+  id: number;
+  fullName: string;
+  email: string;
+  role?: 'CLIENT' | 'PROFESSIONAL';
+  token: string;
+} | null = null;
+
+vi.mock('../hooks/useAuth', () => ({
+  useAuth: () => ({
+    user: mockAuthUser,
+    isAuthenticated: mockAuthUser !== null,
+    logout: vi.fn(),
+    updateSessionUser: vi.fn(),
+  }),
+}));
+
 vi.mock('../services/professionalService', () => ({
   professionalService: {
     getProfessionalProfile: vi.fn(),
+    getCredentialDocument: vi.fn(),
   },
 }));
 
 const mockedGetProfile = vi.mocked(professionalService.getProfessionalProfile);
+const mockedGetCredentialDocument = vi.mocked(professionalService.getCredentialDocument);
 
 const profile: ProfessionalProfile = {
   id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479',
@@ -77,6 +96,7 @@ function renderPage(id: string) {
 
 describe('ProfessionalProfilePage', () => {
   beforeEach(() => {
+    mockAuthUser = null;
     vi.clearAllMocks();
   });
 
@@ -134,5 +154,65 @@ describe('ProfessionalProfilePage', () => {
       expect(screen.getByRole('heading', { name: 'Mariano Rodríguez' })).toBeInTheDocument();
     });
     expect(mockedGetProfile).toHaveBeenCalledTimes(2);
+  });
+
+  it('no muestra el botón "Ver documento" si el usuario visitante es anónimo', async () => {
+    mockAuthUser = null;
+    mockedGetProfile.mockResolvedValueOnce(profile);
+
+    renderPage(profile.id);
+
+    await screen.findByRole('heading', { name: 'Mariano Rodríguez' });
+
+    expect(screen.queryByRole('button', { name: /Ver documento/i })).not.toBeInTheDocument();
+  });
+
+  it('no muestra el botón "Ver documento" si el usuario visitante es otro profesional', async () => {
+    mockAuthUser = {
+      id: 99,
+      fullName: 'Otro Profesional',
+      email: 'otro@altoque.com',
+      role: 'PROFESSIONAL',
+      token: 'jwt-pro',
+    };
+    mockedGetProfile.mockResolvedValueOnce(profile);
+
+    renderPage(profile.id);
+
+    await screen.findByRole('heading', { name: 'Mariano Rodríguez' });
+
+    expect(screen.queryByRole('button', { name: /Ver documento/i })).not.toBeInTheDocument();
+  });
+
+  it('muestra el botón "Ver documento" cuando el usuario autenticado tiene rol CLIENT y abre el visor', async () => {
+    mockAuthUser = {
+      id: 101,
+      fullName: 'Cliente Autenticado',
+      email: 'cliente@altoque.com',
+      role: 'CLIENT',
+      token: 'jwt-cli',
+    };
+    mockedGetProfile.mockResolvedValueOnce(profile);
+    const mockBlob = new Blob(['pdf-data'], { type: 'application/pdf' });
+    mockedGetCredentialDocument.mockResolvedValueOnce(mockBlob);
+
+    renderPage(profile.id);
+
+    await screen.findByRole('heading', { name: 'Mariano Rodríguez' });
+
+    const viewDocBtn = screen.getByRole('button', {
+      name: /Ver documento de Matrícula Nacional Gasista de 1ra Categoría/i,
+    });
+    expect(viewDocBtn).toBeInTheDocument();
+
+    fireEvent.click(viewDocBtn);
+
+    expect(
+      await screen.findByRole('dialog', { name: 'Comprobante respaldatorio' }),
+    ).toBeInTheDocument();
+    expect(mockedGetCredentialDocument).toHaveBeenCalledWith(
+      profile.id,
+      profile.credentials[0].id,
+    );
   });
 });

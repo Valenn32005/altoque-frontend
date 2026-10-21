@@ -1,0 +1,130 @@
+import React from 'react';
+import { FileCheck, Plus, ShieldCheck, Upload, Eye } from 'lucide-react';
+import { Button } from '../../ui/Button';
+import type { Credential, CredentialType } from '../../../types/professional';
+
+export interface CredentialsEditListProps {
+  credentials: readonly Credential[];
+  onAddCredentialClick?: () => void;
+  onUploadDocumentClick?: (credential: Credential) => void;
+  onViewDocumentClick?: (credential: Credential) => void;
+  disabled?: boolean;
+}
+
+const credentialLabels: Record<CredentialType, string> = {
+  OFFICIAL_LICENSE: 'Matrícula oficial',
+  SWORN_STATEMENT: 'Declaración jurada',
+  TECHNICAL_CERTIFICATION: 'Certificación técnica',
+};
+
+export function CredentialsEditList({
+  credentials,
+  onAddCredentialClick,
+  onUploadDocumentClick,
+  onViewDocumentClick,
+  disabled = false,
+}: CredentialsEditListProps) {
+  return (
+    <section className="space-y-4 rounded-card border border-brand-line bg-white p-6 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-gray-100 pb-3">
+        <div>
+          <h2 className="font-heading text-lg font-bold text-brand-ink">
+            Credenciales técnicas
+          </h2>
+          <p className="mt-0.5 text-xs text-brand-muted">
+            Registrá tus matrículas, certificaciones o declaraciones juradas respaldatorias.
+          </p>
+        </div>
+
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={onAddCredentialClick}
+          disabled={disabled}
+          className="inline-flex items-center gap-1.5 self-start sm:self-auto text-blue-700 hover:text-blue-800 border-blue-200 hover:bg-blue-50"
+        >
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          Agregar credencial
+        </Button>
+      </div>
+
+      {credentials.length === 0 ? (
+        <p className="text-sm text-brand-muted py-2">Sin credenciales registradas.</p>
+      ) : (
+        <ul className="space-y-3">
+          {credentials.map((cred) => {
+            const isOfficial = cred.type === 'OFFICIAL_LICENSE';
+            const Icon = isOfficial ? ShieldCheck : FileCheck;
+
+            return (
+              <li
+                key={cred.id}
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-mark border border-brand-line bg-brand-ice p-4"
+              >
+                <div className="flex items-start gap-3 min-w-0 flex-1">
+                  <Icon
+                    className="mt-0.5 h-5 w-5 flex-none text-brand-muted"
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold text-brand-ink">{cred.title}</p>
+                    <p className="mt-0.5 text-xs text-brand-muted">
+                      {credentialLabels[cred.type]}
+                      {cred.issuer ? ` · ${cred.issuer}` : ''}
+                    </p>
+                    {cred.licenseNumber && (
+                      <p className="mt-0.5 text-xs text-brand-muted">
+                        N.º de matrícula: {cred.licenseNumber}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 flex-none">
+                  {onViewDocumentClick && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => onViewDocumentClick(cred)}
+                      disabled={disabled}
+                      aria-label={`Ver documento de ${cred.title}`}
+                      className="inline-flex items-center gap-1 text-xs"
+                    >
+                      <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                      Ver documento
+                    </Button>
+                  )}
+
+                  {onUploadDocumentClick && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => onUploadDocumentClick(cred)}
+                      disabled={disabled}
+                      aria-label={`Subir o reemplazar documento para ${cred.title}`}
+                      className="inline-flex items-center gap-1 text-xs text-blue-700 border-blue-200 hover:bg-blue-50"
+                    >
+                      <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                      Subir o reemplazar documento
+                    </Button>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {/* Leyenda legal visible obligatoria */}
+      <div className="rounded-md border border-brand-line bg-brand-ice p-3 text-xs text-brand-muted">
+        <p>
+          AlToque permite cargar y almacenar documentación técnica, pero no verifica su
+          autenticidad ni realiza consultas o cruzamientos con organismos públicos externos
+        </p>
+      </div>
+    </section>
+  );
+}

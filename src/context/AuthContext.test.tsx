@@ -295,4 +295,44 @@ describe('AuthContext', () => {
     expect(mockAuthService.loginWithGoogle).toHaveBeenCalledWith({ idToken: 'google-id-token' });
     expect(mockAuthService.saveSession).toHaveBeenCalledTimes(1);
   });
+
+  it('updateSessionUser mantiene identidad referencial estable evitando ciclos de renderizado', async () => {
+    let capturedFirst: unknown;
+    let capturedSecond: unknown;
+
+    function IdentityChecker() {
+      const { updateSessionUser, establishSession } = useAuth();
+      if (!capturedFirst) {
+        capturedFirst = updateSessionUser;
+      } else {
+        capturedSecond = updateSessionUser;
+      }
+      return (
+        <button
+          onClick={() =>
+            establishSession({
+              id: 1,
+              fullName: 'User',
+              email: 'u@example.com',
+              token: 't',
+            })
+          }
+        >
+          trigger-rerender
+        </button>
+      );
+    }
+
+    render(
+      <AuthProvider>
+        <IdentityChecker />
+      </AuthProvider>,
+    );
+
+    const user = userEvent.setup();
+    await user.click(screen.getByText('trigger-rerender'));
+
+    expect(capturedFirst).toBeDefined();
+    expect(capturedSecond).toBe(capturedFirst);
+  });
 });

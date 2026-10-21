@@ -1,4 +1,4 @@
-import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { authService, toUserSession } from '../services/authService';
 import { setAuthToken } from '../services/apiClient';
@@ -101,19 +101,26 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setUser(session);
   }, []);
 
+  const userRef = useRef<UserSession | null>(user);
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
+
   const updateSessionUser = useCallback(
     (updates: Partial<Pick<UserSession, 'fullName' | 'profilePhotoUrl'>>) => {
-      if (!user) {
+      const current = userRef.current;
+      if (!current) {
         return;
       }
       const updated: UserSession = {
-        ...user,
+        ...current,
         ...updates,
       };
       authService.saveSession(updated);
+      userRef.current = updated;
       setUser(updated);
     },
-    [user],
+    [],
   );
 
   const logout = useCallback(() => {

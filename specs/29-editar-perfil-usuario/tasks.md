@@ -125,15 +125,15 @@
 
 **Checkpoint**: `useMyClientProfile`, `useMyProfessionalProfile` y `useCredentialDocument` manejan carga, guardado, errores y logout ante 401.
 
-- [ ] T016 [P] Implementar `src/hooks/useMyClientProfile.ts` y sus pruebas en `src/hooks/useMyClientProfile.test.ts`.
+- [X] T016 [P] Implementar `src/hooks/useMyClientProfile.ts` y sus pruebas en `src/hooks/useMyClientProfile.test.ts`.
   - **Detalle**: Exponer `profile`, `isFetching`, `isSubmitting`, `errorMessage`, `successMessage`, `updateProfile(data)`, `refetch()` y `clearMessages()`. Obtener perfil al montar. Ante error 401, llamar a `logout()` de `AuthContext` y fijar mensaje de sesión expirada. Sincronizar nombre y avatar con `updateSessionUser`.
   - **Tests**: Carga exitosa, guardado exitoso con sincronización en AuthContext, error 400 con mensaje del servidor, error 401 con invocación a `logout()`, y resiliencia ante desmontaje.
 
-- [ ] T017 [P] Implementar `src/hooks/useMyProfessionalProfile.ts` y sus pruebas en `src/hooks/useMyProfessionalProfile.test.ts`.
+- [X] T017 [P] Implementar `src/hooks/useMyProfessionalProfile.ts` y sus pruebas en `src/hooks/useMyProfessionalProfile.test.ts`.
   - **Detalle**: Exponer `profile`, `isFetching`, `isSubmitting`, `errorMessage`, `successMessage`, `updateProfile(data)`, `addCredential(data)`, `uploadDocument(credentialId, file)`, `removeSpecialty(specialtyId)`, `refetch()` y `clearMessages()`. Manejar tolerancia a `phone` ausente asignando `null`. Ante 401, llamar a `logout()`. En `removeSpecialty`, enviar `specialty_ids` filtrados verificando que conserve al menos una. Sincronizar nombre e imagen con `updateSessionUser`.
   - **Tests**: Carga inicial con `phone` ausente o presente, actualización de disponibilidad (`active`), agregado de credencial, subida documental, eliminación de especialidad con lista no vacía, bloqueo ante última especialidad, y 401 con `logout()`.
 
-- [ ] T018 [P] Implementar `src/hooks/useCredentialDocument.ts` y sus pruebas en `src/hooks/useCredentialDocument.test.ts`.
+- [X] T018 [P] Implementar `src/hooks/useCredentialDocument.ts` y sus pruebas en `src/hooks/useCredentialDocument.test.ts`.
   - **Detalle**: Exponer `isLoading`, `blobUrl`, `errorMessage`, `fetchDocument(publicId, credentialId)` y `closeDocument()`. Descargar el Blob mediante `getCredentialDocument`, generar URL con `URL.createObjectURL(blob)` y revocarla con `URL.revokeObjectURL` al cerrar o desmontar. Mapear error 404 a *"El documento no está disponible"*; ante 401, llamar a `logout()`.
   - **Tests**: Descarga exitosa con creación de Blob URL, revocación al cerrar o desmontar, captura de 404 con mensaje amigable, y 401 con `logout()`.
 

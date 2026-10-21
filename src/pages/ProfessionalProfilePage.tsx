@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { useProfessionalProfile } from '../hooks/useProfessionalProfile';
+import { useAuth } from '../hooks/useAuth';
 import { ProfileHeader } from '../components/profile/ProfileHeader';
 import { SpecialtiesList } from '../components/profile/SpecialtiesList';
 import { CredentialsCard } from '../components/profile/CredentialsCard';
@@ -11,7 +12,14 @@ import { ProfileErrorView } from '../components/profile/ProfileErrorView';
 
 export function ProfessionalProfilePage() {
   const { id } = useParams<{ id: string }>();
-  const { profile, isLoading, error, refetch } = useProfessionalProfile(id);
+  const { user, isInitializing } = useAuth();
+  const isOwnProfile =
+    user?.role === 'PROFESSIONAL' &&
+    (id === 'me' || (Boolean(id) && user.professionalId === id));
+  const { profile, isLoading, error, refetch } = useProfessionalProfile(id, {
+    useOwnProfile: isOwnProfile,
+    autoFetch: !isInitializing,
+  });
   const navigate = useNavigate();
 
   const handleBack = () => {
@@ -21,6 +29,10 @@ export function ProfessionalProfilePage() {
     }
     navigate('/');
   };
+
+  if (isInitializing) {
+    return <ProfileSkeleton />;
+  }
 
   if (isLoading) {
     return <ProfileSkeleton />;
@@ -39,6 +51,16 @@ export function ProfessionalProfilePage() {
 
   return (
     <div className="space-y-6">
+      {isOwnProfile && profile.active === false && (
+        <p
+          role="status"
+          className="rounded-mark border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900"
+        >
+          Tu perfil está inactivo. Los clientes no pueden verlo hasta que actives tu
+          disponibilidad.
+        </p>
+      )}
+
       <ProfileHeader
         fullName={profile.fullName}
         profileImageUrl={profile.profileImageUrl}

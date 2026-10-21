@@ -7,10 +7,12 @@ import type { ProfessionalProfile } from '../types/professional';
 vi.mock('../services/professionalService', () => ({
   professionalService: {
     getProfessionalProfile: vi.fn(),
+    getMyProfessionalProfile: vi.fn(),
   },
 }));
 
 const mockedGetProfile = vi.mocked(professionalService.getProfessionalProfile);
+const mockedGetMyProfile = vi.mocked(professionalService.getMyProfessionalProfile);
 
 const profile: ProfessionalProfile = {
   id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479',
@@ -90,5 +92,20 @@ describe('useProfessionalProfile', () => {
     expect(result.current.profile).toEqual(profile);
     expect(result.current.error).toBeNull();
     expect(mockedGetProfile).toHaveBeenCalledTimes(2);
+  });
+
+  it('usa /me cuando useOwnProfile es true', async () => {
+    const ownProfile: ProfessionalProfile = { ...profile, active: false };
+    mockedGetMyProfile.mockResolvedValueOnce(ownProfile);
+
+    const { result } = renderHook(() =>
+      useProfessionalProfile(undefined, { useOwnProfile: true }),
+    );
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(mockedGetMyProfile).toHaveBeenCalledTimes(1);
+    expect(mockedGetProfile).not.toHaveBeenCalled();
+    expect(result.current.profile).toEqual(ownProfile);
   });
 });

@@ -208,6 +208,8 @@ export function toUserSession(response: LoginResponse): UserSession {
     email: response.email,
     profilePhotoUrl: response.profilePhotoUrl ?? null,
     token: response.token,
+    role: response.role,
+    professionalId: response.professionalId ?? null,
     authenticatedAt: Date.now(),
   };
 }

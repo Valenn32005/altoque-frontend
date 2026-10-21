@@ -61,6 +61,7 @@ describe('VerifyAccountPage', () => {
       id: 7,
       fullName: 'Juan Pérez',
       email: 'juan.perez@example.com',
+      role: 'PROFESSIONAL',
     });
     mockedVerifyEmail.mockResolvedValueOnce({
       message: 'Email verificado exitosamente',
@@ -76,6 +77,7 @@ describe('VerifyAccountPage', () => {
       id: 7,
       fullName: 'Juan Pérez',
       email: 'juan.perez@example.com',
+      role: 'PROFESSIONAL',
       token: 'jwt-verify',
     });
     // El stash se consume: una segunda visita del enlace no recrea la sesión.

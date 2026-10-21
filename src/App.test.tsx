@@ -66,6 +66,7 @@ vi.mock('./services/professionalService', () => ({
       recentReviews: [],
       portfolio: [],
     }),
+    getMyProfessionalProfile: vi.fn(),
   },
 }));
 
@@ -87,6 +88,7 @@ vi.mock('./hooks/useMyPortfolio', () => ({
 describe('App', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
     window.history.pushState({}, '', '/');
   });
 
@@ -153,7 +155,9 @@ describe('App', () => {
   it('renderiza el perfil al navegar a /profesionales/:id', async () => {
     render(
       <MemoryRouter initialEntries={['/profesionales/f47ac10b-58cc-4372-a567-0e02b2c3d479']}>
-        <AppRoutes />
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
       </MemoryRouter>,
     );
 

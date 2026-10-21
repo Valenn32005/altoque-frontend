@@ -193,6 +193,7 @@ describe('ClientRegisterPage', () => {
         fullName: 'Martín Gómez',
         email: 'martin@example.com',
         profilePhotoUrl: 'https://lh3.googleusercontent.com/photo.jpg',
+        role: 'CLIENT',
         token: 'jwt-google-client',
       }),
     );

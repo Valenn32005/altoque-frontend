@@ -49,6 +49,14 @@ export function Header() {
                 )}
                 <span className="hidden font-medium sm:inline">{user.fullName}</span>
               </div>
+              {user.role === 'PROFESSIONAL' && (
+                <Link
+                  to={`/profesionales/${user.professionalId ?? 'me'}`}
+                  className="rounded-full border border-white/70 px-3 py-1.5 font-medium text-white transition-colors hover:bg-white/10"
+                >
+                  Ver mi perfil
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={logout}

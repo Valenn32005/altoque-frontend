@@ -291,6 +291,7 @@ export function ProfessionalRegistrationFlow() {
           fullName: response.full_name,
           email: response.email,
           profilePhotoUrl: response.profile_photo_url ?? null,
+          role: 'PROFESSIONAL',
           token: response.access_token,
         });
         setRegisteredEmail(response.email);
@@ -312,6 +313,7 @@ export function ProfessionalRegistrationFlow() {
           id: response.user_id,
           fullName: payload.full_name,
           email: payload.email,
+          role: 'PROFESSIONAL',
         });
         setRegisteredEmail(response.email);
         setIsActiveAccount(false);

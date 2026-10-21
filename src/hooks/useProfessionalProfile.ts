@@ -45,13 +45,13 @@ export function useProfessionalProfile(
   id: string | undefined,
   options: UseProfessionalProfileOptions = {},
 ): UseProfessionalProfileResult {
-  const { autoFetch = true } = options;
+  const { autoFetch = true, useOwnProfile = false } = options;
   const [profile, setProfile] = useState<ProfessionalProfile | null>(null);
-  const [isLoading, setIsLoading] = useState(autoFetch && Boolean(id));
+  const [isLoading, setIsLoading] = useState(autoFetch && (useOwnProfile || Boolean(id)));
   const [error, setError] = useState<ProfileFetchError | null>(null);
 
   const fetchProfile = useCallback(async (): Promise<void> => {
-    if (!isValidUuid(id)) {
+    if (!useOwnProfile && !isValidUuid(id)) {
       setProfile(null);
       setError({
         type: 'INVALID_UUID',
@@ -65,7 +65,9 @@ export function useProfessionalProfile(
     setError(null);
 
     try {
-      const data = await professionalService.getProfessionalProfile(id);
+      const data = useOwnProfile
+        ? await professionalService.getMyProfessionalProfile()
+        : await professionalService.getProfessionalProfile(id as string);
       setProfile(data);
     } catch (fetchError) {
       setProfile(null);
@@ -73,7 +75,7 @@ export function useProfessionalProfile(
     } finally {
       setIsLoading(false);
     }
-  }, [id]);
+  }, [id, useOwnProfile]);
 
   useEffect(() => {
     if (!autoFetch) {

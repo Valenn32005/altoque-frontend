@@ -1,3 +1,5 @@
+import type { UserRole } from '../types/auth';
+
 /**
  * Datos del usuario disponibles al momento del registro por email, que se
  * guardan localmente para completar la sesión cuando el usuario activa la
@@ -8,6 +10,8 @@ export interface PendingRegistrationUser {
   id: number;
   fullName: string;
   email: string;
+  role?: UserRole;
+  professionalId?: string | null;
 }
 
 const PENDING_REGISTRATION_KEY = 'al_toque_pending_registration';
@@ -52,7 +56,19 @@ export function consumePendingRegistrationUser(): PendingRegistrationUser | null
       return null;
     }
 
-    return { id: candidate.id, fullName: candidate.fullName, email: candidate.email };
+    const user: PendingRegistrationUser = {
+      id: candidate.id,
+      fullName: candidate.fullName,
+      email: candidate.email,
+    };
+    if (candidate.role === 'CLIENT' || candidate.role === 'PROFESSIONAL') {
+      user.role = candidate.role;
+    }
+    if (typeof candidate.professionalId === 'string') {
+      user.professionalId = candidate.professionalId;
+    }
+
+    return user;
   } catch {
     return null;
   }

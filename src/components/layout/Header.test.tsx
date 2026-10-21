@@ -7,6 +7,13 @@ import { AuthProvider } from '../../context/AuthContext';
 import { authService } from '../../services/authService';
 import type { LoginResponse, UserSession } from '../../types/auth';
 
+vi.mock('../../services/professionalService', () => ({
+  professionalService: {
+    getProfessionalProfile: vi.fn(),
+    getMyProfessionalProfile: vi.fn().mockRejectedValue(new Error('not professional')),
+  },
+}));
+
 vi.mock('../../services/authService', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../services/authService')>();
   return {
@@ -141,6 +148,53 @@ describe('Header · autenticado', () => {
     await waitFor(() => expect(screen.getByText('Juan Pérez')).toBeInTheDocument());
     expect(screen.getByRole('button', { name: /Cerrar Sesión/i })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Iniciar Sesión/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Ver mi perfil' })).not.toBeInTheDocument();
+  });
+
+  it('muestra "Ver mi perfil" con el id público cuando el usuario es profesional', async () => {
+    const professionalId = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
+    mockAuthService.getStoredSession.mockReturnValue({
+      ...storedSession,
+      role: 'PROFESSIONAL',
+      professionalId,
+    });
+
+    renderHeader();
+
+    await waitFor(() => expect(screen.getByText('Juan Pérez')).toBeInTheDocument());
+    expect(screen.getByRole('link', { name: 'Ver mi perfil' })).toHaveAttribute(
+      'href',
+      `/profesionales/${professionalId}`,
+    );
+  });
+
+  it('usa /profesionales/me cuando el profesional no tiene id público en la sesión', async () => {
+    mockAuthService.getStoredSession.mockReturnValue({
+      ...storedSession,
+      role: 'PROFESSIONAL',
+      professionalId: null,
+    });
+
+    renderHeader();
+
+    await waitFor(() => expect(screen.getByText('Juan Pérez')).toBeInTheDocument());
+    expect(screen.getByRole('link', { name: 'Ver mi perfil' })).toHaveAttribute(
+      'href',
+      '/profesionales/me',
+    );
+  });
+
+  it('no muestra "Ver mi perfil" cuando el usuario es cliente', async () => {
+    mockAuthService.getStoredSession.mockReturnValue({
+      ...storedSession,
+      role: 'CLIENT',
+      professionalId: null,
+    });
+
+    renderHeader();
+
+    await waitFor(() => expect(screen.getByText('Juan Pérez')).toBeInTheDocument());
+    expect(screen.queryByRole('link', { name: 'Ver mi perfil' })).not.toBeInTheDocument();
   });
 
   it('limpia la sesión al cerrar sesión', async () => {

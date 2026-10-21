@@ -2,7 +2,13 @@ import { createContext, useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react';
 import { authService, toUserSession } from '../services/authService';
 import { setAuthToken } from '../services/apiClient';
-import { isAuthServiceError, type LoginRequest, type UserSession } from '../types/auth';
+import { professionalService } from '../services/professionalService';
+import {
+  isAuthServiceError,
+  type LoginRequest,
+  type UserRole,
+  type UserSession,
+} from '../types/auth';
 
 /** Contrato del contexto global de autenticación (`contracts/ui-contracts.md`). */
 export interface AuthContextType {
@@ -27,6 +33,8 @@ export interface EstablishSessionInput {
   fullName: string;
   email: string;
   profilePhotoUrl?: string | null;
+  role?: UserRole;
+  professionalId?: string | null;
   token: string;
 }
 
@@ -43,8 +51,46 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   // Hidratación inicial desde localStorage (preserva la sesión al recargar).
   useEffect(() => {
-    setUser(authService.getStoredSession());
+    let active = true;
+    const stored = authService.getStoredSession();
+    setUser(stored);
     setIsInitializing(false);
+
+    // Sesiones creadas antes de exponer el rol en el login (o desde el flujo
+    // de verificación) no traen `role`. Si la cuenta es profesional, se
+    // completa la sesión consultando su perfil propio.
+    if (!stored || stored.role) {
+      return () => {
+        active = false;
+      };
+    }
+
+    void professionalService
+      .getMyProfessionalProfile()
+      .then((profile) => {
+        if (!active) {
+          return;
+        }
+        const current = authService.getStoredSession();
+        if (!current || current.token !== stored.token) {
+          return;
+        }
+
+        const hydrated: UserSession = {
+          ...stored,
+          role: 'PROFESSIONAL',
+          professionalId: profile.id,
+        };
+        authService.saveSession(hydrated);
+        setUser(hydrated);
+      })
+      .catch(() => {
+        // La sesión no corresponde a un profesional o el token ya no es válido.
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const persist = useCallback((session: UserSession) => {

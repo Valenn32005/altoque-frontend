@@ -140,6 +140,9 @@ export interface LoginRequest {
   password: string;
 }
 
+/** Rol de la cuenta autenticada. */
+export type UserRole = 'CLIENT' | 'PROFESSIONAL';
+
 /** Respuesta exitosa (HTTP 200) de login tradicional y federado. */
 export interface LoginResponse {
   id: number;
@@ -149,6 +152,10 @@ export interface LoginResponse {
   profilePhotoUrl?: string | null;
   /** Token JWT portador de la sesión activa. */
   token: string;
+  /** Rol de la cuenta; el backend lo expone desde el login. */
+  role?: UserRole;
+  /** UUID público del perfil profesional. `null` para clientes. */
+  professionalId?: string | null;
 }
 
 /** Payload para el inicio de sesión federado. `POST /api/v1/login/google` */
@@ -223,6 +230,8 @@ export interface UserSession {
   email: string;
   profilePhotoUrl: string | null;
   token: string;
+  role?: UserRole;
+  professionalId?: string | null;
   /** Timestamp en milisegundos en el que se inició la sesión local. */
   authenticatedAt: number;
 }

@@ -2,16 +2,20 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { vi } from 'vitest';
 import { ProfessionalProfilePage } from './ProfessionalProfilePage';
+import { AuthProvider } from '../context/AuthContext';
+import { SESSION_STORAGE_KEY } from '../services/apiClient';
 import { professionalService } from '../services/professionalService';
 import type { ProfessionalProfile } from '../types/professional';
 
 vi.mock('../services/professionalService', () => ({
   professionalService: {
     getProfessionalProfile: vi.fn(),
+    getMyProfessionalProfile: vi.fn(),
   },
 }));
 
 const mockedGetProfile = vi.mocked(professionalService.getProfessionalProfile);
+const mockedGetMyProfile = vi.mocked(professionalService.getMyProfessionalProfile);
 
 const profile: ProfessionalProfile = {
   id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479',
@@ -67,10 +71,12 @@ function axiosError(status?: number): Error {
 function renderPage(id: string) {
   return render(
     <MemoryRouter initialEntries={[`/profesionales/${id}`]}>
-      <Routes>
-        <Route path="/profesionales/:id" element={<ProfessionalProfilePage />} />
-        <Route path="/" element={<p>Inicio de AlToque</p>} />
-      </Routes>
+      <AuthProvider>
+        <Routes>
+          <Route path="/profesionales/:id" element={<ProfessionalProfilePage />} />
+          <Route path="/" element={<p>Inicio de AlToque</p>} />
+        </Routes>
+      </AuthProvider>
     </MemoryRouter>,
   );
 }
@@ -78,6 +84,7 @@ function renderPage(id: string) {
 describe('ProfessionalProfilePage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
   });
 
   it('renderiza el perfil completo del profesional', async () => {
@@ -134,5 +141,55 @@ describe('ProfessionalProfilePage', () => {
       expect(screen.getByRole('heading', { name: 'Mariano Rodríguez' })).toBeInTheDocument();
     });
     expect(mockedGetProfile).toHaveBeenCalledTimes(2);
+  });
+
+  it('usa el perfil propio cuando la ruta es /profesionales/me', async () => {
+    localStorage.setItem(
+      SESSION_STORAGE_KEY,
+      JSON.stringify({
+        id: 1,
+        fullName: 'Mariano Rodríguez',
+        email: 'mariano@ejemplo.com',
+        profilePhotoUrl: null,
+        token: 'jwt-token',
+        role: 'PROFESSIONAL',
+        professionalId: null,
+        authenticatedAt: Date.now(),
+      }),
+    );
+    mockedGetMyProfile.mockResolvedValueOnce(profile);
+
+    renderPage('me');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Mariano Rodríguez' }),
+    ).toBeInTheDocument();
+    expect(mockedGetMyProfile).toHaveBeenCalledTimes(1);
+    expect(mockedGetProfile).not.toHaveBeenCalled();
+  });
+
+  it('usa el perfil propio y avisa si está inactivo cuando el id coincide con el profesional logueado', async () => {
+    localStorage.setItem(
+      SESSION_STORAGE_KEY,
+      JSON.stringify({
+        id: 1,
+        fullName: 'Mariano Rodríguez',
+        email: 'mariano@ejemplo.com',
+        profilePhotoUrl: null,
+        token: 'jwt-token',
+        role: 'PROFESSIONAL',
+        professionalId: profile.id,
+        authenticatedAt: Date.now(),
+      }),
+    );
+    mockedGetMyProfile.mockResolvedValueOnce({ ...profile, active: false });
+
+    renderPage(profile.id);
+
+    expect(
+      await screen.findByText(/Tu perfil está inactivo/),
+    ).toBeInTheDocument();
+    expect(mockedGetMyProfile).toHaveBeenCalledTimes(1);
+    expect(mockedGetProfile).not.toHaveBeenCalled();
   });
 });

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { AxiosError, AxiosHeaders } from 'axios';
 import apiClient, { SESSION_STORAGE_KEY } from './apiClient';
-import { authService, AuthApiError, AUTH_MESSAGES } from './authService';
+import { authService, AuthApiError, AUTH_MESSAGES, toUserSession } from './authService';
 import { AuthServiceError } from '../types/auth';
 import type { LoginResponse, UserSession } from '../types/auth';
 
@@ -127,6 +127,19 @@ describe('authService · loginWithGoogle', () => {
 });
 
 describe('authService · persistencia de sesión', () => {
+  it('toUserSession conserva el rol y el id público del profesional', () => {
+    const professionalId = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
+
+    const session = toUserSession({
+      ...mockLoginResponse,
+      role: 'PROFESSIONAL',
+      professionalId,
+    });
+
+    expect(session.role).toBe('PROFESSIONAL');
+    expect(session.professionalId).toBe(professionalId);
+  });
+
   it('saveSession persiste la sesión con la clave al_toque_session', () => {
     const session: UserSession = {
       ...mockLoginResponse,

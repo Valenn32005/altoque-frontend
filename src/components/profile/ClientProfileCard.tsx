@@ -12,9 +12,9 @@ import type { ClientProfile } from '../../types/clientProfile';
 
 export interface ClientProfileCardProps {
   profile: ClientProfile;
+  isOwnProfile?: boolean;
   onBack?: () => void;
   onEdit?: () => void;
-  isOwnProfile?: boolean;
 }
 
 function EditButton({ onEdit }: { onEdit?: () => void }) {
@@ -132,6 +132,9 @@ export function ClientProfileCard({
                   {profile.fullName}
                 </h1>
                 <span className="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                  Tu perfil de cliente
+                </span>
+                <span className="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
                   Rol Cliente
                 </span>
               </div>
@@ -191,6 +194,7 @@ export function ClientProfileCard({
       <ClientReviewsList
         reviews={profile.reviews}
         totalReviewsCount={profile.totalReviewsCount}
+        isOwnProfile={isOwnProfile}
       />
 
       {/* Nota informativa exclusiva para vista de Profesionales */}

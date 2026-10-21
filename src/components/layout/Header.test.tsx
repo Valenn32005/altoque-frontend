@@ -7,6 +7,19 @@ import { AuthProvider } from '../../context/AuthContext';
 import { authService } from '../../services/authService';
 import type { LoginResponse, UserSession } from '../../types/auth';
 
+vi.mock('../../services/professionalService', () => ({
+  professionalService: {
+    getProfessionalProfile: vi.fn(),
+    getMyProfessionalProfile: vi.fn().mockRejectedValue(new Error('not professional')),
+  },
+}));
+
+vi.mock('../../services/clientProfile', () => ({
+  clientProfileService: {
+    getMyClientProfile: vi.fn().mockRejectedValue(new Error('not client')),
+  },
+}));
+
 vi.mock('../../services/authService', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../services/authService')>();
   return {

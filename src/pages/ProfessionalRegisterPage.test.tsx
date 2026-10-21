@@ -232,6 +232,7 @@ describe('ProfessionalRegisterPage', () => {
         id: 102,
         fullName: 'Martín Gómez',
         email: 'martin@example.com',
+        role: 'PROFESSIONAL',
         token: 'jwt-google-professional',
       }),
     );

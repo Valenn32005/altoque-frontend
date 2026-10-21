@@ -55,6 +55,7 @@ export interface IClientProfileService {
   isValidClientId(id: string): boolean;
   getClientProfile(clientId: string, token?: string): Promise<ClientProfile>;
   getMyProfile(): Promise<ClientProfile>;
+  getMyClientProfile(token?: string): Promise<ClientProfile>;
   updateMyProfile(payload: UpdateClientProfileRequest): Promise<ClientProfile>;
 }
 
@@ -74,17 +75,24 @@ export const clientProfileServiceReal: IClientProfileService = {
 
   async getClientProfile(clientId: string, token?: string): Promise<ClientProfile> {
     const trimmedId = clientId ? clientId.trim() : '';
-
     const headers: Record<string, string> = {};
     if (token) {
       headers.Authorization = `Bearer ${token}`;
     }
-
     try {
       const response = await apiClient.get<ClientProfile>(
         `/api/v1/clients/${trimmedId}/profile`,
         { headers },
       );
+      return response.data;
+    } catch (err: unknown) {
+      mapClientProfileError(err);
+    }
+  },
+
+  async getMyClientProfile(_token?: string): Promise<ClientProfile> { // eslint-disable-line @typescript-eslint/no-unused-vars
+    try {
+      const response = await apiClient.get<ClientProfile>('/api/v1/clients/me/profile');
       return response.data;
     } catch (err: unknown) {
       mapClientProfileError(err);

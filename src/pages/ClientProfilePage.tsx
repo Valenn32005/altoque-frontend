@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { useClientProfile } from '../hooks/useClientProfile';
+import { useAuth } from '../hooks/useAuth';
 import { ClientProfileCard } from '../components/profile/ClientProfileCard';
 import { ClientProfileLoadingSkeleton } from '../components/profile/ClientProfileLoadingSkeleton';
 import { ClientProfileErrorState } from '../components/profile/ClientProfileErrorState';
@@ -14,11 +15,18 @@ export interface ClientProfilePageProps {
 export function ClientProfilePage({ clientId: propClientId }: ClientProfilePageProps) {
   const params = useParams<{ clientId: string }>();
   const navigate = useNavigate();
+  const { user, isInitializing } = useAuth();
 
   const effectiveClientId = propClientId || params.clientId;
+  const isOwnProfile =
+    effectiveClientId === 'me' ||
+    (user?.role === 'CLIENT' && effectiveClientId === String(user.id));
 
   const { isLoading, data, errorType, errorMessage, statusCode, retry } =
-    useClientProfile(effectiveClientId);
+    useClientProfile(effectiveClientId, {
+      useOwnProfile: isOwnProfile,
+      autoFetch: !isInitializing,
+    });
 
   const handleBack = () => {
     if (window.history.length > 1) {
@@ -27,6 +35,13 @@ export function ClientProfilePage({ clientId: propClientId }: ClientProfilePageP
       navigate('/');
     }
   };
+
+  if (isInitializing) {
+    return <ClientProfileLoadingSkeleton />;
+  }
+
+  const displayName =
+    data?.fullName || (isOwnProfile ? 'Mi perfil' : effectiveClientId || 'Perfil');
 
   return (
     <div className="space-y-6">
@@ -43,7 +58,7 @@ export function ClientProfilePage({ clientId: propClientId }: ClientProfilePageP
         <span className="text-gray-400">Clientes</span>
         <span className="mx-2 text-gray-300">/</span>
         <span className="font-semibold text-gray-700 truncate max-w-xs">
-          {data?.fullName || effectiveClientId || 'Perfil'}
+          {displayName}
         </span>
       </nav>
 
@@ -54,13 +69,14 @@ export function ClientProfilePage({ clientId: propClientId }: ClientProfilePageP
           errorType={errorType}
           errorMessage={errorMessage}
           statusCode={statusCode}
+          isOwnProfile={isOwnProfile}
           onRetry={retry}
           onBack={handleBack}
         />
       )}
 
       {!isLoading && data && (
-        <ClientProfileCard profile={data} onBack={handleBack} />
+        <ClientProfileCard profile={data} isOwnProfile={isOwnProfile} onBack={handleBack} />
       )}
     </div>
   );

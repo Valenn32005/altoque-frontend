@@ -48,6 +48,8 @@ export interface ProfessionalProfile {
   readonly id: string;
   readonly fullName: string;
   readonly profileImageUrl: string | null;
+  readonly phone?: string | null;
+  readonly active?: boolean;
   readonly trades: readonly Trade[];
   readonly specialties: readonly Specialty[];
   readonly credentials: readonly Credential[];
@@ -115,6 +117,8 @@ export interface ProfileFetchError {
 
 export interface UseProfessionalProfileOptions {
   autoFetch?: boolean;
+  /** Usa `GET /api/v1/professionals/me/profile` en lugar del perfil público. */
+  useOwnProfile?: boolean;
 }
 
 export interface UseProfessionalProfileResult {

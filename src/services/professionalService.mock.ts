@@ -335,6 +335,10 @@ export const professionalMockService: IProfessionalMockService = {
     return blob;
   },
 
+  async getMyProfessionalProfile(): Promise<ProfessionalProfile> {
+    return professionalMockService.getProfessionalProfile('spec-tableros');
+  },
+
   async getProfessionalProfile(id: string): Promise<ProfessionalProfile> {
     if (id !== currentProfile.id) {
       throw new MockProfessionalError(

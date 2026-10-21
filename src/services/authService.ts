@@ -218,6 +218,7 @@ export function toUserSession(response: LoginResponse): UserSession {
     ...(response.role !== undefined ? { role: response.role } : {}),
     profilePhotoUrl: response.profilePhotoUrl ?? null,
     token: response.token,
+    professionalId: response.professionalId ?? null,
     authenticatedAt: Date.now(),
   };
 }

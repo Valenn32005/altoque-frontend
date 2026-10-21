@@ -67,6 +67,7 @@ function mapProfessionalError(err: unknown): never {
 
 export interface IProfessionalService {
   getProfessionalProfile(id: string): Promise<ProfessionalProfile>;
+  getMyProfessionalProfile(): Promise<ProfessionalProfile>;
   getMyProfile(): Promise<ProfessionalProfileOwnResponse>;
   updateMyProfile(
     payload: UpdateProfessionalProfileRequest,
@@ -79,6 +80,11 @@ export interface IProfessionalService {
 export const professionalServiceReal: IProfessionalService = {
   async getProfessionalProfile(id: string): Promise<ProfessionalProfile> {
     const response = await apiClient.get<ProfessionalProfile>(`/api/professionals/${id}`);
+    return response.data;
+  },
+
+  async getMyProfessionalProfile(): Promise<ProfessionalProfile> {
+    const response = await apiClient.get<ProfessionalProfile>('/api/v1/professionals/me/profile');
     return response.data;
   },
 

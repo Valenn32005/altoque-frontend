@@ -388,6 +388,7 @@ describe('ProfessionalRegisterPage — errores', () => {
         id: 1,
         fullName: 'Martín Gómez',
         email: 'martin@example.com',
+        role: 'PROFESSIONAL',
         token: 'new-jwt',
       }),
     );

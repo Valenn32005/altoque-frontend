@@ -2,7 +2,13 @@ import { createContext, useCallback, useEffect, useMemo, useRef, useState } from
 import type { ReactNode } from 'react';
 import { authService, toUserSession } from '../services/authService';
 import { setAuthToken } from '../services/apiClient';
-import { isAuthServiceError, type LoginRequest, type UserRole, type UserSession } from '../types/auth';
+import { clientProfileService } from '../services/clientProfile';
+import { professionalService } from '../services/professionalService';
+import {
+  isAuthServiceError,
+  type LoginRequest,
+  type UserRole, type UserSession,
+} from '../types/auth';
 
 /** Contrato del contexto global de autenticación (`contracts/ui-contracts.md`). */
 export interface AuthContextType {
@@ -29,8 +35,9 @@ export interface EstablishSessionInput {
   fullName: string;
   email: string;
   profilePhotoUrl?: string | null;
-  token: string;
   role?: UserRole;
+  professionalId?: string | null;
+  token: string;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -46,8 +53,57 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   // Hidratación inicial desde localStorage (preserva la sesión al recargar).
   useEffect(() => {
-    setUser(authService.getStoredSession());
+    let active = true;
+    const stored = authService.getStoredSession();
+    setUser(stored);
     setIsInitializing(false);
+
+    // Sesiones creadas antes de exponer el rol en el login (o desde el flujo
+    // de verificación) no traen `role`. Se completa consultando el perfil
+    // propio: primero el de profesional y, si no corresponde, el de cliente.
+    if (!stored || stored.role) {
+      return () => {
+        active = false;
+      };
+    }
+
+    void (async () => {
+      let role: UserRole = 'CLIENT';
+      let professionalId: string | null = null;
+
+      try {
+        const profile = await professionalService.getMyProfessionalProfile();
+        role = 'PROFESSIONAL';
+        professionalId = profile.id;
+      } catch {
+        try {
+          await clientProfileService.getMyClientProfile();
+        } catch {
+          // La sesión no corresponde a un perfil válido o el token ya no es válido.
+          return;
+        }
+      }
+
+      if (!active) {
+        return;
+      }
+      const current = authService.getStoredSession();
+      if (!current || current.token !== stored.token) {
+        return;
+      }
+
+      const hydrated: UserSession = {
+        ...stored,
+        role,
+        professionalId: role === 'PROFESSIONAL' ? professionalId : null,
+      };
+      authService.saveSession(hydrated);
+      setUser(hydrated);
+    })();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const persist = useCallback((session: UserSession) => {

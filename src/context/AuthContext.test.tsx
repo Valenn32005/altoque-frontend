@@ -4,8 +4,23 @@ import userEvent from '@testing-library/user-event';
 import { AuthProvider } from './AuthContext';
 import { useAuth } from '../hooks/useAuth';
 import { authService } from '../services/authService';
+import { clientProfileService } from '../services/clientProfile';
+import { professionalService } from '../services/professionalService';
 import { SESSION_STORAGE_KEY, setAuthToken, getAuthToken } from '../services/apiClient';
 import type { LoginResponse, UserSession } from '../types/auth';
+
+vi.mock('../services/professionalService', () => ({
+  professionalService: {
+    getProfessionalProfile: vi.fn(),
+    getMyProfessionalProfile: vi.fn().mockRejectedValue(new Error('not professional')),
+  },
+}));
+
+vi.mock('../services/clientProfile', () => ({
+  clientProfileService: {
+    getMyClientProfile: vi.fn().mockRejectedValue(new Error('not client')),
+  },
+}));
 
 vi.mock('../services/authService', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../services/authService')>();
@@ -29,6 +44,9 @@ const mockAuthService = authService as unknown as {
   saveSession: ReturnType<typeof vi.fn>;
   clearSession: ReturnType<typeof vi.fn>;
 };
+
+const mockGetMyProfessionalProfile = vi.mocked(professionalService.getMyProfessionalProfile);
+const mockGetMyClientProfile = vi.mocked(clientProfileService.getMyClientProfile);
 
 const mockLoginResponse: LoginResponse = {
   id: 1,
@@ -144,6 +162,65 @@ describe('AuthContext', () => {
     renderWithProvider();
 
     await waitFor(() => expect(screen.getByTestId('is-authenticated').textContent).toBe('true'));
+    expect(screen.getByTestId('user-name').textContent).toBe('Juan Pérez');
+  });
+
+  it('completa el rol y professionalId de una sesión vieja de profesional', async () => {
+    const professionalId = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
+    mockAuthService.getStoredSession.mockReturnValue(storedSession);
+    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(storedSession));
+    mockGetMyProfessionalProfile.mockResolvedValueOnce({
+      id: professionalId,
+      fullName: 'Juan Pérez',
+      profileImageUrl: null,
+      trades: [],
+      specialties: [],
+      credentials: [],
+      ratingSummary: { averageRating: 0, totalReviews: 0, hasReviews: false },
+      recentReviews: [],
+      portfolio: [],
+    });
+
+    renderWithProvider();
+
+    await waitFor(() =>
+      expect(mockAuthService.saveSession).toHaveBeenCalledWith(
+        expect.objectContaining({
+          role: 'PROFESSIONAL',
+          professionalId,
+        }),
+      ),
+    );
+    expect(screen.getByTestId('user-name').textContent).toBe('Juan Pérez');
+  });
+
+  it('completa el rol de una sesión vieja de cliente', async () => {
+    mockAuthService.getStoredSession.mockReturnValue(storedSession);
+    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(storedSession));
+    mockGetMyClientProfile.mockResolvedValueOnce({
+      clientId: 1,
+      fullName: 'Juan Pérez',
+      phone: '+541112345678',
+      avatarUrl: null,
+      approximateZone: 'Palermo, CABA',
+      memberSince: '2026-01-10T00:00:00Z',
+      averageRating: 0,
+      totalReviewsCount: 0,
+      totalRequestsCount: 0,
+      completedHiringsCount: 0,
+      reviews: [],
+    });
+
+    renderWithProvider();
+
+    await waitFor(() =>
+      expect(mockAuthService.saveSession).toHaveBeenCalledWith(
+        expect.objectContaining({
+          role: 'CLIENT',
+          professionalId: null,
+        }),
+      ),
+    );
     expect(screen.getByTestId('user-name').textContent).toBe('Juan Pérez');
   });
 

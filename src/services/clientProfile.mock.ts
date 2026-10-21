@@ -125,6 +125,10 @@ export const clientProfileMockService: IClientProfileMockService = {
     };
   },
 
+  async getMyClientProfile(_token?: string): Promise<ClientProfile> { // eslint-disable-line @typescript-eslint/no-unused-vars
+    return this.getMyProfile();
+  },
+
   async getMyProfile(): Promise<ClientProfile> {
     return cloneProfile(currentProfile);
   },

@@ -236,13 +236,13 @@
 
 **Checkpoint**: 100% de tests pasando, typecheck en modo estricto en verde, build de producción exitoso sin errores ni advertencias de lint.
 
-- [ ] T033 Ejecutar verificación estricta de TypeScript y linters en todo el proyecto.
+- [X] T033 Ejecutar verificación estricta de TypeScript y linters en todo el proyecto.
   - **Detalle**: Ejecutar `npm run typecheck` y verificar cero errores de tipos en TypeScript 5 modo estricto. Ejecutar `npm run lint` y corroborar que ningún archivo modificado o nuevo presente errores o advertencias de ESLint.
 
-- [ ] T034 Ejecutar la suite completa de pruebas unitarias y de componentes.
+- [X] T034 Ejecutar la suite completa de pruebas unitarias y de componentes.
   - **Detalle**: Ejecutar `npm test -- --run` asegurando que todos los archivos de test del repositorio (incluyendo tests existentes de US 00 a US 33 y los nuevos de US 29) finalicen con resultado exitoso (100% passed).
 
-- [ ] T035 Ejecutar compilación de producción y validar escenarios manuales del quickstart.
+- [X] T035 Ejecutar compilación de producción y validar escenarios manuales del quickstart.
   - **Detalle**: Ejecutar `npm run build` (`tsc && vite build`) validando que el empaquetado de producción finalice sin errores. Comprobar manualmente contra `quickstart.md` los 5 escenarios (edición cliente, edición profesional, subida y visor de documentos, guardias de ruta y sesión legada sin rol).
 
 ---

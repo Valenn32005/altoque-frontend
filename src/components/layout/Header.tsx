@@ -1,14 +1,66 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 
 export function Header() {
   const { user, isAuthenticated, isInitializing, logout } = useAuth();
   const navigate = useNavigate();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  const toggleMenu = () => {
+    setIsMenuOpen((prev) => !prev);
+  };
+
+  const closeMenu = (returnFocus = false) => {
+    setIsMenuOpen(false);
+    if (returnFocus) {
+      buttonRef.current?.focus();
+    }
+  };
+
+  const handleLogout = () => {
+    closeMenu();
+    logout();
+  };
+
+  useEffect(() => {
+    if (!isMenuOpen) {
+      return;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeMenu(true);
+      }
+    };
+
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        menuRef.current &&
+        !menuRef.current.contains(event.target as Node) &&
+        buttonRef.current &&
+        !buttonRef.current.contains(event.target as Node)
+      ) {
+        closeMenu(false);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('mousedown', handleClickOutside);
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isMenuOpen]);
 
   return (
     <header className="bg-brand-blue text-white shadow-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4">
-        <Link to="/" className="flex items-center gap-2 hover:opacity-95 transition-opacity">
+        <Link to="/" className="flex items-center gap-2 transition-opacity hover:opacity-95">
           <span className="font-heading text-2xl font-bold tracking-tight">AlToque</span>
           <span className="hidden text-sm text-blue-100 sm:inline">Marketplace de Servicios</span>
         </Link>
@@ -34,8 +86,16 @@ export function Header() {
           )}
 
           {!isInitializing && isAuthenticated && user && (
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2">
+            <div className="relative">
+              <button
+                ref={buttonRef}
+                type="button"
+                onClick={toggleMenu}
+                aria-haspopup="menu"
+                aria-expanded={isMenuOpen}
+                aria-label={`Menú de ${user.fullName}`}
+                className="flex items-center gap-2 rounded-full p-1 text-white transition hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/50"
+              >
                 {user.profilePhotoUrl ? (
                   <img
                     src={user.profilePhotoUrl}
@@ -47,15 +107,42 @@ export function Header() {
                     {user.fullName.charAt(0).toUpperCase()}
                   </span>
                 )}
-                <span className="hidden font-medium sm:inline">{user.fullName}</span>
-              </div>
-              <button
-                type="button"
-                onClick={logout}
-                className="rounded-full border border-white/70 px-3 py-1.5 font-medium text-white transition-colors hover:bg-white/10"
-              >
-                Cerrar Sesión
+                <span className="hidden pr-2 font-medium sm:inline">{user.fullName}</span>
               </button>
+
+              {isMenuOpen && (
+                <div
+                  ref={menuRef}
+                  role="menu"
+                  aria-label="Menú de usuario"
+                  className="absolute right-0 top-full z-50 mt-2 w-48 rounded-xl border border-brand-line bg-white p-1.5 text-brand-ink shadow-lg"
+                >
+                  <Link
+                    to="/mi-perfil"
+                    role="menuitem"
+                    onClick={() => closeMenu()}
+                    className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-brand-ink transition hover:bg-brand-soft"
+                  >
+                    Mi perfil
+                  </Link>
+                  <Link
+                    to="/mi-perfil/editar"
+                    role="menuitem"
+                    onClick={() => closeMenu()}
+                    className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-brand-ink transition hover:bg-brand-soft"
+                  >
+                    Editar perfil
+                  </Link>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleLogout}
+                    className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-brand-red transition hover:bg-brand-red-tint"
+                  >
+                    Cerrar sesión
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </nav>

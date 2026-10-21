@@ -101,19 +101,19 @@
 
 **Checkpoint**: Flujos de registro guardan y transmiten el rol; activación de cuenta deriva el rol a `establishSession` (o tolera sesiones legadas sin rol); `Header` despliega el menú interactivo; `ProtectedRoute` redirige o muestra aviso amigable de re-login ante `role === undefined`.
 
-- [ ] T012 [P] Extender `src/services/pendingRegistration.ts` para soportar rol opcional y crear `src/services/pendingRegistration.test.ts`.
+- [X] T012 [P] Extender `src/services/pendingRegistration.ts` para soportar rol opcional y crear `src/services/pendingRegistration.test.ts`.
   - **Detalle**: Agregar `role?: UserRole` a la interfaz `PendingRegistrationUser`. Adaptar `savePendingRegistrationUser` y `consumePendingRegistrationUser` para serializar y deserializar el rol, tolerando pendientes legados guardados sin `role` (devuelven `role: undefined`).
   - **Tests**: Guardar y consumir usuario pendiente con rol `CLIENT`, con rol `PROFESSIONAL`, y consumir registro legado sin rol (compatibilidad retroactiva).
 
-- [ ] T013 Actualizar `src/context/AuthContext.tsx`, los flujos de registro y la activación de cuenta con sus pruebas colocalizadas.
+- [X] T013 Actualizar `src/context/AuthContext.tsx`, los flujos de registro y la activación de cuenta con sus pruebas colocalizadas.
   - **Detalle**: Incorporar `updateSessionUser(updates: Partial<Pick<UserSession, 'fullName' | 'profilePhotoUrl'>>)` al contrato `AuthContextType` e implementación. Extender `EstablishSessionInput` con `role?: UserRole`. Actualizar `ClientRegistrationFlow.tsx` para pasar `role: 'CLIENT'` tanto en `savePendingRegistrationUser` como al llamar a `establishSession`. Actualizar `ProfessionalRegistrationFlow.tsx` para pasar `role: 'PROFESSIONAL'` en ambos puntos. Actualizar `VerifyAccountPage.tsx` para propagar `role: pending.role` a `establishSession` (si el pendiente no tiene rol por haberse guardado antes de este cambio, la sesión se crea tolerando `role === undefined`, quedando cubierta por el aviso de re-login de las vistas de perfil). Actualizar los tests colocalizados `src/context/AuthContext.test.tsx`, `src/pages/VerifyAccountPage.test.tsx` y los tests de registro asociados.
   - **Tests**: `updateSessionUser` actualiza reactivamente el usuario y lo persiste en `localStorage`; `establishSession` propaga el rol correctamente; `VerifyAccountPage` transfiere el rol desde el usuario pendiente; sesiones legadas sin rol se establecen correctamente con `role === undefined`.
 
-- [ ] T014 [P] Implementar `src/components/routing/ProtectedRoute.tsx` y crear `src/components/routing/ProtectedRoute.test.tsx`.
+- [X] T014 [P] Implementar `src/components/routing/ProtectedRoute.tsx` y crear `src/components/routing/ProtectedRoute.test.tsx`.
   - **Detalle**: Componente que valida `isAuthenticated` y `user.role`. Si no está autenticado, redirige a `/login` con `replace: true` (FR-024). Si está autenticado pero `user.role` es `undefined`, renderiza la pantalla informativa con mensaje *"Para ver tu perfil necesitamos que vuelvas a iniciar sesión"* y botón para cerrar sesión e ir a `/login`. Si el rol no está en `allowedRoles`, renderiza *"No tenés permiso para ver esta página"*. Si cumple los requisitos, renderiza `children` u `<Outlet />`.
   - **Tests**: Redirección a `/login` sin sesión, pantalla de re-login ante `role === undefined`, pantalla de permiso denegado ante rol no autorizado, y renderizado exitoso ante rol admitido.
 
-- [ ] T015 [P] Modificar `src/components/layout/Header.tsx` para incorporar el menú de usuario y actualizar `src/components/layout/Header.test.tsx`.
+- [X] T015 [P] Modificar `src/components/layout/Header.tsx` para incorporar el menú de usuario y actualizar `src/components/layout/Header.test.tsx`.
   - **Detalle**: Con sesión activa, hacer que el botón con avatar y nombre despliegue un menú flotante accesible (`role="menu"`) con las opciones "Mi perfil" (enlace a `/mi-perfil`), "Editar perfil" (enlace a `/mi-perfil/editar`) y "Cerrar sesión" (invoca `logout()`) (FR-023). Cerrar el menú automáticamente al hacer clic fuera o presionar la tecla Escape.
   - **Tests**: Apertura del menú, navegación hacia `/mi-perfil` y `/mi-perfil/editar`, cierre con Escape o clic exterior, e invocación de "Cerrar sesión".
 

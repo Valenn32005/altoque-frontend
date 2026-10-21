@@ -49,8 +49,11 @@ function renderHeader(initialPath = '/') {
       <AuthProvider>
         <Header />
         <Routes>
+          <Route path="/" element={<p>marcador-inicio</p>} />
           <Route path="/login" element={<p>marcador-login</p>} />
           <Route path="/registro" element={<p>marcador-registro</p>} />
+          <Route path="/mi-perfil" element={<p>marcador-mi-perfil</p>} />
+          <Route path="/mi-perfil/editar" element={<p>marcador-editar-perfil</p>} />
         </Routes>
       </AuthProvider>
     </MemoryRouter>,
@@ -101,12 +104,16 @@ describe('Header · visitante', () => {
     localStorage.clear();
   });
 
-  it('muestra el botón "Iniciar Sesión" y oculta el logout', async () => {
+  it('muestra el botón "Iniciar Sesión" y oculta cualquier elemento del menú de usuario', async () => {
     renderHeader();
 
     await waitFor(() =>
       expect(screen.getByRole('button', { name: /Iniciar Sesión/i })).toBeInTheDocument(),
     );
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: 'Mi perfil' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: 'Editar perfil' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: /Cerrar sesión/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Cerrar Sesión/i })).not.toBeInTheDocument();
   });
 
@@ -135,24 +142,97 @@ describe('Header · autenticado', () => {
     localStorage.clear();
   });
 
-  it('muestra el nombre del usuario y el botón "Cerrar Sesión"', async () => {
-    renderHeader();
-
-    await waitFor(() => expect(screen.getByText('Juan Pérez')).toBeInTheDocument());
-    expect(screen.getByRole('button', { name: /Cerrar Sesión/i })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Iniciar Sesión/i })).not.toBeInTheDocument();
-  });
-
-  it('limpia la sesión al cerrar sesión', async () => {
+  it('muestra el botón de usuario con avatar y nombre, y despliega el menú con opciones', async () => {
     const user = userEvent.setup();
     renderHeader();
 
     await waitFor(() => expect(screen.getByText('Juan Pérez')).toBeInTheDocument());
-    await user.click(screen.getByRole('button', { name: /Cerrar Sesión/i }));
+    const menuButton = screen.getByRole('button', { name: /Menú de Juan Pérez/i });
+    expect(menuButton).toHaveAttribute('aria-haspopup', 'menu');
+    expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+
+    await user.click(menuButton);
+
+    expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+    const menu = screen.getByRole('menu', { name: 'Menú de usuario' });
+    expect(menu).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'Mi perfil' })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'Editar perfil' })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'Cerrar sesión' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Iniciar Sesión/i })).not.toBeInTheDocument();
+  });
+
+  it('limpia la sesión al seleccionar "Cerrar sesión" dentro del menú', async () => {
+    const user = userEvent.setup();
+    renderHeader();
+
+    await waitFor(() => expect(screen.getByText('Juan Pérez')).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: /Menú de Juan Pérez/i }));
+    await user.click(screen.getByRole('menuitem', { name: 'Cerrar sesión' }));
 
     expect(mockAuthService.clearSession).toHaveBeenCalledTimes(1);
     await waitFor(() =>
       expect(screen.getByRole('button', { name: /Iniciar Sesión/i })).toBeInTheDocument(),
     );
+  });
+
+  it('navega a /mi-perfil y cierra el menú al hacer clic en "Mi perfil"', async () => {
+    const user = userEvent.setup();
+    renderHeader();
+
+    await waitFor(() => expect(screen.getByText('Juan Pérez')).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: /Menú de Juan Pérez/i }));
+
+    const miPerfilLink = screen.getByRole('menuitem', { name: 'Mi perfil' });
+    await user.click(miPerfilLink);
+
+    expect(await screen.findByText('marcador-mi-perfil')).toBeInTheDocument();
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+
+  it('navega a /mi-perfil/editar y cierra el menú al hacer clic en "Editar perfil"', async () => {
+    const user = userEvent.setup();
+    renderHeader();
+
+    await waitFor(() => expect(screen.getByText('Juan Pérez')).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: /Menú de Juan Pérez/i }));
+
+    const editPerfilLink = screen.getByRole('menuitem', { name: 'Editar perfil' });
+    await user.click(editPerfilLink);
+
+    expect(await screen.findByText('marcador-editar-perfil')).toBeInTheDocument();
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+
+  it('cierra el menú al presionar Escape y devuelve el foco al botón de usuario', async () => {
+    const user = userEvent.setup();
+    renderHeader();
+
+    await waitFor(() => expect(screen.getByText('Juan Pérez')).toBeInTheDocument());
+    const menuButton = screen.getByRole('button', { name: /Menú de Juan Pérez/i });
+    await user.click(menuButton);
+
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+
+    await user.keyboard('{Escape}');
+
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(menuButton).toHaveFocus();
+  });
+
+  it('cierra el menú al hacer clic fuera', async () => {
+    const user = userEvent.setup();
+    renderHeader();
+
+    await waitFor(() => expect(screen.getByText('Juan Pérez')).toBeInTheDocument());
+    const menuButton = screen.getByRole('button', { name: /Menú de Juan Pérez/i });
+    await user.click(menuButton);
+
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+
+    await user.click(screen.getByText('Inicio'));
+
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 });

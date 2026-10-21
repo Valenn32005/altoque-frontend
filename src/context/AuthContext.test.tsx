@@ -46,14 +46,24 @@ const storedSession: UserSession = {
 
 /** Componente sonda que expone el contexto de auth para aserciones. */
 function AuthProbe() {
-  const { user, isAuthenticated, isInitializing, login, loginWithGoogle, establishSession, logout } =
-    useAuth();
+  const {
+    user,
+    isAuthenticated,
+    isInitializing,
+    login,
+    loginWithGoogle,
+    establishSession,
+    updateSessionUser,
+    logout,
+  } = useAuth();
 
   return (
     <div>
       <span data-testid="is-authenticated">{String(isAuthenticated)}</span>
       <span data-testid="is-initializing">{String(isInitializing)}</span>
       <span data-testid="user-name">{user?.fullName ?? 'invitado'}</span>
+      <span data-testid="user-role">{user?.role ?? 'sin-rol'}</span>
+      <span data-testid="user-photo">{user?.profilePhotoUrl ?? 'sin-foto'}</span>
       <button onClick={() => void login({ email: 'usuario@ejemplo.com', password: 'Password123#' })}>
         login
       </button>
@@ -69,6 +79,29 @@ function AuthProbe() {
         }
       >
         establish
+      </button>
+      <button
+        onClick={() =>
+          establishSession({
+            id: 2,
+            fullName: 'Pedro Pro',
+            email: 'pedro@ejemplo.com',
+            token: 'jwt-pro',
+            role: 'PROFESSIONAL',
+          })
+        }
+      >
+        establish-role
+      </button>
+      <button
+        onClick={() =>
+          updateSessionUser({
+            fullName: 'Nombre Actualizado',
+            profilePhotoUrl: 'https://cdn.ejemplo.com/nueva.jpg',
+          })
+        }
+      >
+        update-user
       </button>
       <button onClick={logout}>logout</button>
     </div>
@@ -187,8 +220,64 @@ describe('AuthContext', () => {
         profilePhotoUrl: null,
       }),
     );
+    const saved = mockAuthService.saveSession.mock.calls[0][0] as Record<string, unknown>;
+    expect('role' in saved).toBe(false);
+    expect(screen.getByTestId('user-role').textContent).toBe('sin-rol');
     // La clave legada del registro queda sincronizada para el interceptor.
     expect(getAuthToken()).toBe('jwt-registro');
+  });
+
+  it('establishSession con role asigna y persiste el rol especificado', async () => {
+    const user = userEvent.setup();
+
+    renderWithProvider();
+    await waitFor(() =>
+      expect(screen.getByTestId('is-initializing').textContent).toBe('false'),
+    );
+
+    await user.click(screen.getByText('establish-role'));
+
+    await waitFor(() => expect(screen.getByTestId('is-authenticated').textContent).toBe('true'));
+    expect(screen.getByTestId('user-name').textContent).toBe('Pedro Pro');
+    expect(screen.getByTestId('user-role').textContent).toBe('PROFESSIONAL');
+    expect(mockAuthService.saveSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 2,
+        fullName: 'Pedro Pro',
+        role: 'PROFESSIONAL',
+      }),
+    );
+  });
+
+  it('updateSessionUser actualiza el estado y persiste en localStorage (y no hace nada sin sesión)', async () => {
+    const user = userEvent.setup();
+
+    renderWithProvider();
+    await waitFor(() =>
+      expect(screen.getByTestId('is-initializing').textContent).toBe('false'),
+    );
+
+    // Sin sesión activa, no hace nada
+    await user.click(screen.getByText('update-user'));
+    expect(mockAuthService.saveSession).not.toHaveBeenCalled();
+    expect(screen.getByTestId('user-name').textContent).toBe('invitado');
+
+    // Establecemos una sesión
+    await user.click(screen.getByText('establish'));
+    await waitFor(() => expect(screen.getByTestId('user-name').textContent).toBe('Ana Registro'));
+    mockAuthService.saveSession.mockClear();
+
+    // Con sesión activa, actualiza nombre y foto y persiste
+    await user.click(screen.getByText('update-user'));
+    expect(screen.getByTestId('user-name').textContent).toBe('Nombre Actualizado');
+    expect(screen.getByTestId('user-photo').textContent).toBe('https://cdn.ejemplo.com/nueva.jpg');
+    expect(mockAuthService.saveSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 1,
+        fullName: 'Nombre Actualizado',
+        profilePhotoUrl: 'https://cdn.ejemplo.com/nueva.jpg',
+      }),
+    );
   });
 
   it('loginWithGoogle persiste la sesión federada', async () => {

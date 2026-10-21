@@ -6,11 +6,24 @@ import { ProfessionalRegisterPage } from './ProfessionalRegisterPage';
 import { authService } from '../services/authService';
 import { setAuthToken } from '../services/apiClient';
 
-const { mockEstablishSession } = vi.hoisted(() => ({ mockEstablishSession: vi.fn() }));
+const { mockEstablishSession, mockSavePendingRegistrationUser } = vi.hoisted(() => ({
+  mockEstablishSession: vi.fn(),
+  mockSavePendingRegistrationUser: vi.fn(),
+}));
 
 vi.mock('../hooks/useAuth', () => ({
   useAuth: () => ({ establishSession: mockEstablishSession }),
 }));
+
+vi.mock('../services/pendingRegistration', async () => {
+  const actual = await vi.importActual<typeof import('../services/pendingRegistration')>(
+    '../services/pendingRegistration',
+  );
+  return {
+    ...actual,
+    savePendingRegistrationUser: mockSavePendingRegistrationUser,
+  };
+});
 
 vi.mock('../services/apiClient', () => ({
   default: {},
@@ -264,6 +277,69 @@ describe('ProfessionalRegisterPage', () => {
       email: 'ana@example.com',
       message: 'ok',
       verification_required: true,
+    });
+  });
+
+  it('pasa role PROFESSIONAL a savePendingRegistrationUser en el alta con email', async () => {
+    mockedRegisterProfessional.mockResolvedValueOnce({
+      user_id: 101,
+      professional_id: 55,
+      email: 'ana@example.com',
+      message: 'ok',
+      verification_required: true,
+    });
+
+    renderPage();
+    await goToDeclaration();
+    fireEvent.click(screen.getByLabelText('Acepto la declaración jurada'));
+    fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
+
+    await waitFor(() => {
+      expect(mockSavePendingRegistrationUser).toHaveBeenCalledWith({
+        id: 101,
+        fullName: 'Ana Pérez',
+        email: 'ana@example.com',
+        role: 'PROFESSIONAL',
+      });
+    });
+  });
+
+  it('pasa role PROFESSIONAL a establishSession en el alta con Google', async () => {
+    mockedRegisterProfessionalWithGoogle.mockResolvedValueOnce({
+      user_id: 102,
+      professional_id: 56,
+      full_name: 'Martín Gómez',
+      email: 'martin@example.com',
+      access_token: 'jwt-google-professional',
+      message: 'Registro exitoso',
+      verification_required: false,
+    });
+
+    renderPage();
+    await screen.findByRole('heading', { name: 'Datos de cuenta' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Registrarme con Google' }));
+
+    fireEvent.change(screen.getByLabelText('Contraseña'), {
+      target: { value: 'Password1#' },
+    });
+    fireEvent.change(screen.getByLabelText('DNI'), {
+      target: { value: '12345678' },
+    });
+    await selectTrade();
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    await screen.findByRole('heading', { name: 'Un paso más' });
+
+    fireEvent.click(screen.getByLabelText('Acepto la declaración jurada'));
+    fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
+
+    await waitFor(() => {
+      expect(mockEstablishSession).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: 102,
+          role: 'PROFESSIONAL',
+        }),
+      );
     });
   });
 });

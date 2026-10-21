@@ -1,3 +1,5 @@
+import type { UserRole } from '../types/auth';
+
 /**
  * Datos del usuario disponibles al momento del registro por email, que se
  * guardan localmente para completar la sesión cuando el usuario activa la
@@ -8,6 +10,7 @@ export interface PendingRegistrationUser {
   id: number;
   fullName: string;
   email: string;
+  role?: UserRole;
 }
 
 const PENDING_REGISTRATION_KEY = 'al_toque_pending_registration';
@@ -19,7 +22,15 @@ const PENDING_REGISTRATION_KEY = 'al_toque_pending_registration';
  */
 export function savePendingRegistrationUser(user: PendingRegistrationUser): void {
   try {
-    window.localStorage.setItem(PENDING_REGISTRATION_KEY, JSON.stringify(user));
+    const payload: PendingRegistrationUser = {
+      id: user.id,
+      fullName: user.fullName,
+      email: user.email,
+    };
+    if (user.role !== undefined) {
+      payload.role = user.role;
+    }
+    window.localStorage.setItem(PENDING_REGISTRATION_KEY, JSON.stringify(payload));
   } catch {
     // Almacenamiento no disponible (modo privado / cuota excedida).
   }
@@ -52,7 +63,16 @@ export function consumePendingRegistrationUser(): PendingRegistrationUser | null
       return null;
     }
 
-    return { id: candidate.id, fullName: candidate.fullName, email: candidate.email };
+    const result: PendingRegistrationUser = {
+      id: candidate.id,
+      fullName: candidate.fullName,
+      email: candidate.email,
+    };
+    if (candidate.role === 'CLIENT' || candidate.role === 'PROFESSIONAL') {
+      result.role = candidate.role;
+    }
+
+    return result;
   } catch {
     return null;
   }

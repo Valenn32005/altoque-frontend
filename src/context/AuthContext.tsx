@@ -2,7 +2,7 @@ import { createContext, useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react';
 import { authService, toUserSession } from '../services/authService';
 import { setAuthToken } from '../services/apiClient';
-import { isAuthServiceError, type LoginRequest, type UserSession } from '../types/auth';
+import { isAuthServiceError, type LoginRequest, type UserRole, type UserSession } from '../types/auth';
 
 /** Contrato del contexto global de autenticación (`contracts/ui-contracts.md`). */
 export interface AuthContextType {
@@ -18,6 +18,8 @@ export interface AuthContextType {
    * (Google) o activar la cuenta desde el enlace de verificación.
    */
   establishSession: (input: EstablishSessionInput) => void;
+  /** Actualiza los datos editables del usuario autenticado en la sesión activa y en storage. */
+  updateSessionUser: (updates: Partial<Pick<UserSession, 'fullName' | 'profilePhotoUrl'>>) => void;
   logout: () => void;
 }
 
@@ -28,6 +30,7 @@ export interface EstablishSessionInput {
   email: string;
   profilePhotoUrl?: string | null;
   token: string;
+  role?: UserRole;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -80,10 +83,16 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const establishSession = useCallback((input: EstablishSessionInput) => {
     const session: UserSession = {
-      ...input,
+      id: input.id,
+      fullName: input.fullName,
+      email: input.email,
       profilePhotoUrl: input.profilePhotoUrl ?? null,
+      token: input.token,
       authenticatedAt: Date.now(),
     };
+    if (input.role !== undefined) {
+      session.role = input.role;
+    }
     authService.saveSession(session);
     // Sincroniza la clave legada del registro con la sesión persistida, de modo
     // que `apiClient.getAuthToken` resuelva el token vigente sea cual sea el
@@ -91,6 +100,21 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setAuthToken(session.token);
     setUser(session);
   }, []);
+
+  const updateSessionUser = useCallback(
+    (updates: Partial<Pick<UserSession, 'fullName' | 'profilePhotoUrl'>>) => {
+      if (!user) {
+        return;
+      }
+      const updated: UserSession = {
+        ...user,
+        ...updates,
+      };
+      authService.saveSession(updated);
+      setUser(updated);
+    },
+    [user],
+  );
 
   const logout = useCallback(() => {
     authService.clearSession();
@@ -109,9 +133,19 @@ export function AuthProvider({ children }: AuthProviderProps) {
       login,
       loginWithGoogle,
       establishSession,
+      updateSessionUser,
       logout,
     }),
-    [user, isInitializing, isAuthenticating, login, loginWithGoogle, establishSession, logout],
+    [
+      user,
+      isInitializing,
+      isAuthenticating,
+      login,
+      loginWithGoogle,
+      establishSession,
+      updateSessionUser,
+      logout,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

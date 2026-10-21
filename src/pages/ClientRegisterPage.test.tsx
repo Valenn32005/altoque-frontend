@@ -5,11 +5,24 @@ import { ClientRegisterPage } from './ClientRegisterPage';
 import { authService } from '../services/authService';
 import { setAuthToken } from '../services/apiClient';
 
-const { mockEstablishSession } = vi.hoisted(() => ({ mockEstablishSession: vi.fn() }));
+const { mockEstablishSession, mockSavePendingRegistrationUser } = vi.hoisted(() => ({
+  mockEstablishSession: vi.fn(),
+  mockSavePendingRegistrationUser: vi.fn(),
+}));
 
 vi.mock('../hooks/useAuth', () => ({
   useAuth: () => ({ establishSession: mockEstablishSession }),
 }));
+
+vi.mock('../services/pendingRegistration', async () => {
+  const actual = await vi.importActual<typeof import('../services/pendingRegistration')>(
+    '../services/pendingRegistration',
+  );
+  return {
+    ...actual,
+    savePendingRegistrationUser: mockSavePendingRegistrationUser,
+  };
+});
 
 vi.mock('../services/apiClient', () => ({
   default: {},
@@ -220,5 +233,65 @@ describe('ClientRegisterPage', () => {
     expect(screen.queryByText('Technical backend message')).not.toBeInTheDocument();
     expect(screen.getByLabelText('DNI')).toHaveValue('12345678');
     expect(screen.getByLabelText('Email')).toHaveValue('juan.perez@example.com');
+  });
+
+  it('pasa role CLIENT a savePendingRegistrationUser en el alta con email', async () => {
+    mockedRegisterClient.mockResolvedValueOnce({
+      user_id: 42,
+      message: 'Registro exitoso',
+    });
+
+    renderPage();
+    fillValidFields();
+    fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
+
+    await waitFor(() => {
+      expect(mockSavePendingRegistrationUser).toHaveBeenCalledWith({
+        id: 42,
+        fullName: 'Juan Pérez',
+        email: 'juan.perez@example.com',
+        role: 'CLIENT',
+      });
+    });
+  });
+
+  it('pasa role CLIENT a establishSession en el alta con Google', async () => {
+    vi.stubEnv('VITE_GOOGLE_CLIENT_ID', 'test-client-id');
+    const google = installGoogle();
+    mockedRegisterWithGoogle.mockResolvedValueOnce({
+      user_id: 202,
+      full_name: 'Martín Gómez',
+      email: 'martin@example.com',
+      profile_photo_url: 'https://lh3.googleusercontent.com/photo.jpg',
+      access_token: 'jwt-google-client',
+    });
+
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: 'Registrarme con Google' }));
+
+    await waitFor(() => {
+      expect(google.initialize).toHaveBeenCalled();
+    });
+
+    await act(async () => {
+      google.deliverCredential();
+    });
+
+    fireEvent.change(screen.getByLabelText('Contraseña'), {
+      target: { value: 'Password123#' },
+    });
+    fireEvent.change(screen.getByLabelText('DNI'), {
+      target: { value: '12345678' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
+
+    await waitFor(() => {
+      expect(mockEstablishSession).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: 202,
+          role: 'CLIENT',
+        }),
+      );
+    });
   });
 });

@@ -232,4 +232,30 @@ describe('VerifyAccountPage', () => {
       ),
     ).toBeInTheDocument();
   });
+
+  it('establece la sesión propagando el role del registro pendiente cuando existe', async () => {
+    savePendingRegistrationUser({
+      id: 8,
+      fullName: 'María Profesional',
+      email: 'maria@example.com',
+      role: 'PROFESSIONAL',
+    });
+    mockedVerifyEmail.mockResolvedValueOnce({
+      message: 'Email verificado exitosamente',
+      accessToken: 'jwt-pro-verify',
+    });
+
+    renderPage('/verificar-cuenta?token=pro-token');
+
+    expect(
+      await screen.findByRole('heading', { name: '¡Cuenta verificada!' }),
+    ).toBeInTheDocument();
+    expect(mockEstablishSession).toHaveBeenCalledWith({
+      id: 8,
+      fullName: 'María Profesional',
+      email: 'maria@example.com',
+      token: 'jwt-pro-verify',
+      role: 'PROFESSIONAL',
+    });
+  });
 });

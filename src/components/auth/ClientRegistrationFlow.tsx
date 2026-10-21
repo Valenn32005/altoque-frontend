@@ -32,6 +32,7 @@ export function ClientRegistrationFlow() {
         id: response.user_id,
         fullName: values.full_name,
         email: values.email,
+        role: 'CLIENT',
       });
       setRegisteredEmail(values.email);
       setIsActiveAccount(false);
@@ -52,6 +53,7 @@ export function ClientRegistrationFlow() {
         email: response.email,
         profilePhotoUrl: response.profile_photo_url ?? null,
         token: response.access_token,
+        role: 'CLIENT',
       });
       setRegisteredEmail(response.email);
       setIsActiveAccount(true);

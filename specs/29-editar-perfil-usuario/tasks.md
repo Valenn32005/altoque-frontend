@@ -145,11 +145,11 @@
 
 **Checkpoint**: El cliente puede consultar sus datos y modificarlos (nombre obligatorio, teléfono, ubicación, foto URL); los campos vacíos limpian datos y el email se exhibe en solo lectura.
 
-- [ ] T019 [P] [US1] Implementar `src/components/profile/ClientProfileCard.tsx` y su prueba en `src/components/profile/ClientProfileCard.test.tsx`.
+- [X] T019 [P] [US1] Implementar `src/components/profile/ClientProfileCard.tsx` y su prueba en `src/components/profile/ClientProfileCard.test.tsx`.
   - **Detalle**: Renderizar cabecera con avatar, nombre, teléfono (o "Sin completar"), ubicación (o "Sin completar"), fecha de miembro, resumen de calificaciones, métricas de actividad (solicitudes y contrataciones) y lista de reseñas. Incluir botón "Editar perfil" que navega a `/mi-perfil/editar`. Basado estrictamente en `AlToque_flujo_completo_v2.html`.
   - **Tests**: Renderizado completo de datos, visualización de "Sin completar" cuando faltan teléfono o zona, estado sin reseñas y navegación a edición.
 
-- [ ] T020 [US1] Implementar `src/components/profile/edit/ClientProfileEditForm.tsx` y su prueba en `src/components/profile/edit/ClientProfileEditForm.test.tsx`.
+- [X] T020 [US1] Implementar `src/components/profile/edit/ClientProfileEditForm.tsx` y su prueba en `src/components/profile/edit/ClientProfileEditForm.test.tsx`.
   - **Detalle**: Formulario de edición: avatar con preview por URL, campo `full_name` obligatorio con asterisco (validación en cliente contra vacío o puros espacios, máx. 255), campo `email` en solo lectura con nota aclaratoria tomada de `UserSession.email` (FR-010), campos opcionales `phone` (máx. 30), `location_zone` (máx. 150) y `profile_photo_url` (máx. 512). Si el usuario vacía un campo opcional, enviar `""`. Botón "Guardar cambios" con estado guardando deshabilitado con spinner/texto de progreso (FR-025), banner de error accesible y mensaje de éxito "Cambios guardados." (FR-001, FR-003, FR-008, FR-009).
   - **Tests**: Guardado exitoso, validación que bloquea `full_name` vacío con mensaje "El nombre no puede quedar vacío.", envío de cadena vacía al limpiar campos opcionales, email deshabilitado, y botón deshabilitado durante submit.
 

@@ -29,12 +29,13 @@ describe('portfolioMockService', () => {
     portfolioMockService.reset();
   });
 
-  it('inicia con 3 fotos, una sin título y displayOrder desde 0', async () => {
-    const items = await portfolioMockService.list();
+  it('inicia con 2 trabajos y sus galerías, con displayOrder desde 0', async () => {
+    const works = await portfolioMockService.list();
 
-    expect(items).toHaveLength(3);
-    expect(items.map((item) => item.displayOrder)).toEqual([0, 1, 2]);
-    expect(items.some((item) => item.title === null)).toBe(true);
+    expect(works).toHaveLength(2);
+    expect(works.map((work) => work.displayOrder)).toEqual([0, 1]);
+    expect(works.some((work) => work.title === null)).toBe(true);
+    expect(works.map((work) => work.photos.length)).toEqual([2, 1]);
   });
 
   it('devuelve una copia nueva en cada listado', async () => {
@@ -43,6 +44,7 @@ describe('portfolioMockService', () => {
 
     expect(firstList).not.toBe(secondList);
     expect(firstList).toEqual(secondList);
+    expect(firstList[0].photos).not.toBe(secondList[0].photos);
   });
 
   it('expone los stubs de object URLs en jsdom', () => {
@@ -54,9 +56,9 @@ describe('portfolioMockService', () => {
     URL.revokeObjectURL(url);
   });
 
-  it('crea una foto válida al final con imageUrl de object URL', async () => {
+  it('crea un trabajo con su primera foto al final', async () => {
     const created = await portfolioMockService.create({
-      file: makeFile('foto.png', 'image/png'),
+      files: [makeFile('foto.png', 'image/png')],
       title: '  Trabajo nuevo  ',
       description: '  Descripción nueva  ',
     });
@@ -64,19 +66,50 @@ describe('portfolioMockService', () => {
     expect(created).toMatchObject({
       title: 'Trabajo nuevo',
       description: 'Descripción nueva',
-      displayOrder: 3,
+      displayOrder: 2,
     });
-    expect(created.imageUrl).toMatch(/^blob:mock-url-/);
+    expect(created.photos).toHaveLength(1);
+    expect(created.photos[0].imageUrl).toMatch(/^blob:mock-url-/);
+    expect(created.photos[0].displayOrder).toBe(0);
     expect(isValidUuid(created.id)).toBe(true);
 
-    const items = await portfolioMockService.list();
-    expect(items).toHaveLength(4);
-    expect(items[3]).toEqual(created);
+    const works = await portfolioMockService.list();
+    expect(works).toHaveLength(3);
+    expect(works[2]).toEqual(created);
   });
 
-  it('normaliza textos vacíos a null al crear una foto', async () => {
+  it('crea un trabajo con varias fotos en un solo paso', async () => {
     const created = await portfolioMockService.create({
-      file: makeFile(),
+      files: [
+        makeFile('foto-1.jpg'),
+        makeFile('foto-2.jpg'),
+        makeFile('foto-3.jpg'),
+      ],
+      title: 'Trabajo múltiple',
+    });
+
+    expect(created.photos).toHaveLength(3);
+    expect(created.photos.map((photo) => photo.displayOrder)).toEqual([0, 1, 2]);
+    expect(created.photos.every((photo) => /^blob:mock-url-/.test(photo.imageUrl))).toBe(true);
+  });
+
+  it('rechaza más de 5 fotos al crear un trabajo', async () => {
+    const error = await getRejectedError(
+      portfolioMockService.create({
+        files: Array.from({ length: 6 }, (_, index) => makeFile(`foto-${index}.jpg`)),
+      }),
+    );
+
+    expect(error).toMatchObject({
+      code: 'LIMIT_REACHED',
+      statusCode: 409,
+      isNetworkError: false,
+    });
+  });
+
+  it('normaliza textos vacíos a null al crear un trabajo', async () => {
+    const created = await portfolioMockService.create({
+      files: [makeFile()],
       title: '   ',
       description: '',
     });
@@ -85,12 +118,37 @@ describe('portfolioMockService', () => {
     expect(created.description).toBeNull();
   });
 
-  it('rechaza una sexta foto con LIMIT_REACHED', async () => {
-    await portfolioMockService.create({ file: makeFile(), title: 'Foto 4' });
-    await portfolioMockService.create({ file: makeFile(), title: 'Foto 5' });
+  it('rechaza un quinto trabajo con LIMIT_REACHED', async () => {
+    await portfolioMockService.create({ files: [makeFile()], title: 'Trabajo 3' });
+    await portfolioMockService.create({ files: [makeFile()], title: 'Trabajo 4' });
 
     const error = await getRejectedError(
-      portfolioMockService.create({ file: makeFile(), title: 'Foto 6' }),
+      portfolioMockService.create({ files: [makeFile()], title: 'Trabajo 5' }),
+    );
+
+    expect(error).toMatchObject({
+      code: 'LIMIT_REACHED',
+      statusCode: 409,
+      isNetworkError: false,
+    });
+  });
+
+  it('agrega fotos a un trabajo y rechaza la sexta', async () => {
+    const [work] = await portfolioMockService.list();
+
+    await portfolioMockService.addPhoto(work.id, { file: makeFile() });
+    await portfolioMockService.addPhoto(work.id, { file: makeFile() });
+    await portfolioMockService.addPhoto(work.id, { file: makeFile() });
+
+    const updated = (await portfolioMockService.list()).find(
+      (candidate) => candidate.id === work.id,
+    );
+
+    expect(updated?.photos).toHaveLength(5);
+    expect(updated?.photos.map((photo) => photo.displayOrder)).toEqual([0, 1, 2, 3, 4]);
+
+    const error = await getRejectedError(
+      portfolioMockService.addPhoto(work.id, { file: makeFile() }),
     );
 
     expect(error).toMatchObject({
@@ -102,7 +160,7 @@ describe('portfolioMockService', () => {
 
   it('rechaza un formato inválido con INVALID_FORMAT', async () => {
     const error = await getRejectedError(
-      portfolioMockService.create({ file: makeFile('foto.gif', 'image/gif') }),
+      portfolioMockService.create({ files: [makeFile('foto.gif', 'image/gif')] }),
     );
 
     expect(error).toMatchObject({
@@ -115,7 +173,7 @@ describe('portfolioMockService', () => {
   it('rechaza un archivo mayor a 5 MB con FILE_TOO_LARGE', async () => {
     const error = await getRejectedError(
       portfolioMockService.create({
-        file: makeFile('foto.png', 'image/png', MAX_FILE_SIZE_BYTES + 1),
+        files: [makeFile('foto.png', 'image/png', MAX_FILE_SIZE_BYTES + 1)],
       }),
     );
 
@@ -129,7 +187,7 @@ describe('portfolioMockService', () => {
   it('rechaza un archivo vacío con VALIDATION_ERROR', async () => {
     const error = await getRejectedError(
       portfolioMockService.create({
-        file: makeFile('foto.jpg', 'image/jpeg', 0),
+        files: [makeFile('foto.jpg', 'image/jpeg', 0)],
       }),
     );
 
@@ -143,7 +201,7 @@ describe('portfolioMockService', () => {
   it('rechaza textos de más de 200 caracteres con VALIDATION_ERROR', async () => {
     const error = await getRejectedError(
       portfolioMockService.create({
-        file: makeFile(),
+        files: [makeFile()],
         title: 'a'.repeat(MAX_TEXT_LENGTH + 1),
       }),
     );
@@ -156,8 +214,8 @@ describe('portfolioMockService', () => {
   });
 
   it('actualiza textos normalizados y borra con cadena vacía', async () => {
-    const initialItems = await portfolioMockService.list();
-    const target = initialItems[1];
+    const initialWorks = await portfolioMockService.list();
+    const target = initialWorks[1];
 
     const updated = await portfolioMockService.update(target.id, {
       title: '  Título actualizado  ',
@@ -171,13 +229,13 @@ describe('portfolioMockService', () => {
       displayOrder: target.displayOrder,
     });
 
-    const items = await portfolioMockService.list();
-    expect(items[1]).toEqual(updated);
+    const works = await portfolioMockService.list();
+    expect(works[1]).toEqual(updated);
   });
 
   it('mantiene los campos cuando el payload recibe null', async () => {
-    const initialItems = await portfolioMockService.list();
-    const target = initialItems[0];
+    const initialWorks = await portfolioMockService.list();
+    const target = initialWorks[0];
 
     const updated = await portfolioMockService.update(target.id, {
       title: null,
@@ -189,10 +247,10 @@ describe('portfolioMockService', () => {
   });
 
   it('rechaza textos de más de 200 caracteres al actualizar', async () => {
-    const items = await portfolioMockService.list();
+    const works = await portfolioMockService.list();
 
     const error = await getRejectedError(
-      portfolioMockService.update(items[0].id, {
+      portfolioMockService.update(works[0].id, {
         title: 'a'.repeat(MAX_TEXT_LENGTH + 1),
         description: null,
       }),
@@ -205,7 +263,7 @@ describe('portfolioMockService', () => {
     });
   });
 
-  it('rechaza actualizar una foto inexistente con NOT_FOUND', async () => {
+  it('rechaza actualizar un trabajo inexistente con NOT_FOUND', async () => {
     const error = await getRejectedError(
       portfolioMockService.update(foreignId, { title: 'Título', description: null }),
     );
@@ -219,7 +277,10 @@ describe('portfolioMockService', () => {
 
   it('rechaza actualizar con un ID inválido', async () => {
     const error = await getRejectedError(
-      portfolioMockService.update('no-es-un-uuid', { title: 'Título', description: null }),
+      portfolioMockService.update('no-es-un-uuid', {
+        title: 'Título',
+        description: null,
+      }),
     );
 
     expect(error).toMatchObject({
@@ -229,22 +290,19 @@ describe('portfolioMockService', () => {
     });
   });
 
-  it('elimina una foto y recompacta displayOrder desde 0', async () => {
-    const initialItems = await portfolioMockService.list();
-    const removedId = initialItems[1].id;
+  it('elimina un trabajo y recompacta displayOrder desde 0', async () => {
+    const initialWorks = await portfolioMockService.list();
+    const removedId = initialWorks[1].id;
 
     await portfolioMockService.remove(removedId);
 
-    const items = await portfolioMockService.list();
-    expect(items).toHaveLength(2);
-    expect(items.map((item) => item.id)).toEqual([
-      initialItems[0].id,
-      initialItems[2].id,
-    ]);
-    expect(items.map((item) => item.displayOrder)).toEqual([0, 1]);
+    const works = await portfolioMockService.list();
+    expect(works).toHaveLength(1);
+    expect(works.map((work) => work.id)).toEqual([initialWorks[0].id]);
+    expect(works.map((work) => work.displayOrder)).toEqual([0]);
   });
 
-  it('rechaza eliminar una foto inexistente con NOT_FOUND', async () => {
+  it('rechaza eliminar un trabajo inexistente con NOT_FOUND', async () => {
     const error = await getRejectedError(portfolioMockService.remove(foreignId));
 
     expect(error).toMatchObject({
@@ -264,25 +322,63 @@ describe('portfolioMockService', () => {
     });
   });
 
-  it('reordena una lista completa y actualiza displayOrder desde 0', async () => {
-    const initialItems = await portfolioMockService.list();
-    const reversedItems = [...initialItems].reverse();
-    const reorderedIds = reversedItems.map((item) => item.id);
+  it('elimina una foto y recompacta su orden dentro del trabajo', async () => {
+    const initialWorks = await portfolioMockService.list();
+    const target = initialWorks[0];
+    const removedPhotoId = target.photos[0].id;
 
-    const reordered = await portfolioMockService.reorder(reorderedIds);
+    await portfolioMockService.removePhoto(target.id, removedPhotoId);
 
-    expect(reordered.map((item) => item.id)).toEqual(reorderedIds);
-    expect(reordered.map((item) => item.displayOrder)).toEqual([0, 1, 2]);
-
-    const items = await portfolioMockService.list();
-    expect(items.map((item) => item.id)).toEqual(reorderedIds);
+    const updated = (await portfolioMockService.list()).find(
+      (work) => work.id === target.id,
+    );
+    expect(updated?.photos).toHaveLength(1);
+    expect(updated?.photos[0].id).toBe(target.photos[1].id);
+    expect(updated?.photos[0].displayOrder).toBe(0);
   });
 
-  it('rechaza reorder con IDs faltantes', async () => {
-    const items = await portfolioMockService.list();
+  it('rechaza eliminar una foto inexistente con NOT_FOUND', async () => {
+    const [work] = await portfolioMockService.list();
 
     const error = await getRejectedError(
-      portfolioMockService.reorder(items.slice(0, 2).map((item) => item.id)),
+      portfolioMockService.removePhoto(work.id, foreignId),
+    );
+
+    expect(error).toMatchObject({
+      code: 'NOT_FOUND',
+      statusCode: 404,
+      isNetworkError: false,
+    });
+  });
+
+  it('reordena trabajos y actualiza displayOrder desde 0', async () => {
+    const initialWorks = await portfolioMockService.list();
+    const reversedIds = [...initialWorks].reverse().map((work) => work.id);
+
+    const reordered = await portfolioMockService.reorder(reversedIds);
+
+    expect(reordered.map((work) => work.id)).toEqual(reversedIds);
+    expect(reordered.map((work) => work.displayOrder)).toEqual([0, 1]);
+
+    const works = await portfolioMockService.list();
+    expect(works.map((work) => work.id)).toEqual(reversedIds);
+  });
+
+  it('reordena fotos dentro de un trabajo', async () => {
+    const [work] = await portfolioMockService.list();
+    const reversedIds = [...work.photos].reverse().map((photo) => photo.id);
+
+    const updated = await portfolioMockService.reorderPhotos(work.id, reversedIds);
+
+    expect(updated.photos.map((photo) => photo.id)).toEqual(reversedIds);
+    expect(updated.photos.map((photo) => photo.displayOrder)).toEqual([0, 1]);
+  });
+
+  it('rechaza reorder de trabajos con IDs faltantes', async () => {
+    const works = await portfolioMockService.list();
+
+    const error = await getRejectedError(
+      portfolioMockService.reorder(works.slice(0, 1).map((work) => work.id)),
     );
 
     expect(error).toMatchObject({
@@ -293,10 +389,10 @@ describe('portfolioMockService', () => {
   });
 
   it('rechaza reorder con IDs duplicados', async () => {
-    const items = await portfolioMockService.list();
+    const works = await portfolioMockService.list();
 
     const error = await getRejectedError(
-      portfolioMockService.reorder([items[0].id, items[0].id, items[2].id]),
+      portfolioMockService.reorder([works[0].id, works[0].id]),
     );
 
     expect(error).toMatchObject({
@@ -307,10 +403,10 @@ describe('portfolioMockService', () => {
   });
 
   it('rechaza reorder con IDs ajenos o inexistentes', async () => {
-    const items = await portfolioMockService.list();
+    const works = await portfolioMockService.list();
 
     const error = await getRejectedError(
-      portfolioMockService.reorder([items[0].id, items[1].id, foreignId]),
+      portfolioMockService.reorder([works[0].id, foreignId]),
     );
 
     expect(error).toMatchObject({
@@ -321,10 +417,10 @@ describe('portfolioMockService', () => {
   });
 
   it('rechaza reorder con un ID mal formado', async () => {
-    const items = await portfolioMockService.list();
+    const works = await portfolioMockService.list();
 
     const error = await getRejectedError(
-      portfolioMockService.reorder([items[0].id, items[1].id, 'no-es-un-uuid']),
+      portfolioMockService.reorder([works[0].id, 'no-es-un-uuid']),
     );
 
     expect(error).toMatchObject({
@@ -334,26 +430,30 @@ describe('portfolioMockService', () => {
     });
   });
 
-  it('acepta reorder vacío cuando no quedan fotos', async () => {
-    const items = await portfolioMockService.list();
+  it('rechaza reorder de fotos con IDs faltantes', async () => {
+    const [work] = await portfolioMockService.list();
 
-    for (const item of items) {
-      await portfolioMockService.remove(item.id);
-    }
+    const error = await getRejectedError(
+      portfolioMockService.reorderPhotos(work.id, [work.photos[0].id]),
+    );
 
-    await expect(portfolioMockService.reorder([])).resolves.toEqual([]);
+    expect(error).toMatchObject({
+      code: 'VALIDATION_ERROR',
+      statusCode: 400,
+      isNetworkError: false,
+    });
   });
 
   it('reset vuelve al estado inicial', async () => {
-    const initialItems = await portfolioMockService.list();
-    await portfolioMockService.create({ file: makeFile(), title: 'Extra' });
-    await portfolioMockService.remove(initialItems[0].id);
+    const initialWorks = await portfolioMockService.list();
+    await portfolioMockService.create({ files: [makeFile()], title: 'Extra' });
+    await portfolioMockService.remove(initialWorks[0].id);
 
     portfolioMockService.reset();
 
-    const items = await portfolioMockService.list();
-    expect(items).toHaveLength(3);
-    expect(items.map((item) => item.id)).toEqual(initialItems.map((item) => item.id));
-    expect(items.map((item) => item.displayOrder)).toEqual([0, 1, 2]);
+    const works = await portfolioMockService.list();
+    expect(works).toHaveLength(2);
+    expect(works.map((work) => work.id)).toEqual(initialWorks.map((work) => work.id));
+    expect(works.map((work) => work.displayOrder)).toEqual([0, 1]);
   });
 });

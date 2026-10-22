@@ -12,6 +12,8 @@ export const LOCATION_ZONE_MAX_LENGTH = 150;
 export const CREDENTIAL_TITLE_MAX_LENGTH = 150;
 export const CREDENTIAL_ISSUER_MAX_LENGTH = 150;
 export const CREDENTIAL_LICENSE_NUMBER_MAX_LENGTH = 100;
+export const CREDENTIAL_YEAR_MIN = 1900;
+export const CREDENTIAL_YEAR_MAX = 2100;
 
 export const ALLOWED_DOCUMENT_EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png'] as const;
 export const ALLOWED_DOCUMENT_MIME_TYPES = [
@@ -29,7 +31,6 @@ export const ALLOWED_PROFILE_PHOTO_MIME_TYPES = ['image/jpeg', 'image/png'] as c
 
 export const VALID_CREDENTIAL_TYPES: readonly CredentialType[] = [
   'OFFICIAL_LICENSE',
-  'SWORN_STATEMENT',
   'TECHNICAL_CERTIFICATION',
 ] as const;
 
@@ -40,6 +41,7 @@ export interface ProfileValidationResult {
     | 'TEXT_TOO_LONG'
     | 'INVALID_URL'
     | 'INVALID_TYPE'
+    | 'INVALID_YEAR'
     | 'EMPTY_FILE'
     | 'INVALID_FORMAT'
     | 'FILE_TOO_LARGE';
@@ -230,6 +232,30 @@ export function validateCredentialLicenseNumber(
       valid: false,
       code: 'TEXT_TOO_LONG',
       message: `La matrícula no puede superar los ${CREDENTIAL_LICENSE_NUMBER_MAX_LENGTH} caracteres.`,
+    };
+  }
+
+  return { valid: true };
+}
+
+/** Valida el año de emisión (opcional; si se provee, entero entre 1900 y 2100). */
+export function validateCredentialYear(
+  value?: string | number | null,
+): ProfileValidationResult {
+  if (value === undefined || value === null || String(value).trim().length === 0) {
+    return { valid: true };
+  }
+
+  const parsed = typeof value === 'number' ? value : Number(value);
+  if (
+    !Number.isInteger(parsed) ||
+    parsed < CREDENTIAL_YEAR_MIN ||
+    parsed > CREDENTIAL_YEAR_MAX
+  ) {
+    return {
+      valid: false,
+      code: 'INVALID_YEAR',
+      message: `El año debe ser un número entero entre ${CREDENTIAL_YEAR_MIN} y ${CREDENTIAL_YEAR_MAX}.`,
     };
   }
 

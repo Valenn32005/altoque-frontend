@@ -7,6 +7,7 @@ import { ClientProfileEditForm } from '../components/profile/edit/ClientProfileE
 import { ProfessionalProfileEditForm } from '../components/profile/edit/ProfessionalProfileEditForm';
 import { CredentialsEditList } from '../components/profile/edit/CredentialsEditList';
 import { CredentialFormModal } from '../components/profile/edit/CredentialFormModal';
+import { CredentialDeleteDialog } from '../components/profile/edit/CredentialDeleteDialog';
 import { DocumentUploadModal } from '../components/profile/edit/DocumentUploadModal';
 import { DocumentViewerModal } from '../components/profile/DocumentViewerModal';
 import type {
@@ -25,14 +26,45 @@ function EditProfessionalProfileView() {
   const docHook = useCredentialDocument();
 
   const [isCredentialModalOpen, setIsCredentialModalOpen] = useState(false);
+  const [credentialToEdit, setCredentialToEdit] = useState<Credential | null>(null);
+  const [credentialToDelete, setCredentialToDelete] = useState<Credential | null>(null);
   const [credentialForUpload, setCredentialForUpload] = useState<Credential | null>(null);
   const [viewingCredentialTitle, setViewingCredentialTitle] = useState('Comprobante de credencial');
   const [isDocViewerOpen, setIsDocViewerOpen] = useState(false);
 
-  const { profile, addCredential, uploadDocument } = proHook;
+  const { profile, addCredential, updateCredential, deleteCredential, uploadDocument } = proHook;
 
-  const handleAddCredential = async (data: CreateCredentialRequest) => {
+  const handleOpenCreateCredential = () => {
+    setCredentialToEdit(null);
+    setIsCredentialModalOpen(true);
+  };
+
+  const handleOpenEditCredential = (credential: Credential) => {
+    setCredentialToEdit(credential);
+    setIsCredentialModalOpen(true);
+  };
+
+  const handleCloseCredentialModal = () => {
+    setIsCredentialModalOpen(false);
+    setCredentialToEdit(null);
+  };
+
+  const handleSaveCredential = async (data: CreateCredentialRequest) => {
+    if (credentialToEdit) {
+      return await updateCredential(credentialToEdit.id, data);
+    }
     return await addCredential(data);
+  };
+
+  const handleConfirmDeleteCredential = async () => {
+    if (!credentialToDelete) {
+      return;
+    }
+
+    const deleted = await deleteCredential(credentialToDelete.id);
+    if (deleted) {
+      setCredentialToDelete(null);
+    }
   };
 
   const handleUploadDocument = async (credentialId: string, file: File) => {
@@ -59,21 +91,32 @@ function EditProfessionalProfileView() {
         onCancel={() => navigate('/mi-perfil')}
       />
 
-      {/* Lista de credenciales técnicas y gestión documental */}
+      {/* Certificaciones y matrículas en formato de tarjetas de texto */}
       <CredentialsEditList
         credentials={profile?.credentials ?? []}
-        onAddCredentialClick={() => setIsCredentialModalOpen(true)}
+        onAddCredentialClick={handleOpenCreateCredential}
+        onEditCredentialClick={handleOpenEditCredential}
+        onDeleteCredentialClick={(cred) => setCredentialToDelete(cred)}
         onUploadDocumentClick={(cred) => setCredentialForUpload(cred)}
         onViewDocumentClick={handleViewDocument}
         disabled={proHook.isSubmitting}
       />
 
-      {/* Modal para declarar nueva credencial */}
+      {/* Modal para crear o editar una certificación o matrícula */}
       <CredentialFormModal
         isOpen={isCredentialModalOpen}
-        onClose={() => setIsCredentialModalOpen(false)}
-        onSubmit={handleAddCredential}
+        credential={credentialToEdit}
+        onClose={handleCloseCredentialModal}
+        onSubmit={handleSaveCredential}
         isSubmitting={proHook.isSubmitting}
+      />
+
+      {/* Confirmación de eliminación */}
+      <CredentialDeleteDialog
+        credential={credentialToDelete}
+        isDeleting={proHook.isSubmitting}
+        onCancel={() => setCredentialToDelete(null)}
+        onConfirm={handleConfirmDeleteCredential}
       />
 
       {/* Modal para subir comprobante respaldatorio */}

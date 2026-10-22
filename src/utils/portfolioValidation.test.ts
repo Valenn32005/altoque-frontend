@@ -1,10 +1,13 @@
 import {
   MAX_FILE_SIZE_BYTES,
-  MAX_PORTFOLIO_ITEMS,
+  MAX_PHOTOS_PER_WORK,
+  MAX_PORTFOLIO_WORKS,
   MAX_TEXT_LENGTH,
   normalizePortfolioText,
   validatePortfolioFile,
+  validatePortfolioFiles,
   validatePortfolioText,
+  validatePortfolioWorkLimit,
   validateReorder,
 } from './portfolioValidation';
 
@@ -83,14 +86,69 @@ describe('validatePortfolioFile', () => {
     });
   });
 
-  it('acepta un archivo cuando el cupo es 4/5', () => {
-    expect(validatePortfolioFile(validJpg, MAX_PORTFOLIO_ITEMS - 1)).toEqual({
+  it('acepta un archivo cuando el trabajo tiene 4/5 fotos', () => {
+    expect(validatePortfolioFile(validJpg, MAX_PHOTOS_PER_WORK - 1)).toEqual({
       valid: true,
     });
   });
 
-  it('rechaza un archivo cuando el cupo está lleno', () => {
-    expect(validatePortfolioFile(validJpg, MAX_PORTFOLIO_ITEMS)).toMatchObject({
+  it('rechaza un archivo cuando el trabajo ya tiene 5 fotos', () => {
+    expect(validatePortfolioFile(validJpg, MAX_PHOTOS_PER_WORK)).toMatchObject({
+      valid: false,
+      code: 'LIMIT_REACHED',
+    });
+  });
+});
+
+describe('validatePortfolioFiles', () => {
+  it('acepta entre 1 y 5 fotos válidas', () => {
+    expect(validatePortfolioFiles([validJpg])).toEqual({ valid: true });
+    expect(
+      validatePortfolioFiles(
+        Array.from({ length: MAX_PHOTOS_PER_WORK }, (_, index) =>
+          makeFile(`foto-${index}.jpg`, 'image/jpeg'),
+        ),
+      ),
+    ).toEqual({ valid: true });
+  });
+
+  it('rechaza una selección vacía', () => {
+    expect(validatePortfolioFiles([])).toMatchObject({
+      valid: false,
+      code: 'EMPTY_FILE',
+    });
+  });
+
+  it('rechaza más de 5 fotos', () => {
+    expect(
+      validatePortfolioFiles(
+        Array.from({ length: MAX_PHOTOS_PER_WORK + 1 }, (_, index) =>
+          makeFile(`foto-${index}.jpg`, 'image/jpeg'),
+        ),
+      ),
+    ).toMatchObject({
+      valid: false,
+      code: 'LIMIT_REACHED',
+    });
+  });
+
+  it('rechaza la selección completa si alguna foto es inválida', () => {
+    expect(
+      validatePortfolioFiles([validJpg, makeFile('foto.gif', 'image/gif')]),
+    ).toMatchObject({
+      valid: false,
+      code: 'INVALID_FORMAT',
+    });
+  });
+});
+
+describe('validatePortfolioWorkLimit', () => {
+  it('acepta un nuevo trabajo mientras haya cupo', () => {
+    expect(validatePortfolioWorkLimit(MAX_PORTFOLIO_WORKS - 1)).toEqual({ valid: true });
+  });
+
+  it('rechaza un nuevo trabajo cuando se alcanzaron 4', () => {
+    expect(validatePortfolioWorkLimit(MAX_PORTFOLIO_WORKS)).toMatchObject({
       valid: false,
       code: 'LIMIT_REACHED',
     });
@@ -164,6 +222,15 @@ describe('validateReorder', () => {
     expect(validateReorder([uuidA, 'no-es-un-uuid'], [uuidA, uuidB])).toMatchObject({
       valid: false,
       code: 'INVALID_ID',
+    });
+  });
+
+  it('rechaza listas que superan el máximo permitido', () => {
+    expect(
+      validateReorder([uuidA, uuidB, uuidC, uuidD, uuidA], [uuidA, uuidB, uuidC, uuidD], 4),
+    ).toMatchObject({
+      valid: false,
+      code: 'LIMIT_REACHED',
     });
   });
 

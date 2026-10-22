@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { EditProfilePage } from './EditProfilePage';
@@ -65,6 +65,7 @@ const mockProfessionalProfile: ProfessionalProfileOwnResponse = {
       title: 'Matrícula Oficial de Electricista',
       issuer: 'COPIME',
       licenseNumber: 'COP-1234',
+      year: 2020,
       isVerified: true,
     },
   ],
@@ -78,8 +79,10 @@ const mockProfessionalProfile: ProfessionalProfileOwnResponse = {
     {
       id: 'port-1',
       title: 'Tablero eléctrico',
-      imageUrl: 'https://cdn.altoque.com/port/1.jpg',
       displayOrder: 1,
+      photos: [
+        { id: 'photo-1', imageUrl: 'https://cdn.altoque.com/port/1.jpg', displayOrder: 1 },
+      ],
     },
   ],
 };
@@ -103,6 +106,8 @@ const mockProfessionalHookState = {
   successMessage: null,
   updateProfile: vi.fn().mockResolvedValue(true),
   addCredential: vi.fn().mockResolvedValue({ id: 'cred-new' }),
+  updateCredential: vi.fn().mockResolvedValue({ id: 'cred-1' }),
+  deleteCredential: vi.fn().mockResolvedValue(true),
   uploadDocument: vi.fn().mockResolvedValue(true),
   removeSpecialty: vi.fn().mockResolvedValue(true),
   refetch: vi.fn(),
@@ -181,7 +186,7 @@ describe('EditProfilePage', () => {
       screen.getByRole('heading', { name: 'Editar perfil profesional' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Disponibilidad operativa')).toBeInTheDocument();
-    expect(screen.getByText('Credenciales técnicas')).toBeInTheDocument();
+    expect(screen.getByText('Certificaciones y matrículas')).toBeInTheDocument();
     expect(screen.getByText('Matrícula Oficial de Electricista')).toBeInTheDocument();
   });
 
@@ -201,9 +206,9 @@ describe('EditProfilePage', () => {
     );
 
     // Abrir modal de agregar credencial
-    const addCredBtn = screen.getByRole('button', { name: /Agregar credencial/i });
+    const addCredBtn = screen.getByRole('button', { name: /^Agregar$/i });
     fireEvent.click(addCredBtn);
-    const credModal = screen.getByRole('dialog', { name: 'Agregar credencial técnica' });
+    const credModal = screen.getByRole('dialog', { name: 'Agregar certificación o matrícula' });
     expect(credModal).toBeInTheDocument();
 
     // Cancelar modal de credencial
@@ -218,6 +223,66 @@ describe('EditProfilePage', () => {
     expect(
       screen.getByRole('dialog', { name: 'Subir comprobante respaldatorio' }),
     ).toBeInTheDocument();
+  });
+
+  it('permite editar una certificación o matrícula existente', async () => {
+    mockAuthUser = {
+      id: 201,
+      fullName: 'Esteban Quito',
+      email: 'esteban@altoque.com',
+      role: 'PROFESSIONAL',
+      token: 'jwt-pro',
+    };
+
+    render(
+      <MemoryRouter>
+        <EditProfilePage />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Editar Matrícula Oficial de Electricista/i }),
+    );
+    const dialog = screen.getByRole('dialog', { name: 'Editar certificación o matrícula' });
+    const titleInput = within(dialog).getByLabelText(/Título de la certificación/i);
+    fireEvent.change(titleInput, { target: { value: 'Matrícula actualizada' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar cambios' }));
+
+    await waitFor(() => {
+      expect(mockProfessionalHookState.updateCredential).toHaveBeenCalledWith('cred-1', {
+        type: 'OFFICIAL_LICENSE',
+        title: 'Matrícula actualizada',
+        issuer: 'COPIME',
+        licenseNumber: 'COP-1234',
+        year: 2020,
+      });
+    });
+  });
+
+  it('permite eliminar una certificación o matrícula con confirmación', async () => {
+    mockAuthUser = {
+      id: 201,
+      fullName: 'Esteban Quito',
+      email: 'esteban@altoque.com',
+      role: 'PROFESSIONAL',
+      token: 'jwt-pro',
+    };
+
+    render(
+      <MemoryRouter>
+        <EditProfilePage />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Eliminar Matrícula Oficial de Electricista/i }),
+    );
+    const dialog = screen.getByRole('alertdialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Eliminar' }));
+
+    await waitFor(() => {
+      expect(mockProfessionalHookState.deleteCredential).toHaveBeenCalledWith('cred-1');
+    });
   });
 
   it('permite abrir el visor de documento al pulsar "Ver documento"', () => {
@@ -249,7 +314,7 @@ describe('EditProfilePage', () => {
     ).toBeInTheDocument();
   });
 
-  it('conecta el enlace "Mi Portfolio (X de 5 fotos)" hacia /mi-portfolio', () => {
+  it('conecta el enlace "Mi Portfolio (X de 4 trabajos)" hacia /mi-portfolio', () => {
     mockAuthUser = {
       id: 201,
       fullName: 'Esteban Quito',
@@ -265,7 +330,7 @@ describe('EditProfilePage', () => {
     );
 
     const portfolioLink = screen.getByRole('link', {
-      name: 'Mi Portfolio (1 de 5 fotos)',
+      name: 'Mi Portfolio (1 de 4 trabajos)',
     });
     expect(portfolioLink).toBeInTheDocument();
     expect(portfolioLink).toHaveAttribute('href', '/mi-portfolio');

@@ -45,14 +45,18 @@ const mockProfile: ProfessionalProfileOwnResponse = {
     {
       id: 'port-1',
       title: 'Tablero principal',
-      imageUrl: 'https://cdn.altoque.com/port/1.jpg',
       displayOrder: 1,
+      photos: [
+        { id: 'photo-1', imageUrl: 'https://cdn.altoque.com/port/1.jpg', displayOrder: 1 },
+      ],
     },
     {
       id: 'port-2',
       title: 'Térmicas y disyuntor',
-      imageUrl: 'https://cdn.altoque.com/port/2.jpg',
       displayOrder: 2,
+      photos: [
+        { id: 'photo-2', imageUrl: 'https://cdn.altoque.com/port/2.jpg', displayOrder: 1 },
+      ],
     },
   ],
 };
@@ -68,6 +72,8 @@ function createMockHook(
     successMessage: null,
     updateProfile: vi.fn().mockResolvedValue(true),
     addCredential: vi.fn().mockResolvedValue(null),
+    updateCredential: vi.fn().mockResolvedValue(null),
+    deleteCredential: vi.fn().mockResolvedValue(true),
     uploadDocument: vi.fn().mockResolvedValue(true),
     uploadPhoto: vi.fn().mockResolvedValue(true),
     removeSpecialty: vi.fn().mockResolvedValue(true),
@@ -269,7 +275,7 @@ describe('ProfessionalProfileEditForm', () => {
     );
 
     const portfolioLink = screen.getByRole('link', {
-      name: 'Mi Portfolio (2 de 5 fotos)',
+      name: 'Mi Portfolio (2 de 4 trabajos)',
     });
     expect(portfolioLink).toBeInTheDocument();
     expect(portfolioLink).toHaveAttribute('href', '/mi-portfolio');

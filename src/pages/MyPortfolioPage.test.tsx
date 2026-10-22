@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MyPortfolioPage } from './MyPortfolioPage';
 import { useMyPortfolio } from '../hooks/useMyPortfolio';
 import type { UseMyPortfolioResult } from '../hooks/useMyPortfolio';
-import type { PortfolioItem } from '../types/professional';
+import type { PortfolioWork } from '../types/professional';
 import type { PortfolioErrorCode, PortfolioUiError } from '../types/portfolio';
 
 vi.mock('../hooks/useMyPortfolio', () => ({
@@ -13,20 +13,37 @@ vi.mock('../hooks/useMyPortfolio', () => ({
 
 const mockedUseMyPortfolio = vi.mocked(useMyPortfolio);
 
-const items: PortfolioItem[] = [
+const works: PortfolioWork[] = [
   {
     id: '11111111-1111-4111-8111-111111111111',
     title: 'Trabajo uno',
     description: 'Descripción uno',
-    imageUrl: 'https://cdn.altoque.com/portfolio/uno.jpg',
     displayOrder: 0,
+    photos: [
+      {
+        id: '11111111-1111-4111-8111-aaaaaaaaaaaa',
+        imageUrl: 'https://cdn.altoque.com/portfolio/uno-1.jpg',
+        displayOrder: 0,
+      },
+      {
+        id: '11111111-1111-4111-8111-bbbbbbbbbbbb',
+        imageUrl: 'https://cdn.altoque.com/portfolio/uno-2.jpg',
+        displayOrder: 1,
+      },
+    ],
   },
   {
     id: '22222222-2222-4222-8222-222222222222',
     title: 'Trabajo dos',
     description: null,
-    imageUrl: 'https://cdn.altoque.com/portfolio/dos.jpg',
     displayOrder: 1,
+    photos: [
+      {
+        id: '22222222-2222-4222-8222-aaaaaaaaaaaa',
+        imageUrl: 'https://cdn.altoque.com/portfolio/dos-1.jpg',
+        displayOrder: 0,
+      },
+    ],
   },
 ];
 
@@ -34,15 +51,18 @@ function createHookResult(
   overrides: Partial<UseMyPortfolioResult> = {},
 ): UseMyPortfolioResult {
   return {
-    items: [],
+    works: [],
     isLoading: false,
     error: null,
     operation: null,
     refetch: vi.fn().mockResolvedValue(undefined),
-    addItem: vi.fn().mockResolvedValue(true),
-    updateItem: vi.fn().mockResolvedValue(true),
-    deleteItem: vi.fn().mockResolvedValue(true),
-    reorderItems: vi.fn().mockResolvedValue(true),
+    addWork: vi.fn().mockResolvedValue(true),
+    addPhoto: vi.fn().mockResolvedValue(true),
+    updateWork: vi.fn().mockResolvedValue(true),
+    deleteWork: vi.fn().mockResolvedValue(true),
+    deletePhoto: vi.fn().mockResolvedValue(true),
+    reorderWorks: vi.fn().mockResolvedValue(true),
+    reorderPhotos: vi.fn().mockResolvedValue(true),
     clearError: vi.fn(),
     ...overrides,
   };
@@ -73,7 +93,7 @@ describe('MyPortfolioPage', () => {
     expect(
       screen.getByRole('status', { name: 'Cargando portfolio' }),
     ).toHaveAttribute('aria-busy', 'true');
-    expect(screen.queryByLabelText('Foto')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Fotos')).not.toBeInTheDocument();
   });
 
   it('muestra el estado vacío y enfoca el input desde el CTA', () => {
@@ -82,26 +102,28 @@ describe('MyPortfolioPage', () => {
     renderPage();
 
     expect(
-      screen.getByText('Todavía no cargaste fotos de tus trabajos'),
+      screen.getByText('Todavía no cargaste trabajos con fotos'),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Fotos cargadas:/)).toHaveTextContent('0/5');
+    expect(screen.getByText(/Trabajos cargados:/)).toHaveTextContent('0/4');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Subir mi primera foto' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Crear mi primer trabajo' }));
 
-    expect(screen.getByLabelText('Foto')).toHaveFocus();
+    expect(screen.getByLabelText('Fotos')).toHaveFocus();
   });
 
-  it('renderiza el contador y las tarjetas cuando hay fotos', () => {
-    mockedUseMyPortfolio.mockReturnValue(createHookResult({ items }));
+  it('renderiza el contador, los trabajos y sus fotos', () => {
+    mockedUseMyPortfolio.mockReturnValue(createHookResult({ works }));
 
     renderPage();
 
-    expect(screen.getByText(/Fotos cargadas:/)).toHaveTextContent('2/5');
+    expect(screen.getByText(/Trabajos cargados:/)).toHaveTextContent('2/4');
+    expect(screen.getByText(/Fotos cargadas:/)).toHaveTextContent('3');
     expect(screen.getByText('Trabajo uno')).toBeInTheDocument();
     expect(screen.getByText('Trabajo dos')).toBeInTheDocument();
-    expect(screen.getByAltText('Trabajo uno')).toBeInTheDocument();
+    expect(screen.getByAltText('Trabajo uno - foto 1')).toBeInTheDocument();
+    expect(screen.getByAltText('Trabajo uno - foto 2')).toBeInTheDocument();
     expect(
-      screen.queryByText('Todavía no cargaste fotos de tus trabajos'),
+      screen.queryByText('Todavía no cargaste trabajos con fotos'),
     ).not.toBeInTheDocument();
   });
 
@@ -123,7 +145,7 @@ describe('MyPortfolioPage', () => {
     );
     expect(screen.getByRole('heading', { name: 'Mi Portfolio' })).toBeInTheDocument();
     expect(screen.queryByText('Inicio de AlToque')).not.toBeInTheDocument();
-    expect(screen.queryByLabelText('Foto')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Fotos')).not.toBeInTheDocument();
   });
 
   it('muestra el mensaje de acceso denegado ante un 403', () => {
@@ -147,7 +169,7 @@ describe('MyPortfolioPage', () => {
   const mappedErrors: Array<[number, PortfolioErrorCode, string]> = [
     [400, 'VALIDATION_ERROR', 'Revisá los datos ingresados e intentá nuevamente.'],
     [404, 'NOT_FOUND', 'El recurso solicitado no existe.'],
-    [409, 'LIMIT_REACHED', 'Ya alcanzaste el límite de 5 fotos.'],
+    [409, 'LIMIT_REACHED', 'Ya alcanzaste el límite de 4 trabajos o 5 fotos por trabajo.'],
     [413, 'FILE_TOO_LARGE', 'El archivo supera el tamaño máximo permitido de 5 MB.'],
     [415, 'INVALID_FORMAT', 'Formato no válido. Solo se admiten JPG, JPEG o PNG.'],
   ];
@@ -169,86 +191,143 @@ describe('MyPortfolioPage', () => {
     },
   );
 
-  it('abre el diálogo, permite cancelar y confirma la eliminación', async () => {
-    const result = createHookResult({ items });
+  it('abre el diálogo de eliminación de trabajo, permite cancelar y confirma', async () => {
+    const result = createHookResult({ works });
     mockedUseMyPortfolio.mockReturnValue(result);
 
     renderPage();
 
-    fireEvent.click(screen.getAllByRole('button', { name: 'Eliminar' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Eliminar trabajo' })[0]);
 
-    const firstDialog = screen.getByRole('dialog', { name: 'Eliminar foto' });
+    const firstDialog = screen.getByRole('dialog', { name: 'Eliminar trabajo' });
     expect(within(firstDialog).getByText('Trabajo uno')).toBeInTheDocument();
     fireEvent.click(within(firstDialog).getByRole('button', { name: 'Cancelar' }));
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(result.deleteItem).not.toHaveBeenCalled();
+    expect(result.deleteWork).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getAllByRole('button', { name: 'Eliminar' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Eliminar trabajo' })[0]);
 
-    const secondDialog = screen.getByRole('dialog', { name: 'Eliminar foto' });
+    const secondDialog = screen.getByRole('dialog', { name: 'Eliminar trabajo' });
     fireEvent.click(within(secondDialog).getByRole('button', { name: 'Eliminar' }));
 
-    await waitFor(() => expect(result.deleteItem).toHaveBeenCalledWith(items[0].id));
+    await waitFor(() => expect(result.deleteWork).toHaveBeenCalledWith(works[0].id));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(screen.getByText('Foto eliminada correctamente.')).toBeInTheDocument();
+    expect(await screen.findByText('Trabajo eliminado correctamente.')).toBeInTheDocument();
   });
 
-  it('conecta el alta del formulario con el hook', async () => {
+  it('confirma la eliminación de una foto', async () => {
+    const result = createHookResult({ works });
+    mockedUseMyPortfolio.mockReturnValue(result);
+
+    renderPage();
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Eliminar foto' })[0]);
+
+    const dialog = screen.getByRole('dialog', { name: 'Eliminar foto' });
+    expect(within(dialog).getByText(/foto 1/)).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Eliminar' }));
+
+    await waitFor(() =>
+      expect(result.deletePhoto).toHaveBeenCalledWith(works[0].id, works[0].photos[0].id),
+    );
+    expect(await screen.findByText('Foto eliminada correctamente.')).toBeInTheDocument();
+  });
+
+  it('conecta la creación de un trabajo con el hook', async () => {
     const result = createHookResult();
     mockedUseMyPortfolio.mockReturnValue(result);
 
     renderPage();
 
     const file = new File(['contenido'], 'foto.jpg', { type: 'image/jpeg' });
-    fireEvent.change(screen.getByLabelText('Foto'), {
+    fireEvent.change(screen.getByLabelText('Fotos'), {
       target: { files: [file] },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Subir foto' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Crear trabajo' }));
 
     await waitFor(() =>
-      expect(result.addItem).toHaveBeenCalledWith({
-        file,
+      expect(result.addWork).toHaveBeenCalledWith({
+        files: [file],
         title: null,
         description: null,
       }),
     );
     expect(result.clearError).toHaveBeenCalled();
-    expect(screen.getByText('Foto subida correctamente.')).toBeInTheDocument();
+    expect(await screen.findByText('Trabajo creado correctamente.')).toBeInTheDocument();
   });
 
-  it('muestra feedback de éxito al editar los textos de una foto', async () => {
-    const result = createHookResult({ items });
+  it('conecta la edición de textos de un trabajo con el hook', async () => {
+    const result = createHookResult({ works });
     mockedUseMyPortfolio.mockReturnValue(result);
 
     renderPage();
 
-    fireEvent.click(screen.getAllByRole('button', { name: 'Editar' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Editar textos' })[0]);
     fireEvent.change(screen.getByLabelText('Título'), {
       target: { value: 'Título actualizado' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
 
     await waitFor(() =>
-      expect(result.updateItem).toHaveBeenCalledWith(items[0].id, {
+      expect(result.updateWork).toHaveBeenCalledWith(works[0].id, {
         title: 'Título actualizado',
         description: null,
       }),
     );
-    expect(screen.getByText('Textos actualizados correctamente.')).toBeInTheDocument();
+    expect(await screen.findByText('Textos actualizados correctamente.')).toBeInTheDocument();
   });
 
-  it('conecta el reordenamiento con los botones de mover', async () => {
-    const result = createHookResult({ items });
+  it('conecta el reordenamiento de trabajos con los botones de mover', async () => {
+    const result = createHookResult({ works });
     mockedUseMyPortfolio.mockReturnValue(result);
 
     renderPage();
 
-    fireEvent.click(screen.getAllByRole('button', { name: 'Mover derecha' })[0]);
+    fireEvent.click(
+      screen.getAllByRole('button', { name: 'Mover trabajo a la derecha' })[0],
+    );
 
     await waitFor(() =>
-      expect(result.reorderItems).toHaveBeenCalledWith([items[1].id, items[0].id]),
+      expect(result.reorderWorks).toHaveBeenCalledWith([works[1].id, works[0].id]),
     );
-    expect(screen.getByText('Orden actualizado correctamente.')).toBeInTheDocument();
+    expect(await screen.findByText('Orden de trabajos actualizado correctamente.')).toBeInTheDocument();
+  });
+
+  it('conecta el alta de una foto al trabajo con el hook', async () => {
+    const result = createHookResult({ works });
+    mockedUseMyPortfolio.mockReturnValue(result);
+
+    renderPage();
+
+    const file = new File(['contenido'], 'foto.jpg', { type: 'image/jpeg' });
+    fireEvent.change(screen.getAllByLabelText('Agregar foto al trabajo')[0], {
+      target: { files: [file] },
+    });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Agregar foto' })[0]);
+
+    await waitFor(() =>
+      expect(result.addPhoto).toHaveBeenCalledWith(works[0].id, { file }),
+    );
+    expect(await screen.findByText('Foto agregada correctamente.')).toBeInTheDocument();
+  });
+
+  it('conecta el reordenamiento de fotos con los botones de mover', async () => {
+    const result = createHookResult({ works });
+    mockedUseMyPortfolio.mockReturnValue(result);
+
+    renderPage();
+
+    fireEvent.click(
+      screen.getAllByRole('button', { name: 'Mover foto a la derecha' })[0],
+    );
+
+    await waitFor(() =>
+      expect(result.reorderPhotos).toHaveBeenCalledWith(works[0].id, [
+        works[0].photos[1].id,
+        works[0].photos[0].id,
+      ]),
+    );
+    expect(await screen.findByText('Orden de fotos actualizado correctamente.')).toBeInTheDocument();
   });
 });

@@ -11,7 +11,7 @@ const FALLBACK_MESSAGES: Partial<Record<PortfolioErrorCode, string>> = {
   UNAUTHORIZED: 'Sesión no válida. Iniciá sesión nuevamente.',
   FORBIDDEN: 'Esta sección es exclusiva para profesionales.',
   NOT_FOUND: 'El recurso solicitado no existe.',
-  LIMIT_REACHED: 'Ya alcanzaste el límite de 5 fotos.',
+  LIMIT_REACHED: 'Ya alcanzaste el límite de 4 trabajos o 5 fotos por trabajo.',
   FILE_TOO_LARGE: 'El archivo supera el tamaño máximo permitido de 5 MB.',
   INVALID_FORMAT: 'Formato no válido. Solo se admiten JPG, JPEG o PNG.',
   NETWORK_ERROR: 'No se pudo conectar con el servidor.',

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlToque - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brandGreen: '#16A34A',
+                        bgMain: '#F8FAFC',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-bgMain text-slate-800 font-sans h-screen flex overflow-hidden">
+
+    <!-- 1. SIDEBAR LATERAL VERDE -->
+    <aside class="w-16 bg-brandGreen flex flex-col justify-between items-center py-4 flex-shrink-0 z-10">
+        <div class="flex flex-col gap-3 w-full items-center">
+            <!-- Logo Superior -->
+            <div
+                class="w-10 h-10 bg-white text-brandGreen rounded-xl flex items-center justify-center font-bold text-xl mb-2 shadow-sm">
+                <i class="fa-solid fa-bolt"></i>
+            </div>
+            <!-- Botones / Slots de navegación -->
+            <div class="w-10 h-10 bg-white/20 rounded-xl"></div>
+            <div class="w-10 h-10 bg-white/20 rounded-xl"></div>
+            <div class="w-10 h-10 bg-white/20 rounded-xl"></div>
+        </div>
+
+        <!-- Avatar abajo a la izquierda -->
+        <div
+            class="w-10 h-10 rounded-full bg-white text-brandGreen font-bold flex items-center justify-center shadow-md">
+            M
+        </div>
+    </aside>
+
+    <!-- 2. CONTENEDOR PRINCIPAL -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+
+        <!-- TOPBAR -->
+        <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6 flex-shrink-0">
+            <div class="flex items-center gap-4 flex-1 max-w-md">
+                <button
+                    class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                    <i class="fa-solid fa-arrow-left text-sm"></i>
+                </button>
+                <div class="relative flex-1">
+                    <input type="text" placeholder="Buscar profesionales por oficio"
+                        class="w-full bg-slate-100 text-sm rounded-full pl-4 pr-4 py-2.5 text-slate-700 placeholder-slate-400 outline-none border border-transparent focus:border-slate-300 transition">
+                </div>
+            </div>
+
+            <button
+                class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                <i class="fa-regular fa-bell"></i>
+            </button>
+        </header>
+
+        <!-- 3. CANVAS / CONTENIDO DEL DASHBOARD -->
+        <main class="flex-1 overflow-y-auto p-6 space-y-6">
+
+            <!-- Card: Trabajos activos -->
+            <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+                <h2 class="text-lg font-bold text-slate-900 mb-8">Trabajos activos</h2>
+                <div class="text-center py-6">
+                    <h3 class="text-base font-semibold text-slate-800 mb-1">Todavía no tenés trabajos activos</h3>
+                    <p class="text-sm text-slate-500">Cuando publiques o me aceptes una solicitud, la vas a ver acá.</p>
+                </div>
+            </div>
+
+            <!-- Card: Cotizaciones recibidas -->
+            <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+                <div class="mb-4">
+                    <h2 class="text-lg font-bold text-slate-900">Cotizaciones recibidas</h2>
+                    <p class="text-xs text-slate-500">Pérdida de agua en la cocina · Publicada hoy, a 1,2 km</p>
+                </div>
+
+                <div class="space-y-3">
+                    <!-- Item Laura M. -->
+                    <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="w-10 h-10 rounded-full bg-sky-800 text-white font-bold flex items-center justify-center text-xs">
+                                LM</div>
+                            <div>
+                                <h4 class="text-sm font-semibold text-slate-800">Laura M.</h4>
+                                <p class="text-xs text-slate-500">Electricidad · a 2,4 km</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <span class="font-bold text-slate-900">$7.900</span>
+                            <button
+                                class="px-4 py-1.5 border border-sky-700 text-sky-800 hover:bg-sky-50 rounded-full text-xs font-medium transition">Ver
+                                perfil</button>
+                        </div>
+                    </div>
+
+                    <!-- Item Juan P. -->
+                    <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="w-10 h-10 rounded-full bg-sky-800 text-white font-bold flex items-center justify-center text-xs">
+                                JP</div>
+                            <div>
+                                <h4 class="text-sm font-semibold text-slate-800">Juan P.</h4>
+                                <p class="text-xs text-slate-500">Plomería · a 1,2 km</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <span class="font-bold text-slate-900">$8.500</span>
+                            <button
+                                class="px-4 py-1.5 border border-sky-700 text-sky-800 hover:bg-sky-50 rounded-full text-xs font-medium transition">Ver
+                                perfil</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card: Favoritos -->
+            <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+                <h2 class="text-lg font-bold text-slate-900 mb-4">Favoritos</h2>
+                <div class="flex items-center justify-between py-2">
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="w-10 h-10 rounded-full bg-sky-800 text-white font-bold flex items-center justify-center text-xs">
+                            DP</div>
+                        <div>
+                            <h4 class="text-sm font-semibold text-slate-800">Diego P.</h4>
+                            <p class="text-xs text-slate-500">Gasista · a 3 km</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="flex items-center text-emerald-600 text-xs font-bold gap-1">
+                            <span>★★★★★</span>
+                            <span class="text-slate-600">4,7</span>
+                        </div>
+                        <button
+                            class="px-4 py-1.5 border border-sky-700 text-sky-800 hover:bg-sky-50 rounded-full text-xs font-medium transition">Ver
+                            perfil</button>
+                    </div>
+                </div>
+                <p class="text-center text-xs text-slate-400 mt-6">Listas con datos de ejemplo: muestran cómo se navega
+                    cada perfil.</p>
+            </div>
+
+        </main>
+    </div>
+
+</body>
+
+</html>

@@ -1,113 +1,47 @@
-import { useEffect, useId, useState } from 'react';
-import type { FormEvent } from 'react';
-import { ChevronLeft, ChevronRight, ImageOff, Pencil, Trash2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ChevronLeft, ChevronRight, ImageOff, Trash2 } from 'lucide-react';
 import { Button } from '../ui/Button';
-import type { PortfolioItem } from '../../types/professional';
-import type { UpdatePortfolioItemRequest } from '../../types/portfolio';
-import { MAX_TEXT_LENGTH, normalizePortfolioText } from '../../utils/portfolioValidation';
+import type { PortfolioPhoto } from '../../types/professional';
 
 export interface PortfolioPhotoCardProps {
-  readonly item: PortfolioItem;
+  readonly photo: PortfolioPhoto;
+  readonly workTitle: string | null;
+  readonly position: number;
   readonly canMoveLeft: boolean;
   readonly canMoveRight: boolean;
   readonly isBusy: boolean;
-  readonly onUpdate: (
-    id: string,
-    payload: UpdatePortfolioItemRequest,
-  ) => Promise<boolean>;
-  readonly onDeleteRequest: (item: PortfolioItem) => void;
-  readonly onMoveLeft: (id: string) => void;
-  readonly onMoveRight: (id: string) => void;
-}
-
-function buildFieldPayload(
-  originalValue: string | null | undefined,
-  draftValue: string,
-): string | null {
-  const original = normalizePortfolioText(originalValue ?? '');
-  const draft = normalizePortfolioText(draftValue);
-
-  if (draft === original) {
-    return null;
-  }
-
-  return draft ?? '';
+  readonly onDeleteRequest: (photo: PortfolioPhoto) => void;
+  readonly onMoveLeft: (photoId: string) => void;
+  readonly onMoveRight: (photoId: string) => void;
 }
 
 export function PortfolioPhotoCard({
-  item,
+  photo,
+  workTitle,
+  position,
   canMoveLeft,
   canMoveRight,
   isBusy,
-  onUpdate,
   onDeleteRequest,
   onMoveLeft,
   onMoveRight,
 }: PortfolioPhotoCardProps) {
   const [hasImageError, setHasImageError] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [draftTitle, setDraftTitle] = useState(item.title ?? '');
-  const [draftDescription, setDraftDescription] = useState(item.description ?? '');
-
-  const titleInputId = useId();
-  const descriptionInputId = useId();
-  const isInteractionBlocked = isBusy || isSaving;
-  const displayTitle = item.title?.trim() || null;
-  const displayDescription = item.description?.trim() || null;
+  const displayTitle = workTitle?.trim() || null;
 
   useEffect(() => {
     setHasImageError(false);
-  }, [item.imageUrl]);
-
-  const startEditing = () => {
-    setDraftTitle(item.title ?? '');
-    setDraftDescription(item.description ?? '');
-    setIsEditing(true);
-  };
-
-  const cancelEditing = () => {
-    setDraftTitle(item.title ?? '');
-    setDraftDescription(item.description ?? '');
-    setIsEditing(false);
-  };
-
-  const handleSave = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    if (isInteractionBlocked) {
-      return;
-    }
-
-    const payload: UpdatePortfolioItemRequest = {
-      title: buildFieldPayload(item.title, draftTitle),
-      description: buildFieldPayload(item.description, draftDescription),
-    };
-
-    if (payload.title === null && payload.description === null) {
-      setIsEditing(false);
-      return;
-    }
-
-    setIsSaving(true);
-    try {
-      const success = await onUpdate(item.id, payload);
-      if (success) {
-        setIsEditing(false);
-      }
-    } catch {
-      // La página muestra el error de la operación; la tarjeta conserva la edición.
-    } finally {
-      setIsSaving(false);
-    }
-  };
+  }, [photo.imageUrl]);
 
   return (
     <article
-      aria-busy={isInteractionBlocked}
-      className="overflow-hidden rounded-card border border-brand-line bg-white shadow-sm"
+      aria-busy={isBusy}
+      className="overflow-hidden rounded-mark border border-brand-line bg-white"
     >
-      <div className="aspect-[4/3] w-full overflow-hidden bg-brand-ice">
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-brand-ice">
+        <span className="absolute left-2 top-2 z-10 rounded-full bg-black/60 px-2 py-0.5 text-xs font-semibold text-white">
+          Foto {position}
+        </span>
         {hasImageError ? (
           <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-brand-muted">
             <ImageOff className="h-8 w-8" aria-hidden="true" />
@@ -115,133 +49,48 @@ export function PortfolioPhotoCard({
           </div>
         ) : (
           <img
-            src={item.imageUrl}
-            alt={displayTitle ?? 'Trabajo del portfolio'}
+            src={photo.imageUrl}
+            alt={`${displayTitle ?? 'Trabajo del portfolio'} - foto ${position}`}
             onError={() => setHasImageError(true)}
             className="h-full w-full object-cover"
           />
         )}
       </div>
 
-      <div className="p-4">
-        {isEditing ? (
-          <form onSubmit={handleSave} className="space-y-3">
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <label
-                  htmlFor={titleInputId}
-                  className="text-sm font-semibold text-brand-ink"
-                >
-                  Título
-                </label>
-                <span className="text-xs text-brand-muted">
-                  {draftTitle.length}/{MAX_TEXT_LENGTH}
-                </span>
-              </div>
-              <input
-                id={titleInputId}
-                type="text"
-                value={draftTitle}
-                maxLength={MAX_TEXT_LENGTH}
-                disabled={isInteractionBlocked}
-                onChange={(event) => setDraftTitle(event.target.value)}
-                className="mt-1 w-full rounded-md border border-brand-line px-3 py-2 text-sm text-brand-ink focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/20 disabled:bg-gray-50"
-              />
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <label
-                  htmlFor={descriptionInputId}
-                  className="text-sm font-semibold text-brand-ink"
-                >
-                  Descripción
-                </label>
-                <span className="text-xs text-brand-muted">
-                  {draftDescription.length}/{MAX_TEXT_LENGTH}
-                </span>
-              </div>
-              <textarea
-                id={descriptionInputId}
-                value={draftDescription}
-                maxLength={MAX_TEXT_LENGTH}
-                rows={2}
-                disabled={isInteractionBlocked}
-                onChange={(event) => setDraftDescription(event.target.value)}
-                className="mt-1 w-full rounded-md border border-brand-line px-3 py-2 text-sm text-brand-ink focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/20 disabled:bg-gray-50"
-              />
-            </div>
-
-            <div className="flex gap-2">
-              <Button type="submit" size="sm" isLoading={isSaving} disabled={isInteractionBlocked}>
-                Guardar
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={isInteractionBlocked}
-                onClick={cancelEditing}
-              >
-                Cancelar
-              </Button>
-            </div>
-          </form>
-        ) : (
-          <>
-            {displayTitle && (
-              <h3 className="font-heading text-base font-bold text-brand-ink">{displayTitle}</h3>
-            )}
-            {displayDescription && (
-              <p className="mt-1 text-sm text-brand-muted">{displayDescription}</p>
-            )}
-
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                className="px-2"
-                aria-label="Mover izquierda"
-                disabled={!canMoveLeft || isInteractionBlocked}
-                onClick={() => onMoveLeft(item.id)}
-              >
-                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                className="px-2"
-                aria-label="Mover derecha"
-                disabled={!canMoveRight || isInteractionBlocked}
-                onClick={() => onMoveRight(item.id)}
-              >
-                <ChevronRight className="h-4 w-4" aria-hidden="true" />
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={isInteractionBlocked}
-                onClick={startEditing}
-              >
-                <Pencil className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
-                Editar
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="danger"
-                disabled={isInteractionBlocked}
-                onClick={() => onDeleteRequest(item)}
-              >
-                <Trash2 className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
-                Eliminar
-              </Button>
-            </div>
-          </>
-        )}
+      <div className="flex flex-wrap items-center gap-2 p-2">
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="px-2"
+          aria-label="Mover foto a la izquierda"
+          disabled={!canMoveLeft || isBusy}
+          onClick={() => onMoveLeft(photo.id)}
+        >
+          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="px-2"
+          aria-label="Mover foto a la derecha"
+          disabled={!canMoveRight || isBusy}
+          onClick={() => onMoveRight(photo.id)}
+        >
+          <ChevronRight className="h-4 w-4" aria-hidden="true" />
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="danger"
+          className="ml-auto"
+          aria-label="Eliminar foto"
+          disabled={isBusy}
+          onClick={() => onDeleteRequest(photo)}
+        >
+          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+        </Button>
       </div>
     </article>
   );

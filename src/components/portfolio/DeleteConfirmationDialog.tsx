@@ -1,16 +1,23 @@
 import { useEffect, useRef } from 'react';
 import { Button } from '../ui/Button';
-import type { PortfolioItem } from '../../types/professional';
+
+export type PortfolioDeletionTarget =
+  | { readonly kind: 'work'; readonly workTitle: string | null }
+  | {
+      readonly kind: 'photo';
+      readonly workTitle: string | null;
+      readonly photoPosition: number;
+    };
 
 export interface DeleteConfirmationDialogProps {
-  readonly item: PortfolioItem;
+  readonly target: PortfolioDeletionTarget;
   readonly isDeleting: boolean;
   readonly onCancel: () => void;
   readonly onConfirm: () => void;
 }
 
 export function DeleteConfirmationDialog({
-  item,
+  target,
   isDeleting,
   onCancel,
   onConfirm,
@@ -45,13 +52,16 @@ export function DeleteConfirmationDialog({
     };
   }, []);
 
-  const displayTitle = item.title?.trim() || 'esta foto';
+  const workTitle = target.workTitle?.trim() || null;
+  const isWork = target.kind === 'work';
+  const heading = isWork ? 'Eliminar trabajo' : 'Eliminar foto';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <div
         role="dialog"
         aria-modal="true"
+        aria-label={heading}
         aria-labelledby="delete-portfolio-item-title"
         className="w-full max-w-md rounded-card bg-white p-6 shadow-xl"
       >
@@ -59,11 +69,26 @@ export function DeleteConfirmationDialog({
           id="delete-portfolio-item-title"
           className="font-heading text-xl font-bold text-brand-ink"
         >
-          Eliminar foto
+          {heading}
         </h2>
         <p className="mt-3 text-sm text-brand-muted">
-          ¿Eliminar <span className="font-semibold text-brand-ink">{displayTitle}</span>? Esta
-          acción no se puede deshacer.
+          {isWork ? (
+            <>
+              ¿Eliminar{' '}
+              <span className="font-semibold text-brand-ink">
+                {workTitle ?? 'este trabajo'}
+              </span>
+              ? También se eliminarán todas sus fotos. Esta acción no se puede deshacer.
+            </>
+          ) : (
+            <>
+              ¿Eliminar la foto {target.photoPosition} del trabajo{' '}
+              <span className="font-semibold text-brand-ink">
+                {workTitle ?? 'sin título'}
+              </span>
+              ? Esta acción no se puede deshacer.
+            </>
+          )}
         </p>
 
         <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

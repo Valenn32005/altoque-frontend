@@ -58,6 +58,7 @@ const INITIAL_PROFESSIONAL_PROFILE: ProfessionalProfileOwnResponse = {
       title: 'Matrícula COPIME',
       issuer: 'COPIME',
       licenseNumber: 'COP-9876',
+      year: 2018,
       isVerified: true,
     },
   ],
@@ -81,8 +82,14 @@ const INITIAL_PROFESSIONAL_PROFILE: ProfessionalProfileOwnResponse = {
       id: 'port-1',
       title: 'Tablero trifásico',
       description: 'Instalación completa de tablero trifásico.',
-      imageUrl: 'https://cdn.altoque.com/portfolio/tablero.jpg',
       displayOrder: 0,
+      photos: [
+        {
+          id: 'port-photo-1',
+          imageUrl: 'https://cdn.altoque.com/portfolio/tablero.jpg',
+          displayOrder: 0,
+        },
+      ],
     },
   ],
 };
@@ -95,7 +102,10 @@ function cloneProfile(profile: ProfessionalProfileOwnResponse): ProfessionalProf
     credentials: profile.credentials.map((c) => ({ ...c })),
     ratingSummary: { ...profile.ratingSummary },
     recentReviews: profile.recentReviews.map((r) => ({ ...r })),
-    portfolio: profile.portfolio.map((p) => ({ ...p })),
+    portfolio: profile.portfolio.map((work) => ({
+      ...work,
+      photos: work.photos.map((photo) => ({ ...photo })),
+    })),
   };
 }
 
@@ -228,6 +238,7 @@ export const professionalMockService: IProfessionalMockService = {
       title: trimmedTitle,
       issuer: payload.issuer?.trim() || null,
       licenseNumber: payload.licenseNumber?.trim() || null,
+      year: payload.year ?? null,
       isVerified: false,
     };
 
@@ -242,9 +253,97 @@ export const professionalMockService: IProfessionalMockService = {
       title: newCredential.title,
       issuer: newCredential.issuer ?? null,
       licenseNumber: newCredential.licenseNumber ?? null,
+      year: newCredential.year ?? null,
       status: 'PENDING',
       documentUrl: null,
     };
+  },
+
+  async updateCredential(
+    credentialId: string,
+    payload: CreateCredentialRequest,
+  ): Promise<CredentialResponseDTO> {
+    const existing = currentProfile.credentials.find((c) => c.id === credentialId);
+    if (!existing) {
+      throw new MockProfessionalError(
+        'Credencial no encontrada.',
+        404,
+        {
+          timestamp: new Date().toISOString(),
+          status: 404,
+          error: 'Not Found',
+          message: 'Credencial no encontrada.',
+          path: `/api/v1/professionals/me/credentials/${credentialId}`,
+        },
+      );
+    }
+
+    const trimmedTitle = payload.title?.trim() ?? '';
+    if (trimmedTitle.length === 0) {
+      throw new MockProfessionalError(
+        'El título de la credencial es obligatorio.',
+        400,
+        {
+          timestamp: new Date().toISOString(),
+          status: 400,
+          error: 'Bad Request',
+          message: 'El título de la credencial es obligatorio.',
+          path: `/api/v1/professionals/me/credentials/${credentialId}`,
+        },
+      );
+    }
+
+    const updated: Credential = {
+      ...existing,
+      type: payload.type,
+      title: trimmedTitle,
+      issuer: payload.issuer?.trim() || null,
+      licenseNumber: payload.licenseNumber?.trim() || null,
+      year: payload.year ?? null,
+    };
+
+    currentProfile = {
+      ...currentProfile,
+      credentials: currentProfile.credentials.map((c) =>
+        c.id === credentialId ? updated : c,
+      ),
+    };
+
+    return {
+      id: updated.id,
+      type: updated.type,
+      title: updated.title,
+      issuer: updated.issuer ?? null,
+      licenseNumber: updated.licenseNumber ?? null,
+      year: updated.year ?? null,
+      status: 'PENDING',
+      documentUrl: credentialDocuments.has(credentialId)
+        ? `/api/v1/professionals/${currentProfile.id}/credentials/${credentialId}/document`
+        : null,
+    };
+  },
+
+  async deleteCredential(credentialId: string): Promise<void> {
+    const exists = currentProfile.credentials.some((c) => c.id === credentialId);
+    if (!exists) {
+      throw new MockProfessionalError(
+        'Credencial no encontrada.',
+        404,
+        {
+          timestamp: new Date().toISOString(),
+          status: 404,
+          error: 'Not Found',
+          message: 'Credencial no encontrada.',
+          path: `/api/v1/professionals/me/credentials/${credentialId}`,
+        },
+      );
+    }
+
+    currentProfile = {
+      ...currentProfile,
+      credentials: currentProfile.credentials.filter((c) => c.id !== credentialId),
+    };
+    credentialDocuments.delete(credentialId);
   },
 
   async uploadCredentialDocument(
@@ -297,6 +396,7 @@ export const professionalMockService: IProfessionalMockService = {
       title: credential.title,
       issuer: credential.issuer ?? null,
       licenseNumber: credential.licenseNumber ?? null,
+      year: credential.year ?? null,
       status: 'PENDING',
       documentUrl: `/api/v1/professionals/${currentProfile.id}/credentials/${credentialId}/document`,
     };

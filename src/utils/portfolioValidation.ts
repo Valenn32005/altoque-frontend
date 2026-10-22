@@ -1,6 +1,7 @@
 import { isValidUuid } from './uuid';
 
-export const MAX_PORTFOLIO_ITEMS = 5;
+export const MAX_PORTFOLIO_WORKS = 4;
+export const MAX_PHOTOS_PER_WORK = 5;
 export const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
 export const MAX_TEXT_LENGTH = 200;
 export const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png'] as const;
@@ -29,7 +30,7 @@ function isAllowedMimeType(mimeType: string): boolean {
 
 export function validatePortfolioFile(
   file: File,
-  currentCount: number,
+  currentPhotoCount: number,
 ): PortfolioValidationResult {
   if (file.size <= 0) {
     return {
@@ -58,11 +59,52 @@ export function validatePortfolioFile(
     };
   }
 
-  if (currentCount >= MAX_PORTFOLIO_ITEMS) {
+  if (currentPhotoCount >= MAX_PHOTOS_PER_WORK) {
     return {
       valid: false,
       code: 'LIMIT_REACHED',
-      message: 'Ya alcanzaste el límite de 5 fotos.',
+      message: `Ya alcanzaste el límite de ${MAX_PHOTOS_PER_WORK} fotos en este trabajo.`,
+    };
+  }
+
+  return { valid: true };
+}
+
+export function validatePortfolioFiles(
+  files: readonly File[],
+): PortfolioValidationResult {
+  if (files.length === 0) {
+    return {
+      valid: false,
+      code: 'EMPTY_FILE',
+      message: 'Seleccioná al menos una foto para crear el trabajo.',
+    };
+  }
+
+  if (files.length > MAX_PHOTOS_PER_WORK) {
+    return {
+      valid: false,
+      code: 'LIMIT_REACHED',
+      message: `Podés subir hasta ${MAX_PHOTOS_PER_WORK} fotos por trabajo.`,
+    };
+  }
+
+  for (let index = 0; index < files.length; index += 1) {
+    const validation = validatePortfolioFile(files[index], index);
+    if (!validation.valid) {
+      return validation;
+    }
+  }
+
+  return { valid: true };
+}
+
+export function validatePortfolioWorkLimit(currentWorkCount: number): PortfolioValidationResult {
+  if (currentWorkCount >= MAX_PORTFOLIO_WORKS) {
+    return {
+      valid: false,
+      code: 'LIMIT_REACHED',
+      message: `Ya alcanzaste el límite de ${MAX_PORTFOLIO_WORKS} trabajos.`,
     };
   }
 
@@ -89,6 +131,7 @@ export function normalizePortfolioText(value: string): string | null {
 export function validateReorder(
   ids: readonly string[],
   currentIds: readonly string[],
+  maxItems: number = MAX_PORTFOLIO_WORKS,
 ): PortfolioValidationResult {
   const allIds = [...ids, ...currentIds];
 
@@ -96,7 +139,15 @@ export function validateReorder(
     return {
       valid: false,
       code: 'INVALID_ID',
-      message: 'El identificador de la foto no es válido.',
+      message: 'El identificador del elemento no es válido.',
+    };
+  }
+
+  if (ids.length > maxItems) {
+    return {
+      valid: false,
+      code: 'LIMIT_REACHED',
+      message: `No se pueden ordenar más de ${maxItems} elementos.`,
     };
   }
 
@@ -112,7 +163,7 @@ export function validateReorder(
     return {
       valid: false,
       code: 'INVALID_REORDER',
-      message: 'El orden enviado no coincide con las fotos actuales.',
+      message: 'El orden enviado no coincide con los elementos actuales.',
     };
   }
 

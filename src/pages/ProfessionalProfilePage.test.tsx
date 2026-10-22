@@ -28,13 +28,11 @@ vi.mock('../services/professionalService', () => ({
   professionalService: {
     getProfessionalProfile: vi.fn(),
     getMyProfessionalProfile: vi.fn(),
-    getCredentialDocument: vi.fn(),
   },
 }));
 
 const mockedGetProfile = vi.mocked(professionalService.getProfessionalProfile);
 const mockedGetMyProfile = vi.mocked(professionalService.getMyProfessionalProfile);
-const mockedGetCredentialDocument = vi.mocked(professionalService.getCredentialDocument);
 
 const profile: ProfessionalProfile = {
   id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479',
@@ -55,6 +53,7 @@ const profile: ProfessionalProfile = {
       title: 'Matrícula Nacional Gasista de 1ra Categoría',
       issuer: 'ENARGAS',
       licenseNumber: 'MN-48291',
+      year: 2019,
       isVerified: true,
     },
   ],
@@ -74,8 +73,14 @@ const profile: ProfessionalProfile = {
       id: '77777777-8888-9999-aaaa-bbbbbbbbbbbb',
       title: 'Instalación de caldera dual',
       description: 'Renovación integral de sala de máquinas.',
-      imageUrl: 'https://cdn.altoque.com/portfolio/caldera.jpg',
       displayOrder: 1,
+      photos: [
+        {
+          id: 'photo-1',
+          imageUrl: 'https://cdn.altoque.com/portfolio/caldera.jpg',
+          displayOrder: 1,
+        },
+      ],
     },
   ],
 };
@@ -230,7 +235,7 @@ describe('ProfessionalProfilePage', () => {
     expect(screen.queryByRole('button', { name: /Ver documento/i })).not.toBeInTheDocument();
   });
 
-  it('muestra el botón "Ver documento" cuando el usuario autenticado tiene rol CLIENT y abre el visor', async () => {
+  it('muestra la sección como tarjetas de texto y nunca expone documentos a clientes', async () => {
     mockAuthUser = {
       id: 101,
       fullName: 'Cliente Autenticado',
@@ -239,26 +244,20 @@ describe('ProfessionalProfilePage', () => {
       token: 'jwt-cli',
     };
     mockedGetProfile.mockResolvedValueOnce(profile);
-    const mockBlob = new Blob(['pdf-data'], { type: 'application/pdf' });
-    mockedGetCredentialDocument.mockResolvedValueOnce(mockBlob);
 
     renderPage(profile.id);
 
     await screen.findByRole('heading', { name: 'Mariano Rodríguez' });
 
-    const viewDocBtn = screen.getByRole('button', {
-      name: /Ver documento de Matrícula Nacional Gasista de 1ra Categoría/i,
-    });
-    expect(viewDocBtn).toBeInTheDocument();
-
-    fireEvent.click(viewDocBtn);
-
     expect(
-      await screen.findByRole('dialog', { name: 'Comprobante respaldatorio' }),
+      screen.getByRole('heading', { name: 'Certificaciones y matrículas' }),
     ).toBeInTheDocument();
-    expect(mockedGetCredentialDocument).toHaveBeenCalledWith(
-      profile.id,
-      profile.credentials[0].id,
-    );
+    expect(
+      screen.getByText(
+        'Información y documentos provistos directamente por el profesional. AlToque no verifica ni valida la autenticidad de estas acreditaciones.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Ver documento/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Declaración jurada/i)).not.toBeInTheDocument();
   });
 });

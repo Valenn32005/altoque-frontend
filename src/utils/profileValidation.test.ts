@@ -21,6 +21,7 @@ import {
   validateCredentialLicenseNumber,
   validateCredentialTitle,
   validateCredentialType,
+  validateCredentialYear,
   validateFullName,
   validateLocationZone,
   validatePhone,
@@ -207,10 +208,17 @@ describe('validateLocationZone', () => {
 });
 
 describe('validateCredentialType', () => {
-  it('acepta los 3 tipos de credencial del contrato', () => {
+  it('acepta los tipos editables de certificación y matrícula', () => {
     expect(validateCredentialType('OFFICIAL_LICENSE')).toEqual({ valid: true });
-    expect(validateCredentialType('SWORN_STATEMENT')).toEqual({ valid: true });
     expect(validateCredentialType('TECHNICAL_CERTIFICATION')).toEqual({ valid: true });
+  });
+
+  it('rechaza la declaración jurada como credencial editable', () => {
+    expect(validateCredentialType('SWORN_STATEMENT')).toEqual({
+      valid: false,
+      code: 'INVALID_TYPE',
+      message: 'Seleccioná un tipo de credencial válido.',
+    });
   });
 
   it('rechaza tipos nulos, vacíos o desconocidos', () => {
@@ -288,6 +296,38 @@ describe('validateCredentialLicenseNumber', () => {
       valid: false,
       code: 'TEXT_TOO_LONG',
       message: 'La matrícula no puede superar los 100 caracteres.',
+    });
+  });
+});
+
+describe('validateCredentialYear', () => {
+  it('acepta valores vacíos por ser opcional', () => {
+    expect(validateCredentialYear('')).toEqual({ valid: true });
+    expect(validateCredentialYear(null)).toEqual({ valid: true });
+    expect(validateCredentialYear(undefined)).toEqual({ valid: true });
+  });
+
+  it('acepta años enteros dentro del rango', () => {
+    expect(validateCredentialYear('1900')).toEqual({ valid: true });
+    expect(validateCredentialYear(2024)).toEqual({ valid: true });
+    expect(validateCredentialYear('2100')).toEqual({ valid: true });
+  });
+
+  it('rechaza años fuera de rango o no enteros', () => {
+    expect(validateCredentialYear('1899')).toEqual({
+      valid: false,
+      code: 'INVALID_YEAR',
+      message: 'El año debe ser un número entero entre 1900 y 2100.',
+    });
+    expect(validateCredentialYear('2101')).toEqual({
+      valid: false,
+      code: 'INVALID_YEAR',
+      message: 'El año debe ser un número entero entre 1900 y 2100.',
+    });
+    expect(validateCredentialYear('2024.5')).toEqual({
+      valid: false,
+      code: 'INVALID_YEAR',
+      message: 'El año debe ser un número entero entre 1900 y 2100.',
     });
   });
 });

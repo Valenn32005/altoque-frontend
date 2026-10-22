@@ -1,13 +1,15 @@
 import axios from 'axios';
 import apiClient from './apiClient';
 import { portfolioMockService } from './portfolioService.mock';
-import type { PortfolioItem } from '../types/professional';
+import type { PortfolioWork } from '../types/professional';
 import type {
-  CreatePortfolioItemRequest,
+  AddPortfolioPhotoRequest,
+  CreatePortfolioWorkRequest,
   PortfolioErrorCode,
-  UpdatePortfolioItemRequest,
+  UpdatePortfolioWorkRequest,
 } from '../types/portfolio';
 import { PortfolioApiError } from '../types/portfolio';
+import { MAX_PHOTOS_PER_WORK, MAX_PORTFOLIO_WORKS } from '../utils/portfolioValidation';
 import { isValidUuid } from '../utils/uuid';
 
 const PORTFOLIO_BASE_PATH = '/api/v1/professionals/me/portfolio';
@@ -17,7 +19,7 @@ const DEFAULT_ERROR_MESSAGES: Record<PortfolioErrorCode, string> = {
   UNAUTHORIZED: 'Sesión no válida. Iniciá sesión nuevamente.',
   FORBIDDEN: 'Esta sección es exclusiva para profesionales.',
   NOT_FOUND: 'El recurso solicitado no existe.',
-  LIMIT_REACHED: 'Ya alcanzaste el límite de 5 fotos.',
+  LIMIT_REACHED: 'Ya alcanzaste el límite de 4 trabajos o 5 fotos por trabajo.',
   FILE_TOO_LARGE: 'El archivo supera los 5 MB.',
   INVALID_FORMAT: 'Formato no válido. Solo JPG, JPEG o PNG.',
   NETWORK_ERROR: 'No se pudo conectar con el servidor.',
@@ -26,11 +28,14 @@ const DEFAULT_ERROR_MESSAGES: Record<PortfolioErrorCode, string> = {
 };
 
 export interface IPortfolioService {
-  list(): Promise<readonly PortfolioItem[]>;
-  create(input: CreatePortfolioItemRequest): Promise<PortfolioItem>;
-  update(id: string, payload: UpdatePortfolioItemRequest): Promise<PortfolioItem>;
-  remove(id: string): Promise<void>;
-  reorder(itemIds: readonly string[]): Promise<readonly PortfolioItem[]>;
+  list(): Promise<readonly PortfolioWork[]>;
+  create(input: CreatePortfolioWorkRequest): Promise<PortfolioWork>;
+  addPhoto(workId: string, input: AddPortfolioPhotoRequest): Promise<PortfolioWork>;
+  update(workId: string, payload: UpdatePortfolioWorkRequest): Promise<PortfolioWork>;
+  remove(workId: string): Promise<void>;
+  removePhoto(workId: string, photoId: string): Promise<void>;
+  reorder(itemIds: readonly string[]): Promise<readonly PortfolioWork[]>;
+  reorderPhotos(workId: string, photoIds: readonly string[]): Promise<PortfolioWork>;
 }
 
 function mapStatusToCode(statusCode: number): PortfolioErrorCode {
@@ -99,45 +104,64 @@ function mapError(error: unknown): PortfolioApiError {
 function assertValidId(id: string): void {
   if (!isValidUuid(id)) {
     throw new PortfolioApiError(
-      'El identificador de la foto no es válido.',
+      'El identificador del elemento no es válido.',
       'VALIDATION_ERROR',
     );
   }
 }
 
-function assertValidReorder(itemIds: readonly string[]): void {
-  if (itemIds.some((id) => !isValidUuid(id)) || new Set(itemIds).size !== itemIds.length) {
+function assertValidReorder(itemIds: readonly string[], maxItems: number): void {
+  if (
+    itemIds.length > maxItems ||
+    itemIds.some((id) => !isValidUuid(id)) ||
+    new Set(itemIds).size !== itemIds.length
+  ) {
     throw new PortfolioApiError(
-      'El orden enviado no coincide con las fotos actuales.',
+      'El orden enviado no coincide con los elementos actuales.',
       'VALIDATION_ERROR',
     );
   }
+}
+
+function buildPhotoFormData(file: File): FormData {
+  const formData = new FormData();
+  formData.append('file', file);
+  return formData;
+}
+
+function buildWorkFormData(input: CreatePortfolioWorkRequest): FormData {
+  const formData = new FormData();
+
+  input.files.forEach((file) => {
+    formData.append('files', file);
+  });
+
+  if (input.title !== undefined && input.title !== null) {
+    formData.append('title', input.title);
+  }
+
+  if (input.description !== undefined && input.description !== null) {
+    formData.append('description', input.description);
+  }
+
+  return formData;
 }
 
 export const portfolioServiceReal: IPortfolioService = {
-  async list(): Promise<readonly PortfolioItem[]> {
+  async list(): Promise<readonly PortfolioWork[]> {
     try {
-      const response = await apiClient.get<PortfolioItem[]>(PORTFOLIO_BASE_PATH);
+      const response = await apiClient.get<PortfolioWork[]>(PORTFOLIO_BASE_PATH);
       return response.data;
     } catch (error: unknown) {
       throw mapError(error);
     }
   },
 
-  async create(input: CreatePortfolioItemRequest): Promise<PortfolioItem> {
-    const formData = new FormData();
-    formData.append('file', input.file);
-
-    if (input.title !== undefined && input.title !== null) {
-      formData.append('title', input.title);
-    }
-
-    if (input.description !== undefined && input.description !== null) {
-      formData.append('description', input.description);
-    }
+  async create(input: CreatePortfolioWorkRequest): Promise<PortfolioWork> {
+    const formData = buildWorkFormData(input);
 
     try {
-      const response = await apiClient.post<PortfolioItem>(PORTFOLIO_BASE_PATH, formData, {
+      const response = await apiClient.post<PortfolioWork>(PORTFOLIO_BASE_PATH, formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
@@ -150,12 +174,32 @@ export const portfolioServiceReal: IPortfolioService = {
     }
   },
 
-  async update(id: string, payload: UpdatePortfolioItemRequest): Promise<PortfolioItem> {
-    assertValidId(id);
+  async addPhoto(workId: string, input: AddPortfolioPhotoRequest): Promise<PortfolioWork> {
+    assertValidId(workId);
 
     try {
-      const response = await apiClient.patch<PortfolioItem>(
-        `${PORTFOLIO_BASE_PATH}/${id}`,
+      const response = await apiClient.post<PortfolioWork>(
+        `${PORTFOLIO_BASE_PATH}/${workId}/photos`,
+        buildPhotoFormData(input.file),
+        {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+          timeout: 60000,
+        },
+      );
+      return response.data;
+    } catch (error: unknown) {
+      throw mapError(error);
+    }
+  },
+
+  async update(workId: string, payload: UpdatePortfolioWorkRequest): Promise<PortfolioWork> {
+    assertValidId(workId);
+
+    try {
+      const response = await apiClient.patch<PortfolioWork>(
+        `${PORTFOLIO_BASE_PATH}/${workId}`,
         payload,
       );
       return response.data;
@@ -164,23 +208,49 @@ export const portfolioServiceReal: IPortfolioService = {
     }
   },
 
-  async remove(id: string): Promise<void> {
-    assertValidId(id);
+  async remove(workId: string): Promise<void> {
+    assertValidId(workId);
 
     try {
-      await apiClient.delete<void>(`${PORTFOLIO_BASE_PATH}/${id}`);
+      await apiClient.delete<void>(`${PORTFOLIO_BASE_PATH}/${workId}`);
     } catch (error: unknown) {
       throw mapError(error);
     }
   },
 
-  async reorder(itemIds: readonly string[]): Promise<readonly PortfolioItem[]> {
-    assertValidReorder(itemIds);
+  async removePhoto(workId: string, photoId: string): Promise<void> {
+    assertValidId(workId);
+    assertValidId(photoId);
 
     try {
-      const response = await apiClient.put<PortfolioItem[]>(`${PORTFOLIO_BASE_PATH}/order`, {
+      await apiClient.delete<void>(`${PORTFOLIO_BASE_PATH}/${workId}/photos/${photoId}`);
+    } catch (error: unknown) {
+      throw mapError(error);
+    }
+  },
+
+  async reorder(itemIds: readonly string[]): Promise<readonly PortfolioWork[]> {
+    assertValidReorder(itemIds, MAX_PORTFOLIO_WORKS);
+
+    try {
+      const response = await apiClient.put<PortfolioWork[]>(`${PORTFOLIO_BASE_PATH}/order`, {
         itemIds,
       });
+      return response.data;
+    } catch (error: unknown) {
+      throw mapError(error);
+    }
+  },
+
+  async reorderPhotos(workId: string, photoIds: readonly string[]): Promise<PortfolioWork> {
+    assertValidId(workId);
+    assertValidReorder(photoIds, MAX_PHOTOS_PER_WORK);
+
+    try {
+      const response = await apiClient.put<PortfolioWork>(
+        `${PORTFOLIO_BASE_PATH}/${workId}/photos/order`,
+        { photoIds },
+      );
       return response.data;
     } catch (error: unknown) {
       throw mapError(error);

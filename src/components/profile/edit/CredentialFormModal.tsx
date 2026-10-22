@@ -6,14 +6,18 @@ import {
   CREDENTIAL_ISSUER_MAX_LENGTH,
   CREDENTIAL_LICENSE_NUMBER_MAX_LENGTH,
   CREDENTIAL_TITLE_MAX_LENGTH,
+  CREDENTIAL_YEAR_MAX,
+  CREDENTIAL_YEAR_MIN,
   VALID_CREDENTIAL_TYPES,
   validateCredentialIssuer,
   validateCredentialLicenseNumber,
   validateCredentialTitle,
   validateCredentialType,
+  validateCredentialYear,
 } from '../../../utils/profileValidation';
 import type {
   CreateCredentialRequest,
+  Credential,
   CredentialResponseDTO,
   CredentialType,
 } from '../../../types/professional';
@@ -21,36 +25,42 @@ import type {
 export interface CredentialFormModalProps {
   isOpen: boolean;
   isSubmitting?: boolean;
+  /** Credencial a editar. Si se omite, el modal funciona en modo creación. */
+  credential?: Credential | null;
   onClose: () => void;
   onSubmit: (data: CreateCredentialRequest) => Promise<boolean | CredentialResponseDTO | null>;
 }
 
 const credentialTypeLabels: Record<CredentialType, string> = {
   OFFICIAL_LICENSE: 'Matrícula oficial',
-  SWORN_STATEMENT: 'Declaración jurada',
   TECHNICAL_CERTIFICATION: 'Certificación técnica',
 };
+
+interface FieldErrors {
+  type?: string;
+  title?: string;
+  issuer?: string;
+  licenseNumber?: string;
+  year?: string;
+}
 
 export function CredentialFormModal({
   isOpen,
   isSubmitting = false,
+  credential = null,
   onClose,
   onSubmit,
 }: CredentialFormModalProps) {
   const previouslyFocusedRef = useRef<HTMLElement | null>(null);
   const onCloseRef = useRef(onClose);
+  const isEditing = credential !== null;
 
   const [type, setType] = useState<CredentialType>('OFFICIAL_LICENSE');
   const [title, setTitle] = useState('');
   const [issuer, setIssuer] = useState('');
   const [licenseNumber, setLicenseNumber] = useState('');
-
-  const [fieldErrors, setFieldErrors] = useState<{
-    type?: string;
-    title?: string;
-    issuer?: string;
-    licenseNumber?: string;
-  }>({});
+  const [year, setYear] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [generalError, setGeneralError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -58,35 +68,46 @@ export function CredentialFormModal({
   }, [onClose]);
 
   useEffect(() => {
-    if (isOpen) {
-      previouslyFocusedRef.current =
-        document.activeElement instanceof HTMLElement ? document.activeElement : null;
-      document.getElementById('credential-title-input')?.focus();
-
-      const handleKeyDown = (event: KeyboardEvent) => {
-        if (event.key === 'Escape') {
-          event.preventDefault();
-          onCloseRef.current();
-        }
-      };
-
-      document.addEventListener('keydown', handleKeyDown);
-
-      return () => {
-        document.removeEventListener('keydown', handleKeyDown);
-        const prev = previouslyFocusedRef.current;
-        if (prev?.isConnected) {
-          prev.focus();
-        }
-      };
+    if (!isOpen) {
+      return;
     }
-  }, [isOpen]);
+
+    setType(credential?.type ?? 'OFFICIAL_LICENSE');
+    setTitle(credential?.title ?? '');
+    setIssuer(credential?.issuer ?? '');
+    setLicenseNumber(credential?.licenseNumber ?? '');
+    setYear(credential?.year != null ? String(credential.year) : '');
+    setFieldErrors({});
+    setGeneralError(null);
+
+    previouslyFocusedRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    document.getElementById('credential-title-input')?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onCloseRef.current();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      const prev = previouslyFocusedRef.current;
+      if (prev?.isConnected) {
+        prev.focus();
+      }
+    };
+  }, [isOpen, credential]);
 
   const resetForm = () => {
     setType('OFFICIAL_LICENSE');
     setTitle('');
     setIssuer('');
     setLicenseNumber('');
+    setYear('');
     setFieldErrors({});
     setGeneralError(null);
   };
@@ -134,6 +155,14 @@ export function CredentialFormModal({
       return;
     }
 
+    const yearValidation = validateCredentialYear(year);
+    if (!yearValidation.valid) {
+      const msg = yearValidation.message;
+      setFieldErrors({ year: msg });
+      setGeneralError(msg ?? null);
+      return;
+    }
+
     setFieldErrors({});
 
     const payload: CreateCredentialRequest = {
@@ -141,6 +170,7 @@ export function CredentialFormModal({
       title: title.trim(),
       issuer: issuer.trim() || undefined,
       licenseNumber: licenseNumber.trim() || undefined,
+      year: year.trim() ? Number(year) : undefined,
     };
 
     const res = await onSubmit(payload);
@@ -167,7 +197,7 @@ export function CredentialFormModal({
             id="credential-form-title"
             className="font-heading text-xl font-bold text-brand-ink"
           >
-            Agregar credencial técnica
+            {isEditing ? 'Editar certificación o matrícula' : 'Agregar certificación o matrícula'}
           </h2>
           <p className="mt-1 text-xs text-brand-muted">
             Los campos con <span className="text-red-600 font-semibold">*</span> son obligatorios.
@@ -183,13 +213,13 @@ export function CredentialFormModal({
         )}
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4" noValidate>
-          {/* Tipo de credencial */}
+          {/* Tipo de acreditación */}
           <div className="flex flex-col gap-1">
             <label
               htmlFor="credential-type-select"
               className="text-sm font-medium text-gray-700"
             >
-              Tipo de credencial
+              Tipo de acreditación
               <span className="ml-0.5 text-red-600" aria-hidden="true">
                 *
               </span>
@@ -213,10 +243,10 @@ export function CredentialFormModal({
             )}
           </div>
 
-          {/* Título de la credencial (obligatorio) */}
+          {/* Título de la acreditación (obligatorio) */}
           <Input
             id="credential-title-input"
-            label="Título de la credencial"
+            label="Título de la certificación o matrícula"
             required
             maxLength={CREDENTIAL_TITLE_MAX_LENGTH}
             value={title}
@@ -250,7 +280,7 @@ export function CredentialFormModal({
           {/* Número de matrícula / licencia (opcional) */}
           <Input
             id="credential-license-input"
-            label="Número de matrícula o registro"
+            label="Número de matrícula o registro (opcional)"
             maxLength={CREDENTIAL_LICENSE_NUMBER_MAX_LENGTH}
             value={licenseNumber}
             onChange={(e) => {
@@ -261,6 +291,25 @@ export function CredentialFormModal({
             }}
             placeholder="Ej. MN-48291"
             error={fieldErrors.licenseNumber}
+          />
+
+          {/* Año de emisión (opcional) */}
+          <Input
+            id="credential-year-input"
+            label="Año de emisión (opcional)"
+            type="number"
+            min={CREDENTIAL_YEAR_MIN}
+            max={CREDENTIAL_YEAR_MAX}
+            step={1}
+            value={year}
+            onChange={(e) => {
+              setYear(e.target.value);
+              if (fieldErrors.year) {
+                setFieldErrors((prev) => ({ ...prev, year: undefined }));
+              }
+            }}
+            placeholder="Ej. 2024"
+            error={fieldErrors.year}
           />
 
           {/* Leyenda legal obligatoria */}
@@ -288,7 +337,11 @@ export function CredentialFormModal({
               disabled={isSubmitting}
               className="bg-blue-600 hover:bg-blue-700 focus:ring-blue-500"
             >
-              {isSubmitting ? 'Guardando...' : 'Agregar credencial'}
+              {isSubmitting
+                ? 'Guardando...'
+                : isEditing
+                  ? 'Guardar cambios'
+                  : 'Agregar acreditación'}
             </Button>
           </div>
         </form>

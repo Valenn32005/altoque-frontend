@@ -1,38 +1,66 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { PortfolioGallery } from './PortfolioGallery';
-import type { PortfolioItem } from '../../types/professional';
+import type { PortfolioWork } from '../../types/professional';
 
-const basePortfolioItem: PortfolioItem = {
+const basePortfolioWork: PortfolioWork = {
   id: '77777777-8888-9999-aaaa-bbbbbbbbbbbb',
   title: 'Instalación de caldera dual',
   description: 'Renovación integral de sala de máquinas.',
-  imageUrl: 'https://cdn.altoque.com/portfolio/caldera.jpg',
   displayOrder: 1,
+  photos: [
+    {
+      id: '77777777-8888-9999-aaaa-aaaaaaaaaaaa',
+      imageUrl: 'https://cdn.altoque.com/portfolio/caldera.jpg',
+      displayOrder: 0,
+    },
+    {
+      id: '77777777-8888-9999-aaaa-cccccccccccc',
+      imageUrl: 'https://cdn.altoque.com/portfolio/caldera-detalle.jpg',
+      displayOrder: 1,
+    },
+  ],
 };
 
-const portfolio: readonly PortfolioItem[] = [basePortfolioItem];
+const portfolio: readonly PortfolioWork[] = [basePortfolioWork];
 
-function portfolioWithTitle(title: string | null): readonly PortfolioItem[] {
-  return [{ ...basePortfolioItem, title }];
+function portfolioWithTitle(title: string | null): readonly PortfolioWork[] {
+  return [{ ...basePortfolioWork, title }];
 }
 
 describe('PortfolioGallery', () => {
-  it('muestra la galería de trabajos previos', () => {
+  it('muestra la galería de trabajos previos con la portada y cantidad de fotos', () => {
     render(<PortfolioGallery portfolio={portfolio} />);
 
     expect(screen.getByText('Instalación de caldera dual')).toBeInTheDocument();
-    expect(screen.getByAltText('Instalación de caldera dual')).toBeInTheDocument();
+    expect(screen.getByAltText('Instalación de caldera dual')).toHaveAttribute(
+      'src',
+      basePortfolioWork.photos[0].imageUrl,
+    );
+    expect(screen.getByText('2 fotos')).toBeInTheDocument();
   });
 
-  it('abre y cierra la imagen ampliada', () => {
+  it('abre el trabajo y permite navegar entre sus fotos', () => {
     render(<PortfolioGallery portfolio={portfolio} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Ver proyecto Instalación de caldera dual' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Ver proyecto Instalación de caldera dual' }),
+    );
 
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    const dialog = screen.getByRole('dialog');
     expect(
-      within(screen.getByRole('dialog')).getByText('Renovación integral de sala de máquinas.'),
+      within(dialog).getByText('Renovación integral de sala de máquinas.'),
     ).toBeInTheDocument();
+    expect(within(dialog).getByRole('img')).toHaveAttribute(
+      'src',
+      basePortfolioWork.photos[0].imageUrl,
+    );
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Ver foto 2' }));
+
+    expect(within(dialog).getByRole('img')).toHaveAttribute(
+      'src',
+      basePortfolioWork.photos[1].imageUrl,
+    );
 
     fireEvent.click(screen.getByRole('button', { name: 'Cerrar imagen ampliada' }));
 
@@ -50,7 +78,9 @@ describe('PortfolioGallery', () => {
       render(<PortfolioGallery portfolio={portfolioWithTitle(title)} />);
 
       expect(screen.getByAltText('Trabajo del portfolio')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Ver proyecto sin título' })).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: 'Ver proyecto sin título' }),
+      ).toBeInTheDocument();
       expect(screen.queryByText('Trabajo del portfolio')).not.toBeInTheDocument();
       expect(screen.queryByText('null')).not.toBeInTheDocument();
 
@@ -77,7 +107,9 @@ describe('PortfolioGallery', () => {
     const dialog = screen.getByRole('dialog', { name: 'Proyecto Trabajo válido' });
 
     expect(within(dialog).getByAltText('Trabajo válido')).toBeInTheDocument();
-    expect(within(dialog).getByRole('heading', { name: 'Trabajo válido' })).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole('heading', { name: 'Trabajo válido' }),
+    ).toBeInTheDocument();
   });
 
   it('recorta los espacios del título antes de mostrarlo', () => {
@@ -98,7 +130,7 @@ describe('PortfolioGallery', () => {
     ).toBeInTheDocument();
   });
 
-  it('muestra un placeholder si la imagen falla al cargar', () => {
+  it('muestra un placeholder si la imagen de portada falla al cargar', () => {
     render(<PortfolioGallery portfolio={portfolio} />);
 
     fireEvent.error(screen.getByAltText('Instalación de caldera dual'));

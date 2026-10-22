@@ -1,14 +1,19 @@
 import type { IPortfolioService } from './portfolioService';
-import type { PortfolioItem } from '../types/professional';
+import type { PortfolioPhoto, PortfolioWork } from '../types/professional';
 import type {
-  CreatePortfolioItemRequest,
-  UpdatePortfolioItemRequest,
+  AddPortfolioPhotoRequest,
+  CreatePortfolioWorkRequest,
+  UpdatePortfolioWorkRequest,
 } from '../types/portfolio';
 import { PortfolioApiError } from '../types/portfolio';
 import {
+  MAX_PHOTOS_PER_WORK,
+  MAX_PORTFOLIO_WORKS,
   normalizePortfolioText,
   validatePortfolioFile,
+  validatePortfolioFiles,
   validatePortfolioText,
+  validatePortfolioWorkLimit,
   validateReorder,
 } from '../utils/portfolioValidation';
 import type { PortfolioValidationResult } from '../utils/portfolioValidation';
@@ -18,40 +23,63 @@ export interface IPortfolioMockService extends IPortfolioService {
   reset(): void;
 }
 
-const INITIAL_PORTFOLIO: readonly PortfolioItem[] = [
+const INITIAL_PORTFOLIO: readonly PortfolioWork[] = [
   {
     id: '11111111-1111-4111-8111-111111111111',
     title: 'Instalación de caldera',
     description: 'Instalación y calibración de caldera dual.',
-    imageUrl: 'https://cdn.altoque.com/portfolio/caldera.jpg',
     displayOrder: 0,
+    photos: [
+      {
+        id: '11111111-1111-4111-8111-aaaaaaaaaaaa',
+        imageUrl: 'https://cdn.altoque.com/portfolio/caldera.jpg',
+        displayOrder: 0,
+      },
+      {
+        id: '11111111-1111-4111-8111-bbbbbbbbbbbb',
+        imageUrl: 'https://cdn.altoque.com/portfolio/caldera-detalle.jpg',
+        displayOrder: 1,
+      },
+    ],
   },
   {
     id: '22222222-2222-4222-8222-222222222222',
     title: null,
     description: 'Renovación completa del baño principal.',
-    imageUrl: 'https://cdn.altoque.com/portfolio/bano.jpg',
     displayOrder: 1,
-  },
-  {
-    id: '33333333-3333-4333-8333-333333333333',
-    title: 'Reparación de termotanque',
-    description: null,
-    imageUrl: 'https://cdn.altoque.com/portfolio/termotanque.jpg',
-    displayOrder: 2,
+    photos: [
+      {
+        id: '22222222-2222-4222-8222-aaaaaaaaaaaa',
+        imageUrl: 'https://cdn.altoque.com/portfolio/bano.jpg',
+        displayOrder: 0,
+      },
+    ],
   },
 ];
 
-function createInitialItems(): PortfolioItem[] {
-  return INITIAL_PORTFOLIO.map((item) => ({ ...item }));
+function cloneWork(work: PortfolioWork): PortfolioWork {
+  return {
+    ...work,
+    photos: work.photos.map((photo) => ({ ...photo })),
+  };
 }
 
-let items: PortfolioItem[] = createInitialItems();
-let nextItemNumber = 0;
+function createInitialWorks(): PortfolioWork[] {
+  return INITIAL_PORTFOLIO.map(cloneWork);
+}
 
-function createId(): string {
-  nextItemNumber += 1;
-  return `00000000-0000-4000-8000-${nextItemNumber.toString(16).padStart(12, '0')}`;
+let works: PortfolioWork[] = createInitialWorks();
+let nextWorkNumber = 0;
+let nextPhotoNumber = 0;
+
+function createWorkId(): string {
+  nextWorkNumber += 1;
+  return `00000000-0000-4000-8000-${nextWorkNumber.toString(16).padStart(12, '0')}`;
+}
+
+function createPhotoId(): string {
+  nextPhotoNumber += 1;
+  return `00000000-0000-4000-9000-${nextPhotoNumber.toString(16).padStart(12, '0')}`;
 }
 
 function toPortfolioApiError(result: PortfolioValidationResult): PortfolioApiError | null {
@@ -83,7 +111,7 @@ function assertValid(result: PortfolioValidationResult): void {
 function assertValidId(id: string): void {
   if (!isValidUuid(id)) {
     throw new PortfolioApiError(
-      'El identificador de la foto no es válido.',
+      'El identificador del elemento no es válido.',
       'VALIDATION_ERROR',
       400,
     );
@@ -97,27 +125,36 @@ function normalizeOptionalText(value: string | null | undefined): string | null 
   return normalizePortfolioText(value);
 }
 
-function sortedItems(): PortfolioItem[] {
-  return [...items]
+function sortedWorks(): PortfolioWork[] {
+  return [...works]
     .sort((first, second) => first.displayOrder - second.displayOrder)
-    .map((item) => ({ ...item }));
+    .map(cloneWork);
 }
 
-function findItem(id: string): PortfolioItem {
-  const item = items.find((portfolioItem) => portfolioItem.id === id);
-  if (!item) {
+function findWork(workId: string): PortfolioWork {
+  const work = works.find((portfolioWork) => portfolioWork.id === workId);
+  if (!work) {
     throw new PortfolioApiError('El recurso solicitado no existe.', 'NOT_FOUND', 404);
   }
-  return item;
+  return work;
+}
+
+function findPhoto(work: PortfolioWork, photoId: string): PortfolioPhoto {
+  const photo = work.photos.find((candidate) => candidate.id === photoId);
+  if (!photo) {
+    throw new PortfolioApiError('El recurso solicitado no existe.', 'NOT_FOUND', 404);
+  }
+  return photo;
 }
 
 export const portfolioMockService: IPortfolioMockService = {
-  async list(): Promise<readonly PortfolioItem[]> {
-    return sortedItems();
+  async list(): Promise<readonly PortfolioWork[]> {
+    return sortedWorks();
   },
 
-  async create(input: CreatePortfolioItemRequest): Promise<PortfolioItem> {
-    assertValid(validatePortfolioFile(input.file, items.length));
+  async create(input: CreatePortfolioWorkRequest): Promise<PortfolioWork> {
+    assertValid(validatePortfolioWorkLimit(works.length));
+    assertValid(validatePortfolioFiles(input.files));
 
     if (input.title !== undefined && input.title !== null) {
       assertValid(validatePortfolioText(input.title));
@@ -127,21 +164,52 @@ export const portfolioMockService: IPortfolioMockService = {
       assertValid(validatePortfolioText(input.description));
     }
 
-    const createdItem: PortfolioItem = {
-      id: createId(),
+    const createdWork: PortfolioWork = {
+      id: createWorkId(),
       title: normalizeOptionalText(input.title),
       description: normalizeOptionalText(input.description),
-      imageUrl: URL.createObjectURL(input.file),
-      displayOrder: items.length,
+      displayOrder: works.length,
+      photos: input.files.map((file, index) => ({
+        id: createPhotoId(),
+        imageUrl: URL.createObjectURL(file),
+        displayOrder: index,
+      })),
     };
 
-    items = [...items, createdItem];
-    return { ...createdItem };
+    works = [...works, createdWork];
+    return cloneWork(createdWork);
   },
 
-  async update(id: string, payload: UpdatePortfolioItemRequest): Promise<PortfolioItem> {
-    assertValidId(id);
-    const currentItem = findItem(id);
+  async addPhoto(
+    workId: string,
+    input: AddPortfolioPhotoRequest,
+  ): Promise<PortfolioWork> {
+    assertValidId(workId);
+    const work = findWork(workId);
+    assertValid(validatePortfolioFile(input.file, work.photos.length));
+
+    const updatedWork: PortfolioWork = {
+      ...work,
+      photos: [
+        ...work.photos,
+        {
+          id: createPhotoId(),
+          imageUrl: URL.createObjectURL(input.file),
+          displayOrder: work.photos.length,
+        },
+      ],
+    };
+
+    works = works.map((candidate) => (candidate.id === workId ? updatedWork : candidate));
+    return cloneWork(updatedWork);
+  },
+
+  async update(
+    workId: string,
+    payload: UpdatePortfolioWorkRequest,
+  ): Promise<PortfolioWork> {
+    assertValidId(workId);
+    const currentWork = findWork(workId);
 
     if (payload.title !== null) {
       assertValid(validatePortfolioText(payload.title));
@@ -151,47 +219,89 @@ export const portfolioMockService: IPortfolioMockService = {
       assertValid(validatePortfolioText(payload.description));
     }
 
-    const updatedItem: PortfolioItem = {
-      ...currentItem,
-      title: payload.title === null ? currentItem.title : normalizePortfolioText(payload.title),
+    const updatedWork: PortfolioWork = {
+      ...currentWork,
+      title: payload.title === null ? currentWork.title : normalizePortfolioText(payload.title),
       description:
         payload.description === null
-          ? currentItem.description ?? null
+          ? currentWork.description ?? null
           : normalizePortfolioText(payload.description),
     };
 
-    items = items.map((item) => (item.id === id ? updatedItem : item));
-    return { ...updatedItem };
+    works = works.map((candidate) => (candidate.id === workId ? updatedWork : candidate));
+    return cloneWork(updatedWork);
   },
 
-  async remove(id: string): Promise<void> {
-    assertValidId(id);
-    findItem(id);
+  async remove(workId: string): Promise<void> {
+    assertValidId(workId);
+    findWork(workId);
 
-    items = items
-      .filter((item) => item.id !== id)
-      .map((item, index) => ({ ...item, displayOrder: index }));
+    works = works
+      .filter((work) => work.id !== workId)
+      .map((work, index) => ({ ...work, displayOrder: index }));
   },
 
-  async reorder(itemIds: readonly string[]): Promise<readonly PortfolioItem[]> {
-    const currentIds = items.map((item) => item.id);
-    assertValid(validateReorder(itemIds, currentIds));
+  async removePhoto(workId: string, photoId: string): Promise<void> {
+    assertValidId(workId);
+    assertValidId(photoId);
+    const work = findWork(workId);
+    findPhoto(work, photoId);
 
-    const itemsById = new Map(items.map((item) => [item.id, item]));
-    const reorderedItems: PortfolioItem[] = itemIds.map((id, index) => {
-      const item = itemsById.get(id);
-      if (!item) {
+    const updatedWork: PortfolioWork = {
+      ...work,
+      photos: work.photos
+        .filter((photo) => photo.id !== photoId)
+        .map((photo, index) => ({ ...photo, displayOrder: index })),
+    };
+
+    works = works.map((candidate) => (candidate.id === workId ? updatedWork : candidate));
+  },
+
+  async reorder(itemIds: readonly string[]): Promise<readonly PortfolioWork[]> {
+    const currentIds = works.map((work) => work.id);
+    assertValid(validateReorder(itemIds, currentIds, MAX_PORTFOLIO_WORKS));
+
+    const worksById = new Map(works.map((work) => [work.id, work]));
+    const reorderedWorks: PortfolioWork[] = itemIds.map((id, index) => {
+      const work = worksById.get(id);
+      if (!work) {
         throw new PortfolioApiError('El recurso solicitado no existe.', 'NOT_FOUND', 404);
       }
-      return { ...item, displayOrder: index };
+      return { ...work, displayOrder: index };
     });
 
-    items = reorderedItems;
-    return sortedItems();
+    works = reorderedWorks;
+    return sortedWorks();
+  },
+
+  async reorderPhotos(
+    workId: string,
+    photoIds: readonly string[],
+  ): Promise<PortfolioWork> {
+    assertValidId(workId);
+    const work = findWork(workId);
+    const currentIds = work.photos.map((photo) => photo.id);
+    assertValid(validateReorder(photoIds, currentIds, MAX_PHOTOS_PER_WORK));
+
+    const photosById = new Map(work.photos.map((photo) => [photo.id, photo]));
+    const updatedWork: PortfolioWork = {
+      ...work,
+      photos: photoIds.map((id, index) => {
+        const photo = photosById.get(id);
+        if (!photo) {
+          throw new PortfolioApiError('El recurso solicitado no existe.', 'NOT_FOUND', 404);
+        }
+        return { ...photo, displayOrder: index };
+      }),
+    };
+
+    works = works.map((candidate) => (candidate.id === workId ? updatedWork : candidate));
+    return cloneWork(updatedWork);
   },
 
   reset(): void {
-    items = createInitialItems();
-    nextItemNumber = 0;
+    works = createInitialWorks();
+    nextWorkNumber = 0;
+    nextPhotoNumber = 0;
   },
 };

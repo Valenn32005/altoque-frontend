@@ -2,15 +2,6 @@ import { useState } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { vi } from 'vitest';
 import { DeleteConfirmationDialog } from './DeleteConfirmationDialog';
-import type { PortfolioItem } from '../../types/professional';
-
-const item: PortfolioItem = {
-  id: '11111111-1111-4111-8111-111111111111',
-  title: 'Instalación de termotanque',
-  description: null,
-  imageUrl: 'https://cdn.altoque.com/portfolio/termotanque.jpg',
-  displayOrder: 0,
-};
 
 interface HarnessProps {
   readonly isDeleting?: boolean;
@@ -32,7 +23,7 @@ function DialogHarness({
       </button>
       {isOpen && (
         <DeleteConfirmationDialog
-          item={item}
+          target={{ kind: 'work', workTitle: 'Instalación de termotanque' }}
           isDeleting={isDeleting}
           onCancel={() => {
             onCancel();
@@ -46,12 +37,12 @@ function DialogHarness({
 }
 
 describe('DeleteConfirmationDialog', () => {
-  it('muestra el nombre de la foto y enfoca Cancelar al abrirse', () => {
+  it('muestra el nombre del trabajo y enfoca Cancelar al abrirse', () => {
     render(<DialogHarness />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Abrir diálogo' }));
 
-    expect(screen.getByRole('dialog', { name: 'Eliminar foto' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Eliminar trabajo' })).toBeInTheDocument();
     expect(screen.getByText('Instalación de termotanque')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Cancelar' })).toHaveFocus();
   });
@@ -75,7 +66,7 @@ describe('DeleteConfirmationDialog', () => {
     const onConfirm = vi.fn();
     render(
       <DeleteConfirmationDialog
-        item={item}
+        target={{ kind: 'work', workTitle: 'Trabajo' }}
         isDeleting={false}
         onCancel={vi.fn()}
         onConfirm={onConfirm}
@@ -91,7 +82,7 @@ describe('DeleteConfirmationDialog', () => {
     const onCancel = vi.fn();
     render(
       <DeleteConfirmationDialog
-        item={item}
+        target={{ kind: 'work', workTitle: 'Trabajo' }}
         isDeleting={false}
         onCancel={onCancel}
         onConfirm={vi.fn()}
@@ -106,7 +97,7 @@ describe('DeleteConfirmationDialog', () => {
   it('deshabilita la confirmación mientras se está eliminando', () => {
     render(
       <DeleteConfirmationDialog
-        item={item}
+        target={{ kind: 'work', workTitle: 'Trabajo' }}
         isDeleting
         onCancel={vi.fn()}
         onConfirm={vi.fn()}
@@ -119,17 +110,31 @@ describe('DeleteConfirmationDialog', () => {
     expect(confirmButton).toHaveAttribute('aria-busy', 'true');
   });
 
-  it('usa un texto de reemplazo cuando la foto no tiene título', () => {
+  it('usa un texto de reemplazo cuando el trabajo no tiene título', () => {
     render(
       <DeleteConfirmationDialog
-        item={{ ...item, title: null }}
+        target={{ kind: 'work', workTitle: null }}
         isDeleting={false}
         onCancel={vi.fn()}
         onConfirm={vi.fn()}
       />,
     );
 
-    expect(screen.getByText('esta foto')).toBeInTheDocument();
+    expect(screen.getByText('este trabajo')).toBeInTheDocument();
     expect(screen.queryByText('null')).not.toBeInTheDocument();
+  });
+
+  it('describe la eliminación de una foto indicando su posición', () => {
+    render(
+      <DeleteConfirmationDialog
+        target={{ kind: 'photo', workTitle: 'Trabajo', photoPosition: 2 }}
+        isDeleting={false}
+        onCancel={vi.fn()}
+        onConfirm={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole('dialog', { name: 'Eliminar foto' })).toBeInTheDocument();
+    expect(screen.getByText(/foto 2/)).toBeInTheDocument();
   });
 });

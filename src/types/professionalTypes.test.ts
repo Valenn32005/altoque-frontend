@@ -99,20 +99,23 @@ describe('tipos de perfil profesional propio y credenciales', () => {
       title: 'Instalador Certificado de Aires Split',
       issuer: 'Cámara Argentina de Refrigeración',
       licenseNumber: 'CERT-9876',
+      year: 2024,
     };
 
     expect(newCredential.type).toBe('TECHNICAL_CERTIFICATION');
     expect(newCredential.title).toBe('Instalador Certificado de Aires Split');
     expect(newCredential.issuer).toBe('Cámara Argentina de Refrigeración');
     expect(newCredential.licenseNumber).toBe('CERT-9876');
+    expect(newCredential.year).toBe(2024);
 
     const minimalCredential: CreateCredentialRequest = {
-      type: 'SWORN_STATEMENT',
-      title: 'Declaración jurada de oficio',
+      type: 'TECHNICAL_CERTIFICATION',
+      title: 'Certificación de oficio',
     };
 
     expect(minimalCredential.issuer).toBeUndefined();
     expect(minimalCredential.licenseNumber).toBeUndefined();
+    expect(minimalCredential.year).toBeUndefined();
   });
 
   it('valida CredentialResponseDTO devuelto tras creación o carga de documento', () => {
@@ -122,12 +125,14 @@ describe('tipos de perfil profesional propio y credenciales', () => {
       title: 'Matrícula Nacional Gasista',
       issuer: 'ENARGAS',
       licenseNumber: 'GAS-5544',
+      year: 2023,
       status: 'PENDING',
       documentUrl: 'https://al-toque.s3.amazonaws.com/credentials/doc.pdf',
     };
 
     expect(responseDto.id).toBe('cred-uuid-1234');
     expect(responseDto.status).toBe('PENDING');
+    expect(responseDto.year).toBe(2023);
     expect(responseDto.documentUrl).toBe('https://al-toque.s3.amazonaws.com/credentials/doc.pdf');
   });
 });

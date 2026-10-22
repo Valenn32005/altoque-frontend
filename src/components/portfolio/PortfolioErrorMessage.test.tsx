@@ -38,7 +38,9 @@ describe('PortfolioErrorMessage', () => {
 
   it('muestra mensajes específicos para límite y validaciones de archivo', () => {
     const { rerender } = render(<PortfolioErrorMessage error={createError('LIMIT_REACHED')} />);
-    expect(screen.getByRole('alert')).toHaveTextContent('Ya alcanzaste el límite de 5 fotos.');
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Ya alcanzaste el límite de 4 trabajos o 5 fotos por trabajo.',
+    );
 
     rerender(<PortfolioErrorMessage error={createError('FILE_TOO_LARGE')} />);
     expect(screen.getByRole('alert')).toHaveTextContent(

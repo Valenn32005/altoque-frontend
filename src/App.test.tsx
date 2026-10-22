@@ -107,15 +107,18 @@ vi.mock('./services/professionalService', () => ({
 
 vi.mock('./hooks/useMyPortfolio', () => ({
   useMyPortfolio: vi.fn().mockReturnValue({
-    items: [],
+    works: [],
     isLoading: false,
     error: null,
     operation: null,
     refetch: vi.fn().mockResolvedValue(undefined),
-    addItem: vi.fn().mockResolvedValue(true),
-    updateItem: vi.fn().mockResolvedValue(true),
-    deleteItem: vi.fn().mockResolvedValue(true),
-    reorderItems: vi.fn().mockResolvedValue(true),
+    addWork: vi.fn().mockResolvedValue(true),
+    addPhoto: vi.fn().mockResolvedValue(true),
+    updateWork: vi.fn().mockResolvedValue(true),
+    deleteWork: vi.fn().mockResolvedValue(true),
+    deletePhoto: vi.fn().mockResolvedValue(true),
+    reorderWorks: vi.fn().mockResolvedValue(true),
+    reorderPhotos: vi.fn().mockResolvedValue(true),
     clearError: vi.fn(),
   }),
 }));
@@ -133,7 +136,7 @@ describe('App', () => {
     expect(
       screen.queryByRole('link', { name: 'Registrarme como profesional' }),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Crear cuenta' })).toHaveAttribute(
+    expect(screen.getAllByRole('link', { name: 'Crear cuenta' })[0]).toHaveAttribute(
       'href',
       '/registro',
     );
@@ -146,7 +149,7 @@ describe('App', () => {
 
   it('renderiza el footer', () => {
     render(<App />);
-    expect(screen.getByText(/Del boca a boca a encontrar/)).toBeInTheDocument();
+    expect(screen.getAllByText(/Del boca a boca a encontrar/)[0]).toBeInTheDocument();
   });
 
   it('renderiza el hero y las secciones de la HomePage', async () => {
@@ -232,7 +235,7 @@ describe('App', () => {
       await screen.findByRole('heading', { name: 'Mi Portfolio' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText('Todavía no cargaste fotos de tus trabajos'),
+      screen.getByText('Todavía no cargaste trabajos con fotos'),
     ).toBeInTheDocument();
   });
 

@@ -145,6 +145,7 @@ describe('professionalMockService', () => {
         title: 'Curso de Seguridad Eléctrica',
         issuer: 'UTN',
         licenseNumber: 'UTN-2025',
+        year: 2025,
       });
 
       expect(result).toMatchObject({
@@ -152,6 +153,7 @@ describe('professionalMockService', () => {
         title: 'Curso de Seguridad Eléctrica',
         issuer: 'UTN',
         licenseNumber: 'UTN-2025',
+        year: 2025,
         status: 'PENDING',
         documentUrl: null,
       });
@@ -163,7 +165,7 @@ describe('professionalMockService', () => {
     it('rechaza con 400 si el título está vacío', async () => {
       await expect(
         professionalMockService.createCredential({
-          type: 'SWORN_STATEMENT',
+          type: 'TECHNICAL_CERTIFICATION',
           title: '   ',
         }),
       ).rejects.toMatchObject({

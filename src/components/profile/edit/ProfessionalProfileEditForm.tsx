@@ -5,6 +5,7 @@ import {
   useMyProfessionalProfile,
   type UseMyProfessionalProfileResult,
 } from '../../../hooks/useMyProfessionalProfile';
+import { MAX_PORTFOLIO_WORKS } from '../../../utils/portfolioValidation';
 import {
   validatePhone,
   validateProfessionalFullName,
@@ -43,7 +44,7 @@ function getInitials(fullName: string): string {
 
 function PortfolioLink({ count }: { count: number }) {
   const inRouter = useInRouterContext();
-  const label = `Mi Portfolio (${count} de 5 fotos)`;
+  const label = `Mi Portfolio (${count} de ${MAX_PORTFOLIO_WORKS} trabajos)`;
   const className =
     'inline-flex items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors';
 

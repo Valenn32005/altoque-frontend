@@ -7,10 +7,10 @@ describe('PortfolioEmptyState', () => {
     render(<PortfolioEmptyState onUploadClick={vi.fn()} />);
 
     expect(
-      screen.getByText('Todavía no cargaste fotos de tus trabajos'),
+      screen.getByText('Todavía no cargaste trabajos con fotos'),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'Subir mi primera foto' }),
+      screen.getByRole('button', { name: 'Crear mi primer trabajo' }),
     ).toBeInTheDocument();
   });
 
@@ -18,7 +18,7 @@ describe('PortfolioEmptyState', () => {
     const onUploadClick = vi.fn();
     render(<PortfolioEmptyState onUploadClick={onUploadClick} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Subir mi primera foto' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Crear mi primer trabajo' }));
 
     expect(onUploadClick).toHaveBeenCalledTimes(1);
   });

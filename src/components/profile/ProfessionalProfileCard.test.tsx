@@ -57,8 +57,14 @@ const baseProfile: ProfessionalProfileOwnResponse = {
       id: 'port-1',
       title: 'Reparación termo',
       description: 'Cambio de termocupla',
-      imageUrl: 'https://cdn.altoque.com/portfolio/termo.jpg',
       displayOrder: 1,
+      photos: [
+        {
+          id: 'photo-1',
+          imageUrl: 'https://cdn.altoque.com/portfolio/termo.jpg',
+          displayOrder: 1,
+        },
+      ],
     },
   ],
 };
@@ -82,7 +88,11 @@ describe('ProfessionalProfileCard', () => {
 
     // Credenciales
     expect(screen.getByText('Matrícula de Gasista Matriculado')).toBeInTheDocument();
-    expect(screen.getByText(/Las credenciales son declaradas por el propio profesional/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Información y documentos provistos directamente por el profesional. AlToque no verifica ni valida la autenticidad de estas acreditaciones.',
+      ),
+    ).toBeInTheDocument();
 
     // Reseñas y Portfolio
     expect(screen.getByText('Ana Clara')).toBeInTheDocument();

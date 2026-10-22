@@ -1,98 +1,142 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent, RefObject } from 'react';
 import { Button } from '../ui/Button';
-import type { CreatePortfolioItemRequest } from '../../types/portfolio';
+import type { CreatePortfolioWorkRequest } from '../../types/portfolio';
 import {
-  MAX_PORTFOLIO_ITEMS,
+  MAX_PHOTOS_PER_WORK,
+  MAX_PORTFOLIO_WORKS,
   MAX_TEXT_LENGTH,
   normalizePortfolioText,
-  validatePortfolioFile,
+  validatePortfolioFiles,
   validatePortfolioText,
+  validatePortfolioWorkLimit,
 } from '../../utils/portfolioValidation';
 
 export interface PortfolioUploadFormProps {
-  readonly currentCount: number;
+  readonly currentWorkCount: number;
   readonly isUploading: boolean;
-  readonly onUpload: (input: CreatePortfolioItemRequest) => Promise<boolean>;
+  readonly onUpload: (input: CreatePortfolioWorkRequest) => Promise<boolean>;
   readonly onError: (message: string) => void;
   readonly inputRef?: RefObject<HTMLInputElement | null>;
 }
 
 export function PortfolioUploadForm({
-  currentCount,
+  currentWorkCount,
   isUploading,
   onUpload,
   onError,
   inputRef,
 }: PortfolioUploadFormProps) {
-  const [file, setFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [files, setFiles] = useState<readonly File[]>([]);
+  const [previewUrls, setPreviewUrls] = useState<readonly string[]>([]);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const internalInputRef = useRef<HTMLInputElement | null>(null);
+  const previewUrlsRef = useRef<readonly string[]>([]);
   const isSubmittingRef = useRef(false);
   const inputElementRef = inputRef ?? internalInputRef;
-  const isAtLimit = currentCount >= MAX_PORTFOLIO_ITEMS;
+  const isAtLimit = currentWorkCount >= MAX_PORTFOLIO_WORKS;
   const isBusy = isUploading || isSubmitting;
   const hasValidationError = validationError !== null;
 
   useEffect(() => {
     return () => {
-      if (previewUrl) {
-        URL.revokeObjectURL(previewUrl);
-      }
+      previewUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+      previewUrlsRef.current = [];
     };
-  }, [previewUrl]);
+  }, []);
+
+  const replaceSelectedFiles = (nextFiles: readonly File[]) => {
+    previewUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+
+    const nextPreviewUrls = nextFiles.map((file) => URL.createObjectURL(file));
+    previewUrlsRef.current = nextPreviewUrls;
+
+    setFiles(nextFiles);
+    setPreviewUrls(nextPreviewUrls);
+  };
+
+  const showValidationError = (message: string) => {
+    setValidationError(message);
+    onError(message);
+  };
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const selectedFile = event.target.files?.[0] ?? null;
+    const selectedFiles = Array.from(event.target.files ?? []);
     setValidationError(null);
 
-    if (!selectedFile) {
-      setFile(null);
-      setPreviewUrl(null);
+    if (selectedFiles.length === 0) {
+      replaceSelectedFiles([]);
       return;
     }
 
-    const validation = validatePortfolioFile(selectedFile, currentCount);
-
-    if (!validation.valid) {
-      setFile(null);
-      setPreviewUrl(null);
+    const workLimit = validatePortfolioWorkLimit(currentWorkCount);
+    if (!workLimit.valid) {
+      replaceSelectedFiles([]);
       event.target.value = '';
-      const message = validation.message ?? 'No se pudo validar el archivo seleccionado.';
-      setValidationError(message);
-      onError(message);
+      showValidationError(workLimit.message ?? 'No se pudo validar el cupo de trabajos.');
       return;
     }
 
-    setFile(selectedFile);
-    setPreviewUrl(URL.createObjectURL(selectedFile));
+    const filesValidation = validatePortfolioFiles(selectedFiles);
+    if (!filesValidation.valid) {
+      replaceSelectedFiles([]);
+      event.target.value = '';
+      showValidationError(
+        filesValidation.message ?? 'No se pudieron validar los archivos seleccionados.',
+      );
+      return;
+    }
+
+    replaceSelectedFiles(selectedFiles);
+  };
+
+  const handleRemoveFile = (index: number) => {
+    if (isBusy) {
+      return;
+    }
+
+    replaceSelectedFiles(files.filter((_, fileIndex) => fileIndex !== index));
+    setValidationError(null);
+
+    if (inputElementRef.current) {
+      inputElementRef.current.value = '';
+    }
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (!file || isAtLimit || isBusy || hasValidationError || isSubmittingRef.current) {
+    if (files.length === 0 || isAtLimit || isBusy || hasValidationError || isSubmittingRef.current) {
+      return;
+    }
+
+    const workLimit = validatePortfolioWorkLimit(currentWorkCount);
+    if (!workLimit.valid) {
+      showValidationError(workLimit.message ?? 'No se pudo validar el cupo de trabajos.');
+      return;
+    }
+
+    const filesValidation = validatePortfolioFiles(files);
+    if (!filesValidation.valid) {
+      showValidationError(
+        filesValidation.message ?? 'No se pudieron validar los archivos seleccionados.',
+      );
       return;
     }
 
     const titleValidation = validatePortfolioText(title);
     if (!titleValidation.valid) {
-      const message = titleValidation.message ?? 'El título no es válido.';
-      setValidationError(message);
-      onError(message);
+      showValidationError(titleValidation.message ?? 'El título no es válido.');
       return;
     }
 
     const descriptionValidation = validatePortfolioText(description);
     if (!descriptionValidation.valid) {
-      const message = descriptionValidation.message ?? 'La descripción no es válida.';
-      setValidationError(message);
-      onError(message);
+      showValidationError(descriptionValidation.message ?? 'La descripción no es válida.');
       return;
     }
 
@@ -101,14 +145,13 @@ export function PortfolioUploadForm({
 
     try {
       const success = await onUpload({
-        file,
+        files,
         title: normalizePortfolioText(title),
         description: normalizePortfolioText(description),
       });
 
       if (success) {
-        setFile(null);
-        setPreviewUrl(null);
+        replaceSelectedFiles([]);
         setTitle('');
         setDescription('');
         setValidationError(null);
@@ -117,7 +160,7 @@ export function PortfolioUploadForm({
         }
       }
     } catch {
-      onError('No se pudo subir la foto. Intentá nuevamente.');
+      onError('No se pudo crear el trabajo. Intentá nuevamente.');
     } finally {
       isSubmittingRef.current = false;
       setIsSubmitting(false);
@@ -127,18 +170,22 @@ export function PortfolioUploadForm({
   return (
     <form
       className="rounded-card border border-brand-line bg-white p-6 shadow-sm"
-      aria-label="Formulario para subir una foto del portfolio"
+      aria-label="Formulario para crear un trabajo del portfolio"
       onSubmit={handleSubmit}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="font-heading text-lg font-bold text-brand-ink">Subir una foto</h2>
+          <h2 className="font-heading text-lg font-bold text-brand-ink">Nuevo trabajo</h2>
           <p className="mt-1 text-sm text-brand-muted">
-            Formatos JPG, JPEG o PNG. Tamaño máximo: 5 MB.
+            Seleccioná entre 1 y {MAX_PHOTOS_PER_WORK} fotos del trabajo. Formatos JPG,
+            JPEG o PNG. Tamaño máximo: 5 MB por archivo.
+          </p>
+          <p className="mt-1 text-sm text-brand-muted">
+            El título y la descripción son opcionales (máximo 200 caracteres).
           </p>
         </div>
         <span className="rounded-full bg-brand-ice px-3 py-1 text-sm font-semibold text-brand-muted">
-          {currentCount}/{MAX_PORTFOLIO_ITEMS}
+          {currentWorkCount}/{MAX_PORTFOLIO_WORKS} trabajos
         </span>
       </div>
 
@@ -147,18 +194,24 @@ export function PortfolioUploadForm({
           role="status"
           className="mt-4 rounded-mark bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900"
         >
-          Límite de {MAX_PORTFOLIO_ITEMS} fotos alcanzado
+          Límite de {MAX_PORTFOLIO_WORKS} trabajos alcanzado
         </p>
       )}
 
       <div className="mt-5 space-y-2">
-        <label htmlFor="portfolio-file" className="block text-sm font-semibold text-brand-ink">
-          Foto
-        </label>
+        <div className="flex items-center justify-between gap-2">
+          <label htmlFor="portfolio-files" className="block text-sm font-semibold text-brand-ink">
+            Fotos
+          </label>
+          <span className="text-xs text-brand-muted">
+            {files.length}/{MAX_PHOTOS_PER_WORK} seleccionadas
+          </span>
+        </div>
         <input
-          id="portfolio-file"
+          id="portfolio-files"
           ref={inputElementRef}
           type="file"
+          multiple
           accept=".jpg,.jpeg,.png,image/jpeg,image/png"
           disabled={isBusy || isAtLimit}
           onChange={handleFileChange}
@@ -172,14 +225,35 @@ export function PortfolioUploadForm({
         </p>
       )}
 
-      {previewUrl && (
-        <div className="mt-4">
-          <img
-            src={previewUrl}
-            alt="Previsualización de la foto seleccionada"
-            className="h-40 w-full rounded-mark border border-brand-line object-cover sm:w-64"
-          />
-        </div>
+      {files.length > 0 && (
+        <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {files.map((file, index) => (
+            <li
+              key={`${file.name}-${index}`}
+              className="overflow-hidden rounded-mark border border-brand-line bg-brand-ice/40"
+            >
+              <img
+                src={previewUrls[index]}
+                alt={`Previsualización de ${file.name}`}
+                className="h-36 w-full object-cover"
+              />
+              <div className="flex items-center justify-between gap-2 px-3 py-2">
+                <span className="truncate text-xs font-medium text-brand-muted" title={file.name}>
+                  {file.name}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleRemoveFile(index)}
+                  disabled={isBusy}
+                  aria-label={`Quitar ${file.name}`}
+                  className="text-xs font-semibold text-red-700 hover:underline disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  Quitar
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
 
       <div className="mt-5 space-y-2">
@@ -235,10 +309,10 @@ export function PortfolioUploadForm({
         <Button
           type="submit"
           isLoading={isBusy}
-          disabled={!file || isAtLimit || isBusy || hasValidationError}
+          disabled={files.length === 0 || isAtLimit || isBusy || hasValidationError}
           aria-busy={isBusy}
         >
-          {isBusy ? 'Subiendo...' : 'Subir foto'}
+          {isBusy ? 'Creando...' : 'Crear trabajo'}
         </Button>
       </div>
     </form>

@@ -1,10 +1,17 @@
+import { MAX_PORTFOLIO_WORKS } from '../../utils/portfolioValidation';
+
 export interface PortfolioCounterProps {
-  readonly count: number;
-  readonly maxItems?: number;
+  readonly worksCount: number;
+  readonly photosCount: number;
+  readonly maxWorks?: number;
 }
 
-export function PortfolioCounter({ count, maxItems = 5 }: PortfolioCounterProps) {
-  const isFull = count >= maxItems;
+export function PortfolioCounter({
+  worksCount,
+  photosCount,
+  maxWorks = MAX_PORTFOLIO_WORKS,
+}: PortfolioCounterProps) {
+  const isFull = worksCount >= maxWorks;
 
   return (
     <div
@@ -12,12 +19,20 @@ export function PortfolioCounter({ count, maxItems = 5 }: PortfolioCounterProps)
       aria-live="polite"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-medium text-brand-muted">
-          Fotos cargadas: <span className="font-semibold text-brand-ink">{count}/{maxItems}</span>
-        </p>
+        <div className="space-y-1">
+          <p className="text-sm font-medium text-brand-muted">
+            Trabajos cargados:{' '}
+            <span className="font-semibold text-brand-ink">
+              {worksCount}/{maxWorks}
+            </span>
+          </p>
+          <p className="text-sm font-medium text-brand-muted">
+            Fotos cargadas: <span className="font-semibold text-brand-ink">{photosCount}</span>
+          </p>
+        </div>
         {isFull && (
           <p className="rounded-full bg-amber-50 px-3 py-1 text-sm font-semibold text-amber-800">
-            Límite de {maxItems} fotos alcanzado
+            Límite de {maxWorks} trabajos alcanzado
           </p>
         )}
       </div>

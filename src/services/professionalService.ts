@@ -73,6 +73,11 @@ export interface IProfessionalService {
     payload: UpdateProfessionalProfileRequest,
   ): Promise<ProfessionalProfileOwnResponse>;
   createCredential(payload: CreateCredentialRequest): Promise<CredentialResponseDTO>;
+  updateCredential(
+    credentialId: string,
+    payload: CreateCredentialRequest,
+  ): Promise<CredentialResponseDTO>;
+  deleteCredential(credentialId: string): Promise<void>;
   uploadCredentialDocument(credentialId: string, file: File): Promise<CredentialResponseDTO>;
   getCredentialDocument(publicId: string, credentialId: string): Promise<Blob>;
   uploadMyProfilePhoto(file: File): Promise<ProfessionalProfileOwnResponse>;
@@ -123,6 +128,29 @@ export const professionalServiceReal: IProfessionalService = {
         payload,
       );
       return response.data;
+    } catch (err: unknown) {
+      mapProfessionalError(err);
+    }
+  },
+
+  async updateCredential(
+    credentialId: string,
+    payload: CreateCredentialRequest,
+  ): Promise<CredentialResponseDTO> {
+    try {
+      const response = await apiClient.put<CredentialResponseDTO>(
+        `/api/v1/professionals/me/credentials/${credentialId}`,
+        payload,
+      );
+      return response.data;
+    } catch (err: unknown) {
+      mapProfessionalError(err);
+    }
+  },
+
+  async deleteCredential(credentialId: string): Promise<void> {
+    try {
+      await apiClient.delete(`/api/v1/professionals/me/credentials/${credentialId}`);
     } catch (err: unknown) {
       mapProfessionalError(err);
     }

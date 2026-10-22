@@ -2,7 +2,7 @@ import { createRef } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PortfolioUploadForm } from './PortfolioUploadForm';
-import type { CreatePortfolioItemRequest } from '../../types/portfolio';
+import type { CreatePortfolioWorkRequest } from '../../types/portfolio';
 import { MAX_FILE_SIZE_BYTES } from '../../utils/portfolioValidation';
 
 function createFile(
@@ -15,14 +15,14 @@ function createFile(
   return file;
 }
 
-function selectFile(file: File): void {
-  fireEvent.change(screen.getByLabelText('Foto'), {
-    target: { files: [file] },
+function selectFiles(...files: File[]): void {
+  fireEvent.change(screen.getByLabelText('Fotos'), {
+    target: { files },
   });
 }
 
 describe('PortfolioUploadForm', () => {
-  const onUpload = vi.fn<(input: CreatePortfolioItemRequest) => Promise<boolean>>();
+  const onUpload = vi.fn<(input: CreatePortfolioWorkRequest) => Promise<boolean>>();
   const onError = vi.fn<(message: string) => void>();
 
   beforeEach(() => {
@@ -30,49 +30,76 @@ describe('PortfolioUploadForm', () => {
     onUpload.mockResolvedValue(true);
   });
 
-  it('muestra el contador y el botón deshabilitado sin archivo', () => {
+  it('muestra el contador y el botón deshabilitado sin archivos', () => {
     render(
       <PortfolioUploadForm
-        currentCount={0}
+        currentWorkCount={0}
         isUploading={false}
         onUpload={onUpload}
         onError={onError}
       />,
     );
 
-    expect(screen.getByText('0/5')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Subir foto' })).toBeDisabled();
+    expect(screen.getByText('0/4 trabajos')).toBeInTheDocument();
+    expect(screen.getByText('0/5 seleccionadas')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Crear trabajo' })).toBeDisabled();
   });
 
-  it('previsualiza un archivo válido y habilita el envío', () => {
+  it('previsualiza varias fotos válidas y habilita el envío', () => {
     render(
       <PortfolioUploadForm
-        currentCount={1}
+        currentWorkCount={1}
         isUploading={false}
         onUpload={onUpload}
         onError={onError}
       />,
     );
 
-    selectFile(createFile());
+    selectFiles(
+      createFile('foto-1.jpg'),
+      createFile('foto-2.jpg'),
+      createFile('foto-3.jpg'),
+    );
 
-    const preview = screen.getByAltText('Previsualización de la foto seleccionada');
+    expect(screen.getByAltText('Previsualización de foto-1.jpg')).toHaveAttribute(
+      'src',
+      expect.stringMatching(/^blob:mock-url-/),
+    );
+    expect(screen.getByAltText('Previsualización de foto-2.jpg')).toBeInTheDocument();
+    expect(screen.getByAltText('Previsualización de foto-3.jpg')).toBeInTheDocument();
+    expect(screen.getByText('3/5 seleccionadas')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Crear trabajo' })).toBeEnabled();
+  });
 
-    expect(preview).toHaveAttribute('src', expect.stringMatching(/^blob:mock-url-/));
-    expect(screen.getByRole('button', { name: 'Subir foto' })).toBeEnabled();
+  it('permite quitar una foto seleccionada antes de enviar', () => {
+    render(
+      <PortfolioUploadForm
+        currentWorkCount={0}
+        isUploading={false}
+        onUpload={onUpload}
+        onError={onError}
+      />,
+    );
+
+    selectFiles(createFile('foto-1.jpg'), createFile('foto-2.jpg'));
+    fireEvent.click(screen.getByRole('button', { name: 'Quitar foto-1.jpg' }));
+
+    expect(screen.queryByAltText('Previsualización de foto-1.jpg')).not.toBeInTheDocument();
+    expect(screen.getByAltText('Previsualización de foto-2.jpg')).toBeInTheDocument();
+    expect(screen.getByText('1/5 seleccionadas')).toBeInTheDocument();
   });
 
   it('rechaza un formato inválido y notifica el error', () => {
     render(
       <PortfolioUploadForm
-        currentCount={0}
+        currentWorkCount={0}
         isUploading={false}
         onUpload={onUpload}
         onError={onError}
       />,
     );
 
-    selectFile(createFile('foto.gif', 'image/gif'));
+    selectFiles(createFile('foto.gif', 'image/gif'));
 
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Formato no válido. Solo se admiten JPG, JPEG o PNG.',
@@ -81,21 +108,42 @@ describe('PortfolioUploadForm', () => {
       'Formato no válido. Solo se admiten JPG, JPEG o PNG.',
     );
     expect(
-      screen.queryByAltText('Previsualización de la foto seleccionada'),
+      screen.queryByAltText('Previsualización de foto.gif'),
     ).not.toBeInTheDocument();
   });
 
-  it('rechaza un archivo que supera los 5 MB', () => {
+  it('rechaza más de 5 fotos en una misma selección', () => {
     render(
       <PortfolioUploadForm
-        currentCount={0}
+        currentWorkCount={0}
         isUploading={false}
         onUpload={onUpload}
         onError={onError}
       />,
     );
 
-    selectFile(createFile('foto.jpg', 'image/jpeg', MAX_FILE_SIZE_BYTES + 1));
+    selectFiles(
+      ...Array.from({ length: 6 }, (_, index) => createFile(`foto-${index}.jpg`)),
+    );
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Podés subir hasta 5 fotos por trabajo.',
+    );
+    expect(onError).toHaveBeenCalledWith('Podés subir hasta 5 fotos por trabajo.');
+    expect(screen.getByText('0/5 seleccionadas')).toBeInTheDocument();
+  });
+
+  it('rechaza un archivo que supera los 5 MB', () => {
+    render(
+      <PortfolioUploadForm
+        currentWorkCount={0}
+        isUploading={false}
+        onUpload={onUpload}
+        onError={onError}
+      />,
+    );
+
+    selectFiles(createFile('foto.jpg', 'image/jpeg', MAX_FILE_SIZE_BYTES + 1));
 
     expect(screen.getByRole('alert')).toHaveTextContent(
       'El archivo supera el tamaño máximo permitido de 5 MB.',
@@ -108,29 +156,29 @@ describe('PortfolioUploadForm', () => {
   it('bloquea la carga cuando ya se alcanzó el límite', () => {
     render(
       <PortfolioUploadForm
-        currentCount={5}
+        currentWorkCount={4}
         isUploading={false}
         onUpload={onUpload}
         onError={onError}
       />,
     );
 
-    expect(screen.getByText('Límite de 5 fotos alcanzado')).toBeInTheDocument();
-    expect(screen.getByLabelText('Foto')).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Subir foto' })).toBeDisabled();
+    expect(screen.getByText('Límite de 4 trabajos alcanzado')).toBeInTheDocument();
+    expect(screen.getByLabelText('Fotos')).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Crear trabajo' })).toBeDisabled();
   });
 
   it('actualiza los contadores de título y descripción', () => {
     render(
       <PortfolioUploadForm
-        currentCount={0}
+        currentWorkCount={0}
         isUploading={false}
         onUpload={onUpload}
         onError={onError}
       />,
     );
 
-    selectFile(createFile());
+    selectFiles(createFile());
     fireEvent.change(screen.getByLabelText('Título (opcional)'), {
       target: { value: 'Hola' },
     });
@@ -142,18 +190,19 @@ describe('PortfolioUploadForm', () => {
     expect(screen.getByText('5/200')).toBeInTheDocument();
   });
 
-  it('envía los textos normalizados y limpia el formulario al completar', async () => {
+  it('envía todas las fotos y los textos normalizados, y limpia el formulario', async () => {
     render(
       <PortfolioUploadForm
-        currentCount={0}
+        currentWorkCount={0}
         isUploading={false}
         onUpload={onUpload}
         onError={onError}
       />,
     );
 
-    const file = createFile();
-    selectFile(file);
+    const firstFile = createFile('foto-1.jpg');
+    const secondFile = createFile('foto-2.jpg');
+    selectFiles(firstFile, secondFile);
     fireEvent.change(screen.getByLabelText('Título (opcional)'), {
       target: { value: '  Instalación  ' },
     });
@@ -161,11 +210,11 @@ describe('PortfolioUploadForm', () => {
       target: { value: '   ' },
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Subir foto' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Crear trabajo' }));
 
     await waitFor(() =>
       expect(onUpload).toHaveBeenCalledWith({
-        file,
+        files: [firstFile, secondFile],
         title: 'Instalación',
         description: null,
       }),
@@ -175,51 +224,49 @@ describe('PortfolioUploadForm', () => {
       expect(screen.getByLabelText('Título (opcional)')).toHaveValue(''),
     );
     expect(screen.getByLabelText('Descripción (opcional)')).toHaveValue('');
-    expect(
-      screen.queryByAltText('Previsualización de la foto seleccionada'),
-    ).not.toBeInTheDocument();
-    expect((screen.getByLabelText('Foto') as HTMLInputElement).value).toBe('');
+    expect(screen.queryByAltText('Previsualización de foto-1.jpg')).not.toBeInTheDocument();
+    expect(screen.queryByAltText('Previsualización de foto-2.jpg')).not.toBeInTheDocument();
+    expect((screen.getByLabelText('Fotos') as HTMLInputElement).value).toBe('');
   });
 
-  it('mantiene los datos si la carga devuelve false', async () => {
+  it('mantiene los archivos si la carga devuelve false', async () => {
     onUpload.mockResolvedValueOnce(false);
 
     render(
       <PortfolioUploadForm
-        currentCount={0}
+        currentWorkCount={0}
         isUploading={false}
         onUpload={onUpload}
         onError={onError}
       />,
     );
 
-    selectFile(createFile());
+    selectFiles(createFile('foto-1.jpg'), createFile('foto-2.jpg'));
     fireEvent.change(screen.getByLabelText('Título (opcional)'), {
       target: { value: 'Título conservado' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Subir foto' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Crear trabajo' }));
 
     await waitFor(() => expect(onUpload).toHaveBeenCalledTimes(1));
     expect(screen.getByLabelText('Título (opcional)')).toHaveValue('Título conservado');
-    expect(
-      screen.getByAltText('Previsualización de la foto seleccionada'),
-    ).toBeInTheDocument();
+    expect(screen.getByAltText('Previsualización de foto-1.jpg')).toBeInTheDocument();
+    expect(screen.getByAltText('Previsualización de foto-2.jpg')).toBeInTheDocument();
   });
 
   it('deshabilita los controles mientras se está subiendo', () => {
     render(
       <PortfolioUploadForm
-        currentCount={0}
+        currentWorkCount={0}
         isUploading
         onUpload={onUpload}
         onError={onError}
       />,
     );
 
-    expect(screen.getByLabelText('Foto')).toBeDisabled();
+    expect(screen.getByLabelText('Fotos')).toBeDisabled();
     expect(screen.getByLabelText('Título (opcional)')).toBeDisabled();
     expect(screen.getByLabelText('Descripción (opcional)')).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Subiendo...' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Creando...' })).toBeDisabled();
   });
 
   it('permite enfocar el input desde una referencia externa', () => {
@@ -227,7 +274,7 @@ describe('PortfolioUploadForm', () => {
 
     render(
       <PortfolioUploadForm
-        currentCount={0}
+        currentWorkCount={0}
         isUploading={false}
         onUpload={onUpload}
         onError={onError}
@@ -235,25 +282,28 @@ describe('PortfolioUploadForm', () => {
       />,
     );
 
-    expect(inputRef.current).toBe(screen.getByLabelText('Foto'));
+    expect(inputRef.current).toBe(screen.getByLabelText('Fotos'));
   });
 
-  it('revoca la URL de previsualización al desmontar', () => {
+  it('revoca las URLs de previsualización al desmontar', () => {
     const { unmount } = render(
       <PortfolioUploadForm
-        currentCount={0}
+        currentWorkCount={0}
         isUploading={false}
         onUpload={onUpload}
         onError={onError}
       />,
     );
 
-    selectFile(createFile());
-    const preview = screen.getByAltText('Previsualización de la foto seleccionada');
-    const previewUrl = preview.getAttribute('src') ?? '';
+    selectFiles(createFile('foto-1.jpg'), createFile('foto-2.jpg'));
+    const previewUrls = [
+      screen.getByAltText('Previsualización de foto-1.jpg').getAttribute('src') ?? '',
+      screen.getByAltText('Previsualización de foto-2.jpg').getAttribute('src') ?? '',
+    ];
 
     unmount();
 
-    expect(URL.revokeObjectURL).toHaveBeenCalledWith(previewUrl);
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith(previewUrls[0]);
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith(previewUrls[1]);
   });
 });

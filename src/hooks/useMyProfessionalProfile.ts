@@ -23,6 +23,11 @@ export interface UseMyProfessionalProfileResult {
   readonly successMessage: string | null;
   readonly updateProfile: (data: UpdateProfessionalProfileRequest) => Promise<boolean>;
   readonly addCredential: (data: CreateCredentialRequest) => Promise<CredentialResponseDTO | null>;
+  readonly updateCredential: (
+    credentialId: string,
+    data: CreateCredentialRequest,
+  ) => Promise<CredentialResponseDTO | null>;
+  readonly deleteCredential: (credentialId: string) => Promise<boolean>;
   readonly uploadDocument: (credentialId: string, file: File) => Promise<boolean>;
   readonly uploadPhoto: (file: File) => Promise<boolean>;
   readonly removeSpecialty: (specialtyId: string) => Promise<boolean>;
@@ -213,6 +218,7 @@ export function useMyProfessionalProfile(): UseMyProfessionalProfileResult {
           title: result.title,
           issuer: result.issuer,
           licenseNumber: result.licenseNumber,
+          year: result.year,
           isVerified: false,
         };
         setProfile((prev) =>
@@ -232,6 +238,131 @@ export function useMyProfessionalProfile(): UseMyProfessionalProfileResult {
           setErrorMessage(getProfileErrorMessage(err, 'profile'));
         }
         return null;
+      } finally {
+        isSubmittingRef.current = false;
+        if (isMountedRef.current && sessionIdRef.current === currentSession) {
+          setIsSubmitting(false);
+        }
+      }
+    },
+    [logout],
+  );
+
+  const updateCredential = useCallback(
+    async (
+      credentialId: string,
+      data: CreateCredentialRequest,
+    ): Promise<CredentialResponseDTO | null> => {
+      if (!isMountedRef.current || isSubmittingRef.current) {
+        return null;
+      }
+
+      const currentSession = sessionIdRef.current;
+      if (currentSession === null) {
+        return null;
+      }
+
+      isSubmittingRef.current = true;
+      setIsSubmitting(true);
+      setErrorMessage(null);
+      setSuccessMessage(null);
+
+      try {
+        const result = await professionalService.updateCredential(credentialId, data);
+        if (!isMountedRef.current || sessionIdRef.current !== currentSession) {
+          return null;
+        }
+
+        setProfile((prev) => {
+          if (!prev) {
+            return prev;
+          }
+          return {
+            ...prev,
+            credentials: prev.credentials.map((credential) =>
+              credential.id === credentialId
+                ? {
+                    ...credential,
+                    type: result.type,
+                    title: result.title,
+                    issuer: result.issuer,
+                    licenseNumber: result.licenseNumber,
+                    year: result.year,
+                  }
+                : credential,
+            ),
+          };
+        });
+        setSuccessMessage('Credencial actualizada exitosamente.');
+        return result;
+      } catch (err: unknown) {
+        if (!isMountedRef.current || sessionIdRef.current !== currentSession) {
+          return null;
+        }
+
+        if (isSessionExpiredError(err)) {
+          logout();
+          setErrorMessage(PROFILE_ERROR_MESSAGES.sessionExpired);
+        } else {
+          setErrorMessage(getProfileErrorMessage(err, 'profile'));
+        }
+        return null;
+      } finally {
+        isSubmittingRef.current = false;
+        if (isMountedRef.current && sessionIdRef.current === currentSession) {
+          setIsSubmitting(false);
+        }
+      }
+    },
+    [logout],
+  );
+
+  const deleteCredential = useCallback(
+    async (credentialId: string): Promise<boolean> => {
+      if (!isMountedRef.current || isSubmittingRef.current) {
+        return false;
+      }
+
+      const currentSession = sessionIdRef.current;
+      if (currentSession === null) {
+        return false;
+      }
+
+      isSubmittingRef.current = true;
+      setIsSubmitting(true);
+      setErrorMessage(null);
+      setSuccessMessage(null);
+
+      try {
+        await professionalService.deleteCredential(credentialId);
+        if (!isMountedRef.current || sessionIdRef.current !== currentSession) {
+          return false;
+        }
+
+        setProfile((prev) =>
+          prev
+            ? {
+                ...prev,
+                credentials: prev.credentials.filter(
+                  (credential) => credential.id !== credentialId,
+                ),
+              }
+            : prev,
+        );
+        setSuccessMessage('Credencial eliminada exitosamente.');
+        return true;
+      } catch (err: unknown) {
+        if (!isMountedRef.current || sessionIdRef.current !== currentSession) {
+          return false;
+        }
+
+        if (isSessionExpiredError(err)) {
+          logout();
+          setErrorMessage(PROFILE_ERROR_MESSAGES.sessionExpired);
+        } else {
+          setErrorMessage(getProfileErrorMessage(err, 'profile'));
+        }
+        return false;
       } finally {
         isSubmittingRef.current = false;
         if (isMountedRef.current && sessionIdRef.current === currentSession) {
@@ -421,6 +552,8 @@ export function useMyProfessionalProfile(): UseMyProfessionalProfileResult {
     successMessage,
     updateProfile,
     addCredential,
+    updateCredential,
+    deleteCredential,
     uploadDocument,
     uploadPhoto,
     removeSpecialty,

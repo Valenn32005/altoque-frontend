@@ -26,6 +26,8 @@ vi.mock('../services/professionalService', () => ({
     getMyProfile: vi.fn(),
     updateMyProfile: vi.fn(),
     createCredential: vi.fn(),
+    updateCredential: vi.fn(),
+    deleteCredential: vi.fn(),
     uploadCredentialDocument: vi.fn(),
   },
 }));
@@ -33,6 +35,8 @@ vi.mock('../services/professionalService', () => ({
 const mockedGetMyProfile = vi.mocked(professionalService.getMyProfile);
 const mockedUpdateMyProfile = vi.mocked(professionalService.updateMyProfile);
 const mockedCreateCredential = vi.mocked(professionalService.createCredential);
+const mockedUpdateCredential = vi.mocked(professionalService.updateCredential);
+const mockedDeleteCredential = vi.mocked(professionalService.deleteCredential);
 const mockedUploadCredentialDocument = vi.mocked(
   professionalService.uploadCredentialDocument,
 );
@@ -54,6 +58,7 @@ const mockBaseProfile: ProfessionalProfileOwnResponse = {
       title: 'Matrícula COPIME',
       issuer: 'COPIME',
       licenseNumber: 'COP-123',
+      year: 2018,
       isVerified: true,
     },
   ],
@@ -130,6 +135,7 @@ describe('useMyProfessionalProfile', () => {
       title: 'Curso Tableros',
       issuer: 'UTN',
       licenseNumber: 'UTN-999',
+      year: 2025,
       status: 'PENDING',
       documentUrl: null,
     };
@@ -145,6 +151,7 @@ describe('useMyProfessionalProfile', () => {
         title: 'Curso Tableros',
         issuer: 'UTN',
         licenseNumber: 'UTN-999',
+        year: 2025,
       });
     });
 
@@ -157,8 +164,65 @@ describe('useMyProfessionalProfile', () => {
       title: 'Curso Tableros',
       issuer: 'UTN',
       licenseNumber: 'UTN-999',
+      year: 2025,
       isVerified: false,
     });
+  });
+
+  it('actualiza una credencial existente mediante updateCredential', async () => {
+    mockedGetMyProfile.mockResolvedValueOnce(mockBaseProfile);
+    const updatedCred: CredentialResponseDTO = {
+      id: 'cred-1',
+      type: 'TECHNICAL_CERTIFICATION',
+      title: 'Matrícula actualizada',
+      issuer: 'UTN',
+      licenseNumber: 'UTN-1',
+      year: 2024,
+      status: 'PENDING',
+      documentUrl: null,
+    };
+    mockedUpdateCredential.mockResolvedValueOnce(updatedCred);
+
+    const { result } = renderHook(() => useMyProfessionalProfile());
+    await waitFor(() => expect(result.current.isFetching).toBe(false));
+
+    await act(async () => {
+      await result.current.updateCredential('cred-1', {
+        type: 'TECHNICAL_CERTIFICATION',
+        title: 'Matrícula actualizada',
+        issuer: 'UTN',
+        licenseNumber: 'UTN-1',
+        year: 2024,
+      });
+    });
+
+    expect(result.current.successMessage).toBe('Credencial actualizada exitosamente.');
+    expect(result.current.profile?.credentials[0]).toEqual({
+      id: 'cred-1',
+      type: 'TECHNICAL_CERTIFICATION',
+      title: 'Matrícula actualizada',
+      issuer: 'UTN',
+      licenseNumber: 'UTN-1',
+      year: 2024,
+      isVerified: true,
+    });
+  });
+
+  it('elimina una credencial existente mediante deleteCredential', async () => {
+    mockedGetMyProfile.mockResolvedValueOnce(mockBaseProfile);
+    mockedDeleteCredential.mockResolvedValueOnce(undefined);
+
+    const { result } = renderHook(() => useMyProfessionalProfile());
+    await waitFor(() => expect(result.current.isFetching).toBe(false));
+
+    let ok = false;
+    await act(async () => {
+      ok = await result.current.deleteCredential('cred-1');
+    });
+
+    expect(ok).toBe(true);
+    expect(result.current.successMessage).toBe('Credencial eliminada exitosamente.');
+    expect(result.current.profile?.credentials).toHaveLength(0);
   });
 
   it('sube un comprobante documental exitosamente', async () => {
@@ -169,6 +233,7 @@ describe('useMyProfessionalProfile', () => {
       title: 'Matrícula COPIME',
       issuer: 'COPIME',
       licenseNumber: 'COP-123',
+      year: 2018,
       status: 'PENDING',
       documentUrl: '/docs/1.pdf',
     };
@@ -446,6 +511,7 @@ describe('useMyProfessionalProfile', () => {
         title: 'Certificado Solar',
         issuer: null,
         licenseNumber: null,
+        year: null,
         status: 'PENDING',
         documentUrl: null,
       });
@@ -497,6 +563,7 @@ describe('useMyProfessionalProfile', () => {
         title: 'Matrícula',
         issuer: 'ENARGAS',
         licenseNumber: '123',
+        year: null,
         status: 'PENDING',
         documentUrl: '/doc.pdf',
       });

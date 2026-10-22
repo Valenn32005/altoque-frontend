@@ -18,12 +18,16 @@ vi.mock('./apiClient', () => ({
     get: vi.fn(),
     post: vi.fn(),
     patch: vi.fn(),
+    put: vi.fn(),
+    delete: vi.fn(),
   },
 }));
 
 const mockedGet = vi.mocked(apiClient.get);
 const mockedPost = vi.mocked(apiClient.post);
 const mockedPatch = vi.mocked(apiClient.patch);
+const mockedPut = vi.mocked(apiClient.put);
+const mockedDelete = vi.mocked(apiClient.delete);
 
 interface MockAxiosError extends Error {
   isAxiosError: boolean;
@@ -209,6 +213,7 @@ describe('professionalService', () => {
         title: 'Matrícula Gasista de Primera',
         issuer: 'ENARGAS',
         licenseNumber: 'MAT-998877',
+        year: 2022,
       };
       const responseDto: CredentialResponseDTO = {
         id: 'cred-1234',
@@ -216,6 +221,7 @@ describe('professionalService', () => {
         title: 'Matrícula Gasista de Primera',
         issuer: 'ENARGAS',
         licenseNumber: 'MAT-998877',
+        year: 2022,
         status: 'PENDING',
         documentUrl: null,
       };
@@ -260,6 +266,47 @@ describe('professionalService', () => {
     });
   });
 
+  describe('updateCredential y deleteCredential', () => {
+    it('invoca PUT para actualizar una credencial propia', async () => {
+      const payload: CreateCredentialRequest = {
+        type: 'TECHNICAL_CERTIFICATION',
+        title: 'Certificación actualizada',
+        issuer: 'UTN',
+        licenseNumber: 'UTN-1',
+        year: 2025,
+      };
+      const responseDto: CredentialResponseDTO = {
+        id: 'cred-1234',
+        type: 'TECHNICAL_CERTIFICATION',
+        title: 'Certificación actualizada',
+        issuer: 'UTN',
+        licenseNumber: 'UTN-1',
+        year: 2025,
+        status: 'PENDING',
+        documentUrl: null,
+      };
+      mockedPut.mockResolvedValueOnce({ data: responseDto });
+
+      const result = await professionalService.updateCredential('cred-1234', payload);
+
+      expect(mockedPut).toHaveBeenCalledWith(
+        '/api/v1/professionals/me/credentials/cred-1234',
+        payload,
+      );
+      expect(result).toEqual(responseDto);
+    });
+
+    it('invoca DELETE para eliminar una credencial propia', async () => {
+      mockedDelete.mockResolvedValueOnce({ data: undefined });
+
+      await professionalService.deleteCredential('cred-1234');
+
+      expect(mockedDelete).toHaveBeenCalledWith(
+        '/api/v1/professionals/me/credentials/cred-1234',
+      );
+    });
+  });
+
   describe('uploadCredentialDocument (nuevo - US 29)', () => {
     it('invoca POST multipart a /api/v1/professionals/me/credentials/{id}/document con timeout 60000', async () => {
       const file = new File(['contenido-binario'], 'matricula.pdf', {
@@ -271,6 +318,7 @@ describe('professionalService', () => {
         title: 'Matrícula Gasista',
         issuer: 'ENARGAS',
         licenseNumber: 'MAT-1',
+        year: null,
         status: 'PENDING',
         documentUrl: 'https://al-toque.s3.amazonaws.com/credentials/matricula.pdf',
       };

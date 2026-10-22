@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import apiClient from './apiClient';
 import { portfolioServiceReal } from './portfolioService';
 import { PortfolioApiError } from '../types/portfolio';
-import type { PortfolioErrorCode, UpdatePortfolioItemRequest } from '../types/portfolio';
-import type { PortfolioItem } from '../types/professional';
+import type { PortfolioErrorCode, UpdatePortfolioWorkRequest } from '../types/portfolio';
+import type { PortfolioWork } from '../types/professional';
 
 vi.mock('./apiClient', () => ({
   default: {
@@ -24,24 +24,31 @@ const mockedPut = vi.mocked(apiClient.put);
 const BASE_PATH = '/api/v1/professionals/me/portfolio';
 const validId = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
 const secondValidId = 'a1b2c3d4-e5f6-7890-abcd-ef1234567890';
+const photoId = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
 
-const portfolioItem: PortfolioItem = {
+const portfolioWork: PortfolioWork = {
   id: validId,
   title: 'Instalación de caldera',
   description: 'Trabajo realizado en una vivienda.',
-  imageUrl: 'https://cdn.altoque.com/portfolio/caldera.jpg',
   displayOrder: 0,
+  photos: [
+    {
+      id: photoId,
+      imageUrl: 'https://cdn.altoque.com/portfolio/caldera.jpg',
+      displayOrder: 0,
+    },
+  ],
 };
 
-const secondPortfolioItem: PortfolioItem = {
+const secondPortfolioWork: PortfolioWork = {
   id: secondValidId,
   title: null,
   description: null,
-  imageUrl: 'https://cdn.altoque.com/portfolio/bano.jpg',
   displayOrder: 1,
+  photos: [],
 };
 
-const updatePayload: UpdatePortfolioItemRequest = {
+const updatePayload: UpdatePortfolioWorkRequest = {
   title: 'Título actualizado',
   description: null,
 };
@@ -84,24 +91,25 @@ describe('portfolioServiceReal', () => {
     vi.clearAllMocks();
   });
 
-  it('lista el portfolio desde el endpoint autenticado', async () => {
-    mockedGet.mockResolvedValueOnce({ data: [portfolioItem] });
+  it('lista los trabajos desde el endpoint autenticado', async () => {
+    mockedGet.mockResolvedValueOnce({ data: [portfolioWork] });
 
-    await expect(portfolioServiceReal.list()).resolves.toEqual([portfolioItem]);
+    await expect(portfolioServiceReal.list()).resolves.toEqual([portfolioWork]);
     expect(mockedGet).toHaveBeenCalledWith(BASE_PATH);
   });
 
-  it('crea una foto con FormData, header multipart y timeout de 60 segundos', async () => {
-    const file = new File(['contenido'], 'foto.jpg', { type: 'image/jpeg' });
-    mockedPost.mockResolvedValueOnce({ data: portfolioItem });
+  it('crea un trabajo con todas sus fotos en FormData, header multipart y timeout de 60 segundos', async () => {
+    const firstFile = new File(['contenido-1'], 'foto-1.jpg', { type: 'image/jpeg' });
+    const secondFile = new File(['contenido-2'], 'foto-2.jpg', { type: 'image/jpeg' });
+    mockedPost.mockResolvedValueOnce({ data: portfolioWork });
 
     const result = await portfolioServiceReal.create({
-      file,
-      title: 'Título de la foto',
-      description: 'Descripción de la foto',
+      files: [firstFile, secondFile],
+      title: 'Título del trabajo',
+      description: 'Descripción del trabajo',
     });
 
-    expect(result).toEqual(portfolioItem);
+    expect(result).toEqual(portfolioWork);
     expect(mockedPost).toHaveBeenCalledWith(BASE_PATH, expect.any(FormData), {
       headers: {
         'Content-Type': 'multipart/form-data',
@@ -113,71 +121,121 @@ describe('portfolioServiceReal', () => {
 
     expect(formData).toBeInstanceOf(FormData);
     if (formData instanceof FormData) {
-      expect(formData.get('file')).toBe(file);
-      expect(formData.get('title')).toBe('Título de la foto');
-      expect(formData.get('description')).toBe('Descripción de la foto');
+      expect(formData.getAll('files')).toEqual([firstFile, secondFile]);
+      expect(formData.get('title')).toBe('Título del trabajo');
+      expect(formData.get('description')).toBe('Descripción del trabajo');
     }
   });
 
-  it('omite title y description nulos al crear una foto', async () => {
+  it('omite title y description nulos al crear un trabajo', async () => {
     const file = new File(['contenido'], 'foto.png', { type: 'image/png' });
-    mockedPost.mockResolvedValueOnce({ data: portfolioItem });
+    mockedPost.mockResolvedValueOnce({ data: portfolioWork });
 
-    await portfolioServiceReal.create({ file, title: null, description: null });
+    await portfolioServiceReal.create({ files: [file], title: null, description: null });
 
     const formData = mockedPost.mock.calls[0]?.[1];
 
     expect(formData).toBeInstanceOf(FormData);
     if (formData instanceof FormData) {
-      expect(formData.get('file')).toBe(file);
+      expect(formData.getAll('files')).toEqual([file]);
       expect(formData.get('title')).toBeNull();
       expect(formData.get('description')).toBeNull();
     }
   });
 
-  it('actualiza una foto con el payload recibido', async () => {
-    mockedPatch.mockResolvedValueOnce({ data: portfolioItem });
+  it('agrega una foto a un trabajo con multipart', async () => {
+    const file = new File(['contenido'], 'foto.jpg', { type: 'image/jpeg' });
+    mockedPost.mockResolvedValueOnce({ data: portfolioWork });
+
+    await expect(portfolioServiceReal.addPhoto(validId, { file })).resolves.toEqual(
+      portfolioWork,
+    );
+    expect(mockedPost).toHaveBeenCalledWith(
+      `${BASE_PATH}/${validId}/photos`,
+      expect.any(FormData),
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+        timeout: 60000,
+      },
+    );
+
+    const formData = mockedPost.mock.calls[0]?.[1];
+    if (formData instanceof FormData) {
+      expect(formData.get('file')).toBe(file);
+    }
+  });
+
+  it('actualiza un trabajo con el payload recibido', async () => {
+    mockedPatch.mockResolvedValueOnce({ data: portfolioWork });
 
     await expect(portfolioServiceReal.update(validId, updatePayload)).resolves.toEqual(
-      portfolioItem,
+      portfolioWork,
     );
     expect(mockedPatch).toHaveBeenCalledWith(`${BASE_PATH}/${validId}`, updatePayload);
   });
 
-  it('elimina una foto por su ID', async () => {
+  it('elimina un trabajo por su ID', async () => {
     mockedDelete.mockResolvedValueOnce({ data: undefined });
 
     await expect(portfolioServiceReal.remove(validId)).resolves.toBeUndefined();
     expect(mockedDelete).toHaveBeenCalledWith(`${BASE_PATH}/${validId}`);
   });
 
-  it('reordena las fotos con el listado completo de IDs', async () => {
-    const itemIds = [secondPortfolioItem.id, portfolioItem.id];
-    mockedPut.mockResolvedValueOnce({ data: [secondPortfolioItem, portfolioItem] });
+  it('elimina una foto de un trabajo por sus IDs', async () => {
+    mockedDelete.mockResolvedValueOnce({ data: undefined });
+
+    await expect(portfolioServiceReal.removePhoto(validId, photoId)).resolves.toBeUndefined();
+    expect(mockedDelete).toHaveBeenCalledWith(
+      `${BASE_PATH}/${validId}/photos/${photoId}`,
+    );
+  });
+
+  it('reordena los trabajos con el listado completo de IDs', async () => {
+    const itemIds = [secondPortfolioWork.id, portfolioWork.id];
+    mockedPut.mockResolvedValueOnce({ data: [secondPortfolioWork, portfolioWork] });
 
     await expect(portfolioServiceReal.reorder(itemIds)).resolves.toEqual([
-      secondPortfolioItem,
-      portfolioItem,
+      secondPortfolioWork,
+      portfolioWork,
     ]);
     expect(mockedPut).toHaveBeenCalledWith(`${BASE_PATH}/order`, { itemIds });
   });
 
-  it('rechaza update y remove con un ID inválido sin llamar a la API', async () => {
+  it('reordena las fotos de un trabajo con el listado completo de IDs', async () => {
+    const photoIds = [photoId];
+    mockedPut.mockResolvedValueOnce({ data: portfolioWork });
+
+    await expect(portfolioServiceReal.reorderPhotos(validId, photoIds)).resolves.toEqual(
+      portfolioWork,
+    );
+    expect(mockedPut).toHaveBeenCalledWith(`${BASE_PATH}/${validId}/photos/order`, {
+      photoIds,
+    });
+  });
+
+  it('rechaza update, remove y addPhoto con un ID inválido sin llamar a la API', async () => {
     const updateError = await getRejectedError(
       portfolioServiceReal.update('no-es-un-uuid', updatePayload),
     );
     const removeError = await getRejectedError(portfolioServiceReal.remove('no-es-un-uuid'));
+    const addPhotoError = await getRejectedError(
+      portfolioServiceReal.addPhoto('no-es-un-uuid', {
+        file: new File(['contenido'], 'foto.jpg', { type: 'image/jpeg' }),
+      }),
+    );
+    const removePhotoError = await getRejectedError(
+      portfolioServiceReal.removePhoto('no-es-un-uuid', photoId),
+    );
 
-    expect(updateError).toMatchObject({
-      code: 'VALIDATION_ERROR',
-      isNetworkError: false,
-    });
-    expect(removeError).toMatchObject({
-      code: 'VALIDATION_ERROR',
-      isNetworkError: false,
-    });
+    expect(updateError).toMatchObject({ code: 'VALIDATION_ERROR', isNetworkError: false });
+    expect(removeError).toMatchObject({ code: 'VALIDATION_ERROR', isNetworkError: false });
+    expect(addPhotoError).toMatchObject({ code: 'VALIDATION_ERROR', isNetworkError: false });
+    expect(removePhotoError).toMatchObject({ code: 'VALIDATION_ERROR', isNetworkError: false });
     expect(mockedPatch).not.toHaveBeenCalled();
     expect(mockedDelete).not.toHaveBeenCalled();
+    expect(mockedPost).not.toHaveBeenCalled();
   });
 
   it('rechaza reorder con IDs inválidos o duplicados sin llamar a la API', async () => {
@@ -186,14 +244,8 @@ describe('portfolioServiceReal', () => {
       portfolioServiceReal.reorder([validId, validId]),
     );
 
-    expect(invalidIdError).toMatchObject({
-      code: 'VALIDATION_ERROR',
-      isNetworkError: false,
-    });
-    expect(duplicateError).toMatchObject({
-      code: 'VALIDATION_ERROR',
-      isNetworkError: false,
-    });
+    expect(invalidIdError).toMatchObject({ code: 'VALIDATION_ERROR', isNetworkError: false });
+    expect(duplicateError).toMatchObject({ code: 'VALIDATION_ERROR', isNetworkError: false });
     expect(mockedPut).not.toHaveBeenCalled();
   });
 
@@ -230,7 +282,7 @@ describe('portfolioServiceReal', () => {
     [401, 'UNAUTHORIZED', 'Sesión no válida. Iniciá sesión nuevamente.'],
     [403, 'FORBIDDEN', 'Esta sección es exclusiva para profesionales.'],
     [404, 'NOT_FOUND', 'El recurso solicitado no existe.'],
-    [409, 'LIMIT_REACHED', 'Ya alcanzaste el límite de 5 fotos.'],
+    [409, 'LIMIT_REACHED', 'Ya alcanzaste el límite de 4 trabajos o 5 fotos por trabajo.'],
     [413, 'FILE_TOO_LARGE', 'El archivo supera los 5 MB.'],
     [415, 'INVALID_FORMAT', 'Formato no válido. Solo JPG, JPEG o PNG.'],
     [500, 'SERVER_ERROR', 'Ocurrió un error en el servidor.'],

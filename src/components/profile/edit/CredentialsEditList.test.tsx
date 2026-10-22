@@ -10,14 +10,16 @@ const mockCredentials: Credential[] = [
     title: 'Matrícula Nacional Gasista de 1ra Categoría',
     issuer: 'ENARGAS',
     licenseNumber: 'MN-48291',
+    year: 2019,
     isVerified: true,
   },
   {
     id: 'cred-2',
-    type: 'SWORN_STATEMENT',
-    title: 'Declaración de Trabajo Seguro',
+    type: 'TECHNICAL_CERTIFICATION',
+    title: 'Certificación de Trabajo Seguro',
     issuer: null,
     licenseNumber: null,
+    year: null,
     isVerified: true,
   },
 ];
@@ -27,18 +29,40 @@ describe('CredentialsEditList', () => {
     vi.clearAllMocks();
   });
 
-  it('renderiza la lista de credenciales con datos completos y parciales', () => {
+  it('renderiza las tarjetas de texto con datos completos y parciales', () => {
     render(<CredentialsEditList credentials={mockCredentials} />);
 
     expect(screen.getByText('Matrícula Nacional Gasista de 1ra Categoría')).toBeInTheDocument();
     expect(screen.getByText(/ENARGAS/)).toBeInTheDocument();
+    expect(screen.getByText(/2019/)).toBeInTheDocument();
     expect(screen.getByText(/MN-48291/)).toBeInTheDocument();
 
-    expect(screen.getByText('Declaración de Trabajo Seguro')).toBeInTheDocument();
-    expect(screen.getByText(/Declaración jurada/)).toBeInTheDocument();
+    expect(screen.getByText('Certificación de Trabajo Seguro')).toBeInTheDocument();
+    expect(screen.getByText(/Certificación técnica/)).toBeInTheDocument();
   });
 
-  it('renderiza botones de acción "Subir o reemplazar documento" y "Ver documento"', () => {
+  it('renderiza y dispara las acciones de editar y eliminar', () => {
+    const handleEdit = vi.fn();
+    const handleDelete = vi.fn();
+
+    render(
+      <CredentialsEditList
+        credentials={mockCredentials}
+        onEditCredentialClick={handleEdit}
+        onDeleteCredentialClick={handleDelete}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Editar Matrícula Nacional/i }));
+    expect(handleEdit).toHaveBeenCalledWith(mockCredentials[0]);
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Eliminar Certificación de Trabajo Seguro/i }),
+    );
+    expect(handleDelete).toHaveBeenCalledWith(mockCredentials[1]);
+  });
+
+  it('renderiza las acciones documentales internas', () => {
     const handleUpload = vi.fn();
     const handleView = vi.fn();
 
@@ -67,7 +91,7 @@ describe('CredentialsEditList', () => {
     expect(handleView).toHaveBeenCalledWith(mockCredentials[1]);
   });
 
-  it('llama al callback onAddCredentialClick al presionar "Agregar credencial"', () => {
+  it('llama al callback onAddCredentialClick al presionar "Agregar"', () => {
     const handleAdd = vi.fn();
 
     render(
@@ -77,8 +101,7 @@ describe('CredentialsEditList', () => {
       />,
     );
 
-    const addBtn = screen.getByRole('button', { name: /Agregar credencial/i });
-    fireEvent.click(addBtn);
+    fireEvent.click(screen.getByRole('button', { name: /Agregar/i }));
 
     expect(handleAdd).toHaveBeenCalledTimes(1);
   });
@@ -97,10 +120,12 @@ describe('CredentialsEditList', () => {
     expect(screen.queryByText(/Pendiente de verificación/i)).not.toBeInTheDocument();
   });
 
-  it('muestra estado vacío cuando la lista de credenciales está vacía manteniendo la leyenda legal', () => {
+  it('muestra estado vacío cuando la lista está vacía manteniendo la leyenda legal', () => {
     render(<CredentialsEditList credentials={[]} />);
 
-    expect(screen.getByText('Sin credenciales registradas.')).toBeInTheDocument();
+    expect(
+      screen.getByText('Sin certificaciones ni matrículas registradas.'),
+    ).toBeInTheDocument();
     expect(
       screen.getByText(
         /AlToque permite cargar y almacenar documentación técnica, pero no verifica su autenticidad ni realiza consultas o cruzamientos con organismos públicos externos/i,

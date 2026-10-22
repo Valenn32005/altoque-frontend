@@ -1,4 +1,4 @@
-export type CredentialType = 'OFFICIAL_LICENSE' | 'SWORN_STATEMENT' | 'TECHNICAL_CERTIFICATION';
+export type CredentialType = 'OFFICIAL_LICENSE' | 'TECHNICAL_CERTIFICATION';
 
 export interface Trade {
   readonly id: string;
@@ -18,6 +18,7 @@ export interface Credential {
   readonly title: string;
   readonly issuer?: string | null;
   readonly licenseNumber?: string | null;
+  readonly year?: number | null;
   readonly isVerified: boolean;
 }
 
@@ -36,12 +37,18 @@ export interface Review {
   readonly createdAt: string;
 }
 
-export interface PortfolioItem {
+export interface PortfolioPhoto {
+  readonly id: string;
+  readonly imageUrl: string;
+  readonly displayOrder: number;
+}
+
+export interface PortfolioWork {
   readonly id: string;
   readonly title: string | null;
   readonly description?: string | null;
-  readonly imageUrl: string;
   readonly displayOrder: number;
+  readonly photos: readonly PortfolioPhoto[];
 }
 
 export interface ProfessionalProfile {
@@ -55,7 +62,7 @@ export interface ProfessionalProfile {
   readonly credentials: readonly Credential[];
   readonly ratingSummary: RatingSummary;
   readonly recentReviews: readonly Review[];
-  readonly portfolio: readonly PortfolioItem[];
+  readonly portfolio: readonly PortfolioWork[];
 }
 
 /**
@@ -88,10 +95,11 @@ export interface CreateCredentialRequest {
   readonly title: string;
   readonly issuer?: string | null;
   readonly licenseNumber?: string | null;
+  readonly year?: number | null;
 }
 
 /**
- * DTO de respuesta tras registrar credencial o subir comprobante respaldatorio.
+ * DTO de respuesta tras registrar, editar o subir el comprobante de una credencial.
  */
 export interface CredentialResponseDTO {
   readonly id: string;
@@ -99,6 +107,7 @@ export interface CredentialResponseDTO {
   readonly title: string;
   readonly issuer: string | null;
   readonly licenseNumber: string | null;
+  readonly year: number | null;
   readonly status: string;
   readonly documentUrl: string | null;
 }

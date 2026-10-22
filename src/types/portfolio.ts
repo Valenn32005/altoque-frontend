@@ -29,13 +29,18 @@ export class PortfolioApiError extends Error {
   }
 }
 
-export interface CreatePortfolioItemRequest {
-  readonly file: File;
+export interface CreatePortfolioWorkRequest {
+  /** Entre 1 y 5 fotos seleccionadas para el nuevo trabajo. */
+  readonly files: readonly File[];
   readonly title?: string | null;
   readonly description?: string | null;
 }
 
-export interface UpdatePortfolioItemRequest {
+export interface AddPortfolioPhotoRequest {
+  readonly file: File;
+}
+
+export interface UpdatePortfolioWorkRequest {
   /** null = no cambiar; "" = borrar; string = reemplazar */
   readonly title: string | null;
   readonly description: string | null;
@@ -43,6 +48,10 @@ export interface UpdatePortfolioItemRequest {
 
 export interface ReorderPortfolioRequest {
   readonly itemIds: readonly string[];
+}
+
+export interface ReorderPortfolioPhotosRequest {
+  readonly photoIds: readonly string[];
 }
 
 export interface PortfolioUiError {
@@ -53,6 +62,9 @@ export interface PortfolioUiError {
 
 export type PortfolioOperation =
   | { readonly type: 'upload' }
-  | { readonly type: 'update'; readonly itemId: string }
-  | { readonly type: 'delete'; readonly itemId: string }
-  | { readonly type: 'reorder' };
+  | { readonly type: 'addPhoto'; readonly workId: string }
+  | { readonly type: 'update'; readonly workId: string }
+  | { readonly type: 'delete'; readonly workId: string }
+  | { readonly type: 'deletePhoto'; readonly workId: string; readonly photoId: string }
+  | { readonly type: 'reorder' }
+  | { readonly type: 'reorderPhotos'; readonly workId: string };

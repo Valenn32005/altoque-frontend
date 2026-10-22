@@ -1,17 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { PortfolioApiError } from './portfolio';
 import type {
-  CreatePortfolioItemRequest,
+  AddPortfolioPhotoRequest,
+  CreatePortfolioWorkRequest,
   PortfolioOperation,
   PortfolioUiError,
+  ReorderPortfolioPhotosRequest,
   ReorderPortfolioRequest,
-  UpdatePortfolioItemRequest,
+  UpdatePortfolioWorkRequest,
 } from './portfolio';
 
 describe('PortfolioApiError', () => {
   it('crea un error de API con message, code y statusCode', () => {
     const error = new PortfolioApiError(
-      'Ya alcanzaste el límite de 5 fotos.',
+      'Ya alcanzaste el límite de 4 trabajos.',
       'LIMIT_REACHED',
       409,
     );
@@ -19,7 +21,7 @@ describe('PortfolioApiError', () => {
     expect(error).toBeInstanceOf(Error);
     expect(error).toBeInstanceOf(PortfolioApiError);
     expect(error.name).toBe('PortfolioApiError');
-    expect(error.message).toBe('Ya alcanzaste el límite de 5 fotos.');
+    expect(error.message).toBe('Ya alcanzaste el límite de 4 trabajos.');
     expect(error.code).toBe('LIMIT_REACHED');
     expect(error.statusCode).toBe(409);
     expect(error.isNetworkError).toBe(false);
@@ -40,23 +42,31 @@ describe('PortfolioApiError', () => {
 });
 
 describe('tipos de request del portfolio', () => {
-  it('acepta CreatePortfolioItemRequest con textos nulos', () => {
+  it('acepta CreatePortfolioWorkRequest con textos nulos', () => {
     const request = {
-      file: new File(['contenido'], 'trabajo.jpg', { type: 'image/jpeg' }),
+      files: [new File(['contenido'], 'trabajo.jpg', { type: 'image/jpeg' })],
       title: null,
       description: null,
-    } satisfies CreatePortfolioItemRequest;
+    } satisfies CreatePortfolioWorkRequest;
 
-    expect(request.file.name).toBe('trabajo.jpg');
+    expect(request.files[0].name).toBe('trabajo.jpg');
     expect(request.title).toBeNull();
     expect(request.description).toBeNull();
   });
 
-  it('acepta UpdatePortfolioItemRequest con null y cadena vacía', () => {
+  it('acepta AddPortfolioPhotoRequest con un archivo', () => {
+    const request = {
+      file: new File(['contenido'], 'foto.jpg', { type: 'image/jpeg' }),
+    } satisfies AddPortfolioPhotoRequest;
+
+    expect(request.file.name).toBe('foto.jpg');
+  });
+
+  it('acepta UpdatePortfolioWorkRequest con null y cadena vacía', () => {
     const request = {
       title: null,
       description: '',
-    } satisfies UpdatePortfolioItemRequest;
+    } satisfies UpdatePortfolioWorkRequest;
 
     expect(request.title).toBeNull();
     expect(request.description).toBe('');
@@ -70,6 +80,14 @@ describe('tipos de request del portfolio', () => {
     expect(request.itemIds).toEqual(['item-1', 'item-2', 'item-3']);
   });
 
+  it('acepta ReorderPortfolioPhotosRequest con los IDs de las fotos', () => {
+    const request = {
+      photoIds: ['photo-1', 'photo-2'],
+    } satisfies ReorderPortfolioPhotosRequest;
+
+    expect(request.photoIds).toEqual(['photo-1', 'photo-2']);
+  });
+
   it('compone PortfolioUiError y PortfolioOperation', () => {
     const uiError = {
       code: 'UNAUTHORIZED',
@@ -79,12 +97,15 @@ describe('tipos de request del portfolio', () => {
 
     const operations: readonly PortfolioOperation[] = [
       { type: 'upload' },
-      { type: 'update', itemId: 'item-1' },
-      { type: 'delete', itemId: 'item-1' },
+      { type: 'addPhoto', workId: 'work-1' },
+      { type: 'update', workId: 'work-1' },
+      { type: 'delete', workId: 'work-1' },
+      { type: 'deletePhoto', workId: 'work-1', photoId: 'photo-1' },
       { type: 'reorder' },
+      { type: 'reorderPhotos', workId: 'work-1' },
     ];
 
     expect(uiError.statusCode).toBe(401);
-    expect(operations).toHaveLength(4);
+    expect(operations).toHaveLength(7);
   });
 });

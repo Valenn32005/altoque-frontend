@@ -154,6 +154,8 @@ export interface LoginResponse {
   professionalId?: string | null;
   /** Opcional / nullable. */
   profilePhotoUrl?: string | null;
+  /** Indica si el usuario ya completó el onboarding inicial. */
+  profileCompleted?: boolean;
   /** Token JWT portador de la sesión activa. */
   token: string;
 }
@@ -230,6 +232,8 @@ export interface UserSession {
   role?: UserRole;
   /** UUID público del perfil profesional. null para clientes. */
   professionalId?: string | null;
+  /** Indica si el usuario ya completó el onboarding inicial. */
+  profileCompleted?: boolean;
   /** Timestamp en milisegundos en el que se inició la sesión local. */
   authenticatedAt: number;
 }

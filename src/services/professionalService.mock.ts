@@ -46,6 +46,7 @@ const INITIAL_PROFESSIONAL_PROFILE: ProfessionalProfileOwnResponse = {
   profileImageUrl: 'https://cdn.altoque.com/avatars/mariano.jpg',
   phone: '+541155554444',
   active: true,
+  coverageZone: 'Palermo, CABA',
   trades: [{ id: 'trade-electricidad', name: 'Electricidad', iconUrl: null }],
   specialties: [
     { id: 'spec-tableros', tradeName: 'Electricidad', name: 'Tableros e Instalaciones' },
@@ -160,6 +161,44 @@ export const professionalMockService: IProfessionalMockService = {
         currentProfile = { ...currentProfile, profileImageUrl: null };
       } else if (payload.profile_image_url !== null) {
         currentProfile = { ...currentProfile, profileImageUrl: payload.profile_image_url.trim() };
+      }
+    }
+
+    // trades: códigos del catálogo; se reflejan como oficios del perfil.
+    if (payload.trades !== undefined && payload.trades !== null) {
+      if (payload.trades.length === 0) {
+        throw new MockProfessionalError(
+          'Debe seleccionar al menos un oficio.',
+          400,
+          {
+            timestamp: new Date().toISOString(),
+            status: 400,
+            error: 'Bad Request',
+            message: 'Debe seleccionar al menos un oficio.',
+            path: '/api/v1/professionals/me/profile',
+          },
+        );
+      }
+      currentProfile = {
+        ...currentProfile,
+        trades: payload.trades.map((code) => {
+          const existing = currentProfile.trades.find(
+            (trade) => trade.id === code || trade.name.toLowerCase() === code.toLowerCase(),
+          );
+          return existing ?? { id: code, name: code, iconUrl: null };
+        }),
+      };
+    }
+
+    // coverage_zone: "" limpia a null, texto actualiza, null u omitido conserva
+    if (payload.coverage_zone !== undefined) {
+      if (payload.coverage_zone === '') {
+        currentProfile = { ...currentProfile, coverageZone: null };
+      } else if (payload.coverage_zone !== null) {
+        currentProfile = {
+          ...currentProfile,
+          coverageZone: payload.coverage_zone.trim(),
+        };
       }
     }
 

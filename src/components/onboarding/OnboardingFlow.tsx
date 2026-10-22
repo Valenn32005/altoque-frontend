@@ -1,0 +1,217 @@
+import { useCallback, useMemo, useState } from 'react';
+import { useMyClientProfile } from '../../hooks/useMyClientProfile';
+import { useMyProfessionalProfile } from '../../hooks/useMyProfessionalProfile';
+import { useTradesCatalog } from '../../hooks/useTradesCatalog';
+import { onboardingService } from '../../services/onboardingService';
+import type {
+  OnboardingProfileSummary,
+  OnboardingRole,
+  OnboardingSubmission,
+} from '../../types/onboarding';
+import { OnboardingWizard } from './OnboardingWizard';
+
+export interface OnboardingFlowProps {
+  role: OnboardingRole;
+  /** Se invoca cuando el backend confirmó la finalización y terminó la animación de cierre. */
+  onFinished: () => void;
+}
+
+function getErrorMessage(error: unknown): string {
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+  return 'No pudimos completar tu onboarding. Intentá nuevamente.';
+}
+
+function buildClientSummary(
+  profile: ReturnType<typeof useMyClientProfile>['profile'],
+): OnboardingProfileSummary | null {
+  if (!profile) {
+    return null;
+  }
+  return {
+    fullName: profile.fullName,
+    phone: profile.phone ?? null,
+    photoUrl: profile.avatarUrl,
+    tradeNames: [],
+    tradeCodes: [],
+    coverageZone: null,
+  };
+}
+
+function buildProfessionalSummary(
+  profile: ReturnType<typeof useMyProfessionalProfile>['profile'],
+): OnboardingProfileSummary | null {
+  if (!profile) {
+    return null;
+  }
+  return {
+    fullName: profile.fullName,
+    phone: profile.phone ?? null,
+    photoUrl: profile.profileImageUrl,
+    tradeNames: profile.trades.map((trade) => trade.name),
+    tradeCodes: profile.trades
+      .map((trade) => trade.code)
+      .filter((code): code is string => typeof code === 'string' && code.length > 0),
+    coverageZone: profile.coverageZone ?? null,
+  };
+}
+
+function ClientOnboardingFlow({ onFinished }: Pick<OnboardingFlowProps, 'onFinished'>) {
+  const {
+    profile,
+    isFetching,
+    errorMessage,
+    updateProfile,
+    uploadPhoto,
+    refetch,
+  } = useMyClientProfile();
+  const [isFinalizing, setIsFinalizing] = useState(false);
+  const [finalizeError, setFinalizeError] = useState<string | null>(null);
+
+  const summary = useMemo(() => buildClientSummary(profile), [profile]);
+
+  const handleSubmit = useCallback(
+    async (values: OnboardingSubmission): Promise<boolean> => {
+      if (isFinalizing) {
+        return false;
+      }
+      setIsFinalizing(true);
+      setFinalizeError(null);
+
+      try {
+        const profileUpdated = await updateProfile({
+          full_name: values.fullName,
+          phone: values.phone.length > 0 ? values.phone : null,
+        });
+        if (!profileUpdated) {
+          return false;
+        }
+
+        if (values.photoFile) {
+          const photoUpdated = await uploadPhoto(values.photoFile);
+          if (!photoUpdated) {
+            return false;
+          }
+        }
+
+        await onboardingService.completeOnboarding();
+        return true;
+      } catch (error) {
+        setFinalizeError(getErrorMessage(error));
+        return false;
+      } finally {
+        setIsFinalizing(false);
+      }
+    },
+    [isFinalizing, updateProfile, uploadPhoto],
+  );
+
+  return (
+    <OnboardingWizard
+      role="CLIENT"
+      profile={summary}
+      isLoadingProfile={isFetching && !profile}
+      loadError={!profile ? errorMessage : null}
+      onRetryProfile={() => void refetch()}
+      tradesState={{ trades: [], status: 'success', error: null, reload: () => undefined }}
+      isSubmitting={isFinalizing}
+      submitError={summary ? (finalizeError ?? errorMessage) : finalizeError}
+      onSubmit={handleSubmit}
+      onFinished={onFinished}
+    />
+  );
+}
+
+function ProfessionalOnboardingFlow({ onFinished }: Pick<OnboardingFlowProps, 'onFinished'>) {
+  const {
+    profile,
+    isFetching,
+    errorMessage,
+    updateProfile,
+    uploadPhoto,
+    refetch,
+  } = useMyProfessionalProfile();
+  const {
+    trades,
+    status: tradesStatus,
+    error: tradesError,
+    reload: reloadTrades,
+  } = useTradesCatalog();
+  const [isFinalizing, setIsFinalizing] = useState(false);
+  const [finalizeError, setFinalizeError] = useState<string | null>(null);
+
+  const summary = useMemo(() => buildProfessionalSummary(profile), [profile]);
+
+  const handleSubmit = useCallback(
+    async (values: OnboardingSubmission): Promise<boolean> => {
+      if (isFinalizing) {
+        return false;
+      }
+      setIsFinalizing(true);
+      setFinalizeError(null);
+
+      try {
+        const profileUpdated = await updateProfile({
+          full_name: values.fullName,
+          phone: values.phone.length > 0 ? values.phone : null,
+          // Si el usuario no tocó la selección, se omite `trades` y el backend
+          // conserva los oficios definidos durante el registro.
+          ...(values.tradeCodes !== null ? { trades: values.tradeCodes } : {}),
+          coverage_zone: values.coverageZone,
+        });
+        if (!profileUpdated) {
+          return false;
+        }
+
+        if (values.photoFile) {
+          const photoUpdated = await uploadPhoto(values.photoFile);
+          if (!photoUpdated) {
+            return false;
+          }
+        }
+
+        await onboardingService.completeOnboarding();
+        return true;
+      } catch (error) {
+        setFinalizeError(getErrorMessage(error));
+        return false;
+      } finally {
+        setIsFinalizing(false);
+      }
+    },
+    [isFinalizing, updateProfile, uploadPhoto],
+  );
+
+  return (
+    <OnboardingWizard
+      role="PROFESSIONAL"
+      profile={summary}
+      isLoadingProfile={isFetching && !profile}
+      loadError={!profile ? errorMessage : null}
+      onRetryProfile={() => void refetch()}
+      tradesState={{
+        trades,
+        status: tradesStatus,
+        error: tradesError,
+        reload: reloadTrades,
+      }}
+      isSubmitting={isFinalizing}
+      submitError={summary ? (finalizeError ?? errorMessage) : finalizeError}
+      onSubmit={handleSubmit}
+      onFinished={onFinished}
+    />
+  );
+}
+
+/**
+ * Punto de entrada del onboarding. Separa los contenedores por rol para que
+ * cada uno utilice únicamente el hook de perfil que le corresponde.
+ */
+export function OnboardingFlow({ role, onFinished }: OnboardingFlowProps) {
+  return role === 'PROFESSIONAL' ? (
+    <ProfessionalOnboardingFlow onFinished={onFinished} />
+  ) : (
+    <ClientOnboardingFlow onFinished={onFinished} />
+  );
+}

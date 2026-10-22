@@ -1,0 +1,47 @@
+import type { Trade, UserRole } from './auth';
+
+/** Resultado de `PATCH /api/v1/onboarding/complete`. */
+export interface ProfileCompletionResponse {
+  profileCompleted: boolean;
+}
+
+/** Resumen normalizado del perfil que consume el wizard, sin importar el rol. */
+export interface OnboardingProfileSummary {
+  readonly fullName: string;
+  readonly phone: string | null;
+  readonly photoUrl: string | null;
+  readonly tradeNames: readonly string[];
+  /** Códigos de los oficios ya declarados en el registro/perfil. */
+  readonly tradeCodes: readonly string[];
+  readonly coverageZone: string | null;
+}
+
+/** Datos reunidos por el wizard y enviados al backend al finalizar. */
+export interface OnboardingSubmission {
+  readonly fullName: string;
+  readonly phone: string;
+  readonly photoFile: File | null;
+  /** `null` cuando el profesional no modificó los oficios ya registrados. */
+  readonly tradeCodes: readonly string[] | null;
+  readonly coverageZone: string;
+}
+
+/** Contrato mínimo del servicio de finalización. */
+export interface OnboardingServiceContract {
+  completeOnboarding(): Promise<ProfileCompletionResponse>;
+}
+
+/** Descriptor de paso para el indicador de progreso. */
+export interface OnboardingStepDescriptor {
+  readonly number: number;
+  readonly label: string;
+}
+
+export type OnboardingRole = Extract<UserRole, 'CLIENT' | 'PROFESSIONAL'>;
+
+/** Permite reutilizar el catálogo de oficios sin acoplar el wizard al hook. */
+export interface OnboardingTradesState {
+  readonly trades: readonly Trade[];
+  readonly status: 'loading' | 'success' | 'empty' | 'error';
+  readonly error: string | null;
+}

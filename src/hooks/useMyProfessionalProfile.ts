@@ -41,6 +41,7 @@ function normalizeProfile(
   return {
     ...raw,
     phone: raw.phone ?? null,
+    coverageZone: raw.coverageZone ?? null,
   };
 }
 

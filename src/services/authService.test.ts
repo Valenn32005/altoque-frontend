@@ -274,6 +274,20 @@ describe('toUserSession', () => {
     expect('role' in session).toBe(false);
     expect(session.role).toBeUndefined();
   });
+
+  it('conserva profileCompleted cuando el backend lo informa', () => {
+    expect(
+      toUserSession({ ...mockLoginResponse, profileCompleted: true }).profileCompleted,
+    ).toBe(true);
+    expect(
+      toUserSession({ ...mockLoginResponse, profileCompleted: false }).profileCompleted,
+    ).toBe(false);
+  });
+
+  it('no inventa profileCompleted en sesiones de login que no lo traen', () => {
+    const session = toUserSession({ ...mockLoginResponse, profileCompleted: undefined });
+    expect('profileCompleted' in session).toBe(false);
+  });
 });
 
 describe('authService · mapeo de errores HTTP (login)', () => {

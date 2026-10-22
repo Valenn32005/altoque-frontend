@@ -1,10 +1,26 @@
-import { beforeEach, describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { DashboardPage } from './DashboardPage';
 import { AuthProvider } from '../context/AuthContext';
 import { SESSION_STORAGE_KEY } from '../services/apiClient';
+
+vi.mock('../components/onboarding/OnboardingFlow', () => ({
+  OnboardingFlow: ({
+    role,
+    onFinished,
+  }: {
+    role: 'CLIENT' | 'PROFESSIONAL';
+    onFinished: () => void;
+  }) => (
+    <div role="dialog" aria-label={`Onboarding ${role}`}>
+      <button type="button" onClick={onFinished}>
+        Completar onboarding
+      </button>
+    </div>
+  ),
+}));
 
 function renderDashboard() {
   return render(
@@ -48,6 +64,70 @@ describe('DashboardPage', () => {
       screen.getByRole('button', { name: 'Menú de Carlos Gómez' }),
     ).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Mi perfil' })).not.toBeInTheDocument();
+  });
+
+  it('no abre el onboarding si profileCompleted ya es true', async () => {
+    localStorage.setItem(
+      SESSION_STORAGE_KEY,
+      JSON.stringify({
+        id: 101,
+        fullName: 'Carlos Gómez',
+        email: 'carlos@altoque.com',
+        role: 'CLIENT',
+        profileCompleted: true,
+        token: 'jwt-token-123',
+        authenticatedAt: Date.now(),
+      }),
+    );
+
+    renderDashboard();
+
+    expect(
+      await screen.findByRole('heading', { name: 'Trabajos activos' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(document.querySelector('[inert]')).toBeNull();
+  });
+
+  it('muestra el onboarding automáticamente si profileCompleted es false y habilita el Dashboard al finalizar', async () => {
+    const user = userEvent.setup();
+    localStorage.setItem(
+      SESSION_STORAGE_KEY,
+      JSON.stringify({
+        id: 101,
+        fullName: 'Carlos Gómez',
+        email: 'carlos@altoque.com',
+        role: 'CLIENT',
+        profileCompleted: false,
+        token: 'jwt-token-123',
+        authenticatedAt: Date.now(),
+      }),
+    );
+
+    renderDashboard();
+
+    expect(screen.getByRole('dialog', { name: 'Onboarding CLIENT' })).toBeInTheDocument();
+    expect(document.querySelector('[inert]')).not.toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Completar onboarding' }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'Onboarding CLIENT' })).not.toBeInTheDocument();
+      expect(document.querySelector('[inert]')).toBeNull();
+    });
+
+    const stored = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) ?? '{}');
+    expect(stored.profileCompleted).toBe(true);
+  });
+
+  it('no abre el onboarding en sesiones legadas sin profileCompleted', async () => {
+    renderDashboard();
+
+    expect(
+      await screen.findByRole('heading', { name: 'Trabajos activos' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(document.querySelector('[inert]')).toBeNull();
   });
 
   it('despliega el menú del avatar y permite cerrar sesión', async () => {

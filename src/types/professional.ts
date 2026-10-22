@@ -4,6 +4,8 @@ export interface Trade {
   readonly id: string;
   readonly name: string;
   readonly iconUrl?: string | null;
+  /** Código del catálogo; presente en las respuestas actuales del backend. */
+  readonly code?: string | null;
 }
 
 export interface Specialty {
@@ -57,6 +59,8 @@ export interface ProfessionalProfile {
   readonly profileImageUrl: string | null;
   readonly phone?: string | null;
   readonly active?: boolean;
+  /** Zona de cobertura; solo la expone el perfil propio. */
+  readonly coverageZone?: string | null;
   readonly trades: readonly Trade[];
   readonly specialties: readonly Specialty[];
   readonly credentials: readonly Credential[];
@@ -84,6 +88,9 @@ export interface UpdateProfessionalProfileRequest {
   readonly profile_image_url?: string | null;
   readonly active?: boolean | null;
   readonly specialty_ids?: readonly string[] | null;
+  /** Códigos del catálogo oficial de oficios. */
+  readonly trades?: readonly string[] | null;
+  readonly coverage_zone?: string | null;
 }
 
 /**

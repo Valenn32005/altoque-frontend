@@ -7,7 +7,8 @@ import { professionalService } from '../services/professionalService';
 import {
   isAuthServiceError,
   type LoginRequest,
-  type UserRole, type UserSession,
+  type UserRole,
+  type UserSession,
 } from '../types/auth';
 
 /** Contrato del contexto global de autenticación (`contracts/ui-contracts.md`). */
@@ -25,7 +26,9 @@ export interface AuthContextType {
    */
   establishSession: (input: EstablishSessionInput) => void;
   /** Actualiza los datos editables del usuario autenticado en la sesión activa y en storage. */
-  updateSessionUser: (updates: Partial<Pick<UserSession, 'fullName' | 'profilePhotoUrl'>>) => void;
+  updateSessionUser: (
+    updates: Partial<Pick<UserSession, 'fullName' | 'profilePhotoUrl' | 'profileCompleted'>>,
+  ) => void;
   logout: () => void;
 }
 
@@ -37,6 +40,8 @@ export interface EstablishSessionInput {
   profilePhotoUrl?: string | null;
   role?: UserRole;
   professionalId?: string | null;
+  /** Por defecto `false`: toda sesión establecida tras un registro pasa por el onboarding. */
+  profileCompleted?: boolean;
   token: string;
 }
 
@@ -143,6 +148,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       fullName: input.fullName,
       email: input.email,
       profilePhotoUrl: input.profilePhotoUrl ?? null,
+      profileCompleted: input.profileCompleted ?? false,
       token: input.token,
       authenticatedAt: Date.now(),
     };
@@ -163,7 +169,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [user]);
 
   const updateSessionUser = useCallback(
-    (updates: Partial<Pick<UserSession, 'fullName' | 'profilePhotoUrl'>>) => {
+    (updates: Partial<Pick<UserSession, 'fullName' | 'profilePhotoUrl' | 'profileCompleted'>>) => {
       const current = userRef.current;
       if (!current) {
         return;

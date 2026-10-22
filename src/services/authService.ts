@@ -196,7 +196,11 @@ function isUserSession(value: unknown): value is UserSession {
     value.role === 'CLIENT' ||
     value.role === 'PROFESSIONAL';
 
-  if (!hasValidRole) {
+  const hasValidProfileCompleted =
+    typeof value.profileCompleted === 'undefined' ||
+    typeof value.profileCompleted === 'boolean';
+
+  if (!hasValidRole || !hasValidProfileCompleted) {
     return false;
   }
 
@@ -216,6 +220,9 @@ export function toUserSession(response: LoginResponse): UserSession {
     fullName: response.fullName,
     email: response.email,
     ...(response.role !== undefined ? { role: response.role } : {}),
+    ...(response.profileCompleted !== undefined
+      ? { profileCompleted: response.profileCompleted }
+      : {}),
     profilePhotoUrl: response.profilePhotoUrl ?? null,
     token: response.token,
     professionalId: response.professionalId ?? null,

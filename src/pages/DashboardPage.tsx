@@ -1,5 +1,8 @@
+import { useCallback, useEffect, useRef } from 'react';
 import { Star } from 'lucide-react';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
+import { OnboardingFlow } from '../components/onboarding/OnboardingFlow';
+import { useAuth } from '../hooks/useAuth';
 
 interface Quote {
   name: string;
@@ -84,97 +87,132 @@ function StarRating({ rating }: { rating: string }) {
  * tipografía de la aplicación.
  */
 export function DashboardPage() {
+  const { user, updateSessionUser } = useAuth();
+  const dashboardRef = useRef<HTMLDivElement>(null);
+  const onboardingPending = user?.profileCompleted === false;
+  const shouldShowOnboarding = onboardingPending && user?.role !== undefined;
+
+  useEffect(() => {
+    const node = dashboardRef.current;
+    if (!node) {
+      return;
+    }
+
+    if (shouldShowOnboarding) {
+      node.setAttribute('inert', '');
+      node.setAttribute('aria-hidden', 'true');
+    } else {
+      node.removeAttribute('inert');
+      node.removeAttribute('aria-hidden');
+    }
+  }, [shouldShowOnboarding]);
+
+  const handleOnboardingFinished = useCallback(() => {
+    updateSessionUser({ profileCompleted: true });
+  }, [updateSessionUser]);
+
   return (
-    <DashboardLayout>
-      <h1 className="sr-only">Dashboard</h1>
+    <>
+      <div ref={dashboardRef}>
+        <DashboardLayout>
+          <h1 className="sr-only">Dashboard</h1>
 
-      <section
-        aria-labelledby="active-jobs-title"
-        className="rounded-card border border-brand-line bg-white p-6 shadow-sm"
-      >
-        <h2 id="active-jobs-title" className="text-lg font-bold text-slate-900">
-          Trabajos activos
-        </h2>
-        <div className="py-6 text-center">
-          <h3 className="mb-1 text-base font-semibold text-slate-800">
-            Todavía no tenés trabajos activos
-          </h3>
-          <p className="text-sm text-slate-500">
-            Cuando publiques o aceptes una solicitud, la vas a ver acá.
-          </p>
-        </div>
-      </section>
-
-      <section
-        aria-labelledby="quotes-title"
-        className="rounded-card border border-brand-line bg-white p-6 shadow-sm"
-      >
-        <div className="mb-4">
-          <h2 id="quotes-title" className="text-lg font-bold text-slate-900">
-            Cotizaciones recibidas
+        <section
+          aria-labelledby="active-jobs-title"
+          className="rounded-card border border-brand-line bg-white p-6 shadow-sm"
+        >
+          <h2 id="active-jobs-title" className="text-lg font-bold text-slate-900">
+            Trabajos activos
           </h2>
-          <p className="text-xs text-slate-500">
-            Pérdida de agua en la cocina · Publicada hoy, a 1,2 km
-          </p>
-        </div>
+          <div className="py-6 text-center">
+            <h3 className="mb-1 text-base font-semibold text-slate-800">
+              Todavía no tenés trabajos activos
+            </h3>
+            <p className="text-sm text-slate-500">
+              Cuando publiques o aceptes una solicitud, la vas a ver acá.
+            </p>
+          </div>
+        </section>
 
-        <div className="space-y-3">
-          {QUOTES.map((quote) => (
+        <section
+          aria-labelledby="quotes-title"
+          className="rounded-card border border-brand-line bg-white p-6 shadow-sm"
+        >
+          <div className="mb-4">
+            <h2 id="quotes-title" className="text-lg font-bold text-slate-900">
+              Cotizaciones recibidas
+            </h2>
+            <p className="text-xs text-slate-500">
+              Pérdida de agua en la cocina · Publicada hoy, a 1,2 km
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            {QUOTES.map((quote) => (
+              <div
+                key={quote.name}
+                className="flex flex-col gap-3 border-b border-slate-100 py-2 last:border-0 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="flex items-center gap-3">
+                  <ProfileAvatar initials={quote.initials} />
+                  <div>
+                    <h3 className="text-sm font-semibold text-slate-800">{quote.name}</h3>
+                    <p className="text-xs text-slate-500">
+                      {quote.trade} · {quote.distance}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between gap-4 sm:justify-end">
+                  <span className="font-bold text-slate-900">{quote.amount}</span>
+                  <ProfileButton name={quote.name} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section
+          aria-labelledby="favorites-title"
+          className="rounded-card border border-brand-line bg-white p-6 shadow-sm"
+        >
+          <h2 id="favorites-title" className="mb-4 text-lg font-bold text-slate-900">
+            Favoritos
+          </h2>
+
+          {FAVORITES.map((favorite) => (
             <div
-              key={quote.name}
-              className="flex flex-col gap-3 border-b border-slate-100 py-2 last:border-0 sm:flex-row sm:items-center sm:justify-between"
+              key={favorite.name}
+              className="flex flex-col gap-3 py-2 sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="flex items-center gap-3">
-                <ProfileAvatar initials={quote.initials} />
+                <ProfileAvatar initials={favorite.initials} />
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-800">{quote.name}</h3>
+                  <h3 className="text-sm font-semibold text-slate-800">{favorite.name}</h3>
                   <p className="text-xs text-slate-500">
-                    {quote.trade} · {quote.distance}
+                    {favorite.trade} · {favorite.distance}
                   </p>
                 </div>
               </div>
               <div className="flex items-center justify-between gap-4 sm:justify-end">
-                <span className="font-bold text-slate-900">{quote.amount}</span>
-                <ProfileButton name={quote.name} />
+                <StarRating rating={favorite.rating} />
+                <ProfileButton name={favorite.name} />
               </div>
             </div>
           ))}
-        </div>
-      </section>
 
-      <section
-        aria-labelledby="favorites-title"
-        className="rounded-card border border-brand-line bg-white p-6 shadow-sm"
-      >
-        <h2 id="favorites-title" className="mb-4 text-lg font-bold text-slate-900">
-          Favoritos
-        </h2>
+          <p className="mt-6 text-center text-xs text-slate-400">
+            Listas con datos de ejemplo: muestran cómo se navega cada perfil.
+          </p>
+        </section>
+        </DashboardLayout>
+      </div>
 
-        {FAVORITES.map((favorite) => (
-          <div
-            key={favorite.name}
-            className="flex flex-col gap-3 py-2 sm:flex-row sm:items-center sm:justify-between"
-          >
-            <div className="flex items-center gap-3">
-              <ProfileAvatar initials={favorite.initials} />
-              <div>
-                <h3 className="text-sm font-semibold text-slate-800">{favorite.name}</h3>
-                <p className="text-xs text-slate-500">
-                  {favorite.trade} · {favorite.distance}
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center justify-between gap-4 sm:justify-end">
-              <StarRating rating={favorite.rating} />
-              <ProfileButton name={favorite.name} />
-            </div>
-          </div>
-        ))}
-
-        <p className="mt-6 text-center text-xs text-slate-400">
-          Listas con datos de ejemplo: muestran cómo se navega cada perfil.
-        </p>
-      </section>
-    </DashboardLayout>
+      {shouldShowOnboarding && user?.role && (
+        <OnboardingFlow
+          role={user.role}
+          onFinished={handleOnboardingFinished}
+        />
+      )}
+    </>
   );
 }

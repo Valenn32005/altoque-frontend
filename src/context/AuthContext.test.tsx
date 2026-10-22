@@ -82,6 +82,9 @@ function AuthProbe() {
       <span data-testid="user-name">{user?.fullName ?? 'invitado'}</span>
       <span data-testid="user-role">{user?.role ?? 'sin-rol'}</span>
       <span data-testid="user-photo">{user?.profilePhotoUrl ?? 'sin-foto'}</span>
+      <span data-testid="user-profile-completed">
+        {user ? String(user.profileCompleted) : 'sin-sesion'}
+      </span>
       <button onClick={() => void login({ email: 'usuario@ejemplo.com', password: 'Password123#' })}>
         login
       </button>
@@ -120,6 +123,9 @@ function AuthProbe() {
         }
       >
         update-user
+      </button>
+      <button onClick={() => updateSessionUser({ profileCompleted: true })}>
+        complete-onboarding
       </button>
       <button onClick={logout}>logout</button>
     </div>
@@ -295,11 +301,13 @@ describe('AuthContext', () => {
         email: 'ana@ejemplo.com',
         token: 'jwt-registro',
         profilePhotoUrl: null,
+        profileCompleted: false,
       }),
     );
     const saved = mockAuthService.saveSession.mock.calls[0][0] as Record<string, unknown>;
     expect('role' in saved).toBe(false);
     expect(screen.getByTestId('user-role').textContent).toBe('sin-rol');
+    expect(screen.getByTestId('user-profile-completed').textContent).toBe('false');
     // La clave legada del registro queda sincronizada para el interceptor.
     expect(getAuthToken()).toBe('jwt-registro');
   });
@@ -354,6 +362,13 @@ describe('AuthContext', () => {
         fullName: 'Nombre Actualizado',
         profilePhotoUrl: 'https://cdn.ejemplo.com/nueva.jpg',
       }),
+    );
+
+    // El onboarding actualiza el flag en la sesión y lo persiste.
+    await user.click(screen.getByText('complete-onboarding'));
+    expect(screen.getByTestId('user-profile-completed').textContent).toBe('true');
+    expect(mockAuthService.saveSession).toHaveBeenLastCalledWith(
+      expect.objectContaining({ id: 1, profileCompleted: true }),
     );
   });
 

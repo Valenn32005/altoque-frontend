@@ -1,0 +1,944 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ChangeEvent } from 'react';
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  BadgeCheck,
+  BriefcaseBusiness,
+  Camera,
+  Check,
+  HeartHandshake,
+  ImagePlus,
+  Loader2,
+  LockKeyhole,
+  MapPin,
+  RefreshCw,
+  ShieldCheck,
+  Trash2,
+  UserRound,
+  UsersRound,
+  Zap,
+} from 'lucide-react';
+import { Button } from '../ui/Button';
+import { Input } from '../ui/Input';
+import type {
+  OnboardingProfileSummary,
+  OnboardingRole,
+  OnboardingSubmission,
+  OnboardingTradesState,
+} from '../../types/onboarding';
+import {
+  validateFullName,
+  validateLocationZone,
+  validatePhone,
+  validateProfilePhotoFile,
+} from '../../utils/profileValidation';
+import { validateTrades } from '../../utils/professionalRegistration';
+
+const MAX_TRADES = 8;
+const CLOSE_ANIMATION_MS = 220;
+
+interface FormErrors {
+  fullName?: string;
+  phone?: string;
+  photo?: string;
+  trades?: string;
+  coverageZone?: string;
+}
+
+export interface OnboardingWizardProps {
+  role: OnboardingRole;
+  profile: OnboardingProfileSummary | null;
+  isLoadingProfile: boolean;
+  loadError: string | null;
+  onRetryProfile: () => void;
+  tradesState: OnboardingTradesState & { reload: () => void };
+  isSubmitting: boolean;
+  submitError: string | null;
+  onSubmit: (values: OnboardingSubmission) => Promise<boolean>;
+  onFinished: () => void;
+}
+
+function getInitials(fullName: string): string {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  return parts.slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join('') || 'A';
+}
+
+function getSteps(role: OnboardingRole) {
+  const steps = [
+    { number: 1, label: 'Bienvenida' },
+    { number: 2, label: 'Datos' },
+    { number: 3, label: 'Foto' },
+  ];
+  if (role === 'PROFESSIONAL') {
+    steps.push({ number: 4, label: 'Cobertura' });
+  }
+  return steps;
+}
+
+function normalizeTradeName(value: string): string {
+  return value
+    .trim()
+    .toLocaleLowerCase('es')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
+export function OnboardingWizard({
+  role,
+  profile,
+  isLoadingProfile,
+  loadError,
+  onRetryProfile,
+  tradesState,
+  isSubmitting,
+  submitError,
+  onSubmit,
+  onFinished,
+}: OnboardingWizardProps) {
+  const steps = getSteps(role);
+  const totalSteps = steps.length;
+  const [step, setStep] = useState(1);
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [coverageZone, setCoverageZone] = useState('');
+  const [selectedTradeCodes, setSelectedTradeCodes] = useState<string[]>([]);
+  const [isTradeSelectionDirty, setIsTradeSelectionDirty] = useState(false);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [localSubmitError, setLocalSubmitError] = useState<string | null>(null);
+  const [isFinalizing, setIsFinalizing] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
+
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const photoInputRef = useRef<HTMLInputElement>(null);
+  const closeTimerRef = useRef<number | null>(null);
+  const initializedProfileRef = useRef<string | null>(null);
+  const tradesInitializedRef = useRef(false);
+
+  const isProfessional = role === 'PROFESSIONAL';
+  const busy = isSubmitting || isFinalizing;
+  const submittedErrorMessage = localSubmitError ?? submitError;
+  const hasExistingTrades = Boolean(
+    isProfessional
+      && profile
+      && ((profile.tradeCodes?.length ?? 0) > 0 || profile.tradeNames.length > 0),
+  );
+
+  const profileKey = profile
+    ? [
+        profile.fullName,
+        profile.phone ?? '',
+        profile.coverageZone ?? '',
+        profile.tradeNames.join('|'),
+      ].join('~')
+    : null;
+
+  useEffect(() => {
+    if (!profile || profileKey === null || initializedProfileRef.current === profileKey) {
+      return;
+    }
+    initializedProfileRef.current = profileKey;
+    setFullName(profile.fullName);
+    setPhone(profile.phone ?? '');
+    setCoverageZone(profile.coverageZone ?? '');
+  }, [profile, profileKey]);
+
+  useEffect(() => {
+    if (!profile || tradesInitializedRef.current || tradesState.status !== 'success') {
+      return;
+    }
+
+    // Preferimos los códigos que ya expone el perfil para que la selección sea
+    // exacta. El fallback por nombre mantiene compatibilidad con respuestas
+    // anteriores que solo incluían `tradeNames`.
+    const declaredCodes = profile.tradeCodes ?? [];
+    const codes = declaredCodes.length > 0
+      ? [...declaredCodes]
+      : profile.tradeNames
+          .map((name) => {
+            const normalizedName = normalizeTradeName(name);
+            return tradesState.trades.find(
+              (trade) => normalizeTradeName(trade.name) === normalizedName,
+            )?.code;
+          })
+          .filter((code): code is string => Boolean(code));
+
+    setSelectedTradeCodes(codes);
+    tradesInitializedRef.current = true;
+  }, [profile, tradesState.status, tradesState.trades]);
+
+  useEffect(() => {
+    if (!photoFile) {
+      setPhotoPreviewUrl(null);
+      return;
+    }
+    const previewUrl = URL.createObjectURL(photoFile);
+    setPhotoPreviewUrl(previewUrl);
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [photoFile]);
+
+  useEffect(() => {
+    if (!isLoadingProfile) {
+      headingRef.current?.focus();
+    }
+  }, [step, isLoadingProfile]);
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, []);
+
+  useEffect(() => {
+    const node = dialogRef.current;
+    if (!node) {
+      return;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        // El onboarding no puede descartarse: completarlo es obligatorio.
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+      if (event.key !== 'Tab') {
+        return;
+      }
+
+      const focusable = Array.from(
+        node.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), input:not([disabled]), [href], select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      );
+      if (focusable.length === 0) {
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown, true);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown, true);
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+      }
+    };
+  }, []);
+
+  const clearError = useCallback((field: keyof FormErrors) => {
+    setErrors((current) => {
+      if (!current[field]) {
+        return current;
+      }
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
+  }, []);
+
+  const validateCurrentStep = useCallback((): boolean => {
+    const nextErrors: FormErrors = {};
+
+    if (step === 2) {
+      const nameResult = validateFullName(fullName, role);
+      if (!nameResult.valid && nameResult.message) {
+        nextErrors.fullName = nameResult.message;
+      }
+      const phoneResult = validatePhone(phone);
+      if (!phoneResult.valid && phoneResult.message) {
+        nextErrors.phone = phoneResult.message;
+      }
+    }
+
+    if (step === 3) {
+      const hasPhoto = Boolean(photoFile || profile?.photoUrl);
+      if (isProfessional && !hasPhoto) {
+        nextErrors.photo = 'Los profesionales deben cargar una foto de perfil.';
+      }
+    }
+
+    if (step === 4) {
+      // Si el profesional ya declaró oficios en el registro y no tocó la
+      // selección, no debe volver a elegirlos para continuar.
+      if (!hasExistingTrades || isTradeSelectionDirty) {
+        const tradeError = validateTrades(selectedTradeCodes);
+        if (tradeError) {
+          nextErrors.trades = tradeError;
+        }
+      }
+      if (!coverageZone.trim()) {
+        nextErrors.coverageZone = 'Indicá tu zona de cobertura.';
+      } else {
+        const zoneResult = validateLocationZone(coverageZone);
+        if (!zoneResult.valid && zoneResult.message) {
+          nextErrors.coverageZone = zoneResult.message;
+        }
+      }
+    }
+
+    setErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0;
+  }, [
+    coverageZone,
+    fullName,
+    hasExistingTrades,
+    isProfessional,
+    isTradeSelectionDirty,
+    phone,
+    photoFile,
+    profile?.photoUrl,
+    role,
+    selectedTradeCodes,
+    step,
+  ]);
+
+  const closeWithAnimation = useCallback(() => {
+    if (isClosing) {
+      return;
+    }
+    setIsClosing(true);
+    closeTimerRef.current = window.setTimeout(() => {
+      onFinished();
+    }, CLOSE_ANIMATION_MS);
+  }, [isClosing, onFinished]);
+
+  const handleContinue = async () => {
+    if (busy || isLoadingProfile || loadError) {
+      return;
+    }
+    setLocalSubmitError(null);
+    if (!validateCurrentStep()) {
+      return;
+    }
+
+    if (step < totalSteps) {
+      setStep((current) => current + 1);
+      return;
+    }
+
+    setIsFinalizing(true);
+    try {
+      const completed = await onSubmit({
+        fullName: fullName.trim(),
+        phone: phone.trim(),
+        photoFile,
+        // `null` indica que los oficios ya registrados no se modificaron.
+        tradeCodes: isTradeSelectionDirty ? selectedTradeCodes : null,
+        coverageZone: coverageZone.trim(),
+      });
+      if (completed) {
+        closeWithAnimation();
+      } else {
+        setIsFinalizing(false);
+      }
+    } catch {
+      setLocalSubmitError(
+        'No pudimos guardar tus datos. Revisá tu conexión e intentá nuevamente.',
+      );
+      setIsFinalizing(false);
+    }
+  };
+
+  const handlePhotoChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0] ?? null;
+    clearError('photo');
+    if (!file) {
+      setPhotoFile(null);
+      return;
+    }
+
+    const result = validateProfilePhotoFile(file);
+    if (!result.valid) {
+      setPhotoFile(null);
+      setErrors((current) => ({
+        ...current,
+        photo: result.message ?? 'La imagen seleccionada no es válida.',
+      }));
+      event.target.value = '';
+      return;
+    }
+    setPhotoFile(file);
+  };
+
+  const removeSelectedPhoto = () => {
+    setPhotoFile(null);
+    clearError('photo');
+    if (photoInputRef.current) {
+      photoInputRef.current.value = '';
+    }
+  };
+
+  const toggleTrade = (code: string) => {
+    setIsTradeSelectionDirty(true);
+    clearError('trades');
+    setSelectedTradeCodes((current) => {
+      if (current.includes(code)) {
+        return current.filter((item) => item !== code);
+      }
+      if (current.length >= MAX_TRADES) {
+        return current;
+      }
+      return [...current, code];
+    });
+  };
+
+  const isFinalStep = step === totalSteps;
+  const photoUrl = photoPreviewUrl ?? profile?.photoUrl ?? null;
+  const isPhotoReady = Boolean(photoFile || profile?.photoUrl);
+  const selectedTradesCount = selectedTradeCodes.length;
+
+  const renderWelcome = () => (
+    <div className="space-y-6">
+      <div>
+        <span className="inline-flex items-center gap-2 rounded-full bg-brand-green-tint px-3 py-1 text-xs font-bold text-brand-green-dark">
+          <HeartHandshake size={14} aria-hidden="true" />
+          Comunidad AlToque
+        </span>
+        <h2
+          ref={headingRef}
+          id="onboarding-step-title"
+          tabIndex={-1}
+          className="mt-4 font-heading text-2xl font-bold text-brand-ink outline-none sm:text-3xl"
+        >
+          Te damos la bienvenida a AlToque
+        </h2>
+        <p className="mt-2 text-sm leading-6 text-brand-muted">
+          Antes de empezar, queremos contarte cómo cuidamos a clientes y profesionales
+          en cada trabajo.
+        </p>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-3">
+        <article className="rounded-2xl border border-brand-line bg-brand-ice p-4">
+          <UsersRound className="text-brand-green" size={22} aria-hidden="true" />
+          <h3 className="mt-3 text-sm font-bold text-brand-ink">Comunidad</h3>
+          <p className="mt-1 text-xs leading-5 text-brand-muted">
+            Tratamos con respeto, respondemos a tiempo y cuidamos la reputación de todos.
+          </p>
+        </article>
+        <article className="rounded-2xl border border-brand-line bg-brand-ice p-4">
+          <ShieldCheck className="text-brand-blue" size={22} aria-hidden="true" />
+          <h3 className="mt-3 text-sm font-bold text-brand-ink">Seguridad</h3>
+          <p className="mt-1 text-xs leading-5 text-brand-muted">
+            Verificamos identidades y te acompañamos para que coordines con tranquilidad.
+          </p>
+        </article>
+        <article className="rounded-2xl border border-brand-line bg-brand-ice p-4">
+          <BadgeCheck className="text-brand-green-dark" size={22} aria-hidden="true" />
+          <h3 className="mt-3 text-sm font-bold text-brand-ink">Confianza</h3>
+          <p className="mt-1 text-xs leading-5 text-brand-muted">
+            Las reseñas y calificaciones construyen una red de profesionales confiables.
+          </p>
+        </article>
+      </div>
+
+      <div className="rounded-2xl border border-brand-line p-4 sm:p-5">
+        <h3 className="text-sm font-bold text-brand-ink">Nuestras normas de convivencia</h3>
+        <ul className="mt-3 space-y-2.5 text-sm text-brand-muted">
+          <li className="flex gap-2.5">
+            <Check className="mt-0.5 flex-shrink-0 text-brand-green" size={17} aria-hidden="true" />
+            Comunicate con respeto y sin discriminación.
+          </li>
+          <li className="flex gap-2.5">
+            <Check className="mt-0.5 flex-shrink-0 text-brand-green" size={17} aria-hidden="true" />
+            Coordiná los trabajos y pagos dentro de la plataforma.
+          </li>
+          <li className="flex gap-2.5">
+            <Check className="mt-0.5 flex-shrink-0 text-brand-green" size={17} aria-hidden="true" />
+            No compartas datos sensibles ni acuerdes por fuera de AlToque.
+          </li>
+          <li className="flex gap-2.5">
+            <LockKeyhole className="mt-0.5 flex-shrink-0 text-brand-blue" size={17} aria-hidden="true" />
+            Tu información personal está protegida y solo se usa para brindarte el servicio.
+          </li>
+        </ul>
+      </div>
+    </div>
+  );
+
+  const renderPersonalData = () => (
+    <div className="space-y-6">
+      <div>
+        <span className="inline-flex items-center gap-2 rounded-full bg-brand-blue-tint px-3 py-1 text-xs font-bold text-brand-blue">
+          <UserRound size={14} aria-hidden="true" />
+          Tus datos
+        </span>
+        <h2
+          ref={headingRef}
+          id="onboarding-step-title"
+          tabIndex={-1}
+          className="mt-4 font-heading text-2xl font-bold text-brand-ink outline-none sm:text-3xl"
+        >
+          Confirmá tus datos personales
+        </h2>
+        <p className="mt-2 text-sm leading-6 text-brand-muted">
+          Así te van a identificar clientes y profesionales dentro de AlToque.
+        </p>
+      </div>
+
+      <div className="space-y-5">
+        <Input
+          id="onboarding-full-name"
+          label="Nombre y apellido"
+          value={fullName}
+          onChange={(event) => {
+            setFullName(event.target.value);
+            clearError('fullName');
+          }}
+          error={errors.fullName}
+          helperText="Usá tu nombre real para generar confianza."
+          autoComplete="name"
+          required
+        />
+        <Input
+          id="onboarding-phone"
+          label="Teléfono de contacto"
+          value={phone}
+          onChange={(event) => {
+            setPhone(event.target.value);
+            clearError('phone');
+          }}
+          error={errors.phone}
+          helperText="Opcional. Lo usamos solo para coordinar el servicio."
+          autoComplete="tel"
+          inputMode="tel"
+        />
+      </div>
+    </div>
+  );
+
+  const renderPhoto = () => (
+    <div className="space-y-6">
+      <div>
+        <span className="inline-flex items-center gap-2 rounded-full bg-brand-green-tint px-3 py-1 text-xs font-bold text-brand-green-dark">
+          <Camera size={14} aria-hidden="true" />
+          Presentate
+        </span>
+        <h2
+          ref={headingRef}
+          id="onboarding-step-title"
+          tabIndex={-1}
+          className="mt-4 font-heading text-2xl font-bold text-brand-ink outline-none sm:text-3xl"
+        >
+          Tu foto de perfil
+        </h2>
+        <p className="mt-2 text-sm leading-6 text-brand-muted">
+          {isProfessional
+            ? 'Una foto clara y de buena calidad es obligatoria para que los clientes reconozcan tu perfil.'
+            : 'Sumá una foto para que la comunidad te reconozca. En tu caso es opcional.'}
+        </p>
+      </div>
+
+      <div className="flex flex-col items-center gap-5 rounded-2xl border border-brand-line bg-brand-ice p-6 sm:flex-row sm:items-center sm:justify-start">
+        {photoUrl ? (
+          <img
+            src={photoUrl}
+            alt="Foto de perfil seleccionada"
+            className="h-24 w-24 flex-shrink-0 rounded-full border-4 border-white object-cover shadow-sm"
+          />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="flex h-24 w-24 flex-shrink-0 items-center justify-center rounded-full border-4 border-white bg-brand-green font-heading text-2xl font-bold text-white shadow-sm"
+          >
+            {getInitials(fullName || profile?.fullName || '')}
+          </span>
+        )}
+
+        <div className="w-full text-center sm:text-left">
+          <div className="flex flex-col items-center gap-2 sm:flex-row">
+            <label
+              htmlFor="onboarding-photo"
+              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-brand-green px-5 py-2.5 text-sm font-bold text-white transition hover:bg-brand-green-dark focus-within:ring-2 focus-within:ring-brand-green focus-within:ring-offset-2"
+            >
+              <ImagePlus size={17} aria-hidden="true" />
+              {photoFile ? 'Elegir otra foto' : 'Seleccionar foto'}
+            </label>
+            <input
+              ref={photoInputRef}
+              id="onboarding-photo"
+              type="file"
+              accept="image/jpeg,image/png,.jpg,.jpeg,.png"
+              className="sr-only"
+              aria-describedby="onboarding-photo-helper"
+              onChange={handlePhotoChange}
+            />
+            {photoFile && (
+              <button
+                type="button"
+                onClick={removeSelectedPhoto}
+                className="inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-bold text-brand-red transition hover:bg-brand-red-tint"
+              >
+                <Trash2 size={15} aria-hidden="true" />
+                Quitar
+              </button>
+            )}
+          </div>
+
+          <p id="onboarding-photo-helper" className="mt-2 text-xs leading-5 text-brand-muted">
+            Una sola imagen en formato JPG, JPEG o PNG, de hasta 5 MB.
+            {isProfessional && !isPhotoReady && (
+              <span className="mt-1 block font-semibold text-brand-red">
+                La foto es obligatoria para profesionales.
+              </span>
+            )}
+            {!isProfessional && (
+              <span className="mt-1 block">Podés continuar sin foto y agregarla más adelante.</span>
+            )}
+          </p>
+          {photoFile && (
+            <p className="mt-2 truncate text-xs font-medium text-brand-ink">{photoFile.name}</p>
+          )}
+        </div>
+      </div>
+
+      {errors.photo && (
+        <p role="alert" className="text-sm font-medium text-brand-red">
+          {errors.photo}
+        </p>
+      )}
+    </div>
+  );
+
+  const renderProfessionalData = () => (
+    <div className="space-y-6">
+      <div>
+        <span className="inline-flex items-center gap-2 rounded-full bg-brand-blue-tint px-3 py-1 text-xs font-bold text-brand-blue">
+          <BriefcaseBusiness size={14} aria-hidden="true" />
+          Tu trabajo
+        </span>
+        <h2
+          ref={headingRef}
+          id="onboarding-step-title"
+          tabIndex={-1}
+          className="mt-4 font-heading text-2xl font-bold text-brand-ink outline-none sm:text-3xl"
+        >
+          Confirmá tu zona de cobertura
+        </h2>
+        <p className="mt-2 text-sm leading-6 text-brand-muted">
+          {hasExistingTrades
+            ? 'Ya cargamos los oficios de tu registro. Podés ajustarlos si querés y confirmar en qué zona trabajás.'
+            : 'Elegí los oficios que ofrecés y contanos en qué zona trabajás para mostrarte a los clientes cercanos.'}
+        </p>
+      </div>
+
+      <fieldset>
+        <legend className="text-sm font-bold text-brand-ink">
+          Oficios <span className="font-normal text-brand-muted">({selectedTradesCount} de {MAX_TRADES})</span>
+        </legend>
+        {hasExistingTrades && (
+          <p className="mt-1 text-xs leading-5 text-brand-muted">
+            Los oficios definidos en tu registro ya están seleccionados. Este paso es opcional para ellos.
+          </p>
+        )}
+
+        {tradesState.status === 'loading' && (
+          <div
+            role="status"
+            aria-label="Cargando oficios"
+            className="mt-3 flex items-center gap-2 rounded-2xl border border-brand-line bg-brand-ice px-4 py-5 text-sm text-brand-muted"
+          >
+            <Loader2 size={17} className="animate-spin" aria-hidden="true" />
+            Cargando el catálogo de oficios...
+          </div>
+        )}
+
+        {tradesState.status === 'error' && (
+          <div className="mt-3 rounded-2xl border border-brand-red/30 bg-brand-red-tint p-4 text-sm text-brand-red">
+            <p>{tradesState.error ?? 'No pudimos cargar los oficios.'}</p>
+            <button
+              type="button"
+              onClick={tradesState.reload}
+              className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold underline underline-offset-2"
+            >
+              <RefreshCw size={14} aria-hidden="true" />
+              Reintentar
+            </button>
+          </div>
+        )}
+
+        {tradesState.status === 'empty' && (
+          <p className="mt-3 rounded-2xl border border-brand-line bg-brand-ice p-4 text-sm text-brand-muted">
+            Todavía no hay oficios disponibles. Reintentá en unos instantes.
+          </p>
+        )}
+
+        {tradesState.status === 'success' && (
+          <div className="mt-3 grid gap-2 sm:grid-cols-2" role="group" aria-label="Oficios disponibles">
+            {tradesState.trades.map((trade) => {
+              const isSelected = selectedTradeCodes.includes(trade.code);
+              const isAtLimit = selectedTradesCount >= MAX_TRADES;
+              return (
+                <button
+                  key={trade.code}
+                  type="button"
+                  role="checkbox"
+                  aria-checked={isSelected}
+                  disabled={busy || (!isSelected && isAtLimit)}
+                  onClick={() => toggleTrade(trade.code)}
+                  className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-3 text-left text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-brand-green focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50 ${
+                    isSelected
+                      ? 'border-brand-green bg-brand-green-tint text-brand-green-dark'
+                      : 'border-brand-line bg-white text-brand-ink hover:border-brand-green/60 hover:bg-brand-ice'
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md border ${
+                      isSelected
+                        ? 'border-brand-green bg-brand-green text-white'
+                        : 'border-slate-300 bg-white'
+                    }`}
+                  >
+                    {isSelected && <Check size={13} strokeWidth={3} />}
+                  </span>
+                  {trade.name}
+                </button>
+              );
+            })}
+          </div>
+        )}
+        {errors.trades && (
+          <p role="alert" className="mt-2 text-xs font-medium text-brand-red">
+            {errors.trades}
+          </p>
+        )}
+      </fieldset>
+
+      <div>
+        <Input
+          id="onboarding-coverage-zone"
+          label="Zona de cobertura"
+          value={coverageZone}
+          onChange={(event) => {
+            setCoverageZone(event.target.value);
+            clearError('coverageZone');
+          }}
+          error={errors.coverageZone}
+          helperText="Ej.: Palermo, CABA. No compartas tu dirección exacta."
+          autoComplete="address-level2"
+          required
+        />
+        <p className="mt-2 flex items-start gap-1.5 text-xs text-brand-muted">
+          <MapPin size={14} className="mt-0.5 flex-shrink-0 text-brand-blue" aria-hidden="true" />
+          Usamos una zona aproximada, nunca tu domicilio exacto.
+        </p>
+      </div>
+    </div>
+  );
+
+  const renderCurrentStep = () => {
+    if (isLoadingProfile && !profile) {
+      return (
+        <div
+          role="status"
+          aria-label="Preparando tu perfil"
+          className="flex min-h-[280px] flex-col items-center justify-center gap-3 text-center"
+        >
+          <h2
+            ref={headingRef}
+            id="onboarding-step-title"
+            tabIndex={-1}
+            className="sr-only"
+          >
+            Preparando tu perfil
+          </h2>
+          <Loader2 size={30} className="animate-spin text-brand-green" aria-hidden="true" />
+          <p className="text-sm font-medium text-brand-muted">Preparando tu perfil...</p>
+        </div>
+      );
+    }
+
+    if (loadError && !profile) {
+      return (
+        <div className="flex min-h-[280px] flex-col items-center justify-center gap-3 text-center">
+          <AlertCircle size={34} className="text-brand-red" aria-hidden="true" />
+          <h2
+            ref={headingRef}
+            id="onboarding-step-title"
+            tabIndex={-1}
+            className="font-heading text-xl font-bold text-brand-ink outline-none"
+          >
+            No pudimos cargar tu perfil
+          </h2>
+          <p className="max-w-md text-sm text-brand-muted">{loadError}</p>
+          <Button type="button" variant="brand" onClick={onRetryProfile}>
+            <RefreshCw size={16} aria-hidden="true" className="mr-1.5" />
+            Reintentar
+          </Button>
+        </div>
+      );
+    }
+
+    if (!profile) {
+      return (
+        <div className="flex min-h-[280px] flex-col items-center justify-center gap-2 text-center">
+          <AlertCircle size={30} className="text-brand-red" aria-hidden="true" />
+          <h2
+            ref={headingRef}
+            id="onboarding-step-title"
+            tabIndex={-1}
+            className="font-heading text-xl font-bold text-brand-ink outline-none"
+          >
+            No encontramos tu perfil
+          </h2>
+          <p className="text-sm text-brand-muted">
+            No encontramos los datos de tu perfil. Reintentá para continuar.
+          </p>
+          <Button type="button" variant="outline" onClick={onRetryProfile}>
+            Reintentar
+          </Button>
+        </div>
+      );
+    }
+
+    switch (step) {
+      case 1:
+        return renderWelcome();
+      case 2:
+        return renderPersonalData();
+      case 3:
+        return renderPhoto();
+      case 4:
+        return renderProfessionalData();
+      default:
+        return null;
+    }
+  };
+
+  const currentStepLabel = steps[step - 1]?.label ?? '';
+  const primaryLabel = step === 1
+    ? 'Acepto y continuar'
+    : isFinalStep
+      ? isProfessional
+        ? 'Finalizar onboarding'
+        : 'Finalizar'
+      : 'Continuar';
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6">
+      <div
+        aria-hidden="true"
+        className={`absolute inset-0 bg-black/50 backdrop-blur-md transition-opacity duration-200 ${
+          isClosing ? 'opacity-0' : 'opacity-100'
+        }`}
+      />
+
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="onboarding-step-title"
+        className={`relative z-10 flex max-h-[94vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-black/5 transition-all duration-200 ${
+          isClosing ? 'translate-y-2 scale-[0.98] opacity-0' : 'translate-y-0 scale-100 opacity-100'
+        }`}
+      >
+        <header className="flex-shrink-0 border-b border-brand-line px-5 pb-4 pt-5 sm:px-7">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-green text-white shadow-sm">
+                <Zap size={19} fill="currentColor" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="font-heading text-base font-bold leading-none text-brand-ink">AlToque</p>
+                <p className="mt-1 text-[11px] font-medium text-brand-muted">Completá tu perfil</p>
+              </div>
+            </div>
+            <p className="text-right text-xs font-semibold text-brand-muted">
+              Paso {step} de {totalSteps}
+              <span className="mt-0.5 block text-[11px] font-normal text-slate-400">
+                {currentStepLabel}
+              </span>
+            </p>
+          </div>
+
+          <div
+            role="progressbar"
+            aria-valuemin={1}
+            aria-valuemax={totalSteps}
+            aria-valuenow={step}
+            aria-label="Progreso del onboarding"
+            className="mt-4 h-1.5 overflow-hidden rounded-full bg-brand-line"
+          >
+            <div
+              className="h-full rounded-full bg-brand-green transition-all duration-300"
+              style={{ width: `${(step / totalSteps) * 100}%` }}
+            />
+          </div>
+        </header>
+
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
+          {submittedErrorMessage && (
+            <div
+              role="alert"
+              className="mb-5 flex items-start gap-2.5 rounded-xl border border-brand-red/30 bg-brand-red-tint px-3.5 py-3 text-sm text-brand-red"
+            >
+              <AlertCircle size={18} className="mt-0.5 flex-shrink-0" aria-hidden="true" />
+              <p>{submittedErrorMessage}</p>
+            </div>
+          )}
+          {renderCurrentStep()}
+        </div>
+
+        <footer className="flex flex-shrink-0 flex-col gap-3 border-t border-brand-line bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+          <div>
+            {step > 1 && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setLocalSubmitError(null);
+                  setErrors({});
+                  setStep((current) => current - 1);
+                }}
+                disabled={busy}
+              >
+                <ArrowLeft size={16} aria-hidden="true" className="mr-1.5" />
+                Atrás
+              </Button>
+            )}
+          </div>
+
+          <div className="flex justify-end">
+            <Button
+              type="button"
+              variant="brand"
+              size="lg"
+              onClick={() => void handleContinue()}
+              isLoading={busy}
+              disabled={isLoadingProfile || Boolean(loadError && !profile)}
+            >
+              {busy ? 'Guardando...' : primaryLabel}
+              {!busy && (isFinalStep ? (
+                <Check size={18} aria-hidden="true" className="ml-2" />
+              ) : (
+                <ArrowRight size={18} aria-hidden="true" className="ml-2" />
+              ))}
+            </Button>
+          </div>
+        </footer>
+      </div>
+    </div>
+  );
+}

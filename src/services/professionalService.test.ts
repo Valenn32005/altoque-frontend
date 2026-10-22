@@ -335,6 +335,53 @@ describe('professionalService', () => {
     });
   });
 
+  describe('uploadMyProfilePhoto (nuevo - US 29)', () => {
+    it('invoca POST multipart a /api/v1/professionals/me/profile/photo con timeout 60000', async () => {
+      const file = new File(['contenido-binario'], 'avatar.jpg', {
+        type: 'image/jpeg',
+      });
+      const updatedProfile: ProfessionalProfileOwnResponse = {
+        ...ownProfile,
+        profileImageUrl: 'http://localhost:8080/media/foto-profesional.jpg',
+      };
+      mockedPost.mockResolvedValueOnce({ data: updatedProfile });
+
+      const result = await professionalService.uploadMyProfilePhoto(file);
+
+      expect(mockedPost).toHaveBeenCalledWith(
+        '/api/v1/professionals/me/profile/photo',
+        expect.any(FormData),
+        {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+          timeout: 60000,
+        },
+      );
+      const formData = mockedPost.mock.calls[0][1] as FormData;
+      expect(formData.get('file')).toBe(file);
+      expect(result).toEqual(updatedProfile);
+      expect(result.profileImageUrl).toBe('http://localhost:8080/media/foto-profesional.jpg');
+    });
+
+    it('mapea errores 413 y 415 a ProfessionalApiError', async () => {
+      const file = new File(['x'], 'test.png', { type: 'image/png' });
+
+      mockedPost.mockRejectedValueOnce(createAxiosError(413));
+      await expect(
+        professionalService.uploadMyProfilePhoto(file),
+      ).rejects.toThrow(ProfessionalApiError);
+
+      mockedPost.mockRejectedValueOnce(createAxiosError(415));
+      try {
+        await professionalService.uploadMyProfilePhoto(file);
+        expect.unreachable('Debe lanzar error');
+      } catch (err) {
+        expect((err as ProfessionalApiError).statusCode).toBe(415);
+      }
+    });
+  });
+
   describe('getCredentialDocument (nuevo - US 29)', () => {
     it('invoca GET con responseType blob a /api/v1/professionals/{publicId}/credentials/{credentialId}/document', async () => {
       const blob = new Blob(['archivo-binario-pdf'], { type: 'application/pdf' });

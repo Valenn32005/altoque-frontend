@@ -75,6 +75,7 @@ export interface IProfessionalService {
   createCredential(payload: CreateCredentialRequest): Promise<CredentialResponseDTO>;
   uploadCredentialDocument(credentialId: string, file: File): Promise<CredentialResponseDTO>;
   getCredentialDocument(publicId: string, credentialId: string): Promise<Blob>;
+  uploadMyProfilePhoto(file: File): Promise<ProfessionalProfileOwnResponse>;
 }
 
 export const professionalServiceReal: IProfessionalService = {
@@ -160,6 +161,32 @@ export const professionalServiceReal: IProfessionalService = {
         `/api/v1/professionals/${publicId}/credentials/${credentialId}/document`,
         {
           responseType: 'blob',
+        },
+      );
+      return response.data;
+    } catch (err: unknown) {
+      mapProfessionalError(err);
+    }
+  },
+
+  /**
+   * Sube la foto de perfil del profesional como archivo de imagen.
+   * El backend valida el archivo (JPG, JPEG o PNG de hasta 5 MB), lo almacena
+   * bajo `/media/**` y devuelve el perfil actualizado con la nueva URL.
+   */
+  async uploadMyProfilePhoto(file: File): Promise<ProfessionalProfileOwnResponse> {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      const response = await apiClient.post<ProfessionalProfileOwnResponse>(
+        '/api/v1/professionals/me/profile/photo',
+        formData,
+        {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+          timeout: 60000,
         },
       );
       return response.data;

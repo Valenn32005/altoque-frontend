@@ -4,6 +4,7 @@ import type {
   ClientProfile,
   UpdateClientProfileRequest,
 } from '../types/clientProfile';
+import { validateProfilePhotoFile } from '../utils/profileValidation';
 
 export interface IClientProfileMockService extends IClientProfileService {
   reset(): void;
@@ -180,6 +181,41 @@ export const clientProfileMockService: IClientProfileMockService = {
         currentProfile.approximateZone = payload.location_zone.trim();
       }
     }
+
+    return cloneProfile(currentProfile);
+  },
+
+  async uploadMyProfilePhoto(file: File): Promise<ClientProfile> {
+    const validation = validateProfilePhotoFile(file);
+    if (!validation.valid) {
+      const statusCode =
+        validation.code === 'FILE_TOO_LARGE'
+          ? 413
+          : validation.code === 'INVALID_FORMAT'
+            ? 415
+            : 400;
+
+      const message = validation.message ?? 'Imagen no válida.';
+      throw new MockClientProfileError(
+        message,
+        statusCode,
+        {
+          timestamp: new Date().toISOString(),
+          status: statusCode,
+          error:
+            statusCode === 413
+              ? 'Payload Too Large'
+              : statusCode === 415
+                ? 'Unsupported Media Type'
+                : 'Bad Request',
+          message,
+          path: '/api/v1/clients/me/profile/photo',
+        },
+      );
+    }
+
+    const extension = file.name.split('.').pop()?.toLowerCase() ?? 'jpg';
+    currentProfile.avatarUrl = `/media/mock-avatar-${Date.now()}.${extension}`;
 
     return cloneProfile(currentProfile);
   },

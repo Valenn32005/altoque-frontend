@@ -1,4 +1,8 @@
-export type ProfileErrorContext = 'profile' | 'document-view' | 'document-upload';
+export type ProfileErrorContext =
+  | 'profile'
+  | 'document-view'
+  | 'document-upload'
+  | 'photo-upload';
 
 export const PROFILE_ERROR_MESSAGES = {
   /** 400 — mensaje genérico de validación cuando el servidor no provee mensaje específico. */
@@ -18,6 +22,9 @@ export const PROFILE_ERROR_MESSAGES = {
   /** 415 — formato de archivo no admitido por el backend. */
   unsupportedMediaType:
     'Formato no permitido. Solo se aceptan archivos PDF, JPG, JPEG o PNG.',
+  /** 415 — formato de imagen no admitido por el backend para la foto de perfil. */
+  unsupportedPhotoFormat:
+    'Formato no permitido. Solo se aceptan imágenes JPG, JPEG o PNG.',
   /** 5xx o fallo de red sin respuesta. */
   networkOrServerError:
     'No fue posible conectar con el servidor. Revisá tu conexión a internet.',
@@ -150,7 +157,9 @@ export function getProfileErrorMessage(
       return PROFILE_ERROR_MESSAGES.fileTooLarge;
 
     case 415:
-      return PROFILE_ERROR_MESSAGES.unsupportedMediaType;
+      return context === 'photo-upload'
+        ? PROFILE_ERROR_MESSAGES.unsupportedPhotoFormat
+        : PROFILE_ERROR_MESSAGES.unsupportedMediaType;
 
     default:
       return PROFILE_ERROR_MESSAGES.networkOrServerError;

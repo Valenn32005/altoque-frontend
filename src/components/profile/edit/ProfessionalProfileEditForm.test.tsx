@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -69,11 +69,20 @@ function createMockHook(
     updateProfile: vi.fn().mockResolvedValue(true),
     addCredential: vi.fn().mockResolvedValue(null),
     uploadDocument: vi.fn().mockResolvedValue(true),
+    uploadPhoto: vi.fn().mockResolvedValue(true),
     removeSpecialty: vi.fn().mockResolvedValue(true),
     refetch: vi.fn().mockResolvedValue(undefined),
     clearMessages: vi.fn(),
     ...overrides,
   };
+}
+
+function createImageFile(
+  name = 'avatar.jpg',
+  type = 'image/jpeg',
+  sizeBytes = 1024,
+): File {
+  return new File([new Uint8Array(sizeBytes)], name, { type });
 }
 
 describe('ProfessionalProfileEditForm', () => {
@@ -106,8 +115,9 @@ describe('ProfessionalProfileEditForm', () => {
     const phoneInput = screen.getByLabelText(/Teléfono/i);
     expect(phoneInput).toHaveValue('+54 11 5566-7788');
 
-    const photoInput = screen.getByLabelText(/URL de foto de perfil/i);
-    expect(photoInput).toHaveValue('https://cdn.altoque.com/avatars/esteban.jpg');
+    const photoInput = screen.getByLabelText(/Imagen de perfil/i);
+    expect(photoInput).toHaveAttribute('type', 'file');
+    expect(photoInput).toHaveAttribute('accept', '.jpg,.jpeg,.png,image/jpeg,image/png');
 
     const toggle = screen.getByLabelText(/Disponibilidad operativa/i);
     expect(toggle).toBeChecked();
@@ -139,7 +149,6 @@ describe('ProfessionalProfileEditForm', () => {
     expect(updateProfileMock).toHaveBeenCalledWith({
       full_name: 'Esteban Julio Quito',
       phone: '+54 11 5566-7788',
-      profile_image_url: 'https://cdn.altoque.com/avatars/esteban.jpg',
       active: false,
     });
   });
@@ -183,16 +192,12 @@ describe('ProfessionalProfileEditForm', () => {
     const phoneInput = screen.getByLabelText(/Teléfono/i);
     expect(phoneInput).toHaveValue('');
 
-    const photoInput = screen.getByLabelText(/URL de foto de perfil/i);
-    await user.clear(photoInput);
-
     const submitBtn = screen.getByRole('button', { name: /Guardar cambios/i });
     await user.click(submitBtn);
 
     expect(updateProfileMock).toHaveBeenCalledWith({
       full_name: 'Esteban Quito',
       phone: '',
-      profile_image_url: '',
       active: true,
     });
   });
@@ -211,7 +216,7 @@ describe('ProfessionalProfileEditForm', () => {
     expect(screen.getByText('Instalaciones monofásicas')).toBeInTheDocument();
     expect(screen.getByText('Tableros eléctricos')).toBeInTheDocument();
 
-    const deleteButtons = screen.getAllByRole('button', { name: /^Quitar/i });
+    const deleteButtons = screen.getAllByRole('button', { name: /^Quitar especialidad/i });
     expect(deleteButtons).toHaveLength(2);
 
     // Abrir diálogo para la primera especialidad
@@ -328,5 +333,101 @@ describe('ProfessionalProfileEditForm', () => {
 
     expect(screen.getByTestId('avatar-preview-fallback')).toBeInTheDocument();
     expect(screen.getByText('EQ')).toBeInTheDocument();
+  });
+
+  it('permite elegir una imagen válida, muestra la vista previa y la sube al backend', async () => {
+    const user = userEvent.setup();
+    const uploadPhotoMock = vi.fn().mockResolvedValue(true);
+    const hook = createMockHook({ uploadPhoto: uploadPhotoMock });
+
+    render(
+      <MemoryRouter>
+        <ProfessionalProfileEditForm hook={hook} />
+      </MemoryRouter>,
+    );
+
+    const photoInput = screen.getByLabelText(/Imagen de perfil/i);
+    const file = createImageFile('avatar.jpg', 'image/jpeg', 2048);
+
+    fireEvent.change(photoInput, { target: { files: [file] } });
+
+    const previewImg = screen.getByAltText(/Vista previa del avatar de Esteban Quito/i);
+    expect(previewImg.getAttribute('src')).toMatch(/^blob:/);
+
+    const uploadBtn = screen.getByRole('button', { name: /Subir foto/i });
+    expect(uploadBtn).not.toBeDisabled();
+
+    await user.click(uploadBtn);
+
+    await waitFor(() => {
+      expect(uploadPhotoMock).toHaveBeenCalledTimes(1);
+    });
+    expect(uploadPhotoMock).toHaveBeenCalledWith(file);
+  });
+
+  it('muestra el error de formato y no sube el archivo cuando la imagen no es JPG, JPEG ni PNG', async () => {
+    const uploadPhotoMock = vi.fn().mockResolvedValue(true);
+    const hook = createMockHook({ uploadPhoto: uploadPhotoMock });
+
+    render(
+      <MemoryRouter>
+        <ProfessionalProfileEditForm hook={hook} />
+      </MemoryRouter>,
+    );
+
+    const photoInput = screen.getByLabelText(/Imagen de perfil/i);
+    fireEvent.change(photoInput, {
+      target: { files: [createImageFile('documento.pdf', 'application/pdf')] },
+    });
+
+    expect(
+      await screen.findByText('Formato no permitido. Solo se aceptan imágenes JPG, JPEG o PNG.'),
+    ).toBeInTheDocument();
+
+    expect(screen.getByRole('button', { name: /Subir foto/i })).toBeDisabled();
+    expect(uploadPhotoMock).not.toHaveBeenCalled();
+  });
+
+  it('muestra el error de tamaño y no sube el archivo cuando la imagen supera los 5 MB', async () => {
+    const uploadPhotoMock = vi.fn().mockResolvedValue(true);
+    const hook = createMockHook({ uploadPhoto: uploadPhotoMock });
+
+    render(
+      <MemoryRouter>
+        <ProfessionalProfileEditForm hook={hook} />
+      </MemoryRouter>,
+    );
+
+    const photoInput = screen.getByLabelText(/Imagen de perfil/i);
+    fireEvent.change(photoInput, {
+      target: {
+        files: [createImageFile('grande.png', 'image/png', 5 * 1024 * 1024 + 1)],
+      },
+    });
+
+    expect(
+      await screen.findByText('El archivo supera el tamaño máximo permitido de 5 MB.'),
+    ).toBeInTheDocument();
+
+    expect(screen.getByRole('button', { name: /Subir foto/i })).toBeDisabled();
+    expect(uploadPhotoMock).not.toHaveBeenCalled();
+  });
+
+  it('solicita el borrado de la foto actual al presionar "Quitar foto"', async () => {
+    const user = userEvent.setup();
+    const updateProfileMock = vi.fn().mockResolvedValue(true);
+    const hook = createMockHook({ updateProfile: updateProfileMock });
+
+    render(
+      <MemoryRouter>
+        <ProfessionalProfileEditForm hook={hook} />
+      </MemoryRouter>,
+    );
+
+    await user.click(screen.getByRole('button', { name: /Quitar foto/i }));
+
+    await waitFor(() => {
+      expect(updateProfileMock).toHaveBeenCalledWith({ profile_image_url: '' });
+    });
   });
 });

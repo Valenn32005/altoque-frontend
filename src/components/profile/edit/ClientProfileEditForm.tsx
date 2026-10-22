@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../../hooks/useAuth';
 import {
   useMyClientProfile,
@@ -6,9 +6,9 @@ import {
 } from '../../../hooks/useMyClientProfile';
 import {
   validateClientFullName,
-  validateClientPhotoUrl,
   validateLocationZone,
   validatePhone,
+  validateProfilePhotoFile,
 } from '../../../utils/profileValidation';
 import { getInitials } from '../ClientProfileHeader';
 import { Alert } from '../../ui/Alert';
@@ -43,6 +43,7 @@ export function ClientProfileEditForm({
     errorMessage,
     successMessage,
     updateProfile,
+    uploadPhoto,
     clearMessages,
   } = injectedHook ?? defaultHook;
 
@@ -52,14 +53,18 @@ export function ClientProfileEditForm({
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [locationZone, setLocationZone] = useState('');
-  const [photoUrl, setPhotoUrl] = useState('');
+
+  // Foto de perfil: archivo seleccionado, vista previa local y error de validación
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
 
   // Errores de validación sincrónica local
   const [fieldErrors, setFieldErrors] = useState<{
     fullName?: string;
     phone?: string;
     locationZone?: string;
-    photoUrl?: string;
   }>({});
   const [generalError, setGeneralError] = useState<string | null>(null);
 
@@ -72,17 +77,72 @@ export function ClientProfileEditForm({
       setFullName(profile.fullName ?? '');
       setPhone(profile.phone ?? '');
       setLocationZone(profile.approximateZone ?? '');
-      setPhotoUrl(profile.avatarUrl ?? '');
       setPreviewError(false);
     }
   }, [profile]);
 
-  // Manejo de cambio en la URL de foto para reiniciar estado de error de preview
-  const handlePhotoUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setPhotoUrl(e.target.value);
+  // Libera la URL temporal de la vista previa cuando cambia o se desmonta
+  useEffect(() => {
+    return () => {
+      if (photoPreviewUrl) {
+        URL.revokeObjectURL(photoPreviewUrl);
+      }
+    };
+  }, [photoPreviewUrl]);
+
+  // Selección del archivo de imagen: se valida en cliente antes de cualquier envío
+  const handlePhotoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] ?? null;
+    setPhotoError(null);
+
+    if (!file) {
+      setPhotoFile(null);
+      setPhotoPreviewUrl(null);
+      return;
+    }
+
+    const validation = validateProfilePhotoFile(file);
+    if (!validation.valid) {
+      setPhotoFile(null);
+      setPhotoPreviewUrl(null);
+      setPhotoError(validation.message ?? 'La imagen seleccionada no es válida.');
+      return;
+    }
+
+    setPhotoFile(file);
+    setPhotoPreviewUrl(URL.createObjectURL(file));
     setPreviewError(false);
-    if (fieldErrors.photoUrl) {
-      setFieldErrors((prev) => ({ ...prev, photoUrl: undefined }));
+  };
+
+  // Envía la imagen al backend y actualiza el perfil con la URL devuelta
+  const handleUploadPhoto = async () => {
+    if (!photoFile || isSubmitting) {
+      return;
+    }
+
+    const ok = await uploadPhoto(photoFile);
+    if (ok) {
+      setPhotoFile(null);
+      setPhotoPreviewUrl(null);
+      setPhotoError(null);
+      if (photoInputRef.current) {
+        photoInputRef.current.value = '';
+      }
+    }
+  };
+
+  // Solicita el borrado de la foto actual mediante el PATCH del perfil
+  const handleRemovePhoto = async () => {
+    if (isSubmitting) {
+      return;
+    }
+
+    await updateProfile({ profile_photo_url: '' });
+    setPhotoFile(null);
+    setPhotoPreviewUrl(null);
+    setPhotoError(null);
+    if (photoInputRef.current) {
+      photoInputRef.current.value = '';
     }
   };
 
@@ -126,22 +186,24 @@ export function ClientProfileEditForm({
       return;
     }
 
-    const photoValidation = validateClientPhotoUrl(photoUrl);
-    if (!photoValidation.valid) {
-      const msg = photoValidation.message;
-      setFieldErrors({ photoUrl: msg });
-      setGeneralError(msg ?? null);
-      return;
+    if (photoFile) {
+      const photoValidation = validateProfilePhotoFile(photoFile);
+      if (!photoValidation.valid) {
+        const msg = photoValidation.message;
+        setPhotoError(msg ?? null);
+        setGeneralError(msg ?? null);
+        return;
+      }
     }
 
     setFieldErrors({});
 
-    // Si el usuario limpió un campo opcional, se envía cadena vacía "" para solicitar el borrado
+    // La foto de perfil se gestiona de forma exclusiva mediante el endpoint de
+    // carga de imagen, por lo que no se envía su URL en el PATCH del perfil.
     const payload: UpdateClientProfileRequest = {
       full_name: fullName.trim(),
       phone: phone.trim(),
       location_zone: locationZone.trim(),
-      profile_photo_url: photoUrl.trim(),
     };
 
     const ok = await updateProfile(payload);
@@ -174,7 +236,10 @@ export function ClientProfileEditForm({
     );
   }
 
-  const showPreviewImg = Boolean(photoUrl.trim() && !previewError);
+  const currentPhotoUrl = profile?.avatarUrl ?? '';
+  // La vista previa local del archivo seleccionado tiene prioridad sobre la foto ya guardada
+  const previewSrc = photoPreviewUrl ?? currentPhotoUrl;
+  const showPreviewImg = Boolean(previewSrc.trim() && !previewError);
   const initials = getInitials(fullName || 'Cliente');
   const activeError = generalError || errorMessage;
 
@@ -208,12 +273,12 @@ export function ClientProfileEditForm({
       )}
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-6" noValidate>
-        {/* Sección de Avatar con preview */}
+        {/* Sección de Avatar con preview y carga de imagen */}
         <div className="flex flex-col sm:flex-row items-center gap-6 rounded-lg border border-gray-100 bg-gray-50/60 p-4">
           <div className="relative flex-shrink-0">
             {showPreviewImg ? (
               <img
-                src={photoUrl.trim()}
+                src={previewSrc}
                 alt={`Vista previa del avatar de ${fullName || 'cliente'}`}
                 onError={() => setPreviewError(true)}
                 className="h-20 w-20 rounded-full object-cover ring-4 ring-emerald-50 shadow-sm sm:h-24 sm:w-24"
@@ -228,11 +293,63 @@ export function ClientProfileEditForm({
               </div>
             )}
           </div>
-          <div className="flex-1 space-y-1 text-center sm:text-left">
-            <p className="text-sm font-semibold text-gray-900">Foto de perfil</p>
-            <p className="text-xs text-gray-500">
-              Podés ingresar una URL pública de imagen (JPG, PNG o WEBP). Si el campo queda vacío o la imagen no carga, se mostrarán tus iniciales.
-            </p>
+          <div className="flex-1 w-full space-y-3 text-center sm:text-left">
+            <div className="space-y-1">
+              <p className="text-sm font-semibold text-gray-900">Foto de perfil</p>
+              <p className="text-xs text-gray-500">
+                Subí una imagen desde tu dispositivo. Formatos JPG, JPEG o PNG. Tamaño máximo: 5 MB.
+                Si no cargás ninguna imagen, se mostrarán tus iniciales.
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <label
+                htmlFor="client-photo-file"
+                className="block text-sm font-medium text-gray-700"
+              >
+                Imagen de perfil
+              </label>
+              <input
+                id="client-photo-file"
+                ref={photoInputRef}
+                type="file"
+                accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                onChange={handlePhotoFileChange}
+                disabled={isSubmitting}
+                aria-describedby="client-photo-file-note"
+                className="block w-full text-sm text-gray-500 file:mr-4 file:rounded-md file:border-0 file:bg-emerald-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100 disabled:opacity-50"
+              />
+              <p id="client-photo-file-note" className="text-xs text-gray-500">
+                JPG, JPEG o PNG de hasta 5 MB.
+              </p>
+              {photoError && (
+                <p role="alert" className="text-xs font-medium text-red-700">
+                  {photoError}
+                </p>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-start">
+              <Button
+                type="button"
+                onClick={handleUploadPhoto}
+                isLoading={isSubmitting}
+                disabled={isSubmitting || !photoFile}
+                className="bg-emerald-700 hover:bg-emerald-800 focus:ring-emerald-500"
+              >
+                {isSubmitting ? 'Subiendo...' : 'Subir foto'}
+              </Button>
+              {currentPhotoUrl && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleRemovePhoto}
+                  disabled={isSubmitting}
+                >
+                  Quitar foto
+                </Button>
+              )}
+            </div>
           </div>
         </div>
 
@@ -298,18 +415,6 @@ export function ClientProfileEditForm({
           }}
           placeholder="Ej. Palermo, CABA"
           error={fieldErrors.locationZone}
-        />
-
-        {/* URL de foto de perfil (opcional) */}
-        <Input
-          id="client-photo-url"
-          label="URL de foto de perfil"
-          type="url"
-          maxLength={512}
-          value={photoUrl}
-          onChange={handlePhotoUrlChange}
-          placeholder="https://ejemplo.com/tu-foto.jpg"
-          error={fieldErrors.photoUrl}
         />
 
         {/* Botones de acción */}

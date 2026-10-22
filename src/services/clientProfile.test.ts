@@ -15,11 +15,13 @@ vi.mock('./apiClient', () => ({
   default: {
     get: vi.fn(),
     patch: vi.fn(),
+    post: vi.fn(),
   },
 }));
 
 const mockGet = apiClient.get as unknown as ReturnType<typeof vi.fn>;
 const mockPatch = apiClient.patch as unknown as ReturnType<typeof vi.fn>;
+const mockPost = apiClient.post as unknown as ReturnType<typeof vi.fn>;
 
 const validClientId = '1001';
 
@@ -317,6 +319,64 @@ describe('clientProfileService', () => {
         expect.unreachable('Debe lanzar error');
       } catch (err) {
         expect((err as ClientProfileApiError).isNetworkError).toBe(true);
+      }
+    });
+  });
+
+  describe('uploadMyProfilePhoto', () => {
+    it('debe enviar el archivo como multipart/form-data y retornar el perfil actualizado', async () => {
+      const file = new File([new Uint8Array(10)], 'avatar.jpg', { type: 'image/jpeg' });
+      const updatedProfile: ClientProfile = {
+        ...mockProfile,
+        avatarUrl: 'http://localhost:8080/media/foto-cliente.jpg',
+      };
+      mockPost.mockResolvedValueOnce({ data: updatedProfile });
+
+      const result = await clientProfileService.uploadMyProfilePhoto(file);
+
+      expect(mockPost).toHaveBeenCalledTimes(1);
+      const [url, formData, config] = mockPost.mock.calls[0];
+      expect(url).toBe('/api/v1/clients/me/profile/photo');
+      expect(formData).toBeInstanceOf(FormData);
+      expect((formData as FormData).get('file')).toBe(file);
+      expect(config.headers['Content-Type']).toBe('multipart/form-data');
+      expect(config.timeout).toBe(60000);
+      expect(result).toEqual(updatedProfile);
+    });
+
+    it('debe mapear error 415 por formato no permitido a ClientProfileApiError', async () => {
+      const apiError: ApiErrorResponse = {
+        timestamp: '2026-10-22T10:00:00Z',
+        status: 415,
+        error: 'Unsupported Media Type',
+        message: 'Formato de imagen no permitido.',
+        path: '/api/v1/clients/me/profile/photo',
+      };
+      mockPost.mockRejectedValueOnce(createAxiosError(415, apiError));
+
+      try {
+        await clientProfileService.uploadMyProfilePhoto(
+          new File([new Uint8Array(10)], 'documento.pdf', { type: 'application/pdf' }),
+        );
+        expect.unreachable('Debe lanzar error');
+      } catch (err) {
+        const error = err as ClientProfileApiError;
+        expect(error).toBeInstanceOf(ClientProfileApiError);
+        expect(error.statusCode).toBe(415);
+        expect(error.message).toBe('Formato de imagen no permitido.');
+      }
+    });
+
+    it('debe mapear error 413 por tamaño máximo a ClientProfileApiError', async () => {
+      mockPost.mockRejectedValueOnce(createAxiosError(413));
+
+      try {
+        await clientProfileService.uploadMyProfilePhoto(
+          new File([new Uint8Array(10)], 'grande.jpg', { type: 'image/jpeg' }),
+        );
+        expect.unreachable('Debe lanzar error');
+      } catch (err) {
+        expect((err as ClientProfileApiError).statusCode).toBe(413);
       }
     });
   });

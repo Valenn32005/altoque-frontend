@@ -57,6 +57,7 @@ export interface IClientProfileService {
   getMyProfile(): Promise<ClientProfile>;
   getMyClientProfile(token?: string): Promise<ClientProfile>;
   updateMyProfile(payload: UpdateClientProfileRequest): Promise<ClientProfile>;
+  uploadMyProfilePhoto(file: File): Promise<ClientProfile>;
 }
 
 export const clientProfileServiceReal: IClientProfileService = {
@@ -113,6 +114,32 @@ export const clientProfileServiceReal: IClientProfileService = {
       const response = await apiClient.patch<ClientProfile>(
         '/api/v1/clients/me/profile',
         payload,
+      );
+      return response.data;
+    } catch (err: unknown) {
+      mapClientProfileError(err);
+    }
+  },
+
+  /**
+   * Sube la foto de perfil del cliente como archivo de imagen.
+   * El backend valida el archivo (JPG, JPEG o PNG de hasta 5 MB), lo almacena
+   * bajo `/media/**` y devuelve el perfil actualizado con la nueva URL.
+   */
+  async uploadMyProfilePhoto(file: File): Promise<ClientProfile> {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      const response = await apiClient.post<ClientProfile>(
+        '/api/v1/clients/me/profile/photo',
+        formData,
+        {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+          timeout: 60000,
+        },
       );
       return response.data;
     } catch (err: unknown) {

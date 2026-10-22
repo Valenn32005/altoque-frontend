@@ -16,6 +16,7 @@ export interface UseMyClientProfileResult {
   readonly errorMessage: string | null;
   readonly successMessage: string | null;
   readonly updateProfile: (data: UpdateClientProfileRequest) => Promise<boolean>;
+  readonly uploadPhoto: (file: File) => Promise<boolean>;
   readonly refetch: () => Promise<void>;
   readonly clearMessages: () => void;
 }
@@ -165,10 +166,65 @@ export function useMyClientProfile(): UseMyClientProfileResult {
     [logout, updateSessionUser],
   );
 
+  /**
+   * Sube la foto de perfil del cliente como archivo de imagen.
+   * El backend valida el archivo con las reglas de imagen de la plataforma
+   * (JPG, JPEG o PNG de hasta 5 MB) y devuelve el perfil con la nueva URL.
+   */
+  const uploadPhoto = useCallback(
+    async (file: File): Promise<boolean> => {
+      if (!isMountedRef.current || isSubmittingRef.current) {
+        return false;
+      }
+
+      const currentSession = sessionIdRef.current;
+      if (currentSession === null) {
+        return false;
+      }
+
+      isSubmittingRef.current = true;
+      setIsSubmitting(true);
+      setErrorMessage(null);
+      setSuccessMessage(null);
+
+      try {
+        const updated = await clientProfileService.uploadMyProfilePhoto(file);
+        if (!isMountedRef.current || sessionIdRef.current !== currentSession) {
+          return false;
+        }
+
+        setProfile(updated);
+        setSuccessMessage('Foto de perfil actualizada.');
+        updateSessionUser({
+          fullName: updated.fullName,
+          profilePhotoUrl: updated.avatarUrl,
+        });
+        return true;
+      } catch (err: unknown) {
+        if (!isMountedRef.current || sessionIdRef.current !== currentSession) {
+          return false;
+        }
+
+        if (isSessionExpiredError(err)) {
+          logout();
+          setErrorMessage(PROFILE_ERROR_MESSAGES.sessionExpired);
+        } else {
+          setErrorMessage(getProfileErrorMessage(err, 'photo-upload'));
+        }
+        return false;
+      } finally {
+        isSubmittingRef.current = false;
+        if (isMountedRef.current && sessionIdRef.current === currentSession) {
+          setIsSubmitting(false);
+        }
+      }
+    },
+    [logout, updateSessionUser],
+  );
+
   const refetch = useCallback(async (): Promise<void> => {
     await loadProfile();
   }, [loadProfile]);
-
   const clearMessages = useCallback((): void => {
     setErrorMessage(null);
     setSuccessMessage(null);
@@ -181,6 +237,7 @@ export function useMyClientProfile(): UseMyClientProfileResult {
     errorMessage,
     successMessage,
     updateProfile,
+    uploadPhoto,
     refetch,
     clearMessages,
   };

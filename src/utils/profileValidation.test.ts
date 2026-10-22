@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   ALLOWED_DOCUMENT_EXTENSIONS,
   ALLOWED_DOCUMENT_MIME_TYPES,
+  ALLOWED_PROFILE_PHOTO_EXTENSIONS,
+  ALLOWED_PROFILE_PHOTO_MIME_TYPES,
   CLIENT_NAME_MAX_LENGTH,
   CLIENT_PHOTO_URL_MAX_LENGTH,
   CREDENTIAL_ISSUER_MAX_LENGTH,
@@ -26,6 +28,7 @@ import {
   validateProfessionalFullName,
   validateProfessionalPhotoUrl,
   validateProfileDocument,
+  validateProfilePhotoFile,
   validateSpecialties,
 } from './profileValidation';
 
@@ -391,6 +394,68 @@ describe('validateProfileDocument', () => {
       valid: false,
       code: 'FILE_TOO_LARGE',
       message: 'El archivo supera el límite máximo de 5 MB',
+    });
+  });
+});
+
+describe('validateProfilePhotoFile', () => {
+  it('expone los mismos formatos y MIME admitidos por el backend', () => {
+    expect(ALLOWED_PROFILE_PHOTO_EXTENSIONS).toEqual(['jpg', 'jpeg', 'png']);
+    expect(ALLOWED_PROFILE_PHOTO_MIME_TYPES).toEqual(['image/jpeg', 'image/png']);
+  });
+
+  it('acepta imágenes JPG, JPEG y PNG', () => {
+    expect(validateProfilePhotoFile(makeFile('avatar.jpg', 'image/jpeg'))).toEqual({ valid: true });
+    expect(validateProfilePhotoFile(makeFile('avatar.jpeg', 'image/jpeg'))).toEqual({ valid: true });
+    expect(validateProfilePhotoFile(makeFile('avatar.png', 'image/png'))).toEqual({ valid: true });
+  });
+
+  it('acepta archivo con MIME vacío si la extensión es válida', () => {
+    expect(validateProfilePhotoFile(makeFile('avatar.jpg', ''))).toEqual({ valid: true });
+  });
+
+  it('rechaza un archivo vacío (0 bytes)', () => {
+    expect(validateProfilePhotoFile(makeFile('avatar.jpg', 'image/jpeg', 0))).toEqual({
+      valid: false,
+      code: 'EMPTY_FILE',
+      message: 'Seleccioná una imagen no vacía.',
+    });
+  });
+
+  it('rechaza formatos que no son imágenes (PDF, WEBP, GIF, TXT)', () => {
+    const expected = {
+      valid: false,
+      code: 'INVALID_FORMAT',
+      message: 'Formato no permitido. Solo se aceptan imágenes JPG, JPEG o PNG.',
+    };
+
+    expect(validateProfilePhotoFile(makeFile('documento.pdf', 'application/pdf'))).toEqual(expected);
+    expect(validateProfilePhotoFile(makeFile('foto.webp', 'image/webp'))).toEqual(expected);
+    expect(validateProfilePhotoFile(makeFile('animacion.gif', 'image/gif'))).toEqual(expected);
+    expect(validateProfilePhotoFile(makeFile('nota.txt', 'text/plain'))).toEqual(expected);
+  });
+
+  it('rechaza un MIME incompatible aunque la extensión sea válida', () => {
+    expect(validateProfilePhotoFile(makeFile('avatar.png', 'image/gif'))).toEqual({
+      valid: false,
+      code: 'INVALID_FORMAT',
+      message: 'Formato no permitido. Solo se aceptan imágenes JPG, JPEG o PNG.',
+    });
+  });
+
+  it('acepta una imagen de exactamente 5 MB (MAX_FILE_SIZE_BYTES)', () => {
+    expect(
+      validateProfilePhotoFile(makeFile('avatar.jpg', 'image/jpeg', MAX_FILE_SIZE_BYTES)),
+    ).toEqual({ valid: true });
+  });
+
+  it('rechaza una imagen de 5 MB + 1 byte', () => {
+    expect(
+      validateProfilePhotoFile(makeFile('avatar.jpg', 'image/jpeg', MAX_FILE_SIZE_BYTES + 1)),
+    ).toEqual({
+      valid: false,
+      code: 'FILE_TOO_LARGE',
+      message: 'El archivo supera el tamaño máximo permitido de 5 MB.',
     });
   });
 });

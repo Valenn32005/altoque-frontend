@@ -24,6 +24,7 @@ export interface UseMyProfessionalProfileResult {
   readonly updateProfile: (data: UpdateProfessionalProfileRequest) => Promise<boolean>;
   readonly addCredential: (data: CreateCredentialRequest) => Promise<CredentialResponseDTO | null>;
   readonly uploadDocument: (credentialId: string, file: File) => Promise<boolean>;
+  readonly uploadPhoto: (file: File) => Promise<boolean>;
   readonly removeSpecialty: (specialtyId: string) => Promise<boolean>;
   readonly refetch: () => Promise<void>;
   readonly clearMessages: () => void;
@@ -287,6 +288,63 @@ export function useMyProfessionalProfile(): UseMyProfessionalProfileResult {
     [logout],
   );
 
+  /**
+   * Sube la foto de perfil del profesional como archivo de imagen.
+   * El backend valida el archivo con las reglas de imagen de la plataforma
+   * (JPG, JPEG o PNG de hasta 5 MB) y devuelve el perfil con la nueva URL.
+   */
+  const uploadPhoto = useCallback(
+    async (file: File): Promise<boolean> => {
+      if (!isMountedRef.current || isSubmittingRef.current) {
+        return false;
+      }
+
+      const currentSession = sessionIdRef.current;
+      if (currentSession === null) {
+        return false;
+      }
+
+      isSubmittingRef.current = true;
+      setIsSubmitting(true);
+      setErrorMessage(null);
+      setSuccessMessage(null);
+
+      try {
+        const updated = await professionalService.uploadMyProfilePhoto(file);
+        if (!isMountedRef.current || sessionIdRef.current !== currentSession) {
+          return false;
+        }
+
+        const normalized = normalizeProfile(updated);
+        setProfile(normalized);
+        setSuccessMessage('Foto de perfil actualizada.');
+        updateSessionUser({
+          fullName: normalized.fullName,
+          profilePhotoUrl: normalized.profileImageUrl,
+        });
+        return true;
+      } catch (err: unknown) {
+        if (!isMountedRef.current || sessionIdRef.current !== currentSession) {
+          return false;
+        }
+
+        if (isSessionExpiredError(err)) {
+          logout();
+          setErrorMessage(PROFILE_ERROR_MESSAGES.sessionExpired);
+        } else {
+          setErrorMessage(getProfileErrorMessage(err, 'photo-upload'));
+        }
+        return false;
+      } finally {
+        isSubmittingRef.current = false;
+        if (isMountedRef.current && sessionIdRef.current === currentSession) {
+          setIsSubmitting(false);
+        }
+      }
+    },
+    [logout, updateSessionUser],
+  );
+
   const removeSpecialty = useCallback(
     async (specialtyId: string): Promise<boolean> => {
       if (!isMountedRef.current || isSubmittingRef.current) {
@@ -364,6 +422,7 @@ export function useMyProfessionalProfile(): UseMyProfessionalProfileResult {
     updateProfile,
     addCredential,
     uploadDocument,
+    uploadPhoto,
     removeSpecialty,
     refetch,
     clearMessages,

@@ -20,6 +20,13 @@ export const ALLOWED_DOCUMENT_MIME_TYPES = [
   'image/png',
 ] as const;
 
+/**
+ * Formatos admitidos para la foto de perfil.
+ * Réplica las reglas del backend (`ImageValidationService`): JPG, JPEG y PNG.
+ */
+export const ALLOWED_PROFILE_PHOTO_EXTENSIONS = ['jpg', 'jpeg', 'png'] as const;
+export const ALLOWED_PROFILE_PHOTO_MIME_TYPES = ['image/jpeg', 'image/png'] as const;
+
 export const VALID_CREDENTIAL_TYPES: readonly CredentialType[] = [
   'OFFICIAL_LICENSE',
   'SWORN_STATEMENT',
@@ -250,6 +257,14 @@ function isAllowedDocumentMimeType(mimeType: string): boolean {
   return ALLOWED_DOCUMENT_MIME_TYPES.some((m) => m === mimeType);
 }
 
+function isAllowedPhotoExtension(extension: string): boolean {
+  return ALLOWED_PROFILE_PHOTO_EXTENSIONS.some((ext) => ext === extension);
+}
+
+function isAllowedPhotoMimeType(mimeType: string): boolean {
+  return ALLOWED_PROFILE_PHOTO_MIME_TYPES.some((m) => m === mimeType);
+}
+
 /**
  * Valida un archivo de comprobante documental para credencial técnica.
  * Cumple con límites de tamaño (<= 5 MB), tipos MIME (PDF, JPG, JPEG, PNG) y contenido no vacío.
@@ -282,6 +297,47 @@ export function validateProfileDocument(file: File): ProfileValidationResult {
       valid: false,
       code: 'FILE_TOO_LARGE',
       message: 'El archivo supera el límite máximo de 5 MB',
+    };
+  }
+
+  return { valid: true };
+}
+
+/**
+ * Valida un archivo de imagen para la foto de perfil (cliente o profesional).
+ * <p>
+ * Aplica las mismas reglas que el backend en {@code ImageValidationService}:
+ * formato JPG, JPEG o PNG y un máximo de 5 MB. El contenido real del archivo
+ * se verifica en el backend por magic bytes.
+ */
+export function validateProfilePhotoFile(file: File): ProfileValidationResult {
+  if (file.size <= 0) {
+    return {
+      valid: false,
+      code: 'EMPTY_FILE',
+      message: 'Seleccioná una imagen no vacía.',
+    };
+  }
+
+  const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
+  const mimeType = file.type.trim().toLowerCase();
+
+  if (
+    !isAllowedPhotoExtension(extension) ||
+    (mimeType !== '' && !isAllowedPhotoMimeType(mimeType))
+  ) {
+    return {
+      valid: false,
+      code: 'INVALID_FORMAT',
+      message: 'Formato no permitido. Solo se aceptan imágenes JPG, JPEG o PNG.',
+    };
+  }
+
+  if (file.size > MAX_FILE_SIZE_BYTES) {
+    return {
+      valid: false,
+      code: 'FILE_TOO_LARGE',
+      message: 'El archivo supera el tamaño máximo permitido de 5 MB.',
     };
   }
 

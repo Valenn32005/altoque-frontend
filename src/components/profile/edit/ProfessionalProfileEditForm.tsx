@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useInRouterContext } from 'react-router-dom';
 import { useAuth } from '../../../hooks/useAuth';
 import {
@@ -8,7 +8,7 @@ import {
 import {
   validatePhone,
   validateProfessionalFullName,
-  validateProfessionalPhotoUrl,
+  validateProfilePhotoFile,
 } from '../../../utils/profileValidation';
 import { SpecialtyDeleteDialog } from './SpecialtyDeleteDialog';
 import { Alert } from '../../ui/Alert';
@@ -77,6 +77,7 @@ export function ProfessionalProfileEditForm({
     errorMessage,
     successMessage,
     updateProfile,
+    uploadPhoto,
     removeSpecialty,
     clearMessages,
   } = injectedHook ?? defaultHook;
@@ -86,8 +87,13 @@ export function ProfessionalProfileEditForm({
   // Estados locales de los campos editables
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
-  const [photoUrl, setPhotoUrl] = useState('');
   const [active, setActive] = useState(true);
+
+  // Foto de perfil: archivo seleccionado, vista previa local y error de validación
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
 
   // Modal para quitar especialidad
   const [specialtyToDelete, setSpecialtyToDelete] = useState<Specialty | null>(null);
@@ -97,7 +103,6 @@ export function ProfessionalProfileEditForm({
   const [fieldErrors, setFieldErrors] = useState<{
     fullName?: string;
     phone?: string;
-    photoUrl?: string;
   }>({});
   const [generalError, setGeneralError] = useState<string | null>(null);
 
@@ -109,17 +114,73 @@ export function ProfessionalProfileEditForm({
     if (profile) {
       setFullName(profile.fullName ?? '');
       setPhone(profile.phone ?? '');
-      setPhotoUrl(profile.profileImageUrl ?? '');
       setActive(profile.active ?? true);
       setPreviewError(false);
     }
   }, [profile]);
 
-  const handlePhotoUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setPhotoUrl(e.target.value);
+  // Libera la URL temporal de la vista previa cuando cambia o se desmonta
+  useEffect(() => {
+    return () => {
+      if (photoPreviewUrl) {
+        URL.revokeObjectURL(photoPreviewUrl);
+      }
+    };
+  }, [photoPreviewUrl]);
+
+  // Selección del archivo de imagen: se valida en cliente antes de cualquier envío
+  const handlePhotoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] ?? null;
+    setPhotoError(null);
+
+    if (!file) {
+      setPhotoFile(null);
+      setPhotoPreviewUrl(null);
+      return;
+    }
+
+    const validation = validateProfilePhotoFile(file);
+    if (!validation.valid) {
+      setPhotoFile(null);
+      setPhotoPreviewUrl(null);
+      setPhotoError(validation.message ?? 'La imagen seleccionada no es válida.');
+      return;
+    }
+
+    setPhotoFile(file);
+    setPhotoPreviewUrl(URL.createObjectURL(file));
     setPreviewError(false);
-    if (fieldErrors.photoUrl) {
-      setFieldErrors((prev) => ({ ...prev, photoUrl: undefined }));
+  };
+
+  // Envía la imagen al backend y actualiza el perfil con la URL devuelta
+  const handleUploadPhoto = async () => {
+    if (!photoFile || isSubmitting) {
+      return;
+    }
+
+    const ok = await uploadPhoto(photoFile);
+    if (ok) {
+      setPhotoFile(null);
+      setPhotoPreviewUrl(null);
+      setPhotoError(null);
+      if (photoInputRef.current) {
+        photoInputRef.current.value = '';
+      }
+    }
+  };
+
+  // Solicita el borrado de la foto actual mediante el PATCH del perfil
+  const handleRemovePhoto = async () => {
+    if (isSubmitting) {
+      return;
+    }
+
+    await updateProfile({ profile_image_url: '' });
+    setPhotoFile(null);
+    setPhotoPreviewUrl(null);
+    setPhotoError(null);
+    if (photoInputRef.current) {
+      photoInputRef.current.value = '';
     }
   };
 
@@ -155,21 +216,23 @@ export function ProfessionalProfileEditForm({
       return;
     }
 
-    const photoValidation = validateProfessionalPhotoUrl(photoUrl);
-    if (!photoValidation.valid) {
-      const msg = photoValidation.message;
-      setFieldErrors({ photoUrl: msg });
-      setGeneralError(msg ?? null);
-      return;
+    if (photoFile) {
+      const photoValidation = validateProfilePhotoFile(photoFile);
+      if (!photoValidation.valid) {
+        const msg = photoValidation.message;
+        setPhotoError(msg ?? null);
+        setGeneralError(msg ?? null);
+        return;
+      }
     }
 
     setFieldErrors({});
 
-    // Si el usuario limpió un campo opcional, se envía cadena vacía "" para solicitar el borrado
+    // La foto de perfil se gestiona de forma exclusiva mediante el endpoint de
+    // carga de imagen, por lo que no se envía su URL en el PATCH del perfil.
     const payload: UpdateProfessionalProfileRequest = {
       full_name: fullName.trim(),
       phone: phone.trim(),
-      profile_image_url: photoUrl.trim(),
       active,
     };
 
@@ -203,7 +266,10 @@ export function ProfessionalProfileEditForm({
     );
   }
 
-  const showPreviewImg = Boolean(photoUrl.trim() && !previewError);
+  const currentPhotoUrl = profile?.profileImageUrl ?? '';
+  // La vista previa local del archivo seleccionado tiene prioridad sobre la foto ya guardada
+  const previewSrc = photoPreviewUrl ?? currentPhotoUrl;
+  const showPreviewImg = Boolean(previewSrc.trim() && !previewError);
   const initials = getInitials(fullName || 'Profesional');
   const activeError = generalError || errorMessage;
   const specialties = profile?.specialties ?? [];
@@ -240,12 +306,12 @@ export function ProfessionalProfileEditForm({
       )}
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-6" noValidate>
-        {/* Sección de Avatar con preview */}
+        {/* Sección de Avatar con preview y carga de imagen */}
         <div className="flex flex-col sm:flex-row items-center gap-6 rounded-lg border border-gray-100 bg-gray-50/60 p-4">
           <div className="relative flex-shrink-0">
             {showPreviewImg ? (
               <img
-                src={photoUrl.trim()}
+                src={previewSrc}
                 alt={`Vista previa del avatar de ${fullName || 'profesional'}`}
                 onError={() => setPreviewError(true)}
                 className="h-20 w-20 rounded-full object-cover ring-4 ring-blue-50 shadow-sm sm:h-24 sm:w-24"
@@ -260,11 +326,63 @@ export function ProfessionalProfileEditForm({
               </div>
             )}
           </div>
-          <div className="flex-1 space-y-1 text-center sm:text-left">
-            <p className="text-sm font-semibold text-gray-900">Foto de perfil</p>
-            <p className="text-xs text-gray-500">
-              Podés ingresar una URL pública de imagen (JPG, PNG o WEBP). Si el campo queda vacío o la imagen no carga, se mostrarán tus iniciales.
-            </p>
+          <div className="flex-1 w-full space-y-3 text-center sm:text-left">
+            <div className="space-y-1">
+              <p className="text-sm font-semibold text-gray-900">Foto de perfil</p>
+              <p className="text-xs text-gray-500">
+                Subí una imagen desde tu dispositivo. Formatos JPG, JPEG o PNG. Tamaño máximo: 5 MB.
+                Si no cargás ninguna imagen, se mostrarán tus iniciales.
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <label
+                htmlFor="pro-photo-file"
+                className="block text-sm font-medium text-gray-700"
+              >
+                Imagen de perfil
+              </label>
+              <input
+                id="pro-photo-file"
+                ref={photoInputRef}
+                type="file"
+                accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                onChange={handlePhotoFileChange}
+                disabled={isSubmitting}
+                aria-describedby="pro-photo-file-note"
+                className="block w-full text-sm text-gray-500 file:mr-4 file:rounded-md file:border-0 file:bg-blue-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-blue-700 hover:file:bg-blue-100 disabled:opacity-50"
+              />
+              <p id="pro-photo-file-note" className="text-xs text-gray-500">
+                JPG, JPEG o PNG de hasta 5 MB.
+              </p>
+              {photoError && (
+                <p role="alert" className="text-xs font-medium text-red-700">
+                  {photoError}
+                </p>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-start">
+              <Button
+                type="button"
+                onClick={handleUploadPhoto}
+                isLoading={isSubmitting}
+                disabled={isSubmitting || !photoFile}
+                className="bg-blue-600 hover:bg-blue-700 focus:ring-blue-500"
+              >
+                {isSubmitting ? 'Subiendo...' : 'Subir foto'}
+              </Button>
+              {currentPhotoUrl && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleRemovePhoto}
+                  disabled={isSubmitting}
+                >
+                  Quitar foto
+                </Button>
+              )}
+            </div>
           </div>
         </div>
 
@@ -308,18 +426,6 @@ export function ProfessionalProfileEditForm({
           placeholder="Ej. +54 11 1234-5678"
           error={fieldErrors.phone}
           autoComplete="tel"
-        />
-
-        {/* URL de foto de perfil (opcional) */}
-        <Input
-          id="pro-photo-url"
-          label="URL de foto de perfil"
-          type="url"
-          maxLength={500}
-          value={photoUrl}
-          onChange={handlePhotoUrlChange}
-          placeholder="https://ejemplo.com/tu-foto.jpg"
-          error={fieldErrors.photoUrl}
         />
 
         {/* Control interactivo de disponibilidad */}

@@ -44,10 +44,19 @@ function createMockHook(overrides?: Partial<UseMyClientProfileResult>): UseMyCli
     errorMessage: null,
     successMessage: null,
     updateProfile: vi.fn().mockResolvedValue(true),
+    uploadPhoto: vi.fn().mockResolvedValue(true),
     refetch: vi.fn().mockResolvedValue(undefined),
     clearMessages: vi.fn(),
     ...overrides,
   };
+}
+
+function createImageFile(
+  name = 'avatar.jpg',
+  type = 'image/jpeg',
+  sizeBytes = 1024,
+): File {
+  return new File([new Uint8Array(sizeBytes)], name, { type });
 }
 
 describe('ClientProfileEditForm', () => {
@@ -82,8 +91,9 @@ describe('ClientProfileEditForm', () => {
     const locationInput = screen.getByLabelText(/Ubicación/i);
     expect(locationInput).toHaveValue('Palermo, CABA');
 
-    const photoInput = screen.getByLabelText(/URL de foto de perfil/i);
-    expect(photoInput).toHaveValue('https://cdn.altoque.com/avatars/valen.jpg');
+    const photoInput = screen.getByLabelText(/Imagen de perfil/i);
+    expect(photoInput).toHaveAttribute('type', 'file');
+    expect(photoInput).toHaveAttribute('accept', '.jpg,.jpeg,.png,image/jpeg,image/png');
   });
 
   it('guarda exitosamente enviando los campos correspondientes en snake_case y excluyendo el email', async () => {
@@ -114,7 +124,6 @@ describe('ClientProfileEditForm', () => {
       full_name: 'Valentina María Rossi',
       phone: '+54 11 9988-7766',
       location_zone: 'Palermo, CABA',
-      profile_photo_url: 'https://cdn.altoque.com/avatars/valen.jpg',
     });
   });
 
@@ -161,9 +170,6 @@ describe('ClientProfileEditForm', () => {
     const locationInput = screen.getByLabelText(/Ubicación/i);
     await user.clear(locationInput);
 
-    const photoInput = screen.getByLabelText(/URL de foto de perfil/i);
-    await user.clear(photoInput);
-
     const submitBtn = screen.getByRole('button', { name: /Guardar cambios/i });
     await user.click(submitBtn);
 
@@ -171,7 +177,6 @@ describe('ClientProfileEditForm', () => {
       full_name: 'Valentina Rossi',
       phone: '',
       location_zone: '',
-      profile_photo_url: '',
     });
   });
 
@@ -190,7 +195,6 @@ describe('ClientProfileEditForm', () => {
   });
 
   it('muestra la imagen en el preview cuando existe una URL y hace fallback al avatar con iniciales si está vacío o falla', async () => {
-    const user = userEvent.setup();
     const hook = createMockHook({
       profile: {
         ...mockProfile,
@@ -213,12 +217,24 @@ describe('ClientProfileEditForm', () => {
     fireEvent.error(previewImg);
 
     expect(screen.getByTestId('avatar-preview-fallback')).toHaveTextContent('VR');
+  });
 
-    // Al limpiar la URL de foto, se mantiene el fallback con iniciales
-    const photoInput = screen.getByLabelText(/URL de foto de perfil/i);
-    await user.clear(photoInput);
+  it('muestra el fallback con iniciales cuando el perfil todavía no tiene foto', () => {
+    const hook = createMockHook({
+      profile: { ...mockProfile, avatarUrl: null },
+    });
+
+    render(
+      <ClientProfileEditForm
+        hook={hook}
+        userEmail="valentina.rossi@example.com"
+      />,
+    );
 
     expect(screen.getByTestId('avatar-preview-fallback')).toHaveTextContent('VR');
+    expect(
+      screen.queryByRole('button', { name: /Quitar foto/i }),
+    ).not.toBeInTheDocument();
   });
 
   it('presenta de manera accesible el mensaje de error provisto por el hook', () => {
@@ -291,6 +307,107 @@ describe('ClientProfileEditForm', () => {
 
     await waitFor(() => {
       expect(handleSuccess).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('permite elegir una imagen válida, muestra la vista previa y la sube al backend', async () => {
+    const user = userEvent.setup();
+    const uploadPhotoMock = vi.fn().mockResolvedValue(true);
+    const hook = createMockHook({ uploadPhoto: uploadPhotoMock });
+
+    render(
+      <ClientProfileEditForm
+        hook={hook}
+        userEmail="valentina.rossi@example.com"
+      />,
+    );
+
+    const photoInput = screen.getByLabelText(/Imagen de perfil/i);
+    const file = createImageFile('avatar.jpg', 'image/jpeg', 2048);
+
+    fireEvent.change(photoInput, { target: { files: [file] } });
+
+    // Vista previa local antes del envío
+    const previewImg = screen.getByAltText(/Vista previa del avatar de Valentina Rossi/i);
+    expect(previewImg.getAttribute('src')).toMatch(/^blob:/);
+
+    const uploadBtn = screen.getByRole('button', { name: /Subir foto/i });
+    expect(uploadBtn).not.toBeDisabled();
+
+    await user.click(uploadBtn);
+
+    await waitFor(() => {
+      expect(uploadPhotoMock).toHaveBeenCalledTimes(1);
+    });
+    expect(uploadPhotoMock).toHaveBeenCalledWith(file);
+  });
+
+  it('muestra el error de formato y no sube el archivo cuando la imagen no es JPG, JPEG ni PNG', async () => {
+    const uploadPhotoMock = vi.fn().mockResolvedValue(true);
+    const hook = createMockHook({ uploadPhoto: uploadPhotoMock });
+
+    render(
+      <ClientProfileEditForm
+        hook={hook}
+        userEmail="valentina.rossi@example.com"
+      />,
+    );
+
+    const photoInput = screen.getByLabelText(/Imagen de perfil/i);
+    fireEvent.change(photoInput, {
+      target: { files: [createImageFile('documento.pdf', 'application/pdf')] },
+    });
+
+    expect(
+      await screen.findByText('Formato no permitido. Solo se aceptan imágenes JPG, JPEG o PNG.'),
+    ).toBeInTheDocument();
+
+    expect(screen.getByRole('button', { name: /Subir foto/i })).toBeDisabled();
+    expect(uploadPhotoMock).not.toHaveBeenCalled();
+  });
+
+  it('muestra el error de tamaño y no sube el archivo cuando la imagen supera los 5 MB', async () => {
+    const uploadPhotoMock = vi.fn().mockResolvedValue(true);
+    const hook = createMockHook({ uploadPhoto: uploadPhotoMock });
+
+    render(
+      <ClientProfileEditForm
+        hook={hook}
+        userEmail="valentina.rossi@example.com"
+      />,
+    );
+
+    const photoInput = screen.getByLabelText(/Imagen de perfil/i);
+    fireEvent.change(photoInput, {
+      target: {
+        files: [createImageFile('grande.png', 'image/png', 5 * 1024 * 1024 + 1)],
+      },
+    });
+
+    expect(
+      await screen.findByText('El archivo supera el tamaño máximo permitido de 5 MB.'),
+    ).toBeInTheDocument();
+
+    expect(screen.getByRole('button', { name: /Subir foto/i })).toBeDisabled();
+    expect(uploadPhotoMock).not.toHaveBeenCalled();
+  });
+
+  it('solicita el borrado de la foto actual al presionar "Quitar foto"', async () => {
+    const user = userEvent.setup();
+    const updateProfileMock = vi.fn().mockResolvedValue(true);
+    const hook = createMockHook({ updateProfile: updateProfileMock });
+
+    render(
+      <ClientProfileEditForm
+        hook={hook}
+        userEmail="valentina.rossi@example.com"
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: /Quitar foto/i }));
+
+    await waitFor(() => {
+      expect(updateProfileMock).toHaveBeenCalledWith({ profile_photo_url: '' });
     });
   });
 });

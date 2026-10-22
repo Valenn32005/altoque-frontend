@@ -106,6 +106,38 @@ describe('professionalMockService', () => {
     });
   });
 
+  describe('uploadMyProfilePhoto', () => {
+    it('asocia la URL del archivo almacenado al perfil', async () => {
+      const file = new File([new Uint8Array(16)], 'avatar.jpg', { type: 'image/jpeg' });
+
+      const updated = await professionalMockService.uploadMyProfilePhoto(file);
+
+      expect(updated.profileImageUrl).toMatch(/^\/media\/mock-avatar-\d+\.jpg$/);
+
+      const profile = await professionalMockService.getMyProfile();
+      expect(profile.profileImageUrl).toBe(updated.profileImageUrl);
+    });
+
+    it('rechaza con 415 un archivo que no es una imagen JPG, JPEG o PNG', async () => {
+      const file = new File([new Uint8Array(16)], 'documento.pdf', {
+        type: 'application/pdf',
+      });
+
+      await expect(professionalMockService.uploadMyProfilePhoto(file)).rejects.toMatchObject({
+        statusCode: 415,
+      });
+    });
+
+    it('rechaza con 413 un archivo que supera los 5 MB', async () => {
+      const largeContent = new Uint8Array(MAX_FILE_SIZE_BYTES + 1);
+      const largeFile = new File([largeContent], 'grande.png', { type: 'image/png' });
+
+      await expect(professionalMockService.uploadMyProfilePhoto(largeFile)).rejects.toMatchObject({
+        statusCode: 413,
+      });
+    });
+  });
+
   describe('createCredential', () => {
     it('agrega una nueva credencial con estado PENDING', async () => {
       const result = await professionalMockService.createCredential({

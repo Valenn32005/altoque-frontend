@@ -9,7 +9,7 @@ import type {
   Specialty,
   UpdateProfessionalProfileRequest,
 } from '../types/professional';
-import { validateProfileDocument } from '../utils/profileValidation';
+import { validateProfileDocument, validateProfilePhotoFile } from '../utils/profileValidation';
 
 export interface IProfessionalMockService extends IProfessionalService {
   reset(): void;
@@ -333,6 +333,44 @@ export const professionalMockService: IProfessionalMockService = {
     }
 
     return blob;
+  },
+
+  async uploadMyProfilePhoto(file: File): Promise<ProfessionalProfileOwnResponse> {
+    const validation = validateProfilePhotoFile(file);
+    if (!validation.valid) {
+      const statusCode =
+        validation.code === 'FILE_TOO_LARGE'
+          ? 413
+          : validation.code === 'INVALID_FORMAT'
+            ? 415
+            : 400;
+
+      const message = validation.message ?? 'Imagen no válida.';
+      throw new MockProfessionalError(
+        message,
+        statusCode,
+        {
+          timestamp: new Date().toISOString(),
+          status: statusCode,
+          error:
+            statusCode === 413
+              ? 'Payload Too Large'
+              : statusCode === 415
+                ? 'Unsupported Media Type'
+                : 'Bad Request',
+          message,
+          path: '/api/v1/professionals/me/profile/photo',
+        },
+      );
+    }
+
+    const extension = file.name.split('.').pop()?.toLowerCase() ?? 'jpg';
+    currentProfile = {
+      ...currentProfile,
+      profileImageUrl: `/media/mock-avatar-${Date.now()}.${extension}`,
+    };
+
+    return cloneProfile(currentProfile);
   },
 
   async getMyProfessionalProfile(): Promise<ProfessionalProfile> {

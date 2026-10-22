@@ -101,6 +101,39 @@ describe('clientProfileMockService', () => {
     });
   });
 
+  describe('uploadMyProfilePhoto', () => {
+    it('asocia la URL del archivo almacenado al perfil', async () => {
+      const file = new File([new Uint8Array(16)], 'avatar.jpg', { type: 'image/jpeg' });
+
+      const updated = await clientProfileMockService.uploadMyProfilePhoto(file);
+
+      expect(updated.avatarUrl).toMatch(/^\/media\/mock-avatar-\d+\.jpg$/);
+
+      const profile = await clientProfileMockService.getMyProfile();
+      expect(profile.avatarUrl).toBe(updated.avatarUrl);
+    });
+
+    it('rechaza con 415 un archivo que no es una imagen JPG, JPEG o PNG', async () => {
+      const file = new File([new Uint8Array(16)], 'documento.pdf', {
+        type: 'application/pdf',
+      });
+
+      await expect(clientProfileMockService.uploadMyProfilePhoto(file)).rejects.toMatchObject({
+        statusCode: 415,
+      });
+    });
+
+    it('rechaza con 413 un archivo que supera los 5 MB', async () => {
+      const file = new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'grande.png', {
+        type: 'image/png',
+      });
+
+      await expect(clientProfileMockService.uploadMyProfilePhoto(file)).rejects.toMatchObject({
+        statusCode: 413,
+      });
+    });
+  });
+
   describe('getClientProfile', () => {
     it('obtiene el perfil público del cliente sin el teléfono', async () => {
       const publicProfile = await clientProfileMockService.getClientProfile('101');

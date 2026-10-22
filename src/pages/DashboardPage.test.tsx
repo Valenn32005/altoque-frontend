@@ -60,10 +60,51 @@ describe('DashboardPage', () => {
       screen.getByPlaceholderText('Buscar profesionales por oficio'),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Notificaciones' })).toBeInTheDocument();
+    expect(screen.getByRole('complementary')).toHaveClass('bg-brand-green');
     expect(
       screen.getByRole('button', { name: 'Menú de Carlos Gómez' }),
     ).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Mi perfil' })).not.toBeInTheDocument();
+  });
+
+  it('adapta el tema y las secciones del Dashboard al rol profesional', async () => {
+    localStorage.setItem(
+      SESSION_STORAGE_KEY,
+      JSON.stringify({
+        id: 202,
+        fullName: 'Mariano Profesional',
+        email: 'mariano@altoque.com',
+        role: 'PROFESSIONAL',
+        profileCompleted: true,
+        token: 'jwt-token-professional',
+        authenticatedAt: Date.now(),
+      }),
+    );
+
+    renderDashboard();
+
+    expect(
+      await screen.findByRole('heading', { name: 'Trabajos activos' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Cotizaciones enviadas' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Cotizaciones recibidas' }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Favoritos' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByPlaceholderText('Buscar profesionales por oficio'),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Notificaciones' })).toBeInTheDocument();
+
+    const sidebar = screen.getByRole('complementary');
+    expect(sidebar).toHaveClass('bg-brand-blue');
+    expect(sidebar).not.toHaveClass('bg-brand-green');
+    expect(screen.getByRole('link', { name: 'Ir al Dashboard' })).toHaveClass(
+      'text-brand-blue',
+    );
+    expect(
+      screen.getByRole('button', { name: 'Menú de Mariano Profesional' }),
+    ).toHaveClass('text-brand-blue');
   });
 
   it('no abre el onboarding si profileCompleted ya es true', async () => {

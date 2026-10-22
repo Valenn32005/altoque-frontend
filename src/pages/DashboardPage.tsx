@@ -89,6 +89,7 @@ function StarRating({ rating }: { rating: string }) {
 export function DashboardPage() {
   const { user, updateSessionUser } = useAuth();
   const dashboardRef = useRef<HTMLDivElement>(null);
+  const isProfessional = user?.role === 'PROFESSIONAL';
   const onboardingPending = user?.profileCompleted === false;
   const shouldShowOnboarding = onboardingPending && user?.role !== undefined;
 
@@ -140,7 +141,7 @@ export function DashboardPage() {
         >
           <div className="mb-4">
             <h2 id="quotes-title" className="text-lg font-bold text-slate-900">
-              Cotizaciones recibidas
+              {isProfessional ? 'Cotizaciones enviadas' : 'Cotizaciones recibidas'}
             </h2>
             <p className="text-xs text-slate-500">
               Pérdida de agua en la cocina · Publicada hoy, a 1,2 km
@@ -171,39 +172,41 @@ export function DashboardPage() {
           </div>
         </section>
 
-        <section
-          aria-labelledby="favorites-title"
-          className="rounded-card border border-brand-line bg-white p-6 shadow-sm"
-        >
-          <h2 id="favorites-title" className="mb-4 text-lg font-bold text-slate-900">
-            Favoritos
-          </h2>
+        {!isProfessional && (
+          <section
+            aria-labelledby="favorites-title"
+            className="rounded-card border border-brand-line bg-white p-6 shadow-sm"
+          >
+            <h2 id="favorites-title" className="mb-4 text-lg font-bold text-slate-900">
+              Favoritos
+            </h2>
 
-          {FAVORITES.map((favorite) => (
-            <div
-              key={favorite.name}
-              className="flex flex-col gap-3 py-2 sm:flex-row sm:items-center sm:justify-between"
-            >
-              <div className="flex items-center gap-3">
-                <ProfileAvatar initials={favorite.initials} />
-                <div>
-                  <h3 className="text-sm font-semibold text-slate-800">{favorite.name}</h3>
-                  <p className="text-xs text-slate-500">
-                    {favorite.trade} · {favorite.distance}
-                  </p>
+            {FAVORITES.map((favorite) => (
+              <div
+                key={favorite.name}
+                className="flex flex-col gap-3 py-2 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="flex items-center gap-3">
+                  <ProfileAvatar initials={favorite.initials} />
+                  <div>
+                    <h3 className="text-sm font-semibold text-slate-800">{favorite.name}</h3>
+                    <p className="text-xs text-slate-500">
+                      {favorite.trade} · {favorite.distance}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between gap-4 sm:justify-end">
+                  <StarRating rating={favorite.rating} />
+                  <ProfileButton name={favorite.name} />
                 </div>
               </div>
-              <div className="flex items-center justify-between gap-4 sm:justify-end">
-                <StarRating rating={favorite.rating} />
-                <ProfileButton name={favorite.name} />
-              </div>
-            </div>
-          ))}
+            ))}
 
-          <p className="mt-6 text-center text-xs text-slate-400">
-            Listas con datos de ejemplo: muestran cómo se navega cada perfil.
-          </p>
-        </section>
+            <p className="mt-6 text-center text-xs text-slate-400">
+              Listas con datos de ejemplo: muestran cómo se navega cada perfil.
+            </p>
+          </section>
+        )}
         </DashboardLayout>
       </div>
 

@@ -23,12 +23,19 @@ function getInitials(fullName: string) {
 }
 
 /**
- * Layout privado del Dashboard: sidebar verde, topbar con buscador y canvas
- * claro. La maqueta de referencia es `docs/ui-reference/dashboard-layout.html`.
+ * Layout privado del Dashboard. El tema cambia según el rol: verde para
+ * clientes y azul para profesionales. El buscador de oficios solo se muestra
+ * en la experiencia de cliente.
  */
 export function DashboardLayout({ children }: DashboardLayoutProps) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const isProfessional = user?.role === 'PROFESSIONAL';
+  const sidebarTheme = isProfessional ? 'bg-brand-blue' : 'bg-brand-green';
+  const brandTheme = isProfessional ? 'text-brand-blue' : 'text-brand-green';
+  const brandHoverTheme = isProfessional
+    ? 'hover:bg-brand-blue-tint'
+    : 'hover:bg-brand-green-tint';
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -77,13 +84,15 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
   return (
     <div className="flex h-screen overflow-hidden bg-brand-ice text-brand-ink">
-      <aside className="z-10 flex w-16 flex-shrink-0 flex-col items-center justify-between bg-brand-green py-4">
+      <aside
+        className={`z-10 flex w-16 flex-shrink-0 flex-col items-center justify-between py-4 ${sidebarTheme}`}
+      >
         <div className="flex w-full flex-col items-center gap-3">
           <Link
             to={DASHBOARD_PATH}
             aria-label="Ir al Dashboard"
             title="AlToque Dashboard"
-            className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-white text-brand-green shadow-sm transition hover:bg-brand-green-tint"
+            className={`mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-white shadow-sm transition ${brandTheme} ${brandHoverTheme}`}
           >
             <Zap size={22} fill="currentColor" aria-hidden="true" />
           </Link>
@@ -114,7 +123,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             aria-haspopup="menu"
             aria-expanded={isMenuOpen}
             aria-label={`Menú de ${fullName}`}
-            className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-white text-sm font-bold text-brand-green shadow-md transition hover:bg-brand-green-tint"
+            className={`flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-white text-sm font-bold shadow-md transition ${brandTheme} ${brandHoverTheme}`}
           >
             {user?.profilePhotoUrl ? (
               <img
@@ -180,19 +189,21 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             >
               <ArrowLeft size={17} aria-hidden="true" />
             </button>
-            <div className="relative flex-1">
-              <Search
-                size={16}
-                aria-hidden="true"
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
-              />
-              <input
-                type="search"
-                placeholder="Buscar profesionales por oficio"
-                aria-label="Buscar profesionales por oficio"
-                className="w-full rounded-full border border-transparent bg-slate-100 py-2.5 pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-slate-300"
-              />
-            </div>
+            {!isProfessional && (
+              <div className="relative flex-1">
+                <Search
+                  size={16}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                />
+                <input
+                  type="search"
+                  placeholder="Buscar profesionales por oficio"
+                  aria-label="Buscar profesionales por oficio"
+                  className="w-full rounded-full border border-transparent bg-slate-100 py-2.5 pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-slate-300"
+                />
+              </div>
+            )}
           </div>
 
           <button

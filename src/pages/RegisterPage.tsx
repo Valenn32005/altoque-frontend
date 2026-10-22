@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { ClientRegistrationFlow } from '../components/auth/ClientRegistrationFlow';
 import { ProfessionalRegistrationFlow } from '../components/auth/professional/ProfessionalRegistrationFlow';
+import { DASHBOARD_PATH } from '../constants/routes';
 
 export type RegistrationRole = 'client' | 'professional';
 
@@ -181,7 +182,7 @@ export function RegisterPage({ initialRole }: RegisterPageProps) {
 
   useEffect(() => {
     if (!isInitializing && isAuthenticated) {
-      navigate('/', { replace: true });
+      navigate(DASHBOARD_PATH, { replace: true });
     }
   }, [isAuthenticated, isInitializing, navigate]);
 

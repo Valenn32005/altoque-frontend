@@ -8,6 +8,7 @@ import type {
 import { authService, toApiErrorResponse } from '../../services/authService';
 import { savePendingRegistrationUser } from '../../services/pendingRegistration';
 import { useAuth } from '../../hooks/useAuth';
+import { DASHBOARD_PATH } from '../../constants/routes';
 import { ClientRegisterForm } from './ClientRegisterForm';
 import { VerificationNotice } from './VerificationNotice';
 
@@ -57,6 +58,7 @@ export function ClientRegistrationFlow() {
       });
       setRegisteredEmail(response.email);
       setIsActiveAccount(true);
+      navigate(DASHBOARD_PATH, { replace: true });
     } catch (error) {
       setServerError(toApiErrorResponse(error));
     }
@@ -75,11 +77,15 @@ export function ClientRegistrationFlow() {
           AlToque.
         </p>
         <div className="stack">
-          <button className="go" type="button" onClick={() => navigate('/')}>
-            Continuar a la aplicación
+          <button className="go" type="button" onClick={() => navigate(DASHBOARD_PATH)}>
+            Continuar al Dashboard
           </button>
-          <button type="button" className="btn out c sm" onClick={() => navigate('/')}>
-            Volver al inicio
+          <button
+            type="button"
+            className="btn out c sm"
+            onClick={() => navigate(DASHBOARD_PATH)}
+          >
+            Ir al Dashboard
           </button>
         </div>
       </div>

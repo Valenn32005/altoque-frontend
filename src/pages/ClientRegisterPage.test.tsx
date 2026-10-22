@@ -81,6 +81,7 @@ function renderPage() {
     <MemoryRouter initialEntries={['/registro/cliente']}>
       <Routes>
         <Route path="/registro/cliente" element={<ClientRegisterPage />} />
+        <Route path="/dashboard" element={<p>marcador-dashboard</p>} />
         <Route path="/" element={<p>Inicio autenticado</p>} />
       </Routes>
     </MemoryRouter>,
@@ -212,7 +213,7 @@ describe('ClientRegisterPage', () => {
     );
 
     expect(
-      await screen.findByRole('heading', { name: 'Tu cuenta ya está activa.' }),
+      await screen.findByText('marcador-dashboard'),
     ).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Revisá tu correo' })).not.toBeInTheDocument();
     expect(screen.queryByText(/completar perfil/i)).not.toBeInTheDocument();

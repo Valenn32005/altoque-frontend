@@ -1,0 +1,215 @@
+import { useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  ArrowLeft,
+  Bell,
+  Home,
+  LayoutDashboard,
+  Search,
+  Zap,
+} from 'lucide-react';
+import { DASHBOARD_PATH } from '../../constants/routes';
+import { useAuth } from '../../hooks/useAuth';
+
+interface DashboardLayoutProps {
+  children: ReactNode;
+}
+
+function getInitials(fullName: string) {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  const initials = parts.slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join('');
+  return initials || 'A';
+}
+
+/**
+ * Layout privado del Dashboard: sidebar verde, topbar con buscador y canvas
+ * claro. La maqueta de referencia es `docs/ui-reference/dashboard-layout.html`.
+ */
+export function DashboardLayout({ children }: DashboardLayoutProps) {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!isMenuOpen) {
+      return;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setIsMenuOpen(false);
+        buttonRef.current?.focus();
+      }
+    };
+
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        menuRef.current &&
+        !menuRef.current.contains(event.target as Node) &&
+        buttonRef.current &&
+        !buttonRef.current.contains(event.target as Node)
+      ) {
+        setIsMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('mousedown', handleClickOutside);
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isMenuOpen]);
+
+  const handleLogout = () => {
+    setIsMenuOpen(false);
+    logout();
+    navigate('/login', { replace: true });
+  };
+
+  const fullName = user?.fullName ?? 'Usuario de AlToque';
+  const initials = getInitials(fullName);
+
+  return (
+    <div className="flex h-screen overflow-hidden bg-brand-ice text-brand-ink">
+      <aside className="z-10 flex w-16 flex-shrink-0 flex-col items-center justify-between bg-brand-green py-4">
+        <div className="flex w-full flex-col items-center gap-3">
+          <Link
+            to={DASHBOARD_PATH}
+            aria-label="Ir al Dashboard"
+            title="AlToque Dashboard"
+            className="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-white text-brand-green shadow-sm transition hover:bg-brand-green-tint"
+          >
+            <Zap size={22} fill="currentColor" aria-hidden="true" />
+          </Link>
+
+          <Link
+            to={DASHBOARD_PATH}
+            aria-label="Dashboard"
+            title="Dashboard"
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 text-white transition hover:bg-white/30"
+          >
+            <LayoutDashboard size={19} aria-hidden="true" />
+          </Link>
+          <Link
+            to="/"
+            aria-label="Ir al inicio"
+            title="Inicio"
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 text-white transition hover:bg-white/30"
+          >
+            <Home size={19} aria-hidden="true" />
+          </Link>
+        </div>
+
+        <div className="relative">
+          <button
+            ref={buttonRef}
+            type="button"
+            onClick={() => setIsMenuOpen((open) => !open)}
+            aria-haspopup="menu"
+            aria-expanded={isMenuOpen}
+            aria-label={`Menú de ${fullName}`}
+            className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-white text-sm font-bold text-brand-green shadow-md transition hover:bg-brand-green-tint"
+          >
+            {user?.profilePhotoUrl ? (
+              <img
+                src={user.profilePhotoUrl}
+                alt=""
+                className="h-full w-full rounded-full object-cover"
+              />
+            ) : (
+              initials
+            )}
+          </button>
+
+          {isMenuOpen && (
+            <div
+              ref={menuRef}
+              role="menu"
+              aria-label="Menú de usuario"
+              className="absolute bottom-full left-0 z-50 mb-2 w-56 rounded-card border border-brand-line bg-white p-1.5 text-brand-ink shadow-lg"
+            >
+              <div className="border-b border-brand-line px-3 py-2">
+                <p className="truncate text-sm font-semibold">{fullName}</p>
+                {user?.email && (
+                  <p className="truncate text-xs text-brand-muted">{user.email}</p>
+                )}
+              </div>
+              <Link
+                to="/mi-perfil"
+                role="menuitem"
+                onClick={() => setIsMenuOpen(false)}
+                className="mt-1 block rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-brand-soft"
+              >
+                Mi perfil
+              </Link>
+              <Link
+                to="/mi-perfil/editar"
+                role="menuitem"
+                onClick={() => setIsMenuOpen(false)}
+                className="block rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-brand-soft"
+              >
+                Editar perfil
+              </Link>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={handleLogout}
+                className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-brand-red transition hover:bg-brand-red-tint"
+              >
+                Cerrar sesión
+              </button>
+            </div>
+          )}
+        </div>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <header className="flex h-16 flex-shrink-0 items-center justify-between border-b border-brand-line bg-white px-4 sm:px-6">
+          <div className="flex max-w-md flex-1 items-center gap-3 sm:gap-4">
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              aria-label="Volver"
+              className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200"
+            >
+              <ArrowLeft size={17} aria-hidden="true" />
+            </button>
+            <div className="relative flex-1">
+              <Search
+                size={16}
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+              />
+              <input
+                type="search"
+                placeholder="Buscar profesionales por oficio"
+                aria-label="Buscar profesionales por oficio"
+                className="w-full rounded-full border border-transparent bg-slate-100 py-2.5 pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-slate-300"
+              />
+            </div>
+          </div>
+
+          <button
+            type="button"
+            aria-label="Notificaciones"
+            className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200"
+          >
+            <Bell size={18} aria-hidden="true" />
+          </button>
+        </header>
+
+        <main className="flex-1 space-y-6 overflow-y-auto bg-brand-ice p-4 sm:p-6">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}
+
+export { getInitials };

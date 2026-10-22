@@ -10,6 +10,7 @@ import {
   consumePendingRegistrationUser,
 } from '../services/pendingRegistration';
 import { useAuth } from '../hooks/useAuth';
+import { DASHBOARD_PATH } from '../constants/routes';
 import { mapProfessionalRegistrationError } from '../utils/authErrorMessages';
 
 type VerificationStatus = 'verifying' | 'success' | 'error';
@@ -188,7 +189,7 @@ export function VerifyAccountPage() {
                 Tu cuenta ya está activa y tu sesión se inició automáticamente. Ya podés
                 continuar en AlToque.
               </p>
-              <button className="go" type="button" onClick={() => navigate('/')}>
+              <button className="go" type="button" onClick={() => navigate(DASHBOARD_PATH)}>
                 Continuar a la aplicación
               </button>
             </>

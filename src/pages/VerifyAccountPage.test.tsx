@@ -39,6 +39,7 @@ function renderPage(initialEntry: string) {
     <MemoryRouter initialEntries={[initialEntry]}>
       <Routes>
         <Route path="/verificar-cuenta" element={<VerifyAccountPage />} />
+        <Route path="/dashboard" element={<p>marcador-dashboard</p>} />
         <Route path="/" element={<p>Inicio autenticado</p>} />
         <Route path="/registro/cliente" element={<p>Registro de cliente</p>} />
       </Routes>
@@ -193,6 +194,10 @@ describe('VerifyAccountPage', () => {
     ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Volver al inicio' })).not.toBeInTheDocument();
     expect(mockedSetAuthToken).toHaveBeenCalledWith('jwt-neutral');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar a la aplicación' }));
+
+    expect(await screen.findByText('marcador-dashboard')).toBeInTheDocument();
   });
 
   it('muestra "Volver al inicio" solo en error y navega al inicio', async () => {

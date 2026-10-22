@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ProfessionalRegisterResponse } from '../types/auth';
 import { ProfessionalRegisterPage } from './ProfessionalRegisterPage';
@@ -78,7 +78,10 @@ const mockedSetAuthToken = vi.mocked(setAuthToken);
 function renderPage() {
   render(
     <MemoryRouter initialEntries={['/registro/profesional']}>
-      <ProfessionalRegisterPage />
+      <Routes>
+        <Route path="/registro/profesional" element={<ProfessionalRegisterPage />} />
+        <Route path="/dashboard" element={<p>marcador-dashboard</p>} />
+      </Routes>
     </MemoryRouter>,
   );
 }
@@ -236,9 +239,7 @@ describe('ProfessionalRegisterPage', () => {
         token: 'jwt-google-professional',
       }),
     );
-    expect(
-      await screen.findByRole('heading', { name: 'Tu cuenta ya está activa' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('marcador-dashboard')).toBeInTheDocument();
   });
 
   it('Volver conserva los datos del paso 1', async () => {

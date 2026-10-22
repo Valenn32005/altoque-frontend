@@ -17,6 +17,7 @@ import {
   savePendingRegistrationUser,
 } from '../../../services/pendingRegistration';
 import { useAuth } from '../../../hooks/useAuth';
+import { DASHBOARD_PATH } from '../../../constants/routes';
 import { mapProfessionalRegistrationError } from '../../../utils/authErrorMessages';
 import {
   buildDeclarationText,
@@ -296,6 +297,7 @@ export function ProfessionalRegistrationFlow() {
         });
         setRegisteredEmail(response.email);
         setIsActiveAccount(true);
+        navigate(DASHBOARD_PATH, { replace: true });
       } else {
         const payload: ProfessionalRegisterRequest = {
           full_name: normalizeName(values.full_name),
@@ -330,6 +332,7 @@ export function ProfessionalRegistrationFlow() {
     establishSession,
     google.idToken,
     method,
+    navigate,
     selectedCodes,
     values,
   ]);
@@ -373,7 +376,7 @@ export function ProfessionalRegistrationFlow() {
         variant={isActiveAccount ? 'google-active' : 'email-pending'}
         email={registeredEmail}
         onResend={isActiveAccount ? undefined : handleVerificationResend}
-        onContinue={() => navigate('/')}
+        onContinue={() => navigate(DASHBOARD_PATH)}
         onBackHome={() => navigate('/')}
       />
     );

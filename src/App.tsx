@@ -1,7 +1,15 @@
-import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
+import {
+  BrowserRouter,
+  Link,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+} from 'react-router-dom';
 import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
 import { HomePage } from './pages/HomePage';
+import { DashboardPage } from './pages/DashboardPage';
 import { ClientProfilePage } from './pages/ClientProfilePage';
 import { ProfessionalProfilePage } from './pages/ProfessionalProfilePage';
 import { MyProfilePage } from './pages/MyProfilePage';
@@ -14,6 +22,8 @@ import { VerifyAccountPage } from './pages/VerifyAccountPage';
 import { LoginPage } from './pages/LoginPage';
 import { AuthProvider } from './context/AuthContext';
 import { ProtectedRoute } from './components/routing/ProtectedRoute';
+import { useAuth } from './hooks/useAuth';
+import { DASHBOARD_PATH } from './constants/routes';
 
 function NotFoundPage() {
   return (
@@ -32,10 +42,42 @@ function NotFoundPage() {
   );
 }
 
+function RootRoute() {
+  const { isAuthenticated, isInitializing } = useAuth();
+
+  // Mientras se hidrata la sesión no mostramos la portada pública, para evitar
+  // que un usuario autenticado vea el Home antes de ser redirigido.
+  if (isInitializing) {
+    return (
+      <div
+        role="status"
+        aria-label="Cargando"
+        className="flex min-h-[50vh] items-center justify-center text-sm text-brand-muted"
+      >
+        Cargando...
+      </div>
+    );
+  }
+
+  if (isAuthenticated) {
+    return <Navigate to={DASHBOARD_PATH} replace />;
+  }
+
+  return <HomePage />;
+}
+
 export function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<HomePage />} />
+      <Route path="/" element={<RootRoute />} />
+      <Route
+        path={DASHBOARD_PATH}
+        element={
+          <ProtectedRoute>
+            <DashboardPage />
+          </ProtectedRoute>
+        }
+      />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/registro" element={<RegisterPage />} />
       <Route path="/registro/cliente" element={<ClientRegisterPage />} />
@@ -69,6 +111,13 @@ export function AppRoutes() {
 function AppLayout() {
   const location = useLocation();
   const isHome = location.pathname === '/';
+  const isDashboard =
+    location.pathname === DASHBOARD_PATH ||
+    location.pathname.startsWith(`${DASHBOARD_PATH}/`);
+
+  if (isDashboard) {
+    return <AppRoutes />;
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-white">

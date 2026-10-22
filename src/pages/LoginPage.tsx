@@ -4,6 +4,7 @@ import { LoginForm } from '../components/auth/LoginForm';
 import { GoogleLoginButton } from '../components/auth/GoogleLoginButton';
 import { Alert } from '../components/ui/Alert';
 import { useAuth } from '../hooks/useAuth';
+import { DASHBOARD_PATH } from '../constants/routes';
 
 export function LoginPage() {
   const { isAuthenticated, isInitializing } = useAuth();
@@ -13,7 +14,7 @@ export function LoginPage() {
   // FR-014: un usuario con sesión activa no debe permanecer en /login.
   useEffect(() => {
     if (!isInitializing && isAuthenticated) {
-      navigate('/', { replace: true });
+      navigate(DASHBOARD_PATH, { replace: true });
     }
   }, [isAuthenticated, isInitializing, navigate]);
 
@@ -27,7 +28,7 @@ export function LoginPage() {
       </div>
 
       <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-        <LoginForm onSuccess={() => navigate('/')} />
+        <LoginForm onSuccess={() => navigate(DASHBOARD_PATH)} />
 
         <div className="my-5 flex items-center gap-3" aria-hidden="true">
           <span className="h-px flex-1 bg-gray-200" />
@@ -42,7 +43,7 @@ export function LoginPage() {
         )}
 
         <GoogleLoginButton
-          onSuccess={() => navigate('/')}
+          onSuccess={() => navigate(DASHBOARD_PATH)}
           onError={(error) => setGoogleError(error.message)}
         />
       </div>

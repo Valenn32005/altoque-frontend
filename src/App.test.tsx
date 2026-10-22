@@ -364,4 +364,43 @@ describe('App', () => {
       await screen.findByRole('heading', { name: 'Editar perfil' }),
     ).toBeInTheDocument();
   });
+
+  it('redirige al Dashboard al acceder a la raíz con sesión autenticada', async () => {
+    localStorage.setItem(
+      SESSION_STORAGE_KEY,
+      JSON.stringify({
+        id: 101,
+        fullName: 'Carlos Gómez',
+        email: 'carlos@altoque.com',
+        role: 'CLIENT',
+        token: 'jwt-token-123',
+        authenticatedAt: Date.now(),
+      }),
+    );
+
+    render(<App />);
+
+    expect(
+      await screen.findByRole('heading', { name: 'Trabajos activos' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText('Buscar profesionales por oficio'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('¿Qué necesitás arreglar?')).not.toBeInTheDocument();
+  });
+
+  it('protege /dashboard y redirige a /login sin sesión activa', async () => {
+    localStorage.clear();
+    render(
+      <MemoryRouter initialEntries={['/dashboard']}>
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Iniciá sesión en AlToque' }),
+    ).toBeInTheDocument();
+  });
 });

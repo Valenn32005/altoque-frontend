@@ -22,7 +22,7 @@
 
 **Checkpoint**: `npm run typecheck` y `npm test` en verde. Las interfaces y tipos exportados satisfacen los contratos sin introducir `any`.
 
-- [ ] T001 [US1] [US2] Agregar campos `roles?: string[]`, DTOs de conmutación de rol y tipos de estado en `src/types/auth.ts`.
+- [x] T001 [US1] [US2] Agregar campos `roles?: string[]`, DTOs de conmutación de rol y tipos de estado en `src/types/auth.ts`.
   - **Detalle**:
     - Agregar `roles?: string[]` como propiedad opcional en `LoginResponse` y `UserSession`.
     - Definir `export interface SwitchRoleRequest { role: UserRole; }`.

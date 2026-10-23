@@ -144,8 +144,9 @@ function AppLayout() {
     // El módulo de solicitudes (US 5 y siguientes) vive en la experiencia
     // del dashboard con su layout, sin Header/Footer públicos.
     location.pathname.startsWith('/solicitudes');
+  const isPortfolio = location.pathname === '/mi-portfolio';
 
-  if (isDashboard) {
+  if (isDashboard || isPortfolio) {
     return <AppRoutes />;
   }
 

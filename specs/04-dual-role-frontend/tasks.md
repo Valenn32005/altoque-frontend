@@ -40,7 +40,7 @@
 
 **Checkpoint**: `npm run typecheck` y `npm test src/services/authService.test.ts` en verde.
 
-- [ ] T002 [US1] [US2] Implementar `switchRole`, mapeo de `roles` en `toUserSession` y validación opcional en `isUserSession` en `src/services/authService.ts`.
+- [x] T002 [US1] [US2] Implementar `switchRole`, mapeo de `roles` en `toUserSession` y validación opcional en `isUserSession` en `src/services/authService.ts`.
   - **Detalle**:
     - Modificar `toUserSession(response: LoginResponse)` para transferir `response.roles` hacia `session.roles` cuando esté definido (`...(response.roles !== undefined ? { roles: response.roles } : {})`).
     - Ajustar `isUserSession(value: unknown)` para verificar que si `value.roles` está presente, sea un arreglo de strings, pero manteniéndolo como opcional para no invalidar sesiones viejas guardadas en `localStorage`.
@@ -48,7 +48,7 @@
     - Capturar errores y mapearlos a `AuthServiceError` mediante `toAuthServiceError(error)`.
   - **Commit sugerido**: `feat(auth): add switchRole service method and preserve roles in user session mapping`
 
-- [ ] T003 [US1] [US2] Ampliar la suite de pruebas unitarias en `src/services/authService.test.ts`.
+- [x] T003 [US1] [US2] Ampliar la suite de pruebas unitarias en `src/services/authService.test.ts`.
   - **Detalle**:
     - Agregar test para `toUserSession` validando que propaga `roles` cuando existe y no falla si no viene en `LoginResponse`.
     - Agregar test para `isUserSession` comprobando que acepta sesiones tanto con `roles` como sin él.

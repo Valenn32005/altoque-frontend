@@ -348,4 +348,5 @@ export interface AuthServiceContract {
   saveSession(session: UserSession): void;
   getStoredSession(): UserSession | null;
   clearSession(): void;
+  switchRole(role: UserRole): Promise<SwitchRoleResponse>;
 }

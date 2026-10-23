@@ -100,7 +100,7 @@ export function AppRoutes() {
       <Route
         path="/solicitudes/nueva"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={['CLIENT']}>
             <NewSolicitudPage />
           </ProtectedRoute>
         }
@@ -108,7 +108,7 @@ export function AppRoutes() {
       <Route
         path="/solicitudes"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={['CLIENT']}>
             <MisSolicitudesPage />
           </ProtectedRoute>
         }
@@ -116,7 +116,7 @@ export function AppRoutes() {
       <Route
         path="/solicitudes/:id/editar"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={['CLIENT']}>
             <EditSolicitudPage />
           </ProtectedRoute>
         }

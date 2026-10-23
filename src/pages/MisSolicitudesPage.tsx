@@ -12,7 +12,12 @@ import { SolicitudStatusBadge } from '../components/solicitudes/SolicitudStatusB
 import { CancelSolicitudDialog } from '../components/solicitudes/CancelSolicitudDialog';
 import { useMisSolicitudes } from '../hooks/useMisSolicitudes';
 import { useCancelSolicitud } from '../hooks/useCancelSolicitud';
-import { isEditableStatus, isCancelableStatus } from '../utils/solicitudStatus';
+import {
+  isEditableStatus,
+  isCancelableStatus,
+  nonCancelableReason,
+  nonEditableReason,
+} from '../utils/solicitudStatus';
 import { CANCEL_REASON_OPTIONS, type ServiceRequest, type ServiceRequestCancelReason } from '../types/solicitud';
 
 export const MIS_SOLICITUDES_PATH = '/solicitudes';
@@ -147,15 +152,13 @@ export function MisSolicitudesPage() {
                       {isJustCancelled && (
                         <div className="mt-3">
                           <Alert variant="success" title="Solicitud cancelada">
-                            La solicitud quedó en estado Cancelada y los profesionales con
-                            cotización cambiante ya fueron avisados.
+                            La solicitud quedó en estado Cancelada.
                           </Alert>
                         </div>
                       )}
                       {!editable && (
                         <p className="mt-2 text-xs font-medium text-slate-500" data-testid="not-editable-hint">
-                          Esta solicitud ya no puede editarse porque tiene una cotización aceptada
-                          o el trabajo avanzó.
+                          {nonEditableReason(request.status)}
                         </p>
                       )}
                     </div>
@@ -183,7 +186,7 @@ export function MisSolicitudesPage() {
                         title={
                           cancelable
                             ? 'Cancelar esta solicitud'
-                            : 'No puede cancelarse: la solicitud tiene una cotización aceptada o el trabajo avanzó.'
+                            : nonCancelableReason(request.status)
                         }
                         aria-label={`Cancelar solicitud ${request.title}`}
                         onClick={() => openCancelDialog(request)}

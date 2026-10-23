@@ -158,6 +158,29 @@ describe('EditSolicitudPage (US 17)', () => {
     expect(input.photos?.[0]?.name).toBe('nueva.jpg');
   });
 
+  it('al quitar la última foto nueva vuelve a conservar la galería actual', async () => {
+    mockedGetMy.mockResolvedValueOnce(solicitud);
+    mockedUpdate.mockResolvedValueOnce(updatedSolicitud);
+    const user = userEvent.setup();
+    renderPage();
+
+    await screen.findByLabelText(/^Título/);
+    await user.upload(
+      screen.getByLabelText(/^Fotos/),
+      new File([new Uint8Array(10)], 'nueva.jpg', { type: 'image/jpeg' }),
+    );
+    expect(screen.queryByText('Foto actual')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Quitar nueva.jpg' }));
+    expect(await screen.findByText('Foto actual')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+
+    await waitFor(() => expect(mockedUpdate).toHaveBeenCalledTimes(1));
+    const [, input] = mockedUpdate.mock.calls[0];
+    expect(input.photos).toBeNull();
+  });
+
   it('bloquea la edición con mensaje claro cuando la solicitud no es editable', async () => {
     mockedGetMy.mockResolvedValueOnce({
       ...solicitud,

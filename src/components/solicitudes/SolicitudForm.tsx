@@ -59,7 +59,7 @@ interface FieldErrors {
 }
 
 const PHOTOS_HINT =
-  'Opcional: entre 1 y 5 fotos (.jpg, .png o .jpeg) con un peso total de hasta 30 MB.';
+  'Opcional: hasta 5 fotos (.jpg, .png o .jpeg) con un peso total de hasta 30 MB.';
 
 export function SolicitudForm({
   isSubmitting,
@@ -106,17 +106,18 @@ export function SolicitudForm({
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const selectedFiles = Array.from(event.target.files ?? []);
-    setPhotosChanged(true);
     setFieldErrors((current) => ({ ...current, photos: undefined }));
 
     if (selectedFiles.length === 0) {
       replaceSelectedFiles([]);
+      setPhotosChanged(false);
       return;
     }
 
     const filesValidation = validateSolicitudFiles(selectedFiles);
     if (!filesValidation.valid) {
       replaceSelectedFiles([]);
+      setPhotosChanged(false);
       event.target.value = '';
       setFieldErrors((current) => ({
         ...current,
@@ -126,11 +127,13 @@ export function SolicitudForm({
     }
 
     replaceSelectedFiles(selectedFiles);
+    setPhotosChanged(true);
   };
 
   const handleRemoveFile = (index: number) => {
-    replaceSelectedFiles(files.filter((_, fileIndex) => fileIndex !== index));
-    setPhotosChanged(true);
+    const remainingFiles = files.filter((_, fileIndex) => fileIndex !== index);
+    replaceSelectedFiles(remainingFiles);
+    setPhotosChanged(remainingFiles.length > 0);
     setFieldErrors((current) => ({ ...current, photos: undefined }));
 
     if (fileInputRef.current) {
@@ -191,7 +194,7 @@ export function SolicitudForm({
     <>
       {apiError && (
         <div className="mt-4" role="alert">
-          <div className="rounded-medium border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
+          <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
             {apiError}
           </div>
         </div>

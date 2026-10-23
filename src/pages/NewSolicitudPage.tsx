@@ -22,8 +22,8 @@ export function NewSolicitudPage() {
         <div className="mx-auto max-w-xl rounded-card border border-brand-line bg-white p-8 text-center shadow-sm">
           <h1 className="font-heading text-2xl font-bold text-brand-ink">¡Solicitud publicada!</h1>
           <p className="mt-3 text-sm text-brand-muted">
-            La solicitud quedó en estado <strong>Abierta</strong> y ya está visible para los
-            profesionales de la zona.
+            La solicitud quedó registrada en estado <strong>Abierta</strong>. Podés seguir su
+            estado desde Mis solicitudes.
           </p>
           <p className="mt-4 rounded-mark bg-brand-ice px-4 py-3 text-sm font-semibold text-brand-ink">
             {created.title}
@@ -46,7 +46,7 @@ export function NewSolicitudPage() {
       <div className="mx-auto max-w-2xl">
         <h1 className="font-heading text-2xl font-bold text-brand-ink">Nueva solicitud</h1>
         <p className="mt-1 text-sm text-brand-muted">
-          Publicá tu solicitud para que profesionales de la zona puedan cotizarla.
+          Publicá tu solicitud y seguí su estado desde Mis solicitudes.
         </p>
 
         <SolicitudForm

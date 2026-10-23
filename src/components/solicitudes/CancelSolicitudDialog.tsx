@@ -78,8 +78,8 @@ export function CancelSolicitudDialog({
           Cancelar solicitud
         </h2>
         <p className="mt-2 text-sm text-slate-600">
-          Se dará de baja la solicitud <span className="font-semibold">{requestTitle}</span> y se
-          avisará a los profesionales con cotización en curso. Esta acción no se puede deshacer.
+          Se dará de baja la solicitud <span className="font-semibold">{requestTitle}</span>. Esta
+          acción no se puede deshacer.
         </p>
 
         <p className="mt-4 text-sm font-semibold text-slate-700" id="cancel-reason-legend">
@@ -88,7 +88,7 @@ export function CancelSolicitudDialog({
 
         {apiError && (
           <div role="alert" className="mt-3">
-            <div className="rounded-medium border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-800">
+            <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-800">
               {apiError}
             </div>
           </div>

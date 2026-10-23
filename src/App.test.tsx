@@ -391,6 +391,32 @@ describe('App', () => {
     expect(screen.queryByText('¿Qué necesitás arreglar?')).not.toBeInTheDocument();
   });
 
+  it('niega el acceso de un profesional a las rutas de solicitudes de cliente', async () => {
+    localStorage.setItem(
+      SESSION_STORAGE_KEY,
+      JSON.stringify({
+        id: 202,
+        fullName: 'Mariano Rodríguez',
+        email: 'mariano@altoque.com',
+        role: 'PROFESSIONAL',
+        token: 'jwt-token-456',
+        authenticatedAt: Date.now(),
+      }),
+    );
+
+    render(
+      <MemoryRouter initialEntries={['/solicitudes']}>
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'No tenés permiso para ver esta página' }),
+    ).toBeInTheDocument();
+  });
+
   it('protege /dashboard y redirige a /login sin sesión activa', async () => {
     localStorage.clear();
     render(

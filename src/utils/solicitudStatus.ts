@@ -21,6 +21,32 @@ export function isCancelableStatus(status: ServiceRequestStatus): boolean {
   return !NON_CANCELABLE_STATUSES.includes(status);
 }
 
+/** Explica por qué una solicitud no admite edición sin atribuirle un estado incorrecto. */
+export function nonEditableReason(status: ServiceRequestStatus): string {
+  switch (status) {
+    case 'CANCELLED':
+      return 'Esta solicitud está cancelada y no puede editarse.';
+    case 'COMPLETED':
+      return 'Esta solicitud ya fue completada y no puede editarse.';
+    case 'HIRED':
+    default:
+      return 'Esta solicitud ya no puede editarse porque tiene una cotización aceptada o el trabajo avanzó.';
+  }
+}
+
+/** Explica por qué una solicitud no admite cancelación sin atribuirle un estado incorrecto. */
+export function nonCancelableReason(status: ServiceRequestStatus): string {
+  switch (status) {
+    case 'CANCELLED':
+      return 'No puede cancelarse: la solicitud ya está cancelada.';
+    case 'COMPLETED':
+      return 'No puede cancelarse: la solicitud ya fue completada.';
+    case 'HIRED':
+    default:
+      return 'No puede cancelarse: la solicitud tiene una cotización aceptada o el trabajo avanzó.';
+  }
+}
+
 export const STATUS_LABELS: Record<ServiceRequestStatus, string> = {
   OPEN: 'Abierta',
   IN_QUOTATION: 'En cotización',

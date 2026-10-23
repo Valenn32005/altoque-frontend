@@ -13,7 +13,7 @@ import { SolicitudForm } from '../components/solicitudes/SolicitudForm';
 import { useSolicitudDetail } from '../hooks/useSolicitudDetail';
 import { useUpdateSolicitud } from '../hooks/useUpdateSolicitud';
 import { useTradesCatalog } from '../hooks/useTradesCatalog';
-import { isEditableStatus } from '../utils/solicitudStatus';
+import { isEditableStatus, nonEditableReason } from '../utils/solicitudStatus';
 
 export function EditSolicitudPage() {
   const params = useParams<{ id: string }>();
@@ -26,7 +26,12 @@ export function EditSolicitudPage() {
   const { status, solicitud, error } = useSolicitudDetail(
     Number.isFinite(requestId) ? requestId : 0,
   );
-  const { update, status: updateStatus, error: updateError } = useUpdateSolicitud();
+  const {
+    update,
+    status: updateStatus,
+    error: updateError,
+    updated,
+  } = useUpdateSolicitud();
 
   const handleSubmit = async (values: {
     title: string;
@@ -88,8 +93,7 @@ export function EditSolicitudPage() {
           <h1 className="font-heading text-2xl font-bold text-brand-ink">Editar solicitud</h1>
           <div className="mt-4">
             <Alert variant="warning" title="La solicitud ya no puede editarse">
-              Esta solicitud tiene una cotización aceptada o el trabajo avanzó de etapa, por lo que
-              no admite más modificaciones.
+              {nonEditableReason(solicitud.status)}
             </Alert>
           </div>
           <Link to="/solicitudes" className="mt-4 inline-block" data-testid="back-to-requests">
@@ -112,7 +116,7 @@ export function EditSolicitudPage() {
         {submitted && (
           <div className="mt-4" role="status">
             <Alert variant="success" title="Cambios guardados">
-              La información de la solicitud y los profesionales la reciben al momento.
+              La información de la solicitud se actualizó correctamente.
             </Alert>
           </div>
         )}
@@ -129,7 +133,7 @@ export function EditSolicitudPage() {
             serviceLocation: solicitud.serviceLocation,
             availability: solicitud.availability,
           }}
-          existingPhotos={solicitud.photos}
+          existingPhotos={updated?.id === solicitud.id ? updated.photos : solicitud.photos}
           trades={tradesCatalog.trades}
           tradesStatus={tradesCatalog.status}
           tradesError={tradesCatalog.error}

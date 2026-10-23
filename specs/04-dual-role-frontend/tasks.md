@@ -64,7 +64,7 @@
 
 **Checkpoint**: `npm run typecheck` y `npm test src/context/AuthContext.test.tsx` en verde.
 
-- [ ] T004 [US1] [US2] Incorporar estado intermedio `pendingRoleSelection`, `selectRole` y `switchRole` en `src/context/AuthContext.tsx`.
+- [x] T004 [US1] [US2] Incorporar estado intermedio `pendingRoleSelection`, `selectRole` y `switchRole` en `src/context/AuthContext.tsx`.
   - **Detalle**:
     - Incorporar estado `const [pendingRoleSelection, setPendingRoleSelection] = useState<PendingRoleSelection | null>(null)`.
     - Modificar `login` y `loginWithGoogle`: si `response.roles` existe y tiene longitud igual a 2 (`response.roles.length === 2`), guardar en `pendingRoleSelection` (`setPendingRoleSelection({ loginResponse: response, availableRoles: response.roles as UserRole[] })`) y **NO** invocar `persist`. Si tiene 1 solo rol o no viene definido, continuar con `persist(toUserSession(response))` como hoy.
@@ -72,7 +72,7 @@
     - Implementar `switchRole(role: UserRole)`: llama a `authService.switchRole(role)`. Con la respuesta exitosa, actualiza el token con `setAuthToken(response.token)`, actualiza el usuario en memoria y en storage (`saveSession({ ...currentUser, token: response.token, role: response.role as UserRole, roles: response.roles })`), y ejecuta `window.location.assign('/')` o navegación a `/` con `{ replace: true }`.
   - **Commit sugerido**: `feat(auth): intercept dual-role logins and implement selectRole and switchRole in AuthContext`
 
-- [ ] T005 [US1] [US2] Actualizar y ampliar la suite de pruebas en `src/context/AuthContext.test.tsx`.
+- [x] T005 [US1] [US2] Actualizar y ampliar la suite de pruebas en `src/context/AuthContext.test.tsx`.
   - **Detalle**:
     - Test de login con un solo rol: comprueba que persiste la sesión inmediatamente sin pasar por `pendingRoleSelection`.
     - Test de login con doble rol (`roles: ['CLIENT', 'PROFESSIONAL']`): comprueba que `user` permanece en `null`, `isAuthenticated` permanece en `false` y `pendingRoleSelection` contiene la respuesta del login.

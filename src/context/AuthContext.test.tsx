@@ -27,12 +27,14 @@ vi.mock('../services/authService', async (importOriginal) => {
   return {
     ...actual,
     authService: {
+      ...actual.authService,
       login: vi.fn(),
       loginWithGoogle: vi.fn(),
       resendVerificationEmail: vi.fn(),
       saveSession: vi.fn(),
       getStoredSession: vi.fn(),
       clearSession: vi.fn(),
+      switchRole: vi.fn(),
     },
   };
 });
@@ -43,6 +45,7 @@ const mockAuthService = authService as unknown as {
   getStoredSession: ReturnType<typeof vi.fn>;
   saveSession: ReturnType<typeof vi.fn>;
   clearSession: ReturnType<typeof vi.fn>;
+  switchRole: ReturnType<typeof vi.fn>;
 };
 
 const mockGetMyProfessionalProfile = vi.mocked(professionalService.getMyProfessionalProfile);
@@ -68,8 +71,11 @@ function AuthProbe() {
     user,
     isAuthenticated,
     isInitializing,
+    pendingRoleSelection,
     login,
     loginWithGoogle,
+    selectRole,
+    switchRole,
     establishSession,
     updateSessionUser,
     logout,
@@ -85,10 +91,16 @@ function AuthProbe() {
       <span data-testid="user-profile-completed">
         {user ? String(user.profileCompleted) : 'sin-sesion'}
       </span>
+      <span data-testid="pending-roles">
+        {pendingRoleSelection ? pendingRoleSelection.availableRoles.join(',') : 'sin-pending'}
+      </span>
       <button onClick={() => void login({ email: 'usuario@ejemplo.com', password: 'Password123#' })}>
         login
       </button>
       <button onClick={() => void loginWithGoogle('google-id-token')}>google</button>
+      <button onClick={() => selectRole('CLIENT')}>select-role-client</button>
+      <button onClick={() => selectRole('PROFESSIONAL')}>select-role-pro</button>
+      <button onClick={() => void switchRole('PROFESSIONAL')}>switch-to-pro</button>
       <button
         onClick={() =>
           establishSession({
@@ -426,5 +438,124 @@ describe('AuthContext', () => {
 
     expect(capturedFirst).toBeDefined();
     expect(capturedSecond).toBe(capturedFirst);
+  });
+
+  describe('soporte de roles duales (specs/04-dual-role-frontend)', () => {
+    it('login con un solo rol persiste la sesión inmediatamente (user no es null, pendingRoleSelection es null)', async () => {
+      mockAuthService.login.mockResolvedValueOnce({
+        ...mockLoginResponse,
+        role: 'CLIENT',
+        roles: ['CLIENT'],
+      });
+
+      renderWithProvider();
+
+      const user = userEvent.setup();
+      await waitFor(() =>
+        expect(screen.getByTestId('is-initializing').textContent).toBe('false'),
+      );
+
+      await user.click(screen.getByText('login'));
+
+      await waitFor(() => expect(screen.getByTestId('is-authenticated').textContent).toBe('true'));
+      expect(screen.getByTestId('user-name').textContent).toBe('Juan Pérez');
+      expect(screen.getByTestId('user-role').textContent).toBe('CLIENT');
+      expect(screen.getByTestId('pending-roles').textContent).toBe('sin-pending');
+      expect(mockAuthService.saveSession).toHaveBeenCalledTimes(1);
+    });
+
+    it('login con dos roles (roles: ["CLIENT", "PROFESSIONAL"]) no persiste la sesión (user sigue null, isAuthenticated false, pendingRoleSelection contiene la respuesta)', async () => {
+      mockAuthService.login.mockResolvedValueOnce({
+        ...mockLoginResponse,
+        role: 'CLIENT',
+        roles: ['CLIENT', 'PROFESSIONAL'],
+      });
+
+      renderWithProvider();
+
+      const user = userEvent.setup();
+      await waitFor(() =>
+        expect(screen.getByTestId('is-initializing').textContent).toBe('false'),
+      );
+
+      await user.click(screen.getByText('login'));
+
+      await waitFor(() =>
+        expect(screen.getByTestId('pending-roles').textContent).toBe('CLIENT,PROFESSIONAL'),
+      );
+      expect(screen.getByTestId('is-authenticated').textContent).toBe('false');
+      expect(screen.getByTestId('user-name').textContent).toBe('invitado');
+      expect(mockAuthService.saveSession).not.toHaveBeenCalled();
+    });
+
+    it('selectRole("CLIENT") después de un login dual persiste la sesión con role CLIENT y limpia pendingRoleSelection', async () => {
+      mockAuthService.login.mockResolvedValueOnce({
+        ...mockLoginResponse,
+        role: 'PROFESSIONAL',
+        roles: ['CLIENT', 'PROFESSIONAL'],
+      });
+
+      renderWithProvider();
+
+      const user = userEvent.setup();
+      await waitFor(() =>
+        expect(screen.getByTestId('is-initializing').textContent).toBe('false'),
+      );
+
+      await user.click(screen.getByText('login'));
+      await waitFor(() =>
+        expect(screen.getByTestId('pending-roles').textContent).toBe('CLIENT,PROFESSIONAL'),
+      );
+
+      await user.click(screen.getByText('select-role-client'));
+
+      await waitFor(() => expect(screen.getByTestId('is-authenticated').textContent).toBe('true'));
+      expect(screen.getByTestId('user-role').textContent).toBe('CLIENT');
+      expect(screen.getByTestId('pending-roles').textContent).toBe('sin-pending');
+      expect(mockAuthService.saveSession).toHaveBeenCalledWith(
+        expect.objectContaining({
+          role: 'CLIENT',
+          roles: ['CLIENT', 'PROFESSIONAL'],
+        }),
+      );
+    });
+
+    it('switchRole llama a authService.switchRole, actualiza el token y el rol en la sesión', async () => {
+      const activeSession: UserSession = {
+        ...mockLoginResponse,
+        role: 'CLIENT',
+        roles: ['CLIENT', 'PROFESSIONAL'],
+        profilePhotoUrl: null,
+        authenticatedAt: Date.now(),
+      };
+      mockAuthService.getStoredSession.mockReturnValue(activeSession);
+      mockAuthService.switchRole.mockResolvedValueOnce({
+        token: 'jwt-new-pro-token',
+        role: 'PROFESSIONAL',
+        roles: ['CLIENT', 'PROFESSIONAL'],
+        message: 'Rol cambiado exitosamente',
+      });
+
+      renderWithProvider();
+
+      const user = userEvent.setup();
+      await waitFor(() =>
+        expect(screen.getByTestId('is-initializing').textContent).toBe('false'),
+      );
+      expect(screen.getByTestId('user-role').textContent).toBe('CLIENT');
+
+      await user.click(screen.getByText('switch-to-pro'));
+
+      await waitFor(() => expect(screen.getByTestId('user-role').textContent).toBe('PROFESSIONAL'));
+      expect(mockAuthService.switchRole).toHaveBeenCalledWith('PROFESSIONAL');
+      expect(mockAuthService.saveSession).toHaveBeenCalledWith(
+        expect.objectContaining({
+          token: 'jwt-new-pro-token',
+          role: 'PROFESSIONAL',
+          roles: ['CLIENT', 'PROFESSIONAL'],
+        }),
+      );
+      expect(getAuthToken()).toBe('jwt-new-pro-token');
+    });
   });
 });

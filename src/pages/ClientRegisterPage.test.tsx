@@ -67,10 +67,12 @@ function installGoogle() {
     },
   );
   const prompt = vi.fn();
-  window.google = { accounts: { id: { initialize, prompt } } };
+  const renderButton = vi.fn();
+  window.google = { accounts: { id: { initialize, renderButton, prompt } } };
 
   return {
     initialize,
+    renderButton,
     prompt,
     deliverCredential: () => credentialCallback?.({ credential: GOOGLE_TOKEN }),
   };

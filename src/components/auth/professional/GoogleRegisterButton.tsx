@@ -1,5 +1,12 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { GoogleIdentity, GoogleNotice, GoogleStatus } from '../../../types/professionalRegistration';
+import {
+  clickRenderedGoogleButton,
+  getGoogleAccountsId,
+  getGoogleMomentIssue,
+  loadGoogleScript,
+  renderGoogleButton,
+} from '../../../utils/googleIdentityButton';
 import { decodeGoogleIdToken } from '../../../utils/googleIdentity';
 
 export interface GoogleRegisterButtonProps {
@@ -10,76 +17,12 @@ export interface GoogleRegisterButtonProps {
   onStatusChange: (status: GoogleStatus, notice?: GoogleNotice | null) => void;
 }
 
-interface GoogleCredentialResponse {
-  credential: string;
-}
-
-interface GoogleMomentNotification {
-  isNotDisplayed?: () => boolean;
-  isSkippedMoment?: () => boolean;
-  isDismissedMoment?: () => boolean;
-}
-
-interface GoogleAccountsId {
-  initialize: (config: {
-    client_id: string;
-    callback: (response: GoogleCredentialResponse) => void;
-  }) => void;
-  prompt: (callback?: (notification: GoogleMomentNotification) => void) => void;
-}
-
-type GoogleWindow = Window & {
-  google?: {
-    accounts?: {
-      id?: GoogleAccountsId;
-    };
-  };
-};
-
 const GOOGLE_UNAVAILABLE_MESSAGE =
   'El registro con Google no está disponible en este entorno. Podés crear tu cuenta con email.';
 const GOOGLE_GENERIC_ERROR =
   'No pudimos completar el registro con Google. Intentá nuevamente o continuá con email.';
 const GOOGLE_CANCELLED =
   'No se completó el acceso con Google. Podés intentarlo nuevamente o continuar con email.';
-
-let googleScriptPromise: Promise<void> | null = null;
-
-function loadGoogleScript(): Promise<void> {
-  if (typeof window === 'undefined') {
-    return Promise.reject(new Error('Google Identity Services no está disponible.'));
-  }
-
-  if ((window as GoogleWindow).google?.accounts?.id) {
-    return Promise.resolve();
-  }
-
-  if (googleScriptPromise) {
-    return googleScriptPromise;
-  }
-
-  googleScriptPromise = new Promise<void>((resolve, reject) => {
-    const existing = document.querySelector<HTMLScriptElement>('script[data-google-gsi]');
-    if (existing) {
-      existing.addEventListener('load', () => resolve(), { once: true });
-      existing.addEventListener('error', () => reject(new Error('No se pudo cargar Google.')), {
-        once: true,
-      });
-      return;
-    }
-
-    const script = document.createElement('script');
-    script.src = 'https://accounts.google.com/gsi/client';
-    script.async = true;
-    script.defer = true;
-    script.dataset.googleGsi = 'true';
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error('No se pudo cargar Google.'));
-    document.head.appendChild(script);
-  });
-
-  return googleScriptPromise;
-}
 
 function Spinner() {
   return (
@@ -121,6 +64,7 @@ export function GoogleRegisterButton({
   onStatusChange,
 }: GoogleRegisterButtonProps) {
   const [localNotice, setLocalNotice] = useState<GoogleNotice | null>(null);
+  const hiddenGoogleButtonRef = useRef<HTMLDivElement>(null);
   const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim() ?? '';
   const isConfigured = Boolean(clientId);
   const isAuthorizing = status === 'authorizing';
@@ -136,7 +80,7 @@ export function GoogleRegisterButton({
 
     try {
       await loadGoogleScript();
-      const googleId = (window as GoogleWindow).google?.accounts?.id;
+      const googleId = getGoogleAccountsId();
       if (!googleId) {
         throw new Error('Google Identity Services no está disponible.');
       }
@@ -144,7 +88,8 @@ export function GoogleRegisterButton({
       googleId.initialize({
         client_id: clientId,
         callback: (response) => {
-          const identity = decodeGoogleIdToken(response.credential);
+          const credential = response.credential;
+          const identity = credential ? decodeGoogleIdToken(credential) : null;
           if (!identity) {
             setLocalNotice({ type: 'error', message: GOOGLE_GENERIC_ERROR });
             onStatusChange('error', { type: 'error', message: GOOGLE_GENERIC_ERROR });
@@ -152,12 +97,34 @@ export function GoogleRegisterButton({
           }
 
           setLocalNotice(null);
-          onIdentity(response.credential, identity);
+          onIdentity(credential as string, identity);
           onStatusChange('ready', null);
         },
       });
 
+      if (hiddenGoogleButtonRef.current) {
+        renderGoogleButton(hiddenGoogleButtonRef.current, {
+          type: 'standard',
+          theme: 'outline',
+          size: 'large',
+          text: 'signup_with',
+          shape: 'rectangular',
+        });
+      }
+
+      if (clickRenderedGoogleButton(hiddenGoogleButtonRef.current)) {
+        return;
+      }
+
+      // Fallback si el botón oficial no se renderizó: mostramos One Tap y
+      // reportamos el motivo real del fallo.
       googleId.prompt((moment) => {
+        const issue = getGoogleMomentIssue(moment);
+        if (issue) {
+          setLocalNotice({ type: 'error', message: issue });
+          onStatusChange('error', { type: 'error', message: issue });
+          return;
+        }
         if (moment?.isNotDisplayed?.() || moment?.isSkippedMoment?.()) {
           const cancelled = { type: 'info' as const, message: GOOGLE_CANCELLED };
           setLocalNotice(cancelled);
@@ -181,6 +148,8 @@ export function GoogleRegisterButton({
         {isAuthorizing ? <Spinner /> : <GoogleIcon />}
         {isAuthorizing ? 'Conectando con Google…' : 'Registrarme con Google'}
       </button>
+
+      <div ref={hiddenGoogleButtonRef} className="hidden" aria-hidden="true" />
 
       {!isConfigured && (
         <p className="note" role="status">

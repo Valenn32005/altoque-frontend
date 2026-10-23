@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../hooks/useAuth';
+import {
+  clickRenderedGoogleButton,
+  getGoogleAccountsId,
+  getGoogleMomentIssue,
+  loadGoogleScript,
+  renderGoogleButton,
+} from '../../utils/googleIdentityButton';
 
 /** Evento interno que traslada la credencial de GIS al handler React. */
 export const GOOGLE_CREDENTIAL_EVENT = 'google-credential';
@@ -19,56 +26,13 @@ export interface GoogleLoginButtonProps {
   disabled?: boolean;
 }
 
-const GIS_SCRIPT_SRC = 'https://accounts.google.com/gsi/client';
-
-/** Tipado mínimo del SDK de Google Identity Services que consumimos. */
-interface GoogleAccountsId {
-  initialize: (config: {
-    client_id: string;
-    callback: (response: { credential?: string }) => void;
-  }) => void;
-  prompt: (listener?: (notification: unknown) => void) => void;
-}
-
-type GoogleWindow = Window & {
-  google?: {
-    accounts?: {
-      id?: GoogleAccountsId;
-    };
-  };
-};
-
-/**
- * Carga asíncrona del script de Google Identity Services (una sola vez).
- * Resuelve `null` si la carga falla para que el botón degrade a modo simulado.
- */
-function loadGisScript(): Promise<void> {
-  return new Promise((resolve, reject) => {
-    if (typeof document === 'undefined') {
-      reject(new Error('Entorno sin DOM'));
-      return;
-    }
-    if (document.querySelector(`script[src="${GIS_SCRIPT_SRC}"]`)) {
-      resolve();
-      return;
-    }
-
-    const script = document.createElement('script');
-    script.src = GIS_SCRIPT_SRC;
-    script.async = true;
-    script.defer = true;
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error('No se pudo cargar Google Identity Services'));
-    document.head.appendChild(script);
-  });
-}
-
 /**
  * Botón de inicio de sesión federado con Google.
  *
- * Cuando `VITE_GOOGLE_CLIENT_ID` está configurado carga GIS y delega el
- * `idToken` a `AuthContext.loginWithGoogle`. Si no lo está, opera en modo
- * simulado/informativo para no bloquear el desarrollo local.
+ * Cuando `VITE_GOOGLE_CLIENT_ID` está configurado carga GIS, renderiza el botón
+ * oficial de Google (oculto) y lo dispara al presionar el botón visual. Si no
+ * está configurado, opera en modo simulado/informativo para no bloquear el
+ * desarrollo local.
  */
 export function GoogleLoginButton({
   onSuccess,
@@ -81,6 +45,7 @@ export function GoogleLoginButton({
   const [isGisReady, setIsGisReady] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const hiddenGoogleButtonRef = useRef<HTMLDivElement>(null);
 
   const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim() ?? '';
   const isSimulatedMode = clientId.length === 0;
@@ -120,6 +85,11 @@ export function GoogleLoginButton({
     [onError],
   );
 
+  const handleCredentialRef = useRef(handleCredential);
+  handleCredentialRef.current = handleCredential;
+  const handleErrorRef = useRef(handleError);
+  handleErrorRef.current = handleError;
+
   // Puente entre los eventos nativos de GIS y los handlers de React.
   useEffect(() => {
     const button = buttonRef.current;
@@ -129,11 +99,11 @@ export function GoogleLoginButton({
 
     const onCredentialEvent = (event: Event) => {
       const detail = (event as CustomEvent<{ credential?: string }>).detail;
-      void handleCredential(detail?.credential);
+      void handleCredentialRef.current(detail?.credential);
     };
     const onErrorEvent = (event: Event) => {
       const detail = (event as CustomEvent<{ error?: string }>).detail;
-      handleError(detail?.error ?? 'Autenticación con Google cancelada');
+      handleErrorRef.current(detail?.error ?? 'Autenticación con Google cancelada');
     };
 
     button.addEventListener(GOOGLE_CREDENTIAL_EVENT, onCredentialEvent);
@@ -142,9 +112,9 @@ export function GoogleLoginButton({
       button.removeEventListener(GOOGLE_CREDENTIAL_EVENT, onCredentialEvent);
       button.removeEventListener(GOOGLE_ERROR_EVENT, onErrorEvent);
     };
-  }, [handleCredential, handleError]);
+  }, []);
 
-  // Inicialización del SDK de GIS cuando hay client_id configurado.
+  // Inicialización del SDK de GIS y render del botón oficial (oculto).
   useEffect(() => {
     if (isSimulatedMode) {
       return;
@@ -152,28 +122,69 @@ export function GoogleLoginButton({
 
     let isMounted = true;
 
-    loadGisScript()
+    loadGoogleScript()
       .then(() => {
-        const gis = (window as GoogleWindow).google?.accounts?.id;
-        if (!isMounted || !gis) {
+        const gis = getGoogleAccountsId();
+        const container = hiddenGoogleButtonRef.current;
+        if (!isMounted || !gis || !container) {
           return;
         }
+
         gis.initialize({
           client_id: clientId,
-          callback: (response) => void handleCredential(response.credential),
+          callback: (response) => void handleCredentialRef.current(response.credential),
+        });
+        renderGoogleButton(container, {
+          type: 'standard',
+          theme: 'outline',
+          size: 'large',
+          text,
+          shape: 'rectangular',
         });
         setIsGisReady(true);
       })
       .catch(() => {
         if (isMounted) {
-          handleError('No fue posible cargar Google Identity Services');
+          handleErrorRef.current('No fue posible cargar Google Identity Services');
         }
       });
 
     return () => {
       isMounted = false;
     };
-  }, [clientId, handleCredential, handleError, isSimulatedMode]);
+  }, [clientId, isSimulatedMode, text]);
+
+  const handleGoogleClick = useCallback(() => {
+    if (isSimulatedMode) {
+      handleError(
+        'El inicio de sesión con Google no está configurado en este entorno (VITE_GOOGLE_CLIENT_ID vacío).',
+      );
+      return;
+    }
+
+    if (clickRenderedGoogleButton(hiddenGoogleButtonRef.current)) {
+      return;
+    }
+
+    const gis = getGoogleAccountsId();
+    if (!gis) {
+      handleError('Google todavía se está preparando. Esperá un instante e intentá nuevamente.');
+      return;
+    }
+
+    // Fallback: si el botón oficial no llegó a renderizarse mostramos One Tap y
+    // reportamos el motivo real para que el fallo nunca sea silencioso.
+    gis.prompt((notification) => {
+      const issue = getGoogleMomentIssue(notification);
+      if (issue) {
+        handleError(issue);
+        return;
+      }
+      if (notification?.isNotDisplayed?.() || notification?.isSkippedMoment?.()) {
+        handleError('No se pudo mostrar el inicio de sesión con Google. Intentá nuevamente.');
+      }
+    });
+  }, [handleError, isSimulatedMode]);
 
   const isBusy = disabled || isProcessing || isAuthenticating;
 
@@ -183,15 +194,7 @@ export function GoogleLoginButton({
         ref={buttonRef}
         type="button"
         disabled={isBusy}
-        onClick={() => {
-          if (isSimulatedMode) {
-            handleError(
-              'El inicio de sesión con Google no está configurado en este entorno (VITE_GOOGLE_CLIENT_ID vacío).',
-            );
-            return;
-          }
-          (window as GoogleWindow).google?.accounts?.id?.prompt();
-        }}
+        onClick={handleGoogleClick}
         className="flex w-full items-center justify-center gap-2 rounded-md border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-300 disabled:cursor-not-allowed disabled:opacity-50"
       >
         <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
@@ -214,6 +217,8 @@ export function GoogleLoginButton({
         </svg>
         {isProcessing || isAuthenticating ? 'Conectando...' : labelByText[text]}
       </button>
+
+      <div ref={hiddenGoogleButtonRef} className="hidden" aria-hidden="true" />
 
       {isSimulatedMode && (
         <p className="mt-1 text-center text-xs text-gray-400" data-testid="google-simulated-hint">

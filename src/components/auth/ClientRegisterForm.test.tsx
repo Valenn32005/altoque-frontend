@@ -27,6 +27,7 @@ function googleToken(
 
 interface GoogleHarness {
   initialize: ReturnType<typeof vi.fn>;
+  renderButton: ReturnType<typeof vi.fn>;
   prompt: ReturnType<typeof vi.fn>;
   deliverCredential: (token: string) => void;
   notifyCancelled: () => void;
@@ -56,11 +57,13 @@ function installGoogle(): GoogleHarness {
       momentCallback = callback;
     },
   );
+  const renderButton = vi.fn();
 
-  window.google = { accounts: { id: { initialize, prompt } } };
+  window.google = { accounts: { id: { initialize, renderButton, prompt } } };
 
   return {
     initialize,
+    renderButton,
     prompt,
     deliverCredential: (token) => credentialCallback?.({ credential: token }),
     notifyCancelled: () =>
@@ -418,6 +421,7 @@ describe('ClientRegisterForm', () => {
   });
 
   it('deshabilita Google y avisa cuando falta VITE_GOOGLE_CLIENT_ID', () => {
+    vi.stubEnv('VITE_GOOGLE_CLIENT_ID', '');
     renderForm();
 
     expect(screen.getByRole('button', { name: 'Registrarme con Google' })).toBeDisabled();

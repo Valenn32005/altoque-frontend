@@ -7,6 +7,7 @@ declare global {
       accounts?: {
         id?: {
           initialize: (...args: never[]) => void;
+          renderButton: (...args: never[]) => void;
           prompt: (...args: never[]) => void;
         };
       };

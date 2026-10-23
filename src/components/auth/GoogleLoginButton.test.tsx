@@ -48,11 +48,40 @@ describe('GoogleLoginButton', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
+    vi.stubEnv('VITE_GOOGLE_CLIENT_ID', '');
     mockAuthService.getStoredSession.mockReturnValue(null);
   });
 
   afterEach(() => {
     localStorage.clear();
+    delete window.google;
+    vi.unstubAllEnvs();
+  });
+
+  it('dispara el botón oficial de Google cuando está configurado', async () => {
+    vi.stubEnv('VITE_GOOGLE_CLIENT_ID', 'test-client-id');
+    const onHiddenClick = vi.fn();
+    const renderGoogleButtonMock = vi.fn((parent: HTMLElement) => {
+      const button = document.createElement('div');
+      button.setAttribute('role', 'button');
+      button.addEventListener('click', onHiddenClick);
+      parent.appendChild(button);
+    });
+    const initialize = vi.fn();
+    const prompt = vi.fn();
+    window.google = {
+      accounts: { id: { initialize, renderButton: renderGoogleButtonMock, prompt } },
+    };
+
+    renderButton();
+
+    await waitFor(() => expect(renderGoogleButtonMock).toHaveBeenCalled());
+    await userEvent
+      .setup()
+      .click(screen.getByRole('button', { name: /Continuar con Google/i }));
+
+    expect(onHiddenClick).toHaveBeenCalledTimes(1);
+    expect(prompt).not.toHaveBeenCalled();
   });
 
   it('renderiza el botón "Continuar con Google"', async () => {

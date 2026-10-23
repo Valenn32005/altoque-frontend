@@ -26,6 +26,7 @@ describe('GoogleRegisterButton', () => {
   });
 
   it('deshabilita el botón y avisa cuando falta VITE_GOOGLE_CLIENT_ID', () => {
+    vi.stubEnv('VITE_GOOGLE_CLIENT_ID', '');
     render(
       <GoogleRegisterButton
         status="idle"
@@ -49,7 +50,7 @@ describe('GoogleRegisterButton', () => {
       },
     );
     const prompt = vi.fn();
-    window.google = { accounts: { id: { initialize, prompt } } };
+    window.google = { accounts: { id: { initialize, renderButton: vi.fn(), prompt } } };
 
     const onIdentity = vi.fn();
     const onStatusChange = vi.fn();
@@ -88,6 +89,7 @@ describe('GoogleRegisterButton', () => {
       accounts: {
         id: {
           initialize: vi.fn(),
+          renderButton: vi.fn(),
           prompt: vi.fn((callback: (notification: Notification) => void) => {
             notificationCallback = callback;
           }),
@@ -140,7 +142,7 @@ describe('GoogleRegisterButton', () => {
     vi.stubEnv('VITE_GOOGLE_CLIENT_ID', 'test-client-id');
     window.google = {
       accounts: {
-        id: { initialize: vi.fn(), prompt: vi.fn() },
+        id: { initialize: vi.fn(), renderButton: vi.fn(), prompt: vi.fn() },
       },
     };
 

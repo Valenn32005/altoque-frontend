@@ -15,6 +15,7 @@ import { ProfessionalProfilePage } from './pages/ProfessionalProfilePage';
 import { MyProfilePage } from './pages/MyProfilePage';
 import { EditProfilePage } from './pages/EditProfilePage';
 import { MyPortfolioPage } from './pages/MyPortfolioPage';
+import { NewSolicitudPage } from './pages/NewSolicitudPage';
 import { ClientRegisterPage } from './pages/ClientRegisterPage';
 import { ProfessionalRegisterPage } from './pages/ProfessionalRegisterPage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -95,6 +96,14 @@ export function AppRoutes() {
         }
       />
       <Route
+        path="/solicitudes/nueva"
+        element={
+          <ProtectedRoute>
+            <NewSolicitudPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path="/mi-perfil/editar"
         element={
           <ProtectedRoute>
@@ -113,7 +122,10 @@ function AppLayout() {
   const isHome = location.pathname === '/';
   const isDashboard =
     location.pathname === DASHBOARD_PATH ||
-    location.pathname.startsWith(`${DASHBOARD_PATH}/`);
+    location.pathname.startsWith(`${DASHBOARD_PATH}/`) ||
+    // El módulo de solicitudes (US 5 y siguientes) vive en la experiencia
+    // del dashboard con su layout, sin Header/Footer públicos.
+    location.pathname.startsWith('/solicitudes');
 
   if (isDashboard) {
     return <AppRoutes />;

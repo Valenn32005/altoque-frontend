@@ -1,0 +1,80 @@
+/**
+ * Tipos y errores del módulo de solicitudes de servicio (US 5).
+ * Paridad con los DTOs JSON de `ServiceRequestDTO` (backend, camelCase).
+ */
+import type { Trade } from './auth';
+
+export type ServiceRequestStatus =
+  | 'OPEN'
+  | 'IN_QUOTATION'
+  | 'HIRED'
+  | 'COMPLETED'
+  | 'CANCELLED';
+
+export interface ServiceRequestPhoto {
+  readonly id: string;
+  readonly imageUrl: string;
+  readonly displayOrder: number;
+}
+
+export interface ServiceRequest {
+  readonly id: number;
+  readonly title: string;
+  readonly description: string;
+  readonly tradeCode: string | null;
+  readonly tradeName: string | null;
+  readonly serviceLocation: string;
+  readonly availability: string;
+  readonly status: ServiceRequestStatus;
+  readonly photos: readonly ServiceRequestPhoto[];
+  /** Fecha ISO 8601 informada por el backend. */
+  readonly createdAt: string;
+}
+
+/** Oficio del catálogo mostrado en la pantalla de nueva solicitud. */
+export type RequestTrade = Trade;
+
+export interface CreateServiceRequestRequest {
+  readonly title: string;
+  readonly description: string;
+  readonly tradeCode: string | null;
+  readonly serviceLocation: string;
+  readonly availability: string;
+  readonly photos: readonly File[];
+}
+
+export type ServiceRequestErrorCode =
+  | 'UNAUTHORIZED'
+  | 'FORBIDDEN'
+  | 'NOT_FOUND'
+  | 'FILE_TOO_LARGE'
+  | 'INVALID_FORMAT'
+  | 'VALIDATION_ERROR'
+  | 'NETWORK_ERROR'
+  | 'SERVER_ERROR'
+  | 'UNKNOWN';
+
+export class ServiceRequestApiError extends Error {
+  readonly statusCode?: number;
+  readonly code: ServiceRequestErrorCode;
+  readonly isNetworkError: boolean;
+
+  constructor(
+    message: string,
+    code: ServiceRequestErrorCode,
+    statusCode?: number,
+    isNetworkError = false,
+  ) {
+    super(message);
+    this.name = 'ServiceRequestApiError';
+    this.code = code;
+    this.statusCode = statusCode;
+    this.isNetworkError = isNetworkError;
+  }
+}
+
+export interface ServiceRequestUiError {
+  readonly code: ServiceRequestErrorCode;
+  readonly message: string;
+  readonly statusCode?: number;
+}

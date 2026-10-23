@@ -50,6 +50,8 @@ const solicitud: ServiceRequest = {
     },
   ],
   createdAt: '2026-10-23T12:00:00Z',
+  cancelReason: null,
+  cancelledAt: null,
 };
 
 const updatedSolicitud: ServiceRequest = {

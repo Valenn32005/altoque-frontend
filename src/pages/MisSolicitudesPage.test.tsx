@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -15,10 +15,12 @@ vi.mock('../services/solicitudService', () => ({
     listMy: vi.fn(),
     getMy: vi.fn(),
     update: vi.fn(),
+    cancel: vi.fn(),
   },
 }));
 
 const mockedListMy = vi.mocked(solicitudService.listMy);
+const mockedCancel = vi.mocked(solicitudService.cancel);
 
 function solicitudOf(
   overrides: Partial<ServiceRequest> & { id: number; title: string },
@@ -32,6 +34,8 @@ function solicitudOf(
     status: 'OPEN',
     photos: [],
     createdAt: '2026-10-23T12:00:00Z',
+    cancelReason: null,
+    cancelledAt: null,
     ...overrides,
   };
 }
@@ -61,6 +65,7 @@ describe('MisSolicitudesPage (US 17)', () => {
       }),
     );
     mockedListMy.mockReset();
+    mockedCancel.mockReset();
   });
 
   it('muestra un mensaje cuando no hay solicitudes y permite ir a publicar', async () => {
@@ -122,5 +127,77 @@ describe('MisSolicitudesPage (US 17)', () => {
     renderPage();
 
     expect(screen.getByText('Cargando tus solicitudes...')).toBeInTheDocument();
+  });
+
+  it('abre el diálogo de cancelación, confirma con motivo y recarga el listado', async () => {
+    const user = userEvent.setup();
+    mockedListMy
+      .mockResolvedValueOnce([solicitudOf({ id: 1, title: 'Cerradura', status: 'OPEN' })])
+      .mockResolvedValueOnce([
+        solicitudOf({
+          id: 1,
+          title: 'Cerradura',
+          status: 'CANCELLED',
+          cancelReason: 'BUDGET_TOO_HIGH',
+        }),
+      ]);
+
+    renderPage();
+    expect(await screen.findByText('Cerradura')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Cancelar solicitud Cerradura' }));
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+
+    mockedCancel.mockResolvedValueOnce(
+      solicitudOf({
+        id: 1,
+        title: 'Cerradura',
+        status: 'CANCELLED',
+        cancelReason: 'BUDGET_TOO_HIGH',
+      }),
+    );
+
+    await user.click(
+      screen.getByRole('radio', { name: 'El presupuesto fue muy alto' }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Confirmar cancelación' }));
+
+    await waitFor(() => expect(mockedCancel).toHaveBeenCalledWith(1, 'BUDGET_TOO_HIGH'));
+    expect(await screen.findByText('Solicitud cancelada')).toBeInTheDocument();
+    expect(
+      screen.getByText('Cancelada por: El presupuesto fue muy alto'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByTestId('solicitud-status-badge')).toHaveTextContent('Cancelada');
+  });
+
+  it('deshabilita Cancelar y bloquea el diálogo cuando la solicitud no es cancelable', async () => {
+    mockedListMy.mockResolvedValueOnce([
+      solicitudOf({ id: 2, title: 'Pintura', status: 'HIRED' }),
+    ]);
+    renderPage();
+
+    expect(await screen.findByText('Pintura')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cancelar solicitud Pintura' })).toBeDisabled();
+    expect(screen.getByTitle(/no puede cancelarse/i)).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('cancela la operación de baja al volver del diálogo', async () => {
+    const user = userEvent.setup();
+    mockedListMy.mockResolvedValueOnce([
+      solicitudOf({ id: 1, title: 'Cerradura', status: 'OPEN' }),
+    ]);
+
+    renderPage();
+    expect(await screen.findByText('Cerradura')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Cancelar solicitud Cerradura' }));
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Volver' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(mockedCancel).not.toHaveBeenCalled();
   });
 });

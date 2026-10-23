@@ -29,6 +29,10 @@ export interface ServiceRequest {
   readonly photos: readonly ServiceRequestPhoto[];
   /** Fecha ISO 8601 informada por el backend. */
   readonly createdAt: string;
+  /** US 18: motivo de la cancelación; null si no está cancelada. */
+  readonly cancelReason: ServiceRequestCancelReason | null;
+  /** US 18: instante de la cancelación; null si no está cancelada. */
+  readonly cancelledAt: string | null;
 }
 
 /** Oficio del catálogo mostrado en la pantalla de nueva solicitud. */
@@ -67,6 +71,25 @@ export type ServiceRequestErrorCode =
   | 'NETWORK_ERROR'
   | 'SERVER_ERROR'
   | 'UNKNOWN';
+
+/** US 18: motivos predefinidos de cancelación (paridad con el backend). */
+export type ServiceRequestCancelReason =
+  | 'NO_LONGER_NEEDED'
+  | 'FOUND_OTHER_PROFESSIONAL'
+  | 'DELAYED_QUOTES'
+  | 'BUDGET_TOO_HIGH'
+  | 'OTHER';
+
+export const CANCEL_REASON_OPTIONS: readonly {
+  readonly value: ServiceRequestCancelReason;
+  readonly label: string;
+}[] = [
+  { value: 'NO_LONGER_NEEDED', label: 'Ya no necesito el servicio' },
+  { value: 'FOUND_OTHER_PROFESSIONAL', label: 'Encontré un profesional por otro medio' },
+  { value: 'DELAYED_QUOTES', label: 'Demora en recibir cotizaciones' },
+  { value: 'BUDGET_TOO_HIGH', label: 'El presupuesto fue muy alto' },
+  { value: 'OTHER', label: 'Otro motivo' },
+];
 
 export class ServiceRequestApiError extends Error {
   readonly statusCode?: number;

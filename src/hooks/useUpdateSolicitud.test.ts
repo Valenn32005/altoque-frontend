@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useUpdateSolicitud } from './useUpdateSolicitud';
 import { solicitudService } from '../services/solicitudService';
 import { ServiceRequestApiError } from '../types/solicitud';
-import type { UpdateServiceRequestRequest } from '../types/solicitud';
+import type { ServiceRequest, UpdateServiceRequestRequest } from '../types/solicitud';
 
 vi.mock('../services/solicitudService', () => ({
   solicitudService: {
@@ -16,7 +16,7 @@ vi.mock('../services/solicitudService', () => ({
 
 const mockedUpdate = vi.mocked(solicitudService.update);
 
-const updatedRequest = {
+const updatedRequest: ServiceRequest = {
   id: 5001,
   title: 'Nuevo título',
   description: 'Nueva',
@@ -27,6 +27,8 @@ const updatedRequest = {
   status: 'OPEN' as const,
   photos: [],
   createdAt: '2026-10-23T12:00:00Z',
+  cancelReason: null,
+  cancelledAt: null,
 };
 
 const input: UpdateServiceRequestRequest = {

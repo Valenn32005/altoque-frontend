@@ -1,14 +1,19 @@
 /**
- * Pantalla mínima "Mis solicitudes" del cliente (US 17): listado con estado,
- * acceso a edición (bloqueada cuando la solicitud ya no es editable) y
- * placeholder de cancelación que se completa en US 18.
+ * Pantalla mínima "Mis solicitudes" del cliente (US 17/18): listado con
+ * estado, edición (bloqueada fuera de estados activos) y baja con motivo
+ * predefinido.
  */
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { Button } from '../components/ui/Button';
+import { Alert } from '../components/ui/Alert';
 import { SolicitudStatusBadge } from '../components/solicitudes/SolicitudStatusBadge';
+import { CancelSolicitudDialog } from '../components/solicitudes/CancelSolicitudDialog';
 import { useMisSolicitudes } from '../hooks/useMisSolicitudes';
-import { isEditableStatus } from '../utils/solicitudStatus';
+import { useCancelSolicitud } from '../hooks/useCancelSolicitud';
+import { isEditableStatus, isCancelableStatus } from '../utils/solicitudStatus';
+import { CANCEL_REASON_OPTIONS, type ServiceRequest, type ServiceRequestCancelReason } from '../types/solicitud';
 
 export const MIS_SOLICITUDES_PATH = '/solicitudes';
 
@@ -26,6 +31,32 @@ function formatDate(isoDate: string): string {
 
 export function MisSolicitudesPage() {
   const { status, requests, error, reload } = useMisSolicitudes();
+  const {
+    cancel,
+    status: cancelStatus,
+    error: cancelError,
+    cancelled,
+  } = useCancelSolicitud();
+  const [targetToCancel, setTargetToCancel] = useState<ServiceRequest | null>(null);
+
+  const openCancelDialog = (request: ServiceRequest) => {
+    setTargetToCancel(request);
+  };
+
+  const closeCancelDialog = () => {
+    setTargetToCancel(null);
+  };
+
+  const confirmCancel = async (reason: ServiceRequestCancelReason) => {
+    if (!targetToCancel) {
+      return;
+    }
+    const result = await cancel(targetToCancel.id, reason);
+    if (result) {
+      closeCancelDialog();
+      void reload();
+    }
+  };
 
   return (
     <DashboardLayout>
@@ -81,6 +112,8 @@ export function MisSolicitudesPage() {
           <ul className="mt-6 space-y-4" aria-label="Listado de solicitudes">
             {requests.map((request) => {
               const editable = isEditableStatus(request.status);
+              const cancelable = isCancelableStatus(request.status);
+              const isJustCancelled = cancelled?.id === request.id;
               return (
                 <li
                   key={request.id}
@@ -106,6 +139,19 @@ export function MisSolicitudesPage() {
                             }`
                           : ''}
                       </p>
+                      {request.cancelReason && (
+                        <p className="mt-2 text-xs text-slate-500" data-testid="cancel-reason-info">
+                          Cancelada por: {cancelReasonLabel(request.cancelReason)}
+                        </p>
+                      )}
+                      {isJustCancelled && (
+                        <div className="mt-3">
+                          <Alert variant="success" title="Solicitud cancelada">
+                            La solicitud quedó en estado Cancelada y los profesionales con
+                            cotización cambiante ya fueron avisados.
+                          </Alert>
+                        </div>
+                      )}
                       {!editable && (
                         <p className="mt-2 text-xs font-medium text-slate-500" data-testid="not-editable-hint">
                           Esta solicitud ya no puede editarse porque tiene una cotización aceptada
@@ -113,30 +159,59 @@ export function MisSolicitudesPage() {
                         </p>
                       )}
                     </div>
-                    <Link
-                      to={
-                        editable
-                          ? `/solicitudes/${request.id}/editar`
-                          : '/solicitudes'
-                      }
-                      aria-disabled={!editable}
-                      onClick={(event) => {
-                        if (!editable) {
-                          event.preventDefault();
+                    <div className="flex flex-col items-end gap-2">
+                      <Link
+                        to={
+                          editable
+                            ? `/solicitudes/${request.id}/editar`
+                            : '/solicitudes'
                         }
-                      }}
-                    >
-                      <Button variant="outline" disabled={!editable}>
-                        Editar
+                        aria-disabled={!editable}
+                        onClick={(event) => {
+                          if (!editable) {
+                            event.preventDefault();
+                          }
+                        }}
+                      >
+                        <Button variant="outline" disabled={!editable}>
+                          Editar
+                        </Button>
+                      </Link>
+                      <Button
+                        variant="danger"
+                        disabled={!cancelable}
+                        title={
+                          cancelable
+                            ? 'Cancelar esta solicitud'
+                            : 'No puede cancelarse: la solicitud tiene una cotización aceptada o el trabajo avanzó.'
+                        }
+                        aria-label={`Cancelar solicitud ${request.title}`}
+                        onClick={() => openCancelDialog(request)}
+                      >
+                        Cancelar
                       </Button>
-                    </Link>
+                    </div>
                   </div>
                 </li>
               );
             })}
           </ul>
         )}
+
+        {targetToCancel && status !== 'loading' && (
+          <CancelSolicitudDialog
+            requestTitle={targetToCancel.title}
+            isSubmitting={cancelStatus === 'submitting'}
+            apiError={cancelError?.message}
+            onCancel={closeCancelDialog}
+            onConfirm={confirmCancel}
+          />
+        )}
       </div>
     </DashboardLayout>
   );
+}
+
+function cancelReasonLabel(reason: ServiceRequestCancelReason): string {
+  return CANCEL_REASON_OPTIONS.find((option) => option.value === reason)?.label ?? reason;
 }

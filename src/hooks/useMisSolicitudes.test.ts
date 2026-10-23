@@ -26,6 +26,8 @@ const request = {
   status: 'OPEN' as const,
   photos: [],
   createdAt: '2026-10-23T12:00:00Z',
+  cancelReason: null,
+  cancelledAt: null,
 };
 
 describe('useMisSolicitudes (US 17)', () => {

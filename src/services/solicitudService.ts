@@ -8,6 +8,7 @@ import {
   ServiceRequestApiError,
   type CreateServiceRequestRequest,
   type ServiceRequest,
+  type ServiceRequestCancelReason,
   type ServiceRequestErrorCode,
   type UpdateServiceRequestRequest,
 } from '../types/solicitud';
@@ -36,6 +37,8 @@ export interface ISolicitudService {
   getMy(id: number): Promise<ServiceRequest>;
   /** US 17: edita una solicitud activa. `photos: null` conserva las fotos. */
   update(id: number, input: UpdateServiceRequestRequest): Promise<ServiceRequest>;
+  /** US 18: da de baja una solicitud activa con un motivo predefinido. */
+  cancel(id: number, reason: ServiceRequestCancelReason): Promise<ServiceRequest>;
 }
 
 function mapStatusToCode(statusCode: number): ServiceRequestErrorCode {
@@ -177,6 +180,24 @@ export const solicitudServiceReal: ISolicitudService = {
             'Content-Type': 'multipart/form-data',
           },
           timeout: 120000,
+        },
+      );
+
+      return response.data;
+    } catch (error: unknown) {
+      throw mapError(error);
+    }
+  },
+
+  async cancel(id: number, reason: ServiceRequestCancelReason): Promise<ServiceRequest> {
+    try {
+      const response = await apiClient.post<ServiceRequest>(
+        `${SOLICITUDES_BASE_PATH}/${id}/cancel`,
+        { cancel_reason: reason },
+        {
+          headers: {
+            'Content-Type': 'application/json',
+          },
         },
       );
 

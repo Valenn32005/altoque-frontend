@@ -47,6 +47,15 @@ export const AUTH_MESSAGES = {
   validationError: 'Revisá los datos ingresados e intentá nuevamente.',
   /** Error no clasificado. */
   unexpected: 'Ocurrió un error inesperado. Por favor intentá nuevamente.',
+  /** 403 de Google: el ID token venció o no es válido. */
+  googleInvalidToken:
+    'El acceso con Google venció o no es válido. Intentá nuevamente.',
+  /** 503: el backend no tiene configurado GOOGLE_CLIENT_ID. */
+  googleUnavailable:
+    'El inicio de sesión con Google no está disponible en este entorno.',
+  /** 500 al validar la identidad de Google. */
+  googleServerError:
+    'No pudimos validar tu cuenta de Google. Intentá nuevamente en unos instantes.',
 } as const;
 
 /** Respuesta exitosa del reenvío de activación simulada. */
@@ -183,6 +192,31 @@ function toAuthServiceError(error: unknown): AuthServiceError {
     default:
       return new AuthServiceError(AUTH_MESSAGES.networkError, status, 'network_error');
   }
+}
+
+/** Traduce un error del login federado conservando el código del backend. */
+function toGoogleLoginError(error: unknown): AuthServiceError {
+  if (error instanceof AuthServiceError) {
+    return error;
+  }
+
+  if (axios.isAxiosError(error) && error.response) {
+    const data: unknown = error.response.data;
+    const code = isRecord(data) && typeof data.code === 'string' ? data.code : undefined;
+    const status = error.response.status;
+
+    if (code === 'GOOGLE_INVALID_TOKEN' || status === 403) {
+      return new AuthServiceError(AUTH_MESSAGES.googleInvalidToken, status, 'invalid_credentials');
+    }
+    if (code === 'GOOGLE_NOT_CONFIGURED' || status === 503) {
+      return new AuthServiceError(AUTH_MESSAGES.googleUnavailable, status, 'network_error');
+    }
+    if (code === 'INTERNAL_ERROR' || status >= 500) {
+      return new AuthServiceError(AUTH_MESSAGES.googleServerError, status, 'network_error');
+    }
+  }
+
+  return toAuthServiceError(error);
 }
 
 /** `true` si el objeto cumple la forma mínima de una `UserSession` persistible. */
@@ -341,7 +375,7 @@ export const authService: AuthServiceContract = {
       });
       return response.data;
     } catch (error) {
-      throw toAuthServiceError(error);
+      throw toGoogleLoginError(error);
     }
   },
 

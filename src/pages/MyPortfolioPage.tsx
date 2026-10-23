@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react';
-import { Link, useInRouterContext } from 'react-router-dom';
+import { Plus } from 'lucide-react';
+import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { useMyPortfolio } from '../hooks/useMyPortfolio';
-import { PortfolioCounter } from '../components/portfolio/PortfolioCounter';
 import { PortfolioUploadForm } from '../components/portfolio/PortfolioUploadForm';
 import { PortfolioWorkCard } from '../components/portfolio/PortfolioWorkCard';
+import { PortfolioPhotosDialog } from '../components/portfolio/PortfolioPhotosDialog';
 import { PortfolioEmptyState } from '../components/portfolio/PortfolioEmptyState';
 import { PortfolioErrorMessage } from '../components/portfolio/PortfolioErrorMessage';
 import { PortfolioLoadingState } from '../components/portfolio/PortfolioLoadingState';
@@ -16,6 +17,7 @@ import type {
   PortfolioUiError,
   UpdatePortfolioWorkRequest,
 } from '../types/portfolio';
+import { MAX_PORTFOLIO_WORKS } from '../utils/portfolioValidation';
 
 const FALLBACK_MESSAGES: Record<PortfolioErrorCode, string> = {
   VALIDATION_ERROR: 'Revisá los datos ingresados e intentá nuevamente.',
@@ -97,15 +99,19 @@ export function MyPortfolioPage() {
     clearError,
   } = useMyPortfolio();
 
-  const isInRouter = useInRouterContext();
   const uploadInputRef = useRef<HTMLInputElement | null>(null);
   const [pendingDeletion, setPendingDeletion] = useState<PendingDeletion | null>(null);
+  const [managingWorkId, setManagingWorkId] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const displayError = error ? getDisplayError(error) : null;
   const isUploading = operation?.type === 'upload';
   const isCardBusy = operation !== null;
   const totalPhotos = works.reduce((total, work) => total + work.photos.length, 0);
+  const remainingSlots = Math.max(MAX_PORTFOLIO_WORKS - works.length, 0);
+  const managedWork = managingWorkId
+    ? works.find((work) => work.id === managingWorkId) ?? null
+    : null;
   const isDeletingSelectedItem =
     pendingDeletion !== null &&
     ((pendingDeletion.kind === 'work' &&
@@ -211,7 +217,13 @@ export function MyPortfolioPage() {
   };
 
   const handleUploadClick = () => {
-    uploadInputRef.current?.focus();
+    const input = uploadInputRef.current;
+    if (!input) {
+      return;
+    }
+
+    input.focus();
+    input.click();
   };
 
   const handleConfirmDelete = async () => {
@@ -222,9 +234,13 @@ export function MyPortfolioPage() {
     setSuccessMessage(null);
 
     if (pendingDeletion.kind === 'work') {
-      const success = await deleteWork(pendingDeletion.work.id);
+      const workId = pendingDeletion.work.id;
+      const success = await deleteWork(workId);
       if (success) {
         setPendingDeletion(null);
+        if (managingWorkId === workId) {
+          setManagingWorkId(null);
+        }
         setSuccessMessage('Trabajo eliminado correctamente.');
       }
       return;
@@ -241,138 +257,134 @@ export function MyPortfolioPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <nav aria-label="Breadcrumb" className="text-sm text-brand-muted">
-        <ol className="flex flex-wrap items-center gap-2">
-          <li>
-            {isInRouter ? (
-              <Link to="/" className="font-medium text-brand-blue hover:underline">
-                Inicio
-              </Link>
-            ) : (
-              <a href="/" className="font-medium text-brand-blue hover:underline">
-                Inicio
-              </a>
-            )}
-          </li>
-          <li aria-hidden="true">/</li>
-          <li aria-current="page" className="font-semibold text-brand-ink">
-            Mi Portfolio
-          </li>
-        </ol>
-      </nav>
+    <DashboardLayout
+      searchPlaceholder="Buscar solicitudes por oficio"
+      variant="professional"
+    >
+      <div className="mx-auto w-full max-w-[1440px] space-y-4">
+        <header className="pt-1">
+          <h1 className="font-heading text-[30px] font-bold leading-tight text-slate-900">
+            Mi portfolio
+          </h1>
+          <p className="mt-1.5 text-sm text-slate-500">
+            {works.length} de {MAX_PORTFOLIO_WORKS} trabajos · {totalPhotos}{' '}
+            {totalPhotos === 1 ? 'foto' : 'fotos'}. Los cambios se ven al instante en tu
+            perfil público.
+          </p>
+        </header>
 
-      <header>
-        <h1 className="font-heading text-3xl font-bold text-brand-ink">Mi Portfolio</h1>
-        <p className="mt-2 max-w-2xl text-sm text-brand-muted">
-          Mostrá tus mejores trabajos. Podés cargar hasta 4 trabajos, cada uno con
-          hasta 5 fotos, editar sus textos y ordenarlos como prefieras.
-        </p>
-      </header>
+        {successMessage && (
+          <p
+            role="status"
+            aria-live="polite"
+            className="inline-flex rounded-[10px] bg-emerald-50 px-4 py-2.5 text-sm font-medium text-emerald-900"
+          >
+            {successMessage}
+          </p>
+        )}
 
-      {successMessage && (
-        <p
-          role="status"
-          aria-live="polite"
-          className="rounded-mark border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900"
-        >
-          {successMessage}
-        </p>
-      )}
-
-      {isLoading ? (
-        <PortfolioLoadingState />
-      ) : displayError && works.length === 0 ? (
-        <PortfolioErrorMessage
-          error={displayError}
-          onRetry={() => {
-            void refetch();
-          }}
-        />
-      ) : (
-        <>
-          <PortfolioCounter worksCount={works.length} photosCount={totalPhotos} />
-
-          {displayError && (
-            <PortfolioErrorMessage
-              error={displayError}
-              onRetry={() => {
-                void refetch();
-              }}
-            />
-          )}
-
-          <PortfolioUploadForm
-            currentWorkCount={works.length}
-            isUploading={isUploading}
-            onUpload={handleCreateWork}
-            onError={clearError}
-            inputRef={uploadInputRef}
+        {isLoading ? (
+          <PortfolioLoadingState />
+        ) : displayError && works.length === 0 ? (
+          <PortfolioErrorMessage
+            error={displayError}
+            onRetry={() => {
+              void refetch();
+            }}
           />
+        ) : (
+          <>
+            <PortfolioUploadForm
+              currentWorkCount={works.length}
+              isUploading={isUploading}
+              onUpload={handleCreateWork}
+              onError={clearError}
+              inputRef={uploadInputRef}
+            />
 
-          {works.length === 0 ? (
-            <PortfolioEmptyState onUploadClick={handleUploadClick} />
-          ) : (
-            <section aria-labelledby="portfolio-works-title" className="space-y-4">
-              <div className="flex items-center justify-between gap-3">
-                <h2
-                  id="portfolio-works-title"
-                  className="font-heading text-xl font-bold text-brand-ink"
-                >
-                  Mis trabajos
-                </h2>
-                <span className="text-sm text-brand-muted">
-                  {works.length} de 4 trabajos · {totalPhotos} fotos
-                </span>
-              </div>
+            {displayError && (
+              <PortfolioErrorMessage
+                error={displayError}
+                onRetry={() => {
+                  void refetch();
+                }}
+              />
+            )}
 
-              <div className="space-y-4">
-                {works.map((work, index) => (
-                  <PortfolioWorkCard
-                    key={work.id}
-                    work={work}
-                    canMoveLeft={index > 0}
-                    canMoveRight={index < works.length - 1}
-                    isBusy={isCardBusy}
-                    onUpdate={handleUpdateWork}
-                    onDeleteRequest={(targetWork) =>
-                      setPendingDeletion({ kind: 'work', work: targetWork })
-                    }
-                    onMoveLeft={(workId) => {
-                      void handleMoveWork(workId, 'left');
-                    }}
-                    onMoveRight={(workId) => {
-                      void handleMoveWork(workId, 'right');
-                    }}
-                    onAddPhoto={handleAddPhoto}
-                    onDeletePhotoRequest={(targetWork, photo) =>
-                      setPendingDeletion({ kind: 'photo', work: targetWork, photo })
-                    }
-                    onMovePhotoLeft={(workId, photoId) => {
-                      void handleMovePhoto(workId, photoId, 'left');
-                    }}
-                    onMovePhotoRight={(workId, photoId) => {
-                      void handleMovePhoto(workId, photoId, 'right');
-                    }}
-                    onError={clearError}
-                  />
-                ))}
-              </div>
-            </section>
-          )}
-        </>
-      )}
+            {works.length === 0 ? (
+              <PortfolioEmptyState onUploadClick={handleUploadClick} />
+            ) : (
+              <section aria-label="Fotos del portfolio">
+                <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
+                  {works.map((work, index) => (
+                    <PortfolioWorkCard
+                      key={work.id}
+                      work={work}
+                      canMoveLeft={index > 0}
+                      canMoveRight={index < works.length - 1}
+                      isBusy={isCardBusy}
+                      onUpdate={handleUpdateWork}
+                      onDeleteRequest={(targetWork) =>
+                        setPendingDeletion({ kind: 'work', work: targetWork })
+                      }
+                      onMoveLeft={(workId) => {
+                        void handleMoveWork(workId, 'left');
+                      }}
+                      onMoveRight={(workId) => {
+                        void handleMoveWork(workId, 'right');
+                      }}
+                      onManagePhotos={(targetWork) => setManagingWorkId(targetWork.id)}
+                    />
+                  ))}
 
-      {pendingDeletion && (
-        <DeleteConfirmationDialog
-          target={toDeletionTarget(pendingDeletion)}
-          isDeleting={isDeletingSelectedItem}
-          onCancel={() => setPendingDeletion(null)}
-          onConfirm={() => {
-            void handleConfirmDelete();
-          }}
-        />
-      )}
-    </div>
+                  {Array.from({ length: remainingSlots }, (_, index) => (
+                    <button
+                      key={`add-slot-${index}`}
+                      type="button"
+                      aria-label="Agregar foto"
+                      onClick={handleUploadClick}
+                      className="flex h-full min-h-[220px] flex-col items-center justify-center gap-1 rounded-[18px] border-2 border-dashed border-brand-line bg-white/40 text-brand-muted transition-colors hover:border-brand-cyan hover:bg-brand-ice hover:text-brand-blue"
+                    >
+                      <Plus className="h-6 w-6" aria-hidden="true" />
+                      <span className="text-xs font-medium">Agregar foto</span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
+          </>
+        )}
+
+        {managedWork && (
+          <PortfolioPhotosDialog
+            work={managedWork}
+            isBusy={isCardBusy}
+            onClose={() => setManagingWorkId(null)}
+            onAddPhoto={handleAddPhoto}
+            onDeletePhotoRequest={(targetWork, photo) =>
+              setPendingDeletion({ kind: 'photo', work: targetWork, photo })
+            }
+            onMovePhotoLeft={(workId, photoId) => {
+              void handleMovePhoto(workId, photoId, 'left');
+            }}
+            onMovePhotoRight={(workId, photoId) => {
+              void handleMovePhoto(workId, photoId, 'right');
+            }}
+            onError={clearError}
+          />
+        )}
+
+        {pendingDeletion && (
+          <DeleteConfirmationDialog
+            target={toDeletionTarget(pendingDeletion)}
+            isDeleting={isDeletingSelectedItem}
+            onCancel={() => setPendingDeletion(null)}
+            onConfirm={() => {
+              void handleConfirmDelete();
+            }}
+          />
+        )}
+      </div>
+    </DashboardLayout>
   );
 }

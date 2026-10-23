@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MyPortfolioPage } from './MyPortfolioPage';
 import { useMyPortfolio } from '../hooks/useMyPortfolio';
+import { AuthProvider } from '../context/AuthContext';
 import type { UseMyPortfolioResult } from '../hooks/useMyPortfolio';
 import type { PortfolioWork } from '../types/professional';
 import type { PortfolioErrorCode, PortfolioUiError } from '../types/portfolio';
@@ -71,10 +72,12 @@ function createHookResult(
 function renderPage() {
   return render(
     <MemoryRouter initialEntries={['/mi-portfolio']}>
-      <Routes>
-        <Route path="/mi-portfolio" element={<MyPortfolioPage />} />
-        <Route path="/" element={<p>Inicio de AlToque</p>} />
-      </Routes>
+      <AuthProvider>
+        <Routes>
+          <Route path="/mi-portfolio" element={<MyPortfolioPage />} />
+          <Route path="/" element={<p>Inicio de AlToque</p>} />
+        </Routes>
+      </AuthProvider>
     </MemoryRouter>,
   );
 }
@@ -82,6 +85,7 @@ function renderPage() {
 describe('MyPortfolioPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
   });
 
   it('muestra el skeleton mientras carga', () => {
@@ -89,7 +93,7 @@ describe('MyPortfolioPage', () => {
 
     renderPage();
 
-    expect(screen.getByRole('heading', { name: 'Mi Portfolio' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Mi portfolio' })).toBeInTheDocument();
     expect(
       screen.getByRole('status', { name: 'Cargando portfolio' }),
     ).toHaveAttribute('aria-busy', 'true');
@@ -104,27 +108,28 @@ describe('MyPortfolioPage', () => {
     expect(
       screen.getByText('Todavía no cargaste trabajos con fotos'),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Trabajos cargados:/)).toHaveTextContent('0/4');
+    expect(screen.getByText(/0 de 4 trabajos/)).toHaveTextContent('0 fotos');
 
     fireEvent.click(screen.getByRole('button', { name: 'Crear mi primer trabajo' }));
 
     expect(screen.getByLabelText('Fotos')).toHaveFocus();
   });
 
-  it('renderiza el contador, los trabajos y sus fotos', () => {
+  it('renderiza el contador, los trabajos y sus fotos de portada', () => {
     mockedUseMyPortfolio.mockReturnValue(createHookResult({ works }));
 
     renderPage();
 
-    expect(screen.getByText(/Trabajos cargados:/)).toHaveTextContent('2/4');
-    expect(screen.getByText(/Fotos cargadas:/)).toHaveTextContent('3');
-    expect(screen.getByText('Trabajo uno')).toBeInTheDocument();
-    expect(screen.getByText('Trabajo dos')).toBeInTheDocument();
+    expect(screen.getByText(/2 de 4 trabajos/)).toHaveTextContent('3 fotos');
+    expect(screen.getAllByLabelText('Título')[0]).toHaveValue('Trabajo uno');
+    expect(screen.getAllByLabelText('Título')[1]).toHaveValue('Trabajo dos');
     expect(screen.getByAltText('Trabajo uno - foto 1')).toBeInTheDocument();
-    expect(screen.getByAltText('Trabajo uno - foto 2')).toBeInTheDocument();
+    expect(screen.getByText('2 fotos')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Agregar foto' })).toHaveLength(2);
     expect(
       screen.queryByText('Todavía no cargaste trabajos con fotos'),
     ).not.toBeInTheDocument();
+    expect(screen.getByPlaceholderText('Buscar solicitudes por oficio')).toBeInTheDocument();
   });
 
   it('muestra el mensaje de sesión no válida ante un 401 sin redirigir', () => {
@@ -143,7 +148,7 @@ describe('MyPortfolioPage', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Sesión no válida. Iniciá sesión nuevamente.',
     );
-    expect(screen.getByRole('heading', { name: 'Mi Portfolio' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Mi portfolio' })).toBeInTheDocument();
     expect(screen.queryByText('Inicio de AlToque')).not.toBeInTheDocument();
     expect(screen.queryByLabelText('Fotos')).not.toBeInTheDocument();
   });
@@ -216,22 +221,32 @@ describe('MyPortfolioPage', () => {
     expect(await screen.findByText('Trabajo eliminado correctamente.')).toBeInTheDocument();
   });
 
-  it('confirma la eliminación de una foto', async () => {
+  it('confirma la eliminación de una foto desde el gestor de fotos', async () => {
     const result = createHookResult({ works });
     mockedUseMyPortfolio.mockReturnValue(result);
 
     renderPage();
 
-    fireEvent.click(screen.getAllByRole('button', { name: 'Eliminar foto' })[0]);
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Gestionar fotos de Trabajo uno' }),
+    );
 
-    const dialog = screen.getByRole('dialog', { name: 'Eliminar foto' });
-    expect(within(dialog).getByText(/foto 1/)).toBeInTheDocument();
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Eliminar' }));
+    const photosDialog = screen.getByRole('dialog', { name: 'Fotos de Trabajo uno' });
+    fireEvent.click(
+      within(photosDialog).getAllByRole('button', { name: 'Eliminar foto' })[0],
+    );
+
+    const confirmDialog = screen.getByRole('dialog', { name: 'Eliminar foto' });
+    expect(within(confirmDialog).getByText(/foto 1/)).toBeInTheDocument();
+    fireEvent.click(within(confirmDialog).getByRole('button', { name: 'Eliminar' }));
 
     await waitFor(() =>
       expect(result.deletePhoto).toHaveBeenCalledWith(works[0].id, works[0].photos[0].id),
     );
     expect(await screen.findByText('Foto eliminada correctamente.')).toBeInTheDocument();
+    expect(
+      screen.getByRole('dialog', { name: 'Fotos de Trabajo uno' }),
+    ).toBeInTheDocument();
   });
 
   it('conecta la creación de un trabajo con el hook', async () => {
@@ -257,17 +272,15 @@ describe('MyPortfolioPage', () => {
     expect(await screen.findByText('Trabajo creado correctamente.')).toBeInTheDocument();
   });
 
-  it('conecta la edición de textos de un trabajo con el hook', async () => {
+  it('conecta la edición del título de un trabajo con el hook', async () => {
     const result = createHookResult({ works });
     mockedUseMyPortfolio.mockReturnValue(result);
 
     renderPage();
 
-    fireEvent.click(screen.getAllByRole('button', { name: 'Editar textos' })[0]);
-    fireEvent.change(screen.getByLabelText('Título'), {
-      target: { value: 'Título actualizado' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+    const titleInput = screen.getAllByLabelText('Título')[0];
+    fireEvent.change(titleInput, { target: { value: 'Título actualizado' } });
+    fireEvent.blur(titleInput);
 
     await waitFor(() =>
       expect(result.updateWork).toHaveBeenCalledWith(works[0].id, {
@@ -278,15 +291,34 @@ describe('MyPortfolioPage', () => {
     expect(await screen.findByText('Textos actualizados correctamente.')).toBeInTheDocument();
   });
 
-  it('conecta el reordenamiento de trabajos con los botones de mover', async () => {
+  it('conecta la edición de la descripción de un trabajo con el hook', async () => {
     const result = createHookResult({ works });
     mockedUseMyPortfolio.mockReturnValue(result);
 
     renderPage();
 
-    fireEvent.click(
-      screen.getAllByRole('button', { name: 'Mover trabajo a la derecha' })[0],
+    fireEvent.click(screen.getAllByRole('button', { name: 'Editar textos' })[0]);
+    fireEvent.change(screen.getByLabelText('Descripción'), {
+      target: { value: 'Nueva descripción' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    await waitFor(() =>
+      expect(result.updateWork).toHaveBeenCalledWith(works[0].id, {
+        title: null,
+        description: 'Nueva descripción',
+      }),
     );
+  });
+
+  it('conecta el reordenamiento de trabajos con el menú Mover', async () => {
+    const result = createHookResult({ works });
+    mockedUseMyPortfolio.mockReturnValue(result);
+
+    renderPage();
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Mover trabajo' })[0]);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Mover a la derecha' }));
 
     await waitFor(() =>
       expect(result.reorderWorks).toHaveBeenCalledWith([works[1].id, works[0].id]),
@@ -294,17 +326,22 @@ describe('MyPortfolioPage', () => {
     expect(await screen.findByText('Orden de trabajos actualizado correctamente.')).toBeInTheDocument();
   });
 
-  it('conecta el alta de una foto al trabajo con el hook', async () => {
+  it('conecta el alta de una foto al trabajo desde el gestor', async () => {
     const result = createHookResult({ works });
     mockedUseMyPortfolio.mockReturnValue(result);
 
     renderPage();
 
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Gestionar fotos de Trabajo uno' }),
+    );
+    const photosDialog = screen.getByRole('dialog', { name: 'Fotos de Trabajo uno' });
+
     const file = new File(['contenido'], 'foto.jpg', { type: 'image/jpeg' });
-    fireEvent.change(screen.getAllByLabelText('Agregar foto al trabajo')[0], {
+    fireEvent.change(within(photosDialog).getByLabelText('Agregar foto al trabajo'), {
       target: { files: [file] },
     });
-    fireEvent.click(screen.getAllByRole('button', { name: 'Agregar foto' })[0]);
+    fireEvent.click(within(photosDialog).getByRole('button', { name: 'Agregar foto' }));
 
     await waitFor(() =>
       expect(result.addPhoto).toHaveBeenCalledWith(works[0].id, { file }),
@@ -312,14 +349,18 @@ describe('MyPortfolioPage', () => {
     expect(await screen.findByText('Foto agregada correctamente.')).toBeInTheDocument();
   });
 
-  it('conecta el reordenamiento de fotos con los botones de mover', async () => {
+  it('conecta el reordenamiento de fotos desde el gestor', async () => {
     const result = createHookResult({ works });
     mockedUseMyPortfolio.mockReturnValue(result);
 
     renderPage();
 
     fireEvent.click(
-      screen.getAllByRole('button', { name: 'Mover foto a la derecha' })[0],
+      screen.getByRole('button', { name: 'Gestionar fotos de Trabajo uno' }),
+    );
+    const photosDialog = screen.getByRole('dialog', { name: 'Fotos de Trabajo uno' });
+    fireEvent.click(
+      within(photosDialog).getAllByRole('button', { name: 'Mover foto a la derecha' })[0],
     );
 
     await waitFor(() =>

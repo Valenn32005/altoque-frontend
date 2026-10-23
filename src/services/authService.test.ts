@@ -116,6 +116,28 @@ describe('authService · loginWithGoogle', () => {
     );
   });
 
+  it('mapea GOOGLE_INVALID_TOKEN a un mensaje de token vencido', async () => {
+    mockPost.mockRejectedValueOnce(
+      buildHttpError(403, { code: 'GOOGLE_INVALID_TOKEN', message: 'Token de Google inválido' }),
+    );
+
+    await expect(authService.loginWithGoogle({ idToken: 'token' })).rejects.toMatchObject({
+      status: 403,
+      message: AUTH_MESSAGES.googleInvalidToken,
+    });
+  });
+
+  it('mapea GOOGLE_NOT_CONFIGURED a un mensaje de entorno no disponible', async () => {
+    mockPost.mockRejectedValueOnce(
+      buildHttpError(503, { code: 'GOOGLE_NOT_CONFIGURED', message: 'Google no configurado' }),
+    );
+
+    await expect(authService.loginWithGoogle({ idToken: 'token' })).rejects.toMatchObject({
+      status: 503,
+      message: AUTH_MESSAGES.googleUnavailable,
+    });
+  });
+
   it('mapea un fallo de red a feedback de conexión', async () => {
     mockPost.mockRejectedValueOnce(buildNetworkError());
 

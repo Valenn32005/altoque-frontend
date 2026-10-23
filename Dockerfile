@@ -11,12 +11,14 @@ COPY . .
 RUN npm run build
 
 # Stage 2: Serve with Nginx
+# Usamos nginx:alpine sin el entrypoint automático de templates
 FROM nginx:alpine
 COPY --from=build /app/dist /usr/share/nginx/html
-# Copia la plantilla de configuración de nginx
-COPY nginx.conf.template /etc/nginx/templates/default.conf.template
-# nginx.conf fijo para Docker Compose local (hostname altoque-backend)
+# Plantilla con ${BACKEND_URL} para Render
+COPY nginx.conf.template /nginx.conf.template
+# Config por defecto para Docker Compose local (resuelve altoque-backend por red interna)
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 EXPOSE 80
-# Si se define BACKEND_URL, reemplaza la plantilla; si no, usa nginx.conf fijo
-CMD ["/bin/sh", "-c", "if [ -n \"$BACKEND_URL\" ]; then envsubst '$BACKEND_URL' < /etc/nginx/templates/default.conf.template > /etc/nginx/conf.d/default.conf; fi && nginx -g 'daemon off;'"]
+# En Render: BACKEND_URL está seteado → se procesa la plantilla y sobreescribe el default.
+# En Docker Compose local: BACKEND_URL no está seteado → se usa nginx.conf fijo.
+CMD ["/bin/sh", "-c", "if [ -n \"$BACKEND_URL\" ]; then envsubst '$BACKEND_URL' < /nginx.conf.template > /etc/nginx/conf.d/default.conf; fi && nginx -g 'daemon off;'"]

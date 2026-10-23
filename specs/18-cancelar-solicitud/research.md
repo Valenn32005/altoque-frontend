@@ -67,7 +67,7 @@ El front no intenta cancelar cotizaciones ni reembolsar pagos. Esos efectos los 
 
 ### Rationale
 - Mantener la separación de responsabilidades y no simular en el cliente operaciones financieras.
-- El mensaje de éxito del listado refleja el aviso a profesionales, pero la baja real de cotizaciones/pagos queda pendiente en el backend.
+- El mensaje de éxito del listado solo confirma la cancelación; la baja real de cotizaciones/pagos queda a cargo de los puertos del backend (hoy implementados con logging).
 
 ### Alternatives considered
 - **Llamadas adicionales del front a cotizaciones/pagos**: descartadas; no existen endpoints públicos para esas operaciones y rompería la transaccionalidad.

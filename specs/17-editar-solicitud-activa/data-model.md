@@ -21,10 +21,10 @@ export interface UpdateServiceRequestRequest {
 | Estado | ¿Editable en el front? | Comportamiento del listado |
 |---|---|---|
 | `OPEN` | Sí | Acción Editar → `/solicitudes/:id/editar` |
-| `IN_QUOTATION` | Sí | Acción Editar; la notificación a profesionales la realiza el backend |
-| `HIRED` | No | Sin acción editable + hint "ya no puede editarse..." |
-| `COMPLETED` | No | Idem |
-| `CANCELLED` | No | Idem |
+| `IN_QUOTATION` | Sí | Acción Editar; el backend invoca el puerto de notificación (hoy logging) |
+| `HIRED` | No | Sin acción editable + hint de cotización aceptada/trabajo avanzado |
+| `COMPLETED` | No | Sin acción editable + hint de solicitud completada |
+| `CANCELLED` | No | Sin acción editable + hint de solicitud cancelada |
 
 ```typescript
 // src/utils/solicitudStatus.ts — espejo de ServiceRequestServiceImpl.NON_EDITABLE_STATUSES

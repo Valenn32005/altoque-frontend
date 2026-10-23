@@ -64,6 +64,7 @@ function renderPage() {
       <AuthProvider>
         <LoginPage />
         <Routes>
+          <Route path="/" element={<p>marcador-home</p>} />
           <Route path={DASHBOARD_PATH} element={<p>marcador-dashboard</p>} />
         </Routes>
       </AuthProvider>
@@ -120,5 +121,65 @@ describe('LoginPage', () => {
       email: 'usuario@ejemplo.com',
       password: 'Password123#',
     });
+  });
+
+  it('renderiza la estructura modal accesible con role="dialog"', async () => {
+    mockAuthService.getStoredSession.mockReturnValue(null);
+
+    renderPage();
+
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toBeInTheDocument();
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(dialog).toHaveAttribute('aria-labelledby', 'login-title');
+    expect(screen.getByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
+  });
+
+  it('navega a "/" al hacer clic en el botón "×" de cerrar', async () => {
+    mockAuthService.getStoredSession.mockReturnValue(null);
+
+    renderPage();
+
+    const closeButton = await screen.findByRole('button', { name: /Cerrar/i });
+    fireEvent.click(closeButton);
+
+    expect(await screen.findByText('marcador-home')).toBeInTheDocument();
+  });
+
+  it('navega a "/" al presionar la tecla Escape', async () => {
+    mockAuthService.getStoredSession.mockReturnValue(null);
+
+    renderPage();
+
+    await screen.findByRole('dialog');
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(await screen.findByText('marcador-home')).toBeInTheDocument();
+  });
+
+  it('navega a "/" al hacer clic en el overlay exterior', async () => {
+    mockAuthService.getStoredSession.mockReturnValue(null);
+
+    const { container } = renderPage();
+
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toBeInTheDocument();
+
+    const overlay = container.firstElementChild as HTMLElement;
+    fireEvent.click(overlay);
+
+    expect(await screen.findByText('marcador-home')).toBeInTheDocument();
+  });
+
+  it('no cierra el modal si se hace clic dentro del contenedor', async () => {
+    mockAuthService.getStoredSession.mockReturnValue(null);
+
+    renderPage();
+
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(dialog);
+
+    expect(screen.queryByText('marcador-home')).not.toBeInTheDocument();
+    expect(dialog).toBeInTheDocument();
   });
 });

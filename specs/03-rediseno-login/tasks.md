@@ -50,11 +50,11 @@
 
 **Checkpoint**: `npm run typecheck` y `npm test src/pages/LoginPage.test.tsx` en verde. El diálogo se descarta correctamente retornando a `/`.
 
-- [ ] T004 [US1] Implementar diálogo modal centrado, backdrop y listeners de cierre en `src/pages/LoginPage.tsx`.
+- [x] T004 [US1] Implementar diálogo modal centrado, backdrop y listeners de cierre en `src/pages/LoginPage.tsx`.
   - **Detalle**: Reestructurar el componente para renderizar un overlay fijo `.lbk` (`fixed inset-0 bg-black/55 backdrop-blur-[2px] z-50`) y el contenedor de diálogo centrado (`fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] max-w-[calc(100%-32px)] max-h-[calc(100%-32px)] overflow-y-auto rounded-[20px] bg-white p-8 shadow-[0_24px_60px_rgba(0,0,0,0.3)] z-60`). Agregar atributos de accesibilidad `role="dialog"`, `aria-modal="true"` y `aria-labelledby`. Incorporar botón de cierre con cruz `"×"` en la esquina superior derecha (`aria-label="Cerrar"`). Manejar descarte navegando a `'/'`: clic en la cruz, clic en el backdrop exterior y evento `keydown` con `key === 'Escape'`. En un efecto de ciclo de vida (`useEffect`), aplicar `document.body.style.overflow = 'hidden'` al montar y restaurarlo al desmontar. Preservar la redirección automática a `/dashboard` si el usuario ya cuenta con sesión activa (FR-014).
   - **Commit sugerido**: `feat(auth): redesign loginpage as accessible modal dialog with backdrop and escape dismiss`
 
-- [ ] T005 [US1] [US3] Actualizar y ampliar suite de pruebas en `src/pages/LoginPage.test.tsx`.
+- [x] T005 [US1] [US3] Actualizar y ampliar suite de pruebas en `src/pages/LoginPage.test.tsx`.
   - **Detalle**: Actualizar la suite para verificar la estructura del diálogo modal: presencia de `role="dialog"`, botón de cierre `"×"`, botón de Google OAuth y botón `"Ingresar"`. Validar que al hacer clic en el botón de cerrar `"×"`, al hacer clic en el backdrop exterior o al presionar la tecla `Escape`, se dispare la navegación a `'/'`. Preservar y verificar las pruebas existentes de redirección automática si ya hay sesión activa (FR-014) y navegación al Dashboard tras un submit exitoso.
   - **Commit sugerido**: `test(auth): add modal layout and dismissal test cases in loginpage`
 

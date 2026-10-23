@@ -65,7 +65,7 @@ El backend devuelve el `ServiceRequestDTO` completo:
 
 ### Errores
 
-- **400**: motivo vacío o inválido. Mensajes del backend: "El motivo de cancelación es obligatorio." / "El motivo de cancelación seleccionado no es válido.".
+- **400**: motivo vacío o inválido. Si se envía vacío, el handler genérico responde `Validation failed` con el detalle `cancel_reason: El motivo de cancelación es obligatorio`; un código fuera del enum devuelve "El motivo de cancelación seleccionado no es válido.".
 - **404**: solicitud inexistente o ajena. Mensaje por defecto del front: "La solicitud solicitada no existe.".
 - **409**: estado no cancelable. Mensaje del backend: "La solicitud tiene una cotización aceptada o el trabajo avanzó: ya no puede cancelarse.".
 - **Fallo de red / 5xx**: "No se pudo conectar con el servidor." / "Ocurrió un error en el servidor.".

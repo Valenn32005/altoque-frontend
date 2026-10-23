@@ -28,7 +28,7 @@ Implementar la edición de solicitudes activas del cliente sobre las piezas de l
 
 1. **Service + reglas**: extender `solicitudService` (`listMy`, `getMy`, `update`) y agregar `solicitudStatus.ts` con `isEditableStatus`, labels y estilos de badge.
 2. **Hooks**: `useMisSolicitudes`, `useSolicitudDetail`, `useUpdateSolicitud` (estado de páginas y bloqueo de doble envío).
-3. **Listado**: `MisSolicitudesPage` con orden descendente, badges, oficio/ubicación/fecha/fotos, acción de edición condicionada a `isEditableStatus` y `data-testid="not-editable-hint"` para estados no editables.
+3. **Listado**: `MisSolicitudesPage` respetando el orden descendente que devuelve el backend, badges, oficio/ubicación/fecha/fotos, acción de edición condicionada a `isEditableStatus` y `data-testid="not-editable-hint"` para estados no editables.
 4. **Edición**: `EditSolicitudPage` con `SolicitudForm` precargado (`initialValues` + `existingPhotos`), gestión de "conservar fotos" (`photos: null`) vs. reemplazo, aviso "Cambios guardados", mensajes 409/404 y acceso "Volver" (`data-testid="back-to-requests"`).
 5. **Rutas**: registro en `App.tsx` (`/solicitudes`, `/solicitudes/:id/editar` bajo `ProtectedRoute` + `DashboardLayout`), CTAs de entrada desde Dashboard.
 6. **Tests**: suites de servicio, hooks y páginas con Vitest + RTL.

@@ -21,4 +21,4 @@
 ## Phase 4: Verificación
 
 - [x] T008 Verificar suite completa: `npm run test`, `npm run typecheck`, `npm run build` (build con paridad visual de la página bajo dashboard)
-- [x] T009 Smoke manual con backend local: publicar con/sin oficio y con/sin fotos; verificar 201 y redirect a confirmación.
+- [x] T009 Smoke manual con backend local: publicar con/sin oficio y con/sin fotos; verificar 201 y el estado de confirmación (sin redirección automática).

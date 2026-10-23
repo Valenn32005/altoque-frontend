@@ -110,10 +110,10 @@ describe('LoginPage', () => {
     fireEvent.change(await screen.findByLabelText(/Correo electrónico/i), {
       target: { value: 'usuario@ejemplo.com' },
     });
-    fireEvent.change(screen.getByLabelText(/Contraseña/i), {
+    fireEvent.change(screen.getByPlaceholderText('••••••••'), {
       target: { value: 'Password123#' },
     });
-    fireEvent.click(screen.getByRole('button', { name: /Iniciar Sesión/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Ingresar/i }));
 
     expect(await screen.findByText('marcador-dashboard')).toBeInTheDocument();
     expect(mockAuthService.login).toHaveBeenCalledWith({

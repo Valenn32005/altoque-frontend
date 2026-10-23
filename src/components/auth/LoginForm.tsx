@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { authService } from '../../services/authService';
 import {
@@ -28,6 +29,7 @@ export function LoginForm({ onSuccess, initialEmail = '' }: LoginFormProps) {
 
   const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<LoginFormErrors>({});
   const [feedback, setFeedback] = useState<StatusFeedback>(IDLE_FEEDBACK);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -175,7 +177,7 @@ export function LoginForm({ onSuccess, initialEmail = '' }: LoginFormProps) {
       <Input
         id="login-password"
         label="Contraseña"
-        type="password"
+        type={showPassword ? 'text' : 'password'}
         autoComplete="current-password"
         placeholder="••••••••"
         required
@@ -190,6 +192,16 @@ export function LoginForm({ onSuccess, initialEmail = '' }: LoginFormProps) {
         onBlur={(event) => revalidateField('password', event.target.value)}
       />
 
+      <label className="showpw">
+        <input
+          type="checkbox"
+          id="login-show-password"
+          checked={showPassword}
+          onChange={(event) => setShowPassword(event.target.checked)}
+        />
+        Mostrar contraseña
+      </label>
+
       {errors.general && (
         <p role="alert" className="text-xs font-medium text-red-600">
           {errors.general}
@@ -198,17 +210,25 @@ export function LoginForm({ onSuccess, initialEmail = '' }: LoginFormProps) {
 
       <Button
         type="submit"
+        variant="brand"
         size="lg"
         className="w-full"
         isLoading={isSubmitting}
         disabled={isSubmitting}
       >
-        {isSubmitting ? 'Ingresando...' : 'Iniciar Sesión'}
+        {isSubmitting ? 'Ingresando...' : 'Ingresar'}
       </Button>
 
       {isResendingVerification && (
         <p className="text-center text-xs text-gray-500">Reenviando correo de activación...</p>
       )}
+
+      <p className="text-center text-sm text-brand-muted">
+        ¿No tenés una cuenta?{' '}
+        <Link to="/registro" className="font-bold text-brand-blue underline hover:opacity-80">
+          Registrate
+        </Link>
+      </p>
     </form>
   );
 }

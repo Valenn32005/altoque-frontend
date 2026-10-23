@@ -34,11 +34,11 @@
 
 **Checkpoint**: `npm run typecheck` y `npm test src/components/auth/LoginForm.test.tsx` en verde con todas las validaciones de cliente y respuestas de red operativas.
 
-- [ ] T002 [US2] Implementar nuevos controles visuales, checkbox de alternancia y pie en `src/components/auth/LoginForm.tsx`.
+- [x] T002 [US2] Implementar nuevos controles visuales, checkbox de alternancia y pie en `src/components/auth/LoginForm.tsx`.
   - **Detalle**: Incorporar el estado local `const [showPassword, setShowPassword] = useState(false)`. Vincular el input de contraseña a `type={showPassword ? 'text' : 'password'}`. Añadir el checkbox `<label className="showpw"><input type="checkbox" ... /> Mostrar contraseña</label>` con estilos de token (`text-brand-muted`, `accent-color: var(--cred, #178052)`). Actualizar el botón principal de submit con clases Tailwind de marca: color verde `#178052` (`bg-brand-green hover:bg-brand-green-dark`), altura `52px`, texto en reposo `"Ingresar"` y en carga `"Ingresando..."`. Agregar al pie del formulario la línea de texto: `¿No tenés una cuenta?` con enlace hacia `/registro`. Preservar intacta la lógica de `validateLoginForm`, `useAuth`, feedback de errores (401, 403, 429, red) y reenvío de activación.
   - **Commit sugerido**: `feat(auth): update login form with v2 styling, show password toggle and register link`
 
-- [ ] T003 [US2] Actualizar selectores y ampliar cobertura en `src/components/auth/LoginForm.test.tsx`.
+- [x] T003 [US2] Actualizar selectores y ampliar cobertura en `src/components/auth/LoginForm.test.tsx`.
   - **Detalle**: Actualizar las consultas del botón de submit que buscaban `/Iniciar Sesión/i` para buscar `/Ingresar/i` (o `/Ingresar|Iniciar Sesión/i`). Añadir test que valide la alternancia de visibilidad de la contraseña: escribir en el input, verificar `type="password"`, marcar el checkbox "Mostrar contraseña", verificar que cambia a `type="text"`, desmarcar y verificar retorno a `type="password"`. Añadir test que verifique la presencia del enlace/texto de registro al pie. Comprobar que los 18 tests existentes de validación cliente y manejo de errores continúan pasando.
   - **Commit sugerido**: `test(auth): update submit button selector and add show-password test cases in loginform`
 

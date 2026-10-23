@@ -2,6 +2,7 @@ import {
   BrowserRouter,
   Link,
   Navigate,
+  Outlet,
   Route,
   Routes,
   useLocation,
@@ -63,13 +64,20 @@ function RootRoute() {
     return <Navigate to={DASHBOARD_PATH} replace />;
   }
 
-  return <HomePage />;
+  return (
+    <>
+      <HomePage />
+      <Outlet />
+    </>
+  );
 }
 
 export function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<RootRoute />} />
+      <Route path="/" element={<RootRoute />}>
+        <Route path="login" element={<LoginPage />} />
+      </Route>
       <Route
         path={DASHBOARD_PATH}
         element={
@@ -78,7 +86,6 @@ export function AppRoutes() {
           </ProtectedRoute>
         }
       />
-      <Route path="/login" element={<LoginPage />} />
       <Route path="/registro" element={<RegisterPage />} />
       <Route path="/registro/cliente" element={<ClientRegisterPage />} />
       <Route path="/registro/profesional" element={<ProfessionalRegisterPage />} />
@@ -110,7 +117,7 @@ export function AppRoutes() {
 
 function AppLayout() {
   const location = useLocation();
-  const isHome = location.pathname === '/';
+  const isHome = location.pathname === '/' || location.pathname === '/login';
   const isDashboard =
     location.pathname === DASHBOARD_PATH ||
     location.pathname.startsWith(`${DASHBOARD_PATH}/`);

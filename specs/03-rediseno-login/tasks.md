@@ -21,7 +21,7 @@
 
 **Checkpoint**: `npm run typecheck` y `npm test` en verde. Acceder a `/login` renderiza `HomePage` como fondo y monta el contenedor hijo a través de `<Outlet />`.
 
-- [ ] T001 [US1] Configurar modal routing con `<Outlet />` y adaptar contenedor en `src/App.tsx`.
+- [x] T001 [US1] Configurar modal routing con `<Outlet />` y adaptar contenedor en `src/App.tsx`.
   - **Detalle**: En `RootRoute`, renderizar `<HomePage />` y debajo `<Outlet />` cuando el usuario no esté autenticado. En `AppRoutes`, anidar `/login` como ruta hija de `/` (`<Route path="/" element={<RootRoute />}><Route path="login" element={<LoginPage />} /></Route>`). En `AppLayout`, actualizar la condición `isHome` a `location.pathname === '/' || location.pathname === '/login'` para que la portada mantenga el ancho completo `w-full overflow-x-hidden` sin la restricción `max-w-7xl px-4 py-8`.
   - **Tests**: Verificar que las rutas existentes (`/`, `/registro`, etc.) y los tests que consumen `App.tsx` sigan compilando y pasando (`npm test`).
   - **Commit sugerido**: `feat(routing): enable modal routing for login over homepage`

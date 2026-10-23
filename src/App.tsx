@@ -114,8 +114,9 @@ function AppLayout() {
   const isDashboard =
     location.pathname === DASHBOARD_PATH ||
     location.pathname.startsWith(`${DASHBOARD_PATH}/`);
+  const isPortfolio = location.pathname === '/mi-portfolio';
 
-  if (isDashboard) {
+  if (isDashboard || isPortfolio) {
     return <AppRoutes />;
   }
 

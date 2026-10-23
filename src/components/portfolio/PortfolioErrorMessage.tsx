@@ -1,4 +1,4 @@
-import { Button } from '../ui/Button';
+import { AlertCircle } from 'lucide-react';
 import type { PortfolioErrorCode, PortfolioUiError } from '../../types/portfolio';
 
 export interface PortfolioErrorMessageProps {
@@ -32,13 +32,18 @@ export function PortfolioErrorMessage({ error, onRetry }: PortfolioErrorMessageP
   return (
     <div
       role="alert"
-      className="flex flex-col gap-3 rounded-card border border-red-200 bg-red-50 p-4 text-red-900 sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-[10px] bg-brand-red-tint px-4 py-3 text-sm font-medium text-[#B42318]"
     >
-      <p className="text-sm font-medium">{message}</p>
+      <AlertCircle className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
+      <p className="min-w-0 flex-1">{message}</p>
       {onRetry && (
-        <Button variant="outline" size="sm" onClick={onRetry}>
+        <button
+          type="button"
+          onClick={onRetry}
+          className="font-semibold underline underline-offset-2 hover:text-[#912018]"
+        >
           Reintentar
-        </Button>
+        </button>
       )}
     </div>
   );

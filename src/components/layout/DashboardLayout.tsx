@@ -14,6 +14,16 @@ import { useAuth } from '../../hooks/useAuth';
 
 interface DashboardLayoutProps {
   children: ReactNode;
+  /**
+   * Texto del buscador de la topbar. Si se omite se conserva el comportamiento
+   * del Dashboard (visible solo para clientes). `null` lo oculta siempre.
+   */
+  searchPlaceholder?: string | null;
+  /**
+   * Fuerza la identidad visual de la barra lateral. Por defecto se deduce del
+   * rol de la sesión.
+   */
+  variant?: 'auto' | 'professional' | 'client';
 }
 
 function getInitials(fullName: string) {
@@ -27,10 +37,20 @@ function getInitials(fullName: string) {
  * clientes y azul para profesionales. El buscador de oficios solo se muestra
  * en la experiencia de cliente.
  */
-export function DashboardLayout({ children }: DashboardLayoutProps) {
+export function DashboardLayout({
+  children,
+  searchPlaceholder,
+  variant = 'auto',
+}: DashboardLayoutProps) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const isProfessional = user?.role === 'PROFESSIONAL';
+  const isProfessional =
+    variant === 'professional' ||
+    (variant === 'auto' && user?.role === 'PROFESSIONAL');
+  const shouldShowSearch =
+    searchPlaceholder === undefined ? !isProfessional : searchPlaceholder !== null;
+  const resolvedSearchPlaceholder =
+    searchPlaceholder ?? 'Buscar profesionales por oficio';
   const sidebarTheme = isProfessional ? 'bg-brand-blue' : 'bg-brand-green';
   const brandTheme = isProfessional ? 'text-brand-blue' : 'text-brand-green';
   const brandHoverTheme = isProfessional
@@ -180,7 +200,11 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <header className="flex h-16 flex-shrink-0 items-center justify-between border-b border-brand-line bg-white px-4 sm:px-6">
-          <div className="flex max-w-md flex-1 items-center gap-3 sm:gap-4">
+          <div
+            className={`flex flex-1 items-center gap-3 sm:gap-4 ${
+              searchPlaceholder === undefined ? 'max-w-md' : 'max-w-[36rem]'
+            }`}
+          >
             <button
               type="button"
               onClick={() => navigate(-1)}
@@ -189,7 +213,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             >
               <ArrowLeft size={17} aria-hidden="true" />
             </button>
-            {!isProfessional && (
+            {shouldShowSearch && (
               <div className="relative flex-1">
                 <Search
                   size={16}
@@ -198,8 +222,8 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                 />
                 <input
                   type="search"
-                  placeholder="Buscar profesionales por oficio"
-                  aria-label="Buscar profesionales por oficio"
+                  placeholder={resolvedSearchPlaceholder}
+                  aria-label={resolvedSearchPlaceholder}
                   className="w-full rounded-full border border-transparent bg-slate-100 py-2.5 pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-slate-300"
                 />
               </div>

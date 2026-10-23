@@ -1,15 +1,19 @@
-import { useId, useRef, useState } from 'react';
-import type { ChangeEvent, FormEvent } from 'react';
-import { ChevronLeft, ChevronRight, ImageOff, Pencil, Plus, Trash2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import type { KeyboardEvent } from 'react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  GripVertical,
+  ImageOff,
+  Pencil,
+  Trash2,
+} from 'lucide-react';
 import { Button } from '../ui/Button';
-import { PortfolioPhotoCard } from './PortfolioPhotoCard';
-import type { PortfolioPhoto, PortfolioWork } from '../../types/professional';
+import type { PortfolioWork } from '../../types/professional';
 import type { UpdatePortfolioWorkRequest } from '../../types/portfolio';
 import {
-  MAX_PHOTOS_PER_WORK,
   MAX_TEXT_LENGTH,
   normalizePortfolioText,
-  validatePortfolioFile,
   validatePortfolioText,
 } from '../../utils/portfolioValidation';
 
@@ -25,11 +29,7 @@ export interface PortfolioWorkCardProps {
   readonly onDeleteRequest: (work: PortfolioWork) => void;
   readonly onMoveLeft: (workId: string) => void;
   readonly onMoveRight: (workId: string) => void;
-  readonly onAddPhoto: (workId: string, file: File) => Promise<boolean>;
-  readonly onDeletePhotoRequest: (work: PortfolioWork, photo: PortfolioPhoto) => void;
-  readonly onMovePhotoLeft: (workId: string, photoId: string) => void;
-  readonly onMovePhotoRight: (workId: string, photoId: string) => void;
-  readonly onError: (message: string) => void;
+  readonly onManagePhotos: (work: PortfolioWork) => void;
 }
 
 function buildFieldPayload(
@@ -55,347 +55,323 @@ export function PortfolioWorkCard({
   onDeleteRequest,
   onMoveLeft,
   onMoveRight,
-  onAddPhoto,
-  onDeletePhotoRequest,
-  onMovePhotoLeft,
-  onMovePhotoRight,
-  onError,
+  onManagePhotos,
 }: PortfolioWorkCardProps) {
-  const [isEditing, setIsEditing] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [isAddingPhoto, setIsAddingPhoto] = useState(false);
-  const [draftTitle, setDraftTitle] = useState(work.title ?? '');
-  const [draftDescription, setDraftDescription] = useState(work.description ?? '');
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [titleDraft, setTitleDraft] = useState(work.title ?? '');
+  const [descriptionDraft, setDescriptionDraft] = useState(work.description ?? '');
+  const [isEditingDescription, setIsEditingDescription] = useState(false);
+  const [isSavingTitle, setIsSavingTitle] = useState(false);
+  const [isSavingDescription, setIsSavingDescription] = useState(false);
+  const [isMoveMenuOpen, setIsMoveMenuOpen] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [hasImageError, setHasImageError] = useState(false);
 
-  const titleInputId = useId();
-  const descriptionInputId = useId();
-  const photoInputId = useId();
-  const photoInputRef = useRef<HTMLInputElement | null>(null);
-  const isInteractionBlocked = isBusy || isSaving || isAddingPhoto;
-  const displayTitle = work.title?.trim() || null;
-  const displayDescription = work.description?.trim() || null;
   const photos = [...work.photos].sort(
     (first, second) => first.displayOrder - second.displayOrder,
   );
-  const isAtPhotoLimit = photos.length >= MAX_PHOTOS_PER_WORK;
+  const coverPhoto = photos[0] ?? null;
+  const displayTitle = work.title?.trim() || null;
+  const displayDescription = work.description?.trim() || null;
+  const isInteractionBlocked = isBusy || isSavingTitle || isSavingDescription;
 
-  const startEditing = () => {
-    setDraftTitle(work.title ?? '');
-    setDraftDescription(work.description ?? '');
-    setValidationError(null);
-    setIsEditing(true);
-  };
+  useEffect(() => {
+    setTitleDraft(work.title ?? '');
+  }, [work.title]);
 
-  const cancelEditing = () => {
-    setDraftTitle(work.title ?? '');
-    setDraftDescription(work.description ?? '');
-    setValidationError(null);
-    setIsEditing(false);
-  };
+  useEffect(() => {
+    setDescriptionDraft(work.description ?? '');
+  }, [work.description]);
 
-  const handleSave = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  useEffect(() => {
+    setHasImageError(false);
+  }, [coverPhoto?.imageUrl]);
 
+  const saveTitle = async () => {
     if (isInteractionBlocked) {
       return;
     }
 
-    const titleValidation = validatePortfolioText(draftTitle);
+    const titleValidation = validatePortfolioText(titleDraft);
     if (!titleValidation.valid) {
-      const message = titleValidation.message ?? 'El título no es válido.';
-      setValidationError(message);
-      onError(message);
+      setValidationError(titleValidation.message ?? 'El título no es válido.');
       return;
     }
 
-    const descriptionValidation = validatePortfolioText(draftDescription);
-    if (!descriptionValidation.valid) {
-      const message = descriptionValidation.message ?? 'La descripción no es válida.';
-      setValidationError(message);
-      onError(message);
+    const titlePayload = buildFieldPayload(work.title, titleDraft);
+    if (titlePayload === null) {
+      setTitleDraft(work.title ?? '');
+      setValidationError(null);
       return;
     }
 
-    const payload: UpdatePortfolioWorkRequest = {
-      title: buildFieldPayload(work.title, draftTitle),
-      description: buildFieldPayload(work.description, draftDescription),
-    };
-
-    if (payload.title === null && payload.description === null) {
-      setIsEditing(false);
-      return;
-    }
-
-    setIsSaving(true);
+    setIsSavingTitle(true);
     try {
-      const success = await onUpdate(work.id, payload);
+      const success = await onUpdate(work.id, {
+        title: titlePayload,
+        description: null,
+      });
       if (success) {
-        setIsEditing(false);
-      }
-    } catch {
-      // La página muestra el error de la operación; la tarjeta conserva la edición.
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const handlePhotoChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0] ?? null;
-    setValidationError(null);
-
-    if (!file) {
-      setSelectedFile(null);
-      return;
-    }
-
-    const validation = validatePortfolioFile(file, photos.length);
-    if (!validation.valid) {
-      setSelectedFile(null);
-      event.target.value = '';
-      const message = validation.message ?? 'No se pudo validar el archivo seleccionado.';
-      setValidationError(message);
-      onError(message);
-      return;
-    }
-
-    setSelectedFile(file);
-  };
-
-  const handleAddPhoto = async () => {
-    if (!selectedFile || isAtPhotoLimit || isInteractionBlocked) {
-      return;
-    }
-
-    setIsAddingPhoto(true);
-    try {
-      const success = await onAddPhoto(work.id, selectedFile);
-      if (success) {
-        setSelectedFile(null);
         setValidationError(null);
-        if (photoInputRef.current) {
-          photoInputRef.current.value = '';
-        }
       }
     } catch {
-      onError('No se pudo agregar la foto. Intentá nuevamente.');
+      // La página muestra el error de la operación; se conserva el borrador.
     } finally {
-      setIsAddingPhoto(false);
+      setIsSavingTitle(false);
+    }
+  };
+
+  const handleTitleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      event.currentTarget.blur();
+    }
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      setTitleDraft(work.title ?? '');
+      setValidationError(null);
+      event.currentTarget.blur();
+    }
+  };
+
+  const startEditingDescription = () => {
+    setDescriptionDraft(work.description ?? '');
+    setValidationError(null);
+    setIsEditingDescription(true);
+  };
+
+  const cancelEditingDescription = () => {
+    setDescriptionDraft(work.description ?? '');
+    setValidationError(null);
+    setIsEditingDescription(false);
+  };
+
+  const saveDescription = async () => {
+    if (isInteractionBlocked) {
+      return;
+    }
+
+    const descriptionValidation = validatePortfolioText(descriptionDraft);
+    if (!descriptionValidation.valid) {
+      setValidationError(descriptionValidation.message ?? 'La descripción no es válida.');
+      return;
+    }
+
+    const descriptionPayload = buildFieldPayload(work.description, descriptionDraft);
+    if (descriptionPayload === null) {
+      setIsEditingDescription(false);
+      return;
+    }
+
+    setIsSavingDescription(true);
+    try {
+      const success = await onUpdate(work.id, {
+        title: null,
+        description: descriptionPayload,
+      });
+      if (success) {
+        setIsEditingDescription(false);
+        setValidationError(null);
+      }
+    } catch {
+      // La página muestra el error de la operación; se conserva la edición.
+    } finally {
+      setIsSavingDescription(false);
     }
   };
 
   return (
     <article
       aria-busy={isInteractionBlocked}
-      className="rounded-card border border-brand-line bg-white p-4 shadow-sm"
+      className="flex h-full flex-col rounded-[18px] border border-brand-line bg-white p-3 shadow-sm"
     >
-      {isEditing ? (
-        <form onSubmit={handleSave} className="space-y-3">
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <label htmlFor={titleInputId} className="text-sm font-semibold text-brand-ink">
-                Título
-              </label>
-              <span className="text-xs text-brand-muted">
-                {draftTitle.length}/{MAX_TEXT_LENGTH}
-              </span>
-            </div>
-            <input
-              id={titleInputId}
-              type="text"
-              value={draftTitle}
-              maxLength={MAX_TEXT_LENGTH}
-              disabled={isInteractionBlocked}
-              onChange={(event) => {
-                setDraftTitle(event.target.value);
-                setValidationError(null);
-              }}
-              className="mt-1 w-full rounded-md border border-brand-line px-3 py-2 text-sm text-brand-ink focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/20 disabled:bg-gray-50"
-            />
-          </div>
+      <button
+        type="button"
+        onClick={() => onManagePhotos(work)}
+        disabled={isInteractionBlocked}
+        aria-label={`Gestionar fotos de ${displayTitle ?? 'trabajo sin título'}`}
+        className="group relative block aspect-[16/10] w-full overflow-hidden rounded-[13px] bg-[#E9F0F7] text-left disabled:cursor-not-allowed"
+      >
+        {coverPhoto && !hasImageError ? (
+          <img
+            src={coverPhoto.imageUrl}
+            alt={`${displayTitle ?? 'Trabajo del portfolio'} - foto 1`}
+            onError={() => setHasImageError(true)}
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          />
+        ) : (
+          <span className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-brand-muted">
+            <ImageOff className="h-7 w-7" aria-hidden="true" />
+            <span className="text-[11px] font-medium">
+              {hasImageError ? 'Imagen no disponible' : 'Sin fotos'}
+            </span>
+          </span>
+        )}
 
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <label
-                htmlFor={descriptionInputId}
-                className="text-sm font-semibold text-brand-ink"
-              >
-                Descripción
-              </label>
-              <span className="text-xs text-brand-muted">
-                {draftDescription.length}/{MAX_TEXT_LENGTH}
-              </span>
-            </div>
-            <textarea
-              id={descriptionInputId}
-              value={draftDescription}
-              maxLength={MAX_TEXT_LENGTH}
-              rows={2}
-              disabled={isInteractionBlocked}
-              onChange={(event) => {
-                setDraftDescription(event.target.value);
-                setValidationError(null);
-              }}
-              className="mt-1 w-full rounded-md border border-brand-line px-3 py-2 text-sm text-brand-ink focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/20 disabled:bg-gray-50"
-            />
-          </div>
+        {photos.length > 0 && (
+          <span className="absolute bottom-2 right-2 rounded-full bg-slate-900/65 px-2 py-0.5 text-[10px] font-semibold text-white">
+            {photos.length === 1 ? '1 foto' : `${photos.length} fotos`}
+          </span>
+        )}
 
-          <div className="flex gap-2">
-            <Button type="submit" size="sm" isLoading={isSaving} disabled={isInteractionBlocked}>
-              Guardar
-            </Button>
+        <span className="absolute inset-0 flex items-center justify-center bg-brand-blue/0 opacity-0 transition-all group-hover:bg-brand-blue/45 group-hover:opacity-100 group-focus-visible:bg-brand-blue/45 group-focus-visible:opacity-100">
+          <span className="rounded-full bg-white px-3 py-1.5 text-xs font-bold text-brand-blue">
+            Gestionar fotos
+          </span>
+        </span>
+      </button>
+
+      <div className="mt-2.5">
+        <input
+          type="text"
+          value={titleDraft}
+          maxLength={MAX_TEXT_LENGTH}
+          disabled={isInteractionBlocked}
+          aria-label="Título"
+          placeholder="Sin título"
+          onChange={(event) => {
+            setTitleDraft(event.target.value);
+            setValidationError(null);
+          }}
+          onBlur={() => {
+            void saveTitle();
+          }}
+          onKeyDown={handleTitleKeyDown}
+          className="w-full rounded-[10px] border border-brand-line bg-white px-3 py-2 text-sm font-medium text-brand-ink placeholder:text-brand-muted focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/20 disabled:bg-gray-50"
+        />
+        {!isEditingDescription && displayDescription && (
+          <p className="mt-1 truncate px-1 text-xs text-brand-muted" title={displayDescription}>
+            {displayDescription}
+          </p>
+        )}
+      </div>
+
+      {isEditingDescription && (
+        <div className="mt-2 space-y-2 rounded-[12px] bg-brand-ice p-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor={`description-${work.id}`} className="text-xs font-semibold text-brand-ink">
+              Descripción
+            </label>
+            <span className="text-[11px] text-brand-muted">
+              {descriptionDraft.length}/{MAX_TEXT_LENGTH}
+            </span>
+          </div>
+          <textarea
+            id={`description-${work.id}`}
+            value={descriptionDraft}
+            maxLength={MAX_TEXT_LENGTH}
+            rows={2}
+            disabled={isInteractionBlocked}
+            aria-label="Descripción"
+            onChange={(event) => {
+              setDescriptionDraft(event.target.value);
+              setValidationError(null);
+            }}
+            className="w-full rounded-[8px] border border-brand-line px-2.5 py-1.5 text-xs text-brand-ink focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/20 disabled:bg-gray-50"
+          />
+          <div className="flex justify-end gap-2">
             <Button
               type="button"
               size="sm"
               variant="outline"
               disabled={isInteractionBlocked}
-              onClick={cancelEditing}
+              onClick={cancelEditingDescription}
             >
               Cancelar
             </Button>
-          </div>
-        </form>
-      ) : (
-        <header className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            {displayTitle ? (
-              <h3 className="font-heading text-lg font-bold text-brand-ink">
-                {displayTitle}
-              </h3>
-            ) : (
-              <h3 className="font-heading text-lg font-bold text-brand-muted">
-                Trabajo sin título
-              </h3>
-            )}
-            {displayDescription && (
-              <p className="mt-1 text-sm text-brand-muted">{displayDescription}</p>
-            )}
-            <p className="mt-2 text-xs font-medium text-brand-muted">
-              {photos.length}/{MAX_PHOTOS_PER_WORK} fotos
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
             <Button
               type="button"
               size="sm"
-              variant="outline"
-              className="px-2"
-              aria-label="Mover trabajo a la izquierda"
-              disabled={!canMoveLeft || isInteractionBlocked}
-              onClick={() => onMoveLeft(work.id)}
-            >
-              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              className="px-2"
-              aria-label="Mover trabajo a la derecha"
-              disabled={!canMoveRight || isInteractionBlocked}
-              onClick={() => onMoveRight(work.id)}
-            >
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
+              isLoading={isSavingDescription}
               disabled={isInteractionBlocked}
-              onClick={startEditing}
+              onClick={() => {
+                void saveDescription();
+              }}
             >
-              <Pencil className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
-              Editar textos
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="danger"
-              disabled={isInteractionBlocked}
-              onClick={() => onDeleteRequest(work)}
-            >
-              <Trash2 className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
-              Eliminar trabajo
+              Guardar
             </Button>
           </div>
-        </header>
+        </div>
       )}
 
       {validationError && (
-        <p role="alert" className="mt-3 text-sm font-medium text-red-700">
+        <p role="alert" className="mt-2 px-1 text-xs font-medium text-red-700">
           {validationError}
         </p>
       )}
 
-      <div className="mt-4">
-        {photos.length === 0 ? (
-          <div className="flex flex-col items-center rounded-mark bg-brand-ice px-4 py-6 text-center">
-            <ImageOff className="h-6 w-6 text-brand-muted" aria-hidden="true" />
-            <p className="mt-2 text-sm text-brand-muted">
-              Este trabajo todavía no tiene fotos.
-            </p>
-          </div>
-        ) : (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {photos.map((photo, index) => (
-              <PortfolioPhotoCard
-                key={photo.id}
-                photo={photo}
-                workTitle={displayTitle}
-                position={index + 1}
-                canMoveLeft={index > 0}
-                canMoveRight={index < photos.length - 1}
-                isBusy={isInteractionBlocked}
-                onDeleteRequest={(targetPhoto) => onDeletePhotoRequest(work, targetPhoto)}
-                onMoveLeft={(photoId) => onMovePhotoLeft(work.id, photoId)}
-                onMoveRight={(photoId) => onMovePhotoRight(work.id, photoId)}
-              />
-            ))}
-          </div>
-        )}
-      </div>
+      <footer className="mt-auto flex items-center justify-between gap-1 pt-2.5">
+        <div className="relative">
+          <button
+            type="button"
+            aria-label="Mover trabajo"
+            aria-haspopup="menu"
+            aria-expanded={isMoveMenuOpen}
+            disabled={isInteractionBlocked}
+            onClick={() => setIsMoveMenuOpen((open) => !open)}
+            className="inline-flex items-center gap-1.5 rounded-full px-2 py-1.5 text-xs font-medium text-brand-muted transition hover:bg-brand-ice disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <GripVertical className="h-3.5 w-3.5" aria-hidden="true" />
+            Mover
+          </button>
 
-      <div className="mt-4 rounded-mark border border-dashed border-brand-line p-3">
-        {isAtPhotoLimit ? (
-          <p role="status" className="text-sm font-medium text-amber-800">
-            Límite de {MAX_PHOTOS_PER_WORK} fotos alcanzado para este trabajo.
-          </p>
-        ) : (
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-            <div className="flex-1 space-y-1">
-              <label
-                htmlFor={photoInputId}
-                className="block text-sm font-semibold text-brand-ink"
-              >
-                Agregar foto al trabajo
-              </label>
-              <input
-                id={photoInputId}
-                ref={photoInputRef}
-                type="file"
-                accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-                disabled={isInteractionBlocked}
-                onChange={handlePhotoChange}
-                className="block w-full cursor-pointer rounded-md border border-brand-line bg-white p-2 text-sm text-brand-ink file:mr-3 file:rounded-md file:border-0 file:bg-brand-ice file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-brand-ink disabled:cursor-not-allowed disabled:opacity-60"
-              />
-            </div>
-            <Button
-              type="button"
-              size="sm"
-              isLoading={isAddingPhoto}
-              disabled={!selectedFile || isInteractionBlocked}
-              onClick={() => {
-                void handleAddPhoto();
-              }}
+          {isMoveMenuOpen && (
+            <div
+              role="menu"
+              aria-label="Mover trabajo"
+              className="absolute bottom-full left-0 z-20 mb-1 w-48 rounded-[12px] border border-brand-line bg-white p-1 shadow-lg"
             >
-              <Plus className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
-              {isAddingPhoto ? 'Agregando...' : 'Agregar foto'}
-            </Button>
-          </div>
-        )}
-      </div>
+              <button
+                type="button"
+                role="menuitem"
+                disabled={!canMoveLeft}
+                onClick={() => {
+                  setIsMoveMenuOpen(false);
+                  onMoveLeft(work.id);
+                }}
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-brand-ink transition hover:bg-brand-ice disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                Mover a la izquierda
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                disabled={!canMoveRight}
+                onClick={() => {
+                  setIsMoveMenuOpen(false);
+                  onMoveRight(work.id);
+                }}
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-brand-ink transition hover:bg-brand-ice disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                Mover a la derecha
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div className="flex items-center gap-0.5">
+          <button
+            type="button"
+            aria-label="Editar textos"
+            disabled={isInteractionBlocked}
+            onClick={startEditingDescription}
+            className="rounded-full p-1.5 text-brand-muted transition hover:bg-brand-ice hover:text-brand-blue disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Pencil className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            aria-label="Eliminar trabajo"
+            disabled={isInteractionBlocked}
+            onClick={() => onDeleteRequest(work)}
+            className="rounded-full p-1.5 text-brand-red transition hover:bg-brand-red-tint disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Trash2 className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+      </footer>
     </article>
   );
 }

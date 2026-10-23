@@ -66,7 +66,7 @@
 
 **Checkpoint**: Cero errores de TypeScript, 100% de tests pasando en Vitest y fidelidad visual comprobada.
 
-- [ ] T006 Ejecutar validación completa de la suite de pruebas y chequeo de tipos.
+- [x] T006 Ejecutar validación completa de la suite de pruebas y chequeo de tipos.
   - **Detalle**: Ejecutar `npm run typecheck` (o `npx tsc --noEmit`) y `npm test`. Comprobar que `src/pages/LoginPage.test.tsx`, `src/components/auth/LoginForm.test.tsx` y `src/components/auth/GoogleLoginButton.test.tsx` pasan limpiamente sin advertencias ni regresiones.
   - **Commit sugerido**: `test(auth): verify full test suite and type safety for login redesign`
 

@@ -16,6 +16,8 @@ import { MyProfilePage } from './pages/MyProfilePage';
 import { EditProfilePage } from './pages/EditProfilePage';
 import { MyPortfolioPage } from './pages/MyPortfolioPage';
 import { NewSolicitudPage } from './pages/NewSolicitudPage';
+import { MisSolicitudesPage } from './pages/MisSolicitudesPage';
+import { EditSolicitudPage } from './pages/EditSolicitudPage';
 import { ClientRegisterPage } from './pages/ClientRegisterPage';
 import { ProfessionalRegisterPage } from './pages/ProfessionalRegisterPage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -100,6 +102,22 @@ export function AppRoutes() {
         element={
           <ProtectedRoute>
             <NewSolicitudPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/solicitudes"
+        element={
+          <ProtectedRoute>
+            <MisSolicitudesPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/solicitudes/:id/editar"
+        element={
+          <ProtectedRoute>
+            <EditSolicitudPage />
           </ProtectedRoute>
         }
       />

@@ -1,0 +1,152 @@
+/**
+ * Pantalla de edición de una solicitud activa (US 17).
+ * Carga la solicitud; bloquea la edición con un mensaje claro cuando la
+ * solicitud tiene una cotización aceptada (HIRED), fue completada o cancelada.
+ */
+import { useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { DashboardLayout } from '../components/layout/DashboardLayout';
+import { Button } from '../components/ui/Button';
+import { Alert } from '../components/ui/Alert';
+import { SolicitudStatusBadge } from '../components/solicitudes/SolicitudStatusBadge';
+import { SolicitudForm } from '../components/solicitudes/SolicitudForm';
+import { useSolicitudDetail } from '../hooks/useSolicitudDetail';
+import { useUpdateSolicitud } from '../hooks/useUpdateSolicitud';
+import { useTradesCatalog } from '../hooks/useTradesCatalog';
+import { isEditableStatus } from '../utils/solicitudStatus';
+
+export function EditSolicitudPage() {
+  const params = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const tradesCatalog = useTradesCatalog();
+  const [submitted, setSubmitted] = useState(false);
+  const requestId = Number(params.id);
+
+  const isRequestLoading = tradesCatalog.status === 'loading';
+  const { status, solicitud, error } = useSolicitudDetail(
+    Number.isFinite(requestId) ? requestId : 0,
+  );
+  const { update, status: updateStatus, error: updateError } = useUpdateSolicitud();
+
+  const handleSubmit = async (values: {
+    title: string;
+    description: string;
+    tradeCode: string | null;
+    serviceLocation: string;
+    availability: string;
+    photos: readonly File[];
+    photosChanged: boolean;
+  }) => {
+    setSubmitted(false);
+
+    const saved = await update(requestId, {
+      title: values.title,
+      description: values.description,
+      tradeCode: values.tradeCode,
+      serviceLocation: values.serviceLocation,
+      availability: values.availability,
+      photos: values.photosChanged ? values.photos : null,
+    });
+
+    if (saved) {
+      setSubmitted(true);
+    }
+  };
+
+  if (isRequestLoading || status === 'loading') {
+    return (
+      <DashboardLayout>
+        <div className="mx-auto max-w-2xl rounded-card border border-brand-line bg-white p-8 text-center text-sm text-brand-muted shadow-sm">
+          Cargando la solicitud...
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  if (status === 'error' || !solicitud) {
+    return (
+      <DashboardLayout>
+        <div className="mx-auto max-w-2xl">
+          <h1 className="font-heading text-2xl font-bold text-brand-ink">Editar solicitud</h1>
+          <div className="mt-6" role="alert">
+            <div className="rounded-mark border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
+              {error?.message ?? 'No pudimos cargar la solicitud.'}
+            </div>
+          </div>
+          <Link to="/solicitudes" className="mt-4 inline-block" data-testid="back-to-requests">
+            <Button variant="outline">Volver a mis solicitudes</Button>
+          </Link>
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  if (!isEditableStatus(solicitud.status)) {
+    return (
+      <DashboardLayout>
+        <div className="mx-auto max-w-2xl">
+          <h1 className="font-heading text-2xl font-bold text-brand-ink">Editar solicitud</h1>
+          <div className="mt-4">
+            <Alert variant="warning" title="La solicitud ya no puede editarse">
+              Esta solicitud tiene una cotización aceptada o el trabajo avanzó de etapa, por lo que
+              no admite más modificaciones.
+            </Alert>
+          </div>
+          <Link to="/solicitudes" className="mt-4 inline-block" data-testid="back-to-requests">
+            <Button variant="outline">Volver a mis solicitudes</Button>
+          </Link>
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  return (
+    <DashboardLayout>
+      <div className="mx-auto max-w-2xl">
+        <h1 className="font-heading text-2xl font-bold text-brand-ink">Editar solicitud</h1>
+        <div className="mt-1 flex items-center gap-2">
+          <SolicitudStatusBadge status={solicitud.status} />
+          <span className="text-sm text-brand-muted">{solicitud.title}</span>
+        </div>
+
+        {submitted && (
+          <div className="mt-4" role="status">
+            <Alert variant="success" title="Cambios guardados">
+              La información de la solicitud y los profesionales la reciben al momento.
+            </Alert>
+          </div>
+        )}
+
+        <SolicitudForm
+          isSubmitting={updateStatus === 'submitting'}
+          submitLabel="Guardar cambios"
+          submittingLabel="Guardando..."
+          apiError={updateError?.message}
+          initialValues={{
+            title: solicitud.title,
+            description: solicitud.description,
+            tradeCode: solicitud.tradeCode,
+            serviceLocation: solicitud.serviceLocation,
+            availability: solicitud.availability,
+          }}
+          existingPhotos={solicitud.photos}
+          trades={tradesCatalog.trades}
+          tradesStatus={tradesCatalog.status}
+          tradesError={tradesCatalog.error}
+          onReloadTrades={tradesCatalog.reload}
+          onSubmit={handleSubmit}
+        />
+
+        <div className="mt-4 flex justify-end">
+          <Button
+            variant="secondary"
+            onClick={() => navigate('/solicitudes')}
+            data-testid="cancel-edit"
+          >
+            Cancelar
+          </Button>
+        </div>
+      </div>
+    </DashboardLayout>
+  );
+}

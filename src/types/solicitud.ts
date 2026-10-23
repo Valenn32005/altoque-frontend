@@ -43,10 +43,24 @@ export interface CreateServiceRequestRequest {
   readonly photos: readonly File[];
 }
 
+/**
+ * US 17: edición de una solicitud activa. `photos` en `null` conserva las
+ * fotos actuales; una lista reemplaza por completo el conjunto adjunto.
+ */
+export interface UpdateServiceRequestRequest {
+  readonly title: string;
+  readonly description: string;
+  readonly tradeCode: string | null;
+  readonly serviceLocation: string;
+  readonly availability: string;
+  readonly photos: readonly File[] | null;
+}
+
 export type ServiceRequestErrorCode =
   | 'UNAUTHORIZED'
   | 'FORBIDDEN'
   | 'NOT_FOUND'
+  | 'CONFLICT'
   | 'FILE_TOO_LARGE'
   | 'INVALID_FORMAT'
   | 'VALIDATION_ERROR'

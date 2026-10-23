@@ -128,13 +128,22 @@ export function DashboardPage() {
               Trabajos activos
             </h2>
             {!isProfessional && (
-              <Link
-                to="/solicitudes/nueva"
-                data-testid="new-solicitud-cta"
-                className="inline-flex items-center justify-center rounded-full bg-brand-green px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-brand-green-dark"
-              >
-                Nueva solicitud
-              </Link>
+              <div className="flex flex-wrap gap-2">
+                <Link
+                  to="/solicitudes"
+                  data-testid="my-solicitudes-cta"
+                  className="inline-flex items-center justify-center rounded-full border border-brand-green px-4 py-2 text-sm font-bold text-brand-green transition-colors hover:bg-brand-ice"
+                >
+                  Mis solicitudes
+                </Link>
+                <Link
+                  to="/solicitudes/nueva"
+                  data-testid="new-solicitud-cta"
+                  className="inline-flex items-center justify-center rounded-full bg-brand-green px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-brand-green-dark"
+                >
+                  Nueva solicitud
+                </Link>
+              </div>
             )}
           </div>
           <div className="py-6 text-center">

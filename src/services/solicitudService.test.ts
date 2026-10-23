@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import apiClient from './apiClient';
 import { solicitudServiceReal } from './solicitudService';
 import { ServiceRequestApiError } from '../types/solicitud';
-import type { CreateServiceRequestRequest } from '../types/solicitud';
+import type { CreateServiceRequestRequest, UpdateServiceRequestRequest } from '../types/solicitud';
 
 vi.mock('./apiClient', () => ({
   default: {
@@ -14,7 +14,9 @@ vi.mock('./apiClient', () => ({
   },
 }));
 
+const mockedGet = vi.mocked(apiClient.get);
 const mockedPost = vi.mocked(apiClient.post);
+const mockedPatch = vi.mocked(apiClient.patch);
 
 const BASE_PATH = '/api/v1/clients/me/service-requests';
 
@@ -153,5 +155,119 @@ describe('solicitudServiceReal.create', () => {
 
     expect((error as ServiceRequestApiError).code).toBe('NETWORK_ERROR');
     expect((error as ServiceRequestApiError).isNetworkError).toBe(true);
+  });
+});
+
+describe('solicitudServiceReal.listMy / getMy / update (US 17)', () => {
+  beforeEach(() => {
+    mockedGet.mockReset();
+    mockedPatch.mockReset();
+  });
+
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('listMy pide el endpoint propio y devuelve el listado', async () => {
+    mockedGet.mockResolvedValueOnce({ data: [createdRequest], status: 200 });
+
+    const result = await solicitudServiceReal.listMy();
+
+    expect(mockedGet).toHaveBeenCalledWith(BASE_PATH);
+    expect(result).toEqual([createdRequest]);
+  });
+
+  it('getMy pide el detalle por id', async () => {
+    mockedGet.mockResolvedValueOnce({ data: createdRequest, status: 200 });
+
+    const result = await solicitudServiceReal.getMy(5001);
+
+    expect(mockedGet).toHaveBeenCalledWith(`${BASE_PATH}/5001`);
+    expect(result).toEqual(createdRequest);
+  });
+
+  it('update con photos null conserva: no agrega el campo photos al multipart', async () => {
+    const input: UpdateServiceRequestRequest = {
+      title: 'Nuevo título',
+      description: 'Nueva descripción',
+      tradeCode: null,
+      serviceLocation: 'Nueva ubicación',
+      availability: 'Nueva disponibilidad',
+      photos: null,
+    };
+    mockedPatch.mockResolvedValueOnce({ data: createdRequest, status: 200 });
+
+    const result = await solicitudServiceReal.update(5001, input);
+
+    expect(mockedPatch).toHaveBeenCalledTimes(1);
+    const [path, formData, config] = mockedPatch.mock.calls[0];
+    expect(path).toBe(`${BASE_PATH}/5001`);
+    expect(formData).toBeInstanceOf(FormData);
+    expect(config).toMatchObject({
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 120000,
+    });
+
+    const sentFormData = formData as FormData;
+    expect(sentFormData.get('title')).toBe('Nuevo título');
+    expect(sentFormData.get('description')).toBe('Nueva descripción');
+    expect(sentFormData.get('service_location')).toBe('Nueva ubicación');
+    expect(sentFormData.get('availability')).toBe('Nueva disponibilidad');
+    expect(sentFormData.has('photos')).toBe(false);
+    expect(sentFormData.has('trade_code')).toBe(false);
+    expect(result).toEqual(createdRequest);
+  });
+
+  it('update con lista de fotos reemplaza: agrega cada archivo al multipart', async () => {
+    const files = [
+      new File([new Blob(['a'])], 'foto-1.jpg', { type: 'image/jpeg' }),
+      new File([new Blob(['b'])], 'foto-2.png', { type: 'image/png' }),
+    ];
+    mockedPatch.mockResolvedValueOnce({ data: createdRequest, status: 200 });
+
+    await solicitudServiceReal.update(5001, {
+      title: 'Nuevo título',
+      description: 'Nueva descripción',
+      tradeCode: 'plomeria',
+      serviceLocation: 'Nueva ubicación',
+      availability: 'Nueva disponibilidad',
+      photos: files,
+    });
+
+    const formData = mockedPatch.mock.calls[0][1] as FormData;
+    expect(formData.getAll('photos')).toHaveLength(2);
+    expect(formData.get('trade_code')).toBe('plomeria');
+  });
+
+  it('update mapea 409 a CONFLICT con el mensaje del backend', async () => {
+    mockedPatch.mockRejectedValueOnce(
+      buildAxiosError(409, {
+        message: 'La solicitud tiene una cotización aceptada o el trabajo avanzó: ya no puede editarse.',
+      }),
+    );
+
+    const error = await solicitudServiceReal
+      .update(5001, {
+        title: 'T',
+        description: 'D',
+        tradeCode: null,
+        serviceLocation: 'U',
+        availability: 'A',
+        photos: null,
+      })
+      .catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(ServiceRequestApiError);
+    expect((error as ServiceRequestApiError).code).toBe('CONFLICT');
+    expect((error as ServiceRequestApiError).statusCode).toBe(409);
+    expect((error as ServiceRequestApiError).message).toContain('cotización aceptada');
+  });
+
+  it('getMy mapea 404 a NOT_FOUND', async () => {
+    mockedGet.mockRejectedValueOnce(buildAxiosError(404, {}));
+
+    const error = await solicitudServiceReal.getMy(9999).catch((caught: unknown) => caught);
+
+    expect((error as ServiceRequestApiError).code).toBe('NOT_FOUND');
   });
 });

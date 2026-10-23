@@ -9,6 +9,7 @@ import {
   type CreateServiceRequestRequest,
   type ServiceRequest,
   type ServiceRequestErrorCode,
+  type UpdateServiceRequestRequest,
 } from '../types/solicitud';
 
 const SOLICITUDES_BASE_PATH = '/api/v1/clients/me/service-requests';
@@ -18,6 +19,8 @@ const DEFAULT_ERROR_MESSAGES: Record<ServiceRequestErrorCode, string> = {
   UNAUTHORIZED: 'Sesión no válida. Iniciá sesión nuevamente.',
   FORBIDDEN: 'Esta sección es exclusiva para clientes.',
   NOT_FOUND: 'La solicitud solicitada no existe.',
+  CONFLICT:
+    'La solicitud ya no puede modificarse porque tiene una cotización aceptada o el trabajo avanzó.',
   FILE_TOO_LARGE: 'El peso total de las fotos supera el máximo permitido.',
   INVALID_FORMAT: 'Formato no válido. Solo JPG, JPEG o PNG.',
   NETWORK_ERROR: 'No se pudo conectar con el servidor.',
@@ -27,6 +30,12 @@ const DEFAULT_ERROR_MESSAGES: Record<ServiceRequestErrorCode, string> = {
 
 export interface ISolicitudService {
   create(input: CreateServiceRequestRequest): Promise<ServiceRequest>;
+  /** US 17: lista las solicitudes del cliente, más recientes primero. */
+  listMy(): Promise<readonly ServiceRequest[]>;
+  /** US 17: detalle de una solicitud propia. */
+  getMy(id: number): Promise<ServiceRequest>;
+  /** US 17: edita una solicitud activa. `photos: null` conserva las fotos. */
+  update(id: number, input: UpdateServiceRequestRequest): Promise<ServiceRequest>;
 }
 
 function mapStatusToCode(statusCode: number): ServiceRequestErrorCode {
@@ -39,6 +48,8 @@ function mapStatusToCode(statusCode: number): ServiceRequestErrorCode {
       return 'FORBIDDEN';
     case 404:
       return 'NOT_FOUND';
+    case 409:
+      return 'CONFLICT';
     case 413:
       return 'FILE_TOO_LARGE';
     case 415:
@@ -114,6 +125,60 @@ export const solicitudServiceReal: ISolicitudService = {
         },
         timeout: 120000,
       });
+
+      return response.data;
+    } catch (error: unknown) {
+      throw mapError(error);
+    }
+  },
+
+  async listMy(): Promise<readonly ServiceRequest[]> {
+    try {
+      const response = await apiClient.get<ServiceRequest[]>(SOLICITUDES_BASE_PATH);
+      return response.data;
+    } catch (error: unknown) {
+      throw mapError(error);
+    }
+  },
+
+  async getMy(id: number): Promise<ServiceRequest> {
+    try {
+      const response = await apiClient.get<ServiceRequest>(`${SOLICITUDES_BASE_PATH}/${id}`);
+      return response.data;
+    } catch (error: unknown) {
+      throw mapError(error);
+    }
+  },
+
+  async update(id: number, input: UpdateServiceRequestRequest): Promise<ServiceRequest> {
+    const formData = new FormData();
+
+    formData.append('title', input.title);
+    formData.append('description', input.description);
+    formData.append('service_location', input.serviceLocation);
+    formData.append('availability', input.availability);
+
+    if (input.tradeCode !== null && input.tradeCode.trim().length > 0) {
+      formData.append('trade_code', input.tradeCode);
+    }
+
+    if (input.photos !== null) {
+      input.photos.forEach((file) => {
+        formData.append('photos', file);
+      });
+    }
+
+    try {
+      const response = await apiClient.patch<ServiceRequest>(
+        `${SOLICITUDES_BASE_PATH}/${id}`,
+        formData,
+        {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+          timeout: 120000,
+        },
+      );
 
       return response.data;
     } catch (error: unknown) {

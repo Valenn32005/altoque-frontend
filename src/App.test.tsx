@@ -227,12 +227,14 @@ describe('App', () => {
   it('renderiza la ruta /mi-portfolio con el título de la página', async () => {
     render(
       <MemoryRouter initialEntries={['/mi-portfolio']}>
-        <AppRoutes />
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
       </MemoryRouter>,
     );
 
     expect(
-      await screen.findByRole('heading', { name: 'Mi Portfolio' }),
+      await screen.findByRole('heading', { name: 'Mi portfolio' }),
     ).toBeInTheDocument();
     expect(
       screen.getByText('Todavía no cargaste trabajos con fotos'),

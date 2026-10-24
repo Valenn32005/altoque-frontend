@@ -145,7 +145,7 @@
 
 **Checkpoint**: Cero errores de TypeScript, 100% de tests pasando en Vitest y linting sin errores.
 
-- [ ] T010 Ejecutar validación completa de suite de pruebas, typecheck y linter.
+- [x] T010 Ejecutar validación completa de suite de pruebas, typecheck y linter.
   - **Detalle**:
     - Ejecutar `npm run typecheck` y comprobar cero errores de compilación.
     - Ejecutar `npm run lint` y verificar que no existan advertencias ni fallos de formato.

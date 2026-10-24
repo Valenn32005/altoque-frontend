@@ -88,7 +88,7 @@
 
 **Checkpoint**: `npm run typecheck` y `npm test src/components/auth/RoleSelectorModal.test.tsx` en verde.
 
-- [ ] T006 [US1] Crear componente modal bloqueante `src/components/auth/RoleSelectorModal.tsx`.
+- [x] T006 [US1] Crear componente modal bloqueante `src/components/auth/RoleSelectorModal.tsx`.
   - **Detalle**:
     - Implementar `RoleSelectorModal` bloqueante con `role="dialog"`, `aria-modal="true"`, `aria-labelledby="role-selector-title"`.
     - Overlay semitransparente fijo (`fixed inset-0 bg-black/55 backdrop-blur-[2px] z-50 flex items-center justify-center p-4`).
@@ -101,7 +101,7 @@
     - Integrar el modal en `src/pages/LoginPage.tsx` (o en el flujo de login) de modo que se monte automáticamente cuando `pendingRoleSelection !== null`.
   - **Commit sugerido**: `feat(auth): create blocking RoleSelectorModal for dual-role account login`
 
-- [ ] T007 [P] [US1] Crear la suite de pruebas unitarias en `src/components/auth/RoleSelectorModal.test.tsx`.
+- [x] T007 [P] [US1] Crear la suite de pruebas unitarias en `src/components/auth/RoleSelectorModal.test.tsx`.
   - **Detalle**:
     - Verificar que renderiza el título descriptivo y los dos botones de rol.
     - Verificar que hacer clic en "Continuar como Cliente" invoca `onSelectRole('CLIENT')`.

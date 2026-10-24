@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LoginForm } from '../components/auth/LoginForm';
 import { GoogleLoginButton } from '../components/auth/GoogleLoginButton';
+import { RoleSelectorModal } from '../components/auth/RoleSelectorModal';
 import { Alert } from '../components/ui/Alert';
 import { useAuth } from '../hooks/useAuth';
 import { DASHBOARD_PATH } from '../constants/routes';
 
 export function LoginPage() {
-  const { isAuthenticated, isInitializing } = useAuth();
+  const { isAuthenticated, isInitializing, pendingRoleSelection } = useAuth();
   const navigate = useNavigate();
   const [googleError, setGoogleError] = useState<string | null>(null);
 
@@ -84,6 +85,8 @@ export function LoginPage() {
           onError={(error) => setGoogleError(error.message)}
         />
       </div>
+
+      {pendingRoleSelection !== null && <RoleSelectorModal />}
     </div>
   );
 }

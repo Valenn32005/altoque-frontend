@@ -32,6 +32,7 @@ vi.mock('../../services/authService', async (importOriginal) => {
       saveSession: vi.fn(),
       getStoredSession: vi.fn(),
       clearSession: vi.fn(),
+      switchRole: vi.fn(),
     },
   };
 });
@@ -39,6 +40,8 @@ vi.mock('../../services/authService', async (importOriginal) => {
 const mockAuthService = authService as unknown as {
   getStoredSession: ReturnType<typeof vi.fn>;
   clearSession: ReturnType<typeof vi.fn>;
+  saveSession: ReturnType<typeof vi.fn>;
+  switchRole: ReturnType<typeof vi.fn>;
 };
 
 const mockLoginResponse: LoginResponse = {
@@ -256,5 +259,113 @@ describe('Header · autenticado', () => {
     await user.click(screen.getByText('Inicio'));
 
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+
+  describe('conmutación de rol dual (specs/04-dual-role-frontend)', () => {
+    it('muestra "Cambiar a Profesional" cuando el usuario tiene roles duales y rol activo CLIENT', async () => {
+      mockAuthService.getStoredSession.mockReturnValue({
+        ...storedSession,
+        role: 'CLIENT',
+        roles: ['CLIENT', 'PROFESSIONAL'],
+      });
+
+      renderHeader();
+
+      const user = userEvent.setup();
+      await waitFor(() => expect(screen.getByText('Juan Pérez')).toBeInTheDocument());
+      await user.click(screen.getByRole('button', { name: /Menú de Juan Pérez/i }));
+
+      expect(
+        screen.getByRole('menuitem', { name: 'Cambiar a Profesional' }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole('menuitem', { name: 'Cambiar a Cliente' }),
+      ).not.toBeInTheDocument();
+    });
+
+    it('muestra "Cambiar a Cliente" cuando el usuario tiene roles duales y rol activo PROFESSIONAL', async () => {
+      mockAuthService.getStoredSession.mockReturnValue({
+        ...storedSession,
+        role: 'PROFESSIONAL',
+        roles: ['CLIENT', 'PROFESSIONAL'],
+      });
+
+      renderHeader();
+
+      const user = userEvent.setup();
+      await waitFor(() => expect(screen.getByText('Juan Pérez')).toBeInTheDocument());
+      await user.click(screen.getByRole('button', { name: /Menú de Juan Pérez/i }));
+
+      expect(
+        screen.getByRole('menuitem', { name: 'Cambiar a Cliente' }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole('menuitem', { name: 'Cambiar a Profesional' }),
+      ).not.toBeInTheDocument();
+    });
+
+    it('llama a switchRole con "PROFESSIONAL" al hacer clic en "Cambiar a Profesional"', async () => {
+      mockAuthService.getStoredSession.mockReturnValue({
+        ...storedSession,
+        role: 'CLIENT',
+        roles: ['CLIENT', 'PROFESSIONAL'],
+      });
+      mockAuthService.switchRole.mockResolvedValueOnce({
+        token: 'new-pro-token',
+        role: 'PROFESSIONAL',
+        roles: ['CLIENT', 'PROFESSIONAL'],
+        message: 'Rol cambiado exitosamente',
+      });
+
+      renderHeader('/mi-perfil');
+
+      const user = userEvent.setup();
+      await waitFor(() => expect(screen.getByText('Juan Pérez')).toBeInTheDocument());
+      await user.click(screen.getByRole('button', { name: /Menú de Juan Pérez/i }));
+
+      const switchBtn = screen.getByRole('menuitem', { name: 'Cambiar a Profesional' });
+      await user.click(switchBtn);
+
+      await waitFor(() => {
+        expect(mockAuthService.switchRole).toHaveBeenCalledWith('PROFESSIONAL');
+      });
+      expect(await screen.findByText('marcador-inicio')).toBeInTheDocument();
+    });
+
+    it('no muestra opción de cambio de rol cuando el usuario tiene un solo rol o no tiene roles', async () => {
+      // Caso 1: Un solo rol en arreglo roles
+      mockAuthService.getStoredSession.mockReturnValue({
+        ...storedSession,
+        role: 'CLIENT',
+        roles: ['CLIENT'],
+      });
+
+      const { unmount } = renderHeader();
+
+      const user = userEvent.setup();
+      await waitFor(() => expect(screen.getByText('Juan Pérez')).toBeInTheDocument());
+      await user.click(screen.getByRole('button', { name: /Menú de Juan Pérez/i }));
+
+      expect(
+        screen.queryByRole('menuitem', { name: /Cambiar a/i }),
+      ).not.toBeInTheDocument();
+
+      unmount();
+
+      // Caso 2: Sesión legada sin propiedad roles
+      mockAuthService.getStoredSession.mockReturnValue({
+        ...storedSession,
+        role: 'CLIENT',
+        roles: undefined,
+      });
+
+      renderHeader();
+      await waitFor(() => expect(screen.getByText('Juan Pérez')).toBeInTheDocument());
+      await user.click(screen.getByRole('button', { name: /Menú de Juan Pérez/i }));
+
+      expect(
+        screen.queryByRole('menuitem', { name: /Cambiar a/i }),
+      ).not.toBeInTheDocument();
+    });
   });
 });

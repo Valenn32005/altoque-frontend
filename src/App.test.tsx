@@ -295,7 +295,7 @@ describe('App', () => {
     );
 
     expect(
-      await screen.findByRole('heading', { name: 'Iniciá sesión en AlToque' }),
+      await screen.findByRole('heading', { name: 'Iniciar sesión' }),
     ).toBeInTheDocument();
   });
 
@@ -337,7 +337,7 @@ describe('App', () => {
     );
 
     expect(
-      await screen.findByRole('heading', { name: 'Iniciá sesión en AlToque' }),
+      await screen.findByRole('heading', { name: 'Iniciar sesión' }),
     ).toBeInTheDocument();
   });
 
@@ -428,7 +428,7 @@ describe('App', () => {
     );
 
     expect(
-      await screen.findByRole('heading', { name: 'Iniciá sesión en AlToque' }),
+      await screen.findByRole('heading', { name: 'Iniciar sesión' }),
     ).toBeInTheDocument();
   });
 });

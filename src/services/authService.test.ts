@@ -3,7 +3,7 @@ import { AxiosError, AxiosHeaders } from 'axios';
 import apiClient, { SESSION_STORAGE_KEY } from './apiClient';
 import { authService, AuthApiError, AUTH_MESSAGES, toUserSession } from './authService';
 import { AuthServiceError } from '../types/auth';
-import type { LoginResponse, UserSession } from '../types/auth';
+import type { LoginResponse, SwitchRoleResponse, UserSession } from '../types/auth';
 
 vi.mock('./apiClient', () => ({
   default: {
@@ -54,6 +54,75 @@ function axiosError(status: number | undefined, data?: unknown) {
 beforeEach(() => {
   vi.clearAllMocks();
   localStorage.clear();
+});
+
+/* ================================================================== *
+ * Switch Role (specs/04-dual-role-frontend)
+ * ================================================================== */
+
+describe('authService · switchRole', () => {
+  const mockSwitchResponse: SwitchRoleResponse = {
+    token: 'jwt-switched-token',
+    role: 'PROFESSIONAL',
+    roles: ['CLIENT', 'PROFESSIONAL'],
+    message: 'Rol cambiado exitosamente',
+  };
+
+  it('despacha POST /api/v1/me/switch-role con el rol indicado', async () => {
+    mockPost.mockResolvedValueOnce({ data: mockSwitchResponse });
+
+    const result = await authService.switchRole('PROFESSIONAL');
+
+    expect(mockPost).toHaveBeenCalledWith('/api/v1/me/switch-role', {
+      role: 'PROFESSIONAL',
+    });
+    expect(result).toEqual(mockSwitchResponse);
+  });
+
+  it('despacha POST /api/v1/me/switch-role para cambiar a CLIENT', async () => {
+    const clientSwitchResponse: SwitchRoleResponse = {
+      ...mockSwitchResponse,
+      role: 'CLIENT',
+    };
+    mockPost.mockResolvedValueOnce({ data: clientSwitchResponse });
+
+    const result = await authService.switchRole('CLIENT');
+
+    expect(mockPost).toHaveBeenCalledWith('/api/v1/me/switch-role', {
+      role: 'CLIENT',
+    });
+    expect(result.role).toBe('CLIENT');
+  });
+
+  it('mapea error 400 a AuthServiceError con tipo network_error', async () => {
+    mockPost.mockRejectedValueOnce(
+      buildHttpError(400, {
+        status: 400,
+        message: 'Rol inválido',
+      }),
+    );
+
+    await expect(authService.switchRole('PROFESSIONAL')).rejects.toMatchObject({
+      name: 'AuthServiceError',
+      status: 400,
+      feedbackType: 'network_error',
+    });
+  });
+
+  it('mapea error 403 a AuthServiceError con tipo unverified_account', async () => {
+    mockPost.mockRejectedValueOnce(
+      buildHttpError(403, {
+        status: 403,
+        message: 'Rol no asignado',
+      }),
+    );
+
+    await expect(authService.switchRole('PROFESSIONAL')).rejects.toMatchObject({
+      name: 'AuthServiceError',
+      status: 403,
+      feedbackType: 'unverified_account',
+    });
+  });
 });
 
 /* ================================================================== *
@@ -205,6 +274,7 @@ describe('authService · persistencia de sesión', () => {
     const clientSession: UserSession = {
       ...mockLoginResponse,
       role: 'CLIENT',
+      roles: ['CLIENT'],
       profilePhotoUrl: null,
       authenticatedAt: Date.now(),
     };
@@ -214,6 +284,7 @@ describe('authService · persistencia de sesión', () => {
     const proSession: UserSession = {
       ...mockLoginResponse,
       role: 'PROFESSIONAL',
+      roles: ['CLIENT', 'PROFESSIONAL'],
       profilePhotoUrl: null,
       authenticatedAt: Date.now(),
     };
@@ -221,7 +292,7 @@ describe('authService · persistencia de sesión', () => {
     expect(authService.getStoredSession()).toEqual(proSession);
   });
 
-  it('getStoredSession acepta sesiones legadas sin rol', () => {
+  it('getStoredSession acepta sesiones legadas sin rol ni roles', () => {
     const legacySession: UserSession = {
       ...mockLoginResponse,
       profilePhotoUrl: null,
@@ -232,6 +303,7 @@ describe('authService · persistencia de sesión', () => {
     const stored = authService.getStoredSession();
     expect(stored).toEqual(legacySession);
     expect(stored?.role).toBeUndefined();
+    expect(stored?.roles).toBeUndefined();
   });
 
   it('getStoredSession rechaza sesiones con rol inválido (ADMIN, número o null)', () => {
@@ -309,6 +381,27 @@ describe('toUserSession', () => {
   it('no inventa profileCompleted en sesiones de login que no lo traen', () => {
     const session = toUserSession({ ...mockLoginResponse, profileCompleted: undefined });
     expect('profileCompleted' in session).toBe(false);
+  });
+
+  it('transfiere roles cuando vienen definidos en LoginResponse', () => {
+    const dualResponse: LoginResponse = {
+      ...mockLoginResponse,
+      role: 'CLIENT',
+      roles: ['CLIENT', 'PROFESSIONAL'],
+    };
+    const session = toUserSession(dualResponse);
+    expect(session.roles).toEqual(['CLIENT', 'PROFESSIONAL']);
+    expect('roles' in session).toBe(true);
+  });
+
+  it('no incluye la propiedad roles si response.roles es undefined', () => {
+    const legacyResponse: LoginResponse = {
+      ...mockLoginResponse,
+      roles: undefined,
+    };
+    const session = toUserSession(legacyResponse);
+    expect('roles' in session).toBe(false);
+    expect(session.roles).toBeUndefined();
   });
 });
 

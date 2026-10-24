@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import type { LoginResponse, UserRole, UserSession } from './auth';
+import type {
+  LoginResponse,
+  PendingRoleSelection,
+  SwitchRoleRequest,
+  SwitchRoleResponse,
+  UserRole,
+  UserSession,
+} from './auth';
 
 describe('tipos de rol de usuario en autenticación', () => {
   it('admite UserRole con valores CLIENT y PROFESSIONAL', () => {
@@ -78,5 +85,68 @@ describe('tipos de rol de usuario en autenticación', () => {
 
     expect(loginWithRole.role).toBe('CLIENT');
     expect(loginWithoutRole.role).toBeUndefined();
+  });
+
+  it('valida UserSession y LoginResponse con colección roles opcional', () => {
+    const dualSession: UserSession = {
+      id: 40,
+      fullName: 'Usuario Dual',
+      email: 'dual@ejemplo.com',
+      role: 'CLIENT',
+      roles: ['CLIENT', 'PROFESSIONAL'],
+      profilePhotoUrl: null,
+      token: 'jwt-dual',
+      authenticatedAt: 1710000000000,
+    };
+
+    const singleSession: UserSession = {
+      id: 41,
+      fullName: 'Usuario Solo Cliente',
+      email: 'single@ejemplo.com',
+      role: 'CLIENT',
+      profilePhotoUrl: null,
+      token: 'jwt-single',
+      authenticatedAt: 1710000000000,
+    };
+
+    const dualLoginResponse: LoginResponse = {
+      id: 50,
+      fullName: 'Login Dual',
+      email: 'logindual@ejemplo.com',
+      role: 'CLIENT',
+      roles: ['CLIENT', 'PROFESSIONAL'],
+      token: 'jwt-login-dual',
+    };
+
+    expect(dualSession.roles).toEqual(['CLIENT', 'PROFESSIONAL']);
+    expect(singleSession.roles).toBeUndefined();
+    expect(dualLoginResponse.roles).toEqual(['CLIENT', 'PROFESSIONAL']);
+  });
+
+  it('valida los DTOs de conmutación de rol y selección pendiente', () => {
+    const switchReq: SwitchRoleRequest = { role: 'PROFESSIONAL' };
+    const switchRes: SwitchRoleResponse = {
+      token: 'jwt-switched',
+      role: 'PROFESSIONAL',
+      roles: ['CLIENT', 'PROFESSIONAL'],
+      message: 'Rol cambiado exitosamente',
+    };
+
+    const pendingSelection: PendingRoleSelection = {
+      loginResponse: {
+        id: 60,
+        fullName: 'Pending User',
+        email: 'pending@ejemplo.com',
+        role: 'CLIENT',
+        roles: ['CLIENT', 'PROFESSIONAL'],
+        token: 'jwt-pending',
+      },
+      availableRoles: ['CLIENT', 'PROFESSIONAL'],
+    };
+
+    expect(switchReq.role).toBe('PROFESSIONAL');
+    expect(switchRes.role).toBe('PROFESSIONAL');
+    expect(switchRes.roles).toEqual(['CLIENT', 'PROFESSIONAL']);
+    expect(pendingSelection.availableRoles).toEqual(['CLIENT', 'PROFESSIONAL']);
   });
 });

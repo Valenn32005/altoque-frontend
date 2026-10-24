@@ -150,6 +150,8 @@ export interface LoginResponse {
   email: string;
   /** Rol de la cuenta; el backend lo expone desde el login. */
   role?: UserRole;
+  /** Lista de roles activos asociados a la cuenta (ej. ["CLIENT", "PROFESSIONAL"]). */
+  roles?: string[];
   /** UUID público del perfil profesional. null para clientes. */
   professionalId?: string | null;
   /** Opcional / nullable. */
@@ -164,6 +166,26 @@ export interface LoginResponse {
 export interface GoogleLoginRequest {
   /** JWT ID Token emitido por Google Identity Services. */
   idToken: string;
+}
+
+// ==========================================
+// 7b. Conmutación de Rol (specs/04-dual-role-frontend)
+// ==========================================
+
+export interface SwitchRoleRequest {
+  role: string;
+}
+
+export interface SwitchRoleResponse {
+  token: string;
+  role: string;
+  roles: string[];
+  message: string;
+}
+
+export interface PendingRoleSelection {
+  loginResponse: LoginResponse;
+  availableRoles: UserRole[];
 }
 
 // ==========================================
@@ -230,6 +252,8 @@ export interface UserSession {
   token: string;
   /** Rol del usuario en la plataforma (opcional para tolerar sesiones legadas). */
   role?: UserRole;
+  /** Colección de todos los roles activos que la cuenta posee. */
+  roles?: string[];
   /** UUID público del perfil profesional. null para clientes. */
   professionalId?: string | null;
   /** Indica si el usuario ya completó el onboarding inicial. */
@@ -324,4 +348,5 @@ export interface AuthServiceContract {
   saveSession(session: UserSession): void;
   getStoredSession(): UserSession | null;
   clearSession(): void;
+  switchRole(role: UserRole): Promise<SwitchRoleResponse>;
 }

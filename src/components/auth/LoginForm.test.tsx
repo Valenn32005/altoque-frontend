@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import { AuthProvider } from '../../context/AuthContext';
 import { LoginForm } from './LoginForm';
 import { authService } from '../../services/authService';
@@ -40,17 +41,19 @@ const mockLoginResponse: LoginResponse = {
 
 function renderForm(onSuccess?: () => void) {
   return render(
-    <AuthProvider>
-      <LoginForm onSuccess={onSuccess} />
-    </AuthProvider>,
+    <MemoryRouter>
+      <AuthProvider>
+        <LoginForm onSuccess={onSuccess} />
+      </AuthProvider>
+    </MemoryRouter>,
   );
 }
 
 async function submitValidCredentials() {
   const user = userEvent.setup();
   await user.type(screen.getByLabelText(/Correo electrónico/i), 'usuario@ejemplo.com');
-  await user.type(screen.getByLabelText(/Contraseña/i), 'Password123#');
-  await user.click(screen.getByRole('button', { name: /Iniciar Sesión/i }));
+  await user.type(screen.getByLabelText(/^Contraseña/i), 'Password123#');
+  await user.click(screen.getByRole('button', { name: /Ingresar/i }));
 }
 
 describe('LoginForm · US1 envío exitoso', () => {
@@ -69,8 +72,8 @@ describe('LoginForm · US1 envío exitoso', () => {
     await waitFor(() =>
       expect(screen.getByLabelText(/Correo electrónico/i)).toBeInTheDocument(),
     );
-    expect(screen.getByLabelText(/Contraseña/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Iniciar Sesión/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Contraseña/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Ingresar/i })).toBeInTheDocument();
   });
 
   it('envía credenciales válidas y persiste la sesión', async () => {
@@ -101,8 +104,8 @@ describe('LoginForm · US1 envío exitoso', () => {
 
     const user = userEvent.setup();
     await user.type(screen.getByLabelText(/Correo electrónico/i), '  Usuario@Ejemplo.com  ');
-    await user.type(screen.getByLabelText(/Contraseña/i), 'Password123#');
-    await user.click(screen.getByRole('button', { name: /Iniciar Sesión/i }));
+    await user.type(screen.getByLabelText(/^Contraseña/i), 'Password123#');
+    await user.click(screen.getByRole('button', { name: /Ingresar/i }));
 
     await waitFor(() => expect(mockAuthService.login).toHaveBeenCalledTimes(1));
     expect(mockAuthService.login).toHaveBeenCalledWith({
@@ -142,9 +145,11 @@ describe('LoginForm · US1 envío exitoso', () => {
 
   it('prellena el correo con initialEmail', async () => {
     render(
-      <AuthProvider>
-        <LoginForm initialEmail="prellenado@ejemplo.com" />
-      </AuthProvider>,
+      <MemoryRouter>
+        <AuthProvider>
+          <LoginForm initialEmail="prellenado@ejemplo.com" />
+        </AuthProvider>
+      </MemoryRouter>,
     );
 
     await waitFor(() =>
@@ -175,7 +180,7 @@ describe('LoginForm · US2 validación en cliente y rechazo seguro', () => {
     const user = userEvent.setup();
     await renderReady();
 
-    await user.click(screen.getByRole('button', { name: /Iniciar Sesión/i }));
+    await user.click(screen.getByRole('button', { name: /Ingresar/i }));
 
     expect(screen.getByText('El correo electrónico es obligatorio')).toBeInTheDocument();
     expect(screen.getByText('La contraseña es obligatoria')).toBeInTheDocument();
@@ -198,7 +203,7 @@ describe('LoginForm · US2 validación en cliente y rechazo seguro', () => {
     const user = userEvent.setup();
     await renderReady();
 
-    await user.click(screen.getByRole('button', { name: /Iniciar Sesión/i }));
+    await user.click(screen.getByRole('button', { name: /Ingresar/i }));
 
     expect(screen.getByLabelText(/Correo electrónico/i)).toHaveAttribute('aria-invalid', 'true');
   });
@@ -231,9 +236,9 @@ describe('LoginForm · US2 validación en cliente y rechazo seguro', () => {
 
     await renderReady();
     await user.type(screen.getByLabelText(/Correo electrónico/i), 'usuario@ejemplo.com');
-    await user.type(screen.getByLabelText(/Contraseña/i), 'Password123#');
+    await user.type(screen.getByLabelText(/^Contraseña/i), 'Password123#');
 
-    const submit = screen.getByRole('button', { name: /Iniciar Sesión/i });
+    const submit = screen.getByRole('button', { name: /Ingresar/i });
     await user.click(submit);
 
     await waitFor(() => expect(submit).toBeDisabled());
@@ -399,8 +404,40 @@ describe('LoginForm · US4 rate limiting y contingencia de red', () => {
     await submitValidCredentials();
 
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: /Iniciar Sesión/i })).not.toBeDisabled(),
+      expect(screen.getByRole('button', { name: /Ingresar/i })).not.toBeDisabled(),
     );
+  });
+
+  it('alterna el tipo del input de contraseña con el checkbox "Mostrar contraseña"', async () => {
+    const user = userEvent.setup();
+    await renderReady();
+
+    const passwordInput = screen.getByLabelText(/^Contraseña/i);
+    const showPasswordCheckbox = screen.getByLabelText(/Mostrar contraseña/i);
+
+    expect(passwordInput).toHaveAttribute('type', 'password');
+    expect(showPasswordCheckbox).not.toBeChecked();
+
+    await user.type(passwordInput, 'MiClave123#');
+    expect(passwordInput).toHaveValue('MiClave123#');
+    expect(passwordInput).toHaveAttribute('type', 'password');
+
+    await user.click(showPasswordCheckbox);
+    expect(showPasswordCheckbox).toBeChecked();
+    expect(passwordInput).toHaveAttribute('type', 'text');
+
+    await user.click(showPasswordCheckbox);
+    expect(showPasswordCheckbox).not.toBeChecked();
+    expect(passwordInput).toHaveAttribute('type', 'password');
+  });
+
+  it('renderiza el link "Registrate" al pie apuntando a /registro', async () => {
+    await renderReady();
+
+    expect(screen.getByText(/¿No tenés una cuenta\?/i)).toBeInTheDocument();
+    const registerLink = screen.getByRole('link', { name: /Registrate/i });
+    expect(registerLink).toBeInTheDocument();
+    expect(registerLink).toHaveAttribute('href', '/registro');
   });
 });
 

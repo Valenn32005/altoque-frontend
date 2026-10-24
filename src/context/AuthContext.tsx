@@ -1,5 +1,6 @@
 import { createContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { useInRouterContext, useNavigate } from 'react-router-dom';
 import { authService, toUserSession } from '../services/authService';
 import { setAuthToken } from '../services/apiClient';
 import { clientProfileService } from '../services/clientProfile';
@@ -7,6 +8,7 @@ import { professionalService } from '../services/professionalService';
 import {
   isAuthServiceError,
   type LoginRequest,
+  type PendingRoleSelection,
   type UserRole,
   type UserSession,
 } from '../types/auth';
@@ -17,8 +19,11 @@ export interface AuthContextType {
   isAuthenticated: boolean;
   isInitializing: boolean;
   isAuthenticating: boolean;
+  pendingRoleSelection: PendingRoleSelection | null;
   login: (credentials: LoginRequest) => Promise<void>;
   loginWithGoogle: (idToken: string) => Promise<void>;
+  selectRole: (role: UserRole) => void;
+  switchRole: (role: UserRole) => Promise<void>;
   /**
    * Establece la sesión actual (sin credenciales) cuando ya se dispone de un
    * token emitido por el backend, por ejemplo al completar el registro
@@ -51,10 +56,29 @@ interface AuthProviderProps {
   children: ReactNode;
 }
 
+function useSafeNavigate() {
+  const inRouter = useInRouterContext();
+  const routerNavigate = inRouter ? useNavigate() : null;
+  return useCallback(
+    (to: string, options?: { replace?: boolean }) => {
+      if (routerNavigate) {
+        routerNavigate(to, options);
+      } else if (typeof window !== 'undefined') {
+        window.location.assign(to);
+      }
+    },
+    [routerNavigate],
+  );
+}
+
 export function AuthProvider({ children }: AuthProviderProps) {
+  const navigate = useSafeNavigate();
   const [user, setUser] = useState<UserSession | null>(null);
   const [isInitializing, setIsInitializing] = useState(true);
   const [isAuthenticating, setIsAuthenticating] = useState(false);
+  const [pendingRoleSelection, setPendingRoleSelection] = useState<PendingRoleSelection | null>(
+    null,
+  );
 
   // Hidratación inicial desde localStorage (preserva la sesión al recargar).
   useEffect(() => {
@@ -113,6 +137,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const persist = useCallback((session: UserSession) => {
     authService.saveSession(session);
+    setAuthToken(session.token);
     setUser(session);
   }, []);
 
@@ -121,7 +146,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setIsAuthenticating(true);
       try {
         const response = await authService.login(credentials);
-        persist(toUserSession(response));
+        if (response.roles && response.roles.length === 2) {
+          setPendingRoleSelection({
+            loginResponse: response,
+            availableRoles: response.roles as UserRole[],
+          });
+        } else {
+          persist(toUserSession(response));
+        }
       } finally {
         setIsAuthenticating(false);
       }
@@ -134,12 +166,56 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setIsAuthenticating(true);
       try {
         const response = await authService.loginWithGoogle({ idToken });
-        persist(toUserSession(response));
+        if (response.roles && response.roles.length === 2) {
+          setPendingRoleSelection({
+            loginResponse: response,
+            availableRoles: response.roles as UserRole[],
+          });
+        } else {
+          persist(toUserSession(response));
+        }
       } finally {
         setIsAuthenticating(false);
       }
     },
     [persist],
+  );
+
+  const selectRole = useCallback(
+    (role: UserRole) => {
+      if (!pendingRoleSelection) {
+        return;
+      }
+      const baseSession = toUserSession(pendingRoleSelection.loginResponse);
+      const session: UserSession = {
+        ...baseSession,
+        role,
+      };
+      persist(session);
+      setPendingRoleSelection(null);
+    },
+    [pendingRoleSelection, persist],
+  );
+
+  const switchRole = useCallback(
+    async (role: UserRole) => {
+      if (!userRef.current) {
+        return;
+      }
+      const response = await authService.switchRole(role);
+      setAuthToken(response.token);
+      const updatedSession: UserSession = {
+        ...userRef.current,
+        token: response.token,
+        role: response.role as UserRole,
+        roles: response.roles,
+      };
+      authService.saveSession(updatedSession);
+      userRef.current = updatedSession;
+      setUser(updatedSession);
+      navigate('/', { replace: true });
+    },
+    [navigate],
   );
 
   const establishSession = useCallback((input: EstablishSessionInput) => {
@@ -199,8 +275,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
       isAuthenticated: user !== null,
       isInitializing,
       isAuthenticating,
+      pendingRoleSelection,
       login,
       loginWithGoogle,
+      selectRole,
+      switchRole,
       establishSession,
       updateSessionUser,
       logout,
@@ -209,8 +288,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
       user,
       isInitializing,
       isAuthenticating,
+      pendingRoleSelection,
       login,
       loginWithGoogle,
+      selectRole,
+      switchRole,
       establishSession,
       updateSessionUser,
       logout,

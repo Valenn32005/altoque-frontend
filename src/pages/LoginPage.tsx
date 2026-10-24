@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LoginForm } from '../components/auth/LoginForm';
 import { GoogleLoginButton } from '../components/auth/GoogleLoginButton';
+import { RoleSelectorModal } from '../components/auth/RoleSelectorModal';
 import { Alert } from '../components/ui/Alert';
 import { useAuth } from '../hooks/useAuth';
 import { DASHBOARD_PATH } from '../constants/routes';
 
 export function LoginPage() {
-  const { isAuthenticated, isInitializing } = useAuth();
+  const { isAuthenticated, isInitializing, pendingRoleSelection } = useAuth();
   const navigate = useNavigate();
   const [googleError, setGoogleError] = useState<string | null>(null);
 
@@ -18,16 +19,53 @@ export function LoginPage() {
     }
   }, [isAuthenticated, isInitializing, navigate]);
 
-  return (
-    <div className="mx-auto w-full max-w-md">
-      <div className="mb-6 text-center">
-        <h1 className="text-2xl font-bold text-gray-900">Iniciá sesión en AlToque</h1>
-        <p className="mt-1 text-sm text-gray-500">
-          Accedé a tu cuenta para gestionar tus servicios.
-        </p>
-      </div>
+  // Bloqueo de scroll en body mientras el modal está abierto
+  useEffect(() => {
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = originalOverflow;
+    };
+  }, []);
 
-      <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+  // Listener para cerrar con tecla Escape
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        navigate('/');
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [navigate]);
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-[2px]"
+      onClick={() => navigate('/')}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="login-title"
+        className="relative z-60 w-[400px] max-w-[calc(100%-32px)] max-h-[calc(100vh-32px)] overflow-y-auto rounded-[20px] bg-white p-8 shadow-[0_24px_60px_rgba(0,0,0,0.3)]"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <button
+          type="button"
+          aria-label="Cerrar"
+          onClick={() => navigate('/')}
+          className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full text-2xl text-gray-400 transition hover:bg-gray-100 hover:text-gray-700"
+        >
+          ×
+        </button>
+
+        <h2 id="login-title" className="font-heading text-2xl font-bold text-gray-900 mb-6 pr-8">
+          Iniciar sesión
+        </h2>
+
         <LoginForm onSuccess={() => navigate(DASHBOARD_PATH)} />
 
         <div className="my-5 flex items-center gap-3" aria-hidden="true">
@@ -47,6 +85,8 @@ export function LoginPage() {
           onError={(error) => setGoogleError(error.message)}
         />
       </div>
+
+      {pendingRoleSelection !== null && <RoleSelectorModal />}
     </div>
   );
 }

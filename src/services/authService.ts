@@ -20,7 +20,9 @@ import {
   type RegisterGoogleResponse,
   type ResendVerificationRequest,
   type ResendVerificationResponse,
+  type SwitchRoleResponse,
   type Trade,
+  type UserRole,
   type UserSession,
   type VerifyEmailRequest,
   type VerifyEmailResponse,
@@ -234,7 +236,11 @@ function isUserSession(value: unknown): value is UserSession {
     typeof value.profileCompleted === 'undefined' ||
     typeof value.profileCompleted === 'boolean';
 
-  if (!hasValidRole || !hasValidProfileCompleted) {
+  const hasValidRoles =
+    typeof value.roles === 'undefined' ||
+    (Array.isArray(value.roles) && value.roles.every((r) => typeof r === 'string'));
+
+  if (!hasValidRole || !hasValidProfileCompleted || !hasValidRoles) {
     return false;
   }
 
@@ -254,6 +260,7 @@ export function toUserSession(response: LoginResponse): UserSession {
     fullName: response.fullName,
     email: response.email,
     ...(response.role !== undefined ? { role: response.role } : {}),
+    ...(response.roles !== undefined ? { roles: response.roles } : {}),
     ...(response.profileCompleted !== undefined
       ? { profileCompleted: response.profileCompleted }
       : {}),
@@ -430,6 +437,18 @@ export const authService: AuthServiceContract = {
       localStorage.removeItem(SESSION_STORAGE_KEY);
     } catch {
       // Sin acción: la sesión en memoria se limpia de todos modos.
+    }
+  },
+
+  /** Conmuta el rol activo de la cuenta. `POST /api/v1/me/switch-role` */
+  async switchRole(role: UserRole): Promise<SwitchRoleResponse> {
+    try {
+      const response = await apiClient.post<SwitchRoleResponse>('/api/v1/me/switch-role', {
+        role,
+      });
+      return response.data;
+    } catch (error) {
+      throw toAuthServiceError(error);
     }
   },
 };

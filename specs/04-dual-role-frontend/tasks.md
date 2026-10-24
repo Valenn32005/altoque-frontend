@@ -119,7 +119,7 @@
 
 **Checkpoint**: `npm run typecheck` y `npm test src/components/layout/Header.test.tsx` en verde.
 
-- [ ] T008 [US2] Agregar opción "Cambiar a [el otro rol]" en `src/components/layout/Header.tsx`.
+- [x] T008 [US2] Agregar opción "Cambiar a [el otro rol]" en `src/components/layout/Header.tsx`.
   - **Detalle**:
     - En el menú desplegable de usuario autenticado (`user && isAuthenticated`), evaluar si `user.roles && user.roles.length === 2`.
     - Si el usuario tiene ambos roles y su rol activo es `CLIENT`, renderizar un botón con el texto `"Cambiar a Profesional"`.
@@ -129,7 +129,7 @@
     - Incluir manejo de estado de carga o deshabilitación temporal mientras la petición esté en curso para evitar clics repetidos.
   - **Commit sugerido**: `feat(layout): add switch-role action to user header dropdown for dual-role users`
 
-- [ ] T009 [US2] Actualizar y ampliar la suite de pruebas en `src/components/layout/Header.test.tsx`.
+- [x] T009 [US2] Actualizar y ampliar la suite de pruebas en `src/components/layout/Header.test.tsx`.
   - **Detalle**:
     - Test para usuario con `roles: ['CLIENT', 'PROFESSIONAL']` y `role: 'CLIENT'`: verificar que se muestra "Cambiar a Profesional" en el menú desplegable.
     - Test para usuario con `roles: ['CLIENT', 'PROFESSIONAL']` y `role: 'PROFESSIONAL'`: verificar que se muestra "Cambiar a Cliente" en el menú desplegable.

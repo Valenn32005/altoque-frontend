@@ -82,7 +82,7 @@
 
 **Checkpoint**: El selector de oficio carga datos de `useTradesCatalog`; los campos de costo señalan errores de validación; los filtros de cercanía y verificado se muestran deshabilitados con textos aclaratorios; botones "Aplicar filtros" y "Limpiar filtros" operativos.
 
-- [ ] T007 Implementar panel de filtros en `src/components/search/SearchFiltersPanel.tsx` y sus pruebas en `src/components/search/SearchFiltersPanel.test.tsx`.
+- [x] T007 Implementar panel de filtros en `src/components/search/SearchFiltersPanel.tsx` y sus pruebas en `src/components/search/SearchFiltersPanel.test.tsx`.
   - **Detalle**: Recibir props de filtros en borrador, errores, catálogo de oficios y callbacks de cambio. Incorporar:
     1. Selector desplegable de oficio/categoría alimentado por `useTradesCatalog` (`Trade[]: { code, name }`), que dispara la selección con `onSelectTrade(tradeCode)`.
     2. Inputs numéricos de *"Costo de visita mínimo"* y *"Costo de visita máximo"* con etiquetas claras y visualización de mensaje de error reactivo si el rango es inválido (`min > max` o valores negativos).

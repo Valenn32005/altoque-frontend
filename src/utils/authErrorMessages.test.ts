@@ -81,6 +81,37 @@ describe('mapProfessionalRegistrationError', () => {
     expect(mapping.fieldErrors.email).toBe('Ya existe una cuenta de AlToque con ese correo.');
   });
 
+  it('mapea ACCOUNT_NOT_VERIFIED con opción de reenviar la verificación', () => {
+    const mapping = mapProfessionalRegistrationError({
+      code: 'ACCOUNT_NOT_VERIFIED',
+      status: 403,
+      message: 'Debes verificar tu cuenta antes de agregar un nuevo rol.',
+      fields: [],
+    });
+
+    expect(mapping.isDuplicateEmail).toBe(true);
+    expect(mapping.fieldErrors.email).toBe(
+      'Ya existe una cuenta con ese correo pero todavía no está verificada. Reenviá la verificación o usá otro correo.',
+    );
+    expect(mapping.formError).toBe(
+      'Ya existe una cuenta con ese correo pero todavía no está verificada. Reenviá la verificación o usá otro correo.',
+    );
+  });
+
+  it('mapea ACCOUNT_INACTIVE', () => {
+    const mapping = mapProfessionalRegistrationError({
+      code: 'ACCOUNT_INACTIVE',
+      status: 403,
+      message: 'Tu cuenta está inactiva. Contactá al soporte.',
+      fields: [],
+    });
+
+    expect(mapping.formError).toBe(
+      'La cuenta asociada a ese correo está inactiva. Contactá al soporte de AlToque.',
+    );
+    expect(mapping.isDuplicateEmail).toBe(false);
+  });
+
   it('tolera fields null o ausente', () => {
     const withNull = mapProfessionalRegistrationError({
       code: 'EMAIL_ALREADY_REGISTERED',

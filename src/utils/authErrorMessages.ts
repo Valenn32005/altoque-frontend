@@ -42,6 +42,10 @@ const GOOGLE_NOT_CONFIGURED_MESSAGE =
   'El registro con Google no está disponible en este entorno. Podés crear tu cuenta con email.';
 const EMAIL_DUPLICATED_PROFESSIONAL = 'Ya existe una cuenta de AlToque con ese correo.';
 const EMAIL_DUPLICATED_CLIENT = 'El email ya está registrado.';
+const EMAIL_UNVERIFIED_EXISTING =
+  'Ya existe una cuenta con ese correo pero todavía no está verificada. Reenviá la verificación o usá otro correo.';
+const ACCOUNT_INACTIVE_MESSAGE =
+  'La cuenta asociada a ese correo está inactiva. Contactá al soporte de AlToque.';
 
 const FIELD_MESSAGES: Record<string, string> = {
   full_name: 'Ingresá tu nombre completo.',
@@ -156,6 +160,16 @@ export function mapProfessionalRegistrationError(
       mapping.isDuplicateEmail = true;
       mapping.fieldErrors.email = EMAIL_DUPLICATED_PROFESSIONAL;
       mapping.formError = EMAIL_DUPLICATED_PROFESSIONAL;
+      break;
+    case 'ACCOUNT_NOT_VERIFIED':
+      // El email pertenece a una cuenta existente que aún no fue activada.
+      // Se ofrece el bloque de email duplicado para poder reenviar la verificación.
+      mapping.isDuplicateEmail = true;
+      mapping.fieldErrors.email = EMAIL_UNVERIFIED_EXISTING;
+      mapping.formError = EMAIL_UNVERIFIED_EXISTING;
+      break;
+    case 'ACCOUNT_INACTIVE':
+      mapping.formError = ACCOUNT_INACTIVE_MESSAGE;
       break;
     case 'GOOGLE_INVALID_TOKEN':
       mapping.isGoogleTokenInvalid = true;

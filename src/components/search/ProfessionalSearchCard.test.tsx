@@ -1,0 +1,125 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ProfessionalSummaryItem } from '../../types/search';
+import { ProfessionalSearchCard, formatCurrency, getInitials } from './ProfessionalSearchCard';
+
+const mockNavigate = vi.fn();
+
+vi.mock('react-router-dom', () => ({
+  useNavigate: () => mockNavigate,
+}));
+
+describe('ProfessionalSearchCard', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  const baseProfessional: ProfessionalSummaryItem = {
+    id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479',
+    fullName: 'Mariano Rodríguez',
+    profileImageUrl: 'https://example.com/avatar.jpg',
+    trades: [
+      { code: 'PLOMERIA', name: 'Plomería' },
+      { code: 'GASISTA', name: 'Gasista' },
+    ],
+    specialties: ['Instalación de caños'],
+    averageRating: 4.8,
+    reviewsCount: 12,
+    visitCost: 15000,
+    hasDocument: true,
+    isVerified: true,
+  };
+
+  it('calcula iniciales correctamente con getInitials', () => {
+    expect(getInitials('Mariano Rodríguez')).toBe('MR');
+    expect(getInitials('Carlos Gómez López')).toBe('CL');
+    expect(getInitials('Sofía')).toBe('SO');
+    expect(getInitials('')).toBe('P');
+  });
+
+  it('formatea montos correctamente en pesos argentinos', () => {
+    const formatted = formatCurrency(15000);
+    expect(formatted).toContain('15.000');
+    expect(formatted).toContain('$');
+  });
+
+  it('renderiza nombre completo, oficios, calificación y costo', () => {
+    render(<ProfessionalSearchCard professional={baseProfessional} />);
+
+    expect(screen.getByRole('heading', { name: 'Mariano Rodríguez' })).toBeInTheDocument();
+    expect(screen.getByText('Plomería, Gasista')).toBeInTheDocument();
+    expect(screen.getByText('4.8')).toBeInTheDocument();
+    expect(screen.getByText('(12 reseñas)')).toBeInTheDocument();
+    expect(screen.getByText(/15\.000/)).toBeInTheDocument();
+    expect(screen.getByAltText('Foto de perfil de Mariano Rodríguez')).toHaveAttribute(
+      'src',
+      'https://example.com/avatar.jpg',
+    );
+    expect(screen.getByTestId('badge-document')).toHaveTextContent('Matrícula presentada');
+    expect(screen.getByTestId('badge-verified')).toHaveTextContent('Verificado');
+  });
+
+  it('muestra avatar con iniciales cuando profileImageUrl es null', () => {
+    const noPhotoProfessional: ProfessionalSummaryItem = {
+      ...baseProfessional,
+      fullName: 'Carlos Gómez',
+      profileImageUrl: null,
+    };
+
+    render(<ProfessionalSearchCard professional={noPhotoProfessional} />);
+
+    expect(screen.queryByAltText(/Foto de perfil/i)).not.toBeInTheDocument();
+    const initialsElem = screen.getByTestId('professional-initials');
+    expect(initialsElem).toHaveTextContent('CG');
+  });
+
+  it('muestra "A convenir" cuando visitCost es null y "Sin reseñas" cuando reviewsCount es 0', () => {
+    const nullCostProfessional: ProfessionalSummaryItem = {
+      ...baseProfessional,
+      visitCost: null,
+      reviewsCount: 0,
+      averageRating: 0,
+    };
+
+    render(<ProfessionalSearchCard professional={nullCostProfessional} />);
+
+    expect(screen.getByText('A convenir')).toBeInTheDocument();
+    expect(screen.getByText('Sin reseñas')).toBeInTheDocument();
+  });
+
+  it('no muestra los badges de documento o verificado cuando son false', () => {
+    const unverifiedProfessional: ProfessionalSummaryItem = {
+      ...baseProfessional,
+      hasDocument: false,
+      isVerified: false,
+    };
+
+    render(<ProfessionalSearchCard professional={unverifiedProfessional} />);
+
+    expect(screen.queryByTestId('badge-document')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('badge-verified')).not.toBeInTheDocument();
+  });
+
+  it('navega a /profesionales/:id al hacer clic en la tarjeta', async () => {
+    const user = userEvent.setup();
+    render(<ProfessionalSearchCard professional={baseProfessional} />);
+
+    const card = screen.getByRole('button', { name: /Ver perfil de Mariano Rodríguez/i });
+    await user.click(card);
+
+    expect(mockNavigate).toHaveBeenCalledTimes(1);
+    expect(mockNavigate).toHaveBeenCalledWith('/profesionales/f47ac10b-58cc-4372-a567-0e02b2c3d479');
+  });
+
+  it('navega al presionar Enter en la tarjeta', async () => {
+    const user = userEvent.setup();
+    render(<ProfessionalSearchCard professional={baseProfessional} />);
+
+    const card = screen.getByRole('button', { name: /Ver perfil de Mariano Rodríguez/i });
+    card.focus();
+    await user.keyboard('{Enter}');
+
+    expect(mockNavigate).toHaveBeenCalledWith('/profesionales/f47ac10b-58cc-4372-a567-0e02b2c3d479');
+  });
+});

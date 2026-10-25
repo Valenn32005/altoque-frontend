@@ -1,0 +1,169 @@
+import { useCallback, useMemo, useState } from 'react';
+import type {
+  ProfessionalSearchFilters,
+  SearchFilterErrors,
+  SearchFiltersDraft,
+} from '../types/search';
+
+export const INITIAL_SEARCH_FILTERS_DRAFT: SearchFiltersDraft = {
+  tradeCode: '',
+  minVisitCost: undefined,
+  maxVisitCost: undefined,
+  hasDocument: undefined,
+  isVerified: undefined,
+  sortBy: 'rating',
+  sortOrder: 'desc',
+};
+
+export const INITIAL_APPLIED_FILTERS: ProfessionalSearchFilters = {
+  tradeCode: '',
+  sortBy: 'rating',
+  sortOrder: 'desc',
+};
+
+export interface UseSearchFiltersResult {
+  readonly draftFilters: SearchFiltersDraft;
+  readonly appliedFilters: ProfessionalSearchFilters;
+  readonly errors: SearchFilterErrors;
+  readonly isValid: boolean;
+  readonly updateDraft: <K extends keyof SearchFiltersDraft>(
+    field: K,
+    value: SearchFiltersDraft[K],
+  ) => void;
+  readonly applyFilters: () => boolean;
+  readonly resetFilters: () => void;
+  readonly setTradeCode: (tradeCode: string) => void;
+}
+
+export function validateSearchFilters(
+  draft: SearchFiltersDraft,
+): SearchFilterErrors {
+  const errors: Record<string, string> = {};
+
+  if (draft.minVisitCost !== undefined && draft.minVisitCost !== null) {
+    if (draft.minVisitCost < 0) {
+      errors.minVisitCost = 'El costo mínimo no puede ser negativo.';
+    }
+  }
+
+  if (draft.maxVisitCost !== undefined && draft.maxVisitCost !== null) {
+    if (draft.maxVisitCost < 0) {
+      errors.maxVisitCost = 'El costo máximo no puede ser negativo.';
+    }
+  }
+
+  if (
+    draft.minVisitCost !== undefined &&
+    draft.minVisitCost !== null &&
+    draft.maxVisitCost !== undefined &&
+    draft.maxVisitCost !== null &&
+    !errors.minVisitCost &&
+    !errors.maxVisitCost
+  ) {
+    if (draft.minVisitCost > draft.maxVisitCost) {
+      errors.minVisitCost = 'El costo mínimo no puede superar al costo máximo.';
+      errors.maxVisitCost = 'El costo máximo no puede ser menor al costo mínimo.';
+    }
+  }
+
+  return errors;
+}
+
+export function useSearchFilters(
+  initialDraft: Partial<SearchFiltersDraft> = {},
+): UseSearchFiltersResult {
+  const [draftFilters, setDraftFilters] = useState<SearchFiltersDraft>({
+    ...INITIAL_SEARCH_FILTERS_DRAFT,
+    ...initialDraft,
+  });
+
+  const [appliedFilters, setAppliedFilters] = useState<ProfessionalSearchFilters>({
+    ...INITIAL_APPLIED_FILTERS,
+    tradeCode: initialDraft.tradeCode ?? '',
+    minVisitCost: initialDraft.minVisitCost,
+    maxVisitCost: initialDraft.maxVisitCost,
+    hasDocument: initialDraft.hasDocument,
+    isVerified: initialDraft.isVerified,
+    sortBy: initialDraft.sortBy ?? 'rating',
+    sortOrder: initialDraft.sortOrder ?? 'desc',
+  });
+
+  const [errors, setErrors] = useState<SearchFilterErrors>({});
+
+  const updateDraft = useCallback(
+    <K extends keyof SearchFiltersDraft>(field: K, value: SearchFiltersDraft[K]): void => {
+      setDraftFilters((prev) => {
+        const next = { ...prev, [field]: value };
+        const validation = validateSearchFilters(next);
+        setErrors(validation);
+        return next;
+      });
+    },
+    [],
+  );
+
+  const applyFilters = useCallback((): boolean => {
+    const validation = validateSearchFilters(draftFilters);
+    setErrors(validation);
+
+    if (Object.keys(validation).length > 0) {
+      return false;
+    }
+
+    setAppliedFilters({
+      tradeCode: draftFilters.tradeCode,
+      minVisitCost: draftFilters.minVisitCost,
+      maxVisitCost: draftFilters.maxVisitCost,
+      hasDocument: draftFilters.hasDocument,
+      isVerified: draftFilters.isVerified,
+      sortBy: draftFilters.sortBy,
+      sortOrder: draftFilters.sortOrder,
+    });
+
+    return true;
+  }, [draftFilters]);
+
+  const resetFilters = useCallback((): void => {
+    setDraftFilters((prev) => ({
+      ...INITIAL_SEARCH_FILTERS_DRAFT,
+      tradeCode: prev.tradeCode,
+    }));
+
+    setErrors({});
+
+    setAppliedFilters((prev) => ({
+      tradeCode: prev.tradeCode,
+      sortBy: 'rating',
+      sortOrder: 'desc',
+    }));
+  }, []);
+
+  const setTradeCode = useCallback((tradeCode: string): void => {
+    const trimmed = tradeCode.trim();
+
+    setDraftFilters((prev) => {
+      const next = { ...prev, tradeCode: trimmed };
+      const validation = validateSearchFilters(next);
+      setErrors(validation);
+      return next;
+    });
+
+    setAppliedFilters((prev) => ({
+      ...prev,
+      tradeCode: trimmed,
+    }));
+  }, []);
+
+  const isValid = useMemo(() => Object.keys(errors).length === 0, [errors]);
+
+  return {
+    draftFilters,
+    appliedFilters,
+    errors,
+    isValid,
+    updateDraft,
+    applyFilters,
+    resetFilters,
+    setTradeCode,
+  };
+}

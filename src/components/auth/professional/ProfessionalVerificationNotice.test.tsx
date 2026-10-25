@@ -140,4 +140,26 @@ describe('ProfessionalVerificationNotice', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Volver al inicio' }));
     expect(onBackHome).toHaveBeenCalledTimes(1);
   });
+
+  it('muestra la cuenta existente vinculada y permite ir a iniciar sesión', () => {
+    const onContinue = vi.fn();
+    const onBackHome = vi.fn();
+    render(
+      <ProfessionalVerificationNotice
+        variant="existing-account"
+        email="ana@example.com"
+        onContinue={onContinue}
+        onBackHome={onBackHome}
+      />,
+    );
+
+    expect(
+      screen.getByRole('heading', { name: 'Perfil profesional vinculado' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('ana@example.com')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Reenviar verificación' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
+    expect(onContinue).toHaveBeenCalledTimes(1);
+  });
 });

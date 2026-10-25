@@ -5,7 +5,7 @@ import { mapProfessionalRegistrationError } from '../../../utils/authErrorMessag
 import type { ResendFeedback } from '../../../types/professionalRegistration';
 
 export interface ProfessionalVerificationNoticeProps {
-  variant: 'email-pending' | 'google-active';
+  variant: 'email-pending' | 'google-active' | 'existing-account';
   email?: string;
   onResend?: (email: string) => Promise<void>;
   onContinue?: () => void;
@@ -79,6 +79,30 @@ export function ProfessionalVerificationNotice({
         <div className="stack">
           <button className="go" type="button" onClick={onContinue}>
             Continuar a la aplicación
+          </button>
+          <button type="button" className="btn out c sm" onClick={onBackHome}>
+            Volver al inicio
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (variant === 'existing-account') {
+    return (
+      <div className="card">
+        <div className="check-badge" aria-hidden="true">
+          <CheckCircle2 size={30} strokeWidth={2.2} />
+        </div>
+        <h2>Perfil profesional vinculado</h2>
+        <p className="sub">
+          La cuenta <b>{email}</b> ya estaba verificada, así que agregamos tu perfil
+          profesional a esa misma cuenta. Iniciá sesión con tu contraseña de siempre para
+          continuar.
+        </p>
+        <div className="stack">
+          <button className="go" type="button" onClick={onContinue}>
+            Iniciar sesión
           </button>
           <button type="button" className="btn out c sm" onClick={onBackHome}>
             Volver al inicio

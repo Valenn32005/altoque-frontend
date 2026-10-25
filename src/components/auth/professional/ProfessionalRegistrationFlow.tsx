@@ -82,7 +82,9 @@ export function ProfessionalRegistrationFlow() {
   const [resendFeedback, setResendFeedback] = useState<ResendFeedback>(null);
   const [isResending, setIsResending] = useState(false);
   const [registeredEmail, setRegisteredEmail] = useState<string | null>(null);
-  const [isActiveAccount, setIsActiveAccount] = useState(false);
+  const [noticeVariant, setNoticeVariant] = useState<
+    'email-pending' | 'google-active' | 'existing-account'
+  >('email-pending');
   const submittingRef = useRef(false);
 
   const selectedTrades = getSelectedTrades(catalog.trades, selectedCodes);
@@ -296,7 +298,7 @@ export function ProfessionalRegistrationFlow() {
           token: response.access_token,
         });
         setRegisteredEmail(response.email);
-        setIsActiveAccount(true);
+        setNoticeVariant('google-active');
         navigate(DASHBOARD_PATH, { replace: true });
       } else {
         const payload: ProfessionalRegisterRequest = {
@@ -309,16 +311,23 @@ export function ProfessionalRegistrationFlow() {
         };
         const response = await authService.registerProfessional(payload);
 
-        // La verificación por email devuelve solo un token: guardamos los
-        // datos del usuario para poder establecer la sesión al activar.
-        savePendingRegistrationUser({
-          id: response.user_id,
-          fullName: payload.full_name,
-          email: payload.email,
-          role: 'PROFESSIONAL',
-        });
+        if (response.verification_required) {
+          // Cuenta nueva: la verificación por email devuelve solo un token.
+          // Guardamos los datos para poder establecer la sesión al activar.
+          savePendingRegistrationUser({
+            id: response.user_id,
+            fullName: payload.full_name,
+            email: payload.email,
+            role: 'PROFESSIONAL',
+          });
+          setNoticeVariant('email-pending');
+        } else {
+          // El email pertenecía a una cuenta ya verificada: el perfil
+          // profesional se vinculó y la sesión se inicia con la contraseña
+          // existente.
+          setNoticeVariant('existing-account');
+        }
         setRegisteredEmail(response.email);
-        setIsActiveAccount(false);
       }
     } catch (error) {
       applyError(error);
@@ -373,10 +382,12 @@ export function ProfessionalRegistrationFlow() {
   if (registeredEmail) {
     return (
       <ProfessionalVerificationNotice
-        variant={isActiveAccount ? 'google-active' : 'email-pending'}
+        variant={noticeVariant}
         email={registeredEmail}
-        onResend={isActiveAccount ? undefined : handleVerificationResend}
-        onContinue={() => navigate(DASHBOARD_PATH)}
+        onResend={noticeVariant === 'email-pending' ? handleVerificationResend : undefined}
+        onContinue={() =>
+          navigate(noticeVariant === 'existing-account' ? '/login' : DASHBOARD_PATH)
+        }
         onBackHome={() => navigate('/')}
       />
     );

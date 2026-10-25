@@ -38,7 +38,11 @@ export interface ProfessionalRegisterResponse {
   professional_id: number;
   email: string;
   message: string;
-  verification_required: true;
+  /**
+   * `true` cuando se creó una cuenta nueva que debe verificarse por correo.
+   * `false` cuando el perfil profesional se vinculó a una cuenta ya verificada.
+   */
+  verification_required: boolean;
 }
 
 // ==========================================

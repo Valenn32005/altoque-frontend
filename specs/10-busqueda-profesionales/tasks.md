@@ -105,11 +105,11 @@
 
 **Checkpoint**: Ruta `/buscar` registrada y protegida; usuarios con rol `PROFESSIONAL` no pueden acceder; `SearchPage` orquesta búsqueda automática al cambiar oficio y manual para filtros; tests de integración cubiertos.
 
-- [ ] T008 [P] Implementar página de búsqueda en `src/pages/SearchPage.tsx` y sus pruebas en `src/pages/SearchPage.test.tsx`.
+- [x] T008 [P] Implementar página de búsqueda en `src/pages/SearchPage.tsx` y sus pruebas en `src/pages/SearchPage.test.tsx`.
   - **Detalle**: Integrar `useTradesCatalog`, `useSearchFilters` y `useProfessionalSearch`. Diseñar layout adaptable: en pantallas desktop (`lg`), panel lateral de filtros (`SearchFiltersPanel`) y panel principal de resultados (`SearchResultsList`); en pantallas móviles (`< lg`), botón colapsable *"Filtros"* que expande/colapsa el panel de filtros sin tapar de forma permanente los resultados. Conectar el selector de oficio para que al elegir una opción se actualicen tanto el borrador como los filtros confirmados y se ejecute la búsqueda automáticamente. Conectar "Aplicar filtros" para validar y ejecutar la consulta con el resto de los filtros. Conectar "Limpiar filtros" para resetear criterios secundarios sin perder el oficio activo.
   - **Tests**: Renderizado inicial de la página; selección de un oficio dispara búsqueda automática y muestra resultados; apertura y cierre del acordeón de filtros en layout mobile; aplicación de filtros de costo y verificación que actualiza la lista; clic en "Ver más" para paginación append; manejo de estados de error de la página.
 
-- [ ] T009 Registrar la ruta `/buscar` en `src/App.tsx` y actualizar `src/App.test.tsx`.
+- [x] T009 Registrar la ruta `/buscar` en `src/App.tsx` y actualizar `src/App.test.tsx`.
   - **Detalle**: Importar `SearchPage`. Configurar la ruta protegida `<Route path="/buscar" element={<ProtectedRoute allowedRoles={['CLIENT']}><SearchPage /></ProtectedRoute>} />`. Asegurar que usuarios sin autenticar sean redirigidos a `/login`. Asegurar que un usuario autenticado con rol `PROFESSIONAL` reciba la pantalla de acceso denegado (*"No tenés permiso para ver esta página"*), requiriendo alternar a rol `CLIENT` si dispone de doble rol.
   - **Tests**: Navegar a `/buscar` con sesión de cliente activa renderiza la página de búsqueda; navegar sin sesión activa redirige a `/login`; navegar con sesión de rol `PROFESSIONAL` muestra acceso denegado; verificar que los tests preexistentes de rutas en `src/App.test.tsx` sigan pasando sin regresiones.
 

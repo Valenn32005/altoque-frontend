@@ -16,6 +16,7 @@ import { ProfessionalProfilePage } from './pages/ProfessionalProfilePage';
 import { MyProfilePage } from './pages/MyProfilePage';
 import { EditProfilePage } from './pages/EditProfilePage';
 import { MyPortfolioPage } from './pages/MyPortfolioPage';
+import { SearchPage } from './pages/SearchPage';
 import { NewSolicitudPage } from './pages/NewSolicitudPage';
 import { MisSolicitudesPage } from './pages/MisSolicitudesPage';
 import { EditSolicitudPage } from './pages/EditSolicitudPage';
@@ -133,6 +134,14 @@ export function AppRoutes() {
         element={
           <ProtectedRoute>
             <EditProfilePage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/buscar"
+        element={
+          <ProtectedRoute allowedRoles={['CLIENT']}>
+            <SearchPage />
           </ProtectedRoute>
         }
       />

@@ -60,6 +60,10 @@ describe('DashboardPage', () => {
       screen.getByPlaceholderText('Buscar profesionales por oficio'),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Notificaciones' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Buscar profesionales' })).toHaveAttribute(
+      'href',
+      '/buscar',
+    );
     expect(screen.getByRole('complementary')).toHaveClass('bg-brand-green');
     expect(
       screen.getByRole('button', { name: 'Menú de Carlos Gómez' }),

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
   Bell,
@@ -44,6 +44,8 @@ export function DashboardLayout({
 }: DashboardLayoutProps) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const isSearchActive = location.pathname.startsWith('/buscar');
   const isProfessional =
     variant === 'professional' ||
     (variant === 'auto' && user?.role === 'PROFESSIONAL');
@@ -132,6 +134,18 @@ export function DashboardLayout({
             className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 text-white transition hover:bg-white/30"
           >
             <Home size={19} aria-hidden="true" />
+          </Link>
+          <Link
+            to="/buscar"
+            aria-label="Buscar profesionales"
+            title="Buscar profesionales"
+            className={`flex h-10 w-10 items-center justify-center rounded-xl transition ${
+              isSearchActive
+                ? `bg-white shadow-sm ${brandTheme} ${brandHoverTheme}`
+                : 'bg-white/20 text-white hover:bg-white/30'
+            }`}
+          >
+            <Search size={19} aria-hidden="true" />
           </Link>
         </div>
 

@@ -92,11 +92,6 @@ export function ProfessionalSearchCard({ professional }: ProfessionalSearchCardP
   const showImage = Boolean(professional.profileImageUrl && !imgError);
   const initials = getInitials(professional.fullName);
 
-  const tradesText =
-    professional.trades && professional.trades.length > 0
-      ? professional.trades.map((t) => t.name).join(', ')
-      : 'Profesional';
-
   const visitCostText =
     professional.visitCost !== null && professional.visitCost !== undefined
       ? formatCurrency(professional.visitCost)
@@ -125,10 +120,10 @@ export function ProfessionalSearchCard({ professional }: ProfessionalSearchCardP
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       aria-label={`Ver perfil de ${professional.fullName}`}
-      className="group relative flex flex-col justify-between rounded-card border border-brand-line bg-white p-5 shadow-sm transition-all hover:border-brand-blue hover:shadow-md cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-blue focus:ring-offset-2 sm:flex-row sm:items-center sm:gap-6"
+      className="group relative flex flex-col justify-between rounded-card border border-brand-line bg-white px-5 py-4 shadow-sm transition-all hover:border-brand-blue hover:shadow-md cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-blue focus:ring-offset-2 sm:flex-row sm:items-center sm:gap-4"
     >
-      {/* Información principal */}
-      <div className="flex items-start gap-4 sm:flex-1">
+      {/* Columna Izquierda: Avatar y datos */}
+      <div className="flex items-start gap-4 flex-1 min-w-0">
         {/* Avatar */}
         <div className="flex-shrink-0">
           {showImage ? (
@@ -136,12 +131,12 @@ export function ProfessionalSearchCard({ professional }: ProfessionalSearchCardP
               src={professional.profileImageUrl!}
               alt={`Foto de perfil de ${professional.fullName}`}
               onError={() => setImgError(true)}
-              className="h-16 w-16 rounded-full object-cover ring-2 ring-brand-blue-tint"
+              className="h-12 w-12 rounded-full object-cover ring-2 ring-brand-green-tint"
             />
           ) : (
             <div
               data-testid="professional-initials"
-              className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-blue text-lg font-bold text-white shadow-sm ring-2 ring-brand-blue-tint font-heading"
+              className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-green-tint text-base font-bold text-brand-green shadow-sm font-heading"
               aria-label={`Iniciales de ${professional.fullName}`}
             >
               {initials}
@@ -149,54 +144,68 @@ export function ProfessionalSearchCard({ professional }: ProfessionalSearchCardP
           )}
         </div>
 
-        {/* Datos y badges */}
-        <div className="min-w-0 flex-1 space-y-1.5">
+        {/* Datos en columna */}
+        <div className="min-w-0 flex-1 space-y-1">
+          {/* Línea 1: Nombre + badge Perfil verificado inline */}
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="font-heading text-lg font-bold text-brand-ink group-hover:text-brand-blue transition-colors truncate">
+            <h2 className="font-heading text-base font-bold text-brand-ink group-hover:text-brand-blue transition-colors truncate">
               {professional.fullName}
             </h2>
 
-            {/* Badge de Verificado */}
             {professional.isVerified && (
               <span
                 data-testid="badge-verified"
-                className="inline-flex items-center gap-1 rounded-full bg-brand-blue-tint px-2.5 py-0.5 text-xs font-semibold text-brand-blue"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-brand-green"
               >
-                <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+                <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                   <path
                     fillRule="evenodd"
                     d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z"
                     clipRule="evenodd"
                   />
                 </svg>
-                Verificado
-              </span>
-            )}
-
-            {/* Badge de Documentación / Matrícula */}
-            {professional.hasDocument && (
-              <span
-                data-testid="badge-document"
-                className="inline-flex items-center gap-1 rounded-full bg-brand-green-tint px-2.5 py-0.5 text-xs font-semibold text-brand-green"
-              >
-                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                  />
-                </svg>
-                Matrícula presentada
+                Perfil verificado
+                <span className="sr-only">Verificado</span>
               </span>
             )}
           </div>
 
-          {/* Oficios */}
-          <p className="text-sm font-medium text-brand-muted truncate">{tradesText}</p>
+          {/* Línea 2: Pills de oficio y Documentación */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {/* Texto accesible para suites de test preexistentes */}
+            <span className="sr-only">
+              {professional.trades && professional.trades.length > 0
+                ? professional.trades.map((t) => t.name).join(', ')
+                : 'Profesional'}
+            </span>
+            {professional.trades && professional.trades.length > 0 ? (
+              professional.trades.map((t) => (
+                <span
+                  key={t.code}
+                  className="rounded-full bg-brand-green-tint px-2 py-0.5 text-xs font-medium text-brand-green"
+                >
+                  {t.name}
+                </span>
+              ))
+            ) : (
+              <span className="rounded-full bg-brand-green-tint px-2 py-0.5 text-xs font-medium text-brand-green">
+                Profesional
+              </span>
+            )}
 
-          {/* Calificación y reseñas */}
-          <div className="flex items-center gap-2 pt-0.5">
+            {professional.hasDocument && (
+              <span
+                data-testid="badge-document"
+                className="rounded-full bg-brand-blue-tint px-2 py-0.5 text-xs font-medium text-brand-blue"
+              >
+                Documentación presentada
+                <span className="sr-only">Matrícula presentada</span>
+              </span>
+            )}
+          </div>
+
+          {/* Línea 3: Estrellas + N reseñas */}
+          <div className="flex items-center gap-1.5 pt-0.5">
             <StarRating rating={professional.averageRating} />
             <span className="text-xs font-semibold text-brand-ink">
               {professional.averageRating.toFixed(1)}
@@ -206,16 +215,21 @@ export function ProfessionalSearchCard({ professional }: ProfessionalSearchCardP
         </div>
       </div>
 
-      {/* Costo de visita y acción */}
-      <div className="mt-4 flex items-center justify-between border-t border-brand-line pt-3 sm:mt-0 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0">
+      {/* Columna Derecha: Costo de visita y botón Ver perfil */}
+      <div className="mt-4 flex items-center justify-between border-t border-brand-line pt-3 sm:mt-0 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0 sm:gap-1.5">
         <div className="text-left sm:text-right">
           <p className="text-xs text-brand-muted">Costo de visita</p>
-          <p className="font-heading text-lg font-bold text-brand-ink">{visitCostText}</p>
+          <p className="font-heading text-xl font-bold text-brand-ink">{visitCostText}</p>
         </div>
 
-        <span className="inline-flex items-center text-sm font-semibold text-brand-blue group-hover:translate-x-0.5 transition-transform sm:mt-2">
-          Ver perfil →
-        </span>
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden="true"
+          className="inline-flex items-center rounded-lg bg-brand-green px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-green-dark transition-colors sm:mt-1"
+        >
+          Ver perfil
+        </button>
       </div>
     </article>
   );

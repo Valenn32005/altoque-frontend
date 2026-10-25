@@ -33,9 +33,9 @@ export function SearchPage() {
   );
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-6">
       {/* Encabezado de la página */}
-      <div className="mb-6">
+      <div>
         <h1 className="font-heading text-2xl font-bold tracking-tight text-brand-ink sm:text-3xl">
           Buscar profesionales
         </h1>
@@ -45,7 +45,7 @@ export function SearchPage() {
       </div>
 
       {/* Botón de acordeón colapsable para mobile (< lg) */}
-      <div className="mb-4 lg:hidden">
+      <div className="lg:hidden">
         <button
           type="button"
           onClick={() => setIsMobileFiltersOpen((prev) => !prev)}
@@ -102,72 +102,77 @@ export function SearchPage() {
         )}
       </div>
 
-      {/* Layout principal: Sidebar fijo en desktop (lg), grilla de resultados */}
-      <div className="lg:grid lg:grid-cols-12 lg:gap-8">
-        {/* Panel de filtros lateral en desktop */}
-        <div className="hidden lg:col-span-4 lg:block xl:col-span-3">
-          <SearchFiltersPanel
-            draftFilters={draftFilters}
-            errors={errors}
-            isValid={isValid}
-            updateDraft={updateDraft}
-            applyFilters={applyFilters}
-            resetFilters={resetFilters}
-            setTradeCode={setTradeCode}
-          />
-        </div>
-
-        {/* Panel de resultados */}
-        <main className="lg:col-span-8 xl:col-span-9">
-          {!hasSelectedTrade ? (
-            <div
-              role="region"
-              aria-label="Estado inicial de búsqueda"
-              className="rounded-card border border-brand-line bg-white p-10 text-center shadow-sm"
-            >
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-ice text-brand-blue">
-                <svg
-                  className="h-7 w-7"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={1.5}
-                    d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"
-                  />
-                </svg>
-              </div>
-              <h2 className="mt-4 font-heading text-lg font-bold text-brand-ink">
-                Seleccioná una categoría para comenzar
-              </h2>
-              <p className="mt-1.5 text-sm text-brand-muted max-w-md mx-auto">
-                Elegí un oficio en los filtros para explorar los profesionales disponibles y comparar
-                calificaciones, costos y documentación.
-              </p>
-            </div>
-          ) : error ? (
-            <div
-              role="alert"
-              className="rounded-card border border-brand-red/20 bg-brand-red-tint/30 p-6 text-center shadow-sm"
-            >
-              <p className="font-semibold text-brand-red">{error}</p>
-            </div>
-          ) : (
-            <SearchResultsList
-              professionals={professionals}
-              isLoading={isLoading}
-              isLoadingMore={isLoadingMore}
-              hasNext={hasNext}
-              totalElements={totalElements}
-              onLoadMore={loadMore}
-            />
-          )}
-        </main>
+      {/* Barra de filtros de ancho completo en desktop (hidden en mobile cuando no expandido) */}
+      <div className="hidden lg:block">
+        <SearchFiltersPanel
+          draftFilters={draftFilters}
+          errors={errors}
+          isValid={isValid}
+          updateDraft={updateDraft}
+          applyFilters={applyFilters}
+          resetFilters={resetFilters}
+          setTradeCode={setTradeCode}
+        />
       </div>
+
+      {/* Contador de resultados */}
+      {hasSelectedTrade && !isLoading && !error && (
+        <div className="text-sm font-semibold text-brand-muted">
+          {totalElements}{' '}
+          {totalElements === 1 ? 'profesional disponible' : 'profesionales disponibles'}
+        </div>
+      )}
+
+      {/* Contenido / Lista de resultados a ancho completo */}
+      <main>
+        {!hasSelectedTrade ? (
+          <div
+            role="region"
+            aria-label="Estado inicial de búsqueda"
+            className="rounded-card border border-brand-line bg-white p-10 text-center shadow-sm"
+          >
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-ice text-brand-blue">
+              <svg
+                className="h-7 w-7"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={1.5}
+                  d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"
+                />
+              </svg>
+            </div>
+            <h2 className="mt-4 font-heading text-lg font-bold text-brand-ink">
+              Seleccioná una categoría para comenzar
+            </h2>
+            <p className="mt-1.5 text-sm text-brand-muted max-w-md mx-auto">
+              Elegí un oficio en los filtros para explorar los profesionales disponibles y comparar
+              calificaciones, costos y documentación.
+            </p>
+          </div>
+        ) : error ? (
+          <div
+            role="alert"
+            className="rounded-card border border-brand-red/20 bg-brand-red-tint/30 p-6 text-center shadow-sm"
+          >
+            <p className="font-semibold text-brand-red">{error}</p>
+          </div>
+        ) : (
+          <SearchResultsList
+            professionals={professionals}
+            isLoading={isLoading}
+            isLoadingMore={isLoadingMore}
+            hasNext={hasNext}
+            totalElements={totalElements}
+            onLoadMore={loadMore}
+          />
+        )}
+      </main>
     </div>
   );
 }

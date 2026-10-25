@@ -124,7 +124,7 @@
 
 **Checkpoint**: `npm run typecheck`, `npm run lint`, `npm test` y `npm run build` finalizan con código 0.
 
-- [ ] T010 Ejecutar la suite integral de verificación de calidad (`npm run typecheck`, `npm run lint`, `npm test` y `npm run build`).
+- [x] T010 Ejecutar la suite integral de verificación de calidad (`npm run typecheck`, `npm run lint`, `npm test` y `npm run build`).
   - **Detalle**: Comprobar que no hay errores de TypeScript estricto, que no se utilizó `any`, que las importaciones y estilos Tailwind son conformes a la guía de diseño, que no se agregaron dependencias adicionales al `package.json` y que la suite completa de pruebas unitarias y de integración finaliza exitosamente sin regresiones en otras secciones de la aplicación.
   - **Criterio de aceptación**: Los cuatro comandos (`typecheck`, `lint`, `test`, `build`) terminan con código 0.
 

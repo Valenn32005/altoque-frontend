@@ -5,6 +5,7 @@ import { useMyProfessionalProfile } from '../hooks/useMyProfessionalProfile';
 import { useCredentialDocument } from '../hooks/useCredentialDocument';
 import { ClientProfileEditForm } from '../components/profile/edit/ClientProfileEditForm';
 import { ProfessionalProfileEditForm } from '../components/profile/edit/ProfessionalProfileEditForm';
+import { ProfessionalScheduleSection } from '../components/profile/ProfessionalScheduleSection';
 import { CredentialsEditList } from '../components/profile/edit/CredentialsEditList';
 import { CredentialFormModal } from '../components/profile/edit/CredentialFormModal';
 import { CredentialDeleteDialog } from '../components/profile/edit/CredentialDeleteDialog';
@@ -90,6 +91,9 @@ function EditProfessionalProfileView() {
         hook={proHook}
         onCancel={() => navigate('/mi-perfil')}
       />
+
+      {/* Agenda semanal para alertas de solicitudes urgentes (US 19A) */}
+      <ProfessionalScheduleSection />
 
       {/* Certificaciones y matrículas en formato de tarjetas de texto */}
       <CredentialsEditList

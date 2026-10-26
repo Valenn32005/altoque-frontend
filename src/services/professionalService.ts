@@ -7,8 +7,10 @@ import type {
   CredentialResponseDTO,
   ProfessionalProfile,
   ProfessionalProfileOwnResponse,
+  UpdateProfessionalLocationRequest,
   UpdateProfessionalProfileRequest,
 } from '../types/professional';
+import type { ScheduleSlot } from '../types/schedule';
 
 export class ProfessionalApiError extends Error {
   readonly statusCode?: number;
@@ -81,6 +83,11 @@ export interface IProfessionalService {
   uploadCredentialDocument(credentialId: string, file: File): Promise<CredentialResponseDTO>;
   getCredentialDocument(publicId: string, credentialId: string): Promise<Blob>;
   uploadMyProfilePhoto(file: File): Promise<ProfessionalProfileOwnResponse>;
+  /** US 19A: agenda semanal del profesional autenticado. */
+  getMySchedule(): Promise<ScheduleSlot[]>;
+  updateMySchedule(slots: readonly ScheduleSlot[]): Promise<ScheduleSlot[]>;
+  /** US 19B: reporta la última ubicación conocida del profesional. */
+  updateMyLocation(payload: UpdateProfessionalLocationRequest): Promise<void>;
 }
 
 export const professionalServiceReal: IProfessionalService = {
@@ -218,6 +225,37 @@ export const professionalServiceReal: IProfessionalService = {
         },
       );
       return response.data;
+    } catch (err: unknown) {
+      mapProfessionalError(err);
+    }
+  },
+
+  async getMySchedule(): Promise<ScheduleSlot[]> {
+    try {
+      const response = await apiClient.get<ScheduleSlot[]>(
+        '/api/v1/professionals/me/schedule',
+      );
+      return response.data;
+    } catch (err: unknown) {
+      mapProfessionalError(err);
+    }
+  },
+
+  async updateMySchedule(slots: readonly ScheduleSlot[]): Promise<ScheduleSlot[]> {
+    try {
+      const response = await apiClient.put<ScheduleSlot[]>(
+        '/api/v1/professionals/me/schedule',
+        { slots },
+      );
+      return response.data;
+    } catch (err: unknown) {
+      mapProfessionalError(err);
+    }
+  },
+
+  async updateMyLocation(payload: UpdateProfessionalLocationRequest): Promise<void> {
+    try {
+      await apiClient.post('/api/v1/professionals/me/location', payload);
     } catch (err: unknown) {
       mapProfessionalError(err);
     }

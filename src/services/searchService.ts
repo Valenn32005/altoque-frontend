@@ -44,6 +44,18 @@ function cleanQueryParams(
     params.isVerified = filters.isVerified;
   }
 
+  if (filters.clientLatitude !== undefined && filters.clientLatitude !== null) {
+    params.clientLatitude = filters.clientLatitude;
+  }
+
+  if (filters.clientLongitude !== undefined && filters.clientLongitude !== null) {
+    params.clientLongitude = filters.clientLongitude;
+  }
+
+  if (filters.maxDistanceKm !== undefined && filters.maxDistanceKm !== null) {
+    params.maxDistanceKm = filters.maxDistanceKm;
+  }
+
   if (filters.sortBy !== undefined && filters.sortBy !== null) {
     params.sortBy = filters.sortBy;
   }

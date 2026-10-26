@@ -17,6 +17,7 @@ import {
   PROFESSIONAL_SOLICITUDES_PATH,
 } from '../../constants/routes';
 import { useAuth } from '../../hooks/useAuth';
+import { useProfessionalLocationSync } from '../../hooks/useProfessionalLocationSync';
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -36,6 +37,15 @@ function getInitials(fullName: string) {
   const parts = fullName.trim().split(/\s+/).filter(Boolean);
   const initials = parts.slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join('');
   return initials || 'A';
+}
+
+/**
+ * US 19B: componente invisible que mantiene sincronizada la última ubicación
+ * conocida del profesional mientras navega la aplicación.
+ */
+function ProfessionalLocationSync() {
+  useProfessionalLocationSync();
+  return null;
 }
 
 /**
@@ -115,6 +125,7 @@ export function DashboardLayout({
 
   return (
     <div className="flex h-screen overflow-hidden bg-brand-ice text-brand-ink">
+      {isProfessional && <ProfessionalLocationSync />}
       <aside
         className={`z-10 flex w-16 flex-shrink-0 flex-col items-center justify-between py-4 ${sidebarTheme}`}
       >

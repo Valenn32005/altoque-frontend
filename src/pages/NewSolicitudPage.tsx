@@ -54,6 +54,7 @@ export function NewSolicitudPage() {
           submitLabel="Publicar solicitud"
           submittingLabel="Publicando..."
           apiError={error?.message}
+          requireLocation
           trades={tradesCatalog.trades}
           tradesStatus={tradesCatalog.status}
           tradesError={tradesCatalog.error}
@@ -66,6 +67,8 @@ export function NewSolicitudPage() {
               serviceLocation: values.serviceLocation,
               availability: values.availability,
               photos: values.photos,
+              serviceLatitude: values.serviceLatitude ?? undefined,
+              serviceLongitude: values.serviceLongitude ?? undefined,
             });
           }}
         />

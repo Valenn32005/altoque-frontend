@@ -88,6 +88,28 @@ describe('ProfessionalSearchCard', () => {
     expect(screen.getByText('Sin reseñas')).toBeInTheDocument();
   });
 
+  it('muestra la distancia formateada a un decimal cuando distanceKm está presente', () => {
+    render(
+      <ProfessionalSearchCard
+        professional={{ ...baseProfessional, distanceKm: 3.14159 }}
+      />,
+    );
+
+    const badge = screen.getByTestId('badge-distance');
+    expect(badge).toHaveTextContent('A 3.1 km');
+    expect(badge).not.toHaveTextContent(/latitude|longitude/i);
+  });
+
+  it('no muestra el badge de distancia cuando distanceKm es null o indefinido', () => {
+    const { rerender } = render(
+      <ProfessionalSearchCard professional={{ ...baseProfessional, distanceKm: null }} />,
+    );
+    expect(screen.queryByTestId('badge-distance')).not.toBeInTheDocument();
+
+    rerender(<ProfessionalSearchCard professional={baseProfessional} />);
+    expect(screen.queryByTestId('badge-distance')).not.toBeInTheDocument();
+  });
+
   it('no muestra los badges de documento o verificado cuando son false', () => {
     const unverifiedProfessional: ProfessionalSummaryItem = {
       ...baseProfessional,

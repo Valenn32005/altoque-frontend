@@ -15,6 +15,7 @@ const baseSolicitud: ProfessionalServiceRequestSummary = {
   serviceLocation: 'Caballito',
   distanceKm: 2.4,
   status: 'OPEN',
+  isUrgent: false,
   createdAt: '2026-10-24T12:00:00Z',
 };
 
@@ -44,7 +45,7 @@ describe('ProfessionalSolicitudCard', () => {
       ),
     ).toBeInTheDocument();
     expect(screen.getByText('Caballito')).toBeInTheDocument();
-    expect(screen.getByText('2,4 km')).toBeInTheDocument();
+    expect(screen.getByText('A 2,4 km')).toBeInTheDocument();
     expect(
       screen.getByText(formatSolicitudDate(baseSolicitud.createdAt)),
     ).toBeInTheDocument();
@@ -86,7 +87,7 @@ describe('ProfessionalSolicitudCard', () => {
       description: '',
       tradeName: null,
       serviceLocation: '  ',
-      distanceKm: Number.NaN,
+      distanceKm: null,
       createdAt: 'fecha-inválida',
     });
 
@@ -107,10 +108,25 @@ describe('ProfessionalSolicitudCard', () => {
     expect(screen.queryByText(/clientId/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/contacto/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/precio/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/urgencia/i)).not.toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: /cotizar/i }),
     ).not.toBeInTheDocument();
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
+  });
+
+  it('destaca las solicitudes urgentes con un badge', () => {
+    renderCard({ isUrgent: true });
+
+    expect(screen.getByTestId('solicitud-urgent-badge')).toHaveTextContent(
+      'Urgente',
+    );
+  });
+
+  it('no muestra el badge urgente en solicitudes normales', () => {
+    renderCard({ isUrgent: false });
+
+    expect(
+      screen.queryByTestId('solicitud-urgent-badge'),
+    ).not.toBeInTheDocument();
   });
 });

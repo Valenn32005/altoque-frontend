@@ -1,4 +1,4 @@
-export type SearchSortBy = 'rating' | 'visitCost';
+export type SearchSortBy = 'rating' | 'visitCost' | 'distance';
 export type SearchSortOrder = 'asc' | 'desc';
 
 export interface ProfessionalSummaryTrade {
@@ -17,6 +17,8 @@ export interface ProfessionalSummaryItem {
   readonly visitCost: number | null;
   readonly hasDocument: boolean;
   readonly isVerified: boolean;
+  /** US 19B: distancia aproximada al cliente en km; null si no se calculó. */
+  readonly distanceKm?: number | null;
 }
 
 export interface ProfessionalSearchFilters {
@@ -25,6 +27,11 @@ export interface ProfessionalSearchFilters {
   readonly maxVisitCost?: number;
   readonly hasDocument?: boolean;
   readonly isVerified?: boolean;
+  /** US 19B: coordenadas del cliente para búsqueda por proximidad. */
+  readonly clientLatitude?: number;
+  readonly clientLongitude?: number;
+  /** US 19B: radio máximo en kilómetros. */
+  readonly maxDistanceKm?: number;
   readonly sortBy?: SearchSortBy;
   readonly sortOrder?: SearchSortOrder;
   readonly page?: number;
@@ -47,6 +54,9 @@ export interface SearchFiltersDraft {
   readonly maxVisitCost?: number;
   readonly hasDocument?: boolean;
   readonly isVerified?: boolean;
+  readonly clientLatitude?: number;
+  readonly clientLongitude?: number;
+  readonly maxDistanceKm?: number;
   readonly sortBy?: SearchSortBy;
   readonly sortOrder?: SearchSortOrder;
 }
@@ -55,4 +65,5 @@ export interface SearchFilterErrors {
   readonly tradeCode?: string;
   readonly minVisitCost?: string;
   readonly maxVisitCost?: string;
+  readonly maxDistanceKm?: string;
 }

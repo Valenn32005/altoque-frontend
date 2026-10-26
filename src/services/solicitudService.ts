@@ -117,6 +117,16 @@ export const solicitudServiceReal: ISolicitudService = {
       formData.append('trade_code', input.tradeCode);
     }
 
+    if (
+      typeof input.serviceLatitude === 'number' &&
+      Number.isFinite(input.serviceLatitude) &&
+      typeof input.serviceLongitude === 'number' &&
+      Number.isFinite(input.serviceLongitude)
+    ) {
+      formData.append('service_latitude', String(input.serviceLatitude));
+      formData.append('service_longitude', String(input.serviceLongitude));
+    }
+
     input.photos.forEach((file) => {
       formData.append('photos', file);
     });

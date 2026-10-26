@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthProvider } from '../context/AuthContext';
@@ -8,11 +8,15 @@ import {
   SOLICITUD_NOT_AVAILABLE_MESSAGE,
 } from '../hooks/useProfessionalSolicitudDetail';
 import { SESSION_STORAGE_KEY } from '../services/apiClient';
+import { quotationService } from '../services/quotationService';
+import { PROFESSIONAL_LOCATION_LAST_SYNC_KEY } from '../hooks/useProfessionalLocationSync';
 import type {
   ProfessionalServiceRequestDetail,
   ProfessionalSolicitudErrorCode,
   ProfessionalSolicitudUiError,
 } from '../types/professionalSolicitud';
+import type { QuotationResponse } from '../types/quotation';
+import { QuotationApiError } from '../types/quotation';
 import {
   clearProfessionalSolicitudMockScenario,
   getProfessionalSolicitudMockScenario,
@@ -24,9 +28,17 @@ vi.mock('../hooks/useProfessionalSolicitudDetail', () => ({
   SOLICITUD_NOT_AVAILABLE_MESSAGE: 'La solicitud ya no está disponible',
 }));
 
+vi.mock('../services/quotationService', () => ({
+  quotationService: {
+    submit: vi.fn(),
+  },
+}));
+
 const mockedUseProfessionalSolicitudDetail = vi.mocked(
   useProfessionalSolicitudDetail,
 );
+
+const mockedQuotationSubmit = vi.mocked(quotationService.submit);
 
 const detail: ProfessionalServiceRequestDetail = {
   id: 7,
@@ -93,8 +105,13 @@ function renderPage(id = '7') {
 describe('ProfessionalSolicitudDetailPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockedQuotationSubmit.mockReset();
     vi.stubEnv('VITE_ENABLE_MOCK_API', 'true');
     clearProfessionalSolicitudMockScenario();
+    sessionStorage.setItem(
+      PROFESSIONAL_LOCATION_LAST_SYNC_KEY,
+      String(Date.now()),
+    );
     localStorage.clear();
     localStorage.setItem(
       SESSION_STORAGE_KEY,
@@ -334,5 +351,350 @@ describe('ProfessionalSolicitudDetailPage', () => {
     expect(
       screen.queryByLabelText('Escenario de desarrollo'),
     ).not.toBeInTheDocument();
+  });
+
+  // ------------------------------------------------------------------
+  // US 4B: envío de presupuesto
+  // ------------------------------------------------------------------
+
+  const createdQuotation: QuotationResponse = {
+    id: 42,
+    serviceRequestId: 7,
+    amount: 15000,
+    estimatedMinutes: 120,
+    note: 'Materiales incluidos',
+    distanceKm: 2.4,
+    status: 'SENT',
+    createdAt: '2026-10-26T18:00:00Z',
+  };
+
+  function openQuotationDialog(): void {
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Enviar presupuesto' }),
+    );
+  }
+
+  function submitValidQuotation(): void {
+    fireEvent.change(screen.getByLabelText(/Costo estimado/), {
+      target: { value: '15000' },
+    });
+    fireEvent.change(screen.getByLabelText(/Tiempo estimado/), {
+      target: { value: '120' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar envío' }));
+  }
+
+  it('muestra Enviar presupuesto en una solicitud activa y abre el formulario', () => {
+    mockedUseProfessionalSolicitudDetail.mockReturnValue(
+      createHookResult({ status: 'success', solicitud: detail }),
+    );
+
+    renderPage();
+
+    openQuotationDialog();
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByLabelText(/Costo estimado/)).toHaveFocus();
+  });
+
+  it('muestra el indicador y oculta el botón cuando el detalle informa hasQuotation', () => {
+    mockedUseProfessionalSolicitudDetail.mockReturnValue(
+      createHookResult({
+        status: 'success',
+        solicitud: {
+          ...detail,
+          hasQuotation: true,
+          myQuotation: {
+            id: 42,
+            amount: 15000,
+            estimatedMinutes: 120,
+            status: 'SENT',
+            createdAt: '2026-10-26T18:00:00Z',
+          },
+        },
+      }),
+    );
+
+    renderPage();
+
+    expect(screen.getByTestId('quotation-sent-indicator')).toBeInTheDocument();
+    expect(screen.getByText(/15\.000/)).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Enviar presupuesto' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('no muestra el botón con una sesión de cliente', () => {
+    localStorage.setItem(
+      SESSION_STORAGE_KEY,
+      JSON.stringify({
+        id: 303,
+        fullName: 'Cliente',
+        email: 'cliente@altoque.com',
+        role: 'CLIENT',
+        token: 'jwt-token-789',
+        authenticatedAt: Date.now(),
+      }),
+    );
+    mockedUseProfessionalSolicitudDetail.mockReturnValue(
+      createHookResult({ status: 'success', solicitud: detail }),
+    );
+
+    renderPage();
+
+    expect(
+      screen.queryByRole('button', { name: 'Enviar presupuesto' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('envía el presupuesto, cierra el modal y muestra la confirmación', async () => {
+    mockedQuotationSubmit.mockResolvedValueOnce(createdQuotation);
+    mockedUseProfessionalSolicitudDetail.mockReturnValue(
+      createHookResult({ status: 'success', solicitud: detail }),
+    );
+
+    renderPage();
+    openQuotationDialog();
+    submitValidQuotation();
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    expect(mockedQuotationSubmit).toHaveBeenCalledWith(7, {
+      amount: 15000,
+      estimatedMinutes: 120,
+    });
+    expect(
+      screen.getByText('Presupuesto enviado correctamente'),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('quotation-sent-indicator')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Enviar presupuesto' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('no invoca la API de geolocalización al enviar el presupuesto', async () => {
+    const getCurrentPosition = vi.fn();
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: { getCurrentPosition },
+    });
+    mockedQuotationSubmit.mockResolvedValueOnce(createdQuotation);
+    mockedUseProfessionalSolicitudDetail.mockReturnValue(
+      createHookResult({ status: 'success', solicitud: detail }),
+    );
+
+    renderPage();
+    openQuotationDialog();
+    submitValidQuotation();
+
+    await waitFor(() => {
+      expect(mockedQuotationSubmit).toHaveBeenCalledTimes(1);
+    });
+    expect(getCurrentPosition).not.toHaveBeenCalled();
+  });
+
+  it('ante un duplicado cierra el modal y muestra el indicador', async () => {
+    mockedQuotationSubmit.mockRejectedValueOnce(
+      new QuotationApiError(
+        'Ya existe un presupuesto tuyo para esta solicitud.',
+        'DUPLICATE',
+        409,
+      ),
+    );
+    mockedUseProfessionalSolicitudDetail.mockReturnValue(
+      createHookResult({ status: 'success', solicitud: detail }),
+    );
+
+    renderPage();
+    openQuotationDialog();
+    submitValidQuotation();
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(screen.getByTestId('quotation-sent-indicator')).toBeInTheDocument();
+  });
+
+  it('ante una solicitud no cotizable cierra el modal y oculta el botón', async () => {
+    mockedQuotationSubmit.mockRejectedValueOnce(
+      new QuotationApiError(
+        'La solicitud ya no acepta nuevos presupuestos.',
+        'NOT_QUOTABLE',
+        409,
+      ),
+    );
+    mockedUseProfessionalSolicitudDetail.mockReturnValue(
+      createHookResult({ status: 'success', solicitud: detail }),
+    );
+
+    renderPage();
+    openQuotationDialog();
+    submitValidQuotation();
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(
+      screen.getByText('Esta solicitud ya no acepta presupuestos.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Enviar presupuesto' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('ante un 404 cierra el modal y ofrece volver al listado', async () => {
+    mockedQuotationSubmit.mockRejectedValueOnce(
+      new QuotationApiError(
+        'La solicitud no existe o no está disponible para tu perfil.',
+        'NOT_FOUND',
+        404,
+      ),
+    );
+    mockedUseProfessionalSolicitudDetail.mockReturnValue(
+      createHookResult({ status: 'success', solicitud: detail }),
+    );
+
+    renderPage();
+    openQuotationDialog();
+    submitValidQuotation();
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(
+      screen.getByText('La solicitud ya no está disponible'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getAllByRole('link', { name: /Volver al listado/ }).length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.queryByRole('button', { name: 'Enviar presupuesto' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('ante un 400 mantiene el modal abierto con el mensaje del backend', async () => {
+    mockedQuotationSubmit.mockRejectedValueOnce(
+      new QuotationApiError(
+        'El costo debe ser mayor a cero',
+        'VALIDATION_ERROR',
+        400,
+      ),
+    );
+    mockedUseProfessionalSolicitudDetail.mockReturnValue(
+      createHookResult({ status: 'success', solicitud: detail }),
+    );
+
+    renderPage();
+    openQuotationDialog();
+    submitValidQuotation();
+
+    await waitFor(() => {
+      expect(
+        screen.getByText('El costo debe ser mayor a cero'),
+      ).toBeInTheDocument();
+    });
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('ante un 500 ofrece reintentar el envío', async () => {
+    mockedQuotationSubmit
+      .mockRejectedValueOnce(
+        new QuotationApiError(
+          'Ocurrió un error en el servidor.',
+          'SERVER_ERROR',
+          500,
+        ),
+      )
+      .mockResolvedValueOnce(createdQuotation);
+    mockedUseProfessionalSolicitudDetail.mockReturnValue(
+      createHookResult({ status: 'success', solicitud: detail }),
+    );
+
+    renderPage();
+    openQuotationDialog();
+    submitValidQuotation();
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: 'Reintentar' }),
+      ).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(mockedQuotationSubmit).toHaveBeenCalledTimes(2);
+    expect(screen.getByTestId('quotation-sent-indicator')).toBeInTheDocument();
+  });
+
+  it('ante un 401 cierra la sesión local una sola vez', async () => {
+    mockedQuotationSubmit.mockRejectedValueOnce(
+      new QuotationApiError('Tu sesión expiró', 'UNAUTHORIZED', 401),
+    );
+    mockedUseProfessionalSolicitudDetail.mockReturnValue(
+      createHookResult({ status: 'success', solicitud: detail }),
+    );
+
+    renderPage();
+    openQuotationDialog();
+    submitValidQuotation();
+
+    await waitFor(() => {
+      expect(localStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
+    });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Enviar presupuesto' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('deshabilita Confirmar mientras el envío está en curso', async () => {
+    let resolveSubmit!: (value: QuotationResponse) => void;
+    mockedQuotationSubmit.mockImplementationOnce(
+      () =>
+        new Promise<QuotationResponse>((resolve) => {
+          resolveSubmit = resolve;
+        }),
+    );
+    mockedUseProfessionalSolicitudDetail.mockReturnValue(
+      createHookResult({ status: 'success', solicitud: detail }),
+    );
+
+    renderPage();
+    openQuotationDialog();
+    submitValidQuotation();
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: /Enviando/ }),
+      ).toBeDisabled();
+    });
+    expect(mockedQuotationSubmit).toHaveBeenCalledTimes(1);
+
+    resolveSubmit(createdQuotation);
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+  });
+
+  it('permite cambiar el escenario del mock de cotización', () => {
+    mockedUseProfessionalSolicitudDetail.mockReturnValue(
+      createHookResult({ status: 'success', solicitud: detail }),
+    );
+
+    renderPage();
+
+    fireEvent.change(screen.getByLabelText('Escenario de cotización'), {
+      target: { value: 'duplicate' },
+    });
+
+    expect(screen.getByLabelText('Escenario de cotización')).toHaveValue(
+      'duplicate',
+    );
   });
 });

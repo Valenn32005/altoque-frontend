@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useInRouterContext } from 'react-router-dom';
 import { useAuth } from '../../../hooks/useAuth';
+import { useGeolocation } from '../../../hooks/useGeolocation';
 import {
   useMyProfessionalProfile,
   type UseMyProfessionalProfileResult,
@@ -90,6 +91,14 @@ export function ProfessionalProfileEditForm({
   const [phone, setPhone] = useState('');
   const [active, setActive] = useState(true);
 
+  // US 19A: cobertura geográfica y zona descriptiva
+  const [coverageZone, setCoverageZone] = useState('');
+  const [coverageLatitude, setCoverageLatitude] = useState<number | null>(null);
+  const [coverageLongitude, setCoverageLongitude] = useState<number | null>(null);
+  const [coverageRadiusKm, setCoverageRadiusKm] = useState('');
+  const [coverageError, setCoverageError] = useState<string | null>(null);
+  const geolocation = useGeolocation();
+
   // Foto de perfil: archivo seleccionado, vista previa local y error de validación
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
@@ -116,6 +125,14 @@ export function ProfessionalProfileEditForm({
       setFullName(profile.fullName ?? '');
       setPhone(profile.phone ?? '');
       setActive(profile.active ?? true);
+      setCoverageZone(profile.coverageZone ?? '');
+      setCoverageLatitude(profile.coverageLatitude ?? null);
+      setCoverageLongitude(profile.coverageLongitude ?? null);
+      setCoverageRadiusKm(
+        profile.coverageRadiusKm !== null && profile.coverageRadiusKm !== undefined
+          ? String(profile.coverageRadiusKm)
+          : '',
+      );
       setPreviewError(false);
     }
   }, [profile]);
@@ -193,12 +210,37 @@ export function ProfessionalProfileEditForm({
     setGeneralError(null);
   };
 
+  const handleCaptureLocation = async () => {
+    setCoverageError(null);
+    const result = await geolocation.requestLocation();
+    if (result) {
+      setCoverageLatitude(result.latitude);
+      setCoverageLongitude(result.longitude);
+      setGeneralError(null);
+    }
+  };
+
+  const parseCoverageRadius = (): number | null | undefined => {
+    const raw = coverageRadiusKm.trim().replace(',', '.');
+    if (raw.length === 0) {
+      return null;
+    }
+
+    const parsed = Number(raw);
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      setCoverageError('El radio de cobertura debe ser un número mayor a cero.');
+      return undefined;
+    }
+    return parsed;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmitting) return;
 
     clearMessages();
     setGeneralError(null);
+    setCoverageError(null);
 
     // Validaciones de cliente
     const nameValidation = validateProfessionalFullName(fullName);
@@ -217,6 +259,38 @@ export function ProfessionalProfileEditForm({
       return;
     }
 
+    const parsedRadius = parseCoverageRadius();
+    if (parsedRadius === undefined) {
+      setGeneralError('El radio de cobertura debe ser un número mayor a cero.');
+      return;
+    }
+
+    const hasCoordinates = coverageLatitude !== null && coverageLongitude !== null;
+    if (parsedRadius !== null && !hasCoordinates) {
+      const msg =
+        'Un radio de cobertura requiere que captures tu ubicación actual.';
+      setCoverageError(msg);
+      setGeneralError(msg);
+      return;
+    }
+
+    if (coverageLatitude !== null && (coverageLatitude < -90 || coverageLatitude > 90)) {
+      const msg = 'La latitud de cobertura debe estar entre -90 y 90.';
+      setCoverageError(msg);
+      setGeneralError(msg);
+      return;
+    }
+
+    if (
+      coverageLongitude !== null &&
+      (coverageLongitude < -180 || coverageLongitude > 180)
+    ) {
+      const msg = 'La longitud de cobertura debe estar entre -180 y 180.';
+      setCoverageError(msg);
+      setGeneralError(msg);
+      return;
+    }
+
     if (photoFile) {
       const photoValidation = validateProfilePhotoFile(photoFile);
       if (!photoValidation.valid) {
@@ -231,10 +305,26 @@ export function ProfessionalProfileEditForm({
 
     // La foto de perfil se gestiona de forma exclusiva mediante el endpoint de
     // carga de imagen, por lo que no se envía su URL en el PATCH del perfil.
+    const initialZone = profile?.coverageZone ?? '';
+    const initialRadius = profile?.coverageRadiusKm ?? null;
+    const capturedLatitude = coverageLatitude;
+    const capturedLongitude = coverageLongitude;
     const payload: UpdateProfessionalProfileRequest = {
       full_name: fullName.trim(),
       phone: phone.trim(),
       active,
+      ...(coverageZone.trim() !== initialZone.trim()
+        ? { coverage_zone: coverageZone.trim() }
+        : {}),
+      ...(capturedLatitude !== null && capturedLongitude !== null
+        ? {
+            coverage_latitude: capturedLatitude,
+            coverage_longitude: capturedLongitude,
+          }
+        : {}),
+      ...(parsedRadius !== initialRadius
+        ? { coverage_radius_km: parsedRadius }
+        : {}),
     };
 
     const ok = await updateProfile(payload);
@@ -428,6 +518,98 @@ export function ProfessionalProfileEditForm({
           error={fieldErrors.phone}
           autoComplete="tel"
         />
+
+        {/* US 19A: zona, centro y radio de cobertura */}
+        <section
+          aria-labelledby="pro-coverage-title"
+          className="space-y-4 rounded-lg border border-gray-100 bg-gray-50/60 p-4"
+        >
+          <div>
+            <h3 id="pro-coverage-title" className="text-sm font-semibold text-gray-900">
+              Zona de cobertura
+            </h3>
+            <p className="mt-0.5 text-xs text-gray-500">
+              Capturá tu ubicación actual desde el navegador y, si querés, definí un
+              radio máximo de atención. Sin radio, recibís solicitudes de cualquier
+              distancia.
+            </p>
+          </div>
+
+          <Input
+            id="pro-coverage-zone"
+            label="Zona descriptiva"
+            maxLength={255}
+            value={coverageZone}
+            onChange={(e) => setCoverageZone(e.target.value)}
+            placeholder="Ej. Palermo, CABA"
+            helperText="Es la zona textual que verán los clientes."
+          />
+
+          <div className="flex flex-wrap items-center gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleCaptureLocation}
+              isLoading={geolocation.isLoading}
+              disabled={isSubmitting || geolocation.isLoading || !geolocation.isSupported}
+            >
+              {geolocation.isLoading
+                ? 'Obteniendo ubicación...'
+                : 'Obtener mi ubicación actual'}
+            </Button>
+            {!geolocation.isSupported && (
+              <p className="text-xs font-medium text-amber-700">
+                Tu navegador no soporta geolocalización.
+              </p>
+            )}
+          </div>
+
+          {geolocation.error && (
+            <p role="alert" className="text-xs font-medium text-red-700">
+              {geolocation.error}
+            </p>
+          )}
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Input
+              id="pro-coverage-latitude"
+              label="Latitud"
+              value={
+                coverageLatitude !== null ? coverageLatitude.toFixed(6) : ''
+              }
+              readOnly
+              placeholder="Sin ubicación capturada"
+              helperText="Se completa automáticamente con la Geolocation API."
+            />
+            <Input
+              id="pro-coverage-longitude"
+              label="Longitud"
+              value={
+                coverageLongitude !== null ? coverageLongitude.toFixed(6) : ''
+              }
+              readOnly
+              placeholder="Sin ubicación capturada"
+              helperText="Se completa automáticamente con la Geolocation API."
+            />
+          </div>
+
+          <Input
+            id="pro-coverage-radius"
+            label="Radio de cobertura (km)"
+            type="number"
+            min="0.1"
+            step="0.1"
+            inputMode="decimal"
+            value={coverageRadiusKm}
+            onChange={(e) => {
+              setCoverageRadiusKm(e.target.value);
+              setCoverageError(null);
+            }}
+            placeholder="Ej. 15"
+            error={coverageError ?? undefined}
+            helperText="Opcional. Dejalo vacío para no limitar la distancia."
+          />
+        </section>
 
         {/* Control interactivo de disponibilidad */}
         <div className="rounded-lg border border-gray-100 bg-gray-50/70 p-4">

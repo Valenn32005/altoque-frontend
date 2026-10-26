@@ -488,6 +488,68 @@ describe('professionalService', () => {
     });
   });
 
+  describe('agenda semanal (US 19A)', () => {
+    it('obtiene la agenda desde GET /api/v1/professionals/me/schedule', async () => {
+      const slots = [
+        { dayOfWeek: 'MONDAY' as const, startTime: '08:00', endTime: '12:00' },
+      ];
+      mockedGet.mockResolvedValueOnce({ data: slots });
+
+      await expect(professionalService.getMySchedule()).resolves.toEqual(slots);
+      expect(mockedGet).toHaveBeenCalledWith('/api/v1/professionals/me/schedule');
+    });
+
+    it('reemplaza la agenda con PUT y el payload { slots }', async () => {
+      const slots = [
+        { dayOfWeek: 'MONDAY' as const, startTime: '08:00', endTime: '12:00' },
+        { dayOfWeek: 'MONDAY' as const, startTime: '14:00', endTime: '18:00' },
+      ];
+      mockedPut.mockResolvedValueOnce({ data: slots });
+
+      await expect(professionalService.updateMySchedule(slots)).resolves.toEqual(slots);
+      expect(mockedPut).toHaveBeenCalledWith('/api/v1/professionals/me/schedule', {
+        slots,
+      });
+    });
+
+    it('mapea errores de la agenda a ProfessionalApiError', async () => {
+      mockedGet.mockRejectedValueOnce(createAxiosError(400));
+      await expect(professionalService.getMySchedule()).rejects.toBeInstanceOf(
+        ProfessionalApiError,
+      );
+
+      mockedPut.mockRejectedValueOnce(createAxiosError(400));
+      await expect(
+        professionalService.updateMySchedule([
+          { dayOfWeek: 'MONDAY', startTime: '15:00', endTime: '14:00' },
+        ]),
+      ).rejects.toBeInstanceOf(ProfessionalApiError);
+    });
+  });
+
+  describe('tracking de ubicación (US 19B)', () => {
+    it('envía la ubicación a POST /api/v1/professionals/me/location', async () => {
+      mockedPost.mockResolvedValueOnce({ status: 204 });
+
+      await expect(
+        professionalService.updateMyLocation({ latitude: -34.6037, longitude: -58.3816 }),
+      ).resolves.toBeUndefined();
+
+      expect(mockedPost).toHaveBeenCalledWith('/api/v1/professionals/me/location', {
+        latitude: -34.6037,
+        longitude: -58.3816,
+      });
+    });
+
+    it('mapea errores del endpoint de ubicación a ProfessionalApiError', async () => {
+      mockedPost.mockRejectedValueOnce(createAxiosError(400));
+
+      await expect(
+        professionalService.updateMyLocation({ latitude: 105, longitude: 0 }),
+      ).rejects.toBeInstanceOf(ProfessionalApiError);
+    });
+  });
+
   describe('interoperabilidad professionalServiceReal', () => {
     it('exporta professionalServiceReal igual a professionalService', () => {
       expect(professionalServiceReal).toBe(professionalService);

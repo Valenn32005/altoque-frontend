@@ -134,6 +134,13 @@ vi.mock('../hooks/useCredentialDocument', () => ({
   useCredentialDocument: () => mockDocHookState,
 }));
 
+vi.mock('../services/professionalService', () => ({
+  professionalService: {
+    getMySchedule: vi.fn().mockResolvedValue([]),
+    updateMySchedule: vi.fn().mockResolvedValue([]),
+  },
+}));
+
 describe('EditProfilePage', () => {
   beforeEach(() => {
     mockNavigate.mockClear();

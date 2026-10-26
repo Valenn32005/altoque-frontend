@@ -1,3 +1,6 @@
+import { useState } from 'react';
+import { MapPin } from 'lucide-react';
+import { useCurrentLocation } from '../../hooks/useCurrentLocation';
 import { useTradesCatalog } from '../../hooks/useTradesCatalog';
 import type {
   SearchFilterErrors,
@@ -33,6 +36,76 @@ export function SearchFiltersPanel({
   onSearch,
 }: SearchFiltersPanelProps) {
   const { trades, status: tradesStatus } = useTradesCatalog();
+  const {
+    status: locationStatus,
+    errorMessage: locationErrorMessage,
+    requestLocation,
+  } = useCurrentLocation();
+  const [locationError, setLocationError] = useState<string | null>(null);
+
+  const hasClientCoordinates =
+    draftFilters.clientLatitude !== undefined &&
+    draftFilters.clientLatitude !== null &&
+    draftFilters.clientLongitude !== undefined &&
+    draftFilters.clientLongitude !== null;
+
+  const isProximityActive = hasClientCoordinates && draftFilters.maxDistanceKm != null;
+
+  const ensureLocation = async (): Promise<{ latitude: number; longitude: number } | null> => {
+    const coordinates = await requestLocation();
+    if (!coordinates) {
+      setLocationError(
+        locationErrorMessage ??
+          'No pudimos obtener tu ubicación. Habilitá los permisos del navegador e intentá nuevamente.',
+      );
+      return null;
+    }
+    setLocationError(null);
+    return coordinates;
+  };
+
+  const handleToggleProximity = async () => {
+    if (isProximityActive) {
+      updateDraft('clientLatitude', undefined);
+      updateDraft('clientLongitude', undefined);
+      updateDraft('maxDistanceKm', undefined);
+      if (draftFilters.sortBy === 'distance') {
+        updateDraft('sortBy', 'rating');
+        updateDraft('sortOrder', 'desc');
+      }
+      return;
+    }
+
+    const coordinates = await ensureLocation();
+    if (!coordinates) {
+      return;
+    }
+    updateDraft('clientLatitude', coordinates.latitude);
+    updateDraft('clientLongitude', coordinates.longitude);
+    updateDraft('maxDistanceKm', draftFilters.maxDistanceKm ?? 10);
+  };
+
+  const handleDistanceChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const raw = e.target.value;
+    if (raw === '') {
+      updateDraft('maxDistanceKm', undefined);
+      return;
+    }
+    const distance = Number(raw);
+    if (!Number.isFinite(distance)) {
+      return;
+    }
+
+    if (!hasClientCoordinates) {
+      const coordinates = await ensureLocation();
+      if (!coordinates) {
+        return;
+      }
+      updateDraft('clientLatitude', coordinates.latitude);
+      updateDraft('clientLongitude', coordinates.longitude);
+    }
+    updateDraft('maxDistanceKm', distance);
+  };
 
   const handleTradeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const value = e.target.value;
@@ -58,7 +131,7 @@ export function SearchFiltersPanel({
     draftFilters.sortOrder ?? 'desc'
   }`;
 
-  const handleSortChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+  const handleSortChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
     const val = e.target.value as CombinedSortOption;
     switch (val) {
       case 'rating_desc':
@@ -76,6 +149,24 @@ export function SearchFiltersPanel({
       case 'visitCost_desc':
         updateDraft('sortBy', 'visitCost');
         updateDraft('sortOrder', 'desc');
+        break;
+      case 'distance_asc': {
+        if (!hasClientCoordinates) {
+          const coordinates = await ensureLocation();
+          if (!coordinates) {
+            return;
+          }
+          updateDraft('clientLatitude', coordinates.latitude);
+          updateDraft('clientLongitude', coordinates.longitude);
+          if (draftFilters.maxDistanceKm == null) {
+            updateDraft('maxDistanceKm', 10);
+          }
+        }
+        updateDraft('sortBy', 'distance');
+        updateDraft('sortOrder', 'asc');
+        break;
+      }
+      default:
         break;
     }
   };
@@ -127,19 +218,47 @@ export function SearchFiltersPanel({
             </div>
           </div>
 
-          {/* 2. Selector de Cercanía (deshabilitado según Figma) */}
+          {/* 2. Búsqueda por cercanía (US 19B) */}
           <div className="w-full sm:w-auto">
-            <label htmlFor="search-proximity-select" className="sr-only">
-              Cercanía
+            <button
+              type="button"
+              onClick={() => {
+                void handleToggleProximity();
+              }}
+              aria-pressed={isProximityActive}
+              aria-label="Buscar cerca de mí"
+              className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg border px-3.5 py-2 text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-brand-blue ${
+                isProximityActive
+                  ? 'border-brand-blue bg-brand-blue text-white'
+                  : 'border-brand-line bg-white text-brand-ink hover:bg-slate-50'
+              }`}
+            >
+              <MapPin className="h-4 w-4" aria-hidden="true" />
+              Buscar cerca de mí
+            </button>
+          </div>
+
+          {/* 2b. Radio máximo de proximidad */}
+          <div className="w-full sm:w-auto">
+            <label htmlFor="search-distance-select" className="sr-only">
+              Distancia máxima
             </label>
             <div className="relative">
               <select
-                id="search-proximity-select"
-                disabled
-                value="any"
-                className="w-full cursor-not-allowed appearance-none rounded-lg border border-brand-line bg-slate-50 pl-3.5 pr-8 py-2 text-sm font-medium text-brand-muted opacity-60 focus:outline-none"
+                id="search-distance-select"
+                aria-label="Distancia máxima"
+                value={draftFilters.maxDistanceKm ?? ''}
+                onChange={(event) => {
+                  void handleDistanceChange(event);
+                }}
+                className="w-full appearance-none rounded-lg border border-brand-line bg-white pl-3.5 pr-8 py-2 text-sm font-medium text-brand-ink focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue"
               >
-                <option value="any">Cercanía</option>
+                <option value="">Distancia máxima</option>
+                <option value="5">Hasta 5 km</option>
+                <option value="10">Hasta 10 km</option>
+                <option value="15">Hasta 15 km</option>
+                <option value="25">Hasta 25 km</option>
+                <option value="50">Hasta 50 km</option>
               </select>
               <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-brand-muted">
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -216,11 +335,12 @@ export function SearchFiltersPanel({
                 className="w-full appearance-none rounded-lg border border-brand-line bg-white pl-3.5 pr-8 py-2 text-sm font-medium text-brand-ink focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue"
               >
                 <option value="" disabled>
-                  Cercanía (no disponible)
+                  Ordenar por
                 </option>
                 <option value="rating_desc">Mayor calificación</option>
                 <option value="visitCost_asc">Menor costo</option>
                 <option value="visitCost_desc">Mayor costo</option>
+                <option value="distance_asc">Más cercanos</option>
               </select>
               <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-brand-muted">
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -245,6 +365,32 @@ export function SearchFiltersPanel({
         {/* Mensaje de error de rango si aplica */}
         {errors.minVisitCost && (
           <p className="mt-2 text-xs font-medium text-brand-red">{errors.minVisitCost}</p>
+        )}
+        {errors.maxDistanceKm && (
+          <p role="alert" className="mt-2 text-xs font-medium text-brand-red">
+            {errors.maxDistanceKm}
+          </p>
+        )}
+
+        {/* US 19B: feedback del estado de geolocalización */}
+        {(locationStatus === 'loading' || locationStatus === 'ready' || locationError || locationErrorMessage) && (
+          <div className="mt-2">
+            {locationStatus === 'loading' && (
+              <p role="status" className="text-xs font-medium text-brand-blue">
+                Obteniendo tu ubicación...
+              </p>
+            )}
+            {locationStatus === 'ready' && isProximityActive && (
+              <p role="status" className="text-xs font-medium text-brand-green">
+                Ubicación detectada: mostrando profesionales dentro de {draftFilters.maxDistanceKm} km.
+              </p>
+            )}
+            {(locationStatus === 'denied' || locationStatus === 'error' || locationError) && (
+              <p role="alert" className="text-xs font-medium text-brand-red">
+                {locationError ?? locationErrorMessage}
+              </p>
+            )}
+          </div>
         )}
 
         {/* Elementos ocultos para accesibilidad y compatibilidad con tests previos */}
@@ -290,13 +436,13 @@ export function SearchFiltersPanel({
           <label>
             <input
               type="checkbox"
-              disabled
-              checked={false}
-              onChange={() => {}}
+              checked={isProximityActive}
+              onChange={() => {
+                void handleToggleProximity();
+              }}
               aria-label="Cercanía a mi ubicación"
             />
             Cercanía a mi ubicación
-            <span>Cercanía no disponible aún</span>
           </label>
 
           <button

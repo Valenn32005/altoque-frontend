@@ -45,6 +45,9 @@ export interface CreateServiceRequestRequest {
   readonly serviceLocation: string;
   readonly availability: string;
   readonly photos: readonly File[];
+  /** US 19B: coordenadas capturadas por geolocalización al publicar. */
+  readonly serviceLatitude?: number;
+  readonly serviceLongitude?: number;
 }
 
 /**

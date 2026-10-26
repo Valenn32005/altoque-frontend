@@ -9,6 +9,7 @@ import {
   isAuthServiceError,
   type LoginRequest,
   type PendingRoleSelection,
+  type SwitchRoleResponse,
   type UserRole,
   type UserSession,
 } from '../types/auth';
@@ -22,7 +23,7 @@ export interface AuthContextType {
   pendingRoleSelection: PendingRoleSelection | null;
   login: (credentials: LoginRequest) => Promise<void>;
   loginWithGoogle: (idToken: string) => Promise<void>;
-  selectRole: (role: UserRole) => void;
+  selectRole: (role: UserRole) => Promise<void>;
   switchRole: (role: UserRole) => Promise<void>;
   /**
    * Establece la sesión actual (sin credenciales) cuando ya se dispone de un
@@ -182,14 +183,30 @@ export function AuthProvider({ children }: AuthProviderProps) {
   );
 
   const selectRole = useCallback(
-    (role: UserRole) => {
+    async (role: UserRole) => {
       if (!pendingRoleSelection) {
         return;
       }
       const baseSession = toUserSession(pendingRoleSelection.loginResponse);
+      // Sincroniza la elección con el backend: el rol activo vive en la base
+      // (users.role) y alimenta los guards (@PreAuthorize) del back vía JWT.
+      // Sin la commutación, la cuenta queda con el rol previo y el front
+      // terminaría operando como un rol que el backend no reconoce.
+      setAuthToken(baseSession.token);
+      let switchResponse: SwitchRoleResponse;
+      try {
+        switchResponse = await authService.switchRole(role);
+      } catch (error) {
+        // El rol no quedó activo: se limpia el token cedido y se mantiene el
+        // modal abierto para que el usuario reintente o elija el otro rol.
+        setAuthToken(null);
+        throw error;
+      }
       const session: UserSession = {
         ...baseSession,
-        role,
+        token: switchResponse.token,
+        role: switchResponse.role as UserRole,
+        roles: switchResponse.roles,
       };
       persist(session);
       setPendingRoleSelection(null);

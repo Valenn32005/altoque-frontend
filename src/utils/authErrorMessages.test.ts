@@ -49,6 +49,22 @@ describe('mapProfessionalRegistrationError', () => {
     expect(mapping.fieldErrors.dni).toBe('Ya existe una cuenta con ese DNI.');
   });
 
+  it('mapea DNI_MISMATCH_EXISTING_ACCOUNT explicando que el email ya tiene cuenta verificada y el DNI ingresado está libre', () => {
+    const mapping = mapProfessionalRegistrationError({
+      code: 'DNI_MISMATCH_EXISTING_ACCOUNT',
+      status: 409,
+      message: 'Ese correo ya pertenece a una cuenta Profesional verificada.',
+      fields: [{ field: 'dni', message: 'Ese correo ya pertenece a una cuenta Profesional verificada.' }],
+    });
+
+    // El DNI ingresado no está tomado: la causa es la cuenta existente del correo.
+    expect(mapping.isDuplicateDni).toBe(false);
+    expect(mapping.fieldErrors.dni).toBe('El DNI no coincide con tu cuenta existente.');
+    expect(mapping.formError).toBe(
+      'Ese correo ya pertenece a una cuenta verificada de AlToque. Ingresá el DNI que registraste en esa cuenta para agregarle el nuevo rol.',
+    );
+  });
+
   it('mapea INVALID_DECLARATION a aceptación y oficios', () => {
     const mapping = mapProfessionalRegistrationError({
       code: 'INVALID_DECLARATION',

@@ -154,6 +154,15 @@ export function mapProfessionalRegistrationError(
       mapping.fieldErrors.dni = 'Ya existe una cuenta con ese DNI.';
       mapping.isDuplicateDni = true;
       break;
+    case 'DNI_MISMATCH_EXISTING_ACCOUNT':
+      // FR-002: el correo ya tiene la cuenta verificada y el DNI no coincide
+      // con el de archivo (el DNI ingresado no está tomado). Se explica la
+      // causa real para que el usuario ingrese el DNI de su cuenta en lugar
+      // de inventarse otro.
+      mapping.fieldErrors.dni = 'El DNI no coincide con tu cuenta existente.';
+      mapping.formError =
+        'Ese correo ya pertenece a una cuenta verificada de AlToque. Ingresá el DNI que registraste en esa cuenta para agregarle el nuevo rol.';
+      break;
     case 'INVALID_DECLARATION': {
       const applied = applyFieldErrors(fields, mapping.fieldErrors);
       if (!applied) {

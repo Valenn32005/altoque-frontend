@@ -295,7 +295,7 @@
     - Cambio de escenario con `refetch`, ausencia de contacto/`clientId`, un solo `h1`.
   - **Commit sugerido**: `feat(solicitudes): add professional requests list page`
 
-- [ ] T009c [P] [US2] Implementar `ProfessionalSolicitudDetailPage`, `SolicitudDetailSkeleton` y sus pruebas colocalizadas.
+- [x] T009c [P] [US2] Implementar `ProfessionalSolicitudDetailPage`, `SolicitudDetailSkeleton` y sus pruebas colocalizadas.
   - **Archivos**:
     - `src/pages/ProfessionalSolicitudDetailPage.tsx`
     - `src/pages/ProfessionalSolicitudDetailPage.test.tsx`

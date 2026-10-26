@@ -276,7 +276,7 @@
     - `App.test.tsx`: `/solicitudes` por rol; `/solicitudes/nueva` y `/solicitudes/:id/editar` siguen resolviendo para CLIENT; `/solicitudes/:id` para PROFESSIONAL y acceso denegado para CLIENT; sin sesión redirige a `/login`; `/solicitudes/abc` muestra “Solicitud no encontrada” sin request y no impide resolver las rutas estáticas.
   - **Commit sugerido**: `feat(solicitudes): expose professional requests routes`
 
-- [ ] T009b [P] [US1] Implementar `ProfessionalSolicitudesPage` y su prueba en `src/pages/ProfessionalSolicitudesPage.test.tsx`.
+- [x] T009b [P] [US1] Implementar `ProfessionalSolicitudesPage` y su prueba en `src/pages/ProfessionalSolicitudesPage.test.tsx`.
   - **Archivos**:
     - `src/pages/ProfessionalSolicitudesPage.tsx`
     - `src/pages/ProfessionalSolicitudesPage.test.tsx`

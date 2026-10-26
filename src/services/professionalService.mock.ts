@@ -249,6 +249,14 @@ export const professionalMockService: IProfessionalMockService = {
       };
     }
 
+    // active: conmutar disponibilidad de recepción de solicitudes urgentes
+    if (payload.active !== undefined && payload.active !== null) {
+      currentProfile = {
+        ...currentProfile,
+        active: Boolean(payload.active),
+      };
+    }
+
     return cloneProfile(currentProfile);
   },
 

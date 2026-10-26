@@ -20,8 +20,11 @@ export interface ProfessionalServiceRequestSummary {
   readonly tradeCode: string | null;
   readonly tradeName: string | null;
   readonly serviceLocation: string;
-  readonly distanceKm: number;
+  /** `null` cuando la solicitud no tiene coordenadas registradas. */
+  readonly distanceKm: number | null;
   readonly status: ProfessionalServiceRequestStatus;
+  /** US 19A: destaca la solicitud como urgente en el feed. */
+  readonly isUrgent?: boolean;
   /** Fecha ISO-8601 informada por el backend. */
   readonly createdAt: string;
 }

@@ -1,12 +1,12 @@
 /**
- * Tarjeta de una solicitud en el panel del profesional (US-4A).
+ * Tarjeta de una solicitud en el panel del profesional (US-4A / US 19A).
  * No renderiza datos privados del cliente: `clientId`, contacto, dirección
- * exacta, precio, urgencia ni fotos.
+ * exacta, precio ni fotos. Sí muestra la distancia y el badge de urgencia.
  */
 import { Link } from 'react-router-dom';
 import type { ProfessionalServiceRequestSummary } from '../../types/professionalSolicitud';
 import {
-  formatDistanceKm,
+  formatDistanceBadge,
   formatSolicitudDate,
   getSolicitudDescription,
   getSolicitudLocation,
@@ -36,7 +36,17 @@ export function ProfessionalSolicitudCard({
             {title}
           </h2>
         </div>
-        <SolicitudStatusBadge status={solicitud.status} />
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {solicitud.isUrgent && (
+            <span
+              data-testid="solicitud-urgent-badge"
+              className="inline-flex items-center rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-red-700"
+            >
+              Urgente
+            </span>
+          )}
+          <SolicitudStatusBadge status={solicitud.status} />
+        </div>
       </div>
 
       <p className="mt-2 line-clamp-2 text-sm text-slate-600">
@@ -50,7 +60,7 @@ export function ProfessionalSolicitudCard({
         </div>
         <div>
           <dt className="sr-only">Distancia</dt>
-          <dd>{formatDistanceKm(solicitud.distanceKm)}</dd>
+          <dd>{formatDistanceBadge(solicitud.distanceKm)}</dd>
         </div>
         <div>
           <dt className="sr-only">Fecha de publicación</dt>

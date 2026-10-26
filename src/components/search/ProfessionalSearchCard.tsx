@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { MapPin } from 'lucide-react';
 import type { ProfessionalSummaryItem } from '../../types/search';
 
 export interface ProfessionalSearchCardProps {
@@ -200,6 +201,16 @@ export function ProfessionalSearchCard({ professional }: ProfessionalSearchCardP
               >
                 Documentación presentada
                 <span className="sr-only">Matrícula presentada</span>
+              </span>
+            )}
+
+            {professional.distanceKm !== null && professional.distanceKm !== undefined && (
+              <span
+                data-testid="badge-distance"
+                className="inline-flex items-center gap-1 rounded-full bg-brand-ice px-2 py-0.5 text-xs font-semibold text-brand-blue"
+              >
+                <MapPin className="h-3 w-3" aria-hidden="true" />
+                A {professional.distanceKm.toFixed(1)} km
               </span>
             )}
           </div>

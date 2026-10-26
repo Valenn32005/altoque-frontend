@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
+import { useCurrentLocation } from '../../hooks/useCurrentLocation';
 import type { ServiceRequestPhoto } from '../../types/solicitud';
 import {
   MAX_AVAILABILITY_LENGTH,
@@ -26,6 +27,9 @@ export interface SolicitudFormValues {
   readonly photos: readonly File[];
   /** US 17: true si el usuario reemplazó el conjunto adjunto de fotos. */
   readonly photosChanged: boolean;
+  /** US 19B: coordenadas capturadas automáticamente para la solicitud. */
+  readonly serviceLatitude: number | null;
+  readonly serviceLongitude: number | null;
 }
 
 export interface SolicitudFormProps {
@@ -47,6 +51,11 @@ export interface SolicitudFormProps {
   readonly tradesStatus: 'loading' | 'success' | 'empty' | 'error';
   readonly tradesError?: string | null;
   readonly onReloadTrades?: () => void;
+  /**
+   * US 19B: cuando es true (creación de solicitud), se exige geolocalización
+   * válida y se bloquea el envío sin coordenadas.
+   */
+  readonly requireLocation?: boolean;
   readonly onSubmit: (values: SolicitudFormValues) => Promise<void>;
 }
 
@@ -56,6 +65,7 @@ interface FieldErrors {
   serviceLocation?: string;
   availability?: string;
   photos?: string;
+  location?: string;
 }
 
 const PHOTOS_HINT =
@@ -72,6 +82,7 @@ export function SolicitudForm({
   tradesStatus,
   tradesError,
   onReloadTrades,
+  requireLocation = false,
   onSubmit,
 }: SolicitudFormProps) {
   const [title, setTitle] = useState(initialValues?.title ?? '');
@@ -84,8 +95,25 @@ export function SolicitudForm({
   const [photosChanged, setPhotosChanged] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
+  const {
+    status: locationStatus,
+    latitude: currentLatitude,
+    longitude: currentLongitude,
+    errorMessage: locationErrorMessage,
+    requestLocation,
+  } = useCurrentLocation();
+
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const previewUrlsRef = useRef<readonly string[]>([]);
+  const hasRequestedLocationRef = useRef(false);
+
+  useEffect(() => {
+    if (!requireLocation || hasRequestedLocationRef.current) {
+      return;
+    }
+    hasRequestedLocationRef.current = true;
+    void requestLocation();
+  }, [requireLocation, requestLocation]);
 
   useEffect(() => {
     return () => {
@@ -93,6 +121,14 @@ export function SolicitudForm({
       previewUrlsRef.current = [];
     };
   }, []);
+
+  useEffect(() => {
+    if (locationStatus === 'ready') {
+      setFieldErrors((current) =>
+        current.location ? { ...current, location: undefined } : current,
+      );
+    }
+  }, [locationStatus]);
 
   const replaceSelectedFiles = (nextFiles: readonly File[]) => {
     previewUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
@@ -172,7 +208,20 @@ export function SolicitudForm({
     }
 
     const hasErrors = Object.values(nextErrors).some((message) => message !== undefined);
-    if (hasErrors) {
+
+    const hasLocation =
+      currentLatitude !== null &&
+      currentLongitude !== null &&
+      Number.isFinite(currentLatitude) &&
+      Number.isFinite(currentLongitude);
+
+    if (requireLocation && !hasLocation) {
+      nextErrors.location =
+        locationErrorMessage ??
+        'Se requiere acceso a tu ubicación para publicar la solicitud. Habilitá los permisos de ubicación e intentá nuevamente.';
+    }
+
+    if (hasErrors || nextErrors.location) {
       setFieldErrors(nextErrors);
       return;
     }
@@ -187,6 +236,8 @@ export function SolicitudForm({
       availability: availability.trim(),
       photos: files,
       photosChanged,
+      serviceLatitude: hasLocation ? currentLatitude : null,
+      serviceLongitude: hasLocation ? currentLongitude : null,
     });
   };
 
@@ -206,6 +257,64 @@ export function SolicitudForm({
         onSubmit={handleSubmit}
         noValidate
       >
+        {requireLocation && (
+          <div
+            data-testid="solicitud-geolocation-status"
+            className={`rounded-md border px-4 py-3 text-sm ${
+              locationStatus === 'ready'
+                ? 'border-green-200 bg-green-50 text-green-800'
+                : locationStatus === 'loading' || locationStatus === 'idle'
+                  ? 'border-blue-200 bg-blue-50 text-blue-800'
+                  : 'border-red-200 bg-red-50 text-red-800'
+            }`}
+          >
+            {locationStatus === 'ready' ? (
+              <p role="status" className="flex items-center gap-2 font-medium">
+                <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path
+                    fillRule="evenodd"
+                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+                Ubicación detectada automáticamente
+              </p>
+            ) : locationStatus === 'loading' || locationStatus === 'idle' ? (
+              <p role="status" className="flex items-center gap-2 font-medium">
+                <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
+                </svg>
+                Obteniendo tu ubicación...
+              </p>
+            ) : (
+              <div role="alert" className="space-y-2">
+                <p className="font-semibold">No pudimos obtener tu ubicación</p>
+                <p>
+                  {locationErrorMessage ??
+                    'La geolocalización es obligatoria para publicar la solicitud y calcular la cercanía de los profesionales.'}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFieldErrors((current) => ({ ...current, location: undefined }));
+                    void requestLocation();
+                  }}
+                  className="font-semibold text-red-700 underline hover:text-red-900"
+                >
+                  Reintentar detección de ubicación
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {fieldErrors.location && (
+          <p role="alert" className="text-xs font-medium text-red-600">
+            {fieldErrors.location}
+          </p>
+        )}
+
         <Input
           id="solicitud-title"
           label="Título"

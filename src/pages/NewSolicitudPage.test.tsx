@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NewSolicitudPage } from './NewSolicitudPage';
 import { solicitudService } from '../services/solicitudService';
 import { ServiceRequestApiError } from '../types/solicitud';
@@ -54,6 +54,7 @@ function renderPage() {
 }
 
 async function fillRequiredFields(user: ReturnType<typeof userEvent.setup>) {
+  await screen.findByText('Ubicación detectada automáticamente');
   await user.type(screen.getByLabelText(/^Título/), 'Reparación canilla');
   await user.type(
     screen.getByLabelText(/Descripción del problema/),
@@ -78,6 +79,33 @@ describe('NewSolicitudPage (US 5)', () => {
       }),
     );
     mockedCreate.mockReset();
+
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: {
+        getCurrentPosition: vi.fn((success: PositionCallback) => {
+          success({
+            coords: {
+              latitude: -34.6037,
+              longitude: -58.3816,
+              accuracy: 12,
+              altitude: null,
+              altitudeAccuracy: null,
+              heading: null,
+              speed: null,
+            },
+            timestamp: Date.now(),
+          } as GeolocationPosition);
+        }),
+      },
+    });
+  });
+
+  afterEach(() => {
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: undefined,
+    });
   });
 
   it('muestra el formulario completo con oficios del catálogo', () => {
@@ -176,6 +204,8 @@ describe('NewSolicitudPage (US 5)', () => {
     expect(input.serviceLocation).toBe('Palermo, CABA');
     expect(input.availability).toBe('Lunes a viernes 9 a 18');
     expect(input.photos).toHaveLength(1);
+    expect(input.serviceLatitude).toBe(-34.6037);
+    expect(input.serviceLongitude).toBe(-58.3816);
 
     expect(await screen.findByText('¡Solicitud publicada!')).toBeInTheDocument();
     expect(screen.getByText(/estado/i)).toHaveTextContent('Abierta');

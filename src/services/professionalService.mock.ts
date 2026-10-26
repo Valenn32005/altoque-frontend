@@ -9,6 +9,7 @@ import type {
   Specialty,
   UpdateProfessionalProfileRequest,
 } from '../types/professional';
+import type { ScheduleSlot } from '../types/schedule';
 import { validateProfileDocument, validateProfilePhotoFile } from '../utils/profileValidation';
 
 export interface IProfessionalMockService extends IProfessionalService {
@@ -111,8 +112,13 @@ function cloneProfile(profile: ProfessionalProfileOwnResponse): ProfessionalProf
 }
 
 let currentProfile: ProfessionalProfileOwnResponse = cloneProfile(INITIAL_PROFESSIONAL_PROFILE);
+let currentSchedule: ScheduleSlot[] = [];
 const credentialDocuments = new Map<string, Blob>();
 let nextCredentialNumber = 100;
+
+function cloneSchedule(slots: readonly ScheduleSlot[]): ScheduleSlot[] {
+  return slots.map((slot) => ({ ...slot }));
+}
 
 export const professionalMockService: IProfessionalMockService = {
   async getMyProfile(): Promise<ProfessionalProfileOwnResponse> {
@@ -200,6 +206,70 @@ export const professionalMockService: IProfessionalMockService = {
           coverageZone: payload.coverage_zone.trim(),
         };
       }
+    }
+
+    // US 19A: coordenadas y radio de cobertura.
+    const hasCoverageLatitude = payload.coverage_latitude !== undefined
+      && payload.coverage_latitude !== null;
+    const hasCoverageLongitude = payload.coverage_longitude !== undefined
+      && payload.coverage_longitude !== null;
+    const hasCoverageRadius = payload.coverage_radius_km !== undefined
+      && payload.coverage_radius_km !== null;
+
+    if (hasCoverageLatitude !== hasCoverageLongitude) {
+      throw new MockProfessionalError(
+        'La ubicación de cobertura requiere latitud y longitud.',
+        400,
+        {
+          timestamp: new Date().toISOString(),
+          status: 400,
+          error: 'Bad Request',
+          message: 'La ubicación de cobertura requiere latitud y longitud.',
+          path: '/api/v1/professionals/me/profile',
+        },
+      );
+    }
+
+    if (hasCoverageRadius && !hasCoverageLatitude) {
+      throw new MockProfessionalError(
+        'Un radio de cobertura requiere obligatoriamente una ubicación central definida.',
+        400,
+        {
+          timestamp: new Date().toISOString(),
+          status: 400,
+          error: 'Bad Request',
+          message:
+            'Un radio de cobertura requiere obligatoriamente una ubicación central definida.',
+          path: '/api/v1/professionals/me/profile',
+        },
+      );
+    }
+
+    if (hasCoverageLatitude) {
+      const latitude = payload.coverage_latitude as number;
+      const longitude = payload.coverage_longitude as number;
+      if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+        throw new MockProfessionalError(
+          'Las coordenadas de cobertura están fuera de rango.',
+          400,
+          {
+            timestamp: new Date().toISOString(),
+            status: 400,
+            error: 'Bad Request',
+            message: 'Las coordenadas de cobertura están fuera de rango.',
+            path: '/api/v1/professionals/me/profile',
+          },
+        );
+      }
+
+      currentProfile = {
+        ...currentProfile,
+        coverageLatitude: latitude,
+        coverageLongitude: longitude,
+        coverageRadiusKm: hasCoverageRadius
+          ? (payload.coverage_radius_km as number)
+          : null,
+      };
     }
 
     // specialty_ids:
@@ -524,6 +594,19 @@ export const professionalMockService: IProfessionalMockService = {
     return professionalMockService.getProfessionalProfile('spec-tableros');
   },
 
+  async getMySchedule(): Promise<ScheduleSlot[]> {
+    return cloneSchedule(currentSchedule);
+  },
+
+  async updateMySchedule(slots: readonly ScheduleSlot[]): Promise<ScheduleSlot[]> {
+    currentSchedule = cloneSchedule(slots);
+    return cloneSchedule(currentSchedule);
+  },
+
+  async updateMyLocation(): Promise<void> {
+    // En modo mock no se persiste la ubicación: el tracking es best-effort.
+  },
+
   async getProfessionalProfile(id: string): Promise<ProfessionalProfile> {
     if (id !== currentProfile.id) {
       throw new MockProfessionalError(
@@ -569,6 +652,7 @@ export const professionalMockService: IProfessionalMockService = {
 
   reset(): void {
     currentProfile = cloneProfile(INITIAL_PROFESSIONAL_PROFILE);
+    currentSchedule = [];
     credentialDocuments.clear();
     nextCredentialNumber = 100;
   },

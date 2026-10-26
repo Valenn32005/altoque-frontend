@@ -127,9 +127,19 @@ export function ProfessionalSolicitudDetailPage() {
       {status === 'success' && solicitud !== null && (
         <article className="space-y-6">
           <header className="rounded-card border border-brand-line bg-white p-6 shadow-sm">
-            <h1 className="font-heading text-2xl font-bold text-brand-ink">
-              {getSolicitudTitle(solicitud.title)}
-            </h1>
+            <div className="flex flex-wrap items-center gap-2">
+              {solicitud.isUrgent && (
+                <span
+                  data-testid="solicitud-urgent-badge"
+                  className="inline-flex items-center rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-red-700"
+                >
+                  Urgente
+                </span>
+              )}
+              <h1 className="font-heading text-2xl font-bold text-brand-ink">
+                {getSolicitudTitle(solicitud.title)}
+              </h1>
+            </div>
 
             <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
               <div>

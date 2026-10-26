@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  formatDistanceBadge,
   formatDistanceKm,
   formatSolicitudDate,
   getSolicitudAvailability,
@@ -18,7 +19,7 @@ describe('formatDistanceKm', () => {
     expect(formatDistanceKm(7.256)).toBe('7,3 km');
   });
 
-  it('devuelve el fallback para valores no finitos o negativos', () => {
+  it('devuelve el fallback para valores no finitos, negativos o nulos', () => {
     expect(formatDistanceKm(Number.NaN)).toBe('Distancia no disponible');
     expect(formatDistanceKm(Number.POSITIVE_INFINITY)).toBe(
       'Distancia no disponible',
@@ -27,6 +28,20 @@ describe('formatDistanceKm', () => {
       'Distancia no disponible',
     );
     expect(formatDistanceKm(-1)).toBe('Distancia no disponible');
+    expect(formatDistanceKm(null)).toBe('Distancia no disponible');
+    expect(formatDistanceKm(undefined)).toBe('Distancia no disponible');
+  });
+});
+
+describe('formatDistanceBadge', () => {
+  it('antepone "A" a la distancia formateada', () => {
+    expect(formatDistanceBadge(2.4)).toBe('A 2,4 km');
+    expect(formatDistanceBadge(0)).toBe('A 0,0 km');
+  });
+
+  it('mantiene el fallback cuando no hay distancia', () => {
+    expect(formatDistanceBadge(null)).toBe('Distancia no disponible');
+    expect(formatDistanceBadge(undefined)).toBe('Distancia no disponible');
   });
 });
 

@@ -61,6 +61,11 @@ export interface ProfessionalProfile {
   readonly active?: boolean;
   /** Zona de cobertura; solo la expone el perfil propio. */
   readonly coverageZone?: string | null;
+  /** US 19A: centro y radio de cobertura; solo los expone el perfil propio. */
+  readonly coverageLatitude?: number | null;
+  readonly coverageLongitude?: number | null;
+  readonly coverageRadiusKm?: number | null;
+  readonly acceptsUrgent?: boolean | null;
   readonly trades: readonly Trade[];
   readonly specialties: readonly Specialty[];
   readonly credentials: readonly Credential[];
@@ -91,6 +96,19 @@ export interface UpdateProfessionalProfileRequest {
   /** Códigos del catálogo oficial de oficios. */
   readonly trades?: readonly string[] | null;
   readonly coverage_zone?: string | null;
+  /** US 19A: centro capturado por geolocalización y radio opcional en km. */
+  readonly coverage_latitude?: number | null;
+  readonly coverage_longitude?: number | null;
+  readonly coverage_radius_km?: number | null;
+}
+
+/**
+ * US 19B: coordenadas actuales para el tracking pasivo del profesional.
+ * POST /api/v1/professionals/me/location
+ */
+export interface UpdateProfessionalLocationRequest {
+  readonly latitude: number;
+  readonly longitude: number;
 }
 
 /**

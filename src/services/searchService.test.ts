@@ -120,6 +120,30 @@ describe('searchService', () => {
     await expect(searchService.searchProfessionals(filters)).rejects.toEqual(error401);
   });
 
+  it('serializa coordenadas y radio para búsquedas por proximidad (US 19B)', async () => {
+    vi.mocked(apiClient.get).mockResolvedValueOnce({ data: mockResponse });
+
+    await searchService.searchProfessionals({
+      tradeCode: 'PLOMERIA',
+      clientLatitude: -34.6037,
+      clientLongitude: -58.3816,
+      maxDistanceKm: 10,
+      sortBy: 'distance',
+      sortOrder: 'asc',
+    });
+
+    expect(apiClient.get).toHaveBeenCalledWith('/api/v1/professionals/search', {
+      params: {
+        tradeCode: 'PLOMERIA',
+        clientLatitude: -34.6037,
+        clientLongitude: -58.3816,
+        maxDistanceKm: 10,
+        sortBy: 'distance',
+        sortOrder: 'asc',
+      },
+    });
+  });
+
   it('propaga otros errores sin invocar onUnauthorized', async () => {
     const error500 = {
       isAxiosError: true,

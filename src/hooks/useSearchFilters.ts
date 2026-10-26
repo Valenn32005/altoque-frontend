@@ -11,6 +11,9 @@ export const INITIAL_SEARCH_FILTERS_DRAFT: SearchFiltersDraft = {
   maxVisitCost: undefined,
   hasDocument: undefined,
   isVerified: undefined,
+  clientLatitude: undefined,
+  clientLongitude: undefined,
+  maxDistanceKm: undefined,
   sortBy: 'rating',
   sortOrder: 'desc',
 };
@@ -66,6 +69,19 @@ export function validateSearchFilters(
     }
   }
 
+  if (draft.maxDistanceKm !== undefined && draft.maxDistanceKm !== null) {
+    if (draft.maxDistanceKm <= 0 || draft.maxDistanceKm > 200) {
+      errors.maxDistanceKm = 'El radio debe ser mayor a 0 y no superar los 200 km.';
+    } else if (
+      draft.clientLatitude === undefined ||
+      draft.clientLatitude === null ||
+      draft.clientLongitude === undefined ||
+      draft.clientLongitude === null
+    ) {
+      errors.maxDistanceKm = 'Activá "Buscar cerca de mí" para usar el filtro de distancia.';
+    }
+  }
+
   return errors;
 }
 
@@ -84,6 +100,9 @@ export function useSearchFilters(
     maxVisitCost: initialDraft.maxVisitCost,
     hasDocument: initialDraft.hasDocument,
     isVerified: initialDraft.isVerified,
+    clientLatitude: initialDraft.clientLatitude,
+    clientLongitude: initialDraft.clientLongitude,
+    maxDistanceKm: initialDraft.maxDistanceKm,
     sortBy: initialDraft.sortBy ?? 'rating',
     sortOrder: initialDraft.sortOrder ?? 'desc',
   });
@@ -116,6 +135,9 @@ export function useSearchFilters(
       maxVisitCost: draftFilters.maxVisitCost,
       hasDocument: draftFilters.hasDocument,
       isVerified: draftFilters.isVerified,
+      clientLatitude: draftFilters.clientLatitude,
+      clientLongitude: draftFilters.clientLongitude,
+      maxDistanceKm: draftFilters.maxDistanceKm,
       sortBy: draftFilters.sortBy,
       sortOrder: draftFilters.sortOrder,
     });

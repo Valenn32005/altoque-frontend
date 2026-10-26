@@ -105,7 +105,7 @@ describe('SearchFiltersPanel', () => {
     ).toBeInTheDocument();
   });
 
-  it('los controles de verificado y cercanía están deshabilitados con sus leyendas explicativas', () => {
+  it('los controles de verificado y cercanía reflejan la disponibilidad de US 19B', () => {
     render(
       <SearchFiltersPanel
         draftFilters={defaultDraft}
@@ -125,8 +125,61 @@ describe('SearchFiltersPanel', () => {
     const proximityCheckbox = screen.getByRole('checkbox', {
       name: /Cercanía a mi ubicación/i,
     });
-    expect(proximityCheckbox).toBeDisabled();
-    expect(screen.getByText('Cercanía no disponible aún')).toBeInTheDocument();
+    expect(proximityCheckbox).toBeEnabled();
+    expect(
+      screen.getByRole('button', { name: /Buscar cerca de mí/i }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Cercanía no disponible aún')).not.toBeInTheDocument();
+  });
+
+  it('al seleccionar un radio solicita la ubicación y actualiza las coordenadas', async () => {
+    const user = userEvent.setup();
+    const updateDraft = vi.fn();
+
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: {
+        getCurrentPosition: vi.fn((success: PositionCallback) => {
+          success({
+            coords: {
+              latitude: -34.6037,
+              longitude: -58.3816,
+              accuracy: 10,
+              altitude: null,
+              altitudeAccuracy: null,
+              heading: null,
+              speed: null,
+            },
+            timestamp: Date.now(),
+          } as GeolocationPosition);
+        }),
+      },
+    });
+
+    try {
+      render(
+        <SearchFiltersPanel
+          draftFilters={{ ...defaultDraft, tradeCode: 'PLOMERIA' }}
+          errors={{}}
+          isValid={true}
+          updateDraft={updateDraft}
+          applyFilters={vi.fn()}
+          resetFilters={vi.fn()}
+          setTradeCode={vi.fn()}
+        />,
+      );
+
+      await user.selectOptions(screen.getByRole('combobox', { name: /Distancia máxima/i }), '5');
+
+      expect(updateDraft).toHaveBeenCalledWith('clientLatitude', -34.6037);
+      expect(updateDraft).toHaveBeenCalledWith('clientLongitude', -58.3816);
+      expect(updateDraft).toHaveBeenCalledWith('maxDistanceKm', 5);
+    } finally {
+      Object.defineProperty(navigator, 'geolocation', {
+        configurable: true,
+        value: undefined,
+      });
+    }
   });
 
   it('el botón "Aplicar filtros" está deshabilitado si tradeCode está vacío o si !isValid', () => {

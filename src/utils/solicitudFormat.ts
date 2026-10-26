@@ -11,12 +11,25 @@ function isBlank(value: string | null): boolean {
 }
 
 /** `2.4 → "2,4 km"`, `3 → "3,0 km"`. No usa `Intl`. */
-export function formatDistanceKm(distanceKm: number): string {
-  if (!Number.isFinite(distanceKm) || distanceKm < 0) {
+export function formatDistanceKm(distanceKm: number | null | undefined): string {
+  if (
+    distanceKm === null ||
+    distanceKm === undefined ||
+    !Number.isFinite(distanceKm) ||
+    distanceKm < 0
+  ) {
     return DISTANCE_FALLBACK;
   }
 
   return `${distanceKm.toFixed(1).replace('.', ',')} km`;
+}
+
+/** `2.4 → "A 2,4 km"`; usa el fallback cuando no hay distancia. */
+export function formatDistanceBadge(
+  distanceKm: number | null | undefined,
+): string {
+  const formatted = formatDistanceKm(distanceKm);
+  return formatted === DISTANCE_FALLBACK ? formatted : `A ${formatted}`;
 }
 
 /** Formatea una fecha ISO-8601 como fecha absoluta local es-AR. */

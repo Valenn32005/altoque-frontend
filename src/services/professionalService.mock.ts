@@ -47,7 +47,9 @@ const INITIAL_PROFESSIONAL_PROFILE: ProfessionalProfileOwnResponse = {
   profileImageUrl: 'https://cdn.altoque.com/avatars/mariano.jpg',
   phone: '+541155554444',
   active: true,
-  coverageZone: 'Palermo, CABA',
+  coverageLatitude: -34.603722,
+  coverageLongitude: -58.381592,
+  coverageRadiusKm: 12,
   trades: [{ id: 'trade-electricidad', name: 'Electricidad', iconUrl: null }],
   specialties: [
     { id: 'spec-tableros', tradeName: 'Electricidad', name: 'Tableros e Instalaciones' },
@@ -196,19 +198,7 @@ export const professionalMockService: IProfessionalMockService = {
       };
     }
 
-    // coverage_zone: "" limpia a null, texto actualiza, null u omitido conserva
-    if (payload.coverage_zone !== undefined) {
-      if (payload.coverage_zone === '') {
-        currentProfile = { ...currentProfile, coverageZone: null };
-      } else if (payload.coverage_zone !== null) {
-        currentProfile = {
-          ...currentProfile,
-          coverageZone: payload.coverage_zone.trim(),
-        };
-      }
-    }
-
-    // US 19A: coordenadas y radio de cobertura.
+    // US 19A: coordenadas y radio de cobertura (en km, rango 0 a 100).
     const hasCoverageLatitude = payload.coverage_latitude !== undefined
       && payload.coverage_latitude !== null;
     const hasCoverageLongitude = payload.coverage_longitude !== undefined
@@ -243,6 +233,23 @@ export const professionalMockService: IProfessionalMockService = {
           path: '/api/v1/professionals/me/profile',
         },
       );
+    }
+
+    if (hasCoverageRadius) {
+      const radiusKm = payload.coverage_radius_km as number;
+      if (radiusKm < 0 || radiusKm > 100) {
+        throw new MockProfessionalError(
+          'El radio de cobertura debe estar entre 0 y 100 km.',
+          400,
+          {
+            timestamp: new Date().toISOString(),
+            status: 400,
+            error: 'Bad Request',
+            message: 'El radio de cobertura debe estar entre 0 y 100 km.',
+            path: '/api/v1/professionals/me/profile',
+          },
+        );
+      }
     }
 
     if (hasCoverageLatitude) {

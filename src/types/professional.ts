@@ -59,8 +59,6 @@ export interface ProfessionalProfile {
   readonly profileImageUrl: string | null;
   readonly phone?: string | null;
   readonly active?: boolean;
-  /** Zona de cobertura; solo la expone el perfil propio. */
-  readonly coverageZone?: string | null;
   /** US 19A: centro y radio de cobertura; solo los expone el perfil propio. */
   readonly coverageLatitude?: number | null;
   readonly coverageLongitude?: number | null;
@@ -95,8 +93,7 @@ export interface UpdateProfessionalProfileRequest {
   readonly specialty_ids?: readonly string[] | null;
   /** Códigos del catálogo oficial de oficios. */
   readonly trades?: readonly string[] | null;
-  readonly coverage_zone?: string | null;
-  /** US 19A: centro capturado por geolocalización y radio opcional en km. */
+  /** US 19A: centro capturado por geolocalización y radio opcional en km (0 a 100). */
   readonly coverage_latitude?: number | null;
   readonly coverage_longitude?: number | null;
   readonly coverage_radius_km?: number | null;

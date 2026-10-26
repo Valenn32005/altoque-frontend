@@ -32,6 +32,12 @@ export interface ProfessionalProfileEditFormProps {
   onCancel?: () => void;
 }
 
+/** Valor por defecto del radio de cobertura en km cuando el perfil no tiene uno guardado. */
+export const DEFAULT_COVERAGE_RADIUS_KM = 10;
+/** Límites del rango de cobertura expresado en kilómetros. */
+export const MIN_COVERAGE_RADIUS_KM = 0;
+export const MAX_COVERAGE_RADIUS_KM = 100;
+
 function getInitials(fullName: string): string {
   return (
     fullName
@@ -91,11 +97,13 @@ export function ProfessionalProfileEditForm({
   const [phone, setPhone] = useState('');
   const [active, setActive] = useState(true);
 
-  // US 19A: cobertura geográfica y zona descriptiva
-  const [coverageZone, setCoverageZone] = useState('');
+  // US 19A refactor: cobertura geográfica con radio en km (0 a 100)
   const [coverageLatitude, setCoverageLatitude] = useState<number | null>(null);
   const [coverageLongitude, setCoverageLongitude] = useState<number | null>(null);
-  const [coverageRadiusKm, setCoverageRadiusKm] = useState('');
+  const [coverageRadiusKm, setCoverageRadiusKm] = useState<number>(DEFAULT_COVERAGE_RADIUS_KM);
+  // El radio solo se envía si el usuario movió el slider: sin tocar el control,
+  // un profesional sin radio configurado conserva su valor actual en el backend.
+  const [radiusTouched, setRadiusTouched] = useState(false);
   const [coverageError, setCoverageError] = useState<string | null>(null);
   const geolocation = useGeolocation();
 
@@ -125,14 +133,14 @@ export function ProfessionalProfileEditForm({
       setFullName(profile.fullName ?? '');
       setPhone(profile.phone ?? '');
       setActive(profile.active ?? true);
-      setCoverageZone(profile.coverageZone ?? '');
       setCoverageLatitude(profile.coverageLatitude ?? null);
       setCoverageLongitude(profile.coverageLongitude ?? null);
       setCoverageRadiusKm(
-        profile.coverageRadiusKm !== null && profile.coverageRadiusKm !== undefined
-          ? String(profile.coverageRadiusKm)
-          : '',
+        profile.coverageRadiusKm != null
+          ? profile.coverageRadiusKm
+          : DEFAULT_COVERAGE_RADIUS_KM,
       );
+      setRadiusTouched(false);
       setPreviewError(false);
     }
   }, [profile]);
@@ -220,18 +228,11 @@ export function ProfessionalProfileEditForm({
     }
   };
 
-  const parseCoverageRadius = (): number | null | undefined => {
-    const raw = coverageRadiusKm.trim().replace(',', '.');
-    if (raw.length === 0) {
-      return null;
-    }
-
-    const parsed = Number(raw);
-    if (!Number.isFinite(parsed) || parsed <= 0) {
-      setCoverageError('El radio de cobertura debe ser un número mayor a cero.');
-      return undefined;
-    }
-    return parsed;
+  const handleCoverageRadiusChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const next = Number(event.target.value);
+    setCoverageRadiusKm(Number.isFinite(next) ? next : DEFAULT_COVERAGE_RADIUS_KM);
+    setRadiusTouched(true);
+    setCoverageError(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -259,16 +260,18 @@ export function ProfessionalProfileEditForm({
       return;
     }
 
-    const parsedRadius = parseCoverageRadius();
-    if (parsedRadius === undefined) {
-      setGeneralError('El radio de cobertura debe ser un número mayor a cero.');
+    const parsedRadius = coverageRadiusKm;
+    if (parsedRadius < MIN_COVERAGE_RADIUS_KM || parsedRadius > MAX_COVERAGE_RADIUS_KM) {
+      const msg = 'El radio de cobertura debe estar entre 0 y 100 km.';
+      setCoverageError(msg);
+      setGeneralError(msg);
       return;
     }
 
     const hasCoordinates = coverageLatitude !== null && coverageLongitude !== null;
-    if (parsedRadius !== null && !hasCoordinates) {
+    if (radiusTouched && !hasCoordinates) {
       const msg =
-        'Un radio de cobertura requiere que captures tu ubicación actual.';
+        'Para definir el radio de cobertura primero capturá tu ubicación actual.';
       setCoverageError(msg);
       setGeneralError(msg);
       return;
@@ -305,24 +308,22 @@ export function ProfessionalProfileEditForm({
 
     // La foto de perfil se gestiona de forma exclusiva mediante el endpoint de
     // carga de imagen, por lo que no se envía su URL en el PATCH del perfil.
-    const initialZone = profile?.coverageZone ?? '';
-    const initialRadius = profile?.coverageRadiusKm ?? null;
+    const initialRegion = profile?.coverageRadiusKm ?? null;
     const capturedLatitude = coverageLatitude;
     const capturedLongitude = coverageLongitude;
     const payload: UpdateProfessionalProfileRequest = {
       full_name: fullName.trim(),
       phone: phone.trim(),
       active,
-      ...(coverageZone.trim() !== initialZone.trim()
-        ? { coverage_zone: coverageZone.trim() }
-        : {}),
       ...(capturedLatitude !== null && capturedLongitude !== null
         ? {
             coverage_latitude: capturedLatitude,
             coverage_longitude: capturedLongitude,
           }
         : {}),
-      ...(parsedRadius !== initialRadius
+      // El radio solo se envía si el usuario movió el slider: así un
+      // profesional sin radio configurado lo conserva (null = sin límite).
+      ...(radiusTouched && parsedRadius !== initialRegion
         ? { coverage_radius_km: parsedRadius }
         : {}),
     };
@@ -519,31 +520,20 @@ export function ProfessionalProfileEditForm({
           autoComplete="tel"
         />
 
-        {/* US 19A: zona, centro y radio de cobertura */}
+        {/* US 19A refactor: centro y radio de cobertura */}
         <section
           aria-labelledby="pro-coverage-title"
           className="space-y-4 rounded-lg border border-gray-100 bg-gray-50/60 p-4"
         >
           <div>
             <h3 id="pro-coverage-title" className="text-sm font-semibold text-gray-900">
-              Zona de cobertura
+              Radio de cobertura
             </h3>
             <p className="mt-0.5 text-xs text-gray-500">
-              Capturá tu ubicación actual desde el navegador y, si querés, definí un
-              radio máximo de atención. Sin radio, recibís solicitudes de cualquier
-              distancia.
+              Capturá tu ubicación actual desde el navegador y definí tu radio de
+              atención en kilómetros.
             </p>
           </div>
-
-          <Input
-            id="pro-coverage-zone"
-            label="Zona descriptiva"
-            maxLength={255}
-            value={coverageZone}
-            onChange={(e) => setCoverageZone(e.target.value)}
-            placeholder="Ej. Palermo, CABA"
-            helperText="Es la zona textual que verán los clientes."
-          />
 
           <div className="flex flex-wrap items-center gap-3">
             <Button
@@ -593,22 +583,42 @@ export function ProfessionalProfileEditForm({
             />
           </div>
 
-          <Input
-            id="pro-coverage-radius"
-            label="Radio de cobertura (km)"
-            type="number"
-            min="0.1"
-            step="0.1"
-            inputMode="decimal"
-            value={coverageRadiusKm}
-            onChange={(e) => {
-              setCoverageRadiusKm(e.target.value);
-              setCoverageError(null);
-            }}
-            placeholder="Ej. 15"
-            error={coverageError ?? undefined}
-            helperText="Opcional. Dejalo vacío para no limitar la distancia."
-          />
+          <div>
+            <label
+              htmlFor="pro-coverage-radius"
+              className="block text-sm font-medium text-gray-700"
+            >
+              Radio de cobertura (km)
+            </label>
+            <div className="mt-1 flex items-center gap-3">
+              <input
+                id="pro-coverage-radius"
+                type="range"
+                min={MIN_COVERAGE_RADIUS_KM}
+                max={MAX_COVERAGE_RADIUS_KM}
+                step={1}
+                value={coverageRadiusKm}
+                onChange={handleCoverageRadiusChange}
+                disabled={isSubmitting}
+                aria-describedby="pro-coverage-radius-value"
+                className="h-2 w-full cursor-pointer appearance-none rounded-full bg-gray-200 accent-blue-600 disabled:opacity-50"
+              />
+              <span
+                id="pro-coverage-radius-value"
+                className="min-w-14 text-right text-sm font-semibold tabular-nums text-gray-900"
+              >
+                {coverageRadiusKm} km
+              </span>
+            </div>
+            <p className="mt-1 text-xs text-gray-500">
+              Entre 0 y 100 km. Con 0 km no recibís solicitudes (sin cobertura).
+            </p>
+            {coverageError && (
+              <p role="alert" className="mt-1 text-xs font-medium text-red-700">
+                {coverageError}
+              </p>
+            )}
+          </div>
         </section>
 
         {/* Control interactivo de disponibilidad */}

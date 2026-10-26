@@ -197,7 +197,7 @@
     - Paginación: indicador, ausencia del total “N solicitudes”, deshabilitados en primera/última página, `disabled` global y callbacks.
   - **Commit sugerido**: `feat(solicitudes): add request card and pagination`
 
-- [ ] T007b [P] [US1] Implementar los componentes de estado del listado, con tests colocalizados.
+- [x] T007b [P] [US1] Implementar los componentes de estado del listado, con tests colocalizados.
   - **Archivos**:
     - `src/components/solicitudes/SolicitudListSkeleton.tsx`
     - `src/components/solicitudes/SolicitudListSkeleton.test.tsx`

@@ -437,3 +437,185 @@ describe('ProfessionalProfileEditForm', () => {
     });
   });
 });
+
+describe('ProfessionalProfileEditForm - radio de cobertura', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  const profileWithCoverage = (
+    overrides?: Partial<ProfessionalProfileOwnResponse>,
+  ): ProfessionalProfileOwnResponse => ({
+    ...mockProfile,
+    coverageLatitude: -34.6037,
+    coverageLongitude: -58.3816,
+    coverageRadiusKm: 12,
+    ...overrides,
+  });
+
+  it('precarga el valor guardado del radio y ya no muestra el campo de zona textual', () => {
+    const hook = createMockHook({ profile: profileWithCoverage() });
+
+    render(
+      <MemoryRouter>
+        <ProfessionalProfileEditForm hook={hook} />
+      </MemoryRouter>,
+    );
+
+    const slider = screen.getByLabelText('Radio de cobertura (km)') as HTMLInputElement;
+    expect(slider).toHaveAttribute('type', 'range');
+    expect(slider).toHaveValue('12');
+    expect(screen.getByText('12 km')).toBeInTheDocument();
+
+    // La zona en texto ya no existe en el formulario.
+    expect(screen.queryByLabelText(/Zona descriptiva/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Palermo, CABA/i)).not.toBeInTheDocument();
+  });
+
+  it('usa 10 km por defecto cuando el perfil no tiene radio guardado', () => {
+    const hook = createMockHook({
+      profile: profileWithCoverage({ coverageRadiusKm: null }),
+    });
+
+    render(
+      <MemoryRouter>
+        <ProfessionalProfileEditForm hook={hook} />
+      </MemoryRouter>,
+    );
+
+    const slider = screen.getByLabelText('Radio de cobertura (km)') as HTMLInputElement;
+    expect(slider).toHaveValue('10');
+    expect(screen.getByText('10 km')).toBeInTheDocument();
+  });
+
+  it('envía el radio al guardar después de mover el slider', async () => {
+    const user = userEvent.setup();
+    const updateProfileMock = vi.fn().mockResolvedValue(true);
+    const hook = createMockHook({
+      profile: profileWithCoverage(),
+      updateProfile: updateProfileMock,
+    });
+
+    render(
+      <MemoryRouter>
+        <ProfessionalProfileEditForm hook={hook} />
+      </MemoryRouter>,
+    );
+
+    const slider = screen.getByLabelText('Radio de cobertura (km)');
+    fireEvent.change(slider, { target: { value: '45' } });
+    expect(screen.getByText('45 km')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Guardar cambios/i }));
+
+    await waitFor(() => {
+      expect(updateProfileMock).toHaveBeenCalledWith(
+        expect.objectContaining({ coverage_radius_km: 45 }),
+      );
+    });
+    expect(
+      updateProfileMock.mock.calls[0][0],
+    ).not.toHaveProperty('coverage_zone');
+  });
+
+  it('envía el límite inferior del radio (0 km)', async () => {
+    const user = userEvent.setup();
+    const updateProfileMock = vi.fn().mockResolvedValue(true);
+    const hook = createMockHook({
+      profile: profileWithCoverage(),
+      updateProfile: updateProfileMock,
+    });
+
+    render(
+      <MemoryRouter>
+        <ProfessionalProfileEditForm hook={hook} />
+      </MemoryRouter>,
+    );
+
+    const slider = screen.getByLabelText('Radio de cobertura (km)');
+    fireEvent.change(slider, { target: { value: '0' } });
+
+    await user.click(screen.getByRole('button', { name: /Guardar cambios/i }));
+
+    await waitFor(() => {
+      expect(updateProfileMock).toHaveBeenCalledWith(
+        expect.objectContaining({ coverage_radius_km: 0 }),
+      );
+    });
+  });
+
+  it('envía el límite superior del radio (100 km)', async () => {
+    const user = userEvent.setup();
+    const updateProfileMock = vi.fn().mockResolvedValue(true);
+    const hook = createMockHook({
+      profile: profileWithCoverage(),
+      updateProfile: updateProfileMock,
+    });
+
+    render(
+      <MemoryRouter>
+        <ProfessionalProfileEditForm hook={hook} />
+      </MemoryRouter>,
+    );
+
+    const slider = screen.getByLabelText('Radio de cobertura (km)');
+    fireEvent.change(slider, { target: { value: '100' } });
+
+    await user.click(screen.getByRole('button', { name: /Guardar cambios/i }));
+
+    await waitFor(() => {
+      expect(updateProfileMock).toHaveBeenCalledWith(
+        expect.objectContaining({ coverage_radius_km: 100 }),
+      );
+    });
+  });
+
+  it('exige ubicación capturada antes de enviar un radio configurado', async () => {
+    const user = userEvent.setup();
+    const updateProfileMock = vi.fn().mockResolvedValue(true);
+    const hook = createMockHook({
+      profile: profileWithCoverage({ coverageLatitude: null, coverageLongitude: null }),
+      updateProfile: updateProfileMock,
+    });
+
+    render(
+      <MemoryRouter>
+        <ProfessionalProfileEditForm hook={hook} />
+      </MemoryRouter>,
+    );
+
+    const slider = screen.getByLabelText('Radio de cobertura (km)');
+    fireEvent.change(slider, { target: { value: '30' } });
+
+    await user.click(screen.getByRole('button', { name: /Guardar cambios/i }));
+
+    expect(
+      await screen.findAllByText(
+        'Para definir el radio de cobertura primero capturá tu ubicación actual.',
+      ),
+    ).toHaveLength(2);
+    expect(updateProfileMock).not.toHaveBeenCalled();
+  });
+
+  it('no envía el radio si el usuario no tocó el slider (conserva null = sin límite)', async () => {
+    const user = userEvent.setup();
+    const updateProfileMock = vi.fn().mockResolvedValue(true);
+    const hook = createMockHook({
+      profile: profileWithCoverage({ coverageRadiusKm: null, coverageLatitude: null, coverageLongitude: null }),
+      updateProfile: updateProfileMock,
+    });
+
+    render(
+      <MemoryRouter>
+        <ProfessionalProfileEditForm hook={hook} />
+      </MemoryRouter>,
+    );
+
+    await user.click(screen.getByRole('button', { name: /Guardar cambios/i }));
+
+    await waitFor(() => {
+      expect(updateProfileMock).toHaveBeenCalled();
+    });
+    expect(updateProfileMock.mock.calls[0][0]).not.toHaveProperty('coverage_radius_km');
+  });
+});

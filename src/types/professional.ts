@@ -143,3 +143,27 @@ export interface UseProfessionalProfileResult {
   readonly error: ProfileFetchError | null;
   readonly refetch: () => Promise<void>;
 }
+
+/**
+ * Estado y variantes visuales de la disponibilidad del profesional (US 21).
+ */
+export interface ProfessionalAvailabilityState {
+  readonly active: boolean;
+  readonly statusLabel: string;
+  readonly statusBadgeVariant: 'active' | 'inactive';
+}
+
+/**
+ * Resultado expuesto por el hook `useProfessionalAvailability`.
+ */
+export interface UseProfessionalAvailabilityResult {
+  readonly isActive: boolean;
+  readonly isLoading: boolean;
+  readonly isUpdating: boolean;
+  readonly errorMessage: string | null;
+  readonly successMessage: string | null;
+  readonly toggleAvailability: (targetState?: boolean) => Promise<boolean>;
+  readonly dismissSuccessBanner: () => void;
+  readonly refetch: () => Promise<void>;
+}
+

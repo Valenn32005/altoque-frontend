@@ -4,12 +4,13 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
   Bell,
+  Clock,
   Home,
   LayoutDashboard,
   Search,
   Zap,
 } from 'lucide-react';
-import { DASHBOARD_PATH } from '../../constants/routes';
+import { DASHBOARD_PATH, DISPONIBILIDAD_PATH } from '../../constants/routes';
 import { useAuth } from '../../hooks/useAuth';
 
 interface DashboardLayoutProps {
@@ -46,6 +47,7 @@ export function DashboardLayout({
   const navigate = useNavigate();
   const location = useLocation();
   const isSearchActive = location.pathname.startsWith('/buscar');
+  const isDisponibilidadActive = location.pathname.startsWith(DISPONIBILIDAD_PATH);
   const isProfessional =
     variant === 'professional' ||
     (variant === 'auto' && user?.role === 'PROFESSIONAL');
@@ -147,6 +149,20 @@ export function DashboardLayout({
           >
             <Search size={19} aria-hidden="true" />
           </Link>
+          {isProfessional && (
+            <Link
+              to={DISPONIBILIDAD_PATH}
+              aria-label="Mi disponibilidad"
+              title="Mi disponibilidad"
+              className={`flex h-10 w-10 items-center justify-center rounded-xl transition ${
+                isDisponibilidadActive
+                  ? `bg-white shadow-sm ${brandTheme} ${brandHoverTheme}`
+                  : 'bg-white/20 text-white hover:bg-white/30'
+              }`}
+            >
+              <Clock size={19} aria-hidden="true" />
+            </Link>
+          )}
         </div>
 
         <div className="relative">
@@ -199,6 +215,16 @@ export function DashboardLayout({
               >
                 Editar perfil
               </Link>
+              {isProfessional && (
+                <Link
+                  to={DISPONIBILIDAD_PATH}
+                  role="menuitem"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="block rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-brand-soft"
+                >
+                  Mi disponibilidad
+                </Link>
+              )}
               <button
                 type="button"
                 role="menuitem"

@@ -1,0 +1,206 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import apiClient from './apiClient';
+import { QUOTATION_BASE_PATH, quotationRealService } from './quotationService';
+import type { ApiErrorResponse } from '../types/clientProfile';
+import type { QuotationResponse } from '../types/quotation';
+import {
+  QUOTATION_ERROR_MESSAGES,
+  QuotationApiError,
+} from '../types/quotation';
+
+vi.mock('./apiClient', () => ({
+  default: {
+    post: vi.fn(),
+  },
+}));
+
+const mockedPost = vi.mocked(apiClient.post);
+
+const response: QuotationResponse = {
+  id: 42,
+  serviceRequestId: 2003,
+  amount: 15000,
+  estimatedMinutes: 120,
+  note: 'Materiales incluidos',
+  distanceKm: 2.4,
+  status: 'SENT',
+  createdAt: '2026-10-26T18:00:00Z',
+};
+
+const payload = {
+  amount: 15000,
+  estimatedMinutes: 120,
+  note: 'Materiales incluidos',
+};
+
+interface MockAxiosError extends Error {
+  isAxiosError: boolean;
+  response?: { status: number; data: unknown };
+  request?: unknown;
+}
+
+function createAxiosError(status?: number, data?: unknown): MockAxiosError {
+  const error = new Error('Axios error') as MockAxiosError;
+  error.isAxiosError = true;
+
+  if (status !== undefined) {
+    error.response = { status, data };
+  } else {
+    error.request = {};
+  }
+
+  return error;
+}
+
+function buildApiError(status: number, message: string): ApiErrorResponse {
+  return {
+    timestamp: '2026-10-26T18:00:00Z',
+    status,
+    error: 'Error',
+    message,
+    path: `${QUOTATION_BASE_PATH}/2003/quotations`,
+  };
+}
+
+async function getRejectedError(
+  promise: Promise<unknown>,
+): Promise<QuotationApiError> {
+  try {
+    await promise;
+  } catch (error: unknown) {
+    expect(error).toBeInstanceOf(QuotationApiError);
+    return error as QuotationApiError;
+  }
+
+  throw new Error('La operación debía rechazar.');
+}
+
+describe('quotationRealService (US 4B)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('envía el presupuesto al endpoint del contrato con el cuerpo correcto', async () => {
+    mockedPost.mockResolvedValueOnce({ data: response, status: 201 });
+
+    await expect(quotationRealService.submit(2003, payload)).resolves.toEqual(
+      response,
+    );
+
+    expect(mockedPost).toHaveBeenCalledWith(
+      `${QUOTATION_BASE_PATH}/2003/quotations`,
+      payload,
+    );
+  });
+
+  it.each([
+    [400, 'El costo debe ser mayor a cero', 'VALIDATION_ERROR'],
+    [401, 'Sesión vencida', 'UNAUTHORIZED'],
+    [403, 'Sin permiso', 'FORBIDDEN'],
+    [404, 'No disponible', 'NOT_FOUND'],
+  ] as const)(
+    'mapea el error %s a %s',
+    async (status, message, expectedCode) => {
+      mockedPost.mockRejectedValueOnce(
+        createAxiosError(status, buildApiError(status, message)),
+      );
+
+      const error = await getRejectedError(quotationRealService.submit(2003, payload));
+
+      expect(error.code).toBe(expectedCode);
+      expect(error.statusCode).toBe(status);
+      expect(error.message).toBe(message);
+      expect(error.isNetworkError).toBe(false);
+      expect(error.apiError?.message).toBe(message);
+    },
+  );
+
+  it('distingue el 409 de presupuesto duplicado por el mensaje del backend', async () => {
+    mockedPost.mockRejectedValueOnce(
+      createAxiosError(
+        409,
+        buildApiError(
+          409,
+          'Ya existe un presupuesto tuyo para esta solicitud.',
+        ),
+      ),
+    );
+
+    const error = await getRejectedError(quotationRealService.submit(2003, payload));
+
+    expect(error.code).toBe('DUPLICATE');
+    expect(error.message).toBe(
+      'Ya existe un presupuesto tuyo para esta solicitud.',
+    );
+  });
+
+  it('clasifica el 409 restante como solicitud no cotizable', async () => {
+    mockedPost.mockRejectedValueOnce(
+      createAxiosError(
+        409,
+        buildApiError(409, 'La solicitud ya no acepta nuevos presupuestos.'),
+      ),
+    );
+
+    const error = await getRejectedError(quotationRealService.submit(2003, payload));
+
+    expect(error.code).toBe('NOT_QUOTABLE');
+    expect(error.message).toBe('La solicitud ya no acepta nuevos presupuestos.');
+  });
+
+  it('usa el mensaje de respaldo cuando el 409 no trae mensaje', async () => {
+    mockedPost.mockRejectedValueOnce(createAxiosError(409, {}));
+
+    const error = await getRejectedError(quotationRealService.submit(2003, payload));
+
+    expect(error.code).toBe('NOT_QUOTABLE');
+    expect(error.message).toBe(QUOTATION_ERROR_MESSAGES.NOT_QUOTABLE);
+  });
+
+  it('mapea el 500 a SERVER_ERROR', async () => {
+    mockedPost.mockRejectedValueOnce(createAxiosError(500, {}));
+
+    const error = await getRejectedError(quotationRealService.submit(2003, payload));
+
+    expect(error.code).toBe('SERVER_ERROR');
+    expect(error.statusCode).toBe(500);
+    expect(error.message).toBe(QUOTATION_ERROR_MESSAGES.SERVER_ERROR);
+  });
+
+  it('mapea la falla de red a NETWORK_ERROR', async () => {
+    mockedPost.mockRejectedValueOnce(createAxiosError());
+
+    const error = await getRejectedError(quotationRealService.submit(2003, payload));
+
+    expect(error.code).toBe('NETWORK_ERROR');
+    expect(error.isNetworkError).toBe(true);
+    expect(error.message).toBe(QUOTATION_ERROR_MESSAGES.NETWORK_ERROR);
+  });
+
+  it('rechaza un requestId inválido sin llamar al backend', async () => {
+    const error = await getRejectedError(
+      quotationRealService.submit(0, payload),
+    );
+
+    expect(error.code).toBe('VALIDATION_ERROR');
+    expect(mockedPost).not.toHaveBeenCalled();
+  });
+
+  it('rechaza un payload inválido sin llamar al backend', async () => {
+    const error = await getRejectedError(
+      quotationRealService.submit(2003, { amount: 0, estimatedMinutes: 120 }),
+    );
+
+    expect(error.code).toBe('VALIDATION_ERROR');
+    expect(error.message).toBe('El costo debe ser mayor a cero');
+    expect(mockedPost).not.toHaveBeenCalled();
+  });
+
+  it('rechaza una respuesta con formato inesperado', async () => {
+    mockedPost.mockResolvedValueOnce({ data: { id: '42' }, status: 201 });
+
+    const error = await getRejectedError(quotationRealService.submit(2003, payload));
+
+    expect(error.code).toBe('UNKNOWN');
+  });
+});

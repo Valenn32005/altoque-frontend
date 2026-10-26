@@ -1,21 +1,34 @@
 /**
- * Detalle de una solicitud para el profesional (US-4A).
+ * Detalle de una solicitud para el profesional (US-4A) con el flujo de envío
+ * de presupuesto (US-4B).
  */
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { Alert } from '../components/ui/Alert';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { MockScenarioSelector } from '../components/solicitudes/MockScenarioSelector';
+import { QuotationFormDialog } from '../components/solicitudes/QuotationFormDialog';
+import { QuotationMockScenarioSelector } from '../components/solicitudes/QuotationMockScenarioSelector';
+import { QuotationSentIndicator } from '../components/solicitudes/QuotationSentIndicator';
 import { SolicitudDetailSkeleton } from '../components/solicitudes/SolicitudDetailSkeleton';
 import { SolicitudPhotoGallery } from '../components/solicitudes/SolicitudPhotoGallery';
 import { SolicitudStatusBadge } from '../components/solicitudes/SolicitudStatusBadge';
 import { Button } from '../components/ui/Button';
 import { PROFESSIONAL_SOLICITUDES_PATH } from '../constants/routes';
+import { useAuth } from '../hooks/useAuth';
 import { useProfessionalSolicitudDetail } from '../hooks/useProfessionalSolicitudDetail';
 import { SOLICITUD_NOT_AVAILABLE_MESSAGE } from '../hooks/useProfessionalSolicitudDetail';
+import { useSubmitQuotation } from '../hooks/useSubmitQuotation';
 import type {
   ProfessionalSolicitudErrorCode,
   ProfessionalSolicitudUiError,
 } from '../types/professionalSolicitud';
+import type {
+  CreateQuotationRequest,
+  ProfessionalQuotationPreview,
+  QuotationErrorCode,
+  QuotationResponse,
+} from '../types/quotation';
 import {
   formatDistanceKm,
   formatSolicitudDate,
@@ -28,9 +41,16 @@ import {
 } from '../utils/solicitudFormat';
 import type { ProfessionalSolicitudMockScenario } from '../utils/professionalSolicitudMockScenario';
 import { getProfessionalSolicitudMockScenario } from '../utils/professionalSolicitudMockScenario';
+import type { QuotationMockScenario } from '../utils/quotationMockScenario';
+import { getQuotationMockScenario } from '../utils/quotationMockScenario';
 
 const RETRYABLE_ERROR_CODES: readonly ProfessionalSolicitudErrorCode[] = [
   'VALIDATION_ERROR',
+  'SERVER_ERROR',
+  'NETWORK_ERROR',
+];
+
+const RETRYABLE_QUOTATION_ERRORS: readonly QuotationErrorCode[] = [
   'SERVER_ERROR',
   'NETWORK_ERROR',
 ];
@@ -39,16 +59,135 @@ function isRetryableError(error: ProfessionalSolicitudUiError): boolean {
   return RETRYABLE_ERROR_CODES.includes(error.code);
 }
 
+function isRetryableQuotationError(code: QuotationErrorCode | null): boolean {
+  return code !== null && RETRYABLE_QUOTATION_ERRORS.includes(code);
+}
+
+type SubmittedQuotation =
+  | ProfessionalQuotationPreview
+  | QuotationResponse;
+
 export function ProfessionalSolicitudDetailPage() {
   const { id } = useParams<{ id: string }>();
   const solicitudId = parseSolicitudRouteId(id);
   const { status, solicitud, error, retry } =
     useProfessionalSolicitudDetail(solicitudId);
+  const { user, logout } = useAuth();
 
   const [scenario, setScenario] = useState<ProfessionalSolicitudMockScenario>(
     getProfessionalSolicitudMockScenario,
   );
+  const [quotationScenario, setQuotationScenario] =
+    useState<QuotationMockScenario>(getQuotationMockScenario);
   const isMockEnabled = import.meta.env.VITE_ENABLE_MOCK_API === 'true';
+
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [submittedQuotation, setSubmittedQuotation] =
+    useState<SubmittedQuotation | null>(null);
+  const [alreadyQuoted, setAlreadyQuoted] = useState(false);
+  const [requestClosed, setRequestClosed] = useState(false);
+  const [quotationNotFound, setQuotationNotFound] = useState(false);
+  const [showSuccessMessage, setShowSuccessMessage] = useState(false);
+  const [dialogError, setDialogError] = useState<string | null>(null);
+  const [dialogErrorCode, setDialogErrorCode] =
+    useState<QuotationErrorCode | null>(null);
+
+  const ignoreResultRef = useRef(false);
+  const hasHandledUnauthorizedRef = useRef(false);
+
+  const {
+    status: submitStatus,
+    error: submitError,
+    quotation: createdQuotation,
+    submit,
+    reset: resetSubmit,
+  } = useSubmitQuotation();
+
+  // Sincroniza el estado de cotización con cada carga del detalle.
+  useEffect(() => {
+    if (solicitud === null) {
+      return;
+    }
+
+    setSubmittedQuotation(solicitud.myQuotation ?? null);
+    setAlreadyQuoted(
+      solicitud.hasQuotation === true || Boolean(solicitud.myQuotation),
+    );
+    setQuotationNotFound(false);
+    setShowSuccessMessage(false);
+    setIsDialogOpen(false);
+    setDialogError(null);
+    setDialogErrorCode(null);
+    ignoreResultRef.current = false;
+    resetSubmit();
+  }, [resetSubmit, solicitud]);
+
+  // Resultado exitoso del envío.
+  useEffect(() => {
+    if (submitStatus !== 'success' || createdQuotation === null) {
+      return;
+    }
+
+    if (ignoreResultRef.current) {
+      ignoreResultRef.current = false;
+      resetSubmit();
+      return;
+    }
+
+    setSubmittedQuotation(createdQuotation);
+    setAlreadyQuoted(true);
+    setDialogError(null);
+    setDialogErrorCode(null);
+    setIsDialogOpen(false);
+    setShowSuccessMessage(true);
+  }, [createdQuotation, resetSubmit, submitStatus]);
+
+  // Errores del envío: cada código tiene una consecuencia distinta en la UI.
+  useEffect(() => {
+    if (submitStatus !== 'error' || submitError === null) {
+      return;
+    }
+
+    if (ignoreResultRef.current) {
+      ignoreResultRef.current = false;
+      resetSubmit();
+      return;
+    }
+
+    switch (submitError.code) {
+      case 'DUPLICATE':
+        setAlreadyQuoted(true);
+        setDialogError(null);
+        setDialogErrorCode(null);
+        setIsDialogOpen(false);
+        break;
+      case 'NOT_QUOTABLE':
+        setRequestClosed(true);
+        setDialogError(null);
+        setDialogErrorCode(null);
+        setIsDialogOpen(false);
+        break;
+      case 'NOT_FOUND':
+        setQuotationNotFound(true);
+        setDialogError(null);
+        setDialogErrorCode(null);
+        setIsDialogOpen(false);
+        break;
+      case 'UNAUTHORIZED':
+        setDialogError(null);
+        setDialogErrorCode(null);
+        setIsDialogOpen(false);
+        if (!hasHandledUnauthorizedRef.current) {
+          hasHandledUnauthorizedRef.current = true;
+          logout();
+        }
+        break;
+      default:
+        setDialogError(submitError.message);
+        setDialogErrorCode(submitError.code);
+        break;
+    }
+  }, [logout, resetSubmit, submitError, submitStatus]);
 
   const handleScenarioChange = useCallback(
     (nextScenario: ProfessionalSolicitudMockScenario): void => {
@@ -58,9 +197,56 @@ export function ProfessionalSolicitudDetailPage() {
     [retry],
   );
 
+  const handleQuotationScenarioChange = useCallback(
+    (nextScenario: QuotationMockScenario): void => {
+      setQuotationScenario(nextScenario);
+    },
+    [],
+  );
+
+  const openDialog = useCallback((): void => {
+    setDialogError(null);
+    setDialogErrorCode(null);
+    resetSubmit();
+    setIsDialogOpen(true);
+  }, [resetSubmit]);
+
+  const closeDialog = useCallback((): void => {
+    if (submitStatus === 'submitting') {
+      ignoreResultRef.current = true;
+    }
+    setDialogError(null);
+    setDialogErrorCode(null);
+    setIsDialogOpen(false);
+  }, [submitStatus]);
+
+  const handleSubmitQuotation = useCallback(
+    (payload: CreateQuotationRequest): void => {
+      if (solicitud === null) {
+        return;
+      }
+
+      setDialogError(null);
+      setDialogErrorCode(null);
+      void submit(solicitud.id, payload);
+    },
+    [solicitud, submit],
+  );
+
   if (status === 'unauthorized') {
     return null;
   }
+
+  const isProfessional = user?.role === 'PROFESSIONAL';
+  const isQuotableStatus =
+    solicitud?.status === 'OPEN' || solicitud?.status === 'IN_QUOTATION';
+  const canQuote =
+    isProfessional &&
+    solicitud !== null &&
+    isQuotableStatus &&
+    !alreadyQuoted &&
+    !requestClosed &&
+    !quotationNotFound;
 
   return (
     <DashboardLayout variant="professional" searchPlaceholder={null}>
@@ -73,11 +259,18 @@ export function ProfessionalSolicitudDetailPage() {
         </Link>
 
         {isMockEnabled && (
-          <MockScenarioSelector
-            value={scenario}
-            onChange={handleScenarioChange}
-            className="flex flex-wrap items-center justify-end gap-2"
-          />
+          <div className="flex flex-wrap items-center justify-end gap-3">
+            <MockScenarioSelector
+              value={scenario}
+              onChange={handleScenarioChange}
+              className="flex flex-wrap items-center justify-end gap-2"
+            />
+            <QuotationMockScenarioSelector
+              value={quotationScenario}
+              onChange={handleQuotationScenarioChange}
+              className="flex flex-wrap items-center justify-end gap-2"
+            />
+          </div>
         )}
       </div>
 
@@ -126,6 +319,32 @@ export function ProfessionalSolicitudDetailPage() {
 
       {status === 'success' && solicitud !== null && (
         <article className="space-y-6">
+          {quotationNotFound && (
+            <Alert variant="error" title="La solicitud ya no está disponible">
+              <p>{dialogError ?? 'No pudimos encontrar la solicitud para cotizar.'}</p>
+              <p className="mt-2">
+                <Link
+                  to={PROFESSIONAL_SOLICITUDES_PATH}
+                  className="font-semibold underline"
+                >
+                  Volver al listado
+                </Link>
+              </p>
+            </Alert>
+          )}
+
+          {requestClosed && (
+            <Alert variant="warning" title="Solicitud cerrada">
+              Esta solicitud ya no acepta presupuestos.
+            </Alert>
+          )}
+
+          {showSuccessMessage && (
+            <Alert variant="success" title="Presupuesto enviado correctamente">
+              El cliente ya puede ver tu propuesta.
+            </Alert>
+          )}
+
           <header className="rounded-card border border-brand-line bg-white p-6 shadow-sm">
             <div className="flex flex-wrap items-center gap-2">
               {solicitud.isUrgent && (
@@ -185,6 +404,20 @@ export function ProfessionalSolicitudDetailPage() {
                 </dd>
               </div>
             </dl>
+
+            {alreadyQuoted ? (
+              <div className="mt-5">
+                <QuotationSentIndicator quotation={submittedQuotation} />
+              </div>
+            ) : (
+              canQuote && (
+                <div className="mt-5">
+                  <Button variant="brand" size="lg" onClick={openDialog}>
+                    Enviar presupuesto
+                  </Button>
+                </div>
+              )
+            )}
           </header>
 
           <section
@@ -240,6 +473,17 @@ export function ProfessionalSolicitudDetailPage() {
             />
           </section>
         </article>
+      )}
+
+      {isDialogOpen && solicitud !== null && (
+        <QuotationFormDialog
+          requestTitle={getSolicitudTitle(solicitud.title)}
+          isSubmitting={submitStatus === 'submitting'}
+          apiError={dialogError}
+          isRetryable={isRetryableQuotationError(dialogErrorCode)}
+          onCancel={closeDialog}
+          onSubmit={handleSubmitQuotation}
+        />
       )}
     </DashboardLayout>
   );

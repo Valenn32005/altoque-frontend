@@ -4,6 +4,7 @@
  * `GET /api/v1/professionals/me/service-requests`.
  */
 import type { ApiErrorResponse } from './clientProfile';
+import type { ProfessionalQuotationPreview } from './quotation';
 
 export type ProfessionalServiceRequestStatus = 'OPEN' | 'IN_QUOTATION';
 
@@ -38,6 +39,13 @@ export interface ProfessionalServiceRequestDetail
   readonly clientId: number;
   readonly availability: string;
   readonly photos: readonly ProfessionalServiceRequestPhoto[];
+  /**
+   * US 4B: indica si el profesional autenticado ya envió un presupuesto.
+   * Opcional para tolerar respuestas de backends previos.
+   */
+  readonly hasQuotation?: boolean;
+  /** US 4B: resumen del presupuesto propio, si existe. */
+  readonly myQuotation?: ProfessionalQuotationPreview | null;
 }
 
 export interface ServiceRequestPage<T> {

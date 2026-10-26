@@ -1,0 +1,331 @@
+/**
+ * Formulario modal para enviar un presupuesto (US-4B).
+ *
+ * Valida localmente monto, minutos y nota antes de despachar la petición. El
+ * envío lo ejecuta el hook del padre; este componente solo comunica el error
+ * del backend, el estado de carga y las acciones de cancelar/reintentar.
+ */
+import { useEffect, useRef, useState } from 'react';
+import type { ChangeEvent, FormEvent } from 'react';
+import { Button } from '../ui/Button';
+import { Input } from '../ui/Input';
+import type { CreateQuotationRequest } from '../../types/quotation';
+
+const NOTE_MAX_LENGTH = 2000;
+
+export interface QuotationFormDialogProps {
+  readonly requestTitle: string;
+  readonly isSubmitting: boolean;
+  readonly apiError?: string | null;
+  readonly isRetryable?: boolean;
+  readonly onCancel: () => void;
+  readonly onSubmit: (payload: CreateQuotationRequest) => void;
+}
+
+interface FieldErrors {
+  amount?: string;
+  estimatedMinutes?: string;
+  note?: string;
+}
+
+function countDecimals(value: string): number {
+  const separatorIndex = value.indexOf('.');
+  return separatorIndex === -1 ? 0 : value.length - separatorIndex - 1;
+}
+
+function validateAmount(raw: string): string | undefined {
+  const trimmed = raw.trim();
+  if (trimmed.length === 0) {
+    return 'El costo es requerido';
+  }
+
+  const parsed = Number(trimmed);
+  if (!Number.isFinite(parsed)) {
+    return 'El costo debe ser un número válido';
+  }
+
+  if (countDecimals(trimmed) > 2) {
+    return 'El costo admite hasta 2 decimales';
+  }
+
+  if (parsed <= 0) {
+    return 'El costo debe ser mayor a cero';
+  }
+
+  if (!/^\d+(\.\d{1,2})?$/.test(trimmed)) {
+    return 'El costo debe ser un número válido';
+  }
+
+  return undefined;
+}
+
+function validateEstimatedMinutes(raw: string): string | undefined {
+  const trimmed = raw.trim();
+  if (trimmed.length === 0) {
+    return 'El tiempo estimado es requerido';
+  }
+
+  const parsed = Number(trimmed);
+  if (!Number.isFinite(parsed)) {
+    return 'El tiempo estimado debe ser un número entero de minutos';
+  }
+
+  if (parsed <= 0) {
+    return 'El tiempo estimado debe ser mayor a cero';
+  }
+
+  if (!/^\d+$/.test(trimmed)) {
+    return 'El tiempo estimado debe ser un número entero de minutos';
+  }
+
+  return undefined;
+}
+
+function validateNote(raw: string): string | undefined {
+  return raw.length > NOTE_MAX_LENGTH
+    ? `La nota admite hasta ${NOTE_MAX_LENGTH} caracteres`
+    : undefined;
+}
+
+export function QuotationFormDialog({
+  requestTitle,
+  isSubmitting,
+  apiError,
+  isRetryable = false,
+  onCancel,
+  onSubmit,
+}: QuotationFormDialogProps) {
+  const [amount, setAmount] = useState('');
+  const [estimatedMinutes, setEstimatedMinutes] = useState('');
+  const [note, setNote] = useState('');
+  const [errors, setErrors] = useState<FieldErrors>({});
+
+  const dialogCardRef = useRef<HTMLDivElement | null>(null);
+  const previouslyFocusedRef = useRef<HTMLElement | null>(null);
+  const submittingRef = useRef(isSubmitting);
+
+  submittingRef.current = isSubmitting;
+
+  useEffect(() => {
+    previouslyFocusedRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    dialogCardRef.current
+      ?.querySelector<HTMLInputElement>('#quotation-amount')
+      ?.focus();
+
+    return () => {
+      const previousElement = previouslyFocusedRef.current;
+      if (previousElement?.isConnected) {
+        previousElement.focus();
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onCancel();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [onCancel]);
+
+  const validate = (): CreateQuotationRequest | null => {
+    const nextErrors: FieldErrors = {
+      amount: validateAmount(amount),
+      estimatedMinutes: validateEstimatedMinutes(estimatedMinutes),
+      note: validateNote(note),
+    };
+
+    setErrors(nextErrors);
+
+    if (
+      nextErrors.amount !== undefined ||
+      nextErrors.estimatedMinutes !== undefined ||
+      nextErrors.note !== undefined
+    ) {
+      return null;
+    }
+
+    const trimmedNote = note.trim();
+    return {
+      amount: Number(amount.trim()),
+      estimatedMinutes: Number(estimatedMinutes.trim()),
+      ...(trimmedNote.length > 0 ? { note: trimmedNote } : {}),
+    };
+  };
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
+    event.preventDefault();
+    if (submittingRef.current) {
+      return;
+    }
+
+    const payload = validate();
+    if (payload === null) {
+      return;
+    }
+
+    onSubmit(payload);
+  };
+
+  const handleRetry = (): void => {
+    if (submittingRef.current) {
+      return;
+    }
+
+    const payload = validate();
+    if (payload === null) {
+      return;
+    }
+
+    onSubmit(payload);
+  };
+
+  const handleAmountChange = (event: ChangeEvent<HTMLInputElement>): void => {
+    setAmount(event.target.value);
+    if (errors.amount !== undefined) {
+      setErrors((current) => ({ ...current, amount: undefined }));
+    }
+  };
+
+  const handleMinutesChange = (event: ChangeEvent<HTMLInputElement>): void => {
+    setEstimatedMinutes(event.target.value);
+    if (errors.estimatedMinutes !== undefined) {
+      setErrors((current) => ({ ...current, estimatedMinutes: undefined }));
+    }
+  };
+
+  const handleNoteChange = (event: ChangeEvent<HTMLInputElement>): void => {
+    setNote(event.target.value);
+    if (errors.note !== undefined) {
+      setErrors((current) => ({ ...current, note: undefined }));
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      <div
+        ref={dialogCardRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="quotation-dialog-title"
+        aria-describedby="quotation-dialog-context"
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-card border border-brand-line bg-white p-6 shadow-lg"
+      >
+        <h2
+          id="quotation-dialog-title"
+          className="font-heading text-lg font-bold text-brand-ink"
+        >
+          Enviar presupuesto
+        </h2>
+        <p id="quotation-dialog-context" className="mt-2 text-sm text-slate-600">
+          Vas a enviar un presupuesto para{' '}
+          <span className="font-semibold">{requestTitle}</span>. El cliente podrá
+          ver el costo y el tiempo estimado.
+        </p>
+
+        {isSubmitting && (
+          <p role="status" className="mt-3 text-sm font-medium text-brand-muted">
+            Hay un envío en progreso. Si cerrás ahora, el resultado se
+            descartará.
+          </p>
+        )}
+
+        {apiError !== null && apiError !== undefined && (
+          <div role="alert" className="mt-3">
+            <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-800">
+              {apiError}
+            </div>
+            {isRetryable && (
+              <div className="mt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleRetry}
+                  disabled={isSubmitting}
+                >
+                  Reintentar
+                </Button>
+              </div>
+            )}
+          </div>
+        )}
+
+        <form className="mt-4 space-y-4" onSubmit={handleSubmit} noValidate>
+          <div>
+            <Input
+              id="quotation-amount"
+              label="Costo estimado ($)"
+              placeholder="0.00"
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              value={amount}
+              error={errors.amount}
+              disabled={isSubmitting}
+              onChange={handleAmountChange}
+              required
+            />
+          </div>
+
+          <Input
+            id="quotation-estimated-minutes"
+            label="Tiempo estimado (minutos)"
+            placeholder="ej. 120"
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            value={estimatedMinutes}
+            error={errors.estimatedMinutes}
+            disabled={isSubmitting}
+            onChange={handleMinutesChange}
+            required
+          />
+
+          <div>
+            <Input
+              id="quotation-note"
+              label="Nota para el cliente (opcional)"
+              placeholder="Contá qué incluye tu propuesta"
+              type="text"
+              autoComplete="off"
+              value={note}
+              error={errors.note}
+              disabled={isSubmitting}
+              onChange={handleNoteChange}
+            />
+            <p className="mt-1 text-right text-xs text-gray-500">
+              {note.length}/{NOTE_MAX_LENGTH}
+            </p>
+          </div>
+
+          <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onCancel}
+              className="min-h-[44px]"
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              variant="brand"
+              isLoading={isSubmitting}
+              className="min-h-[44px]"
+            >
+              {isSubmitting ? 'Enviando...' : 'Confirmar envío'}
+            </Button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

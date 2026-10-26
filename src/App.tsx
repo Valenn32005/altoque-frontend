@@ -21,6 +21,7 @@ import { NewSolicitudPage } from './pages/NewSolicitudPage';
 import { EditSolicitudPage } from './pages/EditSolicitudPage';
 import { SolicitudesIndexPage } from './pages/SolicitudesIndexPage';
 import { ProfessionalSolicitudDetailPage } from './pages/ProfessionalSolicitudDetailPage';
+import { ClientQuotationsPage } from './pages/ClientQuotationsPage';
 import { ClientRegisterPage } from './pages/ClientRegisterPage';
 import { ProfessionalRegisterPage } from './pages/ProfessionalRegisterPage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -128,6 +129,14 @@ export function AppRoutes() {
         element={
           <ProtectedRoute allowedRoles={['CLIENT', 'PROFESSIONAL']}>
             <SolicitudesIndexPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/solicitudes/:id/presupuestos"
+        element={
+          <ProtectedRoute allowedRoles={['CLIENT']}>
+            <ClientQuotationsPage />
           </ProtectedRoute>
         }
       />

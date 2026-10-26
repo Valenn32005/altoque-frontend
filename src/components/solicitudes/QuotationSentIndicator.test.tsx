@@ -18,6 +18,30 @@ describe('QuotationSentIndicator (US 4B)', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
+  it('muestra la distancia congelada cuando está disponible (US 19C)', () => {
+    render(
+      <QuotationSentIndicator
+        quotation={{ amount: 15000, estimatedMinutes: 120, distanceKm: 2.4 }}
+      />,
+    );
+
+    expect(screen.getByTestId('quotation-sent-distance')).toHaveTextContent(
+      'A 2,4 km',
+    );
+  });
+
+  it('oculta la distancia cuando no está disponible', () => {
+    render(
+      <QuotationSentIndicator
+        quotation={{ amount: 15000, estimatedMinutes: 120, distanceKm: null }}
+      />,
+    );
+
+    expect(
+      screen.queryByTestId('quotation-sent-distance'),
+    ).not.toBeInTheDocument();
+  });
+
   it('muestra un mensaje genérico cuando no hay datos del presupuesto', () => {
     render(<QuotationSentIndicator />);
 

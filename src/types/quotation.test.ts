@@ -3,6 +3,8 @@ import {
   isProfessionalQuotationPreview,
   isQuotationResponse,
   isQuotationStatus,
+  isQuotationSummary,
+  isQuotationSummaryList,
   QUOTATION_ERROR_MESSAGES,
   QuotationApiError,
   toQuotationUiError,
@@ -58,12 +60,45 @@ describe('tipos de cotización (US 4B)', () => {
     };
 
     expect(isProfessionalQuotationPreview(preview)).toBe(true);
+    expect(
+      isProfessionalQuotationPreview({ ...preview, distanceKm: 2.4 }),
+    ).toBe(true);
+    expect(
+      isProfessionalQuotationPreview({ ...preview, distanceKm: null }),
+    ).toBe(true);
+    expect(
+      isProfessionalQuotationPreview({ ...preview, distanceKm: '2.4' }),
+    ).toBe(false);
     expect(isProfessionalQuotationPreview({ ...preview, status: 'X' })).toBe(
       false,
     );
     expect(
       isProfessionalQuotationPreview({ ...preview, estimatedMinutes: 0 }),
     ).toBe(false);
+  });
+
+  it('valida el resumen de presupuesto recibido por el cliente', () => {
+    const summary = {
+      id: 101,
+      professionalId: '00000000-0000-0000-0000-000000000042',
+      professionalName: 'Juan García',
+      professionalImageUrl: null,
+      amount: 45000,
+      estimatedMinutes: 180,
+      note: 'Materiales incluidos',
+      distanceKm: 3.2,
+      status: 'SENT',
+      createdAt: '2026-10-26T18:00:00Z',
+    };
+
+    expect(isQuotationSummary(summary)).toBe(true);
+    expect(isQuotationSummary({ ...summary, distanceKm: null })).toBe(true);
+    expect(isQuotationSummaryList([summary])).toBe(true);
+    expect(isQuotationSummaryList([])).toBe(true);
+    expect(isQuotationSummaryList([{ ...summary, distanceKm: '3.2' }])).toBe(
+      false,
+    );
+    expect(isQuotationSummary({ ...summary, professionalId: '' })).toBe(false);
   });
 
   it('expone mensajes de respaldo por cada código de error', () => {

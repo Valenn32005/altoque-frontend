@@ -1,8 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import apiClient from './apiClient';
-import { QUOTATION_BASE_PATH, quotationRealService } from './quotationService';
+import {
+  CLIENT_QUOTATION_BASE_PATH,
+  QUOTATION_BASE_PATH,
+  quotationRealService,
+} from './quotationService';
 import type { ApiErrorResponse } from '../types/clientProfile';
-import type { QuotationResponse } from '../types/quotation';
+import type {
+  QuotationResponse,
+  QuotationSummary,
+} from '../types/quotation';
 import {
   QUOTATION_ERROR_MESSAGES,
   QuotationApiError,
@@ -11,10 +18,12 @@ import {
 vi.mock('./apiClient', () => ({
   default: {
     post: vi.fn(),
+    get: vi.fn(),
   },
 }));
 
 const mockedPost = vi.mocked(apiClient.post);
+const mockedGet = vi.mocked(apiClient.get);
 
 const response: QuotationResponse = {
   id: 42,
@@ -31,6 +40,19 @@ const payload = {
   amount: 15000,
   estimatedMinutes: 120,
   note: 'Materiales incluidos',
+};
+
+const summary: QuotationSummary = {
+  id: 42,
+  professionalId: '00000000-0000-0000-0000-000000000042',
+  professionalName: 'Juan García',
+  professionalImageUrl: null,
+  amount: 15000,
+  estimatedMinutes: 120,
+  note: 'Materiales incluidos',
+  distanceKm: 2.4,
+  status: 'SENT',
+  createdAt: '2026-10-26T18:00:00Z',
 };
 
 interface MockAxiosError extends Error {
@@ -202,5 +224,59 @@ describe('quotationRealService (US 4B)', () => {
     const error = await getRejectedError(quotationRealService.submit(2003, payload));
 
     expect(error.code).toBe('UNKNOWN');
+  });
+
+  it('lista los presupuestos del cliente con la distancia congelada (US 19C)', async () => {
+    mockedGet.mockResolvedValueOnce({ data: [summary], status: 200 });
+
+    await expect(
+      quotationRealService.listForRequest(2003),
+    ).resolves.toEqual([summary]);
+
+    expect(mockedGet).toHaveBeenCalledWith(
+      `${CLIENT_QUOTATION_BASE_PATH}/2003/quotations`,
+    );
+  });
+
+  it('acepta distanceKm nulo al listar presupuestos', async () => {
+    mockedGet.mockResolvedValueOnce({
+      data: [{ ...summary, distanceKm: null }],
+      status: 200,
+    });
+
+    const result = await quotationRealService.listForRequest(2003);
+
+    expect(result[0]?.distanceKm).toBeNull();
+  });
+
+  it('rechaza listados con formato inesperado y requestIds inválidos', async () => {
+    mockedGet.mockResolvedValueOnce({
+      data: [{ ...summary, distanceKm: '2.4' }],
+      status: 200,
+    });
+
+    const invalidShape = await getRejectedError(
+      quotationRealService.listForRequest(2003),
+    );
+    expect(invalidShape.code).toBe('UNKNOWN');
+
+    const invalidId = await getRejectedError(
+      quotationRealService.listForRequest(0),
+    );
+    expect(invalidId.code).toBe('VALIDATION_ERROR');
+    expect(mockedGet).toHaveBeenCalledTimes(1);
+  });
+
+  it('mapea el 404 del listado de presupuestos', async () => {
+    mockedGet.mockRejectedValueOnce(
+      createAxiosError(404, buildApiError(404, 'Solicitud no disponible')),
+    );
+
+    const error = await getRejectedError(
+      quotationRealService.listForRequest(2003),
+    );
+
+    expect(error.code).toBe('NOT_FOUND');
+    expect(error.statusCode).toBe(404);
   });
 });

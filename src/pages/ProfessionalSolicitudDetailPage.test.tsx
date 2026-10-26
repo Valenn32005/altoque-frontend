@@ -408,6 +408,7 @@ describe('ProfessionalSolicitudDetailPage', () => {
             id: 42,
             amount: 15000,
             estimatedMinutes: 120,
+            distanceKm: 2.4,
             status: 'SENT',
             createdAt: '2026-10-26T18:00:00Z',
           },
@@ -419,6 +420,9 @@ describe('ProfessionalSolicitudDetailPage', () => {
 
     expect(screen.getByTestId('quotation-sent-indicator')).toBeInTheDocument();
     expect(screen.getByText(/15\.000/)).toBeInTheDocument();
+    expect(screen.getByTestId('quotation-sent-distance')).toHaveTextContent(
+      'A 2,4 km',
+    );
     expect(
       screen.queryByRole('button', { name: 'Enviar presupuesto' }),
     ).not.toBeInTheDocument();

@@ -100,7 +100,7 @@
 
 **Checkpoint**: El mock responde con 25 solicitudes, valida `page`/`size`, cubre los 8 escenarios y `reset()` deja un estado determinista.
 
-- [ ] T004 Reemplazar el esqueleto por el mock completo en `src/services/professionalSolicitudService.mock.ts` y crear `src/services/professionalSolicitudService.mock.test.ts`.
+- [x] T004 Reemplazar el esqueleto por el mock completo en `src/services/professionalSolicitudService.mock.ts` y crear `src/services/professionalSolicitudService.mock.test.ts`.
   - **Archivos**:
     - `src/services/professionalSolicitudService.mock.ts`
     - `src/services/professionalSolicitudService.mock.test.ts`

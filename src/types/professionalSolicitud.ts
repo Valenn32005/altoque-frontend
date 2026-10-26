@@ -114,7 +114,7 @@ export const PROFESSIONAL_SOLICITUD_ERROR_MESSAGES: Record<
   FORBIDDEN: 'No tenés permiso para ver estas solicitudes.',
   NOT_FOUND: 'La solicitud solicitada no está disponible.',
   COVERAGE_NOT_CONFIGURED:
-    'Configurá tu zona y tu radio de cobertura para ver solicitudes compatibles.',
+    'Configurá tu ubicación y tu radio de cobertura para ver solicitudes compatibles.',
   NETWORK_ERROR: 'No se pudo conectar con el servidor.',
   SERVER_ERROR: 'Ocurrió un error en el servidor.',
   UNKNOWN: 'Ocurrió un error inesperado.',

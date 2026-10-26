@@ -24,6 +24,23 @@ function getInitials(fullName: string): string {
   );
 }
 
+/**
+ * Radio de cobertura del perfil propio en km. Con radio se muestra "X km";
+ * sin radio configurado aún, "Sin configurar" salvo que exista un centro de
+ * cobertura capturado (radio null = atiende a cualquier distancia).
+ */
+function displayCoverageRadius(
+  profile: ProfessionalProfileOwnResponse,
+): string {
+  if (profile.coverageRadiusKm != null) {
+    return `${profile.coverageRadiusKm} km`;
+  }
+  if (profile.coverageLatitude != null && profile.coverageLongitude != null) {
+    return 'Sin límite';
+  }
+  return 'Sin configurar';
+}
+
 function EditButton({ onEdit }: { onEdit?: () => void }) {
   const inRouter = useInRouterContext();
   if (inRouter) {
@@ -167,8 +184,8 @@ export function ProfessionalProfileCard({
           </div>
         </div>
 
-        {/* Datos de contacto y disponibilidad */}
-        <dl className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 rounded-lg border border-gray-100 bg-gray-50/70 p-4">
+        {/* Datos de contacto, disponibilidad y cobertura */}
+        <dl className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3 rounded-lg border border-gray-100 bg-gray-50/70 p-4">
           <div>
             <dt className="text-xs font-semibold uppercase tracking-wider text-gray-500">
               Teléfono
@@ -181,6 +198,14 @@ export function ProfessionalProfileCard({
             </dt>
             <dd className="mt-1 text-sm font-medium text-gray-900">
               {profile.active ? 'Disponible para recibir solicitudes' : 'No disponible'}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+              Radio de cobertura
+            </dt>
+            <dd className="mt-1 text-sm font-medium text-gray-900">
+              {displayCoverageRadius(profile)}
             </dd>
           </div>
         </dl>

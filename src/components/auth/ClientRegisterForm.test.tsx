@@ -298,6 +298,25 @@ describe('ClientRegisterForm', () => {
     expect(screen.getByText('Ya existe una cuenta con ese DNI.')).toBeInTheDocument();
   });
 
+  it('muestra el error de correo inexistente bajo el campo email', () => {
+    renderForm({
+      serverError: {
+        code: 'INVALID_EMAIL',
+        message: 'La casilla de correo no es válida o no existe.',
+        fields: [{ field: 'email', message: 'La casilla de correo no es válida o no existe.' }],
+      },
+    });
+
+    expect(
+      screen.getAllByText(
+        'La casilla de correo no es válida o no existe. Verificá el email ingresado.',
+      ).length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.queryByText('La casilla de correo no es válida o no existe.'),
+    ).not.toBeInTheDocument();
+  });
+
   it('ofrece reenviar la verificación ante un 409 de email registrado', async () => {
     const onResendVerification = vi.fn().mockResolvedValue(undefined);
 

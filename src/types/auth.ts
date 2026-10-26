@@ -223,6 +223,7 @@ export interface AuthErrorResponse {
 export type AuthErrorCode =
   | 'VALIDATION_ERROR'
   | 'INVALID_DNI'
+  | 'INVALID_EMAIL'
   | 'INVALID_TOKEN'
   | 'INVALID_DECLARATION'
   | 'GOOGLE_INVALID_TOKEN'

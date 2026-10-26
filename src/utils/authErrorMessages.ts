@@ -46,6 +46,8 @@ const EMAIL_UNVERIFIED_EXISTING =
   'Ya existe una cuenta con ese correo pero todavía no está verificada. Reenviá la verificación o usá otro correo.';
 const ACCOUNT_INACTIVE_MESSAGE =
   'La cuenta asociada a ese correo está inactiva. Contactá al soporte de AlToque.';
+const INVALID_EMAIL_MESSAGE =
+  'La casilla de correo no es válida o no existe. Verificá el email ingresado.';
 
 const FIELD_MESSAGES: Record<string, string> = {
   full_name: 'Ingresá tu nombre completo.',
@@ -143,6 +145,10 @@ export function mapProfessionalRegistrationError(
     case 'INVALID_DNI':
       mapping.fieldErrors.dni =
         'El DNI debe tener 7 u 8 dígitos, sin puntos ni espacios.';
+      break;
+    case 'INVALID_EMAIL':
+      mapping.fieldErrors.email = INVALID_EMAIL_MESSAGE;
+      mapping.formError = INVALID_EMAIL_MESSAGE;
       break;
     case 'DNI_ALREADY_REGISTERED':
       mapping.fieldErrors.dni = 'Ya existe una cuenta con ese DNI.';

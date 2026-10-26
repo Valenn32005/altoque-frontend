@@ -221,6 +221,22 @@ describe('mapClientRegistrationError', () => {
     expect(mapping.formError).toBe('El email ya está registrado.');
   });
 
+  it('mapea INVALID_EMAIL como error del campo email', () => {
+    const mapping = mapClientRegistrationError({
+      code: 'INVALID_EMAIL',
+      status: 400,
+      message: 'La casilla de correo no es válida o no existe.',
+      fields: [{ field: 'email', message: 'La casilla de correo no es válida o no existe.' }],
+    });
+
+    expect(mapping.fieldErrors.email).toBe(
+      'La casilla de correo no es válida o no existe. Verificá el email ingresado.',
+    );
+    expect(mapping.formError).toBe(
+      'La casilla de correo no es válida o no existe. Verificá el email ingresado.',
+    );
+  });
+
   it('mapea INVALID_DNI y DNI_ALREADY_REGISTERED', () => {
     const invalid = mapClientRegistrationError({
       code: 'INVALID_DNI',

@@ -4,13 +4,18 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
   Bell,
+  Briefcase,
   Clock,
   Home,
   LayoutDashboard,
   Search,
   Zap,
 } from 'lucide-react';
-import { DASHBOARD_PATH, DISPONIBILIDAD_PATH } from '../../constants/routes';
+import {
+  DASHBOARD_PATH,
+  DISPONIBILIDAD_PATH,
+  PROFESSIONAL_SOLICITUDES_PATH,
+} from '../../constants/routes';
 import { useAuth } from '../../hooks/useAuth';
 
 interface DashboardLayoutProps {
@@ -35,8 +40,9 @@ function getInitials(fullName: string) {
 
 /**
  * Layout privado del Dashboard. El tema cambia según el rol: verde para
- * clientes y azul para profesionales. El buscador de oficios solo se muestra
- * en la experiencia de cliente.
+ * clientes y azul para profesionales. El buscador de oficios y el ítem
+ * "Buscar" solo se muestran en la experiencia de cliente; el profesional
+ * accede a "Solicitudes" y "Mi disponibilidad".
  */
 export function DashboardLayout({
   children,
@@ -48,6 +54,7 @@ export function DashboardLayout({
   const location = useLocation();
   const isSearchActive = location.pathname.startsWith('/buscar');
   const isDisponibilidadActive = location.pathname.startsWith(DISPONIBILIDAD_PATH);
+  const isSolicitudesActive = location.pathname.startsWith(PROFESSIONAL_SOLICITUDES_PATH);
   const isProfessional =
     variant === 'professional' ||
     (variant === 'auto' && user?.role === 'PROFESSIONAL');
@@ -137,18 +144,34 @@ export function DashboardLayout({
           >
             <Home size={19} aria-hidden="true" />
           </Link>
-          <Link
-            to="/buscar"
-            aria-label="Buscar profesionales"
-            title="Buscar profesionales"
-            className={`flex h-10 w-10 items-center justify-center rounded-xl transition ${
-              isSearchActive
-                ? `bg-white shadow-sm ${brandTheme} ${brandHoverTheme}`
-                : 'bg-white/20 text-white hover:bg-white/30'
-            }`}
-          >
-            <Search size={19} aria-hidden="true" />
-          </Link>
+          {isProfessional && (
+            <Link
+              to={PROFESSIONAL_SOLICITUDES_PATH}
+              aria-label="Solicitudes"
+              title="Solicitudes"
+              className={`flex h-10 w-10 items-center justify-center rounded-xl transition ${
+                isSolicitudesActive
+                  ? `bg-white shadow-sm ${brandTheme} ${brandHoverTheme}`
+                  : 'bg-white/20 text-white hover:bg-white/30'
+              }`}
+            >
+              <Briefcase size={19} aria-hidden="true" />
+            </Link>
+          )}
+          {!isProfessional && (
+            <Link
+              to="/buscar"
+              aria-label="Buscar profesionales"
+              title="Buscar profesionales"
+              className={`flex h-10 w-10 items-center justify-center rounded-xl transition ${
+                isSearchActive
+                  ? `bg-white shadow-sm ${brandTheme} ${brandHoverTheme}`
+                  : 'bg-white/20 text-white hover:bg-white/30'
+              }`}
+            >
+              <Search size={19} aria-hidden="true" />
+            </Link>
+          )}
           {isProfessional && (
             <Link
               to={DISPONIBILIDAD_PATH}
@@ -215,6 +238,16 @@ export function DashboardLayout({
               >
                 Editar perfil
               </Link>
+              {isProfessional && (
+                <Link
+                  to={PROFESSIONAL_SOLICITUDES_PATH}
+                  role="menuitem"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="block rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-brand-soft"
+                >
+                  Solicitudes
+                </Link>
+              )}
               {isProfessional && (
                 <Link
                   to={DISPONIBILIDAD_PATH}

@@ -1,0 +1,163 @@
+import axios from 'axios';
+import apiClient from './apiClient';
+import { professionalSolicitudMockService } from './professionalSolicitudService.mock';
+import type { ApiErrorResponse } from '../types/clientProfile';
+import type {
+  ProfessionalServiceRequestDetail,
+  ProfessionalServiceRequestPage,
+  ProfessionalSolicitudErrorCode,
+} from '../types/professionalSolicitud';
+import { PROFESSIONAL_SOLICITUD_ERROR_MESSAGES, ProfessionalSolicitudApiError } from '../types/professionalSolicitud';
+
+export const PROFESSIONAL_REQUESTS_PAGE_SIZE = 20;
+
+const PROFESSIONAL_REQUESTS_BASE_PATH = '/api/v1/professionals/me/service-requests';
+
+export interface IProfessionalSolicitudService {
+  /**
+   * @param page base 0
+   * @param size 1..50
+   * @throws ProfessionalSolicitudApiError
+   */
+  list(page: number, size: number): Promise<ProfessionalServiceRequestPage>;
+
+  /**
+   * @param id entero positivo
+   * @throws ProfessionalSolicitudApiError
+   */
+  getById(id: number): Promise<ProfessionalServiceRequestDetail>;
+}
+
+function mapStatusToCode(statusCode: number): ProfessionalSolicitudErrorCode {
+  switch (statusCode) {
+    case 400:
+      return 'VALIDATION_ERROR';
+    case 401:
+      return 'UNAUTHORIZED';
+    case 403:
+      return 'FORBIDDEN';
+    case 404:
+      return 'NOT_FOUND';
+    case 409:
+      return 'COVERAGE_NOT_CONFIGURED';
+    default:
+      return statusCode >= 500 ? 'SERVER_ERROR' : 'UNKNOWN';
+  }
+}
+
+function getResponseMessage(data: unknown): string | null {
+  if (typeof data !== 'object' || data === null || !('message' in data)) {
+    return null;
+  }
+
+  const message = (data as { message?: unknown }).message;
+  if (typeof message !== 'string' || message.trim().length === 0) {
+    return null;
+  }
+
+  return message;
+}
+
+function isApiErrorResponse(data: unknown): data is ApiErrorResponse {
+  if (typeof data !== 'object' || data === null) {
+    return false;
+  }
+
+  const candidate = data as Record<string, unknown>;
+  return (
+    typeof candidate.timestamp === 'string' &&
+    typeof candidate.status === 'number' &&
+    typeof candidate.error === 'string' &&
+    typeof candidate.message === 'string' &&
+    typeof candidate.path === 'string'
+  );
+}
+
+function mapError(error: unknown): ProfessionalSolicitudApiError {
+  if (error instanceof ProfessionalSolicitudApiError) {
+    return error;
+  }
+
+  if (axios.isAxiosError(error)) {
+    if (error.response) {
+      const statusCode = error.response.status;
+      const code = mapStatusToCode(statusCode);
+      const apiError = isApiErrorResponse(error.response.data)
+        ? error.response.data
+        : undefined;
+      const message =
+        getResponseMessage(error.response.data) ??
+        PROFESSIONAL_SOLICITUD_ERROR_MESSAGES[code];
+
+      return new ProfessionalSolicitudApiError(
+        message,
+        code,
+        statusCode,
+        false,
+        apiError,
+      );
+    }
+
+    return new ProfessionalSolicitudApiError(
+      PROFESSIONAL_SOLICITUD_ERROR_MESSAGES.NETWORK_ERROR,
+      'NETWORK_ERROR',
+      undefined,
+      true,
+    );
+  }
+
+  if (error instanceof Error && error.message.trim().length > 0) {
+    return new ProfessionalSolicitudApiError(error.message, 'UNKNOWN');
+  }
+
+  return new ProfessionalSolicitudApiError(
+    PROFESSIONAL_SOLICITUD_ERROR_MESSAGES.UNKNOWN,
+    'UNKNOWN',
+  );
+}
+
+function assertValidRequestId(id: number): void {
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    throw new ProfessionalSolicitudApiError(
+      PROFESSIONAL_SOLICITUD_ERROR_MESSAGES.VALIDATION_ERROR,
+      'VALIDATION_ERROR',
+    );
+  }
+}
+
+export const professionalSolicitudRealService: IProfessionalSolicitudService =
+  {
+    async list(
+      page: number,
+      size: number,
+    ): Promise<ProfessionalServiceRequestPage> {
+      try {
+        const response = await apiClient.get<ProfessionalServiceRequestPage>(
+          PROFESSIONAL_REQUESTS_BASE_PATH,
+          { params: { page, size } },
+        );
+        return response.data;
+      } catch (error: unknown) {
+        throw mapError(error);
+      }
+    },
+
+    async getById(id: number): Promise<ProfessionalServiceRequestDetail> {
+      assertValidRequestId(id);
+
+      try {
+        const response =
+          await apiClient.get<ProfessionalServiceRequestDetail>(
+            `${PROFESSIONAL_REQUESTS_BASE_PATH}/${id}`,
+          );
+        return response.data;
+      } catch (error: unknown) {
+        throw mapError(error);
+      }
+    },
+  };
+
+export const professionalSolicitudService: IProfessionalSolicitudService =
+  import.meta.env.VITE_ENABLE_MOCK_API === 'true'
+    ? professionalSolicitudMockService
+    : professionalSolicitudRealService;

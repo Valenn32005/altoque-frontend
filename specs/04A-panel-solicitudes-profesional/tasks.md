@@ -70,7 +70,7 @@
     - Construcción e `instanceof` de `ProfessionalSolicitudApiError`.
   - **Commit sugerido**: `feat(solicitudes): add professional request types and utilities`
 
-- [ ] T003 Implementar `IProfessionalSolicitudService`, el servicio real sobre `apiClient` y la selección mock/real por `VITE_ENABLE_MOCK_API`, con tests en `src/services/professionalSolicitudService.test.ts`.
+- [x] T003 Implementar `IProfessionalSolicitudService`, el servicio real sobre `apiClient` y la selección mock/real por `VITE_ENABLE_MOCK_API`, con tests en `src/services/professionalSolicitudService.test.ts`.
   - **Archivos**:
     - `src/services/professionalSolicitudService.ts`
     - `src/services/professionalSolicitudService.test.ts`

@@ -1,7 +1,11 @@
 node_modules
 dist
+# Archivos de entorno locales: nunca entran al contexto de build.
 .env
 .env.local
+.env.*.local
+# `.env.production` se conserva a propósito si el proyecto lo necesita para
+# el build de producción; no se excluye con un patrón global `.env.*`.
 .git
 .gitignore
 *.md

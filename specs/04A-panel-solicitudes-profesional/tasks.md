@@ -320,7 +320,7 @@
 
 **Checkpoint**: El build de Docker usa `VITE_ENABLE_MOCK_API=false` por defecto y los archivos `.env` locales quedan fuera del contexto sin excluir `.env.production` a ciegas.
 
-- [ ] T010 [P] Actualizar `Dockerfile` y `.dockerignore` para el build de producción.
+- [x] T010 [P] Actualizar `Dockerfile` y `.dockerignore` para el build de producción.
   - **Archivos**:
     - `Dockerfile`
     - `.dockerignore`

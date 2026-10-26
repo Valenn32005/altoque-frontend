@@ -180,7 +180,7 @@
 
 **Checkpoint**: Tarjeta, paginación, skeleton, vacío de zona, página fuera de rango y error están cubiertos por tests aislados.
 
-- [ ] T007a [P] [US1] Implementar `ProfessionalSolicitudCard`, `SolicitudPagination` y los helpers de ruta, con tests colocalizados.
+- [x] T007a [P] [US1] Implementar `ProfessionalSolicitudCard`, `SolicitudPagination` y los helpers de ruta, con tests colocalizados.
   - **Archivos**:
     - `src/components/solicitudes/ProfessionalSolicitudCard.tsx`
     - `src/components/solicitudes/ProfessionalSolicitudCard.test.tsx`

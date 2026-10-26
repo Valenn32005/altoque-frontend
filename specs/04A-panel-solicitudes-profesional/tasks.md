@@ -154,7 +154,7 @@
     - No mutación del array de solicitudes.
   - **Commit sugerido**: `feat(solicitudes): add professional requests list hook`
 
-- [ ] T006 [P] [US2] Implementar `src/hooks/useProfessionalSolicitudDetail.ts` y sus pruebas en `src/hooks/useProfessionalSolicitudDetail.test.ts`.
+- [x] T006 [P] [US2] Implementar `src/hooks/useProfessionalSolicitudDetail.ts` y sus pruebas en `src/hooks/useProfessionalSolicitudDetail.test.ts`.
   - **Archivos**:
     - `src/hooks/useProfessionalSolicitudDetail.ts`
     - `src/hooks/useProfessionalSolicitudDetail.test.ts`

@@ -40,7 +40,7 @@
 
 **Checkpoint**: Los tipos existen, las utilidades están cubiertas por tests y `professionalSolicitudRealService` mapea todos los errores relevantes.
 
-- [ ] T002 Crear los tipos de dominio en `src/types/professionalSolicitud.ts`, las utilidades en `src/utils/solicitudFormat.ts` y el manejo de escenarios en `src/utils/professionalSolicitudMockScenario.ts`, con sus tests colocalizados.
+- [x] T002 Crear los tipos de dominio en `src/types/professionalSolicitud.ts`, las utilidades en `src/utils/solicitudFormat.ts` y el manejo de escenarios en `src/utils/professionalSolicitudMockScenario.ts`, con sus tests colocalizados.
   - **Archivos**:
     - `src/types/professionalSolicitud.ts`
     - `src/types/professionalSolicitud.test.ts`

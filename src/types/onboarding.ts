@@ -13,7 +13,6 @@ export interface OnboardingProfileSummary {
   readonly tradeNames: readonly string[];
   /** Códigos de los oficios ya declarados en el registro/perfil. */
   readonly tradeCodes: readonly string[];
-  readonly coverageZone: string | null;
 }
 
 /** Datos reunidos por el wizard y enviados al backend al finalizar. */
@@ -23,7 +22,6 @@ export interface OnboardingSubmission {
   readonly photoFile: File | null;
   /** `null` cuando el profesional no modificó los oficios ya registrados. */
   readonly tradeCodes: readonly string[] | null;
-  readonly coverageZone: string;
 }
 
 /** Contrato mínimo del servicio de finalización. */

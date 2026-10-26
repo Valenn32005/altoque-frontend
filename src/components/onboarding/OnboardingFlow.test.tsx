@@ -44,7 +44,6 @@ vi.mock('../../hooks/useMyProfessionalProfile', () => ({
       profileImageUrl: '/uploads/foto-mariano.jpg',
       phone: null,
       active: true,
-      coverageZone: null,
       trades: [{ id: 'trade-1', name: 'Electricidad', code: 'electricidad' }],
       specialties: [],
       credentials: [],
@@ -109,7 +108,7 @@ describe('OnboardingFlow', () => {
     await waitFor(() => expect(onFinished).toHaveBeenCalledTimes(1));
   });
 
-  it('no reenvía los oficios ya registrados al confirmar la cobertura profesional', async () => {
+  it('no reenvía los oficios ya registrados al confirmar el paso del profesional', async () => {
     const user = userEvent.setup();
     const onFinished = vi.fn();
     render(<OnboardingFlow role="PROFESSIONAL" onFinished={onFinished} />);
@@ -117,14 +116,12 @@ describe('OnboardingFlow', () => {
     await user.click(screen.getByRole('button', { name: /Acepto y continuar/i }));
     await user.click(screen.getByRole('button', { name: /Continuar/i }));
     await user.click(screen.getByRole('button', { name: /Continuar/i }));
-    await user.type(screen.getByLabelText(/Zona de cobertura/), 'Palermo, CABA');
     await user.click(screen.getByRole('button', { name: /Finalizar onboarding/i }));
 
     await waitFor(() =>
       expect(mocks.updateProfile).toHaveBeenCalledWith({
         full_name: 'Mariano Profesional',
         phone: null,
-        coverage_zone: 'Palermo, CABA',
       }),
     );
     expect(mocks.uploadPhoto).not.toHaveBeenCalled();

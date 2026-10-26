@@ -12,7 +12,6 @@ import {
   ImagePlus,
   Loader2,
   LockKeyhole,
-  MapPin,
   RefreshCw,
   ShieldCheck,
   Trash2,
@@ -30,7 +29,6 @@ import type {
 } from '../../types/onboarding';
 import {
   validateFullName,
-  validateLocationZone,
   validatePhone,
   validateProfilePhotoFile,
 } from '../../utils/profileValidation';
@@ -44,7 +42,6 @@ interface FormErrors {
   phone?: string;
   photo?: string;
   trades?: string;
-  coverageZone?: string;
 }
 
 export interface OnboardingWizardProps {
@@ -72,7 +69,7 @@ function getSteps(role: OnboardingRole) {
     { number: 3, label: 'Foto' },
   ];
   if (role === 'PROFESSIONAL') {
-    steps.push({ number: 4, label: 'Cobertura' });
+    steps.push({ number: 4, label: 'Oficios' });
   }
   return steps;
 }
@@ -102,7 +99,6 @@ export function OnboardingWizard({
   const [step, setStep] = useState(1);
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
-  const [coverageZone, setCoverageZone] = useState('');
   const [selectedTradeCodes, setSelectedTradeCodes] = useState<string[]>([]);
   const [isTradeSelectionDirty, setIsTradeSelectionDirty] = useState(false);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
@@ -132,7 +128,6 @@ export function OnboardingWizard({
     ? [
         profile.fullName,
         profile.phone ?? '',
-        profile.coverageZone ?? '',
         profile.tradeNames.join('|'),
       ].join('~')
     : null;
@@ -144,7 +139,6 @@ export function OnboardingWizard({
     initializedProfileRef.current = profileKey;
     setFullName(profile.fullName);
     setPhone(profile.phone ?? '');
-    setCoverageZone(profile.coverageZone ?? '');
   }, [profile, profileKey]);
 
   useEffect(() => {
@@ -287,20 +281,11 @@ export function OnboardingWizard({
           nextErrors.trades = tradeError;
         }
       }
-      if (!coverageZone.trim()) {
-        nextErrors.coverageZone = 'Indicá tu zona de cobertura.';
-      } else {
-        const zoneResult = validateLocationZone(coverageZone);
-        if (!zoneResult.valid && zoneResult.message) {
-          nextErrors.coverageZone = zoneResult.message;
-        }
-      }
     }
 
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   }, [
-    coverageZone,
     fullName,
     hasExistingTrades,
     isProfessional,
@@ -345,7 +330,6 @@ export function OnboardingWizard({
         photoFile,
         // `null` indica que los oficios ya registrados no se modificaron.
         tradeCodes: isTradeSelectionDirty ? selectedTradeCodes : null,
-        coverageZone: coverageZone.trim(),
       });
       if (completed) {
         closeWithAnimation();
@@ -634,12 +618,12 @@ export function OnboardingWizard({
           tabIndex={-1}
           className="mt-4 font-heading text-2xl font-bold text-brand-ink outline-none sm:text-3xl"
         >
-          Confirmá tu zona de cobertura
+          Confirmá tus oficios
         </h2>
         <p className="mt-2 text-sm leading-6 text-brand-muted">
           {hasExistingTrades
-            ? 'Ya cargamos los oficios de tu registro. Podés ajustarlos si querés y confirmar en qué zona trabajás.'
-            : 'Elegí los oficios que ofrecés y contanos en qué zona trabajás para mostrarte a los clientes cercanos.'}
+            ? 'Ya cargamos los oficios de tu registro. Podés ajustarlos si querés y confirmarlos.'
+            : 'Elegí los oficios que ofrecés para mostrarte a los clientes que los buscan.'}
         </p>
       </div>
 
@@ -725,26 +709,6 @@ export function OnboardingWizard({
           </p>
         )}
       </fieldset>
-
-      <div>
-        <Input
-          id="onboarding-coverage-zone"
-          label="Zona de cobertura"
-          value={coverageZone}
-          onChange={(event) => {
-            setCoverageZone(event.target.value);
-            clearError('coverageZone');
-          }}
-          error={errors.coverageZone}
-          helperText="Ej.: Palermo, CABA. No compartas tu dirección exacta."
-          autoComplete="address-level2"
-          required
-        />
-        <p className="mt-2 flex items-start gap-1.5 text-xs text-brand-muted">
-          <MapPin size={14} className="mt-0.5 flex-shrink-0 text-brand-blue" aria-hidden="true" />
-          Usamos una zona aproximada, nunca tu domicilio exacto.
-        </p>
-      </div>
     </div>
   );
 

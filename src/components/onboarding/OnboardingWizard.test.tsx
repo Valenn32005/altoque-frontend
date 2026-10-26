@@ -10,7 +10,6 @@ const CLIENT_PROFILE: OnboardingProfileSummary = {
   photoUrl: null,
   tradeNames: [],
   tradeCodes: [],
-  coverageZone: null,
 };
 
 const EMPTY_TRADES: OnboardingTradesState & { reload: () => void } = {
@@ -95,7 +94,6 @@ describe('OnboardingWizard', () => {
           phone: '+541155554444',
           photoFile: null,
           tradeCodes: null,
-          coverageZone: '',
         }),
       );
     });
@@ -126,7 +124,7 @@ describe('OnboardingWizard', () => {
     ).toBeInTheDocument();
   });
 
-  it('para profesionales exige foto, oficios y zona de cobertura', async () => {
+  it('para profesionales exige foto y oficios, sin zona de cobertura textual', async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn(async () => true);
     const onFinished = vi.fn();
@@ -141,7 +139,6 @@ describe('OnboardingWizard', () => {
           photoUrl: null,
           tradeNames: [],
           tradeCodes: [],
-          coverageZone: null,
         }}
         isLoadingProfile={false}
         loadError={null}
@@ -167,11 +164,12 @@ describe('OnboardingWizard', () => {
 
     await user.click(screen.getByRole('button', { name: /Continuar/i }));
     expect(
-      screen.getByRole('heading', { name: 'Confirmá tu zona de cobertura' }),
+      screen.getByRole('heading', { name: 'Confirmá tus oficios' }),
     ).toBeInTheDocument();
+    // La zona en texto ya no existe en el onboarding del profesional.
+    expect(screen.queryByLabelText(/Zona de cobertura/)).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('checkbox', { name: 'Electricidad' }));
-    await user.type(screen.getByLabelText(/Zona de cobertura/), 'Palermo, CABA');
     await user.click(screen.getByRole('button', { name: /Finalizar onboarding/i }));
 
     await waitFor(() => {
@@ -179,7 +177,6 @@ describe('OnboardingWizard', () => {
         expect.objectContaining({
           fullName: 'Mariano Rodríguez',
           tradeCodes: ['electricidad'],
-          coverageZone: 'Palermo, CABA',
           photoFile: file,
         }),
       );
@@ -201,7 +198,6 @@ describe('OnboardingWizard', () => {
           photoUrl: '/uploads/foto-mariano.jpg',
           tradeNames: ['Electricidad'],
           tradeCodes: ['electricidad'],
-          coverageZone: null,
         }}
         isLoadingProfile={false}
         loadError={null}
@@ -219,11 +215,10 @@ describe('OnboardingWizard', () => {
     await user.click(screen.getByRole('button', { name: /Continuar/i }));
 
     expect(
-      screen.getByRole('heading', { name: 'Confirmá tu zona de cobertura' }),
+      screen.getByRole('heading', { name: 'Confirmá tus oficios' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: 'Electricidad' })).toBeChecked();
 
-    await user.type(screen.getByLabelText(/Zona de cobertura/), 'Palermo, CABA');
     await user.click(screen.getByRole('button', { name: /Finalizar onboarding/i }));
 
     await waitFor(() => {
@@ -231,7 +226,6 @@ describe('OnboardingWizard', () => {
         expect.objectContaining({
           fullName: 'Mariano Rodríguez',
           tradeCodes: null,
-          coverageZone: 'Palermo, CABA',
           photoFile: null,
         }),
       );

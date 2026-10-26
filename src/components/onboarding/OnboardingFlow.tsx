@@ -35,7 +35,6 @@ function buildClientSummary(
     photoUrl: profile.avatarUrl,
     tradeNames: [],
     tradeCodes: [],
-    coverageZone: null,
   };
 }
 
@@ -53,7 +52,6 @@ function buildProfessionalSummary(
     tradeCodes: profile.trades
       .map((trade) => trade.code)
       .filter((code): code is string => typeof code === 'string' && code.length > 0),
-    coverageZone: profile.coverageZone ?? null,
   };
 }
 
@@ -158,7 +156,6 @@ function ProfessionalOnboardingFlow({ onFinished }: Pick<OnboardingFlowProps, 'o
           // Si el usuario no tocó la selección, se omite `trades` y el backend
           // conserva los oficios definidos durante el registro.
           ...(values.tradeCodes !== null ? { trades: values.tradeCodes } : {}),
-          coverage_zone: values.coverageZone,
         });
         if (!profileUpdated) {
           return false;

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, ImageOff, Trash2 } from 'lucide-react';
 import type { PortfolioPhoto } from '../../types/professional';
+import { toMediaSrc } from '../../utils/mediaUrl';
 
 export interface PortfolioPhotoCardProps {
   readonly photo: PortfolioPhoto;
@@ -48,7 +49,7 @@ export function PortfolioPhotoCard({
           </div>
         ) : (
           <img
-            src={photo.imageUrl}
+            src={toMediaSrc(photo.imageUrl)}
             alt={`${displayTitle ?? 'Trabajo del portfolio'} - foto ${position}`}
             onError={() => setHasImageError(true)}
             className="h-full w-full object-cover"

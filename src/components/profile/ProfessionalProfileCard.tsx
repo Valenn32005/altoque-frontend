@@ -6,6 +6,7 @@ import { RatingSummaryCard } from './RatingSummaryCard';
 import { ReviewsList } from './ReviewsList';
 import { PortfolioGallery } from './PortfolioGallery';
 import type { ProfessionalProfileOwnResponse } from '../../types/professional';
+import { toMediaSrc } from '../../utils/mediaUrl';
 
 export interface ProfessionalProfileCardProps {
   profile: ProfessionalProfileOwnResponse;
@@ -127,7 +128,7 @@ export function ProfessionalProfileCard({
             <div className="relative flex-shrink-0">
               {showImage ? (
                 <img
-                  src={profile.profileImageUrl!}
+                  src={toMediaSrc(profile.profileImageUrl!)}
                   alt={`Foto de perfil de ${profile.fullName}`}
                   onError={() => setImgError(true)}
                   className="h-24 w-24 rounded-full border-4 border-brand-blue-tint object-cover shadow-sm"

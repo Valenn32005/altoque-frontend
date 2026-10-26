@@ -13,6 +13,7 @@ import {
   formatDistanceBadge,
   formatSolicitudDate,
 } from '../../utils/solicitudFormat';
+import { toMediaSrc } from '../../utils/mediaUrl';
 
 const currencyFormatter = new Intl.NumberFormat('es-AR', {
   style: 'currency',
@@ -61,7 +62,7 @@ export function ClientQuotationCard({
         <div className="flex min-w-0 items-center gap-3">
           {quotation.professionalImageUrl ? (
             <img
-              src={quotation.professionalImageUrl}
+              src={toMediaSrc(quotation.professionalImageUrl)}
               alt=""
               className="h-11 w-11 flex-shrink-0 rounded-full object-cover"
             />

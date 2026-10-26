@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ImageOff, X } from 'lucide-react';
 import type { PortfolioPhoto, PortfolioWork } from '../../types/professional';
+import { toMediaSrc } from '../../utils/mediaUrl';
 
 export interface PortfolioGalleryProps {
   readonly portfolio: readonly PortfolioWork[];
@@ -42,7 +43,7 @@ function PortfolioThumbnail({ work, onOpen }: PortfolioThumbnailProps) {
           </div>
         ) : (
           <img
-            src={cover.imageUrl}
+            src={toMediaSrc(cover.imageUrl)}
             alt={displayTitle ?? 'Trabajo del portfolio'}
             onError={() => setHasImageError(true)}
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
@@ -130,7 +131,7 @@ export function PortfolioGallery({ portfolio }: PortfolioGalleryProps) {
 
             {selectedPhoto ? (
               <img
-                src={selectedPhoto.imageUrl}
+                src={toMediaSrc(selectedPhoto.imageUrl)}
                 alt={selectedDisplayTitle ?? 'Trabajo del portfolio'}
                 className="max-h-[60vh] w-full rounded-mark object-contain"
               />
@@ -156,7 +157,7 @@ export function PortfolioGallery({ portfolio }: PortfolioGalleryProps) {
                     }`}
                   >
                     <img
-                      src={photo.imageUrl}
+                      src={toMediaSrc(photo.imageUrl)}
                       alt=""
                       className="h-full w-full object-cover"
                     />

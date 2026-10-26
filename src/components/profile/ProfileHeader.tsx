@@ -1,5 +1,6 @@
 import { ArrowLeft, Star } from 'lucide-react';
 import type { RatingSummary, Trade } from '../../types/professional';
+import { toMediaSrc } from '../../utils/mediaUrl';
 
 export interface ProfileHeaderProps {
   fullName: string;
@@ -36,7 +37,7 @@ export function ProfileHeader({
         <div className="flex-none">
           {profileImageUrl ? (
             <img
-              src={profileImageUrl}
+              src={toMediaSrc(profileImageUrl)}
               alt={`Foto de perfil de ${fullName}`}
               className="h-24 w-24 rounded-full border-4 border-brand-blue-tint object-cover"
             />

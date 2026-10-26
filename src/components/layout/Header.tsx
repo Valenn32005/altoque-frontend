@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
+import { toMediaSrc } from '../../utils/mediaUrl';
 
 export function Header() {
   const { user, isAuthenticated, isInitializing, logout, switchRole } = useAuth();
@@ -114,7 +115,7 @@ export function Header() {
               >
                 {user.profilePhotoUrl ? (
                   <img
-                    src={user.profilePhotoUrl}
+                    src={toMediaSrc(user.profilePhotoUrl)}
                     alt={user.fullName}
                     className="h-8 w-8 rounded-full object-cover"
                   />

@@ -9,6 +9,7 @@ import { ClientRatingSummary } from './ClientRatingSummary';
 import { ClientActivityMetrics } from './ClientActivityMetrics';
 import { ClientReviewsList } from './ClientReviewsList';
 import type { ClientProfile } from '../../types/clientProfile';
+import { toMediaSrc } from '../../utils/mediaUrl';
 
 export interface ClientProfileCardProps {
   profile: ClientProfile;
@@ -110,7 +111,7 @@ export function ClientProfileCard({
             <div className="relative flex-shrink-0">
               {showImage ? (
                 <img
-                  src={profile.avatarUrl!}
+                  src={toMediaSrc(profile.avatarUrl!)}
                   alt={`Foto de perfil de ${profile.fullName}`}
                   onError={() => setImgError(true)}
                   className="h-20 w-20 rounded-full object-cover ring-4 ring-emerald-50 sm:h-24 sm:w-24 shadow-sm"

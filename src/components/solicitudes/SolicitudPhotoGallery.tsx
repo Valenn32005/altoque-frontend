@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import type { ProfessionalServiceRequestPhoto } from '../../types/professionalSolicitud';
 import { getSolicitudTitle } from '../../utils/solicitudFormat';
+import { toMediaSrc } from '../../utils/mediaUrl';
 
 export interface SolicitudPhotoGalleryProps {
   readonly photos: readonly ProfessionalServiceRequestPhoto[];
@@ -37,7 +38,7 @@ function SolicitudPhotoItem({ photo, alt }: SolicitudPhotoItemProps) {
 
   return (
     <img
-      src={photo.imageUrl}
+      src={toMediaSrc(photo.imageUrl)}
       alt={alt}
       loading="lazy"
       decoding="async"

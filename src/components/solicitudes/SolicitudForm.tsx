@@ -17,6 +17,7 @@ import {
   validateRequiredText,
   validateSolicitudFiles,
 } from '../../utils/solicitudValidation';
+import { toMediaSrc } from '../../utils/mediaUrl';
 
 export interface SolicitudFormValues {
   readonly title: string;
@@ -418,7 +419,7 @@ export function SolicitudForm({
                   className="overflow-hidden rounded-card border border-gray-200 bg-gray-50"
                 >
                   <img
-                    src={photo.imageUrl}
+                    src={toMediaSrc(photo.imageUrl)}
                     alt={`Foto actual de la solicitud ${photo.displayOrder + 1}`}
                     className="h-36 w-full object-cover"
                   />

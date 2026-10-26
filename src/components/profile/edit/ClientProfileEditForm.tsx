@@ -15,6 +15,7 @@ import { Alert } from '../../ui/Alert';
 import { Button } from '../../ui/Button';
 import { Input } from '../../ui/Input';
 import type { UpdateClientProfileRequest } from '../../../types/clientProfile';
+import { toMediaSrc } from '../../../utils/mediaUrl';
 
 export interface ClientProfileEditFormProps {
   /** Permite inyectar el hook useMyClientProfile para testing o composición */
@@ -236,7 +237,7 @@ export function ClientProfileEditForm({
     );
   }
 
-  const currentPhotoUrl = profile?.avatarUrl ?? '';
+  const currentPhotoUrl = toMediaSrc(profile?.avatarUrl);
   // La vista previa local del archivo seleccionado tiene prioridad sobre la foto ya guardada
   const previewSrc = photoPreviewUrl ?? currentPhotoUrl;
   const showPreviewImg = Boolean(previewSrc.trim() && !previewError);

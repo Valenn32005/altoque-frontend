@@ -7,6 +7,7 @@ import {
   type UseMyProfessionalProfileResult,
 } from '../../../hooks/useMyProfessionalProfile';
 import { MAX_PORTFOLIO_WORKS } from '../../../utils/portfolioValidation';
+import { toMediaSrc } from '../../../utils/mediaUrl';
 import {
   validatePhone,
   validateProfessionalFullName,
@@ -358,7 +359,7 @@ export function ProfessionalProfileEditForm({
     );
   }
 
-  const currentPhotoUrl = profile?.profileImageUrl ?? '';
+  const currentPhotoUrl = toMediaSrc(profile?.profileImageUrl ?? null);
   // La vista previa local del archivo seleccionado tiene prioridad sobre la foto ya guardada
   const previewSrc = photoPreviewUrl ?? currentPhotoUrl;
   const showPreviewImg = Boolean(previewSrc.trim() && !previewError);

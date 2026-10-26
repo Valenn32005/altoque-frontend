@@ -18,6 +18,7 @@ import {
 } from '../../constants/routes';
 import { useAuth } from '../../hooks/useAuth';
 import { useProfessionalLocationSync } from '../../hooks/useProfessionalLocationSync';
+import { toMediaSrc } from '../../utils/mediaUrl';
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -211,7 +212,7 @@ export function DashboardLayout({
           >
             {user?.profilePhotoUrl ? (
               <img
-                src={user.profilePhotoUrl}
+                src={toMediaSrc(user.profilePhotoUrl)}
                 alt=""
                 className="h-full w-full rounded-full object-cover"
               />

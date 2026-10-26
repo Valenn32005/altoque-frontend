@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MapPin } from 'lucide-react';
 import type { ProfessionalSummaryItem } from '../../types/search';
+import { toMediaSrc } from '../../utils/mediaUrl';
 
 export interface ProfessionalSearchCardProps {
   professional: ProfessionalSummaryItem;
@@ -129,7 +130,7 @@ export function ProfessionalSearchCard({ professional }: ProfessionalSearchCardP
         <div className="flex-shrink-0">
           {showImage ? (
             <img
-              src={professional.profileImageUrl!}
+              src={toMediaSrc(professional.profileImageUrl!)}
               alt={`Foto de perfil de ${professional.fullName}`}
               onError={() => setImgError(true)}
               className="h-12 w-12 rounded-full object-cover ring-2 ring-brand-green-tint"

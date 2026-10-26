@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { toMediaSrc } from '../../utils/mediaUrl';
 
 export interface ClientProfileHeaderProps {
   fullName: string;
@@ -52,7 +53,7 @@ export function ClientProfileHeader({
       <div className="relative flex-shrink-0">
         {showImage ? (
           <img
-            src={avatarUrl!}
+            src={toMediaSrc(avatarUrl!)}
             alt={`Foto de perfil de ${fullName}`}
             onError={() => setImgError(true)}
             className="h-20 w-20 rounded-full object-cover ring-4 ring-emerald-50 sm:h-24 sm:w-24 shadow-sm"

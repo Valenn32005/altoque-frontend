@@ -16,6 +16,7 @@ import {
   normalizePortfolioText,
   validatePortfolioText,
 } from '../../utils/portfolioValidation';
+import { toMediaSrc } from '../../utils/mediaUrl';
 
 export interface PortfolioWorkCardProps {
   readonly work: PortfolioWork;
@@ -194,7 +195,7 @@ export function PortfolioWorkCard({
       >
         {coverPhoto && !hasImageError ? (
           <img
-            src={coverPhoto.imageUrl}
+            src={toMediaSrc(coverPhoto.imageUrl)}
             alt={`${displayTitle ?? 'Trabajo del portfolio'} - foto 1`}
             onError={() => setHasImageError(true)}
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"

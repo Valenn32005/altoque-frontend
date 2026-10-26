@@ -72,6 +72,7 @@ export function ProfessionalRegistrationFlow() {
   const [values, setValues] = useState<ProfessionalAccountValues>(INITIAL_VALUES);
   const [selectedCodes, setSelectedCodes] = useState<string[]>([]);
   const [declarationAccepted, setDeclarationAccepted] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [google, setGoogle] = useState<GoogleAuthState>(INITIAL_GOOGLE);
   const [googleNotice, setGoogleNotice] = useState<GoogleNotice | null>(null);
   const [fieldErrors, setFieldErrors] = useState<ProfessionalFieldErrors>({});
@@ -254,11 +255,13 @@ export function ProfessionalRegistrationFlow() {
       return;
     }
 
-    if (!declarationAccepted) {
-      setFieldErrors((current) => ({
-        ...current,
-        declaration_accepted: 'Debés aceptar la declaración jurada para crear tu cuenta.',
-      }));
+    if (!declarationAccepted || !termsAccepted) {
+      if (!declarationAccepted) {
+        setFieldErrors((current) => ({
+          ...current,
+          declaration_accepted: 'Debés aceptar la declaración jurada para crear tu cuenta.',
+        }));
+      }
       return;
     }
 
@@ -343,6 +346,7 @@ export function ProfessionalRegistrationFlow() {
     method,
     navigate,
     selectedCodes,
+    termsAccepted,
     values,
   ]);
 
@@ -425,6 +429,7 @@ export function ProfessionalRegistrationFlow() {
       selectedTrades={selectedTrades}
       declarationText={declarationText}
       accepted={declarationAccepted}
+      termsAccepted={termsAccepted}
       errors={fieldErrors}
       formError={formError}
       isDuplicateEmail={isDuplicateEmail}
@@ -432,6 +437,7 @@ export function ProfessionalRegistrationFlow() {
       isSubmitting={isSubmitting}
       requiresGoogleReauth={requiresGoogleReauth}
       onAcceptedChange={handleAcceptedChange}
+      onTermsAcceptedChange={setTermsAccepted}
       onBack={handleBack}
       onCorrectEmail={handleCorrectEmail}
       onSubmit={() => void handleSubmit()}

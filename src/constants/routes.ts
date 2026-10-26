@@ -12,3 +12,6 @@ export const professionalSolicitudDetailPath = (id: number): string =>
 /** US 19C: presupuestos recibidos por el Cliente para una solicitud propia. */
 export const clientQuotationListPath = (id: number): string =>
   `/solicitudes/${id}/presupuestos`;
+
+/** Vista pública de Términos y Condiciones. */
+export const TERMS_AND_CONDITIONS_PATH = '/terminos-y-condiciones';

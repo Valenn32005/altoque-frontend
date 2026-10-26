@@ -28,10 +28,15 @@ import { RegisterPage } from './pages/RegisterPage';
 import { VerifyAccountPage } from './pages/VerifyAccountPage';
 import { LoginPage } from './pages/LoginPage';
 import { MiDisponibilidadPage } from './pages/MiDisponibilidadPage';
+import { TermsAndConditionsPage } from './pages/TermsAndConditionsPage';
 import { AuthProvider } from './context/AuthContext';
 import { ProtectedRoute } from './components/routing/ProtectedRoute';
 import { useAuth } from './hooks/useAuth';
-import { DASHBOARD_PATH, DISPONIBILIDAD_PATH } from './constants/routes';
+import {
+  DASHBOARD_PATH,
+  DISPONIBILIDAD_PATH,
+  TERMS_AND_CONDITIONS_PATH,
+} from './constants/routes';
 
 function NotFoundPage() {
   return (
@@ -96,6 +101,7 @@ export function AppRoutes() {
       <Route path="/registro" element={<RegisterPage />} />
       <Route path="/registro/cliente" element={<ClientRegisterPage />} />
       <Route path="/registro/profesional" element={<ProfessionalRegisterPage />} />
+      <Route path={TERMS_AND_CONDITIONS_PATH} element={<TermsAndConditionsPage />} />
       <Route path="/verificar-cuenta" element={<VerifyAccountPage />} />
       <Route path="/clients/:clientId" element={<ClientProfilePage />} />
       <Route path="/clientes/:clientId" element={<ClientProfilePage />} />

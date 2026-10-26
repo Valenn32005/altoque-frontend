@@ -3,6 +3,7 @@ import type {
   ProfessionalFieldErrors,
   ResendFeedback,
 } from '../../../types/professionalRegistration';
+import { TermsCheckbox } from '../TermsCheckbox';
 
 export interface ProfessionalDeclarationStepProps {
   fullName: string;
@@ -10,6 +11,7 @@ export interface ProfessionalDeclarationStepProps {
   selectedTrades: Trade[];
   declarationText: string;
   accepted: boolean;
+  termsAccepted?: boolean;
   errors: ProfessionalFieldErrors;
   formError: string | null;
   isDuplicateEmail: boolean;
@@ -17,6 +19,7 @@ export interface ProfessionalDeclarationStepProps {
   isSubmitting: boolean;
   requiresGoogleReauth: boolean;
   onAcceptedChange: (accepted: boolean) => void;
+  onTermsAcceptedChange?: (termsAccepted: boolean) => void;
   onBack: () => void;
   onCorrectEmail: () => void;
   onSubmit: () => void;
@@ -45,6 +48,7 @@ export function ProfessionalDeclarationStep({
   selectedTrades,
   declarationText,
   accepted,
+  termsAccepted = false,
   errors,
   formError,
   isDuplicateEmail,
@@ -52,6 +56,7 @@ export function ProfessionalDeclarationStep({
   isSubmitting,
   requiresGoogleReauth,
   onAcceptedChange,
+  onTermsAcceptedChange,
   onBack,
   onCorrectEmail,
   onSubmit,
@@ -61,7 +66,7 @@ export function ProfessionalDeclarationStep({
   canCorrectEmail = true,
 }: ProfessionalDeclarationStepProps) {
   const declarationError = errors.declaration_accepted || (!accepted ? DECLARATION_ERROR : '');
-  const isSubmitDisabled = !accepted || isSubmitting || requiresGoogleReauth;
+  const isSubmitDisabled = !accepted || !termsAccepted || isSubmitting || requiresGoogleReauth;
 
   return (
     <div className="card">
@@ -107,6 +112,11 @@ export function ProfessionalDeclarationStep({
         />
         Acepto la declaración jurada
       </label>
+
+      <TermsCheckbox
+        checked={termsAccepted}
+        onChange={onTermsAcceptedChange ?? (() => {})}
+      />
 
       {declarationError && (
         <p className="err" role="alert">

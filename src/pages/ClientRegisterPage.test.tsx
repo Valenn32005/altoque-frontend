@@ -103,6 +103,11 @@ function fillValidFields() {
   fireEvent.change(screen.getByLabelText('DNI'), {
     target: { value: '12345678' },
   });
+  fireEvent.click(
+    screen.getByRole('checkbox', {
+      name: /Acepto los Términos y Condiciones de AlToque/i,
+    }),
+  );
 }
 
 describe('ClientRegisterPage', () => {
@@ -186,6 +191,11 @@ describe('ClientRegisterPage', () => {
     fireEvent.change(screen.getByLabelText('DNI'), {
       target: { value: '12345678' },
     });
+    fireEvent.click(
+      screen.getByRole('checkbox', {
+        name: /Acepto los Términos y Condiciones de AlToque/i,
+      }),
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
 
     await waitFor(() => {
@@ -287,6 +297,11 @@ describe('ClientRegisterPage', () => {
     fireEvent.change(screen.getByLabelText('DNI'), {
       target: { value: '12345678' },
     });
+    fireEvent.click(
+      screen.getByRole('checkbox', {
+        name: /Acepto los Términos y Condiciones de AlToque/i,
+      }),
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
 
     await waitFor(() => {
@@ -297,5 +312,31 @@ describe('ClientRegisterPage', () => {
         }),
       );
     });
+  });
+
+  it('mantiene el botón de registro deshabilitado hasta tildar la casilla de Términos y Condiciones', () => {
+    renderPage();
+
+    fireEvent.change(screen.getByLabelText('Nombre completo'), {
+      target: { value: 'Martín Gómez' },
+    });
+    fireEvent.change(screen.getByLabelText('Email'), {
+      target: { value: 'martin@example.com' },
+    });
+    fireEvent.change(screen.getByLabelText('Contraseña'), {
+      target: { value: 'Password123#' },
+    });
+    fireEvent.change(screen.getByLabelText('DNI'), {
+      target: { value: '12345678' },
+    });
+
+    const submitBtn = screen.getByRole('button', { name: 'Crear cuenta' });
+    const termsCheckbox = screen.getByRole('checkbox', {
+      name: /Acepto los Términos y Condiciones de AlToque/i,
+    });
+
+    expect(submitBtn).toBeDisabled();
+    fireEvent.click(termsCheckbox);
+    expect(submitBtn).not.toBeDisabled();
   });
 });

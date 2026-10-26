@@ -1,0 +1,35 @@
+import { describe, expect, it } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { Footer } from './Footer';
+import { TERMS_AND_CONDITIONS_PATH } from '../../constants/routes';
+
+function renderFooter() {
+  return render(
+    <MemoryRouter initialEntries={['/']}>
+      <Routes>
+        <Route path="/" element={<Footer />} />
+        <Route path={TERMS_AND_CONDITIONS_PATH} element={<p>marcador-terminos</p>} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+describe('Footer', () => {
+  it('renderiza el enlace a Términos y Condiciones con la ruta correcta', () => {
+    renderFooter();
+
+    const link = screen.getByRole('link', { name: 'Términos y Condiciones' });
+    expect(link).toHaveAttribute('href', TERMS_AND_CONDITIONS_PATH);
+  });
+
+  it('navega a la vista de Términos y Condiciones al hacer clic', async () => {
+    const user = userEvent.setup();
+    renderFooter();
+
+    await user.click(screen.getByRole('link', { name: 'Términos y Condiciones' }));
+
+    expect(screen.getByText('marcador-terminos')).toBeInTheDocument();
+  });
+});

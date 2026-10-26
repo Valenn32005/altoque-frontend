@@ -18,6 +18,7 @@ import {
   renderGoogleButton,
 } from '../../utils/googleIdentityButton';
 import { PasswordRequirementList } from './PasswordRequirementList';
+import { TermsCheckbox } from './TermsCheckbox';
 
 export interface ClientRegisterFormProps {
   onSubmit: (values: RegisterClientRequest) => Promise<void>;
@@ -131,6 +132,7 @@ export function ClientRegisterForm({
   const [errors, setErrors] = useState<FieldErrors>({});
   const [localFormError, setLocalFormError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isResending, setIsResending] = useState(false);
   const [resendFeedback, setResendFeedback] = useState<{
@@ -263,7 +265,7 @@ export function ClientRegisterForm({
     setLocalFormError(null);
     onClearServerError?.();
 
-    if (Object.values(nextErrors).some(Boolean)) {
+    if (!termsAccepted || Object.values(nextErrors).some(Boolean)) {
       return;
     }
 
@@ -627,10 +629,15 @@ export function ClientRegisterForm({
         </p>
       )}
 
+      <TermsCheckbox
+        checked={termsAccepted}
+        onChange={setTermsAccepted}
+      />
+
       <button
         className="go"
         type="submit"
-        disabled={isBusy || requiresGoogleReauth}
+        disabled={isBusy || requiresGoogleReauth || !termsAccepted}
       >
         {isBusy ? (
           <>

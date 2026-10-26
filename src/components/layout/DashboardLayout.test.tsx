@@ -5,7 +5,10 @@ import { MemoryRouter } from 'react-router-dom';
 import { DashboardLayout } from './DashboardLayout';
 import { AuthProvider } from '../../context/AuthContext';
 import { authService } from '../../services/authService';
-import { PROFESSIONAL_SOLICITUDES_PATH } from '../../constants/routes';
+import {
+  PROFESSIONAL_SOLICITUDES_PATH,
+  TERMS_AND_CONDITIONS_PATH,
+} from '../../constants/routes';
 
 vi.mock('../../services/authService', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../services/authService')>();
@@ -105,5 +108,14 @@ describe('DashboardLayout — navegación de solicitudes por rol (US 4A)', () =>
 
     expect(screen.queryByRole('menuitem', { name: 'Solicitudes' })).not.toBeInTheDocument();
     expect(screen.queryByRole('menuitem', { name: 'Mi disponibilidad' })).not.toBeInTheDocument();
+  });
+
+  it('incluye el pie de página con el enlace a Términos y Condiciones en el panel privado', () => {
+    renderLayout();
+
+    expect(screen.getByRole('link', { name: 'Términos y Condiciones' })).toHaveAttribute(
+      'href',
+      TERMS_AND_CONDITIONS_PATH,
+    );
   });
 });

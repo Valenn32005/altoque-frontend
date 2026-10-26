@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, vi } from 'vitest';
 import type { ComponentProps } from 'react';
 import { ClientRegisterForm } from './ClientRegisterForm';
@@ -91,6 +92,15 @@ function renderForm(overrides: Partial<ComponentProps<typeof ClientRegisterForm>
   return { onSubmit, onGoogleSubmit, ...result };
 }
 
+function acceptTerms() {
+  const checkbox = screen.queryByRole('checkbox', {
+    name: /Acepto los Términos y Condiciones de AlToque/i,
+  });
+  if (checkbox && !(checkbox as HTMLInputElement).checked) {
+    fireEvent.click(checkbox);
+  }
+}
+
 function fillValidFields(values: { dni?: string } = {}) {
   fireEvent.change(screen.getByLabelText('Nombre completo'), {
     target: { value: 'Juan Pérez' },
@@ -104,6 +114,7 @@ function fillValidFields(values: { dni?: string } = {}) {
   fireEvent.change(screen.getByLabelText('DNI'), {
     target: { value: values.dni ?? '12345678' },
   });
+  acceptTerms();
 }
 
 describe('ClientRegisterForm', () => {
@@ -119,6 +130,7 @@ describe('ClientRegisterForm', () => {
   it('muestra errores de validación al enviar campos vacíos, incluido DNI', () => {
     const { onSubmit } = renderForm();
 
+    acceptTerms();
     fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
 
     expect(
@@ -236,6 +248,7 @@ describe('ClientRegisterForm', () => {
     fireEvent.change(screen.getByLabelText('DNI'), {
       target: { value: '12.345.678' },
     });
+    acceptTerms();
     fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
 
     await waitFor(() => {
@@ -407,6 +420,7 @@ describe('ClientRegisterForm', () => {
     fireEvent.change(screen.getByLabelText('DNI'), {
       target: { value: '12345678' },
     });
+    acceptTerms();
     fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
 
     await waitFor(() => {
@@ -485,6 +499,7 @@ describe('ClientRegisterForm', () => {
       google.deliverCredential(freshToken);
     });
 
+    acceptTerms();
     fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
 
     await waitFor(() => {
@@ -536,6 +551,7 @@ describe('ClientRegisterForm', () => {
     expect(screen.getByLabelText('Email')).not.toHaveAttribute('readonly');
     expect(screen.getByLabelText('Email')).toHaveValue('martin@example.com');
 
+    acceptTerms();
     fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
 
     await waitFor(() => {
@@ -547,5 +563,40 @@ describe('ClientRegisterForm', () => {
       });
     });
     expect(onGoogleSubmit).not.toHaveBeenCalled();
+  });
+
+  it('deshabilita Crear cuenta hasta que se aceptan los Términos y Condiciones y lo habilita al marcar la casilla', () => {
+    render(
+      <MemoryRouter>
+        <ClientRegisterForm onSubmit={vi.fn()} onGoogleSubmit={vi.fn()} />
+      </MemoryRouter>,
+    );
+
+    fireEvent.change(screen.getByLabelText('Nombre completo'), {
+      target: { value: 'Juan Pérez' },
+    });
+    fireEvent.change(screen.getByLabelText('Email'), {
+      target: { value: 'juan.perez@example.com' },
+    });
+    fireEvent.change(screen.getByLabelText('Contraseña'), {
+      target: { value: 'Password123#' },
+    });
+    fireEvent.change(screen.getByLabelText('DNI'), {
+      target: { value: '12345678' },
+    });
+
+    const submitBtn = screen.getByRole('button', { name: 'Crear cuenta' });
+    const termsCheckbox = screen.getByRole('checkbox', {
+      name: /Acepto los Términos y Condiciones de AlToque/i,
+    });
+
+    expect(termsCheckbox).not.toBeChecked();
+    expect(submitBtn).toBeDisabled();
+
+    fireEvent.click(termsCheckbox);
+    expect(submitBtn).not.toBeDisabled();
+
+    fireEvent.click(termsCheckbox);
+    expect(submitBtn).toBeDisabled();
   });
 });

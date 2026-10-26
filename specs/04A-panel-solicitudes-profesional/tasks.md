@@ -228,7 +228,7 @@
 
 **Checkpoint**: La galería mantiene el layout con 0, 1 o varias fotos rotas; el selector muestra las 8 opciones y persiste la elección.
 
-- [ ] T008 [P] [US2] Implementar `SolicitudPhotoGallery` y `MockScenarioSelector` con sus tests colocalizados.
+- [x] T008 [P] [US2] Implementar `SolicitudPhotoGallery` y `MockScenarioSelector` con sus tests colocalizados.
   - **Archivos**:
     - `src/components/solicitudes/SolicitudPhotoGallery.tsx`
     - `src/components/solicitudes/SolicitudPhotoGallery.test.tsx`

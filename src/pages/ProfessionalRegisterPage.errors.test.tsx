@@ -133,6 +133,11 @@ async function goToDeclaration(values: { dni?: string; password?: string } = {})
 
 async function submitDeclaration() {
   fireEvent.click(screen.getByLabelText('Acepto la declaración jurada'));
+  fireEvent.click(
+    screen.getByRole('checkbox', {
+      name: /Acepto los Términos y Condiciones de AlToque/i,
+    }),
+  );
   fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
 }
 

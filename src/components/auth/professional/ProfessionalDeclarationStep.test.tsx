@@ -14,6 +14,7 @@ const DECLARATION =
 
 interface HarnessProps {
   accepted?: boolean;
+  termsAccepted?: boolean;
   errors?: ProfessionalFieldErrors;
   formError?: string | null;
   isDuplicateEmail?: boolean;
@@ -21,6 +22,7 @@ interface HarnessProps {
   isSubmitting?: boolean;
   requiresGoogleReauth?: boolean;
   onAcceptedChange?: (accepted: boolean) => void;
+  onTermsAcceptedChange?: (termsAccepted: boolean) => void;
   onBack?: () => void;
   onCorrectEmail?: () => void;
   onSubmit?: () => void;
@@ -30,6 +32,7 @@ interface HarnessProps {
 function renderStep(overrides: HarnessProps = {}) {
   const props = {
     accepted: true,
+    termsAccepted: true,
     errors: {},
     formError: null,
     isDuplicateEmail: false,
@@ -37,6 +40,7 @@ function renderStep(overrides: HarnessProps = {}) {
     isSubmitting: false,
     requiresGoogleReauth: false,
     onAcceptedChange: vi.fn(),
+    onTermsAcceptedChange: vi.fn(),
     onBack: vi.fn(),
     onCorrectEmail: vi.fn(),
     onSubmit: vi.fn(),
@@ -50,6 +54,7 @@ function renderStep(overrides: HarnessProps = {}) {
       selectedTrades={TRADES}
       declarationText={DECLARATION}
       accepted={props.accepted}
+      termsAccepted={props.termsAccepted}
       errors={props.errors}
       formError={props.formError}
       isDuplicateEmail={props.isDuplicateEmail}
@@ -57,6 +62,7 @@ function renderStep(overrides: HarnessProps = {}) {
       isSubmitting={props.isSubmitting}
       requiresGoogleReauth={props.requiresGoogleReauth}
       onAcceptedChange={props.onAcceptedChange}
+      onTermsAcceptedChange={props.onTermsAcceptedChange}
       onBack={props.onBack}
       onCorrectEmail={props.onCorrectEmail}
       onSubmit={props.onSubmit}
@@ -84,6 +90,19 @@ describe('ProfessionalDeclarationStep', () => {
 
     fireEvent.click(screen.getByLabelText('Acepto la declaración jurada'));
     expect(props.onAcceptedChange).toHaveBeenCalledWith(true);
+  });
+
+  it('deshabilita Crear cuenta si no se aceptan los Términos y Condiciones aunque la declaración esté aceptada', () => {
+    const props = renderStep({ accepted: true, termsAccepted: false });
+
+    expect(screen.getByRole('button', { name: 'Crear cuenta' })).toBeDisabled();
+
+    fireEvent.click(
+      screen.getByRole('checkbox', {
+        name: /Acepto los Términos y Condiciones de AlToque/i,
+      }),
+    );
+    expect(props.onTermsAcceptedChange).toHaveBeenCalledWith(true);
   });
 
   it('envía solo si está aceptada', () => {

@@ -114,6 +114,15 @@ async function goToDeclaration(values: { dni?: string; password?: string } = {})
   await screen.findByRole('heading', { name: 'Un paso más' });
 }
 
+function acceptDeclarationAndTerms() {
+  fireEvent.click(screen.getByLabelText('Acepto la declaración jurada'));
+  fireEvent.click(
+    screen.getByRole('checkbox', {
+      name: /Acepto los Términos y Condiciones de AlToque/i,
+    }),
+  );
+}
+
 describe('ProfessionalRegisterPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -162,8 +171,15 @@ describe('ProfessionalRegisterPage', () => {
 
     renderPage();
     await goToDeclaration();
-    fireEvent.click(screen.getByLabelText('Acepto la declaración jurada'));
-    fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
+    const declarationCheckbox = screen.getByLabelText('Acepto la declaración jurada');
+    const termsCheckbox = screen.getByRole('checkbox', {
+      name: /Acepto los Términos y Condiciones de AlToque/i,
+    });
+    fireEvent.click(declarationCheckbox);
+    fireEvent.click(termsCheckbox);
+    const submitBtn = screen.getByRole('button', { name: 'Crear cuenta' });
+    expect(submitBtn).not.toBeDisabled();
+    fireEvent.click(submitBtn);
 
     await waitFor(() => {
       expect(mockedRegisterProfessional).toHaveBeenCalledWith({
@@ -211,7 +227,7 @@ describe('ProfessionalRegisterPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
     await screen.findByRole('heading', { name: 'Un paso más' });
 
-    fireEvent.click(screen.getByLabelText('Acepto la declaración jurada'));
+    acceptDeclarationAndTerms();
     fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
 
     await waitFor(() => {
@@ -265,7 +281,7 @@ describe('ProfessionalRegisterPage', () => {
 
     renderPage();
     await goToDeclaration();
-    fireEvent.click(screen.getByLabelText('Acepto la declaración jurada'));
+    acceptDeclarationAndTerms();
 
     const submit = screen.getByRole('button', { name: 'Crear cuenta' });
     fireEvent.click(submit);
@@ -293,8 +309,15 @@ describe('ProfessionalRegisterPage', () => {
 
     renderPage();
     await goToDeclaration();
-    fireEvent.click(screen.getByLabelText('Acepto la declaración jurada'));
-    fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
+    const declarationCheckbox = screen.getByLabelText('Acepto la declaración jurada');
+    const termsCheckbox = screen.getByRole('checkbox', {
+      name: /Acepto los Términos y Condiciones de AlToque/i,
+    });
+    fireEvent.click(declarationCheckbox);
+    fireEvent.click(termsCheckbox);
+    const submitBtn = screen.getByRole('button', { name: 'Crear cuenta' });
+    expect(submitBtn).not.toBeDisabled();
+    fireEvent.click(submitBtn);
 
     await waitFor(() => {
       expect(mockSavePendingRegistrationUser).toHaveBeenCalledWith({
@@ -332,7 +355,7 @@ describe('ProfessionalRegisterPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
     await screen.findByRole('heading', { name: 'Un paso más' });
 
-    fireEvent.click(screen.getByLabelText('Acepto la declaración jurada'));
+    acceptDeclarationAndTerms();
     fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
 
     await waitFor(() => {
@@ -343,5 +366,43 @@ describe('ProfessionalRegisterPage', () => {
         }),
       );
     });
+  });
+
+  it('deshabilita el botón de envío en el paso de declaración hasta marcar la casilla de Términos y Condiciones', async () => {
+    renderPage();
+    await screen.findByRole('heading', { name: 'Datos de cuenta' });
+
+    fireEvent.change(screen.getByLabelText('Nombre completo'), {
+      target: { value: 'Martín Gómez' },
+    });
+    fireEvent.change(screen.getByLabelText('Email'), {
+      target: { value: 'martin@example.com' },
+    });
+    fireEvent.change(screen.getByLabelText('Contraseña'), {
+      target: { value: 'Password1#' },
+    });
+    fireEvent.change(screen.getByLabelText('DNI'), {
+      target: { value: '12345678' },
+    });
+    await selectTrade();
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    await screen.findByRole('heading', { name: 'Un paso más' });
+
+    const submitBtn = screen.getByRole('button', { name: 'Crear cuenta' });
+    const declarationCheckbox = screen.getByLabelText('Acepto la declaración jurada');
+    const termsCheckbox = screen.getByRole('checkbox', {
+      name: /Acepto los Términos y Condiciones de AlToque/i,
+    });
+
+    expect(submitBtn).toBeDisabled();
+
+    fireEvent.click(declarationCheckbox);
+    expect(submitBtn).toBeDisabled();
+
+    fireEvent.click(termsCheckbox);
+    expect(submitBtn).not.toBeDisabled();
+
+    fireEvent.click(termsCheckbox);
+    expect(submitBtn).toBeDisabled();
   });
 });

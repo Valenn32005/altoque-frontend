@@ -18,6 +18,7 @@ import {
 } from '../../constants/routes';
 import { useAuth } from '../../hooks/useAuth';
 import { useProfessionalLocationSync } from '../../hooks/useProfessionalLocationSync';
+import { Footer } from './Footer';
 import { toMediaSrc } from '../../utils/mediaUrl';
 
 interface DashboardLayoutProps {
@@ -356,6 +357,7 @@ export function DashboardLayout({
 
         <main className="flex-1 space-y-6 overflow-y-auto bg-brand-ice p-4 sm:p-6">
           {children}
+          <Footer />
         </main>
       </div>
     </div>

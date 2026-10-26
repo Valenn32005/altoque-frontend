@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthProvider } from '../context/AuthContext';
@@ -313,15 +313,16 @@ describe('ProfessionalSolicitudDetailPage', () => {
 
     renderPage();
 
-    expect(screen.queryByText('987654')).not.toBeInTheDocument();
-    expect(screen.queryByText(/clientId/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/contacto/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/precio/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/urgencia/i)).not.toBeInTheDocument();
+    const detailArticle = screen.getByRole('article');
+    expect(within(detailArticle).queryByText('987654')).not.toBeInTheDocument();
+    expect(within(detailArticle).queryByText(/clientId/i)).not.toBeInTheDocument();
+    expect(within(detailArticle).queryByText(/contacto/i)).not.toBeInTheDocument();
+    expect(within(detailArticle).queryByText(/precio/i)).not.toBeInTheDocument();
+    expect(within(detailArticle).queryByText(/urgencia/i)).not.toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: /cotizar/i }),
+      within(detailArticle).queryByRole('button', { name: /cotizar/i }),
     ).not.toBeInTheDocument();
-    expect(screen.queryByText(/mapa/i)).not.toBeInTheDocument();
+    expect(within(detailArticle).queryByText(/mapa/i)).not.toBeInTheDocument();
   });
 
   it('al cambiar el escenario del mock llama a retry', () => {

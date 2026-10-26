@@ -26,10 +26,11 @@ import { ProfessionalRegisterPage } from './pages/ProfessionalRegisterPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { VerifyAccountPage } from './pages/VerifyAccountPage';
 import { LoginPage } from './pages/LoginPage';
+import { MiDisponibilidadPage } from './pages/MiDisponibilidadPage';
 import { AuthProvider } from './context/AuthContext';
 import { ProtectedRoute } from './components/routing/ProtectedRoute';
 import { useAuth } from './hooks/useAuth';
-import { DASHBOARD_PATH } from './constants/routes';
+import { DASHBOARD_PATH, DISPONIBILIDAD_PATH } from './constants/routes';
 
 function NotFoundPage() {
   return (
@@ -154,6 +155,14 @@ export function AppRoutes() {
           </ProtectedRoute>
         }
       />
+      <Route
+        path={DISPONIBILIDAD_PATH}
+        element={
+          <ProtectedRoute allowedRoles={['PROFESSIONAL']}>
+            <MiDisponibilidadPage />
+          </ProtectedRoute>
+        }
+      />
       <Route path="/mi-portfolio" element={<MyPortfolioPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
@@ -169,7 +178,8 @@ function AppLayout() {
     // El módulo de solicitudes (US 5 y siguientes) vive en la experiencia
     // del dashboard con su layout, sin Header/Footer públicos.
     location.pathname.startsWith('/solicitudes') ||
-    location.pathname === '/buscar';
+    location.pathname === '/buscar' ||
+    location.pathname === DISPONIBILIDAD_PATH;
   const isPortfolio = location.pathname === '/mi-portfolio';
 
   if (isDashboard || isPortfolio) {

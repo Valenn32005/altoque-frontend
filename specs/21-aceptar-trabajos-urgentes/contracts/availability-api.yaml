@@ -1,0 +1,138 @@
+openapi: 3.0.3
+info:
+  title: AlToque Professional Availability API
+  description: Contrato de API para la consulta y actualización de disponibilidad de trabajos urgentes del profesional (US 21).
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+    description: Servidor de desarrollo local
+
+security:
+  - bearerAuth: []
+
+paths:
+  /api/v1/professionals/me/profile:
+    get:
+      summary: Obtener perfil propio y disponibilidad actual
+      description: Retorna la información del perfil propio del profesional autenticado, incluyendo la bandera `active` que refleja si acepta trabajos urgentes.
+      operationId: getMyProfileAvailability
+      tags:
+        - Professional Availability
+      responses:
+        '200':
+          description: Perfil obtenido con éxito
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfessionalProfileResponse'
+        '401':
+          description: No autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Prohibido - Requiere rol de PROFESSIONAL
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    patch:
+      summary: Actualizar estado de disponibilidad para trabajos urgentes
+      description: Actualiza la bandera `active` del perfil profesional para conmutar la recepción de solicitudes urgentes.
+      operationId: updateAvailability
+      tags:
+        - Professional Availability
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateAvailabilityRequest'
+      responses:
+        '200':
+          description: Disponibilidad actualizada con éxito
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfessionalProfileResponse'
+        '400':
+          description: Payload inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: No autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Prohibido - Requiere rol de PROFESSIONAL
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    UpdateAvailabilityRequest:
+      type: object
+      required:
+        - active
+      properties:
+        active:
+          type: boolean
+          description: Estado de disponibilidad para recibir solicitudes urgentes.
+          example: true
+
+    ProfessionalProfileResponse:
+      type: object
+      required:
+        - id
+        - fullName
+        - active
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "e58ed763-928c-4155-bee9-fdbaaadc15f3"
+        fullName:
+          type: string
+          example: "Daniel Pérez"
+        phone:
+          type: string
+          nullable: true
+          example: "+54 11 4455-6677"
+        profileImageUrl:
+          type: string
+          nullable: true
+          example: "https://example.com/avatar.jpg"
+        active:
+          type: boolean
+          description: Indica si el profesional tiene activada la recepción de solicitudes urgentes.
+          example: true
+        coverageZone:
+          type: string
+          nullable: true
+          example: "Palermo y alrededores"
+
+    ErrorResponse:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          example: "Acceso no autorizado para el rol especificado."
+        statusCode:
+          type: integer
+          example: 403

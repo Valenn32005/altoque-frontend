@@ -259,7 +259,7 @@
 
 **Orden de ejecución de la fase**: T009b → T009c → T009a. T009a integra y prueba las rutas una vez que existen las páginas; el sufijo indica el alcance, no el orden.
 
-- [ ] T009a [US1] Integrar `SolicitudesIndexPage`, las rutas, `src/constants/routes.ts` y `src/App.test.tsx`. **Ejecutar después de T009b y T009c.**
+- [x] T009a [US1] Integrar `SolicitudesIndexPage`, las rutas, `src/constants/routes.ts` y `src/App.test.tsx`. **Ejecutar después de T009b y T009c.**
   - **Archivos**:
     - `src/pages/SolicitudesIndexPage.tsx`
     - `src/pages/SolicitudesIndexPage.test.tsx`

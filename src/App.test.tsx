@@ -4,6 +4,19 @@ import { vi, describe, it, expect, beforeEach } from 'vitest';
 import App, { AppRoutes } from './App';
 import { AuthProvider } from './context/AuthContext';
 import { SESSION_STORAGE_KEY } from './services/apiClient';
+import { useProfessionalSolicitudes } from './hooks/useProfessionalSolicitudes';
+import type { UseProfessionalSolicitudesResult } from './hooks/useProfessionalSolicitudes';
+import { useProfessionalSolicitudDetail } from './hooks/useProfessionalSolicitudDetail';
+import type { UseProfessionalSolicitudDetailResult } from './hooks/useProfessionalSolicitudDetail';
+import { useMisSolicitudes } from './hooks/useMisSolicitudes';
+import type { UseMisSolicitudesResult } from './hooks/useMisSolicitudes';
+import { useCancelSolicitud } from './hooks/useCancelSolicitud';
+import type { UseCancelSolicitudResult } from './hooks/useCancelSolicitud';
+import { useTradesCatalog } from './hooks/useTradesCatalog';
+import type { UseTradesCatalogResult } from './hooks/useTradesCatalog';
+import { useSolicitudDetail } from './hooks/useSolicitudDetail';
+import type { UseSolicitudDetailResult } from './hooks/useSolicitudDetail';
+import type { ProfessionalServiceRequestDetail } from './types/professionalSolicitud';
 
 vi.mock('./services/health', () => ({
   healthService: {
@@ -123,11 +136,147 @@ vi.mock('./hooks/useMyPortfolio', () => ({
   }),
 }));
 
+vi.mock('./hooks/useProfessionalSolicitudes', () => ({
+  useProfessionalSolicitudes: vi.fn(),
+}));
+
+vi.mock('./hooks/useProfessionalSolicitudDetail', () => ({
+  useProfessionalSolicitudDetail: vi.fn(),
+  SOLICITUD_NOT_AVAILABLE_MESSAGE: 'La solicitud ya no está disponible',
+}));
+
+vi.mock('./hooks/useMisSolicitudes', () => ({
+  useMisSolicitudes: vi.fn(),
+}));
+
+vi.mock('./hooks/useCancelSolicitud', () => ({
+  useCancelSolicitud: vi.fn(),
+}));
+
+vi.mock('./hooks/useTradesCatalog', () => ({
+  useTradesCatalog: vi.fn(),
+}));
+
+vi.mock('./hooks/useSolicitudDetail', () => ({
+  useSolicitudDetail: vi.fn(),
+}));
+
+const mockedUseProfessionalSolicitudes = vi.mocked(useProfessionalSolicitudes);
+const mockedUseProfessionalSolicitudDetail = vi.mocked(
+  useProfessionalSolicitudDetail,
+);
+const mockedUseMisSolicitudes = vi.mocked(useMisSolicitudes);
+const mockedUseCancelSolicitud = vi.mocked(useCancelSolicitud);
+const mockedUseTradesCatalog = vi.mocked(useTradesCatalog);
+const mockedUseSolicitudDetail = vi.mocked(useSolicitudDetail);
+
+const professionalRequest: ProfessionalServiceRequestDetail = {
+  id: 7,
+  title: 'Pérdida de agua en la cocina',
+  description: 'Se rompió una cañería debajo de la pileta.',
+  tradeCode: 'PLOMERIA',
+  tradeName: 'Plomería',
+  serviceLocation: 'Caballito',
+  distanceKm: 2.4,
+  status: 'OPEN',
+  createdAt: '2026-10-24T12:00:00Z',
+  clientId: 987654,
+  availability: 'Mañanas',
+  photos: [],
+};
+
+const professionalSolicitudesResult: UseProfessionalSolicitudesResult = {
+  status: 'success',
+  requests: [],
+  error: null,
+  page: 0,
+  totalElements: 0,
+  totalPages: 0,
+  hasNext: false,
+  isLoading: false,
+  goToPage: vi.fn(),
+  goToFirstPage: vi.fn(),
+  retry: vi.fn(),
+  refetch: vi.fn(),
+};
+
+const professionalDetailIdleResult: UseProfessionalSolicitudDetailResult = {
+  status: 'idle',
+  solicitud: null,
+  error: null,
+  retry: vi.fn(),
+};
+
+function setSession(role: 'CLIENT' | 'PROFESSIONAL') {
+  localStorage.setItem(
+    SESSION_STORAGE_KEY,
+    JSON.stringify({
+      id: role === 'PROFESSIONAL' ? 202 : 101,
+      fullName: role === 'PROFESSIONAL' ? 'Mariano Rodríguez' : 'Carlos Gómez',
+      email:
+        role === 'PROFESSIONAL'
+          ? 'mariano@altoque.com'
+          : 'carlos@altoque.com',
+      role,
+      token: role === 'PROFESSIONAL' ? 'jwt-token-456' : 'jwt-token-123',
+      authenticatedAt: Date.now(),
+    }),
+  );
+}
+
+function renderRoutes(initialEntry: string) {
+  return render(
+    <MemoryRouter initialEntries={[initialEntry]}>
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
+    </MemoryRouter>,
+  );
+}
+
 describe('App', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
     window.history.pushState({}, '', '/');
+
+    mockedUseProfessionalSolicitudes.mockReturnValue(
+      professionalSolicitudesResult,
+    );
+    mockedUseProfessionalSolicitudDetail.mockReturnValue(
+      professionalDetailIdleResult,
+    );
+
+    const misSolicitudesResult: UseMisSolicitudesResult = {
+      status: 'success',
+      requests: [],
+      error: null,
+      reload: vi.fn(),
+    };
+    mockedUseMisSolicitudes.mockReturnValue(misSolicitudesResult);
+
+    const cancelSolicitudResult: UseCancelSolicitudResult = {
+      status: 'idle',
+      error: null,
+      cancelled: null,
+      cancel: vi.fn().mockResolvedValue(false),
+    };
+    mockedUseCancelSolicitud.mockReturnValue(cancelSolicitudResult);
+
+    const tradesCatalogResult: UseTradesCatalogResult = {
+      status: 'success',
+      trades: [],
+      error: null,
+      reload: vi.fn(),
+    };
+    mockedUseTradesCatalog.mockReturnValue(tradesCatalogResult);
+
+    const solicitudDetailResult: UseSolicitudDetailResult = {
+      status: 'error',
+      solicitud: null,
+      error: { code: 'UNKNOWN', message: 'No pudimos cargar la solicitud.' },
+    };
+    mockedUseSolicitudDetail.mockReturnValue(solicitudDetailResult);
   });
 
   it('renderiza el header con el branding AlToque', async () => {
@@ -391,30 +540,119 @@ describe('App', () => {
     expect(screen.queryByText('¿Qué necesitás arreglar?')).not.toBeInTheDocument();
   });
 
-  it('niega el acceso de un profesional a las rutas de solicitudes de cliente', async () => {
-    localStorage.setItem(
-      SESSION_STORAGE_KEY,
-      JSON.stringify({
-        id: 202,
-        fullName: 'Mariano Rodríguez',
-        email: 'mariano@altoque.com',
-        role: 'PROFESSIONAL',
-        token: 'jwt-token-456',
-        authenticatedAt: Date.now(),
-      }),
-    );
+  it('renderiza el panel profesional en /solicitudes para un profesional', async () => {
+    setSession('PROFESSIONAL');
 
-    render(
-      <MemoryRouter initialEntries={['/solicitudes']}>
-        <AuthProvider>
-          <AppRoutes />
-        </AuthProvider>
-      </MemoryRouter>,
-    );
+    renderRoutes('/solicitudes');
 
     expect(
-      await screen.findByRole('heading', { name: 'No tenés permiso para ver esta página' }),
+      await screen.findByRole('heading', { name: 'Solicitudes en tu zona' }),
     ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Mis solicitudes' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('renderiza Mis solicitudes en /solicitudes para un cliente', async () => {
+    setSession('CLIENT');
+
+    renderRoutes('/solicitudes');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Mis solicitudes' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Solicitudes en tu zona' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('mantiene /solicitudes/nueva disponible para un cliente', async () => {
+    setSession('CLIENT');
+
+    renderRoutes('/solicitudes/nueva');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Nueva solicitud' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', {
+        name: 'No tenés permiso para ver esta página',
+      }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('mantiene /solicitudes/:id/editar disponible para un cliente', async () => {
+    setSession('CLIENT');
+
+    renderRoutes('/solicitudes/7/editar');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Editar solicitud' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', {
+        name: 'No tenés permiso para ver esta página',
+      }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('resuelve /solicitudes/:id para un profesional', async () => {
+    setSession('PROFESSIONAL');
+    mockedUseProfessionalSolicitudDetail.mockReturnValue({
+      status: 'success',
+      solicitud: professionalRequest,
+      error: null,
+      retry: vi.fn(),
+    });
+
+    renderRoutes('/solicitudes/7');
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Pérdida de agua en la cocina',
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: '← Volver al listado' }),
+    ).toHaveAttribute('href', '/solicitudes');
+  });
+
+  it('niega el acceso de un cliente a /solicitudes/:id', async () => {
+    setSession('CLIENT');
+
+    renderRoutes('/solicitudes/7');
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'No tenés permiso para ver esta página',
+      }),
+    ).toBeInTheDocument();
+    expect(mockedUseProfessionalSolicitudDetail).not.toHaveBeenCalled();
+  });
+
+  it('redirige a /login al acceder a /solicitudes/:id sin sesión activa', async () => {
+    localStorage.clear();
+
+    renderRoutes('/solicitudes/7');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Iniciar sesión' }),
+    ).toBeInTheDocument();
+    expect(mockedUseProfessionalSolicitudDetail).not.toHaveBeenCalled();
+  });
+
+  it('con /solicitudes/abc muestra Solicitud no encontrada sin pedir datos', async () => {
+    setSession('PROFESSIONAL');
+
+    renderRoutes('/solicitudes/abc');
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Solicitud no encontrada',
+      }),
+    ).toBeInTheDocument();
+    expect(mockedUseProfessionalSolicitudDetail).toHaveBeenCalledWith(null);
+    expect(mockedUseProfessionalSolicitudDetail).toHaveBeenCalledTimes(1);
   });
 
   it('protege /dashboard y redirige a /login sin sesión activa', async () => {

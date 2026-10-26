@@ -60,9 +60,10 @@ export function DashboardLayout({
   searchPlaceholder,
   variant = 'auto',
 }: DashboardLayoutProps) {
-  const { user, logout } = useAuth();
+  const { user, logout, switchRole } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [isSwitchingRole, setIsSwitchingRole] = useState(false);
   const isSearchActive = location.pathname.startsWith('/buscar');
   const isDisponibilidadActive = location.pathname.startsWith(DISPONIBILIDAD_PATH);
   const isSolicitudesActive = location.pathname.startsWith(PROFESSIONAL_SOLICITUDES_PATH);
@@ -119,6 +120,20 @@ export function DashboardLayout({
     setIsMenuOpen(false);
     logout();
     navigate('/login', { replace: true });
+  };
+
+  const handleSwitchRole = async () => {
+    if (!user || isSwitchingRole) {
+      return;
+    }
+    const targetRole = user.role === 'CLIENT' ? 'PROFESSIONAL' : 'CLIENT';
+    setIsSwitchingRole(true);
+    try {
+      await switchRole(targetRole);
+      setIsMenuOpen(false);
+    } finally {
+      setIsSwitchingRole(false);
+    }
   };
 
   const fullName = user?.fullName ?? 'Usuario de AlToque';
@@ -269,6 +284,21 @@ export function DashboardLayout({
                 >
                   Mi disponibilidad
                 </Link>
+              )}
+              {user?.roles && user.roles.length === 2 && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={handleSwitchRole}
+                  disabled={isSwitchingRole}
+                  className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium transition hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {isSwitchingRole
+                    ? 'Cambiando rol...'
+                    : user.role === 'CLIENT'
+                      ? 'Cambiar a Profesional'
+                      : 'Cambiar a Cliente'}
+                </button>
               )}
               <button
                 type="button"

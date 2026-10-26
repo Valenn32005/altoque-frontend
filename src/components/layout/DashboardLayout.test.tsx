@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { DashboardLayout } from './DashboardLayout';
@@ -23,6 +23,7 @@ vi.mock('../../services/authService', async (importOriginal) => {
 
 const mockAuthService = authService as unknown as {
   getStoredSession: ReturnType<typeof vi.fn>;
+  switchRole: ReturnType<typeof vi.fn>;
 };
 
 type SessionRole = 'CLIENT' | 'PROFESSIONAL';
@@ -105,5 +106,132 @@ describe('DashboardLayout — navegación de solicitudes por rol (US 4A)', () =>
 
     expect(screen.queryByRole('menuitem', { name: 'Solicitudes' })).not.toBeInTheDocument();
     expect(screen.queryByRole('menuitem', { name: 'Mi disponibilidad' })).not.toBeInTheDocument();
+  });
+});
+
+describe('DashboardLayout — conmutación de rol dual en el menú del sidebar', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('muestra "Cambiar a Profesional" cuando el usuario dual tiene rol activo CLIENT', async () => {
+    mockAuthService.getStoredSession.mockReturnValue({
+      id: 101,
+      fullName: 'Carlos Gómez',
+      email: 'carlos@altoque.com',
+      role: 'CLIENT' as SessionRole,
+      roles: ['CLIENT' as SessionRole, 'PROFESSIONAL' as SessionRole],
+      token: 'jwt-token-client',
+      profilePhotoUrl: null,
+      authenticatedAt: Date.now(),
+    });
+
+    renderLayout();
+
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Menú de Carlos Gómez' }));
+
+    expect(screen.getByRole('menuitem', { name: 'Cambiar a Profesional' })).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: 'Cambiar a Cliente' })).not.toBeInTheDocument();
+  });
+
+  it('muestra "Cambiar a Cliente" cuando el usuario dual tiene rol activo PROFESSIONAL', async () => {
+    mockAuthService.getStoredSession.mockReturnValue({
+      id: 202,
+      fullName: 'Mariano Profesional',
+      email: 'mariano@altoque.com',
+      role: 'PROFESSIONAL' as SessionRole,
+      roles: ['CLIENT' as SessionRole, 'PROFESSIONAL' as SessionRole],
+      token: 'jwt-token-professional',
+      profilePhotoUrl: null,
+      authenticatedAt: Date.now(),
+    });
+
+    renderLayout();
+
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Menú de Mariano Profesional' }));
+
+    expect(screen.getByRole('menuitem', { name: 'Cambiar a Cliente' })).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: 'Cambiar a Profesional' })).not.toBeInTheDocument();
+  });
+
+  it('llama a switchRole con "PROFESSIONAL" al hacer clic en "Cambiar a Profesional"', async () => {
+    mockAuthService.getStoredSession.mockReturnValue({
+      id: 101,
+      fullName: 'Carlos Gómez',
+      email: 'carlos@altoque.com',
+      role: 'CLIENT' as SessionRole,
+      roles: ['CLIENT' as SessionRole, 'PROFESSIONAL' as SessionRole],
+      token: 'jwt-token-client',
+      profilePhotoUrl: null,
+      authenticatedAt: Date.now(),
+    });
+    mockAuthService.switchRole.mockResolvedValueOnce({
+      token: 'new-pro-token',
+      role: 'PROFESSIONAL',
+      roles: ['CLIENT', 'PROFESSIONAL'],
+      message: 'Rol cambiado exitosamente',
+    });
+
+    renderLayout();
+
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Menú de Carlos Gómez' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Cambiar a Profesional' }));
+
+    await waitFor(() => {
+      expect(mockAuthService.switchRole).toHaveBeenCalledWith('PROFESSIONAL');
+    });
+  });
+
+  it('muestra "Cambiar a Cliente" llamando a switchRole con "CLIENT" cuando el rol activo es PROFESSIONAL', async () => {
+    mockAuthService.getStoredSession.mockReturnValue({
+      id: 202,
+      fullName: 'Mariano Profesional',
+      email: 'mariano@altoque.com',
+      role: 'PROFESSIONAL' as SessionRole,
+      roles: ['CLIENT' as SessionRole, 'PROFESSIONAL' as SessionRole],
+      token: 'jwt-token-professional',
+      profilePhotoUrl: null,
+      authenticatedAt: Date.now(),
+    });
+    mockAuthService.switchRole.mockResolvedValueOnce({
+      token: 'new-client-token',
+      role: 'CLIENT',
+      roles: ['CLIENT', 'PROFESSIONAL'],
+      message: 'Rol cambiado exitosamente',
+    });
+
+    renderLayout();
+
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Menú de Mariano Profesional' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Cambiar a Cliente' }));
+
+    await waitFor(() => {
+      expect(mockAuthService.switchRole).toHaveBeenCalledWith('CLIENT');
+    });
+  });
+
+  it('no muestra la opción de cambio de rol cuando el usuario tiene un solo rol', async () => {
+    mockAuthService.getStoredSession.mockReturnValue({
+      id: 202,
+      fullName: 'Mariano Profesional',
+      email: 'mariano@altoque.com',
+      role: 'PROFESSIONAL' as SessionRole,
+      roles: ['PROFESSIONAL' as SessionRole],
+      token: 'jwt-token-professional',
+      profilePhotoUrl: null,
+      authenticatedAt: Date.now(),
+    });
+
+    renderLayout();
+
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Menú de Mariano Profesional' }));
+
+    expect(screen.queryByRole('menuitem', { name: 'Cambiar a Cliente' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: 'Cambiar a Profesional' })).not.toBeInTheDocument();
   });
 });

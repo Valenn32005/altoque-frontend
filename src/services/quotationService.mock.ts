@@ -132,18 +132,30 @@ export const quotationMockService: IQuotationMockService = {
     switch (scenario) {
       case 'validation':
         throw createValidationError(VALIDATION_MESSAGE);
-      case 'not-quotable':
+      case 'not-quotable': {
         throwNotQuotable();
-      case 'duplicate':
+        break;
+      }
+      case 'duplicate': {
         throwDuplicate();
-      case 'not-found':
+        break;
+      }
+      case 'not-found': {
         throwNotFound();
-      case 'server-error':
+        break;
+      }
+      case 'server-error': {
         throwServerError();
-      case 'network-error':
+        break;
+      }
+      case 'network-error': {
         throwNetworkError();
-      case 'expired-session':
+        break;
+      }
+      case 'expired-session': {
         throwExpiredSession();
+        break;
+      }
       case 'success':
       default:
         break;

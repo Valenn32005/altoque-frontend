@@ -2,6 +2,7 @@ import type { IQuotationService } from './quotationService';
 import type {
   CreateQuotationRequest,
   QuotationResponse,
+  QuotationSummary,
 } from '../types/quotation';
 import {
   QUOTATION_ERROR_MESSAGES,
@@ -157,6 +158,32 @@ export const quotationMockService: IQuotationMockService = {
     const response = createResponse(requestId, payload);
     quotations.set(requestId, response);
     return { ...response };
+  },
+
+  async listForRequest(
+    requestId: number,
+  ): Promise<readonly QuotationSummary[]> {
+    validateRequestId(requestId);
+
+    const quotation = quotations.get(requestId);
+    if (!quotation) {
+      return [];
+    }
+
+    return [
+      {
+        id: quotation.id,
+        professionalId: '00000000-0000-0000-0000-000000000001',
+        professionalName: 'Profesional de prueba',
+        professionalImageUrl: null,
+        amount: quotation.amount,
+        estimatedMinutes: quotation.estimatedMinutes,
+        note: quotation.note ?? null,
+        distanceKm: quotation.distanceKm,
+        status: quotation.status,
+        createdAt: quotation.createdAt,
+      },
+    ];
   },
 
   reset(): void {

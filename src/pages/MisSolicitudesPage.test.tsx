@@ -97,6 +97,15 @@ describe('MisSolicitudesPage (US 17)', () => {
     expect(editLinks[0]).toHaveAttribute('href', '/solicitudes/1/editar');
     expect(editLinks[1]).not.toHaveAttribute('href', '/solicitudes/2/editar');
 
+    expect(screen.getByTestId('view-quotations-1')).toHaveAttribute(
+      'href',
+      '/solicitudes/1/presupuestos',
+    );
+    expect(screen.getByTestId('view-quotations-2')).toHaveAttribute(
+      'href',
+      '/solicitudes/2/presupuestos',
+    );
+
     expect(screen.getAllByTestId('not-editable-hint')).toHaveLength(1);
   });
 

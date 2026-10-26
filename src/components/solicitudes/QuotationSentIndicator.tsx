@@ -6,11 +6,12 @@ import type {
   ProfessionalQuotationPreview,
   QuotationResponse,
 } from '../../types/quotation';
+import { formatDistanceBadge } from '../../utils/solicitudFormat';
 
 /** Campos comunes que el indicador necesita de cualquier cotización. */
 export type QuotationSummaryLike = Pick<
   ProfessionalQuotationPreview | QuotationResponse,
-  'amount' | 'estimatedMinutes'
+  'amount' | 'estimatedMinutes' | 'distanceKm'
 >;
 
 export interface QuotationSentIndicatorProps {
@@ -53,6 +54,20 @@ export function QuotationSentIndicator({
             </dt>
             <dd className="font-semibold">{quotation.estimatedMinutes} min</dd>
           </div>
+          {quotation.distanceKm !== null &&
+            quotation.distanceKm !== undefined && (
+              <div>
+                <dt className="text-xs font-medium text-green-800">
+                  Distancia
+                </dt>
+                <dd
+                  className="font-semibold"
+                  data-testid="quotation-sent-distance"
+                >
+                  {formatDistanceBadge(quotation.distanceKm)}
+                </dd>
+              </div>
+            )}
         </dl>
       ) : (
         <p className="mt-2 text-sm text-green-900">

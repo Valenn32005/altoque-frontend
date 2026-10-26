@@ -6,14 +6,18 @@ import type {
   CreateQuotationRequest,
   QuotationErrorCode,
   QuotationResponse,
+  QuotationSummary,
 } from '../types/quotation';
 import {
   isQuotationResponse,
+  isQuotationSummaryList,
   QUOTATION_ERROR_MESSAGES,
   QuotationApiError,
 } from '../types/quotation';
 
 export const QUOTATION_BASE_PATH = '/api/v1/professionals/me/service-requests';
+export const CLIENT_QUOTATION_BASE_PATH =
+  '/api/v1/clients/me/service-requests';
 
 export interface IQuotationService {
   /**
@@ -25,6 +29,14 @@ export interface IQuotationService {
     requestId: number,
     payload: CreateQuotationRequest,
   ): Promise<QuotationResponse>;
+
+  /**
+   * US 19C: lista los presupuestos recibidos para una solicitud propia del
+   * Cliente, con la distancia congelada al envío.
+   * @param requestId entero positivo
+   * @throws QuotationApiError
+   */
+  listForRequest(requestId: number): Promise<readonly QuotationSummary[]>;
 }
 
 function mapStatusToCode(statusCode: number): QuotationErrorCode {
@@ -184,6 +196,30 @@ export const quotationRealService: IQuotationService = {
       );
 
       if (!isQuotationResponse(response.data)) {
+        throw new QuotationApiError(
+          QUOTATION_ERROR_MESSAGES.UNKNOWN,
+          'UNKNOWN',
+          response.status,
+        );
+      }
+
+      return response.data;
+    } catch (error: unknown) {
+      throw mapError(error);
+    }
+  },
+
+  async listForRequest(
+    requestId: number,
+  ): Promise<readonly QuotationSummary[]> {
+    assertValidRequestId(requestId);
+
+    try {
+      const response = await apiClient.get<unknown>(
+        `${CLIENT_QUOTATION_BASE_PATH}/${requestId}/quotations`,
+      );
+
+      if (!isQuotationSummaryList(response.data)) {
         throw new QuotationApiError(
           QUOTATION_ERROR_MESSAGES.UNKNOWN,
           'UNKNOWN',

@@ -3,209 +3,296 @@
 **Branch**: `feature/us-19c-distancia-en-presupuestos`  
 **Date**: 2026-10-26  
 **Spec**: [spec.md](./spec.md)  
-**Status**: Draft  
+**Status**: Implementado  
+**Repositorios**: `altoque_backend` / `altoque_frontend`
 
 ---
 
-## 1. Summary
+## 1. Resumen
 
-Introducir el módulo de cotizaciones (`quotations`) desde cero: migración de base de datos, entidad JPA, endpoints de creación (profesional) y consulta (cliente), cálculo pasivo de distancia mediante `HaversineCalculator` usando la mejor ubicación disponible del profesional (Prioridad 1: ubicación dinámica vigente < 15 min; Prioridad 2: ubicación de cobertura como fallback) y visualización de la distancia congelada en los presupuestos recibidos por el cliente.
+La US 19C no crea un nuevo mecanismo de cálculo: reutiliza la distancia que la
+US 4B congela al crear el presupuesto con `HaversineCalculator`. El trabajo de
+esta historia es **exponerla y visualizarla** de forma consistente:
 
----
-
-## 2. Technical Context & Baseline Architecture
-
-- **Backend**: Java 17, Spring Boot 3.3.4, Spring Data JPA, Spring Security JWT, Flyway, Bean Validation.
-- **Frontend**: TypeScript, React 18, Vite, Tailwind CSS, Axios.
-- **Base de Datos**: PostgreSQL 16 (prod/dev), H2 en modo PostgreSQL (tests).
-- **Última migración existente**: `V109__professional_last_location_tracking.sql`.
-- **Siguiente migración para esta US**: `V110__quotations.sql`.
-- **Componentes preexistentes clave**:
-  - `HaversineCalculator.java`: cálculo de distancia geodésica, ya probado.
-  - `Professional.java`: posee `lastLatitude`, `lastLongitude`, `lastLocationUpdatedAt`, `coverageLatitude`, `coverageLongitude`.
-  - `ServiceRequest.java`: posee `serviceLatitude`, `serviceLongitude`.
-  - `ServiceRequestStatus.OPEN` / `IN_QUOTATION`: estados que permiten recibir cotizaciones.
-  - `QuotationNotificationPort` / `QuotationCancellationPort`: stubs que se reemplazarán con la implementación real en esta historia.
+- Backend: confirmar `distanceKm` en los DTOs de consulta del Cliente y del
+  Profesional, y agregarlo al `QuotationPreviewDTO` que viaja en el detalle de
+  la solicitud.
+- Frontend: construir la lista de presupuestos recibidos por el Cliente y
+  mostrar el badge de distancia en cada tarjeta.
+- Verificación: dejar la suite completa en verde.
 
 ---
 
-## 3. Architecture & Data Model Changes
+## 2. Contexto Técnico
 
-### 3.1. Migración `V110__quotations.sql`
+| Capa | Stack |
+|------|-------|
+| Backend | Java 17, Spring Boot 3.3.4, Spring Data JPA, Spring Security JWT, Flyway, Bean Validation |
+| Frontend | TypeScript, React 19, Vite, Tailwind CSS, Axios, React Router |
+| Base de datos | PostgreSQL 16 (dev/prod), H2 modo PostgreSQL (tests) |
+| Migración del módulo | `V110__quotations.sql` |
+| Cálculo geodésico | `HaversineCalculator` (US 19A) |
+| Ubicación del profesional | `Professional.isLocationFresh` (US 19B) |
 
-```sql
-CREATE TABLE quotations (
-    id                 BIGSERIAL PRIMARY KEY,
-    service_request_id BIGINT NOT NULL REFERENCES service_requests(id) ON DELETE CASCADE,
-    professional_id    BIGINT NOT NULL REFERENCES professionals(id),
-    amount             NUMERIC(12, 2) NOT NULL,
-    estimated_days     INT,
-    note               TEXT,
-    distance_km        DOUBLE PRECISION,
-    status             VARCHAR(30) NOT NULL DEFAULT 'PENDING',
-    created_at         TIMESTAMP NOT NULL DEFAULT now(),
-    updated_at         TIMESTAMP NOT NULL DEFAULT now(),
-    CONSTRAINT chk_quotation_amount_positive CHECK (amount > 0),
-    CONSTRAINT uq_quotation_per_request_prof UNIQUE (service_request_id, professional_id)
-);
+### 2.1. Piezas reutilizadas
 
-CREATE INDEX idx_quotations_request      ON quotations (service_request_id);
-CREATE INDEX idx_quotations_professional ON quotations (professional_id);
+- `Professional.LOCATION_STALENESS_THRESHOLD = 15 min`.
+- `Professional.isLocationFresh(now)` valida nulos, finitud y rangos.
+- `HaversineCalculator.calculateDistance(...)` redondea a 1 decimal con
+  `HALF_UP` y devuelve `null` ante datos faltantes/no finitos.
+- `formatDistanceBadge(...)` en el frontend formatea `2.4 → "A 2,4 km"`.
+- `SolicitudStatusBadge`/estilos de tarjetas existentes para mantener la UI
+  coherente.
+
+---
+
+## 3. Backend
+
+### 3.1. Persistencia y entidad (ya existente)
+
+- `quotations.distance_km DOUBLE PRECISION NULL`.
+- `Quotation.distanceKm` mapeado sin recálculo en lectura.
+- `QuotationStatus.SENT` como estado inicial.
+- Restricción `UNIQUE (service_request_id, professional_id)`.
+
+No se requiere una migración nueva para la US 19C: la columna ya existe desde
+la US 4B.
+
+### 3.2. Resolución de distancia
+
+Archivo: `service/impl/QuotationServiceImpl.java`
+
+```
+resolveDistanceKm(professional, serviceRequest):
+    now = Instant.now()
+    if professional.isLocationFresh(now):
+        origin = (lastLatitude, lastLongitude)
+    else:
+        origin = (coverageLatitude, coverageLongitude)
+    return HaversineCalculator.calculateDistance(
+        origin.lat, origin.lon,
+        serviceRequest.serviceLatitude, serviceRequest.serviceLongitude)
 ```
 
-### 3.2. Entidad JPA `Quotation`
+Propiedades:
 
-**Paquete**: `com.altoque.backend.entity`
+- Inclusivo en el umbral de 15 minutos.
+- Fallback automático a cobertura.
+- `null` si no hay origen o destino.
+- Se ejecuta una sola vez, antes de `saveAndFlush`.
+
+### 3.3. DTOs
+
+| DTO | Uso | Campo `distanceKm` |
+|-----|-----|--------------------|
+| `QuotationResponseDTO` | Respuesta de creación al Profesional | Sí |
+| `QuotationSummaryDTO` | Lista del Cliente | Sí |
+| `QuotationPreviewDTO` | `myQuotation` del detalle del Profesional | Sí (agregado en US 19C) |
+
+Cambio aplicado:
 
 ```java
-@Entity
-@Table(name = "quotations")
-public class Quotation {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "service_request_id", nullable = false)
-    private ServiceRequest serviceRequest;
-    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "professional_id", nullable = false)
-    private Professional professional;
-    @Column(name = "amount", nullable = false, precision = 12, scale = 2)
-    private BigDecimal amount;
-    @Column(name = "estimated_days") private Integer estimatedDays;
-    @Column(name = "note", columnDefinition = "TEXT") private String note;
-    @Column(name = "distance_km") private Double distanceKm;
-    @Enumerated(EnumType.STRING) @Column(name = "status", nullable = false, length = 30)
-    private QuotationStatus status;
-    @CreationTimestamp @Column(name = "created_at", updatable = false) private Instant createdAt;
-    @UpdateTimestamp  @Column(name = "updated_at") private Instant updatedAt;
-}
+// QuotationPreviewDTO
+Long id, BigDecimal amount, Integer estimatedMinutes,
+Double distanceKm, String status, Instant createdAt
 ```
 
-### 3.3. Enum `QuotationStatus`
+`ProfessionalServiceRequestServiceImpl.toQuotationPreview` propaga
+`quotation.getDistanceKm()`.
 
-`PENDING`, `ACCEPTED`, `REJECTED`, `CANCELLED`
+No se agregan coordenadas a ningún DTO.
+
+### 3.4. Endpoints
+
+| Endpoint | Rol | Respuesta |
+|----------|-----|-----------|
+| `POST /api/v1/professionals/me/service-requests/{id}/quotations` | PROFESSIONAL | `201` + `QuotationResponseDTO` |
+| `GET /api/v1/clients/me/service-requests/{id}/quotations` | CLIENT | `200` + `QuotationSummaryDTO[]` |
+
+La seguridad se apoya en las reglas existentes de `SecurityConfig`:
+
+- `/api/v1/professionals/me/**` → `PROFESSIONAL`.
+- `GET /api/v1/clients/me/service-requests/**` → `CLIENT`.
+
+La pertenencia de la solicitud se valida en el servicio con
+`findByIdAndClientId`, por lo que un Cliente ajeno recibe `404`.
+
+### 3.5. Pruebas backend
+
+- `QuotationServiceImplTest`
+  - Usa ubicación fresca.
+  - Usa cobertura cuando la ubicación está obsoleta.
+  - Devuelve `null` sin coordenadas de profesional o solicitud.
+  - Mapea correctamente `QuotationSummaryDTO` con `distanceKm`.
+- `QuotationIT`
+  - Crea y congela la distancia.
+  - Fallback a cobertura.
+  - `null` sin coordenadas.
+  - Inmutabilidad tras mover al profesional.
+  - Lista del Cliente sin coordenadas.
+  - `myQuotation.distanceKm` en el detalle del Profesional.
+- `ProfessionalServiceRequestServiceImplTest`: sin cambios de contrato
+  obligatorios.
+- `HaversineCalculatorTest`: cubre redondeo y entradas inválidas.
 
 ---
 
-## 4. Lógica de Resolución de Distancia: `QuotationDistanceResolver`
+## 4. Frontend
 
-**Paquete**: `com.altoque.backend.service.util`
+### 4.1. Tipos (`src/types/quotation.ts`)
 
-Esta clase de utilidad centraliza la jerarquía de fallback:
+- `QuotationSummary`: paridad con `QuotationSummaryDTO`.
+- `isQuotationSummary` / `isQuotationSummaryList`: validación defensiva de la
+  respuesta.
+- `ProfessionalQuotationPreview.distanceKm?: number | null`: opcional para
+  tolerar backends previos.
+- `isProfessionalQuotationPreview` acepta `distanceKm` ausente, `null` o
+  numérico.
 
+### 4.2. Servicio (`src/services/quotationService.ts`)
+
+Se extiende `IQuotationService`:
+
+```ts
+submit(requestId, payload): Promise<QuotationResponse>
+listForRequest(requestId): Promise<readonly QuotationSummary[]>
 ```
-1. ¿professional.lastLocationUpdatedAt ≤ 15 min ago?
-       SÍ → usar (lastLatitude, lastLongitude)
-       NO → ir a 2
-2. ¿coverage_latitude y coverage_longitude no nulos?
-       SÍ → usar (coverageLatitude, coverageLongitude)
-       NO → retornar null (distancia indeterminada)
-3. ¿serviceRequest.serviceLatitude y serviceLongitude no nulos?
-       SÍ (junto con punto 1 o 2) → HaversineCalculator.calculateDistance(...)
-       NO → retornar null
+
+- Endpoint: `/api/v1/clients/me/service-requests/{id}/quotations`.
+- Valida `requestId` positivo antes de llamar a la red.
+- Valida la forma de la respuesta con `isQuotationSummaryList`.
+- Reutiliza el mapeo de errores existente (`QuotationApiError`).
+- El mock en memoria (`quotationService.mock.ts`) devuelve los presupuestos
+  enviados en la sesión con su `distanceKm`.
+
+### 4.3. Hook (`src/hooks/useClientQuotations.ts`)
+
+- Entrada: `requestId: number | null`.
+- Estados: `idle`, `loading`, `success`, `error`.
+- Devuelve `quotations`, `error`, `reload`.
+- Protege contra desmontaje y respuestas fuera de orden.
+- No dispara geolocalización.
+
+### 4.4. Componentes
+
+**`ClientQuotationCard.tsx`**
+
+- Avatar o iniciales del profesional.
+- Enlace al perfil público (`/profesionales/{professionalId}`).
+- Monto en ARS, minutos estimados y nota.
+- Badge de distancia:
+  - Presente si `distanceKm` es finito y `>= 0`.
+  - Texto `formatDistanceBadge(distanceKm)`.
+  - `data-testid="quotation-distance-badge"`.
+- Fallback `"Distancia no disponible"` si es `null`/inválido.
+- No renderiza coordenadas.
+
+**`ClientQuotationsPage.tsx`**
+
+- Ruta: `/solicitudes/:id/presupuestos`.
+- `ProtectedRoute allowedRoles={['CLIENT']}`.
+- Parseo seguro del id con `parseSolicitudRouteId`.
+- Estados: carga, vacío, error con reintento, listo.
+- Enlace de vuelta a `/solicitudes`.
+
+**`QuotationSentIndicator.tsx`**
+
+- Muestra la distancia congelada del presupuesto propio del Profesional
+  cuando `distanceKm` está presente.
+- Si no está, mantiene el comportamiento previo.
+
+### 4.5. Integración en "Mis solicitudes"
+
+Cada tarjeta incluye un botón **"Ver presupuestos"** que navega a
+`clientQuotationListPath(request.id)`.
+
+### 4.6. Pruebas frontend
+
+- `quotationService.test.ts`
+  - GET al endpoint correcto.
+  - Acepta `distanceKm: null`.
+  - Rechaza listados con forma inválida.
+  - Mapea `404` y valida `requestId`.
+- `quotationService.mock.test.ts`
+  - Lista el presupuesto enviado con distancia.
+  - Lista vacía sin envíos.
+- `useClientQuotations.test.ts`
+  - Carga, error, reintento, `idle` y cambio de solicitud.
+- `ClientQuotationCard.test.tsx`
+  - Badge `A 3,2 km`.
+  - Fallback sin distancia y ausencia de `A 0,0 km`.
+  - Datos públicos y sin coordenadas.
+- `ClientQuotationsPage.test.tsx`
+  - Lista con badge, vacío, error/reintento e id inválido.
+- `QuotationSentIndicator.test.tsx`
+  - Distancia del Profesional presente/ausente.
+- `quotation.test.ts`
+  - Guardas de `QuotationSummary`, lista y preview con `distanceKm`.
+
+---
+
+## 5. Estrategia de Verificación
+
+### Backend
+
+```bash
+cd altoque_backend
+./mvnw test
 ```
 
-Retorna `Double distanceKm` (redondeado a 1 decimal) o `null`.
+Criterio: todos los tests en verde, incluyendo `QuotationIT` y
+`QuotationServiceImplTest`.
+
+### Frontend
+
+```bash
+cd altoque_frontend
+npm run typecheck
+npm run test
+```
+
+Criterio: `tsc --noEmit` sin errores y todos los archivos de test aprobados.
+
+### Verificación funcional manual (mock)
+
+1. Con `VITE_ENABLE_MOCK_API=true`, iniciar sesión como Profesional.
+2. Enviar un presupuesto a una solicitud.
+3. Iniciar sesión como Cliente y abrir "Mis solicitudes".
+4. Presionar "Ver presupuestos".
+5. Confirmar el badge `A 2,4 km` y que no se muestran coordenadas.
 
 ---
 
-## 5. API Endpoints & Contracts
+## 6. Decisiones y Trade-offs
 
-### 5.1. Creación de Presupuesto — Profesional
-
-- **Endpoint**: `POST /api/v1/professionals/me/service-requests/{requestId}/quotations`
-- **Controller**: `ProfessionalQuotationController` (nuevo)
-- **Rol requerido**: `PROFESSIONAL`
-- **Request**:
-  ```json
-  { "amount": 45000.00, "estimatedDays": 3, "note": "Incluye materiales básicos." }
-  ```
-- **Validaciones**:
-  - `amount`: `@NotNull @Positive`
-  - `estimatedDays`: `@Min(1)` si presente
-  - `note`: `@Size(max = 1000)` si presente
-  - La solicitud debe estar en estado `OPEN` o `IN_QUOTATION`; de lo contrario `409 Conflict`.
-  - El profesional no puede tener un presupuesto previo activo para la misma solicitud; de lo contrario `409 Conflict`.
-- **Acción del servicio**:
-  1. Cargar la `ServiceRequest` por `requestId`, verificar visibilidad para el profesional autenticado.
-  2. Resolver coordenadas del profesional vía `QuotationDistanceResolver`.
-  3. Calcular `distanceKm`.
-  4. Crear y persistir `Quotation` con `status = PENDING` y `distanceKm` calculado.
-  5. Si la solicitud estaba en `OPEN`, transicionarla a `IN_QUOTATION`.
-- **Response**: `201 Created` con `QuotationDTO`.
-
-### 5.2. Consulta de Presupuestos de una Solicitud — Cliente
-
-- **Endpoint**: `GET /api/v1/clients/me/service-requests/{id}/quotations`
-- **Controller**: `ClientQuotationController` (nuevo)
-- **Rol requerido**: `CLIENT`
-- **Response**: `200 OK` con `List<QuotationSummaryDTO>`.
-- **DTO de respuesta** (`QuotationSummaryDTO`):
-  ```json
-  {
-    "id": 101,
-    "professionalId": "uuid-xxx",
-    "professionalName": "Juan García",
-    "professionalImageUrl": "...",
-    "coverageZone": "Zona Norte",
-    "amount": 45000.00,
-    "estimatedDays": 3,
-    "note": "Incluye materiales básicos.",
-    "distanceKm": 3.2,
-    "status": "PENDING",
-    "createdAt": "2026-10-26T18:00:00Z"
-  }
-  ```
-  > **Las coordenadas del profesional nunca se incluyen en este DTO.**
+| Decisión | Motivo |
+|----------|--------|
+| Mantener el cálculo en la creación | La distancia debe quedar congelada; recalcular en lectura introduciría drift |
+| No agregar `coverageZone` al DTO del Cliente | Evita exponer datos adicionales del profesional; el fallback textual alcanza para la UI |
+| Agregar `distanceKm` a `QuotationPreviewDTO` | Cumple la exposición "para el profesional" sin abrir un endpoint nuevo |
+| Página dedicada en lugar de expandir tarjetas | Evita N llamadas por solicitud y mantiene el listado liviano |
+| Mock en memoria | Permite demo end-to-end sin backend y mantiene la paridad de contrato |
+| Formato con coma decimal | Coherencia con es-AR y con US 19A/19B |
 
 ---
 
-## 6. Frontend Architecture
+## 7. Riesgos y Mitigaciones
 
-### 6.1. Tipos (`altoque_frontend/src/types/`)
-- `quotation.ts`: Definir `QuotationSummaryItem`, `CreateQuotationRequest`, estados de error.
-
-### 6.2. Servicio (`altoque_frontend/src/services/`)
-- `quotationService.ts`:
-  - `sendQuotation(requestId, input: CreateQuotationRequest): Promise<QuotationSummaryItem>`
-  - `getQuotationsForRequest(requestId): Promise<readonly QuotationSummaryItem[]>`
-
-### 6.3. Hooks (`altoque_frontend/src/hooks/`)
-- `useSendQuotation.ts`: Mutación para envío del presupuesto.
-- `useQuotations.ts`: Lectura de presupuestos de una solicitud.
-
-### 6.4. Componentes
-
-**Profesional — Envío de presupuesto**:
-- `QuotationForm.tsx` (nuevo): Formulario con campos `amount`, `estimatedDays`, `note`.
-  - **Sin ningún prompt de geolocalización**. Envía directamente al backend.
-
-**Cliente — Visualización de presupuestos**:
-- `QuotationCard.tsx` (nuevo): Tarjeta de presupuesto recibido.
-  - Si `distanceKm != null` → badge `"A {distanceKm} km"` con icono `MapPin`.
-  - Si `distanceKm == null` → texto de zona de cobertura (`coverageZone`).
+| Riesgo | Mitigación |
+|--------|------------|
+| Respuesta del backend sin `distanceKm` | Guardas toleran `null`/ausencia; el preview es opcional |
+| Datos históricos sin distancia | Se muestra el fallback, nunca `0 km` |
+| Profesional sin cobertura | Se persiste `null`; no se bloquea el envío |
+| Doble envío concurrente | `UNIQUE` + captura de `DataIntegrityViolationException` |
+| Acceso a solicitud ajena | `findByIdAndClientId` + `404` |
+| Lista desactualizada tras enviar | `reload` del hook y navegación desde el listado |
 
 ---
 
-## 7. Testing Strategy
+## 8. Fuera de Alcance
 
-### 7.1. Backend
-
-- **`QuotationDistanceResolverTest`**: Unit test de los tres caminos de fallback:
-  - Ubicación dinámica vigente (< 15 min) → usa `lastLatitude/Longitude`.
-  - Ubicación dinámica obsoleta (> 15 min) + cobertura configurada → usa `coverage_*`.
-  - Ninguna coordenada disponible → retorna `null`.
-- **`ProfessionalQuotationControllerTest`**: Integration test WebMvc:
-  - `201` con `distanceKm` correcto.
-  - `409` al cotizar una solicitud ya cotizada por el mismo profesional.
-  - `409` al cotizar una solicitud en estado `HIRED`.
-  - Verifica que el JSON de respuesta no contenga coordenadas del profesional.
-- **`ClientQuotationControllerTest`**: Integration test WebMvc:
-  - `200` con lista de presupuestos, verificando presencia de `distanceKm` y ausencia de coordenadas.
-  - `403` si un profesional intenta acceder al endpoint de cliente.
-
-### 7.2. Frontend
-
-- **`QuotationForm.test.tsx`**: Verifica que el formulario no llame a `navigator.geolocation` y que emita el payload correcto.
-- **`QuotationCard.test.tsx`**:
-  - Con `distanceKm = 3.2` → muestra `"A 3.2 km"`.
-  - Con `distanceKm = null` → muestra `coverageZone`.
-  - Verifica que no se renderice ningún atributo de coordenadas en el DOM.
+- Aceptar, rechazar o cancelar presupuestos.
+- Comparación avanzada u ordenamiento por distancia/precio.
+- Notificaciones push en tiempo real.
+- Mapas, PostGIS o cálculo de rutas.
+- Cambios en el flujo de geolocalización de US 19B.

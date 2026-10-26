@@ -12,6 +12,7 @@ import { SolicitudStatusBadge } from '../components/solicitudes/SolicitudStatusB
 import { CancelSolicitudDialog } from '../components/solicitudes/CancelSolicitudDialog';
 import { useMisSolicitudes } from '../hooks/useMisSolicitudes';
 import { useCancelSolicitud } from '../hooks/useCancelSolicitud';
+import { clientQuotationListPath } from '../constants/routes';
 import {
   isEditableStatus,
   isCancelableStatus,
@@ -163,6 +164,12 @@ export function MisSolicitudesPage() {
                       )}
                     </div>
                     <div className="flex flex-col items-end gap-2">
+                      <Link
+                        to={clientQuotationListPath(request.id)}
+                        data-testid={`view-quotations-${request.id}`}
+                      >
+                        <Button variant="outline">Ver presupuestos</Button>
+                      </Link>
                       <Link
                         to={
                           editable

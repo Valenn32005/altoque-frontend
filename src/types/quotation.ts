@@ -33,6 +33,25 @@ export interface QuotationResponse {
 }
 
 /**
+ * Presupuesto recibido por el Cliente (US 19C).
+ * Paridad con `QuotationSummaryDTO` del backend. Incluye la distancia
+ * congelada al envío y nunca coordenadas del profesional.
+ */
+export interface QuotationSummary {
+  readonly id: number;
+  readonly professionalId: string;
+  readonly professionalName: string;
+  readonly professionalImageUrl: string | null;
+  readonly amount: number;
+  readonly estimatedMinutes: number;
+  readonly note: string | null;
+  readonly distanceKm: number | null;
+  readonly status: QuotationStatus;
+  /** Fecha ISO-8601 informada por el backend. */
+  readonly createdAt: string;
+}
+
+/**
  * Resumen del presupuesto propio que el backend incluye en el detalle de la
  * solicitud (`hasQuotation` / `myQuotation`) para mostrar el indicador al
  * reabrir la pantalla.
@@ -41,6 +60,8 @@ export interface ProfessionalQuotationPreview {
   readonly id: number;
   readonly amount: number;
   readonly estimatedMinutes: number;
+  /** US 19C: distancia congelada; opcional por compatibilidad. */
+  readonly distanceKm?: number | null;
   readonly status: QuotationStatus;
   readonly createdAt: string;
 }
@@ -127,9 +148,40 @@ export function isProfessionalQuotationPreview(
     isFiniteNumber(candidate.id) &&
     isFiniteNumber(candidate.amount) &&
     isPositiveInteger(candidate.estimatedMinutes) &&
+    (candidate.distanceKm === undefined ||
+      candidate.distanceKm === null ||
+      isFiniteNumber(candidate.distanceKm)) &&
     isQuotationStatus(candidate.status) &&
     typeof candidate.createdAt === 'string'
   );
+}
+
+export function isQuotationSummary(value: unknown): value is QuotationSummary {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const candidate = value as Record<string, unknown>;
+  return (
+    isFiniteNumber(candidate.id) &&
+    typeof candidate.professionalId === 'string' &&
+    candidate.professionalId.trim().length > 0 &&
+    typeof candidate.professionalName === 'string' &&
+    (candidate.professionalImageUrl === null ||
+      typeof candidate.professionalImageUrl === 'string') &&
+    isFiniteNumber(candidate.amount) &&
+    isPositiveInteger(candidate.estimatedMinutes) &&
+    (candidate.note === null || typeof candidate.note === 'string') &&
+    (candidate.distanceKm === null || isFiniteNumber(candidate.distanceKm)) &&
+    isQuotationStatus(candidate.status) &&
+    typeof candidate.createdAt === 'string'
+  );
+}
+
+export function isQuotationSummaryList(
+  value: unknown,
+): value is readonly QuotationSummary[] {
+  return Array.isArray(value) && value.every(isQuotationSummary);
 }
 
 export function isQuotationResponse(value: unknown): value is QuotationResponse {

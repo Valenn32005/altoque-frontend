@@ -160,6 +160,28 @@ describe('quotationMockService (US 4B)', () => {
     expect(getQuotationMockScenario()).toBe('success');
   });
 
+  it('lista el presupuesto enviado con su distancia congelada', async () => {
+    setQuotationMockScenario('success');
+    await quotationMockService.submit(2003, payload);
+
+    const summaries = await quotationMockService.listForRequest(2003);
+
+    expect(summaries).toHaveLength(1);
+    expect(summaries[0]).toMatchObject({
+      amount: 15000,
+      estimatedMinutes: 120,
+      distanceKm: 2.4,
+      status: 'SENT',
+    });
+    expect(summaries[0]?.professionalName).toBe('Profesional de prueba');
+  });
+
+  it('devuelve una lista vacía si la solicitud no tiene presupuestos', async () => {
+    await expect(
+      quotationMockService.listForRequest(2003),
+    ).resolves.toEqual([]);
+  });
+
   it('reset limpia las cotizaciones y el escenario', async () => {
     setQuotationMockScenario('success');
     await quotationMockService.submit(2003, payload);

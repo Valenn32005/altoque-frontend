@@ -18,8 +18,9 @@ import { EditProfilePage } from './pages/EditProfilePage';
 import { MyPortfolioPage } from './pages/MyPortfolioPage';
 import { SearchPage } from './pages/SearchPage';
 import { NewSolicitudPage } from './pages/NewSolicitudPage';
-import { MisSolicitudesPage } from './pages/MisSolicitudesPage';
 import { EditSolicitudPage } from './pages/EditSolicitudPage';
+import { SolicitudesIndexPage } from './pages/SolicitudesIndexPage';
+import { ProfessionalSolicitudDetailPage } from './pages/ProfessionalSolicitudDetailPage';
 import { ClientRegisterPage } from './pages/ClientRegisterPage';
 import { ProfessionalRegisterPage } from './pages/ProfessionalRegisterPage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -115,18 +116,26 @@ export function AppRoutes() {
         }
       />
       <Route
-        path="/solicitudes"
-        element={
-          <ProtectedRoute allowedRoles={['CLIENT']}>
-            <MisSolicitudesPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
         path="/solicitudes/:id/editar"
         element={
           <ProtectedRoute allowedRoles={['CLIENT']}>
             <EditSolicitudPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/solicitudes"
+        element={
+          <ProtectedRoute allowedRoles={['CLIENT', 'PROFESSIONAL']}>
+            <SolicitudesIndexPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/solicitudes/:id"
+        element={
+          <ProtectedRoute allowedRoles={['PROFESSIONAL']}>
+            <ProfessionalSolicitudDetailPage />
           </ProtectedRoute>
         }
       />

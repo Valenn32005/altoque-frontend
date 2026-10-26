@@ -1,0 +1,116 @@
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { describe, expect, it } from 'vitest';
+import type { ProfessionalServiceRequestSummary } from '../../types/professionalSolicitud';
+import { formatSolicitudDate } from '../../utils/solicitudFormat';
+import { ProfessionalSolicitudCard } from './ProfessionalSolicitudCard';
+
+const baseSolicitud: ProfessionalServiceRequestSummary = {
+  id: 42,
+  title: 'Arreglo de pérdida de agua',
+  description:
+    'Se rompió una cañería debajo de la pileta de la cocina y pierde agua constantemente.',
+  tradeCode: 'PLOMERIA',
+  tradeName: 'Plomería',
+  serviceLocation: 'Caballito',
+  distanceKm: 2.4,
+  status: 'OPEN',
+  createdAt: '2026-10-24T12:00:00Z',
+};
+
+function renderCard(
+  overrides: Partial<ProfessionalServiceRequestSummary> = {},
+) {
+  return render(
+    <MemoryRouter>
+      <ProfessionalSolicitudCard
+        solicitud={{ ...baseSolicitud, ...overrides }}
+      />
+    </MemoryRouter>,
+  );
+}
+
+describe('ProfessionalSolicitudCard', () => {
+  it('renderiza oficio, título, descripción, zona, distancia, fecha y estado', () => {
+    renderCard();
+
+    expect(screen.getByText('Plomería')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Arreglo de pérdida de agua' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Se rompió una cañería debajo de la pileta de la cocina y pierde agua constantemente.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Caballito')).toBeInTheDocument();
+    expect(screen.getByText('2,4 km')).toBeInTheDocument();
+    expect(
+      screen.getByText(formatSolicitudDate(baseSolicitud.createdAt)),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('solicitud-status-badge')).toHaveTextContent(
+      'Abierta',
+    );
+  });
+
+  it('muestra la descripción completa con line-clamp-2 sin truncar el dato', () => {
+    renderCard();
+
+    const description = screen.getByText(baseSolicitud.description);
+    expect(description).toHaveClass('line-clamp-2');
+    expect(description.textContent).toBe(baseSolicitud.description);
+  });
+
+  it('enlaza al detalle con nombre accesible y href correcto', () => {
+    renderCard();
+
+    const link = screen.getByRole('link', {
+      name: 'Ver detalle de Arreglo de pérdida de agua',
+    });
+
+    expect(link).toHaveTextContent('Ver detalle');
+    expect(link).toHaveAttribute('href', '/solicitudes/42');
+  });
+
+  it('usa el estado En cotización cuando corresponde', () => {
+    renderCard({ status: 'IN_QUOTATION' });
+
+    expect(screen.getByTestId('solicitud-status-badge')).toHaveTextContent(
+      'En cotización',
+    );
+  });
+
+  it('aplica fallbacks en todos los campos opcionales o vacíos', () => {
+    renderCard({
+      title: '   ',
+      description: '',
+      tradeName: null,
+      serviceLocation: '  ',
+      distanceKm: Number.NaN,
+      createdAt: 'fecha-inválida',
+    });
+
+    expect(screen.getByText('Oficio no especificado')).toBeInTheDocument();
+    expect(screen.getByText('Sin título')).toBeInTheDocument();
+    expect(screen.getByText('Sin descripción')).toBeInTheDocument();
+    expect(screen.getByText('Zona no especificada')).toBeInTheDocument();
+    expect(screen.getByText('Distancia no disponible')).toBeInTheDocument();
+    expect(screen.getByText('Fecha no disponible')).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Ver detalle de Sin título' }),
+    ).toBeInTheDocument();
+  });
+
+  it('no expone datos privados ni acciones prohibidas', () => {
+    renderCard();
+
+    expect(screen.queryByText(/clientId/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/contacto/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/precio/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/urgencia/i)).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /cotizar/i }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+  });
+});

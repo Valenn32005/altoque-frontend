@@ -1,0 +1,296 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AuthProvider } from '../context/AuthContext';
+import { SESSION_STORAGE_KEY } from '../services/apiClient';
+import { useProfessionalSolicitudes } from '../hooks/useProfessionalSolicitudes';
+import type { UseProfessionalSolicitudesResult } from '../hooks/useProfessionalSolicitudes';
+import type {
+  ProfessionalServiceRequestSummary,
+  ProfessionalSolicitudUiError,
+} from '../types/professionalSolicitud';
+import {
+  clearProfessionalSolicitudMockScenario,
+  getProfessionalSolicitudMockScenario,
+} from '../utils/professionalSolicitudMockScenario';
+import { ProfessionalSolicitudesPage } from './ProfessionalSolicitudesPage';
+
+vi.mock('../hooks/useProfessionalSolicitudes', () => ({
+  useProfessionalSolicitudes: vi.fn(),
+}));
+
+const mockedUseProfessionalSolicitudes = vi.mocked(
+  useProfessionalSolicitudes,
+);
+
+function createRequest(
+  id: number,
+  overrides: Partial<ProfessionalServiceRequestSummary> = {},
+): ProfessionalServiceRequestSummary {
+  return {
+    id,
+    title: `Solicitud ${id}`,
+    description: `Descripción ${id}`,
+    tradeCode: 'PLOMERIA',
+    tradeName: 'Plomería',
+    serviceLocation: 'Caballito',
+    distanceKm: 2.4,
+    status: 'OPEN',
+    createdAt: '2026-10-24T12:00:00Z',
+    ...overrides,
+  };
+}
+
+function createHookResult(
+  overrides: Partial<UseProfessionalSolicitudesResult> = {},
+): UseProfessionalSolicitudesResult {
+  return {
+    status: 'success',
+    requests: [],
+    error: null,
+    page: 0,
+    totalElements: 0,
+    totalPages: 0,
+    hasNext: false,
+    isLoading: false,
+    goToPage: vi.fn(),
+    goToFirstPage: vi.fn(),
+    retry: vi.fn(),
+    refetch: vi.fn(),
+    ...overrides,
+  };
+}
+
+function renderPage() {
+  return render(
+    <MemoryRouter initialEntries={['/solicitudes']}>
+      <AuthProvider>
+        <ProfessionalSolicitudesPage />
+      </AuthProvider>
+    </MemoryRouter>,
+  );
+}
+
+describe('ProfessionalSolicitudesPage', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.stubEnv('VITE_ENABLE_MOCK_API', 'true');
+    clearProfessionalSolicitudMockScenario();
+    localStorage.clear();
+    localStorage.setItem(
+      SESSION_STORAGE_KEY,
+      JSON.stringify({
+        id: 202,
+        fullName: 'Ana Profesional',
+        email: 'ana@altoque.com',
+        role: 'PROFESSIONAL',
+        token: 'jwt-token-456',
+        authenticatedAt: Date.now(),
+      }),
+    );
+  });
+
+  it('muestra el título, el subtítulo y el esqueleto en loading', () => {
+    mockedUseProfessionalSolicitudes.mockReturnValue(
+      createHookResult({ status: 'loading', isLoading: true }),
+    );
+
+    renderPage();
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Solicitudes en tu zona' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Solicitudes activas que coinciden con tus oficios y tu radio de cobertura.',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('status', { name: 'Cargando solicitudes' }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  });
+
+  it('muestra el vacío de zona sin total cuando no hay elementos', () => {
+    mockedUseProfessionalSolicitudes.mockReturnValue(
+      createHookResult({ totalElements: 0, totalPages: 0 }),
+    );
+
+    renderPage();
+
+    expect(
+      screen.getByText('Por ahora no hay solicitudes en tu zona'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/0 solicitudes/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('navigation', { name: 'Paginación de solicitudes' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('muestra el estado fuera de rango con total y sin paginación', () => {
+    const goToFirstPage = vi.fn();
+    mockedUseProfessionalSolicitudes.mockReturnValue(
+      createHookResult({
+        requests: [],
+        totalElements: 25,
+        totalPages: 2,
+        hasNext: false,
+        goToFirstPage,
+      }),
+    );
+
+    renderPage();
+
+    expect(
+      screen.getByText('No hay resultados en esta página'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('25 solicitudes')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('navigation', { name: 'Paginación de solicitudes' }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Ir a la primera página' }),
+    );
+
+    expect(goToFirstPage).toHaveBeenCalledTimes(1);
+  });
+
+  it('muestra el error y permite reintentar', () => {
+    const retry = vi.fn();
+    const error: ProfessionalSolicitudUiError = {
+      code: 'SERVER_ERROR',
+      message: 'Ocurrió un error en el servidor.',
+      statusCode: 500,
+    };
+    mockedUseProfessionalSolicitudes.mockReturnValue(
+      createHookResult({ status: 'error', error, retry }),
+    );
+
+    renderPage();
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Ocurrió un error en el servidor.',
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+
+    expect(retry).toHaveBeenCalledTimes(1);
+  });
+
+  it('renderiza una tarjeta por solicitud sin datos privados', () => {
+    mockedUseProfessionalSolicitudes.mockReturnValue(
+      createHookResult({
+        requests: [
+          createRequest(1, { title: 'Pérdida de agua' }),
+          createRequest(2, { title: 'Cambio de térmica', status: 'IN_QUOTATION' }),
+        ],
+        totalElements: 2,
+        totalPages: 1,
+        hasNext: false,
+      }),
+    );
+
+    renderPage();
+
+    expect(
+      screen.getByRole('heading', { name: 'Pérdida de agua' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Cambio de térmica' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('En cotización')).toBeInTheDocument();
+    expect(screen.queryByText(/clientId/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/contacto/i)).not.toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+  });
+
+  it('muestra el total y la paginación con varias páginas', () => {
+    const goToPage = vi.fn();
+    mockedUseProfessionalSolicitudes.mockReturnValue(
+      createHookResult({
+        requests: [createRequest(1)],
+        totalElements: 25,
+        totalPages: 2,
+        hasNext: true,
+        goToPage,
+      }),
+    );
+
+    renderPage();
+
+    expect(screen.getByText('25 solicitudes')).toBeInTheDocument();
+
+    const pagination = screen.getByRole('navigation', {
+      name: 'Paginación de solicitudes',
+    });
+    expect(pagination).toHaveTextContent('Página 1 de 2');
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Página siguiente' }),
+    );
+
+    expect(goToPage).toHaveBeenCalledWith(1);
+  });
+
+  it('mantiene el total visible y oculta la paginación con una sola página', () => {
+    mockedUseProfessionalSolicitudes.mockReturnValue(
+      createHookResult({
+        requests: [createRequest(1)],
+        totalElements: 5,
+        totalPages: 1,
+        hasNext: false,
+      }),
+    );
+
+    renderPage();
+
+    expect(screen.getByText('5 solicitudes')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('navigation', { name: 'Paginación de solicitudes' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('al cambiar el escenario del mock llama a refetch', () => {
+    const refetch = vi.fn();
+    mockedUseProfessionalSolicitudes.mockReturnValue(
+      createHookResult({ requests: [createRequest(1)], totalElements: 1, refetch }),
+    );
+
+    renderPage();
+
+    fireEvent.change(screen.getByLabelText('Escenario de desarrollo'), {
+      target: { value: 'empty' },
+    });
+
+    expect(refetch).toHaveBeenCalledTimes(1);
+    expect(getProfessionalSolicitudMockScenario()).toBe('empty');
+  });
+
+  it('no renderiza nada en unauthorized', () => {
+    mockedUseProfessionalSolicitudes.mockReturnValue(
+      createHookResult({ status: 'unauthorized' }),
+    );
+
+    const { container } = renderPage();
+
+    expect(container).toBeEmptyDOMElement();
+    expect(
+      screen.queryByRole('heading', { name: 'Solicitudes en tu zona' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('no muestra el selector de escenarios con el mock apagado', () => {
+    vi.stubEnv('VITE_ENABLE_MOCK_API', 'false');
+    mockedUseProfessionalSolicitudes.mockReturnValue(
+      createHookResult({ requests: [createRequest(1)], totalElements: 1 }),
+    );
+
+    renderPage();
+
+    expect(
+      screen.queryByLabelText('Escenario de desarrollo'),
+    ).not.toBeInTheDocument();
+  });
+});

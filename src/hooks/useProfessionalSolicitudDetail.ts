@@ -1,0 +1,170 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useAuth } from './useAuth';
+import { professionalSolicitudService } from '../services/professionalSolicitudService';
+import type {
+  ProfessionalServiceRequestDetail,
+  ProfessionalSolicitudUiError,
+} from '../types/professionalSolicitud';
+import {
+  PROFESSIONAL_SOLICITUD_ERROR_MESSAGES,
+  ProfessionalSolicitudApiError,
+} from '../types/professionalSolicitud';
+
+export type ProfessionalSolicitudDetailStatus =
+  | 'idle'
+  | 'loading'
+  | 'success'
+  | 'not-found'
+  | 'error'
+  | 'unauthorized';
+
+export const SOLICITUD_NOT_AVAILABLE_MESSAGE =
+  'La solicitud ya no está disponible';
+
+export interface UseProfessionalSolicitudDetailResult {
+  readonly status: ProfessionalSolicitudDetailStatus;
+  readonly solicitud: ProfessionalServiceRequestDetail | null;
+  readonly error: ProfessionalSolicitudUiError | null;
+  /** Reintenta solo cuando el estado vigente es `error`. */
+  readonly retry: () => void;
+}
+
+function toUiError(error: unknown): ProfessionalSolicitudUiError {
+  if (error instanceof ProfessionalSolicitudApiError) {
+    return {
+      code: error.code,
+      message: error.message,
+      statusCode: error.statusCode,
+    };
+  }
+
+  if (error instanceof Error && error.message.trim().length > 0) {
+    return { code: 'UNKNOWN', message: error.message };
+  }
+
+  return {
+    code: 'UNKNOWN',
+    message: PROFESSIONAL_SOLICITUD_ERROR_MESSAGES.UNKNOWN,
+  };
+}
+
+export function useProfessionalSolicitudDetail(
+  id: number | null,
+): UseProfessionalSolicitudDetailResult {
+  const { logout } = useAuth();
+
+  const [status, setStatus] = useState<ProfessionalSolicitudDetailStatus>(
+    id === null ? 'idle' : 'loading',
+  );
+  const [solicitud, setSolicitud] =
+    useState<ProfessionalServiceRequestDetail | null>(null);
+  const [error, setError] = useState<ProfessionalSolicitudUiError | null>(null);
+
+  const isMountedRef = useRef(false);
+  const requestIdRef = useRef(0);
+  const statusRef = useRef<ProfessionalSolicitudDetailStatus>(
+    id === null ? 'idle' : 'loading',
+  );
+  const hasHandledUnauthorizedRef = useRef(false);
+
+  const applyStatus = useCallback(
+    (nextStatus: ProfessionalSolicitudDetailStatus): void => {
+      statusRef.current = nextStatus;
+      setStatus(nextStatus);
+    },
+    [],
+  );
+
+  const fetchDetail = useCallback(
+    async (idToFetch: number): Promise<void> => {
+      if (hasHandledUnauthorizedRef.current) {
+        return;
+      }
+
+      const requestId = ++requestIdRef.current;
+      setError(null);
+      applyStatus('loading');
+
+      try {
+        const detail = await professionalSolicitudService.getById(idToFetch);
+
+        if (!isMountedRef.current || requestIdRef.current !== requestId) {
+          return;
+        }
+
+        setSolicitud(detail);
+        setError(null);
+        applyStatus('success');
+      } catch (caughtError: unknown) {
+        if (!isMountedRef.current || requestIdRef.current !== requestId) {
+          return;
+        }
+
+        const apiError =
+          caughtError instanceof ProfessionalSolicitudApiError
+            ? caughtError
+            : null;
+
+        if (apiError?.code === 'UNAUTHORIZED') {
+          if (!hasHandledUnauthorizedRef.current) {
+            hasHandledUnauthorizedRef.current = true;
+            logout();
+          }
+          setSolicitud(null);
+          setError(null);
+          applyStatus('unauthorized');
+          return;
+        }
+
+        if (apiError?.code === 'NOT_FOUND') {
+          setSolicitud(null);
+          setError({
+            code: 'NOT_FOUND',
+            message: SOLICITUD_NOT_AVAILABLE_MESSAGE,
+            statusCode: apiError.statusCode ?? 404,
+          });
+          applyStatus('not-found');
+          return;
+        }
+
+        setSolicitud(null);
+        setError(toUiError(caughtError));
+        applyStatus('error');
+      }
+    },
+    [applyStatus, logout],
+  );
+
+  useEffect(() => {
+    isMountedRef.current = true;
+
+    if (id === null) {
+      requestIdRef.current += 1;
+      setSolicitud(null);
+      setError(null);
+      applyStatus('idle');
+    } else {
+      void fetchDetail(id);
+    }
+
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, [applyStatus, fetchDetail, id]);
+
+  const retry = useCallback((): void => {
+    if (id === null) {
+      return;
+    }
+    if (hasHandledUnauthorizedRef.current) {
+      return;
+    }
+    if (statusRef.current !== 'error') {
+      return;
+    }
+
+    void fetchDetail(id);
+  }, [fetchDetail, id]);
+
+  return { status, solicitud, error, retry };
+}

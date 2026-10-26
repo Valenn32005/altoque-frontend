@@ -132,7 +132,7 @@
 
 **Checkpoint**: El listado y el detalle tienen hooks testeables con promesas controladas, sin timers reales.
 
-- [ ] T005 [P] [US1] Implementar `src/hooks/useProfessionalSolicitudes.ts` y sus pruebas en `src/hooks/useProfessionalSolicitudes.test.ts`.
+- [x] T005 [P] [US1] Implementar `src/hooks/useProfessionalSolicitudes.ts` y sus pruebas en `src/hooks/useProfessionalSolicitudes.test.ts`.
   - **Archivos**:
     - `src/hooks/useProfessionalSolicitudes.ts`
     - `src/hooks/useProfessionalSolicitudes.test.ts`

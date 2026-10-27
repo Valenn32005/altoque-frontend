@@ -2,9 +2,20 @@ import { describe, expect, it } from 'vitest';
 import { toMediaSrc } from './mediaUrl';
 
 describe('toMediaSrc', () => {
-  it('normaliza URLs absolutas de /media del backend a rutas relativas al origen del front', () => {
+  it('reescribe URLs de /media solo cuando apuntan a localhost/127.0.0.1 (backend local)', () => {
     expect(toMediaSrc('http://localhost:8080/media/abc-123.png')).toBe('/media/abc-123.png');
-    expect(toMediaSrc('https://backend.altoque.com/media/foto.jpg')).toBe('/media/foto.jpg');
+    expect(toMediaSrc('http://127.0.0.1:8080/media/abc-123.png')).toBe('/media/abc-123.png');
+  });
+
+  it('conserva URLs absolutas de /media en hosts públicos (el deploy puede no tener proxy de /media)', () => {
+    // En el deploy el /media relativo responde 404 porque el static site de
+    // Render no proxyea al backend: el navegador debe ir directo al backend.
+    expect(toMediaSrc('https://backend-altoque.onrender.com/media/abc-123.jpg')).toBe(
+      'https://backend-altoque.onrender.com/media/abc-123.jpg',
+    );
+    expect(toMediaSrc('https://backend.altoque.com/media/foto.jpg')).toBe(
+      'https://backend.altoque.com/media/foto.jpg',
+    );
   });
 
   it("devuelve '' para URLs vacías, nulas o indefinidas", () => {

@@ -9,9 +9,21 @@ export const SESSION_STORAGE_KEY = 'al_toque_session';
 /** Clave legada usada por el flujo de registro para guardar solo el token. */
 const LEGACY_TOKEN_STORAGE_KEY = 'authToken';
 
+/**
+ * Timeout por defecto de todas las llamadas al API.
+ *
+ * <p>El free tier de Render suspende el backend cuando no hay tráfico y el
+ * spin-up tarda del orden de 50 a 60 segundos: con un timeout corto, el
+ * primer request (por ejemplo el login) despertaba el servicio y cortaba a
+ * los 10 s con un error de red. Un techo de 2 minutos deja margen para el
+ * boot + request; los endpoints con archivos pesados ya ajustan su propio
+ * timeout (60000 ms) por llamada.</p>
+ */
+export const DEFAULT_API_TIMEOUT_MS = 120000;
+
 const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
-  timeout: 10000,
+  timeout: DEFAULT_API_TIMEOUT_MS,
   headers: {
     'Content-Type': 'application/json',
   },

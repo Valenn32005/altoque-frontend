@@ -1,7 +1,12 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { AxiosHeaders } from 'axios';
 import type { InternalAxiosRequestConfig } from 'axios';
-import apiClient, { SESSION_STORAGE_KEY, setAuthToken, getAuthToken } from './apiClient';
+import apiClient, {
+  DEFAULT_API_TIMEOUT_MS,
+  SESSION_STORAGE_KEY,
+  setAuthToken,
+  getAuthToken,
+} from './apiClient';
 import type { UserSession } from '../types/auth';
 
 /**
@@ -44,8 +49,11 @@ describe('apiClient · configuración base', () => {
     expect(apiClient.defaults.baseURL).toBe(import.meta.env.VITE_API_BASE_URL);
   });
 
-  it('debe tener timeout configurado', () => {
-    expect(apiClient.defaults.timeout).toBe(10000);
+  it('debe tener un timeout suficiente para el cold start del hosting free tier', () => {
+    // Render free tier suspende el backend por inactividad y el spin-up
+    // tarda ~50-60 s: con 10 s el login cortaba como "error de conexión".
+    expect(DEFAULT_API_TIMEOUT_MS).toBeGreaterThanOrEqual(120000);
+    expect(apiClient.defaults.timeout).toBe(DEFAULT_API_TIMEOUT_MS);
   });
 
   it('debe tener Content-Type application/json por defecto', () => {

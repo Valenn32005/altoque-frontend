@@ -23,6 +23,22 @@ export interface UseProfessionalLocationSyncResult {
   readonly sync: (force?: boolean) => Promise<boolean>;
 }
 
+export interface UseProfessionalLocationSyncOptions {
+  /**
+   * Guarda de tracking de esta instancia: en {@code false} no se hace el
+   * envío puntual del mount ni se arma el intervalo (tracking pausado).
+   * Por defecto el mount intenta un sync (comportamiento del layout).
+   */
+  readonly enabled?: boolean;
+  /**
+   * Activa el refresco pasivo periódico: además del envío del mount, esta
+   * instancia reintenta un sync cada {@link PROFESSIONAL_LOCATION_SYNC_INTERVAL_MS}.
+   * El throttle de 5 minutos ya limita los envíos efectivos. El default es
+   * {@code false} para no cambiar el comportamiento del layout del dashboard.
+   */
+  readonly intervalEnabled?: boolean;
+}
+
 function readLastSyncedAt(): number | null {
   if (typeof window === 'undefined' || !window.sessionStorage) {
     return null;
@@ -50,7 +66,10 @@ function writeLastSyncedAt(value: number): void {
  * no se envía más de una vez cada 5 minutos; los errores de permisos o red se
  * ignoran silenciosamente porque el tracking es best-effort.</p>
  */
-export function useProfessionalLocationSync(): UseProfessionalLocationSyncResult {
+export function useProfessionalLocationSync(
+  options?: UseProfessionalLocationSyncOptions,
+): UseProfessionalLocationSyncResult {
+  const { enabled = true, intervalEnabled = false } = options ?? {};
   const { user } = useAuth();
   const { requestLocation } = useCurrentLocation();
 
@@ -126,8 +145,23 @@ export function useProfessionalLocationSync(): UseProfessionalLocationSyncResult
   );
 
   useEffect(() => {
+    if (!enabled) {
+      return;
+    }
     void sync();
-  }, [sync]);
+  }, [enabled, sync]);
+
+  useEffect(() => {
+    if (!intervalEnabled || !enabled) {
+      return;
+    }
+    const id = window.setInterval(() => {
+      void sync();
+    }, PROFESSIONAL_LOCATION_SYNC_INTERVAL_MS);
+    return () => {
+      window.clearInterval(id);
+    };
+  }, [enabled, intervalEnabled, sync]);
 
   return { status, lastSyncedAt, sync };
 }

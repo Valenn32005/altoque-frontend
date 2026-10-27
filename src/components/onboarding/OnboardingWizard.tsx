@@ -12,6 +12,7 @@ import {
   ImagePlus,
   Loader2,
   LockKeyhole,
+  MapPin,
   RefreshCw,
   ShieldCheck,
   Trash2,
@@ -21,6 +22,11 @@ import {
 } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
+import {
+  CoverageRadiusSection,
+  DEFAULT_COVERAGE_RADIUS_KM,
+  MIN_COVERAGE_RADIUS_KM,
+} from '../profile/CoverageRadiusSection';
 import type {
   OnboardingProfileSummary,
   OnboardingRole,
@@ -70,6 +76,7 @@ function getSteps(role: OnboardingRole) {
   ];
   if (role === 'PROFESSIONAL') {
     steps.push({ number: 4, label: 'Oficios' });
+    steps.push({ number: 5, label: 'Cobertura' });
   }
   return steps;
 }
@@ -103,6 +110,12 @@ export function OnboardingWizard({
   const [isTradeSelectionDirty, setIsTradeSelectionDirty] = useState(false);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
+  // Paso 5 (profesionales): zona de cobertura con toggle y slider de radio.
+  const [coverageEnabled, setCoverageEnabled] = useState(false);
+  const [coverageLatitude, setCoverageLatitude] = useState<number | null>(null);
+  const [coverageLongitude, setCoverageLongitude] = useState<number | null>(null);
+  const [coverageRadiusKm, setCoverageRadiusKm] = useState<number>(DEFAULT_COVERAGE_RADIUS_KM);
+  const [coverageError, setCoverageError] = useState<string | null>(null);
   const [errors, setErrors] = useState<FormErrors>({});
   const [localSubmitError, setLocalSubmitError] = useState<string | null>(null);
   const [isFinalizing, setIsFinalizing] = useState(false);
@@ -324,12 +337,23 @@ export function OnboardingWizard({
 
     setIsFinalizing(true);
     try {
+      const hasCoverageCoordinates =
+        coverageEnabled && coverageLatitude !== null && coverageLongitude !== null;
       const completed = await onSubmit({
         fullName: fullName.trim(),
         phone: phone.trim(),
         photoFile,
         // `null` indica que los oficios ya registrados no se modificaron.
         tradeCodes: isTradeSelectionDirty ? selectedTradeCodes : null,
+        // La cobertura se persiste vía PATCH del perfil solo si el profesional
+        // activó la zona y capturó su ubicación en el paso 5.
+        coverage: hasCoverageCoordinates
+          ? {
+              latitude: coverageLatitude,
+              longitude: coverageLongitude,
+              radiusKm: coverageRadiusKm,
+            }
+          : null,
       });
       if (completed) {
         closeWithAnimation();
@@ -344,8 +368,30 @@ export function OnboardingWizard({
     }
   };
 
-  const handlePhotoChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0] ?? null;
+  // Paso 5: la sección captura la ubicación al activar el toggle y también
+  // inicia el tracking pasivo; al wizard solo le queda guardar el estado.
+  const handleCoverageCaptured = (latitude: number, longitude: number) => {
+    setCoverageLatitude(latitude);
+    setCoverageLongitude(longitude);
+    setCoverageEnabled(true);
+    setCoverageRadiusKm((current) =>
+      current > MIN_COVERAGE_RADIUS_KM ? current : DEFAULT_COVERAGE_RADIUS_KM,
+    );
+    setCoverageError(null);
+  };
+
+  const handleCoverageDeactivate = () => {
+    setCoverageEnabled(false);
+    setCoverageRadiusKm(MIN_COVERAGE_RADIUS_KM);
+    setCoverageError(null);
+  };
+
+  const handleCoverageRadiusChange = (radiusKm: number) => {
+    setCoverageRadiusKm(radiusKm);
+    setCoverageError(null);
+  };
+
+  const handlePhotoChange = (event: ChangeEvent<HTMLInputElement>) => {    const file = event.target.files?.[0] ?? null;
     clearError('photo');
     if (!file) {
       setPhotoFile(null);
@@ -712,6 +758,42 @@ export function OnboardingWizard({
     </div>
   );
 
+  const renderCoverage = () => (
+    <div className="space-y-6">
+      <div>
+        <span className="inline-flex items-center gap-2 rounded-full bg-brand-blue-tint px-3 py-1 text-xs font-bold text-brand-blue">
+          <MapPin size={14} aria-hidden="true" />
+          Tu zona de trabajo
+        </span>
+        <h2
+          ref={headingRef}
+          id="onboarding-step-title"
+          tabIndex={-1}
+          className="mt-4 font-heading text-2xl font-bold text-brand-ink outline-none sm:text-3xl"
+        >
+          Zona de cobertura
+        </h2>
+        <p className="mt-2 text-sm leading-6 text-brand-muted">
+          Activá tu zona para aparecer en las búsquedas de clientes cercanos. Podés
+          configurarla más adelante desde tu perfil.
+        </p>
+      </div>
+
+      <CoverageRadiusSection
+        enabled={coverageEnabled}
+        latitude={coverageLatitude}
+        longitude={coverageLongitude}
+        radiusKm={coverageRadiusKm}
+        onRadiusChange={handleCoverageRadiusChange}
+        onLocationCaptured={handleCoverageCaptured}
+        onDeactivate={handleCoverageDeactivate}
+        error={coverageError}
+        onError={setCoverageError}
+        busy={busy}
+      />
+    </div>
+  );
+
   const renderCurrentStep = () => {
     if (isLoadingProfile && !profile) {
       return (
@@ -786,6 +868,8 @@ export function OnboardingWizard({
         return renderPhoto();
       case 4:
         return renderProfessionalData();
+      case 5:
+        return renderCoverage();
       default:
         return null;
     }

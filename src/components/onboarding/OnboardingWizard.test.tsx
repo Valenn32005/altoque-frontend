@@ -1,8 +1,36 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { OnboardingWizard } from './OnboardingWizard';
 import type { OnboardingProfileSummary, OnboardingTradesState } from '../../types/onboarding';
+
+const mocks = vi.hoisted(() => ({
+  geolocation: {
+    latitude: null as number | null,
+    longitude: null as number | null,
+    accuracy: null as number | null,
+    isLoading: false,
+    error: null as string | null,
+    isSupported: true,
+    requestLocation: vi.fn(),
+    clearError: vi.fn(),
+  },
+  locationSync: {
+    status: 'idle' as const,
+    lastSyncedAt: null as number | null,
+    sync: vi.fn(async () => true),
+  },
+}));
+
+vi.mock('../../hooks/useGeolocation', () => ({
+  useGeolocation: () => mocks.geolocation,
+}));
+
+vi.mock('../../hooks/useProfessionalLocationSync', () => ({
+  PROFESSIONAL_LOCATION_SYNC_INTERVAL_MS: 5 * 60 * 1000,
+  useProfessionalLocationSync: () => mocks.locationSync,
+}));
+
 
 const CLIENT_PROFILE: OnboardingProfileSummary = {
   fullName: 'Carlos Gómez',
@@ -61,6 +89,15 @@ describe('OnboardingWizard', () => {
       configurable: true,
       writable: true,
       value: vi.fn(),
+    });
+    mocks.geolocation.isLoading = false;
+    mocks.geolocation.error = null;
+    mocks.geolocation.isSupported = true;
+    mocks.geolocation.requestLocation.mockReset();
+    mocks.geolocation.requestLocation.mockResolvedValue({
+      latitude: -34.6037,
+      longitude: -58.3816,
+      accuracy: 10,
     });
   });
 
@@ -170,6 +207,22 @@ describe('OnboardingWizard', () => {
     expect(screen.queryByLabelText(/Zona de cobertura/)).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('checkbox', { name: 'Electricidad' }));
+    await user.click(screen.getByRole('button', { name: /Continuar/i }));
+
+    // Paso nuevo: zona de cobertura con toggle (opcional para finalizar).
+    expect(
+      screen.getByRole('heading', { name: 'Zona de cobertura' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Paso 5 de 5')).toBeInTheDocument();
+    const toggle = screen.getByLabelText(/Zona de cobertura activa/i);
+    expect(toggle).not.toBeChecked();
+    expect(screen.getByLabelText('Radio de cobertura (km)')).toBeDisabled();
+    // Los elementos manuales/técnicos no existen en el borrador del wizard.
+    expect(screen.queryByRole('button', { name: /Obtener mi ubicación actual/i })).not.toBeInTheDocument();
+    expect(screen.queryByText('Latitud')).not.toBeInTheDocument();
+    expect(screen.queryByText('Longitud')).not.toBeInTheDocument();
+
+    // Sin activar la zona, el submit no lleva cobertura.
     await user.click(screen.getByRole('button', { name: /Finalizar onboarding/i }));
 
     await waitFor(() => {
@@ -178,6 +231,7 @@ describe('OnboardingWizard', () => {
           fullName: 'Mariano Rodríguez',
           tradeCodes: ['electricidad'],
           photoFile: file,
+          coverage: null,
         }),
       );
     });
@@ -219,6 +273,11 @@ describe('OnboardingWizard', () => {
     ).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: 'Electricidad' })).toBeChecked();
 
+    await user.click(screen.getByRole('button', { name: /Continuar/i }));
+    expect(
+      screen.getByRole('heading', { name: 'Zona de cobertura' }),
+    ).toBeInTheDocument();
+
     await user.click(screen.getByRole('button', { name: /Finalizar onboarding/i }));
 
     await waitFor(() => {
@@ -227,6 +286,7 @@ describe('OnboardingWizard', () => {
           fullName: 'Mariano Rodríguez',
           tradeCodes: null,
           photoFile: null,
+          coverage: null,
         }),
       );
     });
@@ -245,5 +305,163 @@ describe('OnboardingWizard', () => {
     expect(screen.getByText('No pudimos cargar tu perfil')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Reintentar/i }));
     expect(onRetryProfile).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('OnboardingWizard - paso de zona de cobertura (profesional)', () => {
+  beforeEach(() => {
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      writable: true,
+      value: vi.fn(() => 'blob:foto-prueba'),
+    });
+    Object.defineProperty(URL, 'revokeObjectURL', {
+      configurable: true,
+      writable: true,
+      value: vi.fn(),
+    });
+    mocks.geolocation.isLoading = false;
+    mocks.geolocation.error = null;
+    mocks.geolocation.isSupported = true;
+    mocks.geolocation.requestLocation.mockReset();
+    mocks.geolocation.requestLocation.mockResolvedValue({
+      latitude: -34.6037,
+      longitude: -58.3816,
+      accuracy: 10,
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  async function avanzarHastaPasoCobertura(toggleCoverage: boolean) {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn(async () => true);
+    const onFinished = vi.fn();
+
+    render(
+      <OnboardingWizard
+        role="PROFESSIONAL"
+        profile={{
+          fullName: 'Mariano Rodríguez',
+          phone: null,
+          photoUrl: '/uploads/foto-mariano.jpg',
+          tradeNames: ['Electricidad'],
+          tradeCodes: ['electricidad'],
+        }}
+        isLoadingProfile={false}
+        loadError={null}
+        onRetryProfile={vi.fn()}
+        tradesState={PROFESSIONAL_TRADES}
+        isSubmitting={false}
+        submitError={null}
+        onSubmit={onSubmit}
+        onFinished={onFinished}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: /Acepto y continuar/i }));
+    await user.click(screen.getByRole('button', { name: /Continuar/i }));
+    await user.click(screen.getByRole('button', { name: /Continuar/i }));
+
+    // Oficios ya precargados: Continuar sin reseleccionar.
+    await user.click(screen.getByRole('button', { name: /Continuar/i }));
+    expect(
+      screen.getByRole('heading', { name: 'Zona de cobertura' }),
+    ).toBeInTheDocument();
+
+    if (toggleCoverage) {
+      await user.click(screen.getByLabelText(/Zona de cobertura activa/i));
+    }
+
+    return { user, onSubmit, onFinished };
+  }
+
+  it('al activar el toggle pide la ubicación del navegador, habilita el slider y envía la cobertura en el submit', async () => {
+    const { user, onSubmit, onFinished } = await avanzarHastaPasoCobertura(true);
+
+    // Permiso del navegador pedido automáticamente por el toggle.
+    expect(mocks.geolocation.requestLocation).toHaveBeenCalledTimes(1);
+    expect(screen.getByLabelText(/Zona de cobertura activa/i)).toBeChecked();
+
+    const slider = screen.getByLabelText('Radio de cobertura (km)') as HTMLInputElement;
+    expect(slider).not.toBeDisabled();
+    expect(slider).toHaveValue('10');
+    expect(screen.getByText('10 km')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Finalizar onboarding/i }));
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          coverage: {
+            latitude: -34.6037,
+            longitude: -58.3816,
+            radiusKm: 10,
+          },
+        }),
+      );
+    });
+    await waitFor(() => expect(onFinished).toHaveBeenCalledTimes(1));
+  });
+
+  it('respeta el radio que el usuario mueve en el slider', async () => {
+    const { user, onSubmit } = await avanzarHastaPasoCobertura(true);
+
+    fireEvent.change(screen.getByLabelText('Radio de cobertura (km)'), {
+      target: { value: '45' },
+    });
+    expect(screen.getByText('45 km')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Finalizar onboarding/i }));
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          coverage: {
+            latitude: -34.6037,
+            longitude: -58.3816,
+            radiusKm: 45,
+          },
+        }),
+      );
+    });
+  });
+
+  it('al apagar el toggle: slider inhabilitado en 0 km y submit sin cobertura', async () => {
+    const { user, onSubmit } = await avanzarHastaPasoCobertura(true);
+
+    const toggle = screen.getByLabelText(/Zona de cobertura activa/i);
+    await user.click(toggle); // apagar
+
+    expect(toggle).not.toBeChecked();
+    const slider = screen.getByLabelText('Radio de cobertura (km)') as HTMLInputElement;
+    expect(slider).toBeDisabled();
+    expect(slider).toHaveValue('0');
+    expect(screen.getByText('0 km')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Finalizar onboarding/i }));
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ coverage: null }),
+      );
+    });
+  });
+
+  it('no activa la zona cuando el permiso del navegador es denegado', async () => {
+    const { onSubmit } = await avanzarHastaPasoCobertura(false);
+
+    mocks.geolocation.error = 'No autorizaste el acceso a tu ubicación.';
+    mocks.geolocation.requestLocation.mockResolvedValue(null);
+
+    const toggle = screen.getByLabelText(/Zona de cobertura activa/i);
+    await userEvent.setup().click(toggle);
+
+    expect(toggle).not.toBeChecked();
+    expect(
+      await screen.findByText('No autorizaste el acceso a tu ubicación.'),
+    ).toBeInTheDocument();
   });
 });

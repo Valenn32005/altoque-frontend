@@ -5,6 +5,33 @@ import { OnboardingFlow } from './OnboardingFlow';
 import { onboardingService } from '../../services/onboardingService';
 
 const mocks = vi.hoisted(() => ({
+  geolocation: {
+    latitude: null as number | null,
+    longitude: null as number | null,
+    accuracy: null as number | null,
+    isLoading: false,
+    error: null as string | null,
+    isSupported: true,
+    requestLocation: vi.fn(),
+    clearError: vi.fn(),
+  },
+  locationSync: {
+    status: 'idle' as const,
+    lastSyncedAt: null as number | null,
+    sync: vi.fn(async () => true),
+  },
+}));
+
+vi.mock('../../hooks/useGeolocation', () => ({
+  useGeolocation: () => mocks.geolocation,
+}));
+
+vi.mock('../../hooks/useProfessionalLocationSync', () => ({
+  PROFESSIONAL_LOCATION_SYNC_INTERVAL_MS: 5 * 60 * 1000,
+  useProfessionalLocationSync: () => mocks.locationSync,
+}));
+
+const flowMocks = vi.hoisted(() => ({
   updateProfile: vi.fn(async () => true),
   uploadPhoto: vi.fn(async () => true),
   refetch: vi.fn(async () => undefined),
@@ -29,9 +56,9 @@ vi.mock('../../hooks/useMyClientProfile', () => ({
     isSubmitting: false,
     errorMessage: null,
     successMessage: null,
-    updateProfile: mocks.updateProfile,
-    uploadPhoto: mocks.uploadPhoto,
-    refetch: mocks.refetch,
+    updateProfile: flowMocks.updateProfile,
+    uploadPhoto: flowMocks.uploadPhoto,
+    refetch: flowMocks.refetch,
     clearMessages: vi.fn(),
   }),
 }));
@@ -55,9 +82,9 @@ vi.mock('../../hooks/useMyProfessionalProfile', () => ({
     isSubmitting: false,
     errorMessage: null,
     successMessage: null,
-    updateProfile: mocks.updateProfile,
-    uploadPhoto: mocks.uploadPhoto,
-    refetch: mocks.refetch,
+    updateProfile: flowMocks.updateProfile,
+    uploadPhoto: flowMocks.uploadPhoto,
+    refetch: flowMocks.refetch,
     clearMessages: vi.fn(),
   }),
 }));
@@ -81,11 +108,20 @@ const mockCompleteOnboarding = vi.mocked(onboardingService.completeOnboarding);
 
 describe('OnboardingFlow', () => {
   beforeEach(() => {
-    mocks.updateProfile.mockClear();
-    mocks.uploadPhoto.mockClear();
-    mocks.refetch.mockClear();
+    flowMocks.updateProfile.mockClear();
+    flowMocks.uploadPhoto.mockClear();
+    flowMocks.refetch.mockClear();
     mockCompleteOnboarding.mockReset();
     mockCompleteOnboarding.mockResolvedValue({ profileCompleted: true });
+    mocks.geolocation.isLoading = false;
+    mocks.geolocation.error = null;
+    mocks.geolocation.isSupported = true;
+    mocks.geolocation.requestLocation.mockReset();
+    mocks.geolocation.requestLocation.mockResolvedValue({
+      latitude: -34.6037,
+      longitude: -58.3816,
+      accuracy: 10,
+    });
   });
 
   it('persiste los datos del cliente y finaliza contra el backend antes de cerrar', async () => {
@@ -98,12 +134,12 @@ describe('OnboardingFlow', () => {
     await user.click(screen.getByRole('button', { name: /^Finalizar$/i }));
 
     await waitFor(() =>
-      expect(mocks.updateProfile).toHaveBeenCalledWith({
+      expect(flowMocks.updateProfile).toHaveBeenCalledWith({
         full_name: 'Ana Cliente',
         phone: '+541155554444',
       }),
     );
-    expect(mocks.uploadPhoto).not.toHaveBeenCalled();
+    expect(flowMocks.uploadPhoto).not.toHaveBeenCalled();
     expect(mockCompleteOnboarding).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(onFinished).toHaveBeenCalledTimes(1));
   });
@@ -116,15 +152,50 @@ describe('OnboardingFlow', () => {
     await user.click(screen.getByRole('button', { name: /Acepto y continuar/i }));
     await user.click(screen.getByRole('button', { name: /Continuar/i }));
     await user.click(screen.getByRole('button', { name: /Continuar/i }));
+    await user.click(screen.getByRole('button', { name: /Continuar/i }));
+
+    // Paso 5: zona de cobertura sin activar → el PATCH no lleva cobertura.
+    expect(
+      screen.getByRole('heading', { name: 'Zona de cobertura' }),
+    ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Finalizar onboarding/i }));
 
     await waitFor(() =>
-      expect(mocks.updateProfile).toHaveBeenCalledWith({
+      expect(flowMocks.updateProfile).toHaveBeenCalledWith({
         full_name: 'Mariano Profesional',
         phone: null,
       }),
     );
-    expect(mocks.uploadPhoto).not.toHaveBeenCalled();
+    expect(flowMocks.uploadPhoto).not.toHaveBeenCalled();
+    expect(mockCompleteOnboarding).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(onFinished).toHaveBeenCalledTimes(1));
+  });
+
+  it('persiste la zona de cobertura capturada con el toggle en el PATCH del perfil', async () => {
+    const user = userEvent.setup();
+    const onFinished = vi.fn();
+    render(<OnboardingFlow role="PROFESSIONAL" onFinished={onFinished} />);
+
+    await user.click(screen.getByRole('button', { name: /Acepto y continuar/i }));
+    await user.click(screen.getByRole('button', { name: /Continuar/i }));
+    await user.click(screen.getByRole('button', { name: /Continuar/i }));
+    await user.click(screen.getByRole('button', { name: /Continuar/i }));
+
+    await user.click(screen.getByLabelText(/Zona de cobertura activa/i));
+    expect(mocks.geolocation.requestLocation).toHaveBeenCalledTimes(1);
+    expect(screen.getByLabelText('Radio de cobertura (km)')).toHaveValue('10');
+
+    await user.click(screen.getByRole('button', { name: /Finalizar onboarding/i }));
+
+    await waitFor(() =>
+      expect(flowMocks.updateProfile).toHaveBeenCalledWith({
+        full_name: 'Mariano Profesional',
+        phone: null,
+        coverage_latitude: -34.6037,
+        coverage_longitude: -58.3816,
+        coverage_radius_km: 10,
+      }),
+    );
     expect(mockCompleteOnboarding).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(onFinished).toHaveBeenCalledTimes(1));
   });

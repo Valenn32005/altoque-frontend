@@ -6,6 +6,39 @@ import { ProfessionalProfileEditForm } from './ProfessionalProfileEditForm';
 import type { UseMyProfessionalProfileResult } from '../../../hooks/useMyProfessionalProfile';
 import type { ProfessionalProfileOwnResponse } from '../../../types/professional';
 
+const mocks = vi.hoisted(() => ({
+  /** Mock del hook de geolocalización que consume CoverageRadiusSection. */
+  geolocation: {
+    latitude: null as number | null,
+    longitude: null as number | null,
+    accuracy: null as number | null,
+    isLoading: false,
+    error: null as string | null,
+    isSupported: true,
+    requestLocation: vi.fn(),
+    clearError: vi.fn(),
+  },
+  /** Mock del hook de tracking para espiar cómo se arma la sección. */
+  locationSync: {
+    status: 'idle' as const,
+    lastSyncedAt: null as number | null,
+    sync: vi.fn(async () => true),
+  },
+  useProfessionalLocationSync: vi.fn(),
+}));
+
+vi.mock('../../../hooks/useGeolocation', () => ({
+  useGeolocation: () => mocks.geolocation,
+}));
+
+vi.mock('../../../hooks/useProfessionalLocationSync', () => ({
+  PROFESSIONAL_LOCATION_SYNC_INTERVAL_MS: 5 * 60 * 1000,
+  useProfessionalLocationSync: (options: unknown) => {
+    mocks.useProfessionalLocationSync(options);
+    return mocks.locationSync;
+  },
+}));
+
 const mockAuthUser = {
   id: 201,
   fullName: 'Esteban Quito',
@@ -94,6 +127,16 @@ function createImageFile(
 describe('ProfessionalProfileEditForm', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.geolocation.isLoading = false;
+    mocks.geolocation.error = null;
+    mocks.geolocation.isSupported = true;
+    mocks.geolocation.requestLocation.mockReset();
+    mocks.geolocation.requestLocation.mockResolvedValue({
+      latitude: -34.6037,
+      longitude: -58.3816,
+      accuracy: 10,
+    });
+    mocks.useProfessionalLocationSync.mockReset();
   });
 
   it('renderiza el formulario con los datos iniciales del perfil y el email en solo lectura', () => {
@@ -438,9 +481,19 @@ describe('ProfessionalProfileEditForm', () => {
   });
 });
 
-describe('ProfessionalProfileEditForm - radio de cobertura', () => {
+describe('ProfessionalProfileEditForm - zona de cobertura', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.geolocation.isLoading = false;
+    mocks.geolocation.error = null;
+    mocks.geolocation.isSupported = true;
+    mocks.geolocation.requestLocation.mockReset();
+    mocks.geolocation.requestLocation.mockResolvedValue({
+      latitude: -34.6037,
+      longitude: -58.3816,
+      accuracy: 10,
+    });
+    mocks.useProfessionalLocationSync.mockReset();
   });
 
   const profileWithCoverage = (
@@ -453,7 +506,7 @@ describe('ProfessionalProfileEditForm - radio de cobertura', () => {
     ...overrides,
   });
 
-  it('precarga el valor guardado del radio y ya no muestra el campo de zona textual', () => {
+  it('muestra el toggle activo con el radio guardado y sin capturas manuales ni coordenadas crudas', () => {
     const hook = createMockHook({ profile: profileWithCoverage() });
 
     render(
@@ -462,14 +515,28 @@ describe('ProfessionalProfileEditForm - radio de cobertura', () => {
       </MemoryRouter>,
     );
 
+    expect(screen.getByLabelText(/Zona de cobertura activa/i)).toBeChecked();
+    expect(screen.getByText('Activa')).toBeInTheDocument();
+
     const slider = screen.getByLabelText('Radio de cobertura (km)') as HTMLInputElement;
     expect(slider).toHaveAttribute('type', 'range');
     expect(slider).toHaveValue('12');
+    expect(slider).not.toBeDisabled();
     expect(screen.getByText('12 km')).toBeInTheDocument();
 
-    // La zona en texto ya no existe en el formulario.
+    // Los elementos manuales/técnicos ya no existen.
+    expect(screen.queryByRole('button', { name: /Obtener mi ubicación actual/i })).not.toBeInTheDocument();
+    expect(screen.queryByText('Latitud')).not.toBeInTheDocument();
+    expect(screen.queryByText('Longitud')).not.toBeInTheDocument();
+    // La zona descriptiva en texto sigue sin existir.
     expect(screen.queryByLabelText(/Zona descriptiva/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Palermo, CABA/i)).not.toBeInTheDocument();
+
+    // El tracking pasivo arranca ligado al toggle activo.
+    expect(mocks.useProfessionalLocationSync).toHaveBeenCalledWith({
+      enabled: true,
+      intervalEnabled: true,
+    });
   });
 
   it('usa 10 km por defecto cuando el perfil no tiene radio guardado', () => {
@@ -570,38 +637,11 @@ describe('ProfessionalProfileEditForm - radio de cobertura', () => {
     });
   });
 
-  it('exige ubicación capturada antes de enviar un radio configurado', async () => {
+  it('no envía el radio si el toggle activo queda sin tocar (conserva su valor actual)', async () => {
     const user = userEvent.setup();
     const updateProfileMock = vi.fn().mockResolvedValue(true);
     const hook = createMockHook({
-      profile: profileWithCoverage({ coverageLatitude: null, coverageLongitude: null }),
-      updateProfile: updateProfileMock,
-    });
-
-    render(
-      <MemoryRouter>
-        <ProfessionalProfileEditForm hook={hook} />
-      </MemoryRouter>,
-    );
-
-    const slider = screen.getByLabelText('Radio de cobertura (km)');
-    fireEvent.change(slider, { target: { value: '30' } });
-
-    await user.click(screen.getByRole('button', { name: /Guardar cambios/i }));
-
-    expect(
-      await screen.findAllByText(
-        'Para definir el radio de cobertura primero capturá tu ubicación actual.',
-      ),
-    ).toHaveLength(2);
-    expect(updateProfileMock).not.toHaveBeenCalled();
-  });
-
-  it('no envía el radio si el usuario no tocó el slider (conserva null = sin límite)', async () => {
-    const user = userEvent.setup();
-    const updateProfileMock = vi.fn().mockResolvedValue(true);
-    const hook = createMockHook({
-      profile: profileWithCoverage({ coverageRadiusKm: null, coverageLatitude: null, coverageLongitude: null }),
+      profile: profileWithCoverage(),
       updateProfile: updateProfileMock,
     });
 
@@ -617,5 +657,213 @@ describe('ProfessionalProfileEditForm - radio de cobertura', () => {
       expect(updateProfileMock).toHaveBeenCalled();
     });
     expect(updateProfileMock.mock.calls[0][0]).not.toHaveProperty('coverage_radius_km');
+    // Sin tocar nada, las coordenadas del perfil se reenvían como centro.
+    expect(updateProfileMock.mock.calls[0][0]).toMatchObject({
+      coverage_latitude: -34.6037,
+      coverage_longitude: -58.3816,
+    });
+  });
+
+  it('apaga el toggle: slider inhabilitado en 0 km y PATCH con radio 0', async () => {
+    const user = userEvent.setup();
+    const updateProfileMock = vi.fn().mockResolvedValue(true);
+    const hook = createMockHook({
+      profile: profileWithCoverage(),
+      updateProfile: updateProfileMock,
+    });
+
+    render(
+      <MemoryRouter>
+        <ProfessionalProfileEditForm hook={hook} />
+      </MemoryRouter>,
+    );
+
+    const toggle = screen.getByLabelText(/Zona de cobertura activa/i);
+    await user.click(toggle);
+    expect(toggle).not.toBeChecked();
+    expect(screen.getByText('Inactiva')).toBeInTheDocument();
+
+    const slider = screen.getByLabelText('Radio de cobertura (km)') as HTMLInputElement;
+    expect(slider).toBeDisabled();
+    expect(slider).toHaveValue('0');
+    expect(screen.getByText('0 km')).toBeInTheDocument();
+
+    // El tracking quedó pausado al desactivar la zona.
+    expect(mocks.useProfessionalLocationSync).toHaveBeenLastCalledWith({
+      enabled: false,
+      intervalEnabled: false,
+    });
+
+    await user.click(screen.getByRole('button', { name: /Guardar cambios/i }));
+
+    await waitFor(() => {
+      expect(updateProfileMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          coverage_radius_km: 0,
+          coverage_latitude: -34.6037,
+          coverage_longitude: -58.3816,
+        }),
+      );
+    });
+  });
+
+  it('activa el toggle: pide geolocalización sin clics extra, habilita el slider y arranca el tracking', async () => {
+    const user = userEvent.setup();
+    const updateProfileMock = vi.fn().mockResolvedValue(true);
+    const hook = createMockHook({
+      profile: profileWithCoverage({ coverageRadiusKm: null, coverageLatitude: null, coverageLongitude: null }),
+      updateProfile: updateProfileMock,
+    });
+
+    render(
+      <MemoryRouter>
+        <ProfessionalProfileEditForm hook={hook} />
+      </MemoryRouter>,
+    );
+
+    const toggle = screen.getByLabelText(/Zona de cobertura activa/i);
+    const slider = screen.getByLabelText('Radio de cobertura (km)') as HTMLInputElement;
+    expect(slider).toBeDisabled();
+
+    await user.click(toggle);
+
+    // Permiso del navegador solicitado automáticamente por el toggle.
+    expect(mocks.geolocation.requestLocation).toHaveBeenCalledTimes(1);
+    expect(toggle).toBeChecked();
+    expect(screen.getByText('Activa')).toBeInTheDocument();
+
+    const enabledSlider = screen.getByLabelText('Radio de cobertura (km)') as HTMLInputElement;
+    expect(enabledSlider).not.toBeDisabled();
+    expect(enabledSlider).toHaveValue('10');
+    expect(screen.getByText('10 km')).toBeInTheDocument();
+
+    // El tracking arranca con la zona activa y fuerza el primer envío.
+    expect(mocks.useProfessionalLocationSync).toHaveBeenLastCalledWith({
+      enabled: true,
+      intervalEnabled: true,
+    });
+    expect(mocks.locationSync.sync).toHaveBeenCalledWith(true);
+
+    await user.click(screen.getByRole('button', { name: /Guardar cambios/i }));
+
+    await waitFor(() => {
+      expect(updateProfileMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          coverage_latitude: -34.6037,
+          coverage_longitude: -58.3816,
+          coverage_radius_km: 10,
+        }),
+      );
+    });
+  });
+
+  it('mantiene el radio previo del perfil si es mayor a 0 al reactivar la zona', async () => {
+    const user = userEvent.setup();
+    const hook = createMockHook({ profile: profileWithCoverage() });
+
+    render(
+      <MemoryRouter>
+        <ProfessionalProfileEditForm hook={hook} />
+      </MemoryRouter>,
+    );
+
+    const toggle = screen.getByLabelText(/Zona de cobertura activa/i);
+    await user.click(toggle); // apagar
+    await user.click(toggle); // reactivar
+
+    const slider = screen.getByLabelText('Radio de cobertura (km)') as HTMLInputElement;
+    expect(slider).toHaveValue('10'); // el radio de 12 se había puesto en 0 al apagar
+    expect(mocks.geolocation.requestLocation).toHaveBeenCalledTimes(1);
+  });
+
+  it('no activa la zona si el permiso del navegador falla y muestra la explicación', async () => {
+    const user = userEvent.setup();
+    const updateProfileMock = vi.fn().mockResolvedValue(true);
+    const hook = createMockHook({
+      profile: profileWithCoverage({ coverageLatitude: null, coverageLongitude: null }),
+      updateProfile: updateProfileMock,
+    });
+
+    render(
+      <MemoryRouter>
+        <ProfessionalProfileEditForm hook={hook} />
+      </MemoryRouter>,
+    );
+
+    mocks.geolocation.error = 'No autorizaste el acceso a tu ubicación.';
+    mocks.geolocation.requestLocation.mockResolvedValue(null);
+
+    const toggle = screen.getByLabelText(/Zona de cobertura activa/i);
+    await user.click(toggle);
+
+    expect(toggle).not.toBeChecked();
+    expect(
+      await screen.findByText('No autorizaste el acceso a tu ubicación.'),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Guardar cambios/i }));
+    await waitFor(() => {
+      expect(updateProfileMock).toHaveBeenCalled();
+    });
+    expect(updateProfileMock.mock.calls[0][0]).not.toHaveProperty('coverage_latitude');
+    expect(updateProfileMock.mock.calls[0][0]).not.toHaveProperty('coverage_longitude');
+    expect(updateProfileMock.mock.calls[0][0]).not.toHaveProperty('coverage_radius_km');
+  });
+
+  it('no activa la zona si el navegador no soporta geolocalización', async () => {
+    const user = userEvent.setup();
+    const hook = createMockHook({
+      profile: profileWithCoverage({ coverageLatitude: null, coverageLongitude: null }),
+    });
+
+    render(
+      <MemoryRouter>
+        <ProfessionalProfileEditForm hook={hook} />
+      </MemoryRouter>,
+    );
+
+    mocks.geolocation.isSupported = false;
+
+    const toggle = screen.getByLabelText(/Zona de cobertura activa/i);
+    await user.click(toggle);
+
+    expect(mocks.geolocation.requestLocation).not.toHaveBeenCalled();
+    expect(
+      await screen.findByText(
+        'Tu navegador no soporta geolocalización. Configurá tu zona desde un dispositivo con GPS o con un navegador compatible.',
+      ),
+    ).toBeInTheDocument();
+    expect(toggle).not.toBeChecked();
+  });
+
+  it('no envía nada de cobertura cuando el profile no tiene zona y el toggle queda apagado', async () => {
+    const user = userEvent.setup();
+    const updateProfileMock = vi.fn().mockResolvedValue(true);
+    const hook = createMockHook({
+      profile: profileWithCoverage({ coverageRadiusKm: null, coverageLatitude: null, coverageLongitude: null }),
+      updateProfile: updateProfileMock,
+    });
+
+    render(
+      <MemoryRouter>
+        <ProfessionalProfileEditForm hook={hook} />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByLabelText('Radio de cobertura (km)')).toBeDisabled();
+    expect(mocks.useProfessionalLocationSync).toHaveBeenCalledWith({
+      enabled: false,
+      intervalEnabled: false,
+    });
+
+    await user.click(screen.getByRole('button', { name: /Guardar cambios/i }));
+
+    await waitFor(() => {
+      expect(updateProfileMock).toHaveBeenCalled();
+    });
+    const payload = updateProfileMock.mock.calls[0][0];
+    expect(payload).not.toHaveProperty('coverage_latitude');
+    expect(payload).not.toHaveProperty('coverage_longitude');
+    expect(payload).not.toHaveProperty('coverage_radius_km');
   });
 });

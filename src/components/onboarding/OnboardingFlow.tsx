@@ -156,6 +156,14 @@ function ProfessionalOnboardingFlow({ onFinished }: Pick<OnboardingFlowProps, 'o
           // Si el usuario no tocó la selección, se omite `trades` y el backend
           // conserva los oficios definidos durante el registro.
           ...(values.tradeCodes !== null ? { trades: values.tradeCodes } : {}),
+          // Zona de cobertura capturada en el paso 5 (solo activada → se envía).
+          ...(values.coverage !== null
+            ? {
+                coverage_latitude: values.coverage.latitude,
+                coverage_longitude: values.coverage.longitude,
+                coverage_radius_km: values.coverage.radiusKm,
+              }
+            : {}),
         });
         if (!profileUpdated) {
           return false;

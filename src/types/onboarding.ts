@@ -22,6 +22,19 @@ export interface OnboardingSubmission {
   readonly photoFile: File | null;
   /** `null` cuando el profesional no modificó los oficios ya registrados. */
   readonly tradeCodes: readonly string[] | null;
+  /**
+   * Zona de cobertura activada durante el onboarding del profesional,
+   * persistida vía PATCH del perfil. `null` cuando quedó inactiva y no hay
+   * configuración que guardar.
+   */
+  readonly coverage: OnboardingCoverage | null;
+}
+
+/** Cobertura capturada en el paso "Zona de cobertura" del onboarding. */
+export interface OnboardingCoverage {
+  readonly latitude: number;
+  readonly longitude: number;
+  readonly radiusKm: number;
 }
 
 /** Contrato mínimo del servicio de finalización. */

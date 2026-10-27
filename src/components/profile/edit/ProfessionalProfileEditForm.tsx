@@ -1,7 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useInRouterContext } from 'react-router-dom';
 import { useAuth } from '../../../hooks/useAuth';
-import { useGeolocation } from '../../../hooks/useGeolocation';
+import {
+  CoverageRadiusSection,
+  DEFAULT_COVERAGE_RADIUS_KM,
+  MAX_COVERAGE_RADIUS_KM,
+  MIN_COVERAGE_RADIUS_KM,
+} from '../CoverageRadiusSection';
 import {
   useMyProfessionalProfile,
   type UseMyProfessionalProfileResult,
@@ -33,11 +38,8 @@ export interface ProfessionalProfileEditFormProps {
   onCancel?: () => void;
 }
 
-/** Valor por defecto del radio de cobertura en km cuando el perfil no tiene uno guardado. */
-export const DEFAULT_COVERAGE_RADIUS_KM = 10;
-/** Límites del rango de cobertura expresado en kilómetros. */
-export const MIN_COVERAGE_RADIUS_KM = 0;
-export const MAX_COVERAGE_RADIUS_KM = 100;
+/** Límites del rango de cobertura: ver {@link CoverageRadiusSection} (DEFAULT/MIN/MAX se reexportan desde ahí). */
+export { DEFAULT_COVERAGE_RADIUS_KM, MAX_COVERAGE_RADIUS_KM, MIN_COVERAGE_RADIUS_KM };
 
 function getInitials(fullName: string): string {
   return (
@@ -98,15 +100,17 @@ export function ProfessionalProfileEditForm({
   const [phone, setPhone] = useState('');
   const [active, setActive] = useState(true);
 
-  // US 19A refactor: cobertura geográfica con radio en km (0 a 100)
+  // US 19A refactor: cobertura geográfica con radio en km (0 a 100), gobernada
+  // por el toggle "Zona de cobertura activa". La captura de ubicación ocurre
+  // al activar el toggle; el usuario nunca ve coordenadas crudas.
+  const [coverageEnabled, setCoverageEnabled] = useState(false);
   const [coverageLatitude, setCoverageLatitude] = useState<number | null>(null);
   const [coverageLongitude, setCoverageLongitude] = useState<number | null>(null);
   const [coverageRadiusKm, setCoverageRadiusKm] = useState<number>(DEFAULT_COVERAGE_RADIUS_KM);
-  // El radio solo se envía si el usuario movió el slider: sin tocar el control,
-  // un profesional sin radio configurado conserva su valor actual en el backend.
+  // El radio solo se envía si el usuario movió el slider o cambió el toggle:
+  // sin tocar los controles, el profesional conserva su valor actual en el backend.
   const [radiusTouched, setRadiusTouched] = useState(false);
   const [coverageError, setCoverageError] = useState<string | null>(null);
-  const geolocation = useGeolocation();
 
   // Foto de perfil: archivo seleccionado, vista previa local y error de validación
   const [photoFile, setPhotoFile] = useState<File | null>(null);
@@ -140,6 +144,10 @@ export function ProfessionalProfileEditForm({
         profile.coverageRadiusKm != null
           ? profile.coverageRadiusKm
           : DEFAULT_COVERAGE_RADIUS_KM,
+      );
+      // El toggle refleja si el perfil tiene zona de cobertura persistida.
+      setCoverageEnabled(
+        profile.coverageLatitude != null && profile.coverageLongitude != null,
       );
       setRadiusTouched(false);
       setPreviewError(false);
@@ -219,19 +227,33 @@ export function ProfessionalProfileEditForm({
     setGeneralError(null);
   };
 
-  const handleCaptureLocation = async () => {
+  // El toggle activó la sección: la sección ya capturó la ubicación y también
+  // inició el tracking pasivo; al contenedor le queda guardar el estado.
+  const handleCoverageCaptured = (latitude: number, longitude: number) => {
+    setCoverageLatitude(latitude);
+    setCoverageLongitude(longitude);
+    setCoverageEnabled(true);
+    setRadiusTouched(true);
+    // Si el radio quedó en 0 (zona apagada o sin configurar), al activar la
+    // zona se sugiere el radio por defecto para que la cobertura sea válida.
+    setCoverageRadiusKm((current) =>
+      current > MIN_COVERAGE_RADIUS_KM ? current : DEFAULT_COVERAGE_RADIUS_KM,
+    );
     setCoverageError(null);
-    const result = await geolocation.requestLocation();
-    if (result) {
-      setCoverageLatitude(result.latitude);
-      setCoverageLongitude(result.longitude);
-      setGeneralError(null);
-    }
+    setGeneralError(null);
   };
 
-  const handleCoverageRadiusChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const next = Number(event.target.value);
-    setCoverageRadiusKm(Number.isFinite(next) ? next : DEFAULT_COVERAGE_RADIUS_KM);
+  // El toggle se apagó: radio en 0 km (sin cobertura) y tracking pausado
+  // (la sección limpia su intervalo y deja de reportar ubicación).
+  const handleCoverageDeactivate = () => {
+    setCoverageEnabled(false);
+    setRadiusTouched(true);
+    setCoverageRadiusKm(MIN_COVERAGE_RADIUS_KM);
+    setCoverageError(null);
+  };
+
+  const handleCoverageRadiusChange = (radiusKm: number) => {
+    setCoverageRadiusKm(radiusKm);
     setRadiusTouched(true);
     setCoverageError(null);
   };
@@ -270,9 +292,10 @@ export function ProfessionalProfileEditForm({
     }
 
     const hasCoordinates = coverageLatitude !== null && coverageLongitude !== null;
-    if (radiusTouched && !hasCoordinates) {
-      const msg =
-        'Para definir el radio de cobertura primero capturá tu ubicación actual.';
+    // La zona activa exige tener centro capturado: el toggle garantiza la
+    // captura, así que este corta es una defensa contra estados incoherentes.
+    if (coverageEnabled && !hasCoordinates) {
+      const msg = 'Activá la zona de cobertura: necesitamos tu ubicación para fijar el radio de cobertura.';
       setCoverageError(msg);
       setGeneralError(msg);
       return;
@@ -316,15 +339,15 @@ export function ProfessionalProfileEditForm({
       full_name: fullName.trim(),
       phone: phone.trim(),
       active,
-      ...(capturedLatitude !== null && capturedLongitude !== null
+      ...(hasCoordinates
         ? {
             coverage_latitude: capturedLatitude,
             coverage_longitude: capturedLongitude,
           }
         : {}),
-      // El radio solo se envía si el usuario movió el slider: así un
-      // profesional sin radio configurado lo conserva (null = sin límite).
-      ...(radiusTouched && parsedRadius !== initialRegion
+      // El radio solo se envía si hubo un cambio real por slider o toggle: un
+      // profesional que no tocó la cobertura conserva su valor actual.
+      ...(hasCoordinates && radiusTouched && parsedRadius !== initialRegion
         ? { coverage_radius_km: parsedRadius }
         : {}),
     };
@@ -521,106 +544,21 @@ export function ProfessionalProfileEditForm({
           autoComplete="tel"
         />
 
-        {/* US 19A refactor: centro y radio de cobertura */}
-        <section
-          aria-labelledby="pro-coverage-title"
-          className="space-y-4 rounded-lg border border-gray-100 bg-gray-50/60 p-4"
-        >
-          <div>
-            <h3 id="pro-coverage-title" className="text-sm font-semibold text-gray-900">
-              Radio de cobertura
-            </h3>
-            <p className="mt-0.5 text-xs text-gray-500">
-              Capturá tu ubicación actual desde el navegador y definí tu radio de
-              atención en kilómetros.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleCaptureLocation}
-              isLoading={geolocation.isLoading}
-              disabled={isSubmitting || geolocation.isLoading || !geolocation.isSupported}
-            >
-              {geolocation.isLoading
-                ? 'Obteniendo ubicación...'
-                : 'Obtener mi ubicación actual'}
-            </Button>
-            {!geolocation.isSupported && (
-              <p className="text-xs font-medium text-amber-700">
-                Tu navegador no soporta geolocalización.
-              </p>
-            )}
-          </div>
-
-          {geolocation.error && (
-            <p role="alert" className="text-xs font-medium text-red-700">
-              {geolocation.error}
-            </p>
-          )}
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Input
-              id="pro-coverage-latitude"
-              label="Latitud"
-              value={
-                coverageLatitude !== null ? coverageLatitude.toFixed(6) : ''
-              }
-              readOnly
-              placeholder="Sin ubicación capturada"
-              helperText="Se completa automáticamente con la Geolocation API."
-            />
-            <Input
-              id="pro-coverage-longitude"
-              label="Longitud"
-              value={
-                coverageLongitude !== null ? coverageLongitude.toFixed(6) : ''
-              }
-              readOnly
-              placeholder="Sin ubicación capturada"
-              helperText="Se completa automáticamente con la Geolocation API."
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="pro-coverage-radius"
-              className="block text-sm font-medium text-gray-700"
-            >
-              Radio de cobertura (km)
-            </label>
-            <div className="mt-1 flex items-center gap-3">
-              <input
-                id="pro-coverage-radius"
-                type="range"
-                min={MIN_COVERAGE_RADIUS_KM}
-                max={MAX_COVERAGE_RADIUS_KM}
-                step={1}
-                value={coverageRadiusKm}
-                onChange={handleCoverageRadiusChange}
-                disabled={isSubmitting}
-                aria-describedby="pro-coverage-radius-value"
-                className="h-2 w-full cursor-pointer appearance-none rounded-full bg-gray-200 accent-blue-600 disabled:opacity-50"
-              />
-              <span
-                id="pro-coverage-radius-value"
-                className="min-w-14 text-right text-sm font-semibold tabular-nums text-gray-900"
-              >
-                {coverageRadiusKm} km
-              </span>
-            </div>
-            <p className="mt-1 text-xs text-gray-500">
-              Entre 0 y 100 km. Con 0 km no recibís solicitudes (sin cobertura).
-            </p>
-            {coverageError && (
-              <p role="alert" className="mt-1 text-xs font-medium text-red-700">
-                {coverageError}
-              </p>
-            )}
-          </div>
-        </section>
+        {/* US 19A refactor: toggle de zona de cobertura + slider de radio.
+            El switch activa el permiso del navegador y el tracking pasivo;
+            los inputs de Latitud/Longitud ya no se le muestran al usuario. */}
+        <CoverageRadiusSection
+          enabled={coverageEnabled}
+          latitude={coverageLatitude}
+          longitude={coverageLongitude}
+          radiusKm={coverageRadiusKm}
+          onRadiusChange={handleCoverageRadiusChange}
+          onLocationCaptured={handleCoverageCaptured}
+          onDeactivate={handleCoverageDeactivate}
+          error={coverageError}
+          onError={setCoverageError}
+          busy={isSubmitting}
+        />
 
         {/* Control interactivo de disponibilidad */}
         <div className="rounded-lg border border-gray-100 bg-gray-50/70 p-4">

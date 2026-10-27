@@ -137,3 +137,88 @@ describe('useProfessionalLocationSync (US 19B)', () => {
     expect(PROFESSIONAL_LOCATION_SYNC_INTERVAL_MS).toBe(300000);
   });
 });
+
+describe('useProfessionalLocationSync - opciones de tracking', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    window.sessionStorage.clear();
+    mockRequestLocation.mockResolvedValue({ latitude: -34.6037, longitude: -58.3816 });
+    mockUseAuth.mockReturnValue({ user: { role: 'PROFESSIONAL' } });
+    mockedUpdateMyLocation.mockResolvedValue(undefined);
+  });
+
+  it('con enabled: false no envía nada al montar (tracking pausado)', async () => {
+    const { result } = renderHook(() => useProfessionalLocationSync({ enabled: false }));
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(mockRequestLocation).not.toHaveBeenCalled();
+    expect(mockedUpdateMyLocation).not.toHaveBeenCalled();
+    expect(result.current.status).toBe('idle');
+  });
+
+  it('con enabled: false no envía nada incluso con intervalEnabled: true', async () => {
+    vi.useFakeTimers();
+    try {
+      renderHook(() =>
+        useProfessionalLocationSync({ enabled: false, intervalEnabled: true }),
+      );
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(PROFESSIONAL_LOCATION_SYNC_INTERVAL_MS * 3);
+      });
+
+      expect(mockRequestLocation).not.toHaveBeenCalled();
+      expect(mockedUpdateMyLocation).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('con intervalEnabled: true repite el envío pasivo cada 5 minutos', async () => {
+    vi.useFakeTimers();
+    try {
+      renderHook(() =>
+        useProfessionalLocationSync({ intervalEnabled: true }),
+      );
+
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(mockedUpdateMyLocation).toHaveBeenCalledTimes(1);
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(PROFESSIONAL_LOCATION_SYNC_INTERVAL_MS + 1);
+      });
+      expect(mockedUpdateMyLocation).toHaveBeenCalledTimes(2);
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(PROFESSIONAL_LOCATION_SYNC_INTERVAL_MS + 1);
+      });
+      expect(mockedUpdateMyLocation).toHaveBeenCalledTimes(3);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('sin intervalEnabled (default) no repite envíos tras 5 minutos', async () => {
+    vi.useFakeTimers();
+    try {
+      renderHook(() => useProfessionalLocationSync());
+
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(mockedUpdateMyLocation).toHaveBeenCalledTimes(1);
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(PROFESSIONAL_LOCATION_SYNC_INTERVAL_MS * 4);
+      });
+      expect(mockedUpdateMyLocation).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

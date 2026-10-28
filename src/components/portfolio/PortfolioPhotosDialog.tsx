@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ChangeEvent } from 'react';
+import type { ChangeEvent, DragEvent } from 'react';
 import { ImageOff, Plus, X } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { PortfolioPhotoCard } from './PortfolioPhotoCard';
@@ -8,6 +8,12 @@ import {
   MAX_PHOTOS_PER_WORK,
   validatePortfolioFile,
 } from '../../utils/portfolioValidation';
+import {
+  getClipboardFiles,
+  isImageFile,
+  isTextEntryTarget,
+  normalizePastedFile,
+} from '../../utils/fileUpload';
 
 export interface PortfolioPhotosDialogProps {
   readonly work: PortfolioWork;
@@ -32,6 +38,7 @@ export function PortfolioPhotosDialog({
 }: PortfolioPhotosDialogProps) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isAdding, setIsAdding] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -73,26 +80,99 @@ export function PortfolioPhotosDialog({
     };
   }, []);
 
-  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0] ?? null;
+  /**
+   * Aplica una foto elegida, pegada o arrastrada con la misma validación de
+   * formato, tamaño y cupo. Devuelve `false` cuando el archivo es inválido.
+   */
+  const applySelectedFile = (file: File | null): boolean => {
     setValidationError(null);
 
     if (!file) {
       setSelectedFile(null);
-      return;
+      return false;
     }
 
     const validation = validatePortfolioFile(file, photos.length);
     if (!validation.valid) {
       setSelectedFile(null);
-      event.target.value = '';
       const message = validation.message ?? 'No se pudo validar el archivo seleccionado.';
       setValidationError(message);
       onError(message);
-      return;
+      return false;
     }
 
     setSelectedFile(file);
+    return true;
+  };
+
+  const applySelectedFileRef = useRef(applySelectedFile);
+  useEffect(() => {
+    applySelectedFileRef.current = applySelectedFile;
+  });
+
+  useEffect(() => {
+    const handlePaste = (event: ClipboardEvent) => {
+      if (isInteractionBlocked || isAtPhotoLimit || event.defaultPrevented) {
+        return;
+      }
+
+      // Si se abrió otro diálogo encima (por ejemplo, confirmar borrado), el
+      // pegado no debe modificar esta selección.
+      if (document.querySelectorAll('[role="dialog"]').length > 1) {
+        return;
+      }
+
+      if (isTextEntryTarget(event.target)) {
+        return;
+      }
+
+      const [file] = getClipboardFiles(event.clipboardData, isImageFile);
+      if (!file) {
+        return;
+      }
+
+      event.preventDefault();
+      applySelectedFileRef.current(normalizePastedFile(file, 0));
+    };
+
+    document.addEventListener('paste', handlePaste);
+
+    return () => {
+      document.removeEventListener('paste', handlePaste);
+    };
+  }, [isAtPhotoLimit, isInteractionBlocked]);
+
+  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0] ?? null;
+
+    if (file && !applySelectedFile(file)) {
+      event.target.value = '';
+    }
+  };
+
+  const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    if (!isInteractionBlocked && !isAtPhotoLimit) {
+      setIsDragging(true);
+    }
+  };
+
+  const handleDragLeave = () => {
+    setIsDragging(false);
+  };
+
+  const handleDrop = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDragging(false);
+
+    if (isInteractionBlocked || isAtPhotoLimit) {
+      return;
+    }
+
+    const [file] = Array.from(event.dataTransfer.files ?? []);
+    if (file) {
+      applySelectedFile(file);
+    }
   };
 
   const handleAddPhoto = async () => {
@@ -184,7 +264,17 @@ export function PortfolioPhotosDialog({
             </p>
           ) : (
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-              <div className="flex-1 space-y-1">
+              <div
+                data-testid="portfolio-photo-dropzone"
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+                className={`flex-1 space-y-1 rounded-[10px] border-2 border-dashed p-2 transition-colors ${
+                  isDragging
+                    ? 'border-brand-cyan bg-brand-blue-tint'
+                    : 'border-brand-line/70 bg-brand-ice/40'
+                }`}
+              >
                 <label
                   htmlFor="portfolio-work-photo"
                   className="block text-xs font-semibold text-brand-ink"
@@ -200,6 +290,9 @@ export function PortfolioPhotosDialog({
                   onChange={handleFileChange}
                   className="block w-full cursor-pointer rounded-[10px] border border-brand-line bg-white px-2 py-1.5 text-xs text-brand-ink file:mr-3 file:rounded-md file:border-0 file:bg-brand-ice file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-brand-ink disabled:cursor-not-allowed disabled:opacity-60"
                 />
+                <p className="text-[11px] text-brand-muted">
+                  Arrastrá una foto acá, pegala con Ctrl+V o elegí un archivo.
+                </p>
               </div>
               <Button
                 type="button"

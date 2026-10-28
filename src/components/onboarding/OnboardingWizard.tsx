@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { ChangeEvent } from 'react';
+import type { ChangeEvent, DragEvent } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -39,6 +39,12 @@ import {
   validateProfilePhotoFile,
 } from '../../utils/profileValidation';
 import { validateTrades } from '../../utils/professionalRegistration';
+import {
+  getClipboardFiles,
+  isImageFile,
+  isTextEntryTarget,
+  normalizePastedFile,
+} from '../../utils/fileUpload';
 
 const MAX_TRADES = 8;
 const CLOSE_ANIMATION_MS = 220;
@@ -110,6 +116,7 @@ export function OnboardingWizard({
   const [isTradeSelectionDirty, setIsTradeSelectionDirty] = useState(false);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
+  const [isDraggingPhoto, setIsDraggingPhoto] = useState(false);
   // Paso 5 (profesionales): zona de cobertura con toggle y slider de radio.
   const [coverageEnabled, setCoverageEnabled] = useState(false);
   const [coverageLatitude, setCoverageLatitude] = useState<number | null>(null);
@@ -391,8 +398,13 @@ export function OnboardingWizard({
     setCoverageError(null);
   };
 
-  const handlePhotoChange = (event: ChangeEvent<HTMLInputElement>) => {    const file = event.target.files?.[0] ?? null;
+  /**
+   * Aplica una foto elegida, pegada o arrastrada. Las tres vías comparten la
+   * validación de formato y tamaño antes de guardar el archivo.
+   */
+  const applyPhotoFile = (file: File | null) => {
     clearError('photo');
+
     if (!file) {
       setPhotoFile(null);
       return;
@@ -405,10 +417,77 @@ export function OnboardingWizard({
         ...current,
         photo: result.message ?? 'La imagen seleccionada no es válida.',
       }));
-      event.target.value = '';
       return;
     }
+
     setPhotoFile(file);
+  };
+
+  const applyPhotoFileRef = useRef(applyPhotoFile);
+  useEffect(() => {
+    applyPhotoFileRef.current = applyPhotoFile;
+  });
+
+  useEffect(() => {
+    // El atajo de pegado solo aplica mientras se muestra el paso de la foto.
+    if (step !== 3) {
+      return;
+    }
+
+    const handlePaste = (event: ClipboardEvent) => {
+      if (busy || event.defaultPrevented || isTextEntryTarget(event.target)) {
+        return;
+      }
+
+      const [file] = getClipboardFiles(event.clipboardData, isImageFile);
+      if (!file) {
+        return;
+      }
+
+      event.preventDefault();
+      applyPhotoFileRef.current(normalizePastedFile(file, 0));
+    };
+
+    document.addEventListener('paste', handlePaste);
+
+    return () => {
+      document.removeEventListener('paste', handlePaste);
+    };
+  }, [busy, step]);
+
+  const handlePhotoChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0] ?? null;
+
+    if (file && !validateProfilePhotoFile(file).valid) {
+      event.target.value = '';
+    }
+
+    applyPhotoFile(file);
+  };
+
+  const handlePhotoDragOver = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    if (!busy) {
+      setIsDraggingPhoto(true);
+    }
+  };
+
+  const handlePhotoDragLeave = () => {
+    setIsDraggingPhoto(false);
+  };
+
+  const handlePhotoDrop = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDraggingPhoto(false);
+
+    if (busy) {
+      return;
+    }
+
+    const [file] = Array.from(event.dataTransfer.files ?? []);
+    if (file) {
+      applyPhotoFile(file);
+    }
   };
 
   const removeSelectedPhoto = () => {
@@ -580,7 +659,17 @@ export function OnboardingWizard({
         </p>
       </div>
 
-      <div className="flex flex-col items-center gap-5 rounded-2xl border border-brand-line bg-brand-ice p-6 sm:flex-row sm:items-center sm:justify-start">
+      <div
+        data-testid="onboarding-photo-dropzone"
+        onDragOver={handlePhotoDragOver}
+        onDragLeave={handlePhotoDragLeave}
+        onDrop={handlePhotoDrop}
+        className={`flex flex-col items-center gap-5 rounded-2xl border-2 border-dashed p-6 transition-colors sm:flex-row sm:items-center sm:justify-start ${
+          isDraggingPhoto
+            ? 'border-brand-green bg-brand-green-tint'
+            : 'border-brand-line bg-brand-ice'
+        }`}
+      >
         {photoUrl ? (
           <img
             src={photoUrl}
@@ -627,7 +716,8 @@ export function OnboardingWizard({
           </div>
 
           <p id="onboarding-photo-helper" className="mt-2 text-xs leading-5 text-brand-muted">
-            Una sola imagen en formato JPG, JPEG o PNG, de hasta 5 MB.
+            Una sola imagen en formato JPG, JPEG o PNG, de hasta 5 MB. Podés elegirla,
+            arrastrarla a esta zona o pegarla con Ctrl+V.
             {isProfessional && !isPhotoReady && (
               <span className="mt-1 block font-semibold text-brand-red">
                 La foto es obligatoria para profesionales.

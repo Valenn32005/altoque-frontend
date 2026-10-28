@@ -7,6 +7,25 @@ const mockCredential = {
   title: 'Matrícula Nacional Gasista',
 };
 
+function pasteFiles(...files: File[]): void {
+  fireEvent.paste(document, {
+    clipboardData: {
+      files,
+      items: files.map((file) => ({
+        kind: 'file',
+        type: file.type,
+        getAsFile: () => file,
+      })),
+    },
+  });
+}
+
+function dropFiles(...files: File[]): void {
+  fireEvent.drop(screen.getByTestId('document-upload-dropzone'), {
+    dataTransfer: { files },
+  });
+}
+
 describe('DocumentUploadModal', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -156,6 +175,78 @@ describe('DocumentUploadModal', () => {
     expect(
       await screen.findByText('Comprobante subido exitosamente.'),
     ).toBeInTheDocument();
+  });
+
+  it('permite pegar un comprobante válido desde el portapapeles', async () => {
+    const handleUpload = vi.fn().mockResolvedValue(true);
+
+    render(
+      <DocumentUploadModal
+        isOpen={true}
+        credential={mockCredential}
+        onClose={vi.fn()}
+        onUpload={handleUpload}
+      />,
+    );
+
+    const pdf = new File(['contenido'], 'matricula-pegada.pdf', {
+      type: 'application/pdf',
+    });
+
+    pasteFiles(pdf);
+
+    expect(screen.getByText(/matricula-pegada\.pdf/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Subir comprobante' })).not.toBeDisabled();
+  });
+
+  it('rechaza un archivo pegado con formato inválido', () => {
+    render(
+      <DocumentUploadModal
+        isOpen={true}
+        credential={mockCredential}
+        onClose={vi.fn()}
+        onUpload={vi.fn()}
+      />,
+    );
+
+    pasteFiles(new File(['texto'], 'documento.txt', { type: 'text/plain' }));
+
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(screen.getByText('Formato no permitido')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Subir comprobante' })).toBeDisabled();
+  });
+
+  it('permite arrastrar una imagen válida a la zona de carga', () => {
+    render(
+      <DocumentUploadModal
+        isOpen={true}
+        credential={mockCredential}
+        onClose={vi.fn()}
+        onUpload={vi.fn()}
+      />,
+    );
+
+    dropFiles(new File(['imagen'], 'comprobante.png', { type: 'image/png' }));
+
+    expect(screen.getByText(/comprobante\.png/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Subir comprobante' })).not.toBeDisabled();
+  });
+
+  it('rechaza un archivo arrastrado con formato inválido', () => {
+    render(
+      <DocumentUploadModal
+        isOpen={true}
+        credential={mockCredential}
+        onClose={vi.fn()}
+        onUpload={vi.fn()}
+      />,
+    );
+
+    dropFiles(new File(['texto'], 'documento.docx', { type: 'text/plain' }));
+
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(screen.getByText('Formato no permitido')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Subir comprobante' })).toBeDisabled();
   });
 
   it('bloquea los botones y muestra estado de subida mientras isUploading es true', () => {

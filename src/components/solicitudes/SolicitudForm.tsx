@@ -4,7 +4,7 @@
  * y el envío; la página decide la acción (crear o editar).
  */
 import { useEffect, useRef, useState } from 'react';
-import type { ChangeEvent, FormEvent } from 'react';
+import type { ChangeEvent, DragEvent, FormEvent } from 'react';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { useCurrentLocation } from '../../hooks/useCurrentLocation';
@@ -18,6 +18,12 @@ import {
   validateSolicitudFiles,
 } from '../../utils/solicitudValidation';
 import { toMediaSrc } from '../../utils/mediaUrl';
+import {
+  getClipboardFiles,
+  isImageFile,
+  isTextEntryTarget,
+  normalizePastedFile,
+} from '../../utils/fileUpload';
 
 export interface SolicitudFormValues {
   readonly title: string;
@@ -70,7 +76,7 @@ interface FieldErrors {
 }
 
 const PHOTOS_HINT =
-  'Opcional: hasta 5 fotos (.jpg, .png o .jpeg) con un peso total de hasta 30 MB.';
+  'Opcional: hasta 5 fotos (.jpg, .png o .jpeg) con un peso total de hasta 30 MB. Podés agregarlas de a una, pegarlas con Ctrl+V o arrastrarlas a la zona de carga.';
 
 export function SolicitudForm({
   isSubmitting,
@@ -94,6 +100,7 @@ export function SolicitudForm({
   const [files, setFiles] = useState<readonly File[]>([]);
   const [previewUrls, setPreviewUrls] = useState<readonly string[]>([]);
   const [photosChanged, setPhotosChanged] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
   const {
@@ -141,21 +148,36 @@ export function SolicitudForm({
     setPreviewUrls(nextPreviewUrls);
   };
 
-  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const selectedFiles = Array.from(event.target.files ?? []);
-    setFieldErrors((current) => ({ ...current, photos: undefined }));
-
+  /**
+   * Suma fotos a la selección actual. Es el punto común para los tres métodos
+   * de carga (selector, portapapeles y arrastrar y soltar), de modo que todos
+   * pasen por la misma validación de formato, tamaño y cantidad.
+   */
+  const addSelectedFiles = (selectedFiles: readonly File[]) => {
     if (selectedFiles.length === 0) {
-      replaceSelectedFiles([]);
-      setPhotosChanged(false);
       return;
     }
 
-    const filesValidation = validateSolicitudFiles(selectedFiles);
+    setFieldErrors((current) => ({ ...current, photos: undefined }));
+
+    // Las selecciones sucesivas se acumulan en lugar de reemplazar las fotos
+    // anteriores, evitando que una nueva elección pise a la anterior.
+    const nextFiles = [...files];
+    for (const file of selectedFiles) {
+      const isDuplicate = nextFiles.some(
+        (existing) =>
+          existing.name === file.name &&
+          existing.size === file.size &&
+          existing.lastModified === file.lastModified,
+      );
+      if (!isDuplicate) {
+        nextFiles.push(file);
+      }
+    }
+
+    const filesValidation = validateSolicitudFiles(nextFiles);
     if (!filesValidation.valid) {
-      replaceSelectedFiles([]);
-      setPhotosChanged(false);
-      event.target.value = '';
+      // Se conservan las fotos ya cargadas y solo se informa el error.
       setFieldErrors((current) => ({
         ...current,
         photos: filesValidation.message ?? 'No se pudieron validar las fotos seleccionadas.',
@@ -163,8 +185,82 @@ export function SolicitudForm({
       return;
     }
 
-    replaceSelectedFiles(selectedFiles);
+    replaceSelectedFiles(nextFiles);
     setPhotosChanged(true);
+  };
+
+  const addSelectedFilesRef = useRef(addSelectedFiles);
+  useEffect(() => {
+    addSelectedFilesRef.current = addSelectedFiles;
+  });
+
+  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const selectedFiles = Array.from(event.target.files ?? []);
+    // Se limpia el input para permitir volver a elegir el mismo archivo más
+    // adelante: las fotos ya seleccionadas viven en el estado del formulario.
+    event.target.value = '';
+    setFieldErrors((current) => ({ ...current, photos: undefined }));
+
+    addSelectedFiles(selectedFiles);
+  };
+
+  useEffect(() => {
+    const handlePaste = (event: ClipboardEvent) => {
+      if (isSubmitting || event.defaultPrevented) {
+        return;
+      }
+
+      // El texto pegado en campos de texto sigue su curso normal.
+      if (isTextEntryTarget(event.target)) {
+        return;
+      }
+
+      // Si hay un diálogo abierto (por ejemplo, confirmaciones) el pegado no
+      // debe modificar el formulario que queda detrás.
+      if (document.querySelector('[role="dialog"]')) {
+        return;
+      }
+
+      const pastedFiles = getClipboardFiles(event.clipboardData, isImageFile).map(
+        (file, index) => normalizePastedFile(file, index),
+      );
+
+      if (pastedFiles.length === 0) {
+        return;
+      }
+
+      event.preventDefault();
+      addSelectedFilesRef.current(pastedFiles);
+    };
+
+    document.addEventListener('paste', handlePaste);
+
+    return () => {
+      document.removeEventListener('paste', handlePaste);
+    };
+  }, [isSubmitting]);
+
+  const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    if (!isSubmitting) {
+      setIsDragging(true);
+    }
+  };
+
+  const handleDragLeave = () => {
+    setIsDragging(false);
+  };
+
+  const handleDrop = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDragging(false);
+
+    if (isSubmitting) {
+      return;
+    }
+
+    const droppedFiles = Array.from(event.dataTransfer.files ?? []);
+    addSelectedFiles(droppedFiles);
   };
 
   const handleRemoveFile = (index: number) => {
@@ -428,16 +524,32 @@ export function SolicitudForm({
               ))}
             </ul>
           )}
-          <input
-            id="solicitud-photos"
-            ref={fileInputRef}
-            type="file"
-            multiple
-            accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-            disabled={isSubmitting}
-            onChange={handleFileChange}
-            className="block w-full cursor-pointer rounded-md border border-gray-300 bg-white p-2 text-sm text-gray-900 file:mr-3 file:rounded-md file:border-0 file:bg-blue-50 file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
-          />
+          <div
+            data-testid="solicitud-photos-dropzone"
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+            aria-disabled={isSubmitting}
+            className={`rounded-md border-2 border-dashed p-2 transition-colors ${
+              isDragging
+                ? 'border-blue-500 bg-blue-50'
+                : 'border-gray-200 bg-gray-50/60'
+            } ${isSubmitting ? 'cursor-not-allowed opacity-70' : ''}`}
+          >
+            <input
+              id="solicitud-photos"
+              ref={fileInputRef}
+              type="file"
+              multiple
+              accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+              disabled={isSubmitting}
+              onChange={handleFileChange}
+              className="block w-full cursor-pointer rounded-md border border-gray-300 bg-white p-2 text-sm text-gray-900 file:mr-3 file:rounded-md file:border-0 file:bg-blue-50 file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+            />
+            <p className="mt-2 text-xs text-gray-500">
+              Arrastrá una foto acá, pegala con Ctrl+V o elegí un archivo.
+            </p>
+          </div>
           {existingPhotos && existingPhotos.length > 0 && (
             <p className="text-xs text-gray-500">
               Seleccionar reemplaza por completo el conjunto de fotos actuales.

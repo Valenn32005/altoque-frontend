@@ -10,7 +10,6 @@ import { AlertCircle, ClipboardPaste, FolderOpen, Upload, X } from 'lucide-react
 import { Button } from '../ui/Button';
 import type { CreatePortfolioWorkRequest } from '../../types/portfolio';
 import {
-  ALLOWED_EXTENSIONS,
   MAX_PHOTOS_PER_WORK,
   MAX_PORTFOLIO_WORKS,
   MAX_TEXT_LENGTH,
@@ -19,6 +18,13 @@ import {
   validatePortfolioText,
   validatePortfolioWorkLimit,
 } from '../../utils/portfolioValidation';
+import {
+  getClipboardApiFiles,
+  getClipboardFiles,
+  isImageFile,
+  isTextEntryTarget,
+  normalizePastedFile,
+} from '../../utils/fileUpload';
 
 export interface PortfolioUploadFormProps {
   readonly currentWorkCount: number;
@@ -30,101 +36,6 @@ export interface PortfolioUploadFormProps {
 
 const DROPZONE_BASE_CLASSES =
   'flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-[18px] border-2 border-dashed px-6 py-10 text-center transition-colors focus-within:ring-2 focus-within:ring-brand-cyan/30';
-
-/** Extensiones válidas para nombrar archivos que llegan sin nombre desde el portapapeles. */
-function hasAllowedExtension(fileName: string): boolean {
-  const extension = fileName.split('.').pop()?.toLowerCase() ?? '';
-  return ALLOWED_EXTENSIONS.some((allowedExtension) => allowedExtension === extension);
-}
-
-/**
- * Algunos sistemas operativos pegan la imagen sin nombre o sin extensión. Se
- * completa el nombre para que pase las mismas validaciones que un archivo
- * elegido desde el selector.
- */
-function normalizePastedFile(file: File, index: number): File {
-  if (hasAllowedExtension(file.name)) {
-    return file;
-  }
-
-  const inferredExtension =
-    file.type === 'image/jpeg' ? 'jpg' : file.type === 'image/png' ? 'png' : null;
-
-  if (!inferredExtension) {
-    return file;
-  }
-
-  const baseName = file.name.replace(/\.[^./\\]+$/, '').trim();
-  const fallbackName = `imagen-pegada-${Date.now()}-${index + 1}`;
-
-  return new File([file], `${baseName || fallbackName}.${inferredExtension}`, {
-    type: file.type,
-    lastModified: file.lastModified,
-  });
-}
-
-function getExtensionForMimeType(mimeType: string): string {
-  if (mimeType === 'image/jpeg') {
-    return 'jpg';
-  }
-
-  if (mimeType === 'image/png') {
-    return 'png';
-  }
-
-  const subtype = mimeType.split('/')[1] ?? 'png';
-  return subtype.replace(/\+.*$/, '') || 'png';
-}
-
-/**
- * Convierte las imágenes expuestas por la Clipboard API en archivos, que es lo
- * que consume el resto del formulario.
- */
-async function getClipboardApiImageFiles(
-  items: readonly ClipboardItem[],
-): Promise<File[]> {
-  const timestamp = Date.now();
-  const files: File[] = [];
-
-  for (const item of items) {
-    const imageType = item.types.find((type) => type.startsWith('image/'));
-
-    if (!imageType) {
-      continue;
-    }
-
-    const blob = await item.getType(imageType);
-    const extension = getExtensionForMimeType(imageType);
-
-    files.push(
-      new File([blob], `imagen-pegada-${timestamp}-${files.length + 1}.${extension}`, {
-        type: imageType,
-      }),
-    );
-  }
-
-  return files;
-}
-
-/** Obtiene las imágenes del portapapeles, ignorando texto u otros formatos. */
-function getClipboardImageFiles(clipboardData: DataTransfer | null): File[] {
-  if (!clipboardData) {
-    return [];
-  }
-
-  const filesFromItems = Array.from(clipboardData.items ?? [])
-    .filter((item) => item.kind === 'file' && item.type.startsWith('image/'))
-    .map((item) => item.getAsFile())
-    .filter((file): file is File => file !== null);
-
-  if (filesFromItems.length > 0) {
-    return filesFromItems;
-  }
-
-  return Array.from(clipboardData.files ?? []).filter((file) =>
-    file.type.startsWith('image/'),
-  );
-}
 
 export function PortfolioUploadForm({
   currentWorkCount,
@@ -242,13 +153,7 @@ export function PortfolioUploadForm({
         return;
       }
 
-      const target = event.target;
-      if (
-        target instanceof HTMLElement &&
-        (target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.isContentEditable)
-      ) {
+      if (isTextEntryTarget(event.target)) {
         return;
       }
 
@@ -258,8 +163,8 @@ export function PortfolioUploadForm({
         return;
       }
 
-      const pastedFiles = getClipboardImageFiles(event.clipboardData).map(
-        normalizePastedFile,
+      const pastedFiles = getClipboardFiles(event.clipboardData, isImageFile).map(
+        (file, index) => normalizePastedFile(file, index),
       );
 
       if (pastedFiles.length === 0) {
@@ -388,7 +293,7 @@ export function PortfolioUploadForm({
 
     try {
       const clipboardItems = await navigator.clipboard.read();
-      const pastedFiles = await getClipboardApiImageFiles(clipboardItems);
+      const pastedFiles = await getClipboardApiFiles(clipboardItems);
 
       if (pastedFiles.length === 0) {
         showValidationError(
@@ -397,7 +302,7 @@ export function PortfolioUploadForm({
         return;
       }
 
-      addFiles(pastedFiles.map(normalizePastedFile));
+      addFiles(pastedFiles.map((file, index) => normalizePastedFile(file, index)));
     } catch (error) {
       const permissionDenied =
         error instanceof DOMException &&

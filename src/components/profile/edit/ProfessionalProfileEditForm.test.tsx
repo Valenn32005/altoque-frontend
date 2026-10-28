@@ -124,6 +124,25 @@ function createImageFile(
   return new File([new Uint8Array(sizeBytes)], name, { type });
 }
 
+function pasteFiles(...files: File[]): void {
+  fireEvent.paste(document, {
+    clipboardData: {
+      files,
+      items: files.map((file) => ({
+        kind: 'file',
+        type: file.type,
+        getAsFile: () => file,
+      })),
+    },
+  });
+}
+
+function dropFiles(...files: File[]): void {
+  fireEvent.drop(screen.getByTestId('professional-photo-dropzone'), {
+    dataTransfer: { files },
+  });
+}
+
 describe('ProfessionalProfileEditForm', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -458,6 +477,87 @@ describe('ProfessionalProfileEditForm', () => {
       await screen.findByText('El archivo supera el tamaño máximo permitido de 5 MB.'),
     ).toBeInTheDocument();
 
+    expect(screen.getByRole('button', { name: /Subir foto/i })).toBeDisabled();
+    expect(uploadPhotoMock).not.toHaveBeenCalled();
+  });
+
+  it('permite pegar una imagen válida y la sube con el nombre normalizado', async () => {
+    const user = userEvent.setup();
+    const uploadPhotoMock = vi.fn().mockResolvedValue(true);
+    const hook = createMockHook({ uploadPhoto: uploadPhotoMock });
+
+    render(
+      <MemoryRouter>
+        <ProfessionalProfileEditForm hook={hook} />
+      </MemoryRouter>,
+    );
+
+    pasteFiles(new File(['imagen'], 'image', { type: 'image/png' }));
+
+    const previewImg = await screen.findByAltText(
+      /Vista previa del avatar de Esteban Quito/i,
+    );
+    expect(previewImg.getAttribute('src')).toMatch(/^blob:/);
+
+    await user.click(screen.getByRole('button', { name: /Subir foto/i }));
+
+    await waitFor(() => expect(uploadPhotoMock).toHaveBeenCalledTimes(1));
+    const uploadedFile = uploadPhotoMock.mock.calls[0][0] as File;
+    expect(uploadedFile.name).toBe('image.png');
+  });
+
+  it('rechaza una imagen pegada con formato inválido', async () => {
+    const uploadPhotoMock = vi.fn().mockResolvedValue(true);
+    const hook = createMockHook({ uploadPhoto: uploadPhotoMock });
+
+    render(
+      <MemoryRouter>
+        <ProfessionalProfileEditForm hook={hook} />
+      </MemoryRouter>,
+    );
+
+    pasteFiles(createImageFile('captura.gif', 'image/gif'));
+
+    expect(
+      await screen.findByText('Formato no permitido. Solo se aceptan imágenes JPG, JPEG o PNG.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Subir foto/i })).toBeDisabled();
+    expect(uploadPhotoMock).not.toHaveBeenCalled();
+  });
+
+  it('permite arrastrar una imagen válida a la zona de carga', async () => {
+    const hook = createMockHook();
+
+    render(
+      <MemoryRouter>
+        <ProfessionalProfileEditForm hook={hook} />
+      </MemoryRouter>,
+    );
+
+    dropFiles(createImageFile('arrastrada.png', 'image/png'));
+
+    const previewImg = await screen.findByAltText(
+      /Vista previa del avatar de Esteban Quito/i,
+    );
+    expect(previewImg.getAttribute('src')).toMatch(/^blob:/);
+    expect(screen.getByRole('button', { name: /Subir foto/i })).not.toBeDisabled();
+  });
+
+  it('rechaza una imagen arrastrada con formato inválido', async () => {
+    const uploadPhotoMock = vi.fn().mockResolvedValue(true);
+    const hook = createMockHook({ uploadPhoto: uploadPhotoMock });
+
+    render(
+      <MemoryRouter>
+        <ProfessionalProfileEditForm hook={hook} />
+      </MemoryRouter>,
+    );
+
+    dropFiles(createImageFile('documento.pdf', 'application/pdf'));
+
+    expect(
+      await screen.findByText('Formato no permitido. Solo se aceptan imágenes JPG, JPEG o PNG.'),
+    ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Subir foto/i })).toBeDisabled();
     expect(uploadPhotoMock).not.toHaveBeenCalled();
   });

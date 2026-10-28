@@ -57,6 +57,25 @@ const PROFESSIONAL_TRADES: OnboardingTradesState & { reload: () => void } = {
   reload: vi.fn(),
 };
 
+function pasteFiles(...files: File[]): void {
+  fireEvent.paste(document, {
+    clipboardData: {
+      files,
+      items: files.map((file) => ({
+        kind: 'file',
+        type: file.type,
+        getAsFile: () => file,
+      })),
+    },
+  });
+}
+
+function dropPhoto(file: File): void {
+  fireEvent.drop(screen.getByTestId('onboarding-photo-dropzone'), {
+    dataTransfer: { files: [file] },
+  });
+}
+
 function renderClientWizard(overrides: Partial<Parameters<typeof OnboardingWizard>[0]> = {}) {
   const onSubmit = vi.fn(async () => true);
   const onFinished = vi.fn();
@@ -305,6 +324,70 @@ describe('OnboardingWizard', () => {
     expect(screen.getByText('No pudimos cargar tu perfil')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Reintentar/i }));
     expect(onRetryProfile).toHaveBeenCalledTimes(1);
+  });
+
+  async function goToPhotoStep() {
+    const user = userEvent.setup();
+    const { onSubmit, onFinished } = renderClientWizard();
+
+    await user.click(screen.getByRole('button', { name: /Acepto y continuar/i }));
+    await user.click(screen.getByRole('button', { name: /Continuar/i }));
+
+    expect(
+      screen.getByRole('heading', { name: 'Tu foto de perfil' }),
+    ).toBeInTheDocument();
+
+    return { user, onSubmit, onFinished };
+  }
+
+  it('permite pegar una foto válida en el paso de foto y la envía al finalizar', async () => {
+    const { user, onSubmit } = await goToPhotoStep();
+
+    pasteFiles(new File(['imagen'], 'image', { type: 'image/png' }));
+
+    expect(await screen.findByAltText('Foto de perfil seleccionada')).toBeInTheDocument();
+    expect(screen.getByText('image.png')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /^Finalizar$/i }));
+
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          photoFile: expect.objectContaining({ name: 'image.png' }),
+        }),
+      ),
+    );
+  });
+
+  it('rechaza una foto pegada con formato inválido', async () => {
+    await goToPhotoStep();
+
+    pasteFiles(new File(['gif'], 'captura.gif', { type: 'image/gif' }));
+
+    expect(
+      await screen.findByText('Formato no permitido. Solo se aceptan imágenes JPG, JPEG o PNG.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByAltText('Foto de perfil seleccionada')).not.toBeInTheDocument();
+  });
+
+  it('permite arrastrar una foto válida al paso de foto', async () => {
+    await goToPhotoStep();
+
+    dropPhoto(new File(['imagen'], 'arrastrada.png', { type: 'image/png' }));
+
+    expect(await screen.findByAltText('Foto de perfil seleccionada')).toBeInTheDocument();
+    expect(screen.getByText('arrastrada.png')).toBeInTheDocument();
+  });
+
+  it('rechaza una foto arrastrada con formato inválido', async () => {
+    await goToPhotoStep();
+
+    dropPhoto(new File(['pdf'], 'documento.pdf', { type: 'application/pdf' }));
+
+    expect(
+      await screen.findByText('Formato no permitido. Solo se aceptan imágenes JPG, JPEG o PNG.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByAltText('Foto de perfil seleccionada')).not.toBeInTheDocument();
   });
 });
 

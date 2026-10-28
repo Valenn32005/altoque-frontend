@@ -18,6 +18,12 @@ import {
   validateProfessionalFullName,
   validateProfilePhotoFile,
 } from '../../../utils/profileValidation';
+import {
+  getClipboardFiles,
+  isImageFile,
+  isTextEntryTarget,
+  normalizePastedFile,
+} from '../../../utils/fileUpload';
 import { SpecialtyDeleteDialog } from './SpecialtyDeleteDialog';
 import { Alert } from '../../ui/Alert';
 import { Button } from '../../ui/Button';
@@ -116,6 +122,7 @@ export function ProfessionalProfileEditForm({
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
+  const [isDraggingPhoto, setIsDraggingPhoto] = useState(false);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
 
   // Modal para quitar especialidad
@@ -163,9 +170,11 @@ export function ProfessionalProfileEditForm({
     };
   }, [photoPreviewUrl]);
 
-  // Selección del archivo de imagen: se valida en cliente antes de cualquier envío
-  const handlePhotoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0] ?? null;
+  /**
+   * Aplica una imagen elegida, pegada o arrastrada. Todas las vías pasan por
+   * la misma validación de formato y tamaño antes de mostrar la vista previa.
+   */
+  const applyPhotoFile = (file: File | null) => {
     setPhotoError(null);
 
     if (!file) {
@@ -185,6 +194,77 @@ export function ProfessionalProfileEditForm({
     setPhotoFile(file);
     setPhotoPreviewUrl(URL.createObjectURL(file));
     setPreviewError(false);
+  };
+
+  const applyPhotoFileRef = useRef(applyPhotoFile);
+  useEffect(() => {
+    applyPhotoFileRef.current = applyPhotoFile;
+  });
+
+  useEffect(() => {
+    const handlePaste = (event: ClipboardEvent) => {
+      if (isSubmitting || event.defaultPrevented) {
+        return;
+      }
+
+      if (isTextEntryTarget(event.target)) {
+        return;
+      }
+
+      if (document.querySelector('[role="dialog"]')) {
+        return;
+      }
+
+      const [file] = getClipboardFiles(event.clipboardData, isImageFile);
+      if (!file) {
+        return;
+      }
+
+      event.preventDefault();
+      applyPhotoFileRef.current(normalizePastedFile(file, 0));
+    };
+
+    document.addEventListener('paste', handlePaste);
+
+    return () => {
+      document.removeEventListener('paste', handlePaste);
+    };
+  }, [isSubmitting]);
+
+  // Selección del archivo de imagen: se valida en cliente antes de cualquier envío
+  const handlePhotoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] ?? null;
+
+    if (file && !validateProfilePhotoFile(file).valid) {
+      e.target.value = '';
+    }
+
+    applyPhotoFile(file);
+  };
+
+  const handlePhotoDragOver = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    if (!isSubmitting) {
+      setIsDraggingPhoto(true);
+    }
+  };
+
+  const handlePhotoDragLeave = () => {
+    setIsDraggingPhoto(false);
+  };
+
+  const handlePhotoDrop = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDraggingPhoto(false);
+
+    if (isSubmitting) {
+      return;
+    }
+
+    const [file] = Array.from(event.dataTransfer.files ?? []);
+    if (file) {
+      applyPhotoFile(file);
+    }
   };
 
   // Envía la imagen al backend y actualiza el perfil con la URL devuelta
@@ -423,7 +503,17 @@ export function ProfessionalProfileEditForm({
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-6" noValidate>
         {/* Sección de Avatar con preview y carga de imagen */}
-        <div className="flex flex-col sm:flex-row items-center gap-6 rounded-lg border border-gray-100 bg-gray-50/60 p-4">
+        <div
+          data-testid="professional-photo-dropzone"
+          onDragOver={handlePhotoDragOver}
+          onDragLeave={handlePhotoDragLeave}
+          onDrop={handlePhotoDrop}
+          className={`flex flex-col items-center gap-6 rounded-lg border-2 border-dashed p-4 transition-colors sm:flex-row ${
+            isDraggingPhoto
+              ? 'border-blue-400 bg-blue-50'
+              : 'border-gray-100 bg-gray-50/60'
+          }`}
+        >
           <div className="relative flex-shrink-0">
             {showPreviewImg ? (
               <img
@@ -446,8 +536,9 @@ export function ProfessionalProfileEditForm({
             <div className="space-y-1">
               <p className="text-sm font-semibold text-gray-900">Foto de perfil</p>
               <p className="text-xs text-gray-500">
-                Subí una imagen desde tu dispositivo. Formatos JPG, JPEG o PNG. Tamaño máximo: 5 MB.
-                Si no cargás ninguna imagen, se mostrarán tus iniciales.
+                Subí una imagen desde tu dispositivo, arrastrala a esta zona o pegala con
+                Ctrl+V. Formatos JPG, JPEG o PNG. Tamaño máximo: 5 MB. Si no cargás ninguna
+                imagen, se mostrarán tus iniciales.
               </p>
             </div>
 
@@ -469,7 +560,8 @@ export function ProfessionalProfileEditForm({
                 className="block w-full text-sm text-gray-500 file:mr-4 file:rounded-md file:border-0 file:bg-blue-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-blue-700 hover:file:bg-blue-100 disabled:opacity-50"
               />
               <p id="pro-photo-file-note" className="text-xs text-gray-500">
-                JPG, JPEG o PNG de hasta 5 MB.
+                JPG, JPEG o PNG de hasta 5 MB. También podés pegar con Ctrl+V o arrastrar la
+                imagen.
               </p>
               {photoError && (
                 <p role="alert" className="text-xs font-medium text-red-700">

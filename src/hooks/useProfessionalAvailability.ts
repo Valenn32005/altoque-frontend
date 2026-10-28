@@ -33,7 +33,7 @@ export function useProfessionalAvailability(): UseProfessionalAvailabilityResult
     try {
       const profile = await professionalService.getMyProfile();
       if (!isMountedRef.current) return;
-      setIsActive(Boolean(profile.active));
+      setIsActive(Boolean(profile.acceptsUrgent));
     } catch (err: unknown) {
       if (!isMountedRef.current) return;
       const message =
@@ -67,12 +67,12 @@ export function useProfessionalAvailability(): UseProfessionalAvailabilityResult
 
       try {
         const updatedProfile = await professionalService.updateMyProfile({
-          active: nextState,
+          accepts_urgent: nextState,
         });
 
         if (!isMountedRef.current) return true;
 
-        const resolvedActive = Boolean(updatedProfile.active);
+        const resolvedActive = Boolean(updatedProfile.acceptsUrgent);
         setIsActive(resolvedActive);
 
         if (resolvedActive) {

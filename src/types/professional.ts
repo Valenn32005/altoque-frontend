@@ -93,6 +93,8 @@ export interface UpdateProfessionalProfileRequest {
   readonly specialty_ids?: readonly string[] | null;
   /** Códigos del catálogo oficial de oficios. */
   readonly trades?: readonly string[] | null;
+  /** US 21: preferencia para recibir trabajos urgentes. */
+  readonly accepts_urgent?: boolean | null;
   /** US 19A: centro capturado por geolocalización y radio opcional en km (0 a 100). */
   readonly coverage_latitude?: number | null;
   readonly coverage_longitude?: number | null;

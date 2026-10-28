@@ -41,6 +41,18 @@ describe('professionalMockService', () => {
       expect(toggledAgain.active).toBe(true);
     });
 
+    it('conmuta la preferencia de trabajos urgentes (accepts_urgent) sin tocar active', async () => {
+      const updated = await professionalMockService.updateMyProfile({ accepts_urgent: true });
+      expect(updated.acceptsUrgent).toBe(true);
+      expect(updated.active).toBe(true);
+
+      const toggledAgain = await professionalMockService.updateMyProfile({
+        accepts_urgent: false,
+      });
+      expect(toggledAgain.acceptsUrgent).toBe(false);
+      expect(toggledAgain.active).toBe(true);
+    });
+
     it('actualiza campos de texto e imagen', async () => {
       const updated = await professionalMockService.updateMyProfile({
         full_name: 'Mariano Alejandro Rodríguez',

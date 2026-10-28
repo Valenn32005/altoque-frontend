@@ -14,12 +14,13 @@ vi.mock('../services/professionalService', () => ({
 const mockedGetMyProfile = vi.mocked(professionalService.getMyProfile);
 const mockedUpdateMyProfile = vi.mocked(professionalService.updateMyProfile);
 
-const mockProfileActive: ProfessionalProfileOwnResponse = {
+const mockProfileWithUrgent: ProfessionalProfileOwnResponse = {
   id: 'pro-1',
   fullName: 'Daniel Pérez',
   profileImageUrl: null,
   phone: '+541144556677',
   active: true,
+  acceptsUrgent: true,
   trades: [],
   specialties: [],
   credentials: [],
@@ -28,9 +29,9 @@ const mockProfileActive: ProfessionalProfileOwnResponse = {
   portfolio: [],
 };
 
-const mockProfileInactive: ProfessionalProfileOwnResponse = {
-  ...mockProfileActive,
-  active: false,
+const mockProfileWithoutUrgent: ProfessionalProfileOwnResponse = {
+  ...mockProfileWithUrgent,
+  acceptsUrgent: false,
 };
 
 describe('useProfessionalAvailability (US 21)', () => {
@@ -38,8 +39,8 @@ describe('useProfessionalAvailability (US 21)', () => {
     vi.clearAllMocks();
   });
 
-  it('carga el perfil inicial y establece isActive = false si el perfil está inactivo', async () => {
-    mockedGetMyProfile.mockResolvedValueOnce(mockProfileInactive);
+  it('carga el perfil inicial y establece isActive = false si no acepta trabajos urgentes', async () => {
+    mockedGetMyProfile.mockResolvedValueOnce(mockProfileWithoutUrgent);
 
     const { result } = renderHook(() => useProfessionalAvailability());
 
@@ -54,8 +55,8 @@ describe('useProfessionalAvailability (US 21)', () => {
     expect(result.current.errorMessage).toBeNull();
   });
 
-  it('carga el perfil inicial y establece isActive = true si el perfil está activo', async () => {
-    mockedGetMyProfile.mockResolvedValueOnce(mockProfileActive);
+  it('carga el perfil inicial y establece isActive = true si acepta trabajos urgentes', async () => {
+    mockedGetMyProfile.mockResolvedValueOnce(mockProfileWithUrgent);
 
     const { result } = renderHook(() => useProfessionalAvailability());
 
@@ -67,9 +68,24 @@ describe('useProfessionalAvailability (US 21)', () => {
     expect(result.current.isActive).toBe(true);
   });
 
+  it('se basa en acceptsUrgent y no en la disponibilidad operativa (active)', async () => {
+    mockedGetMyProfile.mockResolvedValueOnce({
+      ...mockProfileWithUrgent,
+      active: false,
+    });
+
+    const { result } = renderHook(() => useProfessionalAvailability());
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(result.current.isActive).toBe(true);
+  });
+
   it('activa la disponibilidad exitosamente al conmutar y despliega mensaje de confirmación', async () => {
-    mockedGetMyProfile.mockResolvedValueOnce(mockProfileInactive);
-    mockedUpdateMyProfile.mockResolvedValueOnce(mockProfileActive);
+    mockedGetMyProfile.mockResolvedValueOnce(mockProfileWithoutUrgent);
+    mockedUpdateMyProfile.mockResolvedValueOnce(mockProfileWithUrgent);
 
     const { result } = renderHook(() => useProfessionalAvailability());
 
@@ -83,15 +99,15 @@ describe('useProfessionalAvailability (US 21)', () => {
     });
 
     expect(success).toBe(true);
-    expect(mockedUpdateMyProfile).toHaveBeenCalledWith({ active: true });
+    expect(mockedUpdateMyProfile).toHaveBeenCalledWith({ accepts_urgent: true });
     expect(result.current.isActive).toBe(true);
     expect(result.current.successMessage).toContain('te activaste para trabajos urgentes');
     expect(result.current.errorMessage).toBeNull();
   });
 
   it('desactiva la disponibilidad exitosamente y remueve mensaje de confirmación', async () => {
-    mockedGetMyProfile.mockResolvedValueOnce(mockProfileActive);
-    mockedUpdateMyProfile.mockResolvedValueOnce(mockProfileInactive);
+    mockedGetMyProfile.mockResolvedValueOnce(mockProfileWithUrgent);
+    mockedUpdateMyProfile.mockResolvedValueOnce(mockProfileWithoutUrgent);
 
     const { result } = renderHook(() => useProfessionalAvailability());
 
@@ -105,13 +121,13 @@ describe('useProfessionalAvailability (US 21)', () => {
     });
 
     expect(success).toBe(true);
-    expect(mockedUpdateMyProfile).toHaveBeenCalledWith({ active: false });
+    expect(mockedUpdateMyProfile).toHaveBeenCalledWith({ accepts_urgent: false });
     expect(result.current.isActive).toBe(false);
     expect(result.current.successMessage).toBeNull();
   });
 
   it('ejecuta rollback de estado y expone mensaje de error ante fallo del servidor', async () => {
-    mockedGetMyProfile.mockResolvedValueOnce(mockProfileInactive);
+    mockedGetMyProfile.mockResolvedValueOnce(mockProfileWithoutUrgent);
     mockedUpdateMyProfile.mockRejectedValueOnce(new Error('Fallo de conexión con el servidor.'));
 
     const { result } = renderHook(() => useProfessionalAvailability());
@@ -132,8 +148,8 @@ describe('useProfessionalAvailability (US 21)', () => {
   });
 
   it('permite cerrar el banner de confirmación con dismissSuccessBanner', async () => {
-    mockedGetMyProfile.mockResolvedValueOnce(mockProfileInactive);
-    mockedUpdateMyProfile.mockResolvedValueOnce(mockProfileActive);
+    mockedGetMyProfile.mockResolvedValueOnce(mockProfileWithoutUrgent);
+    mockedUpdateMyProfile.mockResolvedValueOnce(mockProfileWithUrgent);
 
     const { result } = renderHook(() => useProfessionalAvailability());
 

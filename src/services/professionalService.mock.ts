@@ -47,6 +47,7 @@ const INITIAL_PROFESSIONAL_PROFILE: ProfessionalProfileOwnResponse = {
   profileImageUrl: 'https://cdn.altoque.com/avatars/mariano.jpg',
   phone: '+541155554444',
   active: true,
+  acceptsUrgent: false,
   coverageLatitude: -34.603722,
   coverageLongitude: -58.381592,
   coverageRadiusKm: 12,
@@ -326,11 +327,14 @@ export const professionalMockService: IProfessionalMockService = {
       };
     }
 
-    // active: conmutar disponibilidad de recepción de solicitudes urgentes
-    if (payload.active !== undefined && payload.active !== null) {
+    // accepts_urgent: preferencia para recibir solicitudes urgentes (US 21).
+    if (
+      payload.accepts_urgent !== undefined &&
+      payload.accepts_urgent !== null
+    ) {
       currentProfile = {
         ...currentProfile,
-        active: Boolean(payload.active),
+        acceptsUrgent: Boolean(payload.accepts_urgent),
       };
     }
 

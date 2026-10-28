@@ -172,6 +172,9 @@ describe('EditProfilePage', () => {
     expect(screen.getByRole('heading', { name: 'Editar perfil' })).toBeInTheDocument();
     expect(screen.getByLabelText(/Ubicación/i)).toBeInTheDocument();
     expect(screen.queryByText('Disponibilidad operativa')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /Eliminar cuenta/i }),
+    ).toBeInTheDocument();
   });
 
   it('despacha y renderiza el formulario técnico y la lista de credenciales cuando user.role es PROFESSIONAL', () => {
@@ -195,6 +198,9 @@ describe('EditProfilePage', () => {
     expect(screen.getByText('Disponibilidad operativa')).toBeInTheDocument();
     expect(screen.getByText('Certificaciones y matrículas')).toBeInTheDocument();
     expect(screen.getByText('Matrícula Oficial de Electricista')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /Eliminar cuenta/i }),
+    ).toBeInTheDocument();
   });
 
   it('permite abrir el modal de agregar credencial y el modal de subir comprobante', () => {

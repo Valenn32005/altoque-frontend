@@ -451,6 +451,15 @@ export const authService: AuthServiceContract = {
       throw toAuthServiceError(error);
     }
   },
+
+  /** Elimina definitivamente la cuenta autenticada. `DELETE /api/v1/me` */
+  async deleteAccount(): Promise<void> {
+    try {
+      await apiClient.delete('/api/v1/me');
+    } catch (error) {
+      throw toAuthServiceError(error);
+    }
+  },
 };
 
 /* ------------------------------------------------------------------ *

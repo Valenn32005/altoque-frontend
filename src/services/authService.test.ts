@@ -9,12 +9,14 @@ vi.mock('./apiClient', () => ({
   default: {
     get: vi.fn(),
     post: vi.fn(),
+    delete: vi.fn(),
   },
   SESSION_STORAGE_KEY: 'al_toque_session',
 }));
 
 const mockGet = apiClient.get as unknown as ReturnType<typeof vi.fn>;
 const mockPost = apiClient.post as unknown as ReturnType<typeof vi.fn>;
+const mockDelete = apiClient.delete as unknown as ReturnType<typeof vi.fn>;
 
 const mockLoginResponse: LoginResponse = {
   id: 1,
@@ -121,6 +123,30 @@ describe('authService · switchRole', () => {
       name: 'AuthServiceError',
       status: 403,
       feedbackType: 'unverified_account',
+    });
+  });
+});
+
+/* ================================================================== *
+ * Baja de cuenta
+ * ================================================================== */
+
+describe('authService · deleteAccount', () => {
+  it('despacha DELETE /api/v1/me', async () => {
+    mockDelete.mockResolvedValueOnce({ status: 204 });
+
+    await authService.deleteAccount();
+
+    expect(mockDelete).toHaveBeenCalledWith('/api/v1/me');
+  });
+
+  it('propaga un error de red como AuthServiceError', async () => {
+    mockDelete.mockRejectedValueOnce(buildNetworkError());
+
+    await expect(authService.deleteAccount()).rejects.toMatchObject({
+      name: 'AuthServiceError',
+      status: 0,
+      feedbackType: 'network_error',
     });
   });
 });

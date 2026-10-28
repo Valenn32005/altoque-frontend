@@ -9,6 +9,7 @@ import { ProfessionalScheduleSection } from '../components/profile/ProfessionalS
 import { CredentialsEditList } from '../components/profile/edit/CredentialsEditList';
 import { CredentialFormModal } from '../components/profile/edit/CredentialFormModal';
 import { CredentialDeleteDialog } from '../components/profile/edit/CredentialDeleteDialog';
+import { DeleteAccountSection } from '../components/profile/edit/DeleteAccountSection';
 import { DocumentUploadModal } from '../components/profile/edit/DocumentUploadModal';
 import { DocumentViewerModal } from '../components/profile/DocumentViewerModal';
 import type {
@@ -18,7 +19,14 @@ import type {
 
 function EditClientProfileView() {
   const navigate = useNavigate();
-  return <ClientProfileEditForm onCancel={() => navigate('/mi-perfil')} />;
+  return (
+    <div className="mx-auto max-w-2xl space-y-8">
+      <ClientProfileEditForm onCancel={() => navigate('/mi-perfil')} />
+
+      {/* Baja de cuenta al final de la página */}
+      <DeleteAccountSection />
+    </div>
+  );
 }
 
 function EditProfessionalProfileView() {
@@ -141,6 +149,9 @@ function EditProfessionalProfileView() {
         errorMessage={docHook.errorMessage}
         onClose={handleCloseDocViewer}
       />
+
+      {/* Baja de cuenta al final de la página */}
+      <DeleteAccountSection />
     </div>
   );
 }

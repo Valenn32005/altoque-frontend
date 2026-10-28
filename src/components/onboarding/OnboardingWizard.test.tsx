@@ -451,7 +451,7 @@ describe('OnboardingWizard - paso de zona de cobertura (profesional)', () => {
   });
 
   it('no activa la zona cuando el permiso del navegador es denegado', async () => {
-    const { onSubmit } = await avanzarHastaPasoCobertura(false);
+    await avanzarHastaPasoCobertura(false);
 
     mocks.geolocation.error = 'No autorizaste el acceso a tu ubicación.';
     mocks.geolocation.requestLocation.mockResolvedValue(null);

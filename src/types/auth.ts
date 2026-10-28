@@ -355,4 +355,6 @@ export interface AuthServiceContract {
   getStoredSession(): UserSession | null;
   clearSession(): void;
   switchRole(role: UserRole): Promise<SwitchRoleResponse>;
+  /** Elimina definitivamente la cuenta autenticada. `DELETE /api/v1/me` */
+  deleteAccount(): Promise<void>;
 }

@@ -186,6 +186,7 @@ export function AppRoutes() {
 
 function AppLayout() {
   const location = useLocation();
+  const { user } = useAuth();
   const isHome = location.pathname === '/' || location.pathname === '/login';
   const isDashboard =
     location.pathname === DASHBOARD_PATH ||
@@ -196,6 +197,13 @@ function AppLayout() {
     location.pathname === '/buscar' ||
     location.pathname === DISPONIBILIDAD_PATH;
   const isPortfolio = location.pathname === '/mi-portfolio';
+  // Las vistas de perfil propio conservan el Header público, pero el cliente
+  // mantiene su identidad verde también acá (el profesional usa el azul).
+  const isProfileRoute =
+    location.pathname === '/mi-perfil' ||
+    location.pathname === '/mi-perfil/editar';
+  const headerVariant =
+    isProfileRoute && user?.role === 'CLIENT' ? 'client' : 'public';
 
   if (isDashboard || isPortfolio) {
     return <AppRoutes />;
@@ -203,7 +211,7 @@ function AppLayout() {
 
   return (
     <div className="flex min-h-screen flex-col bg-white">
-      <Header />
+      <Header variant={headerVariant} />
       <main
         className={
           isHome

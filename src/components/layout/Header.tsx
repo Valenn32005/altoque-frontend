@@ -3,8 +3,26 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { toMediaSrc } from '../../utils/mediaUrl';
 
-export function Header() {
+export type HeaderVariant = 'public' | 'client';
+
+export interface HeaderProps {
+  /**
+   * Identidad visual de la cabecera. `client` aplica el verde de la
+   * experiencia de cliente; por defecto se mantiene el azul público.
+   */
+  variant?: HeaderVariant;
+}
+
+export function Header({ variant = 'public' }: HeaderProps) {
   const { user, isAuthenticated, isInitializing, logout, switchRole } = useAuth();
+  const isClientTheme = variant === 'client';
+  const headerTheme = isClientTheme ? 'bg-brand-green' : 'bg-brand-blue';
+  const softTextTheme = isClientTheme ? 'text-emerald-100' : 'text-blue-100';
+  const linkHoverTheme = isClientTheme ? 'hover:text-emerald-100' : 'hover:text-blue-100';
+  const avatarTheme = isClientTheme ? 'bg-brand-green-dark' : 'bg-brand-cyan';
+  const primaryCtaTheme = isClientTheme
+    ? 'bg-brand-blue hover:bg-brand-blue-dark'
+    : 'bg-brand-green hover:bg-brand-green-dark';
   const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSwitchingRole, setIsSwitchingRole] = useState(false);
@@ -74,21 +92,23 @@ export function Header() {
   }, [isMenuOpen]);
 
   return (
-    <header className="bg-brand-blue text-white shadow-md">
+    <header className={`${headerTheme} text-white shadow-md`}>
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4">
         <Link to="/" className="flex items-center gap-2 transition-opacity hover:opacity-95">
           <span className="font-heading text-2xl font-bold tracking-tight">AlToque</span>
-          <span className="hidden text-sm text-blue-100 sm:inline">Marketplace de Servicios</span>
+          <span className={`hidden text-sm sm:inline ${softTextTheme}`}>
+            Marketplace de Servicios
+          </span>
         </Link>
         <nav className="flex items-center gap-4 text-sm">
-          <Link to="/" className="transition-colors hover:text-blue-100">
+          <Link to="/" className={`transition-colors ${linkHoverTheme}`}>
             Inicio
           </Link>
           {!isInitializing && !isAuthenticated && (
             <>
               <Link
                 to="/registro"
-                className="rounded-full bg-brand-green px-4 py-2 font-bold text-white transition-colors hover:bg-brand-green-dark"
+                className={`rounded-full px-4 py-2 font-bold text-white transition-colors ${primaryCtaTheme}`}
               >
                 Crear cuenta
               </Link>
@@ -120,7 +140,9 @@ export function Header() {
                     className="h-8 w-8 rounded-full object-cover"
                   />
                 ) : (
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-cyan font-semibold text-white">
+                  <span
+                    className={`flex h-8 w-8 items-center justify-center rounded-full font-semibold text-white ${avatarTheme}`}
+                  >
                     {user.fullName.charAt(0).toUpperCase()}
                   </span>
                 )}

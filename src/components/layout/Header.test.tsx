@@ -59,11 +59,14 @@ const storedSession: UserSession = {
 };
 
 /** Renderiza el Header con un Router de prueba que expone marcadores por ruta. */
-function renderHeader(initialPath = '/') {
+function renderHeader(
+  initialPath = '/',
+  variant: 'public' | 'client' = 'public',
+) {
   return render(
     <MemoryRouter initialEntries={[initialPath]}>
       <AuthProvider>
-        <Header />
+        <Header variant={variant} />
         <Routes>
           <Route path="/" element={<p>marcador-inicio</p>} />
           <Route path="/login" element={<p>marcador-login</p>} />
@@ -106,6 +109,19 @@ describe('Header · estructura y navegación', () => {
     await user.click(screen.getByRole('link', { name: 'Crear cuenta' }));
 
     expect(await screen.findByText('marcador-registro')).toBeInTheDocument();
+  });
+
+  it('usa el azul público por defecto', () => {
+    renderHeader();
+
+    expect(screen.getByRole('banner')).toHaveClass('bg-brand-blue');
+  });
+
+  it('aplica el verde de la identidad de cliente con variant="client"', () => {
+    renderHeader('/mi-perfil/editar', 'client');
+
+    expect(screen.getByRole('banner')).toHaveClass('bg-brand-green');
+    expect(screen.getByRole('banner')).not.toHaveClass('bg-brand-blue');
   });
 });
 

@@ -422,7 +422,7 @@ describe('ProfessionalProfileEditForm', () => {
     const previewImg = screen.getByAltText(/Vista previa del avatar de Esteban Quito/i);
     expect(previewImg.getAttribute('src')).toMatch(/^blob:/);
 
-    const uploadBtn = screen.getByRole('button', { name: /Subir foto/i });
+    const uploadBtn = screen.getByRole('button', { name: /(Subir|Reemplazar) foto/i });
     expect(uploadBtn).not.toBeDisabled();
 
     await user.click(uploadBtn);
@@ -452,7 +452,7 @@ describe('ProfessionalProfileEditForm', () => {
       await screen.findByText('Formato no permitido. Solo se aceptan imágenes JPG, JPEG o PNG.'),
     ).toBeInTheDocument();
 
-    expect(screen.getByRole('button', { name: /Subir foto/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /(Subir|Reemplazar) foto/i })).toBeDisabled();
     expect(uploadPhotoMock).not.toHaveBeenCalled();
   });
 
@@ -477,7 +477,7 @@ describe('ProfessionalProfileEditForm', () => {
       await screen.findByText('El archivo supera el tamaño máximo permitido de 5 MB.'),
     ).toBeInTheDocument();
 
-    expect(screen.getByRole('button', { name: /Subir foto/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /(Subir|Reemplazar) foto/i })).toBeDisabled();
     expect(uploadPhotoMock).not.toHaveBeenCalled();
   });
 
@@ -499,7 +499,7 @@ describe('ProfessionalProfileEditForm', () => {
     );
     expect(previewImg.getAttribute('src')).toMatch(/^blob:/);
 
-    await user.click(screen.getByRole('button', { name: /Subir foto/i }));
+    await user.click(screen.getByRole('button', { name: /(Subir|Reemplazar) foto/i }));
 
     await waitFor(() => expect(uploadPhotoMock).toHaveBeenCalledTimes(1));
     const uploadedFile = uploadPhotoMock.mock.calls[0][0] as File;
@@ -521,7 +521,7 @@ describe('ProfessionalProfileEditForm', () => {
     expect(
       await screen.findByText('Formato no permitido. Solo se aceptan imágenes JPG, JPEG o PNG.'),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Subir foto/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /(Subir|Reemplazar) foto/i })).toBeDisabled();
     expect(uploadPhotoMock).not.toHaveBeenCalled();
   });
 
@@ -540,7 +540,7 @@ describe('ProfessionalProfileEditForm', () => {
       /Vista previa del avatar de Esteban Quito/i,
     );
     expect(previewImg.getAttribute('src')).toMatch(/^blob:/);
-    expect(screen.getByRole('button', { name: /Subir foto/i })).not.toBeDisabled();
+    expect(screen.getByRole('button', { name: /(Subir|Reemplazar) foto/i })).not.toBeDisabled();
   });
 
   it('rechaza una imagen arrastrada con formato inválido', async () => {
@@ -558,12 +558,11 @@ describe('ProfessionalProfileEditForm', () => {
     expect(
       await screen.findByText('Formato no permitido. Solo se aceptan imágenes JPG, JPEG o PNG.'),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Subir foto/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /(Subir|Reemplazar) foto/i })).toBeDisabled();
     expect(uploadPhotoMock).not.toHaveBeenCalled();
   });
 
-  it('solicita el borrado de la foto actual al presionar "Quitar foto"', async () => {
-    const user = userEvent.setup();
+  it('no permite eliminar la foto de perfil: solo reemplazarla', async () => {
     const updateProfileMock = vi.fn().mockResolvedValue(true);
     const hook = createMockHook({ updateProfile: updateProfileMock });
 
@@ -573,11 +572,20 @@ describe('ProfessionalProfileEditForm', () => {
       </MemoryRouter>,
     );
 
-    await user.click(screen.getByRole('button', { name: /Quitar foto/i }));
+    expect(
+      screen.queryByRole('button', { name: /Quitar foto/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/podés reemplazarla, pero no eliminarla/i),
+    ).toBeInTheDocument();
 
-    await waitFor(() => {
-      expect(updateProfileMock).toHaveBeenCalledWith({ profile_image_url: '' });
+    const file = createImageFile('nueva.jpg', 'image/jpeg', 2048);
+    fireEvent.change(screen.getByLabelText(/Imagen de perfil/i), {
+      target: { files: [file] },
     });
+
+    expect(screen.getByRole('button', { name: /Reemplazar foto/i })).not.toBeDisabled();
+    expect(updateProfileMock).not.toHaveBeenCalledWith({ profile_image_url: '' });
   });
 });
 

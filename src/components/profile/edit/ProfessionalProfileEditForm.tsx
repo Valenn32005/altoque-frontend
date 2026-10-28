@@ -267,7 +267,8 @@ export function ProfessionalProfileEditForm({
     }
   };
 
-  // Envía la imagen al backend y actualiza el perfil con la URL devuelta
+  // Envía la imagen al backend y actualiza el perfil con la URL devuelta.
+  // La foto de un profesional nunca se elimina: solo se reemplaza.
   const handleUploadPhoto = async () => {
     if (!photoFile || isSubmitting) {
       return;
@@ -281,21 +282,6 @@ export function ProfessionalProfileEditForm({
       if (photoInputRef.current) {
         photoInputRef.current.value = '';
       }
-    }
-  };
-
-  // Solicita el borrado de la foto actual mediante el PATCH del perfil
-  const handleRemovePhoto = async () => {
-    if (isSubmitting) {
-      return;
-    }
-
-    await updateProfile({ profile_image_url: '' });
-    setPhotoFile(null);
-    setPhotoPreviewUrl(null);
-    setPhotoError(null);
-    if (photoInputRef.current) {
-      photoInputRef.current.value = '';
     }
   };
 
@@ -537,8 +523,8 @@ export function ProfessionalProfileEditForm({
               <p className="text-sm font-semibold text-gray-900">Foto de perfil</p>
               <p className="text-xs text-gray-500">
                 Subí una imagen desde tu dispositivo, arrastrala a esta zona o pegala con
-                Ctrl+V. Formatos JPG, JPEG o PNG. Tamaño máximo: 5 MB. Si no cargás ninguna
-                imagen, se mostrarán tus iniciales.
+                Ctrl+V. Formatos JPG, JPEG o PNG. Tamaño máximo: 5 MB. La foto es obligatoria
+                para profesionales: podés reemplazarla, pero no eliminarla.
               </p>
             </div>
 
@@ -578,18 +564,12 @@ export function ProfessionalProfileEditForm({
                 disabled={isSubmitting || !photoFile}
                 className="bg-blue-600 hover:bg-blue-700 focus:ring-blue-500"
               >
-                {isSubmitting ? 'Subiendo...' : 'Subir foto'}
+                {isSubmitting
+                  ? 'Subiendo...'
+                  : currentPhotoUrl
+                    ? 'Reemplazar foto'
+                    : 'Subir foto'}
               </Button>
-              {currentPhotoUrl && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={handleRemovePhoto}
-                  disabled={isSubmitting}
-                >
-                  Quitar foto
-                </Button>
-              )}
             </div>
           </div>
         </div>

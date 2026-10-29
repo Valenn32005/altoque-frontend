@@ -142,12 +142,19 @@ export const solicitudServiceReal: ISolicitudService = {
       formData.append('location_source', input.locationSource);
     }
 
-    if (input.preferredDate) {
-      formData.append('preferred_date', input.preferredDate);
+    if (input.preferredDaysOfWeek.length > 0) {
+      formData.append(
+        'preferred_days_of_week',
+        Array.from(input.preferredDaysOfWeek).join(','),
+      );
     }
 
     if (input.preferredTimeSlot) {
       formData.append('preferred_time_slot', input.preferredTimeSlot);
+    }
+
+    if (input.preferredHours && input.preferredHours.length > 0) {
+      formData.append('preferred_hours', Array.from(input.preferredHours).join(','));
     }
 
     input.photos.forEach((file) => {

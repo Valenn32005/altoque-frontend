@@ -73,7 +73,8 @@ export function NewSolicitudPage() {
               serviceAddressNormalized: values.serviceAddressNormalized ?? undefined,
               serviceLocationNotes: values.serviceLocationNotes ?? undefined,
               locationSource: values.locationSource ?? undefined,
-              preferredDate: values.preferredDate ?? undefined,
+              preferredDaysOfWeek: values.preferredDaysOfWeek,
+              preferredHours: values.preferredHours.length > 0 ? values.preferredHours : undefined,
               preferredTimeSlot: values.preferredTimeSlot ?? undefined,
             });
           }}

@@ -46,6 +46,9 @@ const validInput: CreateServiceRequestRequest = {
   serviceLocation: 'Palermo, CABA',
   availability: 'Lunes a viernes 9 a 18',
   photos: [new File([new Blob(['data'])], 'foto.jpg', { type: 'image/jpeg' })],
+  preferredDaysOfWeek: ['MONDAY', 'SATURDAY'],
+  preferredHours: [9, 10],
+  preferredTimeSlot: 'MORNING',
 };
 
 interface MockAxiosError extends Error {
@@ -98,9 +101,25 @@ describe('solicitudServiceReal.create', () => {
     expect(sentFormData.get('service_location')).toBe(validInput.serviceLocation);
     expect(sentFormData.get('availability')).toBe(validInput.availability);
     expect(sentFormData.get('trade_code')).toBe('plomeria');
+    // US 4B (V116): disponibilidad semanal estructurada como CSV.
+    expect(sentFormData.get('preferred_days_of_week')).toBe('MONDAY,SATURDAY');
+    expect(sentFormData.get('preferred_time_slot')).toBe('MORNING');
+    expect(sentFormData.get('preferred_hours')).toBe('9,10');
+    expect(sentFormData.has('preferred_date')).toBe(false); // la fecha legada ya no viaja
     expect(sentFormData.getAll('photos')).toHaveLength(1);
 
     expect(result).toEqual(createdRequest);
+  });
+
+  it('omite preferred_hours cuando la franja va completa', async () => {
+    mockedPost.mockResolvedValueOnce({ data: createdRequest, status: 201 });
+
+    await solicitudServiceReal.create({ ...validInput, preferredHours: undefined });
+
+    const formData = mockedPost.mock.calls[0][1] as FormData;
+    expect(formData.get('preferred_days_of_week')).toBe('MONDAY,SATURDAY');
+    expect(formData.get('preferred_time_slot')).toBe('MORNING');
+    expect(formData.get('preferred_hours')).toBeNull();
   });
 
   it('omite trade_code cuando no hay oficio seleccionado', async () => {

@@ -90,12 +90,14 @@ function renderForm(onSubmit: (values: SolicitudFormValues) => Promise<void>) {
   );
 }
 
-/** Escribe en el autocompletado y elige el candidato simulado de Georef. */
+/** Escribe en el autocompletado, dispara la búsqueda y elige el candidato. */
 async function fillAddressViaAutocomplete(
   user: ReturnType<typeof userEvent.setup>,
 ) {
   const addressInput = screen.getByLabelText(/^Ubicación del servicio/);
   await user.type(addressInput, 'Av Siempreviva 742');
+  // La búsqueda solo se dispara con Enter o con el botón Buscar (US 4B).
+  await user.keyboard('{Enter}');
 
   // Las sugerencias se buscan dentro del listbox: el resto del formulario
   // (<select> de oficios) también expone roles de opción.
@@ -110,11 +112,9 @@ async function fillAddressViaAutocomplete(
   );
 }
 
-/** Completa fecha y franja horaria estructuradas (US 4B). */
+/** Completa disponibilidad semanal estructurada: días + franja (US 4B V116). */
 async function fillPreferredSchedule(user: ReturnType<typeof userEvent.setup>) {
-  fireEvent.change(screen.getByLabelText(/^Fecha deseada/), {
-    target: { value: '2030-06-15' },
-  });
+  fireEvent.click(screen.getByTestId('solicitud-day-FRIDAY'));
   await user.click(screen.getByLabelText('Tarde (12 a 17)'));
 }
 
@@ -158,7 +158,8 @@ describe('SolicitudForm — ubicación estructurada y disponibilidad (US 4B)', (
         serviceLatitude: MOCKED_CANDIDATE.latitude,
         serviceLongitude: MOCKED_CANDIDATE.longitude,
         availability: '',
-        preferredDate: '2030-06-15',
+        preferredDaysOfWeek: ['FRIDAY'],
+        preferredHours: [],
         preferredTimeSlot: 'AFTERNOON',
       }),
     );
@@ -199,7 +200,7 @@ describe('SolicitudForm — ubicación estructurada y disponibilidad (US 4B)', (
     });
   });
 
-  it('valida fecha y franja horaria por campo y no envía nada', async () => {
+  it('valida días y franja horaria por campo y no envía nada', async () => {
     installGeolocation((success) => success(position(-34.6037, -58.3816)));
     const user = userEvent.setup();
     const onSubmit = vi.fn().mockResolvedValue(undefined);
@@ -211,26 +212,118 @@ describe('SolicitudForm — ubicación estructurada y disponibilidad (US 4B)', (
     expect(
       screen.getByText('El título es obligatorio.'),
     ).toBeInTheDocument();
-    expect(screen.getByText('La fecha deseada es obligatoria.')).toBeInTheDocument();
+    expect(screen.getByText('Elegí al menos un día de la semana.')).toBeInTheDocument();
     expect(screen.getByText('Elegí una franja horaria.')).toBeInTheDocument();
   });
 
-  it('rechaza una fecha deseada anterior a hoy', async () => {
+  it('envía las horas fraccionadas elegidas dentro de la franja', async () => {
     installGeolocation((success) => success(position(-34.6037, -58.3816)));
     const user = userEvent.setup();
     const onSubmit = vi.fn().mockResolvedValue(undefined);
 
     renderForm(onSubmit);
 
-    fireEvent.change(screen.getByLabelText(/^Fecha deseada/), {
-      target: { value: '2020-01-01' },
-    });
+    await user.type(screen.getByLabelText(/^Título/), 'Reparación canilla');
+    await user.type(
+      screen.getByLabelText(/Descripción del problema/),
+      'Pérdida de agua continua en la bacha',
+    );
+    await fillAddressViaAutocomplete(user);
+
+    fireEvent.click(screen.getByTestId('solicitud-day-MONDAY'));
+    await user.click(screen.getByTestId('solicitud-slot-MORNING'));
+
+    // Aparecen solo las horas del rango de la franja elegida (8 a 11 inclusive).
+    expect(screen.getByTestId('solicitud-hour-8')).toBeInTheDocument();
+    expect(screen.getByTestId('solicitud-hour-11')).toBeInTheDocument();
+    expect(screen.queryByTestId('solicitud-hour-12')).not.toBeInTheDocument();
+
+    await user.click(screen.getByTestId('solicitud-hour-8'));
+    await user.click(screen.getByTestId('solicitud-hour-11'));
+
     await user.click(screen.getByRole('button', { name: 'Publicar solicitud' }));
 
-    expect(
-      await screen.findByText('La fecha deseada no puede ser una fecha pasada.'),
-    ).toBeInTheDocument();
-    expect(onSubmit).not.toHaveBeenCalled();
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          preferredDaysOfWeek: ['MONDAY'],
+          preferredTimeSlot: 'MORNING',
+          preferredHours: [8, 11],
+        }),
+      );
+    });
+  });
+
+  it('borra las horas fraccionadas al cambiar de franja', async () => {
+    installGeolocation((success) => success(position(-34.6037, -58.3816)));
+    const user = userEvent.setup();
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+
+    renderForm(onSubmit);
+
+    await user.type(screen.getByLabelText(/^Título/), 'Reparación canilla');
+    await user.type(
+      screen.getByLabelText(/Descripción del problema/),
+      'Pérdida de agua continua en la bacha',
+    );
+    await fillAddressViaAutocomplete(user);
+
+    fireEvent.click(screen.getByTestId('solicitud-day-MONDAY'));
+    await user.click(screen.getByTestId('solicitud-slot-MORNING'));
+    await user.click(screen.getByTestId('solicitud-hour-8'));
+
+    expect(screen.getByTestId('solicitud-hour-8')).toBeChecked();
+    await user.click(screen.getByTestId('solicitud-slot-EVENING'));
+
+    // El rango nuevo (17-20) aparece vacío: la selección anterior no viaja.
+    expect(screen.queryByTestId('solicitud-hour-8')).not.toBeInTheDocument();
+    expect(screen.getByTestId('solicitud-hour-17')).toBeInTheDocument();
+    expect(screen.getByTestId('solicitud-hour-17')).not.toBeChecked();
+
+    await user.click(screen.getByRole('button', { name: 'Publicar solicitud' }));
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          preferredTimeSlot: 'EVENING',
+          preferredHours: [],
+        }),
+      );
+    });
+  });
+
+  it('no consulta Georef mientras se escribe: la búsqueda se dispara con Enter o Buscar', async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    renderForm(onSubmit);
+
+    await userEvent
+      .setup()
+      .type(screen.getByLabelText(/^Ubicación del servicio/), 'Av Siempreviva 742');
+    expect(mockedSearch).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByTestId('solicitud-address-search-button'));
+    await screen.findByTestId('solicitud-address-suggestions');
+    expect(mockedSearch).toHaveBeenCalledTimes(1);
+    expect(mockedSearch).toHaveBeenCalledWith(
+      'Av Siempreviva 742',
+      'CIUDAD AUTONOMA DE BUENOS AIRES', // CABA por defecto del selector
+    );
+  });
+
+  it('busca contra la provincia elegida cuando se cambia el selector', async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    renderForm(onSubmit);
+
+    const user = userEvent.setup();
+    await user.selectOptions(
+      screen.getByTestId('solicitud-province'),
+      'SANTA FE',
+    );
+    await user.type(screen.getByLabelText(/^Ubicación del servicio/), 'Bulevar 1234');
+    await user.click(screen.getByTestId('solicitud-address-search-button'));
+
+    await screen.findByTestId('solicitud-address-suggestions');
+    expect(mockedSearch).toHaveBeenCalledWith('Bulevar 1234', 'SANTA FE');
   });
 
   it('muestra el estado de sin resultados cuando Georef no arroja candidatos', async () => {
@@ -241,6 +334,7 @@ describe('SolicitudForm — ubicación estructurada y disponibilidad (US 4B)', (
     renderForm(vi.fn().mockResolvedValue(undefined));
 
     await user.type(screen.getByLabelText(/^Ubicación del servicio/), 'Calle inexistente 99');
+    await user.click(screen.getByTestId('solicitud-address-search-button'));
     expect(
       await screen.findByText(
         'Sin resultados para esa dirección. Probá con calle y altura.',

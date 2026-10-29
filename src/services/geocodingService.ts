@@ -8,10 +8,7 @@ import apiClient from './apiClient';
 /** Ruta del endpoint autenticado de geocoding del backend. */
 const GEOCODING_BASE_PATH = '/api/v1/geocoding/search';
 
-/** Debounce por defecto del hook consumidor, en ms. */
-export const GEOCODING_DEBOUNCE_MS = 300;
-
-/** Cantidad mínima de caracteres para disparar la búsqueda. */
+/** Cantidad mínima de caracteres para poder disparar la búsqueda. */
 export const GEOCODING_MIN_QUERY_LENGTH = 5;
 
 /** Candidato de dirección normalizado (paridad con GeocodingCandidateDTO). */
@@ -117,15 +114,15 @@ function isValidCandidate(candidate: unknown): candidate is AddressCandidateDTO 
 }
 
 export interface IGeocodingService {
-  search(query: string): Promise<readonly AddressCandidateDTO[]>;
+  search(query: string, province: string): Promise<readonly AddressCandidateDTO[]>;
 }
 
 export const geocodingServiceReal: IGeocodingService = {
-  async search(query: string): Promise<readonly AddressCandidateDTO[]> {
+  async search(query: string, province: string): Promise<readonly AddressCandidateDTO[]> {
     try {
       const response = await apiClient.post<unknown>(
         GEOCODING_BASE_PATH,
-        { query },
+        { query, province },
         {
           headers: { 'Content-Type': 'application/json' },
         },

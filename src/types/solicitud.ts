@@ -3,6 +3,7 @@
  * Paridad con los DTOs JSON de `ServiceRequestDTO` (backend, camelCase).
  */
 import type { Trade } from './auth';
+import type { ScheduleDay } from './schedule';
 
 export type ServiceRequestStatus =
   | 'OPEN'
@@ -41,14 +42,30 @@ export interface ServiceRequest {
   readonly locationSource?: ServiceRequestLocationSource | null;
   readonly serviceLatitude?: number | null;
   readonly serviceLongitude?: number | null;
-  /** US 4B: fecha deseada (ISO yyyy-MM-dd); null en registros legados. */
+  /** US 4B: fecha deseada (ISO yyyy-MM-dd); solo en registros creados antes de V116. */
   readonly preferredDate?: string | null;
   /** US 4B: franja horaria; null en registros legados. */
   readonly preferredTimeSlot?: ServiceRequestTimeSlot | null;
+  /** US 4B (V116): días preferidos (nombres de DayOfWeek, ordenados); null en legados. */
+  readonly preferredDaysOfWeek?: readonly (ScheduleDay | string)[] | null;
+  /** US 4B (V116): horas fraccionadas dentro de la franja (8..20); null si solo franja. */
+  readonly preferredHours?: readonly number[] | null;
 }
 
 /** US 4B: franjas horarias predefinidas (paridad con el backend). */
 export type ServiceRequestTimeSlot = 'MORNING' | 'AFTERNOON' | 'EVENING';
+
+/** US 4B (V116): rango de horas [inicio, fin) de cada franja (paridad backend). */
+export const TIME_SLOT_HOURS: Readonly<Record<ServiceRequestTimeSlot, readonly number[]>> = {
+  MORNING: [8, 9, 10, 11],
+  AFTERNOON: [12, 13, 14, 15, 16],
+  EVENING: [17, 18, 19, 20],
+};
+
+/** US 4B (V116): etiqueta compacta por hora ("9 hs", "17 hs"). */
+export function getTimeSlotHoursLabel(hour: number): string {
+  return `${hour} hs`;
+}
 
 /** US 4B: origen de la geolocalización capturada. */
 export type ServiceRequestLocationSource = 'BROWSER' | 'GEOCODED';
@@ -83,8 +100,14 @@ export interface CreateServiceRequestRequest {
   readonly serviceLocationNotes?: string;
   /** US 4B: origen de las coordenadas enviadas. */
   readonly locationSource?: ServiceRequestLocationSource;
-  /** US 4B: fecha deseada (ISO yyyy-MM-dd). */
-  readonly preferredDate?: string;
+  /**
+   * US 4B (V116): disponibilidad semanal estructurada: días de la semana
+   * (1 a 7, lunes a domingo). El backend aún acepta `preferredDate` legado,
+   * pero la creación nueva ya no lo usa.
+   */
+  readonly preferredDaysOfWeek: readonly ScheduleDay[];
+  /** US 4B (V116): horas fraccionadas dentro de la franja (opcional). */
+  readonly preferredHours?: readonly number[];
   /** US 4B: franja horaria elegida. */
   readonly preferredTimeSlot?: ServiceRequestTimeSlot;
 }

@@ -3,15 +3,19 @@
  * El componente maneja validación client-side por campo, fotos con previews
  * y el envío; la página decide la acción (crear o editar).
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, DragEvent, FormEvent } from 'react';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { useCurrentLocation } from '../../hooks/useCurrentLocation';
 import { AddressAutocompleteInput } from './AddressAutocompleteInput';
 import type { AddressCandidateDTO } from '../../services/geocodingService';
+import { ARGENTINA_PROVINCES, CABA_GEOREF_VALUE } from '../../constants/argentinaProvinces';
+import { SCHEDULE_DAYS, type ScheduleDay } from '../../types/schedule';
 import {
   TIME_SLOT_OPTIONS,
+  TIME_SLOT_HOURS,
+  getTimeSlotHoursLabel,
   type ServiceRequestTimeSlot,
   type ServiceRequestPhoto,
 } from '../../types/solicitud';
@@ -50,8 +54,10 @@ export interface SolicitudFormValues {
   readonly serviceLocationNotes: string | null;
   /** US 4B: origen de las coordenadas enviadas. */
   readonly locationSource: 'BROWSER' | 'GEOCODED' | null;
-  /** US 4B: fecha deseada (ISO yyyy-MM-dd); null en edición legada. */
-  readonly preferredDate: string | null;
+  /** US 4B (V116): días de la semana preferidos (1 a 7, lunes a domingo). */
+  readonly preferredDaysOfWeek: readonly ScheduleDay[];
+  /** US 4B (V116): horas fraccionadas dentro de la franja; vacío = franja completa. */
+  readonly preferredHours: readonly number[];
   /** US 4B: franja horaria elegida; null en edición legada. */
   readonly preferredTimeSlot: ServiceRequestTimeSlot | null;
 }
@@ -97,12 +103,19 @@ interface FieldErrors {
   availability?: string;
   photos?: string;
   location?: string;
-  preferredDate?: string;
+  preferredDays?: string;
   preferredTimeSlot?: string;
 }
 
 const PHOTOS_HINT =
   'Opcional: hasta 5 fotos (.jpg, .png o .jpeg) con un peso total de hasta 30 MB. Podés agregarlas de a una, pegarlas con Ctrl+V o arrastrarlas a la zona de carga.';
+
+/** US 4B (V116): ordena los días elegidos según el orden de la semana. */
+function sortScheduleDays(days: readonly ScheduleDay[]): readonly ScheduleDay[] {
+  return SCHEDULE_DAYS.filter((option) => days.includes(option.value)).map(
+    (option) => option.value,
+  );
+}
 
 export function SolicitudForm({
   isSubmitting,
@@ -138,16 +151,12 @@ export function SolicitudForm({
   const [addressMode, setAddressMode] = useState<'search' | 'manual'>('search');
   const [selectedCandidate, setSelectedCandidate] = useState<AddressCandidateDTO | null>(null);
   const [locationNotes, setLocationNotes] = useState('');
-  const [preferredDate, setPreferredDate] = useState('');
+  // US 4B (V116): provincia primero (CABA por defecto), días 1..7, franja y
+  // horas fraccionadas opcionales dentro de la franja.
+  const [province, setProvince] = useState(CABA_GEOREF_VALUE);
+  const [preferredDays, setPreferredDays] = useState<readonly ScheduleDay[]>([]);
   const [preferredTimeSlot, setPreferredTimeSlot] = useState<ServiceRequestTimeSlot | null>(null);
-
-  /** Fecha de hoy en formato ISO local para el `min` del selector de fecha. */
-  const todayIso = useMemo(() => {
-    const now = new Date();
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const day = String(now.getDate()).padStart(2, '0');
-    return `${now.getFullYear()}-${month}-${day}`;
-  }, []);
+  const [preferredHours, setPreferredHours] = useState<readonly number[]>([]);
 
   const {
     status: locationStatus,
@@ -334,7 +343,8 @@ export function SolicitudForm({
     };
 
     if (isCreateMode) {
-      // US 4B: dirección por autocompletado o manual + fecha/franja estructuradas.
+      // US 4B (V116): provincia + dirección por autocompletado o manual +
+      // disponibilidad semanal estructurada (días, franja y horas).
       nextErrors.serviceLocation = validateRequiredText(
         serviceLocation,
         MAX_LOCATION_LENGTH,
@@ -346,12 +356,10 @@ export function SolicitudForm({
         MAX_LOCATION_LENGTH,
         'Las notas de ubicación',
       );
-      nextErrors.preferredDate =
-        preferredDate.trim().length === 0
-          ? 'La fecha deseada es obligatoria.'
-          : preferredDate.trim() < todayIso
-            ? 'La fecha deseada no puede ser una fecha pasada.'
-            : undefined;
+      nextErrors.preferredDays =
+        preferredDays.length === 0
+          ? 'Elegí al menos un día de la semana.'
+          : undefined;
       nextErrors.preferredTimeSlot =
         preferredTimeSlot === null ? 'Elegí una franja horaria.' : undefined;
     } else {
@@ -411,7 +419,8 @@ export function SolicitudForm({
         serviceAddressNormalized: useCandidate ? selectedCandidate.address : null,
         serviceLocationNotes: locationNotes.trim() || null,
         locationSource,
-        preferredDate: preferredDate.trim() || null,
+        preferredDaysOfWeek: sortScheduleDays(preferredDays),
+        preferredHours: [...preferredHours].sort((a, b) => a - b),
         preferredTimeSlot,
       });
       return;
@@ -437,9 +446,40 @@ export function SolicitudForm({
       serviceAddressNormalized: null,
       serviceLocationNotes: null,
       locationSource: null,
-      preferredDate: null,
+      preferredDaysOfWeek: [],
+      preferredHours: [],
       preferredTimeSlot: null,
     });
+  };
+
+  /** US 4B (V116): alterna un día en la disponibilidad semanal. */
+  const togglePreferredDay = (day: ScheduleDay) => {
+    setFieldErrors((current) => ({ ...current, preferredDays: undefined }));
+    setPreferredDays((current) =>
+      current.includes(day)
+        ? current.filter((value) => value !== day)
+        : [...current, day],
+    );
+  };
+
+  /**
+   * US 4B (V116): elige la franja y descarta las horas fraccionadas: los
+   * rangos no se solapan, así que las horas del turno anterior pierden
+   * sentido al cambiarlo.
+   */
+  const selectPreferredTimeSlot = (slot: ServiceRequestTimeSlot) => {
+    setFieldErrors((current) => ({ ...current, preferredTimeSlot: undefined }));
+    setPreferredTimeSlot(slot);
+    setPreferredHours([]);
+  };
+
+  /** US 4B (V116): alterna una hora dentro de la franja elegida. */
+  const togglePreferredHour = (hour: number) => {
+    setPreferredHours((current) =>
+      current.includes(hour)
+        ? current.filter((value) => value !== hour)
+        : [...current, hour],
+    );
   };
 
   return (
@@ -724,29 +764,64 @@ export function SolicitudForm({
             </div>
 
             {addressMode === 'search' ? (
-              <AddressAutocompleteInput
-                id="solicitud-address"
-                label="Ubicación del servicio"
-                value={serviceLocation}
-                error={fieldErrors.serviceLocation}
-                disabled={isSubmitting}
-                onChange={(value) => {
-                  setServiceLocation(value);
-                  setSelectedCandidate(null);
-                  setFieldErrors((current) => ({
-                    ...current,
-                    serviceLocation: undefined,
-                  }));
-                }}
-                onSelect={(candidate) => {
-                  setServiceLocation(candidate.address);
-                  setSelectedCandidate(candidate);
-                  setFieldErrors((current) => ({
-                    ...current,
-                    serviceLocation: undefined,
-                  }));
-                }}
-              />
+              <div className="space-y-2">
+                <div className="flex flex-col gap-1">
+                  <label
+                    htmlFor="solicitud-province"
+                    className="text-sm font-medium text-gray-700"
+                  >
+                    Provincia
+                    <span className="ml-0.5 text-red-600" aria-hidden="true">
+                      *
+                    </span>
+                  </label>
+                  <select
+                    id="solicitud-province"
+                    data-testid="solicitud-province"
+                    value={province}
+                    disabled={isSubmitting}
+                    onChange={(event) => {
+                      setProvince(event.target.value);
+                      setSelectedCandidate(null);
+                    }}
+                    className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm transition-colors focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-0 disabled:cursor-not-allowed disabled:bg-gray-100"
+                  >
+                    {ARGENTINA_PROVINCES.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-xs text-gray-500">
+                    Elegí primero la provincia para acotar la búsqueda de direcciones.
+                  </p>
+                </div>
+
+                <AddressAutocompleteInput
+                  id="solicitud-address"
+                  label="Ubicación del servicio"
+                  value={serviceLocation}
+                  province={province}
+                  error={fieldErrors.serviceLocation}
+                  disabled={isSubmitting}
+                  onChange={(value) => {
+                    setServiceLocation(value);
+                    setSelectedCandidate(null);
+                    setFieldErrors((current) => ({
+                      ...current,
+                      serviceLocation: undefined,
+                    }));
+                  }}
+                  onSelect={(candidate) => {
+                    setServiceLocation(candidate.address);
+                    setSelectedCandidate(candidate);
+                    setFieldErrors((current) => ({
+                      ...current,
+                      serviceLocation: undefined,
+                    }));
+                  }}
+                />
+              </div>
             ) : (
               <div className="space-y-2">
                 <Input
@@ -820,38 +895,45 @@ export function SolicitudForm({
 
         {isCreateMode ? (
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-1">
-              <label htmlFor="solicitud-preferred-date" className="text-sm font-medium text-gray-700">
-                Fecha deseada
+            <fieldset className="flex flex-col gap-1">
+              <legend className="text-sm font-medium text-gray-700">
+                Días de la semana
                 <span className="ml-0.5 text-red-600" aria-hidden="true">
                   *
                 </span>
-              </label>
-              <input
-                id="solicitud-preferred-date"
-                data-testid="solicitud-preferred-date"
-                type="date"
-                required
-                min={todayIso}
-                value={preferredDate}
-                aria-invalid={fieldErrors.preferredDate ? true : undefined}
-                disabled={isSubmitting}
-                onChange={(event) => {
-                  setPreferredDate(event.target.value);
-                  setFieldErrors((current) => ({ ...current, preferredDate: undefined }));
-                }}
-                className={`w-full rounded-md border px-3 py-2 text-sm text-gray-900 shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-offset-0 disabled:cursor-not-allowed disabled:bg-gray-100 ${
-                  fieldErrors.preferredDate
-                    ? 'border-red-400 focus:border-red-500 focus:ring-red-300'
-                    : 'border-gray-300 focus:border-blue-500 focus:ring-blue-300'
-                }`}
-              />
-              {fieldErrors.preferredDate ? (
+              </legend>
+              <div
+                className="grid grid-cols-2 gap-1 rounded-md border border-gray-300 px-3 py-2"
+                data-testid="solicitud-preferred-days"
+              >
+                {SCHEDULE_DAYS.map((option) => (
+                  <label
+                    key={option.value}
+                    htmlFor={`solicitud-day-${option.value}`}
+                    className="flex items-center gap-2 text-sm text-gray-900"
+                  >
+                    <input
+                      id={`solicitud-day-${option.value}`}
+                      data-testid={`solicitud-day-${option.value}`}
+                      type="checkbox"
+                      name="solicitud-preferred-days"
+                      value={option.value}
+                      checked={preferredDays.includes(option.value)}
+                      disabled={isSubmitting}
+                      onChange={() => {
+                        togglePreferredDay(option.value);
+                      }}
+                    />
+                    {option.label}
+                  </label>
+                ))}
+              </div>
+              {fieldErrors.preferredDays ? (
                 <p role="alert" className="text-xs font-medium text-red-600">
-                  {fieldErrors.preferredDate}
+                  {fieldErrors.preferredDays}
                 </p>
               ) : null}
-            </div>
+            </fieldset>
 
             <fieldset className="flex flex-col gap-1">
               <legend className="text-sm font-medium text-gray-700">
@@ -876,11 +958,7 @@ export function SolicitudForm({
                       checked={preferredTimeSlot === option.value}
                       disabled={isSubmitting}
                       onChange={() => {
-                        setPreferredTimeSlot(option.value);
-                        setFieldErrors((current) => ({
-                          ...current,
-                          preferredTimeSlot: undefined,
-                        }));
+                        selectPreferredTimeSlot(option.value);
                       }}
                     />
                     {option.label}
@@ -893,6 +971,44 @@ export function SolicitudForm({
                 </p>
               ) : null}
             </fieldset>
+
+            {preferredTimeSlot !== null && (
+              <fieldset className="flex flex-col gap-1 sm:col-span-2">
+                <legend className="text-sm font-medium text-gray-700">
+                  Horas específicas (opcional)
+                </legend>
+                <div
+                  className="flex flex-wrap gap-2 rounded-md border border-gray-300 px-3 py-2"
+                  data-testid="solicitud-preferred-hours"
+                >
+                  {TIME_SLOT_HOURS[preferredTimeSlot].map((hour) => (
+                    <label
+                      key={hour}
+                      htmlFor={`solicitud-hour-${hour}`}
+                      className="flex items-center gap-1.5 text-sm text-gray-900"
+                    >
+                      <input
+                        id={`solicitud-hour-${hour}`}
+                        data-testid={`solicitud-hour-${hour}`}
+                        type="checkbox"
+                        name="solicitud-preferred-hours"
+                        value={hour}
+                        checked={preferredHours.includes(hour)}
+                        disabled={isSubmitting}
+                        onChange={() => {
+                          togglePreferredHour(hour);
+                        }}
+                      />
+                      {getTimeSlotHoursLabel(hour)}
+                    </label>
+                  ))}
+                </div>
+                <p className="text-xs text-gray-500">
+                  Dejalo vacío para la franja completa. Al cambiar de franja se
+                  borra la selección.
+                </p>
+              </fieldset>
+            )}
           </div>
         ) : (
           <Input

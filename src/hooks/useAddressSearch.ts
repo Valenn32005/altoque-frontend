@@ -1,14 +1,14 @@
 /**
- * US 4B: hook de búsqueda de direcciones con debounce para el
- * autocompletado del formulario de solicitudes.
+ * US 4B: hook de búsqueda de direcciones para el autocompletado del
+ * formulario de solicitudes. Dispara la consulta **solo** cuando el usuario
+ * la confirma (Enter o botón Buscar); no hay búsqueda por pulsación ni
+ * debounce, para no consumir cuota de la API Georef.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  GEOCODING_DEBOUNCE_MS,
   GEOCODING_MIN_QUERY_LENGTH,
   geocodingService,
   type AddressCandidateDTO,
-  type GeocodingApiError,
 } from '../services/geocodingService';
 
 export type AddressSearchStatus = 'idle' | 'loading' | 'success' | 'error';
@@ -17,92 +17,82 @@ export interface UseAddressSearchResult {
   readonly status: AddressSearchStatus;
   readonly candidates: readonly AddressCandidateDTO[];
   readonly errorMessage: string | null;
-  /** Invalida el resultado anterior y desactiva las próximas búsquedas. */
+  /**
+   * Lanza la búsqueda con la consulta y provincia actuales. Devuelve true si
+   * la consulta partió (datos suficientes) y false si se ignoró.
+   */
+  readonly search: (query: string, province: string) => boolean;
+  /** Limpia el resultado anterior y devuelve al estado inicial. */
   readonly reset: () => void;
 }
 
-interface UseAddressSearchOptions {
-  /** Búsqueda deshabilitada (por ejemplo, en modo de ingreso manual). */
-  readonly disabled?: boolean;
-  /** Servicio reemplazable para pruebas. */
-  readonly service?: {
-    search(query: string): Promise<readonly AddressCandidateDTO[]>;
-  };
-}
-
 /**
- * Busca candidatos cada vez que la consulta cambia (debounce integrado).
- * Un cambio de query mientras corre una búsqueda la cancela lógicamente:
- * solo se renderiza el resultado de la última consulta emitida.
+ * Solo se renderiza el resultado de la última consulta emitida: si el
+ * usuario lanza otra búsqueda mientras corre una, la anterior queda
+ * obsoleta y su respuesta se descarta.
  */
 export function useAddressSearch(
-  query: string,
-  options: UseAddressSearchOptions = {},
+  service: { search(query: string, province: string): Promise<readonly AddressCandidateDTO[]> } = geocodingService,
 ): UseAddressSearchResult {
-  const { disabled = false, service = geocodingService } = options;
-
   const [status, setStatus] = useState<AddressSearchStatus>('idle');
   const [candidates, setCandidates] = useState<readonly AddressCandidateDTO[]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const isMountedRef = useRef(true);
-  const isActiveRef = useRef(true);
+  const activeTokenRef = useRef(0);
 
   useEffect(() => {
     isMountedRef.current = true;
-    isActiveRef.current = true;
     return () => {
       isMountedRef.current = false;
-      isActiveRef.current = false;
     };
   }, []);
 
   const reset = useCallback(() => {
+    activeTokenRef.current += 1;
     setStatus('idle');
     setCandidates([]);
     setErrorMessage(null);
   }, []);
 
-  useEffect(() => {
-    const trimmed = query.trim();
+  const search = useCallback((query: string, province: string): boolean => {
+    const trimmedQuery = query.trim();
+    const trimmedProvince = province.trim();
 
-    if (disabled || trimmed.length < GEOCODING_MIN_QUERY_LENGTH) {
-      return;
+    if (trimmedQuery.length < GEOCODING_MIN_QUERY_LENGTH || trimmedProvince.length === 0) {
+      return false;
     }
 
-    const timer = window.setTimeout(() => {
-      setStatus('loading');
-      const currentActive = isActiveRef;
+    const token = ++activeTokenRef.current;
+    setStatus('loading');
+    setErrorMessage(null);
+    setCandidates([]);
 
-      service
-        .search(trimmed)
-        .then((found) => {
-          if (!isMountedRef.current || !currentActive.current) {
-            return;
-          }
-          isActiveRef.current = true;
-          setCandidates(found);
-          setErrorMessage(null);
-          setStatus('success');
-        })
-        .catch((error: GeocodingApiError | unknown) => {
-          if (!isMountedRef.current || !currentActive.current) {
-            return;
-          }
-          setCandidates([]);
-          setErrorMessage(
-            error instanceof Error && error.message.trim().length > 0
-              ? error.message
-              : 'No se pudo buscar la dirección.',
-          );
-          setStatus('error');
-        });
-    }, GEOCODING_DEBOUNCE_MS);
+    service
+      .search(trimmedQuery, trimmedProvince)
+      .then((found) => {
+        if (!isMountedRef.current || activeTokenRef.current !== token) {
+          return;
+        }
+        setCandidates(found);
+        setErrorMessage(null);
+        setStatus('success');
+      })
+      .catch((error: unknown) => {
+        if (!isMountedRef.current || activeTokenRef.current !== token) {
+          return;
+        }
+        setCandidates([]);
+        setErrorMessage(
+          error instanceof Error && error.message.trim().length > 0
+            ? error.message
+            : 'No se pudo buscar la dirección.',
+        );
+        setStatus('error');
+      });
 
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [query, disabled, service]);
+    return true;
+  }, [service]);
 
-  return { status, candidates, errorMessage, reset };
+  return { status, candidates, errorMessage, search, reset };
 }

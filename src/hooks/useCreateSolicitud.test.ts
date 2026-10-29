@@ -35,6 +35,7 @@ const input: CreateServiceRequestRequest = {
   serviceLocation: 'Ubicación',
   availability: 'Disponibilidad',
   photos: [],
+  preferredDaysOfWeek: [],
 };
 
 describe('useCreateSolicitud', () => {

@@ -1,8 +1,9 @@
 /**
- * US 4B: input de autocompletado de direcciones para el formulario de
- * solicitudes. Mientras el usuario escribe llama (con debounce) al endpoint
- * autenticado de geocoding; al elegir un candidato se devuelve al formulario
- * la normalización y las coordenadas de Georef.
+ * US 4B: input de direccion con autocompletado para el formulario de
+ * solicitudes. La busqueda contra Georef se dispara SOLO con Enter (cuando
+ * no hay una sugerencia resaltada) o con el boton Buscar; nada de busquedas
+ * por pulsacion para no gastar cuota. El usuario elige provincia primero y
+ * el valor viaja junto a la consulta.
  */
 import { useEffect, useRef, useState } from 'react';
 import { useAddressSearch } from '../../hooks/useAddressSearch';
@@ -12,7 +13,9 @@ import type { AddressCandidateDTO } from '../../services/geocodingService';
 export interface AddressAutocompleteInputProps {
   readonly id: string;
   readonly label: string;
-  readonly value: string;
+  value: string;
+  /** Provincia elegida en el selector previo (nombre oficial Georef). */
+  readonly province: string;
   readonly disabled?: boolean;
   readonly error?: string | null;
   readonly onChange: (value: string) => void;
@@ -20,12 +23,16 @@ export interface AddressAutocompleteInputProps {
   readonly onSelect: (candidate: AddressCandidateDTO) => void;
 }
 
-const SEARCH_HINT = `Ingresá calle y altura (ej.: "Av Siempreviva 742") para ver sugerencias.`;
+/** Consulta minima para habilitar Buscar (misma del backend/front). */
+export const ADDRESS_SEARCH_MIN_LENGTH = GEOCODING_MIN_QUERY_LENGTH;
+
+const SEARCH_HINT = 'Elegí una provincia arriba, ingresá calle y altura (ej.: "Av Siempreviva 742") y presioná Enter o Buscar.';
 
 export function AddressAutocompleteInput({
   id,
   label,
   value,
+  province,
   disabled = false,
   error,
   onChange,
@@ -35,9 +42,7 @@ export function AddressAutocompleteInput({
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const hideTimerRef = useRef<number | null>(null);
 
-  const { status, candidates, errorMessage, reset } = useAddressSearch(value, {
-    disabled,
-  });
+  const { status, candidates, errorMessage, search, reset } = useAddressSearch();
 
   useEffect(() => {
     return () => {
@@ -64,23 +69,39 @@ export function AddressAutocompleteInput({
     }
   };
 
-  const queryTooShort = value.trim().length < GEOCODING_MIN_QUERY_LENGTH;
+  const runSearch = () => {
+    cancelClose();
+    search(value, province);
+    setIsOpen(true);
+  };
+
   const showList =
     isOpen &&
     !disabled &&
-    (status === 'loading' || status === 'success' || status === 'error') &&
-    !queryTooShort;
+    (status === 'loading' || status === 'success' || status === 'error');
 
-  const handleSelect = (candidate: AddressCandidateDTO, index: number) => {
+  const handleSelect = (candidate: AddressCandidateDTO) => {
     setIsOpen(false);
     setHighlightedIndex(-1);
     reset();
     onChange(candidate.address);
     onSelect(candidate);
-    void index;
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      if (showList && highlightedIndex >= 0) {
+        const candidate = candidates[highlightedIndex];
+        if (candidate) {
+          handleSelect(candidate);
+        }
+        return;
+      }
+      runSearch();
+      return;
+    }
+
     if (!showList) {
       if (event.key === 'Escape') {
         setIsOpen(false);
@@ -97,17 +118,14 @@ export function AddressAutocompleteInput({
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
       setHighlightedIndex((current) => Math.max(current - 1, 0));
-    } else if (event.key === 'Enter' && highlightedIndex >= 0) {
-      const candidate = candidates[highlightedIndex];
-      if (candidate) {
-        event.preventDefault();
-        handleSelect(candidate, highlightedIndex);
-      }
     } else if (event.key === 'Escape') {
       setIsOpen(false);
       setHighlightedIndex(-1);
     }
   };
+
+  const canSearch =
+    !disabled && value.trim().length >= ADDRESS_SEARCH_MIN_LENGTH && province.trim().length > 0;
 
   return (
     <div className="flex flex-col gap-1">
@@ -117,37 +135,51 @@ export function AddressAutocompleteInput({
           *
         </span>
       </label>
-      <input
-        id={id}
-        type="text"
-        required
-        autoComplete="off"
-        role="combobox"
-        aria-expanded={showList}
-        aria-controls={`${id}-listbox`}
-        aria-autocomplete="list"
-        aria-invalid={error ? true : undefined}
-        placeholder="Ej.: Av Siempreviva 742"
-        value={value}
-        maxLength={255}
-        disabled={disabled}
-        onChange={(event) => {
-          setIsOpen(true);
-          setHighlightedIndex(-1);
-          onChange(event.target.value);
-        }}
-        onFocus={() => {
-          cancelClose();
-          setIsOpen(true);
-        }}
-        onBlur={closeList}
-        onKeyDown={handleKeyDown}
-        className={`w-full rounded-md border px-3 py-2 text-sm text-gray-900 shadow-sm transition-colors placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-offset-0 disabled:cursor-not-allowed disabled:bg-gray-100 ${
-          error
-            ? 'border-red-400 focus:border-red-500 focus:ring-red-300'
-            : 'border-gray-300 focus:border-blue-500 focus:ring-blue-300'
-        }`}
-      />
+      <div className="flex items-start gap-2">
+        <input
+          id={id}
+          type="text"
+          required
+          autoComplete="off"
+          role="combobox"
+          aria-expanded={showList}
+          aria-controls={`${id}-listbox`}
+          aria-autocomplete="list"
+          aria-invalid={error ? true : undefined}
+          placeholder="Ej.: Av Siempreviva 742"
+          value={value}
+          maxLength={255}
+          disabled={disabled}
+          onChange={(event) => {
+            setIsOpen(true);
+            setHighlightedIndex(-1);
+            reset();
+            onChange(event.target.value);
+          }}
+          onFocus={() => {
+            cancelClose();
+            if (status !== 'idle') {
+              setIsOpen(true);
+            }
+          }}
+          onBlur={closeList}
+          onKeyDown={handleKeyDown}
+          className={`w-full rounded-md border px-3 py-2 text-sm text-gray-900 shadow-sm transition-colors placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-offset-0 disabled:cursor-not-allowed disabled:bg-gray-100 ${
+            error
+              ? 'border-red-400 focus:border-red-500 focus:ring-red-300'
+              : 'border-gray-300 focus:border-blue-500 focus:ring-blue-300'
+          }`}
+        />
+        <button
+          type="button"
+          data-testid="solicitud-address-search-button"
+          disabled={!canSearch || status === 'loading'}
+          onClick={runSearch}
+          className="shrink-0 rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          Buscar
+        </button>
+      </div>
       {error ? (
         <p role="alert" className="text-xs font-medium text-red-600">
           {error}
@@ -193,7 +225,7 @@ export function AddressAutocompleteInput({
                   onMouseDown={(event) => {
                     // Evita que el blur del input cierre la lista antes del click.
                     event.preventDefault();
-                    handleSelect(candidate, index);
+                    handleSelect(candidate);
                   }}
                   onMouseEnter={() => setHighlightedIndex(index)}
                   className={`w-full px-3 py-2 text-left text-sm ${

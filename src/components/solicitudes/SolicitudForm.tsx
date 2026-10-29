@@ -3,17 +3,24 @@
  * El componente maneja validación client-side por campo, fotos con previews
  * y el envío; la página decide la acción (crear o editar).
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, DragEvent, FormEvent } from 'react';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { useCurrentLocation } from '../../hooks/useCurrentLocation';
-import type { ServiceRequestPhoto } from '../../types/solicitud';
+import { AddressAutocompleteInput } from './AddressAutocompleteInput';
+import type { AddressCandidateDTO } from '../../services/geocodingService';
+import {
+  TIME_SLOT_OPTIONS,
+  type ServiceRequestTimeSlot,
+  type ServiceRequestPhoto,
+} from '../../types/solicitud';
 import {
   MAX_AVAILABILITY_LENGTH,
   MAX_DESCRIPTION_LENGTH,
   MAX_LOCATION_LENGTH,
   MAX_TITLE_LENGTH,
+  validateOptionalLimit,
   validateRequiredText,
   validateSolicitudFiles,
 } from '../../utils/solicitudValidation';
@@ -37,6 +44,16 @@ export interface SolicitudFormValues {
   /** US 19B: coordenadas capturadas automáticamente para la solicitud. */
   readonly serviceLatitude: number | null;
   readonly serviceLongitude: number | null;
+  /** US 4B: nomenclatura normalizada de Georef; null en ingreso manual o legado. */
+  readonly serviceAddressNormalized: string | null;
+  /** US 4B: aclaraciones de ubicación ("Timbre 3B"). */
+  readonly serviceLocationNotes: string | null;
+  /** US 4B: origen de las coordenadas enviadas. */
+  readonly locationSource: 'BROWSER' | 'GEOCODED' | null;
+  /** US 4B: fecha deseada (ISO yyyy-MM-dd); null en edición legada. */
+  readonly preferredDate: string | null;
+  /** US 4B: franja horaria elegida; null en edición legada. */
+  readonly preferredTimeSlot: ServiceRequestTimeSlot | null;
 }
 
 export interface SolicitudFormProps {
@@ -59,10 +76,16 @@ export interface SolicitudFormProps {
   readonly tradesError?: string | null;
   readonly onReloadTrades?: () => void;
   /**
-   * US 19B: cuando es true (creación de solicitud), se exige geolocalización
-   * válida y se bloquea el envío sin coordenadas.
+   * US 19B: cuando es true (creación de solicitud), se intenta capturar la
+   * geolocalización del navegador y se ofrece como origen BROWSER.
    */
   readonly requireLocation?: boolean;
+  /**
+   * US 4B: en creación los campos de dirección y disponibilidad usan la
+   * interfaz estructurada (autocompletado + fecha/franja); en edición se
+   * mantienen los textos clásicos.
+   */
+  readonly mode?: 'create' | 'edit';
   readonly onSubmit: (values: SolicitudFormValues) => Promise<void>;
 }
 
@@ -70,9 +93,12 @@ interface FieldErrors {
   title?: string;
   description?: string;
   serviceLocation?: string;
+  locationNotes?: string;
   availability?: string;
   photos?: string;
   location?: string;
+  preferredDate?: string;
+  preferredTimeSlot?: string;
 }
 
 const PHOTOS_HINT =
@@ -90,8 +116,13 @@ export function SolicitudForm({
   tradesError,
   onReloadTrades,
   requireLocation = false,
+  mode: modeProp,
   onSubmit,
 }: SolicitudFormProps) {
+  // US 4B: sin valores iniciales (creación) el modo estructurado es el
+  // predeterminado; edición conserva los textos clásicos.
+  const mode = modeProp ?? (initialValues ? 'edit' : 'create');
+  const isCreateMode = mode === 'create';
   const [title, setTitle] = useState(initialValues?.title ?? '');
   const [description, setDescription] = useState(initialValues?.description ?? '');
   const [tradeCode, setTradeCode] = useState(initialValues?.tradeCode ?? '');
@@ -102,6 +133,21 @@ export function SolicitudForm({
   const [photosChanged, setPhotosChanged] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+
+  // US 4B: estado estructurado de la creación de solicitudes.
+  const [addressMode, setAddressMode] = useState<'search' | 'manual'>('search');
+  const [selectedCandidate, setSelectedCandidate] = useState<AddressCandidateDTO | null>(null);
+  const [locationNotes, setLocationNotes] = useState('');
+  const [preferredDate, setPreferredDate] = useState('');
+  const [preferredTimeSlot, setPreferredTimeSlot] = useState<ServiceRequestTimeSlot | null>(null);
+
+  /** Fecha de hoy en formato ISO local para el `min` del selector de fecha. */
+  const todayIso = useMemo(() => {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    return `${now.getFullYear()}-${month}-${day}`;
+  }, []);
 
   const {
     status: locationStatus,
@@ -285,19 +331,37 @@ export function SolicitudForm({
         'La descripción del problema',
         'f',
       ).message,
-      serviceLocation: validateRequiredText(
+    };
+
+    if (isCreateMode) {
+      // US 4B: dirección por autocompletado o manual + fecha/franja estructuradas.
+      nextErrors.serviceLocation = validateRequiredText(
         serviceLocation,
         MAX_LOCATION_LENGTH,
         'La ubicación del servicio',
         'f',
-      ).message,
-      availability: validateRequiredText(
+      ).message;
+      nextErrors.locationNotes = validateOptionalLimit(
+        locationNotes,
+        MAX_LOCATION_LENGTH,
+        'Las notas de ubicación',
+      );
+      nextErrors.preferredDate =
+        preferredDate.trim().length === 0
+          ? 'La fecha deseada es obligatoria.'
+          : preferredDate.trim() < todayIso
+            ? 'La fecha deseada no puede ser una fecha pasada.'
+            : undefined;
+      nextErrors.preferredTimeSlot =
+        preferredTimeSlot === null ? 'Elegí una franja horaria.' : undefined;
+    } else {
+      nextErrors.availability = validateRequiredText(
         availability,
         MAX_AVAILABILITY_LENGTH,
         'La disponibilidad horaria',
         'f',
-      ).message,
-    };
+      ).message;
+    }
 
     const filesValidation = validateSolicitudFiles(files);
     if (!filesValidation.valid) {
@@ -306,19 +370,54 @@ export function SolicitudForm({
 
     const hasErrors = Object.values(nextErrors).some((message) => message !== undefined);
 
-    const hasLocation =
+    const hasBrowserLocation =
       currentLatitude !== null &&
       currentLongitude !== null &&
       Number.isFinite(currentLatitude) &&
       Number.isFinite(currentLongitude);
 
-    if (requireLocation && !hasLocation) {
-      nextErrors.location =
-        locationErrorMessage ??
-        'Se requiere acceso a tu ubicación para publicar la solicitud. Habilitá los permisos de ubicación e intentá nuevamente.';
+    if (isCreateMode) {
+      // US 4B: si el navegador no dio origen BROWSER, el autocompletado o el
+      // ingreso manual habilitan continuar sin bloquear la publicación.
+      if (hasErrors) {
+        setFieldErrors(nextErrors);
+        return;
+      }
+
+      setFieldErrors({});
+
+      // US 4B: la elección de un candidato geocodificado manda la información
+      // normalizada y sus coordenadas; el ingreso manual conserva la lectura
+      // del navegador (BROWSER) cuando está disponible.
+      const useCandidate = addressMode === 'search' && selectedCandidate !== null;
+      const serviceLatitude = useCandidate ? selectedCandidate.latitude : hasBrowserLocation ? currentLatitude : null;
+      const serviceLongitude = useCandidate ? selectedCandidate.longitude : hasBrowserLocation ? currentLongitude : null;
+      const locationSource: 'BROWSER' | 'GEOCODED' | null = useCandidate
+        ? 'GEOCODED'
+        : hasBrowserLocation
+          ? 'BROWSER'
+          : null;
+
+      await onSubmit({
+        title: title.trim(),
+        description: description.trim(),
+        tradeCode: tradeCode.length > 0 ? tradeCode : null,
+        serviceLocation: serviceLocation.trim(),
+        availability: '',
+        photos: files,
+        photosChanged,
+        serviceLatitude: serviceLatitude !== null && Number.isFinite(serviceLatitude) ? serviceLatitude : null,
+        serviceLongitude: serviceLongitude !== null && Number.isFinite(serviceLongitude) ? serviceLongitude : null,
+        serviceAddressNormalized: useCandidate ? selectedCandidate.address : null,
+        serviceLocationNotes: locationNotes.trim() || null,
+        locationSource,
+        preferredDate: preferredDate.trim() || null,
+        preferredTimeSlot,
+      });
+      return;
     }
 
-    if (hasErrors || nextErrors.location) {
+    if (hasErrors) {
       setFieldErrors(nextErrors);
       return;
     }
@@ -333,8 +432,13 @@ export function SolicitudForm({
       availability: availability.trim(),
       photos: files,
       photosChanged,
-      serviceLatitude: hasLocation ? currentLatitude : null,
-      serviceLongitude: hasLocation ? currentLongitude : null,
+      serviceLatitude: hasBrowserLocation ? currentLatitude : null,
+      serviceLongitude: hasBrowserLocation ? currentLongitude : null,
+      serviceAddressNormalized: null,
+      serviceLocationNotes: null,
+      locationSource: null,
+      preferredDate: null,
+      preferredTimeSlot: null,
     });
   };
 
@@ -389,7 +493,7 @@ export function SolicitudForm({
                 <p className="font-semibold">No pudimos obtener tu ubicación</p>
                 <p>
                   {locationErrorMessage ??
-                    'La geolocalización es obligatoria para publicar la solicitud y calcular la cercanía de los profesionales.'}
+                    'Podés continuar con el buscador de direcciones o usar el ingreso manual.'}
                 </p>
                 <button
                   type="button"
@@ -594,35 +698,218 @@ export function SolicitudForm({
           </ul>
         )}
 
-        <Input
-          id="solicitud-location"
-          label="Ubicación del servicio"
-          required
-          placeholder="Ej: Palermo, CABA"
-          value={serviceLocation}
-          maxLength={MAX_LOCATION_LENGTH}
-          error={fieldErrors.serviceLocation}
-          disabled={isSubmitting}
-          onChange={(event) => {
-            setServiceLocation(event.target.value);
-            setFieldErrors((current) => ({ ...current, serviceLocation: undefined }));
-          }}
-        />
+        {isCreateMode ? (
+          <div className="space-y-4">
+            <div
+              className="flex items-center gap-3 text-sm"
+              data-testid="solicitud-address-mode"
+            >
+              <span className="font-medium text-gray-700">¿Cómo cargás la dirección?</span>
+              <button
+                type="button"
+                disabled={isSubmitting}
+                onClick={() => {
+                  setFieldErrors((current) => ({
+                    ...current,
+                    serviceLocation: undefined,
+                  }));
+                  setAddressMode(addressMode === 'search' ? 'manual' : 'search');
+                }}
+                className="font-semibold text-blue-700 underline hover:text-blue-900 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {addressMode === 'search'
+                  ? 'Ingresar manualmente'
+                  : 'Volver al buscador de direcciones'}
+              </button>
+            </div>
 
-        <Input
-          id="solicitud-availability"
-          label="Disponibilidad horaria"
-          required
-          placeholder="Ej: Lunes a viernes de 9 a 18"
-          value={availability}
-          maxLength={MAX_AVAILABILITY_LENGTH}
-          error={fieldErrors.availability}
-          disabled={isSubmitting}
-          onChange={(event) => {
-            setAvailability(event.target.value);
-            setFieldErrors((current) => ({ ...current, availability: undefined }));
-          }}
-        />
+            {addressMode === 'search' ? (
+              <AddressAutocompleteInput
+                id="solicitud-address"
+                label="Ubicación del servicio"
+                value={serviceLocation}
+                error={fieldErrors.serviceLocation}
+                disabled={isSubmitting}
+                onChange={(value) => {
+                  setServiceLocation(value);
+                  setSelectedCandidate(null);
+                  setFieldErrors((current) => ({
+                    ...current,
+                    serviceLocation: undefined,
+                  }));
+                }}
+                onSelect={(candidate) => {
+                  setServiceLocation(candidate.address);
+                  setSelectedCandidate(candidate);
+                  setFieldErrors((current) => ({
+                    ...current,
+                    serviceLocation: undefined,
+                  }));
+                }}
+              />
+            ) : (
+              <div className="space-y-2">
+                <Input
+                  id="solicitud-location"
+                  label="Ubicación del servicio"
+                  required
+                  placeholder="Ej: Palermo, CABA"
+                  value={serviceLocation}
+                  maxLength={MAX_LOCATION_LENGTH}
+                  error={fieldErrors.serviceLocation}
+                  disabled={isSubmitting}
+                  onChange={(event) => {
+                    setServiceLocation(event.target.value);
+                    setFieldErrors((current) => ({
+                      ...current,
+                      serviceLocation: undefined,
+                    }));
+                  }}
+                />
+                {requireLocation && locationStatus !== 'ready' && (
+                  <button
+                    type="button"
+                    disabled={isSubmitting}
+                    onClick={() => {
+                      setFieldErrors((current) => ({ ...current, location: undefined }));
+                      void requestLocation();
+                    }}
+                    className="text-xs font-semibold text-blue-700 underline hover:text-blue-900 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    Usar mi ubicación actual (GPS del navegador)
+                  </button>
+                )}
+                {locationStatus === 'ready' && (
+                  <p role="status" className="text-xs font-medium text-green-700">
+                    Ubicación detectada automáticamente
+                  </p>
+                )}
+              </div>
+            )}
+
+            <Input
+              id="solicitud-location-notes"
+              label="Apto / Timbre (opcional)"
+              placeholder="Ej: Timbre 3B, blanco con portón gris"
+              value={locationNotes}
+              maxLength={MAX_LOCATION_LENGTH}
+              error={fieldErrors.locationNotes}
+              disabled={isSubmitting}
+              onChange={(event) => {
+                setLocationNotes(event.target.value);
+                setFieldErrors((current) => ({ ...current, locationNotes: undefined }));
+              }}
+            />
+          </div>
+        ) : (
+          <Input
+            id="solicitud-location"
+            label="Ubicación del servicio"
+            required
+            placeholder="Ej: Palermo, CABA"
+            value={serviceLocation}
+            maxLength={MAX_LOCATION_LENGTH}
+            error={fieldErrors.serviceLocation}
+            disabled={isSubmitting}
+            onChange={(event) => {
+              setServiceLocation(event.target.value);
+              setFieldErrors((current) => ({ ...current, serviceLocation: undefined }));
+            }}
+          />
+        )}
+
+        {isCreateMode ? (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-1">
+              <label htmlFor="solicitud-preferred-date" className="text-sm font-medium text-gray-700">
+                Fecha deseada
+                <span className="ml-0.5 text-red-600" aria-hidden="true">
+                  *
+                </span>
+              </label>
+              <input
+                id="solicitud-preferred-date"
+                data-testid="solicitud-preferred-date"
+                type="date"
+                required
+                min={todayIso}
+                value={preferredDate}
+                aria-invalid={fieldErrors.preferredDate ? true : undefined}
+                disabled={isSubmitting}
+                onChange={(event) => {
+                  setPreferredDate(event.target.value);
+                  setFieldErrors((current) => ({ ...current, preferredDate: undefined }));
+                }}
+                className={`w-full rounded-md border px-3 py-2 text-sm text-gray-900 shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-offset-0 disabled:cursor-not-allowed disabled:bg-gray-100 ${
+                  fieldErrors.preferredDate
+                    ? 'border-red-400 focus:border-red-500 focus:ring-red-300'
+                    : 'border-gray-300 focus:border-blue-500 focus:ring-blue-300'
+                }`}
+              />
+              {fieldErrors.preferredDate ? (
+                <p role="alert" className="text-xs font-medium text-red-600">
+                  {fieldErrors.preferredDate}
+                </p>
+              ) : null}
+            </div>
+
+            <fieldset className="flex flex-col gap-1">
+              <legend className="text-sm font-medium text-gray-700">
+                Franja horaria
+                <span className="ml-0.5 text-red-600" aria-hidden="true">
+                  *
+                </span>
+              </legend>
+              <div className="flex flex-col gap-1 rounded-md border border-gray-300 px-3 py-2">
+                {TIME_SLOT_OPTIONS.map((option) => (
+                  <label
+                    key={option.value}
+                    htmlFor={`solicitud-slot-${option.value}`}
+                    className="flex items-center gap-2 text-sm text-gray-900"
+                  >
+                    <input
+                      id={`solicitud-slot-${option.value}`}
+                      data-testid={`solicitud-slot-${option.value}`}
+                      type="radio"
+                      name="solicitud-preferred-time-slot"
+                      value={option.value}
+                      checked={preferredTimeSlot === option.value}
+                      disabled={isSubmitting}
+                      onChange={() => {
+                        setPreferredTimeSlot(option.value);
+                        setFieldErrors((current) => ({
+                          ...current,
+                          preferredTimeSlot: undefined,
+                        }));
+                      }}
+                    />
+                    {option.label}
+                  </label>
+                ))}
+              </div>
+              {fieldErrors.preferredTimeSlot ? (
+                <p role="alert" className="text-xs font-medium text-red-600">
+                  {fieldErrors.preferredTimeSlot}
+                </p>
+              ) : null}
+            </fieldset>
+          </div>
+        ) : (
+          <Input
+            id="solicitud-availability"
+            label="Disponibilidad horaria"
+            required
+            placeholder="Ej: Lunes a viernes de 9 a 18"
+            value={availability}
+            maxLength={MAX_AVAILABILITY_LENGTH}
+            error={fieldErrors.availability}
+            disabled={isSubmitting}
+            onChange={(event) => {
+              setAvailability(event.target.value);
+              setFieldErrors((current) => ({ ...current, availability: undefined }));
+            }}
+          />
+        )}
 
         <div className="flex justify-end pt-2">
           <Button type="submit" variant="brand" isLoading={isSubmitting}>

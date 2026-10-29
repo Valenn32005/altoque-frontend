@@ -60,6 +60,17 @@ export function validateRequiredText(
   return { valid: true };
 }
 
+/** US 4B: texto opcional con límite. Devuelve el mensaje de error o undefined. */
+export function validateOptionalLimit(
+  value: string,
+  maxLength: number,
+  label: string,
+): string | undefined {
+  return value.trim().length > maxLength
+    ? `${label} no puede superar los ${maxLength} caracteres.`
+    : undefined;
+}
+
 /**
  * Fotos adjuntas de la solicitud: opcionales. Cuando se adjuntan, entre 1 y 5
  * archivos .jpg/.jpeg/.png con un peso total de hasta 30 MB.

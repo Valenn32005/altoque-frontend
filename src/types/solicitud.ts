@@ -24,7 +24,7 @@ export interface ServiceRequest {
   readonly tradeCode: string | null;
   readonly tradeName: string | null;
   readonly serviceLocation: string;
-  readonly availability: string;
+  readonly availability: string | null;
   readonly status: ServiceRequestStatus;
   readonly photos: readonly ServiceRequestPhoto[];
   /** Fecha ISO 8601 informada por el backend. */
@@ -33,7 +33,35 @@ export interface ServiceRequest {
   readonly cancelReason: ServiceRequestCancelReason | null;
   /** US 18: instante de la cancelación; null si no está cancelada. */
   readonly cancelledAt: string | null;
+  /** US 4B: dirección normalizada por Georef; null en ingreso manual o legado. */
+  readonly serviceAddressNormalized?: string | null;
+  /** US 4B: aclaraciones de ubicación ("Timbre 3B"); opcional. */
+  readonly serviceLocationNotes?: string | null;
+  /** US 4B: origen de la coordenada (BROWSER o GEOCODED); null si no hay. */
+  readonly locationSource?: ServiceRequestLocationSource | null;
+  readonly serviceLatitude?: number | null;
+  readonly serviceLongitude?: number | null;
+  /** US 4B: fecha deseada (ISO yyyy-MM-dd); null en registros legados. */
+  readonly preferredDate?: string | null;
+  /** US 4B: franja horaria; null en registros legados. */
+  readonly preferredTimeSlot?: ServiceRequestTimeSlot | null;
 }
+
+/** US 4B: franjas horarias predefinidas (paridad con el backend). */
+export type ServiceRequestTimeSlot = 'MORNING' | 'AFTERNOON' | 'EVENING';
+
+/** US 4B: origen de la geolocalización capturada. */
+export type ServiceRequestLocationSource = 'BROWSER' | 'GEOCODED';
+
+/** US 4B: opciones de franja horaria en es-AR. */
+export const TIME_SLOT_OPTIONS: readonly {
+  readonly value: ServiceRequestTimeSlot;
+  readonly label: string;
+}[] = [
+  { value: 'MORNING', label: 'Mañana (8 a 12)' },
+  { value: 'AFTERNOON', label: 'Tarde (12 a 17)' },
+  { value: 'EVENING', label: 'Noche (17 a 21)' },
+];
 
 /** Oficio del catálogo mostrado en la pantalla de nueva solicitud. */
 export type RequestTrade = Trade;
@@ -43,11 +71,22 @@ export interface CreateServiceRequestRequest {
   readonly description: string;
   readonly tradeCode: string | null;
   readonly serviceLocation: string;
-  readonly availability: string;
+  /** US 4B: la creación nueva ya no usa el texto libre; queda por legado. */
+  readonly availability?: string;
   readonly photos: readonly File[];
   /** US 19B: coordenadas capturadas por geolocalización al publicar. */
   readonly serviceLatitude?: number;
   readonly serviceLongitude?: number;
+  /** US 4B: dirección normalizada por Georef (o undefined en ingreso manual). */
+  readonly serviceAddressNormalized?: string;
+  /** US 4B: aclaraciones de ubicación (opcional). */
+  readonly serviceLocationNotes?: string;
+  /** US 4B: origen de las coordenadas enviadas. */
+  readonly locationSource?: ServiceRequestLocationSource;
+  /** US 4B: fecha deseada (ISO yyyy-MM-dd). */
+  readonly preferredDate?: string;
+  /** US 4B: franja horaria elegida. */
+  readonly preferredTimeSlot?: ServiceRequestTimeSlot;
 }
 
 /**

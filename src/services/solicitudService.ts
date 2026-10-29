@@ -111,7 +111,10 @@ export const solicitudServiceReal: ISolicitudService = {
     formData.append('title', input.title);
     formData.append('description', input.description);
     formData.append('service_location', input.serviceLocation);
-    formData.append('availability', input.availability);
+
+    if (input.availability !== undefined) {
+      formData.append('availability', input.availability);
+    }
 
     if (input.tradeCode !== null && input.tradeCode.trim().length > 0) {
       formData.append('trade_code', input.tradeCode);
@@ -125,6 +128,26 @@ export const solicitudServiceReal: ISolicitudService = {
     ) {
       formData.append('service_latitude', String(input.serviceLatitude));
       formData.append('service_longitude', String(input.serviceLongitude));
+    }
+
+    if (input.serviceAddressNormalized) {
+      formData.append('service_address_normalized', input.serviceAddressNormalized);
+    }
+
+    if (input.serviceLocationNotes) {
+      formData.append('service_location_notes', input.serviceLocationNotes);
+    }
+
+    if (input.locationSource) {
+      formData.append('location_source', input.locationSource);
+    }
+
+    if (input.preferredDate) {
+      formData.append('preferred_date', input.preferredDate);
+    }
+
+    if (input.preferredTimeSlot) {
+      formData.append('preferred_time_slot', input.preferredTimeSlot);
     }
 
     input.photos.forEach((file) => {

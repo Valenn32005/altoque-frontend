@@ -3,6 +3,38 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SolicitudForm } from './SolicitudForm';
 import type { SolicitudFormValues } from './SolicitudForm';
+import {
+  geocodingService,
+  type AddressCandidateDTO,
+} from '../../services/geocodingService';
+
+vi.mock('../../services/geocodingService', () => ({
+  GEOCODING_DEBOUNCE_MS: 0,
+  GEOCODING_MIN_QUERY_LENGTH: 5,
+  geocodingService: {
+    search: vi.fn(),
+  },
+}));
+
+const mockedSearch = vi.mocked(geocodingService.search);
+
+const MOCKED_CANDIDATE: AddressCandidateDTO = {
+  address: 'AV SIEMPREVIVA 742, La Plata, Buenos Aires',
+  street: 'AV SIEMPREVIVA',
+  streetNumber: 742,
+  locality: 'La Plata',
+  province: 'Buenos Aires',
+  latitude: -34.9211,
+  longitude: -57.9529,
+};
+
+beforeEach(() => {
+  mockedSearch.mockResolvedValue([MOCKED_CANDIDATE]);
+});
+
+afterEach(() => {
+  mockedSearch.mockReset();
+});
 
 function installGeolocation(
   getCurrentPosition: (
@@ -50,11 +82,40 @@ function renderForm(onSubmit: (values: SolicitudFormValues) => Promise<void>) {
       submitLabel="Publicar solicitud"
       submittingLabel="Publicando..."
       requireLocation
+      mode="create"
       trades={trades}
       tradesStatus="success"
       onSubmit={onSubmit}
     />,
   );
+}
+
+/** Escribe en el autocompletado y elige el candidato simulado de Georef. */
+async function fillAddressViaAutocomplete(
+  user: ReturnType<typeof userEvent.setup>,
+) {
+  const addressInput = screen.getByLabelText(/^Ubicación del servicio/);
+  await user.type(addressInput, 'Av Siempreviva 742');
+
+  // Las sugerencias se buscan dentro del listbox: el resto del formulario
+  // (<select> de oficios) también expone roles de opción.
+  const listbox = await screen.findByTestId('solicitud-address-suggestions');
+  const option = Array.from(listbox.querySelectorAll('[role="option"]'))[0];
+  // mousedown directo: userEvent desmonta la lista antes del click y no
+  // propaga la selección de forma confiable.
+  fireEvent.mouseDown(option);
+
+  expect(screen.getByLabelText(/^Ubicación del servicio/)).toHaveValue(
+    MOCKED_CANDIDATE.address,
+  );
+}
+
+/** Completa fecha y franja horaria estructuradas (US 4B). */
+async function fillPreferredSchedule(user: ReturnType<typeof userEvent.setup>) {
+  fireEvent.change(screen.getByLabelText(/^Fecha deseada/), {
+    target: { value: '2030-06-15' },
+  });
+  await user.click(screen.getByLabelText('Tarde (12 a 17)'));
 }
 
 async function fillRequiredFields(user: ReturnType<typeof userEvent.setup>) {
@@ -63,11 +124,11 @@ async function fillRequiredFields(user: ReturnType<typeof userEvent.setup>) {
     screen.getByLabelText(/Descripción del problema/),
     'Pérdida de agua continua en la bacha',
   );
-  await user.type(screen.getByLabelText(/^Ubicación del servicio/), 'Palermo, CABA');
-  await user.type(screen.getByLabelText(/^Disponibilidad horaria/), 'Lunes a viernes 9 a 18');
+  await fillAddressViaAutocomplete(user);
+  await fillPreferredSchedule(user);
 }
 
-describe('SolicitudForm — geolocalización (US 19B)', () => {
+describe('SolicitudForm — ubicación estructurada y disponibilidad (US 4B)', () => {
   afterEach(() => {
     Object.defineProperty(navigator, 'geolocation', {
       configurable: true,
@@ -75,16 +136,12 @@ describe('SolicitudForm — geolocalización (US 19B)', () => {
     });
   });
 
-  it('envía las coordenadas capturadas al publicar una solicitud', async () => {
-    installGeolocation((success) => success(position(-34.6037, -58.3816)));
+  it('envía la dirección geocodificada con origen GEOCODED aunque el GPS no esté disponible', async () => {
+    installGeolocation((_success, error) => error?.(positionError(1)));
     const user = userEvent.setup();
     const onSubmit = vi.fn().mockResolvedValue(undefined);
 
     renderForm(onSubmit);
-
-    expect(
-      await screen.findByText('Ubicación detectada automáticamente'),
-    ).toBeInTheDocument();
 
     await fillRequiredFields(user);
     await user.click(screen.getByRole('button', { name: 'Publicar solicitud' }));
@@ -95,67 +152,100 @@ describe('SolicitudForm — geolocalización (US 19B)', () => {
 
     expect(onSubmit).toHaveBeenCalledWith(
       expect.objectContaining({
-        serviceLatitude: -34.6037,
-        serviceLongitude: -58.3816,
+        serviceLocation: MOCKED_CANDIDATE.address,
+        serviceAddressNormalized: MOCKED_CANDIDATE.address,
+        locationSource: 'GEOCODED',
+        serviceLatitude: MOCKED_CANDIDATE.latitude,
+        serviceLongitude: MOCKED_CANDIDATE.longitude,
+        availability: '',
+        preferredDate: '2030-06-15',
+        preferredTimeSlot: 'AFTERNOON',
       }),
     );
   });
 
-  it('bloquea la publicación y muestra un error cuando se deniega el permiso', async () => {
-    installGeolocation((_success, error) => error?.(positionError(1)));
+  it('usa la coordenada del navegador (BROWSER) en modo de ingreso manual', async () => {
+    installGeolocation((success) => success(position(-34.6037, -58.3816)));
     const user = userEvent.setup();
     const onSubmit = vi.fn().mockResolvedValue(undefined);
 
     renderForm(onSubmit);
 
-    expect(
-      (await screen.findAllByText(/Se requiere acceso a tu ubicación/)).length,
-    ).toBeGreaterThan(0);
-    expect(
-      screen.getByRole('button', { name: /Reintentar detección de ubicación/i }),
-    ).toBeInTheDocument();
+    await user.type(screen.getByLabelText(/^Título/), 'Reparación canilla');
+    await user.type(
+      screen.getByLabelText(/Descripción del problema/),
+      'Pérdida de agua continua en la bacha',
+    );
 
-    await fillRequiredFields(user);
-    await user.click(screen.getByRole('button', { name: 'Publicar solicitud' }));
+    await user.click(screen.getByRole('button', { name: 'Ingresar manualmente' }));
+    await user.type(
+      screen.getByLabelText(/^Ubicación del servicio/),
+      'Palermo, CABA',
+    );
+    await fillPreferredSchedule(user);
 
-    expect(onSubmit).not.toHaveBeenCalled();
-  });
-
-  it('permite reintentar la detección y luego publicar con coordenadas', async () => {
-    let attempt = 0;
-    installGeolocation((success, error) => {
-      attempt += 1;
-      if (attempt === 1) {
-        error?.(positionError(1));
-        return;
-      }
-      success(position(-31.4201, -64.1888));
-    });
-    const user = userEvent.setup();
-    const onSubmit = vi.fn().mockResolvedValue(undefined);
-
-    renderForm(onSubmit);
-
-    const retry = await screen.findByRole('button', {
-      name: /Reintentar detección de ubicación/i,
-    });
-    await user.click(retry);
-
-    expect(
-      await screen.findByText('Ubicación detectada automáticamente'),
-    ).toBeInTheDocument();
-
-    await fillRequiredFields(user);
     await user.click(screen.getByRole('button', { name: 'Publicar solicitud' }));
 
     await waitFor(() => {
       expect(onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({
-          serviceLatitude: -31.4201,
-          serviceLongitude: -64.1888,
+          serviceLocation: 'Palermo, CABA',
+          serviceAddressNormalized: null,
+          locationSource: 'BROWSER',
+          serviceLatitude: -34.6037,
+          serviceLongitude: -58.3816,
         }),
       );
     });
+  });
+
+  it('valida fecha y franja horaria por campo y no envía nada', async () => {
+    installGeolocation((success) => success(position(-34.6037, -58.3816)));
+    const user = userEvent.setup();
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+
+    renderForm(onSubmit);
+    await user.click(screen.getByRole('button', { name: 'Publicar solicitud' }));
+
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(
+      screen.getByText('El título es obligatorio.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('La fecha deseada es obligatoria.')).toBeInTheDocument();
+    expect(screen.getByText('Elegí una franja horaria.')).toBeInTheDocument();
+  });
+
+  it('rechaza una fecha deseada anterior a hoy', async () => {
+    installGeolocation((success) => success(position(-34.6037, -58.3816)));
+    const user = userEvent.setup();
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+
+    renderForm(onSubmit);
+
+    fireEvent.change(screen.getByLabelText(/^Fecha deseada/), {
+      target: { value: '2020-01-01' },
+    });
+    await user.click(screen.getByRole('button', { name: 'Publicar solicitud' }));
+
+    expect(
+      await screen.findByText('La fecha deseada no puede ser una fecha pasada.'),
+    ).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('muestra el estado de sin resultados cuando Georef no arroja candidatos', async () => {
+    mockedSearch.mockReset();
+    mockedSearch.mockResolvedValue([]);
+    const user = userEvent.setup();
+
+    renderForm(vi.fn().mockResolvedValue(undefined));
+
+    await user.type(screen.getByLabelText(/^Ubicación del servicio/), 'Calle inexistente 99');
+    expect(
+      await screen.findByText(
+        'Sin resultados para esa dirección. Probá con calle y altura.',
+      ),
+    ).toBeInTheDocument();
   });
 });
 

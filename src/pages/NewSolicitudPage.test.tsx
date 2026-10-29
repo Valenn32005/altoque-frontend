@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -7,6 +7,7 @@ import { solicitudService } from '../services/solicitudService';
 import { ServiceRequestApiError } from '../types/solicitud';
 import { AuthProvider } from '../context/AuthContext';
 import { SESSION_STORAGE_KEY } from '../services/apiClient';
+import { geocodingService, type AddressCandidateDTO } from '../services/geocodingService';
 
 vi.mock('../services/solicitudService', () => ({
   solicitudService: {
@@ -26,7 +27,26 @@ vi.mock('../hooks/useTradesCatalog', () => ({
   }),
 }));
 
+vi.mock('../services/geocodingService', () => ({
+  GEOCODING_DEBOUNCE_MS: 0,
+  GEOCODING_MIN_QUERY_LENGTH: 5,
+  geocodingService: {
+    search: vi.fn(),
+  },
+}));
+
 const mockedCreate = vi.mocked(solicitudService.create);
+const mockedAddressSearch = vi.mocked(geocodingService.search);
+
+const MOCKED_CANDIDATE: AddressCandidateDTO = {
+  address: 'AV SIEMPREVIVA 742, La Plata, Buenos Aires',
+  street: 'AV SIEMPREVIVA',
+  streetNumber: 742,
+  locality: 'La Plata',
+  province: 'Buenos Aires',
+  latitude: -34.9211,
+  longitude: -57.9529,
+};
 
 const createdRequest = {
   id: 5001,
@@ -53,6 +73,24 @@ function renderPage() {
   );
 }
 
+async function fillAddressViaAutocomplete(
+  user: ReturnType<typeof userEvent.setup>,
+) {
+  const addressInput = screen.getByLabelText(/^Ubicación del servicio/);
+  await user.type(addressInput, 'Av Siempreviva 742');
+
+  const listbox = await screen.findByTestId('solicitud-address-suggestions');
+  const option = Array.from(listbox.querySelectorAll('[role="option"]'))[0];
+  fireEvent.mouseDown(option);
+}
+
+async function fillPreferredSchedule() {
+  fireEvent.change(screen.getByLabelText(/^Fecha deseada/), {
+    target: { value: '2030-06-15' },
+  });
+  await userEvent.click(screen.getByLabelText('Tarde (12 a 17)'));
+}
+
 async function fillRequiredFields(user: ReturnType<typeof userEvent.setup>) {
   await screen.findByText('Ubicación detectada automáticamente');
   await user.type(screen.getByLabelText(/^Título/), 'Reparación canilla');
@@ -60,8 +98,8 @@ async function fillRequiredFields(user: ReturnType<typeof userEvent.setup>) {
     screen.getByLabelText(/Descripción del problema/),
     'Pérdida de agua continua en la bacha',
   );
-  await user.type(screen.getByLabelText(/^Ubicación del servicio/), 'Palermo, CABA');
-  await user.type(screen.getByLabelText(/^Disponibilidad horaria/), 'Lunes a viernes 9 a 18');
+  await fillAddressViaAutocomplete(user);
+  await fillPreferredSchedule();
 }
 
 describe('NewSolicitudPage (US 5)', () => {
@@ -79,6 +117,8 @@ describe('NewSolicitudPage (US 5)', () => {
       }),
     );
     mockedCreate.mockReset();
+    mockedAddressSearch.mockReset();
+    mockedAddressSearch.mockResolvedValue([MOCKED_CANDIDATE]);
 
     Object.defineProperty(navigator, 'geolocation', {
       configurable: true,
@@ -117,7 +157,8 @@ describe('NewSolicitudPage (US 5)', () => {
     expect(screen.getByLabelText(/Tipo de servicio \/ oficio/)).toBeInTheDocument();
     expect(screen.getByLabelText(/^Fotos/)).toBeInTheDocument();
     expect(screen.getByLabelText(/^Ubicación del servicio/)).toBeInTheDocument();
-    expect(screen.getByLabelText(/^Disponibilidad horaria/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Fecha deseada/)).toBeInTheDocument();
+    expect(screen.getByText('Franja horaria')).toBeInTheDocument();
 
     const tradeSelect = screen.getByLabelText(/Tipo de servicio \/ oficio/) as HTMLSelectElement;
     expect(tradeSelect.options).toHaveLength(3); // vacío + 2 oficios
@@ -133,7 +174,8 @@ describe('NewSolicitudPage (US 5)', () => {
     expect(await screen.findByText('El título es obligatorio.')).toBeInTheDocument();
     expect(screen.getByText('La descripción del problema es obligatoria.')).toBeInTheDocument();
     expect(screen.getByText('La ubicación del servicio es obligatoria.')).toBeInTheDocument();
-    expect(screen.getByText('La disponibilidad horaria es obligatoria.')).toBeInTheDocument();
+    expect(screen.getByText('La fecha deseada es obligatoria.')).toBeInTheDocument();
+    expect(screen.getByText('Elegí una franja horaria.')).toBeInTheDocument();
 
     expect(mockedCreate).not.toHaveBeenCalled();
   });
@@ -201,11 +243,15 @@ describe('NewSolicitudPage (US 5)', () => {
     const input = mockedCreate.mock.calls[0][0];
     expect(input.title).toBe('Reparación canilla');
     expect(input.tradeCode).toBe('plomeria');
-    expect(input.serviceLocation).toBe('Palermo, CABA');
-    expect(input.availability).toBe('Lunes a viernes 9 a 18');
+    expect(input.serviceLocation).toBe('AV SIEMPREVIVA 742, La Plata, Buenos Aires');
+    expect(input.serviceAddressNormalized).toBe('AV SIEMPREVIVA 742, La Plata, Buenos Aires');
+    expect(input.locationSource).toBe('GEOCODED');
+    expect(input.serviceLatitude).toBe(-34.9211);
+    expect(input.serviceLongitude).toBe(-57.9529);
+    expect(input.preferredDate).toBe('2030-06-15');
+    expect(input.preferredTimeSlot).toBe('AFTERNOON');
+    expect(input.availability).toBeUndefined();
     expect(input.photos).toHaveLength(1);
-    expect(input.serviceLatitude).toBe(-34.6037);
-    expect(input.serviceLongitude).toBe(-58.3816);
 
     expect(await screen.findByText('¡Solicitud publicada!')).toBeInTheDocument();
     expect(screen.getByText(/estado/i)).toHaveTextContent('Abierta');

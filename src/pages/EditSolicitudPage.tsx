@@ -131,7 +131,7 @@ export function EditSolicitudPage() {
             description: solicitud.description,
             tradeCode: solicitud.tradeCode,
             serviceLocation: solicitud.serviceLocation,
-            availability: solicitud.availability,
+            availability: solicitud.availability ?? '',
           }}
           existingPhotos={updated?.id === solicitud.id ? updated.photos : solicitud.photos}
           trades={tradesCatalog.trades}

@@ -85,3 +85,36 @@ export function getSolicitudAvailability(availability: string): string {
     ? 'Disponibilidad no especificada'
     : availability;
 }
+
+/** US 4B: etiqueta es-AR de una franja horaria del backend. */
+export function getTimeSlotLabel(
+  timeSlot: string | null | undefined,
+): string | null {
+  if (timeSlot === 'MORNING') return 'Mañana (8 a 12)';
+  if (timeSlot === 'AFTERNOON') return 'Tarde (12 a 17)';
+  if (timeSlot === 'EVENING') return 'Noche (17 a 21)';
+  return null;
+}
+
+/**
+ * US 4B: describe la disponibilidad preferente combinando fecha y franja;
+ * devuelve null cuando la solicitud legada no registra datos estructurados.
+ */
+export function formatPreferredSchedule(
+  preferredDate: string | null | undefined,
+  preferredTimeSlot: string | null | undefined,
+): string | null {
+  const slotLabel = getTimeSlotLabel(preferredTimeSlot);
+  if (!preferredDate && !slotLabel) {
+    return null;
+  }
+
+  const dateLabel = preferredDate
+    ? formatSolicitudDate(`${preferredDate}${preferredDate.length === 10 ? 'T12:00:00' : ''}`)
+    : null;
+
+  if (dateLabel && slotLabel) {
+    return `${dateLabel} · ${slotLabel}`;
+  }
+  return dateLabel ?? slotLabel;
+}

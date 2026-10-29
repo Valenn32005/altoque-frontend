@@ -55,6 +55,7 @@ export function NewSolicitudPage() {
           submittingLabel="Publicando..."
           apiError={error?.message}
           requireLocation
+          mode="create"
           trades={tradesCatalog.trades}
           tradesStatus={tradesCatalog.status}
           tradesError={tradesCatalog.error}
@@ -65,10 +66,15 @@ export function NewSolicitudPage() {
               description: values.description,
               tradeCode: values.tradeCode,
               serviceLocation: values.serviceLocation,
-              availability: values.availability,
+              availability: undefined,
               photos: values.photos,
               serviceLatitude: values.serviceLatitude ?? undefined,
               serviceLongitude: values.serviceLongitude ?? undefined,
+              serviceAddressNormalized: values.serviceAddressNormalized ?? undefined,
+              serviceLocationNotes: values.serviceLocationNotes ?? undefined,
+              locationSource: values.locationSource ?? undefined,
+              preferredDate: values.preferredDate ?? undefined,
+              preferredTimeSlot: values.preferredTimeSlot ?? undefined,
             });
           }}
         />

@@ -15,3 +15,6 @@ export const clientQuotationListPath = (id: number): string =>
 
 /** Vista pública de Términos y Condiciones. */
 export const TERMS_AND_CONDITIONS_PATH = '/terminos-y-condiciones';
+
+/** US 20: Vista de profesionales favoritos del cliente autenticado. */
+export const FAVORITES_PATH = '/mis-favoritos';

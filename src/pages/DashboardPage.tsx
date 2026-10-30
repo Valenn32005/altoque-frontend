@@ -4,6 +4,7 @@ import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { OnboardingFlow } from '../components/onboarding/OnboardingFlow';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { FAVORITES_PATH } from '../constants/routes';
 
 interface Quote {
   name: string;
@@ -198,9 +199,17 @@ export function DashboardPage() {
             aria-labelledby="favorites-title"
             className="rounded-card border border-brand-line bg-white p-6 shadow-sm"
           >
-            <h2 id="favorites-title" className="mb-4 text-lg font-bold text-slate-900">
-              Favoritos
-            </h2>
+            <div className="mb-4 flex items-center justify-between">
+              <h2 id="favorites-title" className="text-lg font-bold text-slate-900">
+                Favoritos
+              </h2>
+              <Link
+                to={FAVORITES_PATH}
+                className="text-sm font-semibold text-brand-blue transition hover:text-brand-blue-dark"
+              >
+                Ver todos mis favoritos →
+              </Link>
+            </div>
 
             {FAVORITES.map((favorite) => (
               <div

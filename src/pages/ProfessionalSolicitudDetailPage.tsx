@@ -407,7 +407,10 @@ export function ProfessionalSolicitudDetailPage() {
 
             {alreadyQuoted ? (
               <div className="mt-5">
-                <QuotationSentIndicator quotation={submittedQuotation} />
+                <QuotationSentIndicator
+                  quotation={submittedQuotation}
+                  status={submittedQuotation?.status ?? null}
+                />
               </div>
             ) : (
               canQuote && (

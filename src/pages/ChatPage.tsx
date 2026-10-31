@@ -134,7 +134,7 @@ function ConversationThread({ conversationId, onBack }: ConversationThreadProps)
   const listEndRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    listEndRef.current?.scrollIntoView({ block: 'end' });
+    listEndRef.current?.scrollIntoView?.({ block: 'end' });
   }, [messages.length]);
 
   const handleSubmit = async (event: React.FormEvent) => {

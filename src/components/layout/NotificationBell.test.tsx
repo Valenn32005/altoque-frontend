@@ -1,0 +1,114 @@
+/**
+ * Tests de la campana de notificaciones (US 9): badge de no leídas, dropdown
+ * de bandeja y marcaje de lectura.
+ */
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AuthProvider } from '../../context/AuthContext';
+import { notificationService } from '../../services/notificationService';
+import { SESSION_STORAGE_KEY } from '../../services/apiClient';
+import type { AppNotification } from '../../types/notification';
+import { NotificationBell } from './NotificationBell';
+
+vi.mock('../../services/notificationService', () => ({
+  notificationService: {
+    list: vi.fn(),
+    markRead: vi.fn(),
+    markAllRead: vi.fn(),
+  },
+}));
+
+const mockedService = vi.mocked(notificationService);
+
+const notification: AppNotification = {
+  id: 27,
+  type: 'QUOTATION_ACCEPTED',
+  title: 'Tu cotización fue aceptada',
+  message: 'Cliente Secreto aceptó tu cotización.',
+  quotationId: 5,
+  serviceRequestId: 11,
+  readAt: null,
+  createdAt: '2026-10-30T21:00:04Z',
+};
+
+function renderBell() {
+  return render(
+    <MemoryRouter>
+      <AuthProvider>
+        <NotificationBell />
+      </AuthProvider>
+    </MemoryRouter>,
+  );
+}
+
+describe('NotificationBell (US 9)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+    localStorage.setItem(
+      SESSION_STORAGE_KEY,
+      JSON.stringify({
+        id: 10,
+        fullName: 'Profesional',
+        email: 'profesional@altoque.com',
+        role: 'PROFESSIONAL',
+        token: 'jwt-token-123',
+        authenticatedAt: Date.now(),
+      }),
+    );
+    mockedService.list.mockResolvedValue([notification]);
+    mockedService.markRead.mockResolvedValue({
+      ...notification,
+      readAt: '2026-10-30T21:10:00Z',
+    });
+    mockedService.markAllRead.mockResolvedValue(0);
+  });
+
+  it('muestra el badge con la cantidad de no leídas', async () => {
+    renderBell();
+
+    expect(await screen.findByTestId('notification-unread-badge')).toHaveTextContent('1');
+  });
+
+  it('sin notificaciones pendientes no muestra el badge', async () => {
+    mockedService.list.mockResolvedValue([{ ...notification, readAt: '2026-10-30T21:01:00Z' }]);
+
+    renderBell();
+
+    expect(screen.queryByTestId('notification-unread-badge')).not.toBeInTheDocument();
+  });
+
+  it('abre la bandeja y listado la notificación con su título', async () => {
+    renderBell();
+    await userEvent.click(await screen.findByTestId('notification-bell-button'));
+
+    expect(await screen.findByText('Tu cotización fue aceptada')).toBeInTheDocument();
+    expect(screen.getByTestId('notification-mark-all')).toBeInTheDocument();
+  });
+
+  it('clic en la notificación la marca como leída', async () => {
+    renderBell();
+    await userEvent.click(await screen.findByTestId('notification-bell-button'));
+    await userEvent.click(
+      await screen.findByTestId(`notification-item-${notification.id}`),
+    );
+
+    await waitFor(() => {
+      expect(mockedService.markRead).toHaveBeenCalledWith(27);
+    });
+  });
+
+  it('marcar todas como leídas oculta el badge', async () => {
+    renderBell();
+    await screen.findByTestId('notification-unread-badge');
+    await userEvent.click(screen.getByTestId('notification-bell-button'));
+    await userEvent.click(screen.getByTestId('notification-mark-all'));
+
+    await waitFor(() => {
+      expect(mockedService.markAllRead).toHaveBeenCalledTimes(1);
+      expect(screen.queryByTestId('notification-unread-badge')).not.toBeInTheDocument();
+    });
+  });
+});

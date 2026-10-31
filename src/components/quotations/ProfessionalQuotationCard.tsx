@@ -1,0 +1,102 @@
+import { Clock, DollarSign, ExternalLink, User } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { professionalSolicitudDetailPath } from '../../constants/routes';
+import type { ProfessionalQuotationSummary } from '../../types/quotation';
+import { QuotationStatusBadge } from './QuotationStatusBadge';
+
+export interface ProfessionalQuotationCardProps {
+  readonly quotation: ProfessionalQuotationSummary;
+  readonly onOpenDetail: (quotationId: number) => void;
+}
+
+function formatCurrency(amount: number): string {
+  return new Intl.NumberFormat('es-AR', {
+    style: 'currency',
+    currency: 'ARS',
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
+function formatDate(isoDate: string): string {
+  try {
+    const date = new Date(isoDate);
+    return new Intl.DateTimeFormat('es-AR', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(date);
+  } catch {
+    return isoDate;
+  }
+}
+
+export function ProfessionalQuotationCard({
+  quotation,
+  onOpenDetail,
+}: ProfessionalQuotationCardProps) {
+  const hours = Math.floor(quotation.estimatedMinutes / 60);
+  const minutes = quotation.estimatedMinutes % 60;
+  const timeFormatted =
+    hours > 0
+      ? `${hours}h ${minutes > 0 ? `${minutes}m` : ''}`.trim()
+      : `${minutes}m`;
+
+  return (
+    <div
+      data-testid={`quotation-card-${quotation.id}`}
+      className="flex flex-col justify-between rounded-card border border-brand-line bg-white p-5 shadow-sm transition hover:shadow-md"
+    >
+      <div>
+        <div className="flex items-start justify-between gap-3 border-b border-brand-line/60 pb-3">
+          <div>
+            <span className="text-xs font-semibold text-brand-muted">
+              Cotización #{quotation.id}
+            </span>
+            <h3 className="mt-0.5 font-heading text-base font-bold text-brand-ink line-clamp-1">
+              {quotation.serviceRequest.title}
+            </h3>
+          </div>
+          <QuotationStatusBadge status={quotation.status} />
+        </div>
+
+        <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
+          <div className="flex items-center gap-2 text-brand-ink">
+            <DollarSign size={16} className="text-brand-blue" aria-hidden="true" />
+            <span className="font-bold">{formatCurrency(quotation.amount)}</span>
+          </div>
+          <div className="flex items-center gap-2 text-brand-muted">
+            <Clock size={16} className="text-brand-muted" aria-hidden="true" />
+            <span>{timeFormatted} est.</span>
+          </div>
+          <div className="flex items-center gap-2 text-brand-muted col-span-2">
+            <User size={16} className="text-brand-muted" aria-hidden="true" />
+            <span className="truncate">Cliente: {quotation.client.fullName}</span>
+          </div>
+        </div>
+
+        <div className="mt-3 text-xs text-brand-muted">
+          Enviada: {formatDate(quotation.createdAt)}
+        </div>
+      </div>
+
+      <div className="mt-5 flex items-center justify-between gap-2 border-t border-brand-line/60 pt-3">
+        <Link
+          to={professionalSolicitudDetailPath(quotation.serviceRequest.id)}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-blue hover:underline"
+        >
+          <span>Ver solicitud</span>
+          <ExternalLink size={13} aria-hidden="true" />
+        </Link>
+        <button
+          type="button"
+          onClick={() => onOpenDetail(quotation.id)}
+          className="rounded-full bg-brand-blue-tint px-3.5 py-1.5 text-xs font-bold text-brand-blue transition hover:bg-brand-blue hover:text-white"
+        >
+          Ver Detalle
+        </button>
+      </div>
+    </div>
+  );
+}

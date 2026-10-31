@@ -1,7 +1,10 @@
 import type { IQuotationService } from './quotationService';
 import type {
   CreateQuotationRequest,
+  PagedProfessionalQuotationSummary,
+  ProfessionalQuotationDetail,
   QuotationResponse,
+  QuotationStatus,
   QuotationSummary,
 } from '../types/quotation';
 import {
@@ -19,6 +22,113 @@ export interface IQuotationMockService extends IQuotationService {
   reset(): void;
 }
 
+const INITIAL_MOCK_QUOTATIONS: readonly ProfessionalQuotationDetail[] = [
+  {
+    id: 101,
+    amount: 18500,
+    estimatedMinutes: 90,
+    note: 'Incluye revisión completa de la instalación eléctrica y materiales normalizados.',
+    distanceKm: 3.2,
+    status: 'SENT',
+    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
+    updatedAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
+    serviceRequest: {
+      id: 201,
+      title: 'Reparación de cortocircuito en tablero principal',
+      description: 'Saltó la térmica y no puedo restablecer la luz en la cocina.',
+      status: 'IN_QUOTATION',
+      addressStreet: 'Av. Santa Fe 3420',
+      addressCity: 'Palermo, CABA',
+      createdAt: new Date(Date.now() - 1000 * 60 * 60 * 5).toISOString(),
+    },
+    client: {
+      id: 501,
+      firstName: 'Mariana',
+      lastName: 'Gómez',
+      phone: '+5491145678901',
+      avatarUrl: null,
+    },
+  },
+  {
+    id: 102,
+    amount: 32000,
+    estimatedMinutes: 180,
+    note: 'Presupuesto con cañería termofusión de primera calidad y prueba de estanqueidad.',
+    distanceKm: 5.8,
+    status: 'ACCEPTED',
+    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 2).toISOString(),
+    updatedAt: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(),
+    serviceRequest: {
+      id: 202,
+      title: 'Cambio de bajada de agua en baño principal',
+      description: 'Pérdida continua en caño antiguo de plomo.',
+      status: 'HIRED',
+      addressStreet: 'Juramento 2150',
+      addressCity: 'Belgrano, CABA',
+      createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 3).toISOString(),
+    },
+    client: {
+      id: 502,
+      firstName: 'Carlos',
+      lastName: 'Benítez',
+      phone: '+5491187654321',
+      avatarUrl: null,
+    },
+  },
+  {
+    id: 103,
+    amount: 14000,
+    estimatedMinutes: 60,
+    note: 'Instalación de grifería monocomando en cocina.',
+    distanceKm: 1.5,
+    status: 'REJECTED',
+    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 5).toISOString(),
+    updatedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 4).toISOString(),
+    serviceRequest: {
+      id: 203,
+      title: 'Instalación de grifería monocomando',
+      description: 'Tengo la grifería nueva comprada, necesito que la coloquen.',
+      status: 'CANCELLED',
+      addressStreet: 'Billinghurst 1100',
+      addressCity: 'Almagro, CABA',
+      createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 6).toISOString(),
+    },
+    client: {
+      id: 503,
+      firstName: 'Lucía',
+      lastName: 'Fernández',
+      phone: '+5491167891234',
+      avatarUrl: null,
+    },
+  },
+  {
+    id: 104,
+    amount: 25000,
+    estimatedMinutes: 120,
+    note: 'Pintura látex lavable en dos manos.',
+    distanceKm: 8.0,
+    status: 'CANCELLED',
+    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 10).toISOString(),
+    updatedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 8).toISOString(),
+    serviceRequest: {
+      id: 204,
+      title: 'Pintar habitación 3x3',
+      description: 'Paredes preparadas para pintar.',
+      status: 'CANCELLED',
+      addressStreet: 'Cabildo 1500',
+      addressCity: 'Colegiales, CABA',
+      createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 11).toISOString(),
+    },
+    client: {
+      id: 504,
+      firstName: 'Martín',
+      lastName: 'Rossi',
+      phone: null,
+      avatarUrl: null,
+    },
+  },
+];
+
 const EXPIRED_SESSION_MESSAGE =
   'Tu sesión ha expirado. Iniciá sesión nuevamente.';
 const NOT_QUOTABLE_MESSAGE = 'La solicitud ya no acepta nuevos presupuestos.';
@@ -28,6 +138,7 @@ const NOT_FOUND_MESSAGE =
 const VALIDATION_MESSAGE = 'El costo debe ser mayor a cero';
 
 const quotations = new Map<number, QuotationResponse>();
+let myMockQuotations: ProfessionalQuotationDetail[] = [...INITIAL_MOCK_QUOTATIONS];
 let nextId = 1;
 
 function createValidationError(message: string): QuotationApiError {
@@ -198,8 +309,93 @@ export const quotationMockService: IQuotationMockService = {
     ];
   },
 
+  async listMyQuotations(params?: {
+    status?: QuotationStatus;
+    page?: number;
+    size?: number;
+  }): Promise<PagedProfessionalQuotationSummary> {
+    const scenario = getQuotationMockScenario();
+    if (scenario === 'network-error') {
+      throwNetworkError();
+    }
+    if (scenario === 'server-error') {
+      throwServerError();
+    }
+    if (scenario === 'expired-session') {
+      throwExpiredSession();
+    }
+
+    let filtered = [...myMockQuotations];
+    if (params?.status) {
+      filtered = filtered.filter((q) => q.status === params.status);
+    }
+
+    // Ordenar cronológicamente descendente
+    filtered.sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+    );
+
+    const page = params?.page ?? 0;
+    const size = params?.size ?? 10;
+    const startIndex = page * size;
+    const paginatedItems = filtered.slice(startIndex, startIndex + size);
+    const totalPages = Math.ceil(filtered.length / size) || 1;
+
+    const content = paginatedItems.map((item) => ({
+      id: item.id,
+      amount: item.amount,
+      estimatedMinutes: item.estimatedMinutes,
+      status: item.status,
+      createdAt: item.createdAt,
+      serviceRequest: {
+        id: item.serviceRequest.id,
+        title: item.serviceRequest.title,
+        status: item.serviceRequest.status,
+      },
+      client: {
+        id: item.client.id,
+        fullName: `${item.client.firstName} ${item.client.lastName}`.trim(),
+      },
+    }));
+
+    return {
+      content,
+      page,
+      size,
+      totalElements: filtered.length,
+      totalPages,
+      isLast: page >= totalPages - 1,
+      hasNext: page < totalPages - 1,
+    };
+  },
+
+  async getMyQuotationDetail(
+    id: number,
+  ): Promise<ProfessionalQuotationDetail> {
+    validateRequestId(id);
+
+    const scenario = getQuotationMockScenario();
+    if (scenario === 'network-error') {
+      throwNetworkError();
+    }
+    if (scenario === 'server-error') {
+      throwServerError();
+    }
+    if (scenario === 'expired-session') {
+      throwExpiredSession();
+    }
+
+    const found = myMockQuotations.find((q) => q.id === id);
+    if (!found) {
+      throwNotFound();
+    }
+
+    return { ...found };
+  },
+
   reset(): void {
     quotations.clear();
+    myMockQuotations = [...INITIAL_MOCK_QUOTATIONS];
     nextId = 1;
     clearQuotationMockScenario();
   },

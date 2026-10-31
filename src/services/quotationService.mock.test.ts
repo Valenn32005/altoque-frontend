@@ -192,4 +192,38 @@ describe('quotationMockService (US 4B)', () => {
     const created = await quotationMockService.submit(2003, payload);
     expect(created.id).toBe(1);
   });
+
+  describe('listMyQuotations y getMyQuotationDetail (US 23)', () => {
+    it('retorna la lista paginada de cotizaciones mock ordenadas desc', async () => {
+      const result = await quotationMockService.listMyQuotations();
+      expect(result.content.length).toBeGreaterThanOrEqual(4);
+      expect(result.totalElements).toBeGreaterThanOrEqual(4);
+      expect(result.page).toBe(0);
+      expect(result.content[0].client.fullName).toBeDefined();
+    });
+
+    it('filtra cotizaciones mock por estado', async () => {
+      const accepted = await quotationMockService.listMyQuotations({ status: 'ACCEPTED' });
+      expect(accepted.content.every((q) => q.status === 'ACCEPTED')).toBe(true);
+      expect(accepted.content.length).toBe(1);
+
+      const sent = await quotationMockService.listMyQuotations({ status: 'SENT' });
+      expect(sent.content.every((q) => q.status === 'SENT')).toBe(true);
+    });
+
+    it('retorna el detalle completo de una cotización mock por id', async () => {
+      const detail = await quotationMockService.getMyQuotationDetail(101);
+      expect(detail.id).toBe(101);
+      expect(detail.serviceRequest.title).toBeDefined();
+      expect(detail.note).toBeDefined();
+    });
+
+    it('lanza NOT_FOUND si la cotización no existe', async () => {
+      await expect(
+        quotationMockService.getMyQuotationDetail(9999),
+      ).rejects.toMatchObject({
+        code: 'NOT_FOUND',
+      });
+    });
+  });
 });

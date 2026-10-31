@@ -204,6 +204,176 @@ export function isQuotationResponse(value: unknown): value is QuotationResponse 
   );
 }
 
+// -------------------------------------------------------------
+// US 23: Mis Cotizaciones (Profesional)
+// -------------------------------------------------------------
+
+export type ProfessionalQuotationStatusFilter = 'ALL' | QuotationStatus;
+
+export interface ProfessionalQuotationSummaryServiceRequest {
+  readonly id: number;
+  readonly title: string;
+  readonly status: string;
+}
+
+export interface ProfessionalQuotationSummaryClient {
+  readonly id: number;
+  readonly fullName: string;
+}
+
+export interface ProfessionalQuotationSummary {
+  readonly id: number;
+  readonly amount: number;
+  readonly estimatedMinutes: number;
+  readonly status: QuotationStatus;
+  readonly createdAt: string;
+  readonly serviceRequest: ProfessionalQuotationSummaryServiceRequest;
+  readonly client: ProfessionalQuotationSummaryClient;
+}
+
+export interface PagedProfessionalQuotationSummary {
+  readonly content: readonly ProfessionalQuotationSummary[];
+  readonly page: number;
+  readonly size: number;
+  readonly totalElements: number;
+  readonly totalPages: number;
+  readonly isLast: boolean;
+  readonly hasNext: boolean;
+}
+
+export interface ProfessionalQuotationDetailServiceRequest {
+  readonly id: number;
+  readonly title: string;
+  readonly description: string;
+  readonly status: string;
+  readonly addressStreet?: string | null;
+  readonly addressCity?: string | null;
+  readonly createdAt: string;
+}
+
+export interface ProfessionalQuotationDetailClient {
+  readonly id: number;
+  readonly firstName: string;
+  readonly lastName: string;
+  readonly phone?: string | null;
+  readonly avatarUrl?: string | null;
+}
+
+export interface ProfessionalQuotationDetail {
+  readonly id: number;
+  readonly amount: number;
+  readonly estimatedMinutes: number;
+  readonly note: string | null;
+  readonly distanceKm: number | null;
+  readonly status: QuotationStatus;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+  readonly serviceRequest: ProfessionalQuotationDetailServiceRequest;
+  readonly client: ProfessionalQuotationDetailClient;
+}
+
+export function isProfessionalQuotationSummary(
+  value: unknown,
+): value is ProfessionalQuotationSummary {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const c = value as Record<string, unknown>;
+  if (
+    !isFiniteNumber(c.id) ||
+    !isFiniteNumber(c.amount) ||
+    !isPositiveInteger(c.estimatedMinutes) ||
+    !isQuotationStatus(c.status) ||
+    typeof c.createdAt !== 'string'
+  ) {
+    return false;
+  }
+
+  const req = c.serviceRequest as Record<string, unknown> | null | undefined;
+  if (
+    !req ||
+    !isFiniteNumber(req.id) ||
+    typeof req.title !== 'string' ||
+    typeof req.status !== 'string'
+  ) {
+    return false;
+  }
+
+  const cl = c.client as Record<string, unknown> | null | undefined;
+  if (!cl || !isFiniteNumber(cl.id) || typeof cl.fullName !== 'string') {
+    return false;
+  }
+
+  return true;
+}
+
+export function isPagedProfessionalQuotationSummary(
+  value: unknown,
+): value is PagedProfessionalQuotationSummary {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const c = value as Record<string, unknown>;
+  return (
+    Array.isArray(c.content) &&
+    c.content.every(isProfessionalQuotationSummary) &&
+    typeof c.page === 'number' &&
+    typeof c.size === 'number' &&
+    typeof c.totalElements === 'number' &&
+    typeof c.totalPages === 'number' &&
+    typeof c.isLast === 'boolean' &&
+    typeof c.hasNext === 'boolean'
+  );
+}
+
+export function isProfessionalQuotationDetail(
+  value: unknown,
+): value is ProfessionalQuotationDetail {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const c = value as Record<string, unknown>;
+  if (
+    !isFiniteNumber(c.id) ||
+    !isFiniteNumber(c.amount) ||
+    !isPositiveInteger(c.estimatedMinutes) ||
+    (c.note !== null && typeof c.note !== 'string') ||
+    (c.distanceKm !== null && !isFiniteNumber(c.distanceKm)) ||
+    !isQuotationStatus(c.status) ||
+    typeof c.createdAt !== 'string' ||
+    typeof c.updatedAt !== 'string'
+  ) {
+    return false;
+  }
+
+  const req = c.serviceRequest as Record<string, unknown> | null | undefined;
+  if (
+    !req ||
+    !isFiniteNumber(req.id) ||
+    typeof req.title !== 'string' ||
+    typeof req.description !== 'string' ||
+    typeof req.status !== 'string' ||
+    typeof req.createdAt !== 'string'
+  ) {
+    return false;
+  }
+
+  const cl = c.client as Record<string, unknown> | null | undefined;
+  if (
+    !cl ||
+    !isFiniteNumber(cl.id) ||
+    typeof cl.firstName !== 'string' ||
+    typeof cl.lastName !== 'string'
+  ) {
+    return false;
+  }
+
+  return true;
+}
+
 /** Convierte un error cualquiera al modelo de error de la UI. */
 export function toQuotationUiError(error: unknown): QuotationUiError {
   if (error instanceof QuotationApiError) {

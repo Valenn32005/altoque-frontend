@@ -1,11 +1,15 @@
 /**
- * Tarjeta de un presupuesto recibido por el Cliente (US 19C).
+ * Tarjeta de un presupuesto recibido por el Cliente (US 19C, US 9).
  *
  * <p>Muestra la distancia congelada al momento del envío como badge
  * (`A 2,4 km`). Si el backend no pudo calcularla, cae en un texto explícito y
  * nunca renderiza coordenadas ni un valor engañoso como `A 0 km`.</p>
+ *
+ * <p>US 9: badges diferenciados por estado y botón "Aceptar cotización"
+ * cuando la operación está disponible (prop `onAccept`); el modal de
+ * confirmación lo maneja la página.</p>
  */
-import { MapPin } from 'lucide-react';
+import { Check, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { QuotationSummary, QuotationStatus } from '../../types/quotation';
 import {
@@ -28,8 +32,23 @@ const STATUS_LABELS: Record<QuotationStatus, string> = {
   CANCELLED: 'Cancelado',
 };
 
+/** Estilos por estado (US 9): aceptado verde, rechazado rojo, resto neutro. */
+const STATUS_BADGE_STYLES: Record<QuotationStatus, string> = {
+  SENT: 'bg-brand-green-tint text-brand-green',
+  ACCEPTED: 'bg-green-100 text-green-800',
+  REJECTED: 'bg-red-100 text-red-700',
+  CANCELLED: 'bg-slate-200 text-slate-600',
+};
+
 export interface ClientQuotationCardProps {
   readonly quotation: QuotationSummary;
+  /**
+   * US 9: dispara la confirmación de contratación. Si está ausente no se
+   * ofrece el botón (la página decide por estado de solicitud y cotización).
+   */
+  readonly onAccept?: (quotation: QuotationSummary) => void;
+  /** Indica que una aceptación está en curso (bloquea el botón). */
+  readonly isAccepting?: boolean;
 }
 
 function getInitials(name: string): string {
@@ -47,16 +66,26 @@ function getInitials(name: string): string {
 
 export function ClientQuotationCard({
   quotation,
+  onAccept,
+  isAccepting = false,
 }: ClientQuotationCardProps) {
   const hasDistance =
     quotation.distanceKm !== null &&
     Number.isFinite(quotation.distanceKm) &&
     quotation.distanceKm >= 0;
+  const canAccept =
+    onAccept !== undefined && quotation.status === 'SENT' && !isAccepting;
 
   return (
     <article
       data-testid="client-quotation-card"
-      className="rounded-card border border-brand-line bg-white p-5 shadow-sm"
+      className={
+        quotation.status === 'ACCEPTED'
+          ? 'rounded-card border-2 border-brand-green bg-white p-5 shadow-sm'
+          : quotation.status === 'REJECTED'
+            ? 'rounded-card border border-brand-line bg-white p-5 shadow-sm opacity-70'
+            : 'rounded-card border border-brand-line bg-white p-5 shadow-sm'
+      }
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
@@ -89,7 +118,14 @@ export function ClientQuotationCard({
           </div>
         </div>
 
-        <span className="rounded-full bg-brand-green-tint px-2.5 py-0.5 text-xs font-semibold text-brand-green">
+        <span
+          data-testid={`quotation-status-${quotation.status.toLowerCase()}`}
+          aria-label={`Estado: ${STATUS_LABELS[quotation.status]}`}
+          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_BADGE_STYLES[quotation.status]}`}
+        >
+          {quotation.status === 'ACCEPTED' && (
+            <Check className="mr-1 inline h-3 w-3" aria-hidden="true" />
+          )}
           {STATUS_LABELS[quotation.status]}
         </span>
       </div>
@@ -124,6 +160,20 @@ export function ClientQuotationCard({
           {quotation.note}
         </p>
       ) : null}
+
+      {canAccept && (
+        <div className="mt-4 flex justify-end">
+          <button
+            type="button"
+            data-testid="accept-quotation-button"
+            className="inline-flex items-center gap-2 rounded-md bg-brand-green px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-green-dark disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={isAccepting}
+            onClick={() => onAccept?.(quotation)}
+          >
+            {isAccepting ? 'Confirmando...' : 'Aceptar cotización'}
+          </button>
+        </div>
+      )}
     </article>
   );
 }

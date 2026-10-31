@@ -28,7 +28,10 @@ function toUiError(error: unknown): ServiceRequestUiError {
   };
 }
 
-export function useSolicitudDetail(requestId: number): UseSolicitudDetailResult {
+export function useSolicitudDetail(
+  requestId: number,
+  refreshKey = 0,
+): UseSolicitudDetailResult {
   const [status, setStatus] = useState<SolicitudDetailStatus>('loading');
   const [solicitud, setSolicitud] = useState<ServiceRequest | null>(null);
   const [error, setError] = useState<ServiceRequestUiError | null>(null);
@@ -63,7 +66,7 @@ export function useSolicitudDetail(requestId: number): UseSolicitudDetailResult 
 
   useEffect(() => {
     void load();
-  }, [load]);
+  }, [load, refreshKey]);
 
   return { status, solicitud, error };
 }

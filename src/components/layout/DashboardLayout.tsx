@@ -3,7 +3,6 @@ import type { ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
-  Bell,
   Briefcase,
   Clock,
   Home,
@@ -19,6 +18,7 @@ import {
 import { useAuth } from '../../hooks/useAuth';
 import { useProfessionalLocationSync } from '../../hooks/useProfessionalLocationSync';
 import { Footer } from './Footer';
+import { NotificationBell } from './NotificationBell';
 import { toMediaSrc } from '../../utils/mediaUrl';
 
 interface DashboardLayoutProps {
@@ -346,15 +346,8 @@ export function DashboardLayout({
             )}
           </div>
 
-          <button
-            type="button"
-            aria-label="Notificaciones"
-            className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200"
-          >
-            <Bell size={18} aria-hidden="true" />
-          </button>
+          <NotificationBell />
         </header>
-
         <main className="flex-1 space-y-6 overflow-y-auto bg-brand-ice p-4 sm:p-6">
           {children}
           <Footer />

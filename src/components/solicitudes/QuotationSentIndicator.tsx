@@ -1,10 +1,13 @@
 /**
- * Indicador "Presupuesto enviado" (US-4B). Reemplaza al botón de envío cuando
- * el profesional ya cotizó la solicitud, sin ofrecer acciones de reenvío.
+ * Indicador del presupuesto propio del profesional (US-4B, US 9). Reemplaza
+ * al botón de envío cuando ya cotizó la solicitud, sin ofrecer acciones de
+ * reenvío. US 9: refleja el estado final — aceptado (contratado) o
+ * rechazado (el cliente eligió otra cotización).
  */
 import type {
   ProfessionalQuotationPreview,
   QuotationResponse,
+  QuotationStatus,
 } from '../../types/quotation';
 import { formatDistanceBadge } from '../../utils/solicitudFormat';
 
@@ -16,6 +19,11 @@ export type QuotationSummaryLike = Pick<
 
 export interface QuotationSentIndicatorProps {
   readonly quotation?: QuotationSummaryLike | null;
+  /**
+   * US 9: estado de la cotización propia. Si falta, se asume el 4B
+   * ("enviado") para mantener la compatibilidad con llamadores previos.
+   */
+  readonly status?: QuotationStatus | null;
 }
 
 const currencyFormatter = new Intl.NumberFormat('es-AR', {
@@ -26,30 +34,54 @@ const currencyFormatter = new Intl.NumberFormat('es-AR', {
 
 export function QuotationSentIndicator({
   quotation = null,
+  status = null,
 }: QuotationSentIndicatorProps) {
+  const statusVariant = status ?? 'SENT';
+  const accepted = statusVariant === 'ACCEPTED';
+  const rejected = statusVariant === 'REJECTED';
+
+  const shell = accepted
+    ? 'border-brand-green bg-brand-green-tint'
+    : rejected
+      ? 'border-slate-200 bg-slate-50'
+      : 'border-green-200 bg-green-50';
+  const heading = accepted ? 'text-brand-green' : rejected ? 'text-slate-700' : 'text-green-900';
+  const muted = accepted ? 'text-brand-green/80' : rejected ? 'text-slate-500' : 'text-green-800';
+  const title = accepted
+    ? '¡Tu presupuesto fue aceptado!'
+    : rejected
+      ? 'Tu presupuesto no fue seleccionado'
+      : 'Presupuesto enviado';
+  const detail = accepted
+    ? 'El cliente confirmó la contratación. Ahora pueden coordinar el trabajo por el chat interno.'
+    : rejected
+      ? 'El cliente eligió otra cotización para esta solicitud. ¡Te esperamos en otras publicaciones de tu zona!'
+      : 'Ya enviaste un presupuesto a esta solicitud.';
+
   return (
     <section
       aria-labelledby="quotation-sent-title"
-      data-testid="quotation-sent-indicator"
-      className="rounded-card border border-green-200 bg-green-50 p-4"
+      data-testid={`quotation-sent-indicator${rejected ? '-rejected' : ''}`}
+      className={`rounded-card border p-4 ${shell}`}
     >
       <h2
         id="quotation-sent-title"
-        className="flex items-center gap-2 font-heading text-base font-bold text-green-900"
+        data-testid="quotation-sent-title"
+        className={`flex items-center gap-2 font-heading text-base font-bold ${heading}`}
       >
-        <span aria-hidden="true">✓</span>
-        Presupuesto enviado
+        <span aria-hidden="true">{rejected ? '✕' : '✓'}</span>
+        {title}
       </h2>
       {quotation !== null ? (
-        <dl className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm text-green-900">
+        <dl className={`mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm ${heading}`}>
           <div>
-            <dt className="text-xs font-medium text-green-800">Costo</dt>
+            <dt className={`text-xs font-medium ${muted}`}>Costo</dt>
             <dd className="font-semibold">
               {currencyFormatter.format(quotation.amount)}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium text-green-800">
+            <dt className={`text-xs font-medium ${muted}`}>
               Tiempo estimado
             </dt>
             <dd className="font-semibold">{quotation.estimatedMinutes} min</dd>
@@ -57,7 +89,7 @@ export function QuotationSentIndicator({
           {quotation.distanceKm !== null &&
             quotation.distanceKm !== undefined && (
               <div>
-                <dt className="text-xs font-medium text-green-800">
+                <dt className={`text-xs font-medium ${muted}`}>
                   Distancia
                 </dt>
                 <dd
@@ -69,11 +101,8 @@ export function QuotationSentIndicator({
               </div>
             )}
         </dl>
-      ) : (
-        <p className="mt-2 text-sm text-green-900">
-          Ya enviaste un presupuesto a esta solicitud.
-        </p>
-      )}
+      ) : null}
+      <p className={`mt-2 text-sm ${heading}`}>{detail}</p>
     </section>
   );
 }

@@ -1,5 +1,6 @@
 import type { IQuotationService } from './quotationService';
 import type {
+  AcceptQuotationResponse,
   CreateQuotationRequest,
   QuotationResponse,
   QuotationSummary,
@@ -121,6 +122,38 @@ function createResponse(
 }
 
 export const quotationMockService: IQuotationMockService = {
+  async accept(
+    requestId: number,
+    quotationId: number,
+  ): Promise<AcceptQuotationResponse> {
+    validateRequestId(requestId);
+    validateRequestId(quotationId);
+
+    const quotation = quotations.get(requestId);
+    if (!quotation || quotation.id !== quotationId) {
+      throwNotFound();
+    }
+
+    if (quotation.status !== 'SENT') {
+      throw new QuotationApiError(
+        'Esta cotización ya fue procesada.',
+        'ALREADY_PROCESSED',
+        409,
+      );
+    }
+
+    quotations.set(requestId, { ...quotation, status: 'ACCEPTED' });
+
+    return {
+      quotationId: quotation.id,
+      serviceRequestId: quotation.serviceRequestId,
+      serviceRequestStatus: 'HIRED',
+      conversationId: 1,
+      amount: quotation.amount,
+      acceptedAt: new Date().toISOString(),
+    };
+  },
+
   async submit(
     requestId: number,
     payload: CreateQuotationRequest,

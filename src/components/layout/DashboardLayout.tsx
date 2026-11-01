@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   Briefcase,
   Clock,
-  Home,
   LayoutDashboard,
   Search,
   Zap,
@@ -167,14 +166,6 @@ export function DashboardLayout({
             className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 text-white transition hover:bg-white/30"
           >
             <LayoutDashboard size={19} aria-hidden="true" />
-          </Link>
-          <Link
-            to="/"
-            aria-label="Ir al inicio"
-            title="Inicio"
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 text-white transition hover:bg-white/30"
-          >
-            <Home size={19} aria-hidden="true" />
           </Link>
           {isProfessional && (
             <Link

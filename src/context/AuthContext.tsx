@@ -33,7 +33,12 @@ export interface AuthContextType {
   establishSession: (input: EstablishSessionInput) => void;
   /** Actualiza los datos editables del usuario autenticado en la sesión activa y en storage. */
   updateSessionUser: (
-    updates: Partial<Pick<UserSession, 'fullName' | 'profilePhotoUrl' | 'profileCompleted'>>,
+    updates: Partial<
+      Pick<
+        UserSession,
+        'fullName' | 'profilePhotoUrl' | 'professionalProfileImageUrl' | 'profileCompleted'
+      >
+    >,
   ) => void;
   logout: () => void;
 }
@@ -44,6 +49,8 @@ export interface EstablishSessionInput {
   fullName: string;
   email: string;
   profilePhotoUrl?: string | null;
+  /** Foto independiente del perfil profesional. */
+  professionalProfileImageUrl?: string | null;
   role?: UserRole;
   professionalId?: string | null;
   /** Por defecto `false`: toda sesión establecida tras un registro pasa por el onboarding. */
@@ -91,7 +98,40 @@ export function AuthProvider({ children }: AuthProviderProps) {
     // Sesiones creadas antes de exponer el rol en el login (o desde el flujo
     // de verificación) no traen `role`. Se completa consultando el perfil
     // propio: primero el de profesional y, si no corresponde, el de cliente.
-    if (!stored || stored.role) {
+    if (!stored) {
+      return () => {
+        active = false;
+      };
+    }
+
+    if (stored.role) {
+      // Sesiones previas a la separación de fotos no traen la foto profesional.
+      // Se hidrata una única vez para que el avatar del rol activo sea correcto.
+      if (
+        stored.role === 'PROFESSIONAL' &&
+        stored.professionalProfileImageUrl === undefined
+      ) {
+        void professionalService
+          .getMyProfessionalProfile()
+          .then((profile) => {
+            if (!active) {
+              return;
+            }
+            const current = authService.getStoredSession();
+            if (!current || current.token !== stored.token) {
+              return;
+            }
+            const hydrated: UserSession = {
+              ...current,
+              professionalProfileImageUrl: profile.profileImageUrl ?? null,
+            };
+            authService.saveSession(hydrated);
+            setUser(hydrated);
+          })
+          .catch(() => {
+            // Sin perfil accesible se conserva el avatar por defecto.
+          });
+      }
       return () => {
         active = false;
       };
@@ -207,6 +247,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
         token: switchResponse.token,
         role: switchResponse.role as UserRole,
         roles: switchResponse.roles,
+        profilePhotoUrl:
+          switchResponse.profilePhotoUrl !== undefined
+            ? switchResponse.profilePhotoUrl
+            : baseSession.profilePhotoUrl,
+        professionalProfileImageUrl:
+          switchResponse.professionalProfileImageUrl !== undefined
+            ? switchResponse.professionalProfileImageUrl
+            : baseSession.professionalProfileImageUrl,
       };
       persist(session);
       setPendingRoleSelection(null);
@@ -226,6 +274,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
         token: response.token,
         role: response.role as UserRole,
         roles: response.roles,
+        profilePhotoUrl:
+          response.profilePhotoUrl !== undefined
+            ? response.profilePhotoUrl
+            : userRef.current.profilePhotoUrl,
+        professionalProfileImageUrl:
+          response.professionalProfileImageUrl !== undefined
+            ? response.professionalProfileImageUrl
+            : userRef.current.professionalProfileImageUrl,
       };
       authService.saveSession(updatedSession);
       userRef.current = updatedSession;
@@ -241,6 +297,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       fullName: input.fullName,
       email: input.email,
       profilePhotoUrl: input.profilePhotoUrl ?? null,
+      professionalProfileImageUrl: input.professionalProfileImageUrl ?? null,
       profileCompleted: input.profileCompleted ?? false,
       token: input.token,
       authenticatedAt: Date.now(),
@@ -262,7 +319,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [user]);
 
   const updateSessionUser = useCallback(
-    (updates: Partial<Pick<UserSession, 'fullName' | 'profilePhotoUrl' | 'profileCompleted'>>) => {
+    (
+      updates: Partial<
+        Pick<
+          UserSession,
+          'fullName' | 'profilePhotoUrl' | 'professionalProfileImageUrl' | 'profileCompleted'
+        >
+      >,
+    ) => {
       const current = userRef.current;
       if (!current) {
         return;

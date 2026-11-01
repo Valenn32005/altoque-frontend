@@ -1,0 +1,85 @@
+/**
+ * Tipos y errores de la bandeja de notificaciones in-app (US 9).
+ * Contrato fuente: `GET /api/v1/notifications`, `POST /{id}/read`,
+ * `POST /read-all`.
+ */
+import type { ApiErrorResponse } from './clientProfile';
+
+export type NotificationType =
+  | 'QUOTATION_RECEIVED'
+  | 'QUOTATION_ACCEPTED'
+  | 'QUOTATION_REJECTED';
+
+export interface AppNotification {
+  readonly id: number;
+  readonly type: NotificationType | string;
+  readonly title: string;
+  readonly message: string;
+  readonly quotationId: number | null;
+  readonly serviceRequestId: number | null;
+  readonly readAt: string | null;
+  readonly createdAt: string;
+}
+
+export type NotificationErrorCode =
+  | 'UNAUTHORIZED'
+  | 'NETWORK_ERROR'
+  | 'SERVER_ERROR'
+  | 'UNKNOWN';
+
+export const NOTIFICATION_ERROR_MESSAGES: Record<NotificationErrorCode, string> = {
+  UNAUTHORIZED: 'Tu sesión ha expirado. Iniciá sesión nuevamente.',
+  NETWORK_ERROR: 'No se pudo conectar con el servidor.',
+  SERVER_ERROR: 'Ocurrió un error en el servidor.',
+  UNKNOWN: 'Ocurrió un error inesperado con las notificaciones.',
+};
+
+export class NotificationApiError extends Error {
+  readonly code: NotificationErrorCode;
+  readonly statusCode?: number;
+  readonly isNetworkError: boolean;
+  readonly apiError?: ApiErrorResponse;
+
+  constructor(
+    message: string,
+    code: NotificationErrorCode,
+    statusCode?: number,
+    isNetworkError = false,
+    apiError?: ApiErrorResponse,
+  ) {
+    super(message);
+    this.name = 'NotificationApiError';
+    this.code = code;
+    this.statusCode = statusCode;
+    this.isNetworkError = isNetworkError;
+    this.apiError = apiError;
+  }
+}
+
+export function isAppNotification(value: unknown): value is AppNotification {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+  const candidate = value as Record<string, unknown>;
+  return (
+    typeof candidate.id === 'number' &&
+    typeof candidate.type === 'string' &&
+    typeof candidate.title === 'string' &&
+    typeof candidate.message === 'string' &&
+    (candidate.quotationId === null || typeof candidate.quotationId === 'number') &&
+    (candidate.serviceRequestId === null ||
+      typeof candidate.serviceRequestId === 'number') &&
+    (candidate.readAt === null || typeof candidate.readAt === 'string') &&
+    typeof candidate.createdAt === 'string'
+  );
+}
+
+export function isAppNotificationList(value: unknown): value is readonly AppNotification[] {
+  return Array.isArray(value) && value.every(isAppNotification);
+}
+
+/** Error ya normalizado para la UI. */
+export interface NotificationUiError {
+  readonly code: string;
+  readonly message: string;
+}

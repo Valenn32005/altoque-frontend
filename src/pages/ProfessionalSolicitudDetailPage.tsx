@@ -67,6 +67,12 @@ type SubmittedQuotation =
   | ProfessionalQuotationPreview
   | QuotationResponse;
 
+function quotationConversationId(quotation: SubmittedQuotation | null): number | null {
+  return quotation !== null && 'conversationId' in quotation
+    ? quotation.conversationId ?? null
+    : null;
+}
+
 export function ProfessionalSolicitudDetailPage() {
   const { id } = useParams<{ id: string }>();
   const solicitudId = parseSolicitudRouteId(id);
@@ -407,7 +413,11 @@ export function ProfessionalSolicitudDetailPage() {
 
             {alreadyQuoted ? (
               <div className="mt-5">
-                <QuotationSentIndicator quotation={submittedQuotation} />
+                <QuotationSentIndicator
+                  quotation={submittedQuotation}
+                  status={submittedQuotation?.status ?? null}
+                  conversationId={quotationConversationId(submittedQuotation)}
+                />
               </div>
             ) : (
               canQuote && (

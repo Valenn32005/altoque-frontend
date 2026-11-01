@@ -55,9 +55,7 @@ describe('professionalRegistration utils', () => {
   it('valida la selección de oficios', () => {
     expect(validateTrades([])).toBe('Elegí al menos un oficio.');
     expect(validateTrades(['electricidad'])).toBe('');
-    expect(validateTrades(Array.from({ length: 9 }, (_, i) => `oficio-${i}`))).toBe(
-      'Podés elegir hasta 8 oficios.',
-    );
+    expect(validateTrades(Array.from({ length: 9 }, (_, i) => `oficio-${i}`))).toBe('');
     expect(validateTrades(['electricidad', 'electricidad'])).toBe(
       'No podés repetir oficios.',
     );

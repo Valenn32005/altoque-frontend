@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import {
+  FAVORITES_PATH,
+  PROFESSIONAL_QUOTATIONS_PATH,
+} from '../../constants/routes';
 import { useAuth } from '../../hooks/useAuth';
 import { toMediaSrc } from '../../utils/mediaUrl';
-import { FAVORITES_PATH } from '../../constants/routes';
 
 export type HeaderVariant = 'public' | 'client';
 
@@ -92,6 +95,11 @@ export function Header({ variant = 'public' }: HeaderProps) {
     };
   }, [isMenuOpen]);
 
+  const avatarUrl =
+    user?.role === 'PROFESSIONAL'
+      ? user.professionalProfileImageUrl
+      : user?.profilePhotoUrl;
+
   return (
     <header className={`${headerTheme} text-white shadow-md`}>
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4">
@@ -134,9 +142,9 @@ export function Header({ variant = 'public' }: HeaderProps) {
                 aria-label={`Menú de ${user.fullName}`}
                 className="flex items-center gap-2 rounded-full p-1 text-white transition hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/50"
               >
-                {user.profilePhotoUrl ? (
+                {avatarUrl ? (
                   <img
-                    src={toMediaSrc(user.profilePhotoUrl)}
+                    src={toMediaSrc(avatarUrl)}
                     alt={user.fullName}
                     className="h-8 w-8 rounded-full object-cover"
                   />
@@ -181,6 +189,16 @@ export function Header({ variant = 'public' }: HeaderProps) {
                       className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-brand-ink transition hover:bg-brand-soft"
                     >
                       Mis Favoritos
+                    </Link>
+                  )}
+                  {user.role === 'PROFESSIONAL' && (
+                    <Link
+                      to={PROFESSIONAL_QUOTATIONS_PATH}
+                      role="menuitem"
+                      onClick={() => closeMenu()}
+                      className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-brand-ink transition hover:bg-brand-soft"
+                    >
+                      Mis cotizaciones
                     </Link>
                   )}
                   {user.roles && user.roles.length === 2 && (

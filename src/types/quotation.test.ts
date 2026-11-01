@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  isPagedProfessionalQuotationSummary,
+  isProfessionalQuotationDetail,
   isProfessionalQuotationPreview,
+  isProfessionalQuotationSummary,
   isQuotationResponse,
   isQuotationStatus,
   isQuotationSummary,
@@ -48,6 +51,74 @@ describe('tipos de cotización (US 4B)', () => {
     expect(isQuotationResponse({ ...response, status: 'OTHER' })).toBe(false);
     expect(isQuotationResponse({ ...response, distanceKm: '2.4' })).toBe(false);
     expect(isQuotationResponse({ ...response, amount: Number.NaN })).toBe(false);
+  });
+
+  describe('tipos de mis cotizaciones (US 23)', () => {
+    const summary = {
+      id: 101,
+      amount: 15000,
+      estimatedMinutes: 120,
+      status: 'SENT',
+      createdAt: '2026-10-31T12:00:00Z',
+      serviceRequest: {
+        id: 45,
+        title: 'Reparación cocina',
+        status: 'IN_QUOTATION',
+      },
+      client: {
+        id: 12,
+        fullName: 'Juan Pérez',
+      },
+    } as const;
+
+    const detail = {
+      ...summary,
+      note: 'Incluye mano de obra',
+      distanceKm: 4.5,
+      updatedAt: '2026-10-31T12:30:00Z',
+      serviceRequest: {
+        id: 45,
+        title: 'Reparación cocina',
+        description: 'Pérdida de agua bajo mesada',
+        status: 'IN_QUOTATION',
+        addressStreet: 'Av. Corrientes 1234',
+        addressCity: 'CABA',
+        createdAt: '2026-10-31T10:00:00Z',
+      },
+      client: {
+        id: 12,
+        firstName: 'Juan',
+        lastName: 'Pérez',
+        phone: '+5491112345678',
+        avatarUrl: null,
+      },
+    } as const;
+
+    it('valida un ProfessionalQuotationSummary válido', () => {
+      expect(isProfessionalQuotationSummary(summary)).toBe(true);
+      expect(isProfessionalQuotationSummary({ ...summary, amount: '15000' })).toBe(false);
+      expect(isProfessionalQuotationSummary({ ...summary, serviceRequest: null })).toBe(false);
+    });
+
+    it('valida una lista paginada PagedProfessionalQuotationSummary', () => {
+      const paged = {
+        content: [summary],
+        page: 0,
+        size: 10,
+        totalElements: 1,
+        totalPages: 1,
+        isLast: true,
+        hasNext: false,
+      };
+      expect(isPagedProfessionalQuotationSummary(paged)).toBe(true);
+      expect(isPagedProfessionalQuotationSummary({ ...paged, content: [{ invalid: true }] })).toBe(false);
+    });
+
+    it('valida un ProfessionalQuotationDetail válido', () => {
+      expect(isProfessionalQuotationDetail(detail)).toBe(true);
+      expect(isProfessionalQuotationDetail({ ...detail, note: null, distanceKm: null })).toBe(true);
+      expect(isProfessionalQuotationDetail({ ...detail, serviceRequest: { id: 45 } })).toBe(false);
+    });
   });
 
   it('valida el resumen del presupuesto propio del detalle', () => {
@@ -102,7 +173,7 @@ describe('tipos de cotización (US 4B)', () => {
   });
 
   it('expone mensajes de respaldo por cada código de error', () => {
-    expect(Object.keys(QUOTATION_ERROR_MESSAGES)).toHaveLength(9);
+    expect(Object.keys(QUOTATION_ERROR_MESSAGES)).toHaveLength(11);
     expect(QUOTATION_ERROR_MESSAGES.NOT_QUOTABLE).toBe(
       'Esta solicitud ya no acepta presupuestos.',
     );

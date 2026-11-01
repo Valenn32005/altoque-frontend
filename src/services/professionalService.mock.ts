@@ -1,6 +1,7 @@
 import type { IProfessionalService } from './professionalService';
 import type { ApiErrorResponse } from '../types/clientProfile';
 import type {
+  ChangeProfessionalTradesRequest,
   CreateCredentialRequest,
   Credential,
   CredentialResponseDTO,
@@ -337,6 +338,50 @@ export const professionalMockService: IProfessionalMockService = {
         acceptsUrgent: Boolean(payload.accepts_urgent),
       };
     }
+
+    return cloneProfile(currentProfile);
+  },
+
+  async changeMyTrades(
+    payload: ChangeProfessionalTradesRequest,
+  ): Promise<ProfessionalProfileOwnResponse> {
+    if (!payload.declaration_accepted) {
+      throw new MockProfessionalError(
+        'La declaración jurada debe ser aceptada.',
+        400,
+        {
+          timestamp: new Date().toISOString(),
+          status: 400,
+          error: 'Bad Request',
+          message: 'La declaración jurada debe ser aceptada.',
+          path: '/api/v1/professionals/me/trades',
+        },
+      );
+    }
+
+    if (payload.trades.length === 0) {
+      throw new MockProfessionalError(
+        'Debe seleccionar al menos un oficio.',
+        400,
+        {
+          timestamp: new Date().toISOString(),
+          status: 400,
+          error: 'Bad Request',
+          message: 'Debe seleccionar al menos un oficio.',
+          path: '/api/v1/professionals/me/trades',
+        },
+      );
+    }
+
+    currentProfile = {
+      ...currentProfile,
+      trades: payload.trades.map((code) => {
+        const existing = currentProfile.trades.find(
+          (trade) => trade.id === code || trade.name.toLowerCase() === code.toLowerCase(),
+        );
+        return existing ?? { id: code, name: code, iconUrl: null };
+      }),
+    };
 
     return cloneProfile(currentProfile);
   },

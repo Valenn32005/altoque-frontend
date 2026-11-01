@@ -6,6 +6,9 @@ export const DISPONIBILIDAD_PATH = '/mi-disponibilidad';
 /** Listado de solicitudes: resuelve por rol en `SolicitudesIndexPage`. */
 export const PROFESSIONAL_SOLICITUDES_PATH = '/solicitudes';
 
+/** US 23: listado de cotizaciones realizadas por el profesional autenticado. */
+export const PROFESSIONAL_QUOTATIONS_PATH = '/mis-cotizaciones';
+
 export const professionalSolicitudDetailPath = (id: number): string =>
   `/solicitudes/${id}`;
 
@@ -18,3 +21,9 @@ export const TERMS_AND_CONDITIONS_PATH = '/terminos-y-condiciones';
 
 /** US 20: Vista de profesionales favoritos del cliente autenticado. */
 export const FAVORITES_PATH = '/mis-favoritos';
+
+/** US 9: chat interno entre Cliente y Profesional contratado. */
+export const CHAT_PATH = '/chat';
+
+export const chatConversationPath = (conversationId: number): string =>
+  `${CHAT_PATH}?conversation=${conversationId}`;

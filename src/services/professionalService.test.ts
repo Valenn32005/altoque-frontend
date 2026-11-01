@@ -206,6 +206,41 @@ describe('professionalService', () => {
     });
   });
 
+  describe('changeMyTrades', () => {
+    it('invoca PUT a /api/v1/professionals/me/trades con los oficios y la firma', async () => {
+      const payload = {
+        trades: ['electricidad', 'plomeria'],
+        declaration_accepted: true,
+      };
+      const updatedProfile: ProfessionalProfileOwnResponse = {
+        ...ownProfile,
+        trades: [
+          { id: 'trade-1', name: 'Electricidad' },
+          { id: 'trade-2', name: 'Plomería' },
+        ],
+      };
+      mockedPut.mockResolvedValueOnce({ data: updatedProfile });
+
+      const result = await professionalService.changeMyTrades(payload);
+
+      expect(mockedPut).toHaveBeenCalledWith('/api/v1/professionals/me/trades', payload);
+      expect(result.trades).toHaveLength(2);
+    });
+
+    it('mapea 400 INVALID_DECLARATION a ProfessionalApiError', async () => {
+      mockedPut.mockRejectedValueOnce(
+        createAxiosError(400, { message: 'La declaración jurada debe ser aceptada.' }),
+      );
+
+      await expect(
+        professionalService.changeMyTrades({
+          trades: ['electricidad'],
+          declaration_accepted: false,
+        }),
+      ).rejects.toThrow(ProfessionalApiError);
+    });
+  });
+
   describe('createCredential (nuevo - US 29)', () => {
     it('invoca POST a /api/v1/professionals/me/credentials con payload camelCase', async () => {
       const payload: CreateCredentialRequest = {

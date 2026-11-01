@@ -25,6 +25,7 @@ import {
   normalizePastedFile,
 } from '../../../utils/fileUpload';
 import { SpecialtyDeleteDialog } from './SpecialtyDeleteDialog';
+import { ChangeProfessionDialog } from './ChangeProfessionDialog';
 import { Alert } from '../../ui/Alert';
 import { Button } from '../../ui/Button';
 import { Input } from '../../ui/Input';
@@ -94,6 +95,7 @@ export function ProfessionalProfileEditForm({
     errorMessage,
     successMessage,
     updateProfile,
+    changeTrades,
     uploadPhoto,
     removeSpecialty,
     clearMessages,
@@ -128,6 +130,9 @@ export function ProfessionalProfileEditForm({
   // Modal para quitar especialidad
   const [specialtyToDelete, setSpecialtyToDelete] = useState<Specialty | null>(null);
   const [isDeletingSpecialty, setIsDeletingSpecialty] = useState(false);
+
+  // Cambio de profesión con nueva firma de la declaración jurada
+  const [isChangeProfessionOpen, setIsChangeProfessionOpen] = useState(false);
 
   // Errores de validación sincrónica local
   const [fieldErrors, setFieldErrors] = useState<{
@@ -664,6 +669,43 @@ export function ProfessionalProfileEditForm({
           </div>
         </div>
 
+        {/* Sección de Profesión / Oficios: cambio con nueva declaración jurada */}
+        <section className="space-y-3 rounded-lg border border-gray-100 bg-gray-50/60 p-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <h3 className="text-sm font-semibold text-gray-900">Profesión u oficios</h3>
+              <p className="mt-0.5 text-xs text-gray-500">
+                Los oficios que ejercés. Para cambiarlos tenés que firmar nuevamente la
+                declaración jurada.
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setIsChangeProfessionOpen(true)}
+              disabled={isSubmitting}
+              className="shrink-0"
+            >
+              Cambiar profesión
+            </Button>
+          </div>
+
+          {profile?.trades && profile.trades.length > 0 ? (
+            <ul className="flex flex-wrap gap-2">
+              {profile.trades.map((trade) => (
+                <li
+                  key={trade.id}
+                  className="rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-xs font-medium text-blue-800"
+                >
+                  {trade.name}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-xs text-gray-500">Sin oficios registrados.</p>
+          )}
+        </section>
+
         {/* Sección de Especialidades */}
         <section className="space-y-3 rounded-lg border border-gray-100 bg-gray-50/60 p-4">
           <div>
@@ -763,6 +805,22 @@ export function ProfessionalProfileEditForm({
             if (ok) {
               setSpecialtyToDelete(null);
             }
+          }}
+        />
+      )}
+      {/* Diálogo para cambiar de profesión y firmar la nueva declaración */}
+      {isChangeProfessionOpen && (
+        <ChangeProfessionDialog
+          fullName={profile?.fullName ?? fullName}
+          currentTrades={profile?.trades ?? []}
+          isSubmitting={isSubmitting}
+          onCancel={() => setIsChangeProfessionOpen(false)}
+          onConfirm={async (codes, accepted) => {
+            const ok = await changeTrades(codes, accepted);
+            if (ok) {
+              setIsChangeProfessionOpen(false);
+            }
+            return ok;
           }}
         />
       )}

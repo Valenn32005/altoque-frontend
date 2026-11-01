@@ -265,6 +265,7 @@ export function toUserSession(response: LoginResponse): UserSession {
       ? { profileCompleted: response.profileCompleted }
       : {}),
     profilePhotoUrl: response.profilePhotoUrl ?? null,
+    professionalProfileImageUrl: response.professionalProfileImageUrl ?? null,
     token: response.token,
     professionalId: response.professionalId ?? null,
     authenticatedAt: Date.now(),

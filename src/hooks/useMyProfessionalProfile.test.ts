@@ -123,7 +123,7 @@ describe('useMyProfessionalProfile', () => {
     expect(result.current.successMessage).toBe('Cambios guardados.');
     expect(mockUpdateSessionUser).toHaveBeenCalledWith({
       fullName: 'Mariano A. Rodríguez',
-      profilePhotoUrl: 'https://cdn.altoque.com/avatars/mariano.jpg',
+      professionalProfileImageUrl: 'https://cdn.altoque.com/avatars/mariano.jpg',
     });
   });
 
@@ -615,7 +615,7 @@ describe('useMyProfessionalProfile', () => {
     expect(mockedGetMyProfile).toHaveBeenCalledTimes(1);
     expect(mockUpdateSessionUser).toHaveBeenCalledWith({
       fullName: 'Mariano R.',
-      profilePhotoUrl: 'https://cdn.altoque.com/avatars/mariano-new.jpg',
+      professionalProfileImageUrl: 'https://cdn.altoque.com/avatars/mariano-new.jpg',
     });
   });
 });

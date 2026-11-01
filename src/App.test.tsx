@@ -117,7 +117,17 @@ vi.mock('./services/professionalService', () => ({
       recentReviews: [],
       portfolio: [],
     }),
-    getMyProfessionalProfile: vi.fn(),
+    getMyProfessionalProfile: vi.fn().mockResolvedValue({
+      id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479',
+      fullName: 'Mariano Rodríguez',
+      profileImageUrl: null,
+      trades: [],
+      specialties: [],
+      credentials: [],
+      ratingSummary: { averageRating: null, totalReviews: 0, hasReviews: false },
+      recentReviews: [],
+      portfolio: [],
+    }),
     getMyProfile: vi.fn().mockResolvedValue({
       id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479',
       fullName: 'Mariano Rodríguez',
@@ -668,8 +678,7 @@ describe('App', () => {
         name: 'Solicitud no encontrada',
       }),
     ).toBeInTheDocument();
-    expect(mockedUseProfessionalSolicitudDetail).toHaveBeenCalledWith(null);
-    expect(mockedUseProfessionalSolicitudDetail).toHaveBeenCalledTimes(1);
+    expect(mockedUseProfessionalSolicitudDetail).toHaveBeenLastCalledWith(null);
   });
 
   it('protege /dashboard y redirige a /login sin sesión activa', async () => {

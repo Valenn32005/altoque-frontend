@@ -46,7 +46,6 @@ import {
   normalizePastedFile,
 } from '../../utils/fileUpload';
 
-const MAX_TRADES = 8;
 const CLOSE_ANIMATION_MS = 220;
 
 interface FormErrors {
@@ -505,9 +504,6 @@ export function OnboardingWizard({
       if (current.includes(code)) {
         return current.filter((item) => item !== code);
       }
-      if (current.length >= MAX_TRADES) {
-        return current;
-      }
       return [...current, code];
     });
   };
@@ -765,7 +761,7 @@ export function OnboardingWizard({
 
       <fieldset>
         <legend className="text-sm font-bold text-brand-ink">
-          Oficios <span className="font-normal text-brand-muted">({selectedTradesCount} de {MAX_TRADES})</span>
+          Oficios <span className="font-normal text-brand-muted">({selectedTradesCount} seleccionados)</span>
         </legend>
         {hasExistingTrades && (
           <p className="mt-1 text-xs leading-5 text-brand-muted">
@@ -808,14 +804,13 @@ export function OnboardingWizard({
           <div className="mt-3 grid gap-2 sm:grid-cols-2" role="group" aria-label="Oficios disponibles">
             {tradesState.trades.map((trade) => {
               const isSelected = selectedTradeCodes.includes(trade.code);
-              const isAtLimit = selectedTradesCount >= MAX_TRADES;
               return (
                 <button
                   key={trade.code}
                   type="button"
                   role="checkbox"
                   aria-checked={isSelected}
-                  disabled={busy || (!isSelected && isAtLimit)}
+                  disabled={busy}
                   onClick={() => toggleTrade(trade.code)}
                   className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-3 text-left text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-brand-green focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50 ${
                     isSelected

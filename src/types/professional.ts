@@ -102,10 +102,19 @@ export interface UpdateProfessionalProfileRequest {
 }
 
 /**
+ * Payload para cambiar la profesión del profesional autenticado
+ * (PUT /api/v1/professionals/me/trades). El cambio solo se aplica cuando se
+ * acepta la nueva declaración jurada con la selección de oficios.
+ */
+export interface ChangeProfessionalTradesRequest {
+  readonly trades: readonly string[];
+  readonly declaration_accepted: boolean;
+}
+
+/**
  * US 19B: coordenadas actuales para el tracking pasivo del profesional.
  * POST /api/v1/professionals/me/location
- */
-export interface UpdateProfessionalLocationRequest {
+ */export interface UpdateProfessionalLocationRequest {
   readonly latitude: number;
   readonly longitude: number;
 }

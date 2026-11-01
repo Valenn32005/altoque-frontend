@@ -12,8 +12,6 @@ export interface TradeMultiSelectProps {
   onRetry: () => void;
 }
 
-const MAX_TRADES = 8;
-
 export function TradeMultiSelect({
   trades,
   selectedCodes,
@@ -26,7 +24,6 @@ export function TradeMultiSelect({
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const listId = `${useId()}-trades-list`;
-  const atLimit = selectedCodes.length >= MAX_TRADES;
 
   useEffect(() => {
     if (!open) {
@@ -112,14 +109,12 @@ export function TradeMultiSelect({
         {open &&
           trades.map((trade) => {
             const checked = selectedCodes.includes(trade.code);
-            const unavailable = !checked && atLimit;
             return (
               <label key={trade.code}>
                 <input
                   type="checkbox"
                   value={trade.code}
                   checked={checked}
-                  disabled={unavailable}
                   onChange={() => onToggle(trade.code)}
                 />
                 {trade.name}

@@ -158,8 +158,10 @@ export interface LoginResponse {
   roles?: string[];
   /** UUID público del perfil profesional. null para clientes. */
   professionalId?: string | null;
-  /** Opcional / nullable. */
+  /** Opcional / nullable. Foto del perfil de Cliente. */
   profilePhotoUrl?: string | null;
+  /** Opcional / nullable. Foto del perfil profesional, independiente de la de Cliente. */
+  professionalProfileImageUrl?: string | null;
   /** Indica si el usuario ya completó el onboarding inicial. */
   profileCompleted?: boolean;
   /** Token JWT portador de la sesión activa. */
@@ -185,6 +187,10 @@ export interface SwitchRoleResponse {
   role: string;
   roles: string[];
   message: string;
+  /** Foto del perfil de Cliente, independiente de la del perfil profesional. */
+  profilePhotoUrl?: string | null;
+  /** Foto del perfil profesional, independiente de la del perfil de Cliente. */
+  professionalProfileImageUrl?: string | null;
 }
 
 export interface PendingRoleSelection {
@@ -255,6 +261,11 @@ export interface UserSession {
   fullName: string;
   email: string;
   profilePhotoUrl: string | null;
+  /**
+   * Foto del perfil profesional. Es independiente de `profilePhotoUrl` (foto
+   * del perfil de Cliente): el avatar visible se elige según el rol activo.
+   */
+  professionalProfileImageUrl?: string | null;
   token: string;
   /** Rol del usuario en la plataforma (opcional para tolerar sesiones legadas). */
   role?: UserRole;

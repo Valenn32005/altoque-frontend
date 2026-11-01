@@ -21,7 +21,9 @@ import { NewSolicitudPage } from './pages/NewSolicitudPage';
 import { EditSolicitudPage } from './pages/EditSolicitudPage';
 import { SolicitudesIndexPage } from './pages/SolicitudesIndexPage';
 import { ProfessionalSolicitudDetailPage } from './pages/ProfessionalSolicitudDetailPage';
+import { ProfessionalQuotationsPage } from './pages/ProfessionalQuotationsPage';
 import { ClientQuotationsPage } from './pages/ClientQuotationsPage';
+import { ChatPage } from './pages/ChatPage';
 import { ClientRegisterPage } from './pages/ClientRegisterPage';
 import { ProfessionalRegisterPage } from './pages/ProfessionalRegisterPage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -34,9 +36,11 @@ import { AuthProvider } from './context/AuthContext';
 import { ProtectedRoute } from './components/routing/ProtectedRoute';
 import { useAuth } from './hooks/useAuth';
 import {
+  CHAT_PATH,
   DASHBOARD_PATH,
   DISPONIBILIDAD_PATH,
   FAVORITES_PATH,
+  PROFESSIONAL_QUOTATIONS_PATH,
   TERMS_AND_CONDITIONS_PATH,
 } from './constants/routes';
 
@@ -165,6 +169,14 @@ export function AppRoutes() {
         }
       />
       <Route
+        path={PROFESSIONAL_QUOTATIONS_PATH}
+        element={
+          <ProtectedRoute allowedRoles={['PROFESSIONAL']}>
+            <ProfessionalQuotationsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path="/mi-perfil/editar"
         element={
           <ProtectedRoute>
@@ -189,6 +201,14 @@ export function AppRoutes() {
         }
       />
       <Route path="/mi-portfolio" element={<MyPortfolioPage />} />
+      <Route
+        path={CHAT_PATH}
+        element={
+          <ProtectedRoute allowedRoles={['CLIENT', 'PROFESSIONAL']}>
+            <ChatPage />
+          </ProtectedRoute>
+        }
+      />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
@@ -205,7 +225,8 @@ function AppLayout() {
     // del dashboard con su layout, sin Header/Footer públicos.
     location.pathname.startsWith('/solicitudes') ||
     location.pathname === '/buscar' ||
-    location.pathname === DISPONIBILIDAD_PATH;
+    location.pathname === DISPONIBILIDAD_PATH ||
+    location.pathname.startsWith(CHAT_PATH);
   const isPortfolio = location.pathname === '/mi-portfolio';
   // Las vistas de perfil propio conservan el Header público, pero el cliente
   // mantiene su identidad verde también acá (el profesional usa el azul).
@@ -220,7 +241,7 @@ function AppLayout() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-white">
+    <div className="flex min-h-screen flex-col bg-white pb-24 sm:pb-20">
       <Header variant={headerVariant} />
       <main
         className={

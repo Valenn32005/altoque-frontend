@@ -3,12 +3,19 @@ import apiClient from './apiClient';
 import { quotationMockService } from './quotationService.mock';
 import type { ApiErrorResponse } from '../types/clientProfile';
 import type {
+  AcceptQuotationResponse,
   CreateQuotationRequest,
+  PagedProfessionalQuotationSummary,
+  ProfessionalQuotationDetail,
   QuotationErrorCode,
   QuotationResponse,
+  QuotationStatus,
   QuotationSummary,
 } from '../types/quotation';
 import {
+  isAcceptQuotationResponse,
+  isPagedProfessionalQuotationSummary,
+  isProfessionalQuotationDetail,
   isQuotationResponse,
   isQuotationSummaryList,
   QUOTATION_ERROR_MESSAGES,
@@ -16,6 +23,8 @@ import {
 } from '../types/quotation';
 
 export const QUOTATION_BASE_PATH = '/api/v1/professionals/me/service-requests';
+export const PROFESSIONAL_QUOTATIONS_BASE_PATH =
+  '/api/v1/professionals/me/quotations';
 export const CLIENT_QUOTATION_BASE_PATH =
   '/api/v1/clients/me/service-requests';
 
@@ -37,6 +46,34 @@ export interface IQuotationService {
    * @throws QuotationApiError
    */
   listForRequest(requestId: number): Promise<readonly QuotationSummary[]>;
+
+  /**
+  /**
+   * US 23: lista paginada de las cotizaciones enviadas por el profesional autenticado.
+   */
+  listMyQuotations(params?: {
+    status?: QuotationStatus;
+    page?: number;
+    size?: number;
+  }): Promise<PagedProfessionalQuotationSummary>;
+
+  /**
+   * US 23: detalle completo de una cotización del profesional autenticado.
+   */
+  getMyQuotationDetail(id: number): Promise<ProfessionalQuotationDetail>;
+
+  /**
+   * US 9: acepta una cotización recibida y confirma la contratación.
+   * Transacción atómica del backend: la cotización pasa a ACCEPTED, el resto
+   * a REJECTED y la solicitud a HIRED; habilita el chat interno.
+   * @param requestId entero positivo
+   * @param quotationId entero positivo
+   * @throws QuotationApiError
+   */
+  accept(
+    requestId: number,
+    quotationId: number,
+  ): Promise<AcceptQuotationResponse>;
 }
 
 function mapStatusToCode(statusCode: number): QuotationErrorCode {
@@ -86,6 +123,14 @@ function isApiErrorResponse(data: unknown): data is ApiErrorResponse {
 
 function isDuplicateMessage(message: string): boolean {
   return /ya existe|ya enviaste|duplicad/i.test(message);
+}
+
+function isAlreadyProcessedMessage(message: string): boolean {
+  return /ya fue procesada|ya aceptada|ya rechazada/i.test(message);
+}
+
+function isRequestNotActiveMessage(message: string): boolean {
+  return /contratada|completada|cancelada/i.test(message);
 }
 
 function mapConflict(
@@ -160,6 +205,28 @@ function assertValidRequestId(id: number): void {
   }
 }
 
+/**
+ * US 9: mapea el conflicto 409 de la aceptación con mayor precisión que el
+ * envío: la cotización ya procesada no es lo mismo que la solicitud cerrada.
+ */
+function mapAcceptError(error: unknown): QuotationApiError {
+  const mapped = mapError(error);
+  if (
+    mapped.code === 'NOT_QUOTABLE' &&
+    mapped.statusCode === 409 &&
+    !mapped.isNetworkError
+  ) {
+    const message = mapped.message;
+    const code: QuotationErrorCode = isAlreadyProcessedMessage(message)
+      ? 'ALREADY_PROCESSED'
+      : isRequestNotActiveMessage(message)
+        ? 'REQUEST_NOT_ACTIVE'
+        : 'NOT_QUOTABLE';
+    return new QuotationApiError(message, code, mapped.statusCode, false, mapped.apiError);
+  }
+  return mapped;
+}
+
 function assertValidPayload(payload: CreateQuotationRequest): void {
   if (!Number.isFinite(payload.amount) || payload.amount <= 0) {
     throw new QuotationApiError(
@@ -185,8 +252,7 @@ export const quotationRealService: IQuotationService = {
   async submit(
     requestId: number,
     payload: CreateQuotationRequest,
-  ): Promise<QuotationResponse> {
-    assertValidRequestId(requestId);
+  ): Promise<QuotationResponse> {    assertValidRequestId(requestId);
     assertValidPayload(payload);
 
     try {
@@ -230,6 +296,87 @@ export const quotationRealService: IQuotationService = {
       return response.data;
     } catch (error: unknown) {
       throw mapError(error);
+    }
+  },
+
+  async listMyQuotations(params?: {
+    status?: QuotationStatus;
+    page?: number;
+    size?: number;
+  }): Promise<PagedProfessionalQuotationSummary> {
+    try {
+      const response = await apiClient.get<unknown>(
+        PROFESSIONAL_QUOTATIONS_BASE_PATH,
+        {
+          params: {
+            status: params?.status,
+            page: params?.page,
+            size: params?.size,
+          },
+        },
+      );
+
+      if (!isPagedProfessionalQuotationSummary(response.data)) {
+        throw new QuotationApiError(
+          QUOTATION_ERROR_MESSAGES.UNKNOWN,
+          'UNKNOWN',
+          response.status,
+        );
+      }
+
+      return response.data;
+    } catch (error: unknown) {
+      throw mapError(error);
+    }
+  },
+
+  async getMyQuotationDetail(
+    id: number,
+  ): Promise<ProfessionalQuotationDetail> {
+    assertValidRequestId(id);
+
+    try {
+      const response = await apiClient.get<unknown>(
+        `${PROFESSIONAL_QUOTATIONS_BASE_PATH}/${id}`,
+      );
+
+      if (!isProfessionalQuotationDetail(response.data)) {
+        throw new QuotationApiError(
+          QUOTATION_ERROR_MESSAGES.UNKNOWN,
+          'UNKNOWN',
+          response.status,
+        );
+      }
+
+      return response.data;
+    } catch (error: unknown) {
+      throw mapError(error);
+    }
+  },
+
+  async accept(
+    requestId: number,
+    quotationId: number,
+  ): Promise<AcceptQuotationResponse> {
+    assertValidRequestId(requestId);
+    assertValidRequestId(quotationId);
+
+    try {
+      const response = await apiClient.post<unknown>(
+        `${CLIENT_QUOTATION_BASE_PATH}/${requestId}/quotations/${quotationId}/accept`,
+      );
+
+      if (!isAcceptQuotationResponse(response.data)) {
+        throw new QuotationApiError(
+          QUOTATION_ERROR_MESSAGES.UNKNOWN,
+          'UNKNOWN',
+          response.status,
+        );
+      }
+
+      return response.data;
+    } catch (error: unknown) {
+      throw mapAcceptError(error);
     }
   },
 };

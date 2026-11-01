@@ -3,10 +3,9 @@ import type { ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
-  Bell,
   Briefcase,
   Clock,
-  Home,
+  FileText,
   LayoutDashboard,
   Search,
   Zap,
@@ -14,11 +13,13 @@ import {
 import {
   DASHBOARD_PATH,
   DISPONIBILIDAD_PATH,
+  PROFESSIONAL_QUOTATIONS_PATH,
   PROFESSIONAL_SOLICITUDES_PATH,
 } from '../../constants/routes';
 import { useAuth } from '../../hooks/useAuth';
 import { useProfessionalLocationSync } from '../../hooks/useProfessionalLocationSync';
 import { Footer } from './Footer';
+import { NotificationBell } from './NotificationBell';
 import { toMediaSrc } from '../../utils/mediaUrl';
 
 interface DashboardLayoutProps {
@@ -68,6 +69,7 @@ export function DashboardLayout({
   const isSearchActive = location.pathname.startsWith('/buscar');
   const isDisponibilidadActive = location.pathname.startsWith(DISPONIBILIDAD_PATH);
   const isSolicitudesActive = location.pathname.startsWith(PROFESSIONAL_SOLICITUDES_PATH);
+  const isQuotationsActive = location.pathname.startsWith(PROFESSIONAL_QUOTATIONS_PATH);
   const isProfessional =
     variant === 'professional' ||
     (variant === 'auto' && user?.role === 'PROFESSIONAL');
@@ -139,6 +141,10 @@ export function DashboardLayout({
 
   const fullName = user?.fullName ?? 'Usuario de AlToque';
   const initials = getInitials(fullName);
+  const avatarUrl =
+    user?.role === 'PROFESSIONAL'
+      ? user.professionalProfileImageUrl
+      : user?.profilePhotoUrl;
 
   return (
     <div className="flex h-screen overflow-hidden bg-brand-ice text-brand-ink">
@@ -164,14 +170,6 @@ export function DashboardLayout({
           >
             <LayoutDashboard size={19} aria-hidden="true" />
           </Link>
-          <Link
-            to="/"
-            aria-label="Ir al inicio"
-            title="Inicio"
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 text-white transition hover:bg-white/30"
-          >
-            <Home size={19} aria-hidden="true" />
-          </Link>
           {isProfessional && (
             <Link
               to={PROFESSIONAL_SOLICITUDES_PATH}
@@ -184,6 +182,20 @@ export function DashboardLayout({
               }`}
             >
               <Briefcase size={19} aria-hidden="true" />
+            </Link>
+          )}
+          {isProfessional && (
+            <Link
+              to={PROFESSIONAL_QUOTATIONS_PATH}
+              aria-label="Mis cotizaciones"
+              title="Mis cotizaciones"
+              className={`flex h-10 w-10 items-center justify-center rounded-xl transition ${
+                isQuotationsActive
+                  ? `bg-white shadow-sm ${brandTheme} ${brandHoverTheme}`
+                  : 'bg-white/20 text-white hover:bg-white/30'
+              }`}
+            >
+              <FileText size={19} aria-hidden="true" />
             </Link>
           )}
           {!isProfessional && (
@@ -226,9 +238,9 @@ export function DashboardLayout({
             aria-label={`Menú de ${fullName}`}
             className={`flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-white text-sm font-bold shadow-md transition ${brandTheme} ${brandHoverTheme}`}
           >
-            {user?.profilePhotoUrl ? (
+            {avatarUrl ? (
               <img
-                src={toMediaSrc(user.profilePhotoUrl)}
+                src={toMediaSrc(avatarUrl)}
                 alt=""
                 className="h-full w-full rounded-full object-cover"
               />
@@ -266,6 +278,16 @@ export function DashboardLayout({
               >
                 Editar perfil
               </Link>
+              {isProfessional && (
+                <Link
+                  to={PROFESSIONAL_QUOTATIONS_PATH}
+                  role="menuitem"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="block rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-brand-soft"
+                >
+                  Mis cotizaciones
+                </Link>
+              )}
               {isProfessional && (
                 <Link
                   to={PROFESSIONAL_SOLICITUDES_PATH}
@@ -346,16 +368,9 @@ export function DashboardLayout({
             )}
           </div>
 
-          <button
-            type="button"
-            aria-label="Notificaciones"
-            className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200"
-          >
-            <Bell size={18} aria-hidden="true" />
-          </button>
+          <NotificationBell />
         </header>
-
-        <main className="flex-1 space-y-6 overflow-y-auto bg-brand-ice p-4 sm:p-6">
+        <main className="flex-1 space-y-6 overflow-y-auto bg-brand-ice p-4 pb-28 sm:p-6 sm:pb-20">
           {children}
           <Footer />
         </main>

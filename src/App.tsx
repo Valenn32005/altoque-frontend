@@ -205,7 +205,8 @@ function AppLayout() {
     // del dashboard con su layout, sin Header/Footer públicos.
     location.pathname.startsWith('/solicitudes') ||
     location.pathname === '/buscar' ||
-    location.pathname === DISPONIBILIDAD_PATH;
+    location.pathname === DISPONIBILIDAD_PATH ||
+    location.pathname.startsWith(CHAT_PATH);
   const isPortfolio = location.pathname === '/mi-portfolio';
   // Las vistas de perfil propio conservan el Header público, pero el cliente
   // mantiene su identidad verde también acá (el profesional usa el azul).
@@ -220,7 +221,7 @@ function AppLayout() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-white">
+    <div className="flex min-h-screen flex-col bg-white pb-24 sm:pb-20">
       <Header variant={headerVariant} />
       <main
         className={

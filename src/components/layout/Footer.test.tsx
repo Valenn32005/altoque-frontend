@@ -17,6 +17,14 @@ function renderFooter() {
 }
 
 describe('Footer', () => {
+  it('se mantiene fijo al pie de la pantalla', () => {
+    renderFooter();
+
+    const footer = screen.getByRole('contentinfo');
+    expect(footer.className).toContain('fixed');
+    expect(footer.className).toContain('bottom-0');
+  });
+
   it('renderiza el enlace a Términos y Condiciones con la ruta correcta', () => {
     renderFooter();
 

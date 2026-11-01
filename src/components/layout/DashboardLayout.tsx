@@ -343,7 +343,7 @@ export function DashboardLayout({
 
           <NotificationBell />
         </header>
-        <main className="flex-1 space-y-6 overflow-y-auto bg-brand-ice p-4 sm:p-6">
+        <main className="flex-1 space-y-6 overflow-y-auto bg-brand-ice p-4 pb-28 sm:p-6 sm:pb-20">
           {children}
           <Footer />
         </main>

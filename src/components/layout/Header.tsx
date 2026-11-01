@@ -91,6 +91,11 @@ export function Header({ variant = 'public' }: HeaderProps) {
     };
   }, [isMenuOpen]);
 
+  const avatarUrl =
+    user?.role === 'PROFESSIONAL'
+      ? user.professionalProfileImageUrl
+      : user?.profilePhotoUrl;
+
   return (
     <header className={`${headerTheme} text-white shadow-md`}>
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4">
@@ -133,9 +138,9 @@ export function Header({ variant = 'public' }: HeaderProps) {
                 aria-label={`Menú de ${user.fullName}`}
                 className="flex items-center gap-2 rounded-full p-1 text-white transition hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/50"
               >
-                {user.profilePhotoUrl ? (
+                {avatarUrl ? (
                   <img
-                    src={toMediaSrc(user.profilePhotoUrl)}
+                    src={toMediaSrc(avatarUrl)}
                     alt={user.fullName}
                     className="h-8 w-8 rounded-full object-cover"
                   />

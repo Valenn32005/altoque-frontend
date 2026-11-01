@@ -119,6 +119,46 @@ describe('DashboardLayout — navegación de solicitudes por rol (US 4A)', () =>
       TERMS_AND_CONDITIONS_PATH,
     );
   });
+
+  it('muestra la foto correspondiente al rol activo', () => {
+    mockAuthService.getStoredSession.mockReturnValue({
+      id: 202,
+      fullName: 'Mariano Profesional',
+      email: 'mariano@altoque.com',
+      role: 'PROFESSIONAL' as SessionRole,
+      token: 'jwt-token-professional',
+      profilePhotoUrl: 'https://cdn.altoque.com/foto-cliente.jpg',
+      professionalProfileImageUrl: 'https://cdn.altoque.com/foto-profesional.jpg',
+      authenticatedAt: Date.now(),
+    });
+
+    const { container } = renderLayout();
+
+    expect(container.querySelector('img')).toHaveAttribute(
+      'src',
+      'https://cdn.altoque.com/foto-profesional.jpg',
+    );
+  });
+
+  it('muestra la foto de cliente cuando el rol activo es CLIENT', () => {
+    mockAuthService.getStoredSession.mockReturnValue({
+      id: 101,
+      fullName: 'Carlos Gómez',
+      email: 'carlos@altoque.com',
+      role: 'CLIENT' as SessionRole,
+      token: 'jwt-token-client',
+      profilePhotoUrl: 'https://cdn.altoque.com/foto-cliente.jpg',
+      professionalProfileImageUrl: 'https://cdn.altoque.com/foto-profesional.jpg',
+      authenticatedAt: Date.now(),
+    });
+
+    const { container } = renderLayout();
+
+    expect(container.querySelector('img')).toHaveAttribute(
+      'src',
+      'https://cdn.altoque.com/foto-cliente.jpg',
+    );
+  });
 });
 
 describe('DashboardLayout — conmutación de rol dual en el menú del sidebar', () => {

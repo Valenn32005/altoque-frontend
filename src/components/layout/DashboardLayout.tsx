@@ -139,6 +139,10 @@ export function DashboardLayout({
 
   const fullName = user?.fullName ?? 'Usuario de AlToque';
   const initials = getInitials(fullName);
+  const avatarUrl =
+    user?.role === 'PROFESSIONAL'
+      ? user.professionalProfileImageUrl
+      : user?.profilePhotoUrl;
 
   return (
     <div className="flex h-screen overflow-hidden bg-brand-ice text-brand-ink">
@@ -226,9 +230,9 @@ export function DashboardLayout({
             aria-label={`Menú de ${fullName}`}
             className={`flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-white text-sm font-bold shadow-md transition ${brandTheme} ${brandHoverTheme}`}
           >
-            {user?.profilePhotoUrl ? (
+            {avatarUrl ? (
               <img
-                src={toMediaSrc(user.profilePhotoUrl)}
+                src={toMediaSrc(avatarUrl)}
                 alt=""
                 className="h-full w-full rounded-full object-cover"
               />

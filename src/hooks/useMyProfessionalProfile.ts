@@ -165,7 +165,7 @@ export function useMyProfessionalProfile(): UseMyProfessionalProfileResult {
         setSuccessMessage('Cambios guardados.');
         updateSessionUser({
           fullName: normalized.fullName,
-          profilePhotoUrl: normalized.profileImageUrl,
+          professionalProfileImageUrl: normalized.profileImageUrl,
         });
         return true;
       } catch (err: unknown) {
@@ -451,7 +451,7 @@ export function useMyProfessionalProfile(): UseMyProfessionalProfileResult {
         setSuccessMessage('Foto de perfil actualizada.');
         updateSessionUser({
           fullName: normalized.fullName,
-          profilePhotoUrl: normalized.profileImageUrl,
+          professionalProfileImageUrl: normalized.profileImageUrl,
         });
         return true;
       } catch (err: unknown) {

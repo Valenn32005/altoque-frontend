@@ -383,5 +383,41 @@ describe('Header · autenticado', () => {
         screen.queryByRole('menuitem', { name: /Cambiar a/i }),
       ).not.toBeInTheDocument();
     });
+
+    it('muestra "Mis Favoritos" en el menú para usuarios con rol CLIENT', async () => {
+      mockAuthService.getStoredSession.mockReturnValue({
+        ...storedSession,
+        role: 'CLIENT',
+        roles: ['CLIENT'],
+      });
+
+      renderHeader();
+
+      const user = userEvent.setup();
+      await waitFor(() => expect(screen.getByText('Juan Pérez')).toBeInTheDocument());
+      await user.click(screen.getByRole('button', { name: /Menú de Juan Pérez/i }));
+
+      const favLink = screen.getByRole('menuitem', { name: 'Mis Favoritos' });
+      expect(favLink).toBeInTheDocument();
+      expect(favLink).toHaveAttribute('href', '/mis-favoritos');
+    });
+
+    it('no muestra "Mis Favoritos" en el menú para usuarios con rol PROFESSIONAL', async () => {
+      mockAuthService.getStoredSession.mockReturnValue({
+        ...storedSession,
+        role: 'PROFESSIONAL',
+        roles: ['PROFESSIONAL'],
+      });
+
+      renderHeader();
+
+      const user = userEvent.setup();
+      await waitFor(() => expect(screen.getByText('Juan Pérez')).toBeInTheDocument());
+      await user.click(screen.getByRole('button', { name: /Menú de Juan Pérez/i }));
+
+      expect(
+        screen.queryByRole('menuitem', { name: 'Mis Favoritos' }),
+      ).not.toBeInTheDocument();
+    });
   });
 });

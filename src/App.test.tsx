@@ -29,6 +29,23 @@ vi.mock('./services/health', () => ({
   },
 }));
 
+vi.mock('./services/favoritesService', () => ({
+  favoritesService: {
+    getFavorites: vi.fn().mockResolvedValue({
+      content: [],
+      pageable: { pageNumber: 0, pageSize: 20 },
+      totalElements: 0,
+      totalPages: 0,
+      last: true,
+      first: true,
+      empty: true,
+    }),
+    checkIsFavorite: vi.fn().mockResolvedValue(false),
+    addFavorite: vi.fn().mockResolvedValue(undefined),
+    removeFavorite: vi.fn().mockResolvedValue(undefined),
+  },
+}));
+
 vi.mock('./services/clientProfile', () => {
   const profile = {
     clientId: 1001,
@@ -673,6 +690,38 @@ describe('App', () => {
         </AuthProvider>
       </MemoryRouter>,
     );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Iniciar sesión' }),
+    ).toBeInTheDocument();
+  });
+
+  it('permite a un cliente acceder a /mis-favoritos', async () => {
+    setSession('CLIENT');
+
+    renderRoutes('/mis-favoritos');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Mis Favoritos' }),
+    ).toBeInTheDocument();
+  });
+
+  it('niega el acceso de un profesional a /mis-favoritos', async () => {
+    setSession('PROFESSIONAL');
+
+    renderRoutes('/mis-favoritos');
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'No tenés permiso para ver esta página',
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it('redirige a /login al acceder a /mis-favoritos sin sesión activa', async () => {
+    localStorage.clear();
+
+    renderRoutes('/mis-favoritos');
 
     expect(
       await screen.findByRole('heading', { name: 'Iniciar sesión' }),

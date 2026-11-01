@@ -30,6 +30,7 @@ import { RegisterPage } from './pages/RegisterPage';
 import { VerifyAccountPage } from './pages/VerifyAccountPage';
 import { LoginPage } from './pages/LoginPage';
 import { MiDisponibilidadPage } from './pages/MiDisponibilidadPage';
+import { MyFavoritesPage } from './pages/MyFavoritesPage';
 import { TermsAndConditionsPage } from './pages/TermsAndConditionsPage';
 import { AuthProvider } from './context/AuthContext';
 import { ProtectedRoute } from './components/routing/ProtectedRoute';
@@ -38,6 +39,7 @@ import {
   CHAT_PATH,
   DASHBOARD_PATH,
   DISPONIBILIDAD_PATH,
+  FAVORITES_PATH,
   PROFESSIONAL_QUOTATIONS_PATH,
   TERMS_AND_CONDITIONS_PATH,
 } from './constants/routes';
@@ -115,6 +117,14 @@ export function AppRoutes() {
         element={
           <ProtectedRoute>
             <MyProfilePage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path={FAVORITES_PATH}
+        element={
+          <ProtectedRoute allowedRoles={['CLIENT']}>
+            <MyFavoritesPage />
           </ProtectedRoute>
         }
       />

@@ -62,6 +62,7 @@ export function ProfessionalProfilePage() {
       )}
 
       <ProfileHeader
+        professionalId={profile.id ?? id}
         fullName={profile.fullName}
         profileImageUrl={profile.profileImageUrl}
         trades={profile.trades}

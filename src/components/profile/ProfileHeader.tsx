@@ -1,8 +1,10 @@
 import { ArrowLeft, Star } from 'lucide-react';
 import type { RatingSummary, Trade } from '../../types/professional';
 import { toMediaSrc } from '../../utils/mediaUrl';
+import { FavoriteButton } from './FavoriteButton';
 
 export interface ProfileHeaderProps {
+  professionalId?: string;
   fullName: string;
   profileImageUrl: string | null;
   trades: readonly Trade[];
@@ -21,6 +23,7 @@ function getInitials(fullName: string): string {
 }
 
 export function ProfileHeader({
+  professionalId,
   fullName,
   profileImageUrl,
   trades,
@@ -71,6 +74,13 @@ export function ProfileHeader({
             </div>
 
             <div className="flex items-center gap-2">
+              {professionalId && (
+                <FavoriteButton
+                  professionalId={professionalId}
+                  professionalName={fullName}
+                />
+              )}
+
               {onBackClick && (
                 <button
                   type="button"

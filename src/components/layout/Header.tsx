@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { PROFESSIONAL_QUOTATIONS_PATH } from '../../constants/routes';
+import {
+  FAVORITES_PATH,
+  PROFESSIONAL_QUOTATIONS_PATH,
+} from '../../constants/routes';
 import { useAuth } from '../../hooks/useAuth';
 import { toMediaSrc } from '../../utils/mediaUrl';
 
@@ -178,6 +181,16 @@ export function Header({ variant = 'public' }: HeaderProps) {
                   >
                     Editar perfil
                   </Link>
+                  {user.role === 'CLIENT' && (
+                    <Link
+                      to={FAVORITES_PATH}
+                      role="menuitem"
+                      onClick={() => closeMenu()}
+                      className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-brand-ink transition hover:bg-brand-soft"
+                    >
+                      Mis Favoritos
+                    </Link>
+                  )}
                   {user.role === 'PROFESSIONAL' && (
                     <Link
                       to={PROFESSIONAL_QUOTATIONS_PATH}

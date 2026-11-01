@@ -109,6 +109,31 @@ describe('MisSolicitudesPage (US 17)', () => {
     expect(screen.getAllByTestId('not-editable-hint')).toHaveLength(1);
   });
 
+  it('mantiene las acciones a la derecha aunque el contenido sea largo', async () => {
+    mockedListMy.mockResolvedValueOnce([
+      solicitudOf({
+        id: 9,
+        title:
+          'Reparación integral de instalación eléctrica con tablero, cableado y luminarias del frente',
+        description:
+          'Necesito revisar todo el tablero principal, cambiar los disyuntores y agregar luminarias exteriores.',
+        status: 'OPEN',
+      }),
+    ]);
+    renderPage();
+
+    const actions = await screen.findByTestId('solicitud-actions-9');
+    expect(actions.className).toContain('flex-shrink-0');
+    expect(actions.className).toContain('justify-end');
+    expect(actions.className).toContain('sm:items-end');
+
+    // El contenido ocupa el espacio disponible y puede truncarse sin empujar
+    // las acciones fuera de la tarjeta.
+    const content = actions.previousElementSibling as HTMLElement;
+    expect(content.className).toContain('flex-1');
+    expect(content.className).toContain('min-w-0');
+  });
+
   it('muestra el error del backend con opción de reintentar', async () => {
     mockedListMy.mockRejectedValueOnce(
       new ServiceRequestApiError('No se pudo conectar con el servidor.', 'NETWORK_ERROR', undefined, true),

@@ -125,8 +125,8 @@ export function MisSolicitudesPage() {
                   key={request.id}
                   className="rounded-card border border-brand-line bg-white p-5 shadow-sm"
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="min-w-0">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <h2 className="truncate text-base font-bold text-slate-900">
                           {request.title}
@@ -163,7 +163,10 @@ export function MisSolicitudesPage() {
                         </p>
                       )}
                     </div>
-                    <div className="flex flex-col items-end gap-2">
+                    <div
+                      data-testid={`solicitud-actions-${request.id}`}
+                      className="flex flex-shrink-0 flex-wrap justify-end gap-2 sm:flex-col sm:items-end"
+                    >
                       <Link
                         to={clientQuotationListPath(request.id)}
                         data-testid={`view-quotations-${request.id}`}

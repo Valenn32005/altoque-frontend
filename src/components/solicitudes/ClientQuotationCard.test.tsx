@@ -73,4 +73,37 @@ describe('ClientQuotationCard (US 19C)', () => {
       '/profesionales/00000000-0000-0000-0000-000000000042',
     );
   });
+
+  it('US 9: muestra el botón Chat solo en cotizaciones aceptadas con conversación', () => {
+    const accepted = renderCard({
+      status: 'ACCEPTED',
+      conversationId: 42,
+    });
+
+    expect(
+      screen.getByTestId('client-quotation-chat-button'),
+    ).toHaveAttribute('href', '/chat?conversation=42');
+    accepted.unmount();
+
+    renderCard({ status: 'ACCEPTED', conversationId: null });
+    expect(
+      screen.queryByTestId('client-quotation-chat-button'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId('accept-quotation-button'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('US 9: no muestra el botón Chat en cotizaciones enviadas o rechazadas', () => {
+    const sent = renderCard({ conversationId: 42 });
+    expect(
+      screen.queryByTestId('client-quotation-chat-button'),
+    ).not.toBeInTheDocument();
+    sent.unmount();
+
+    renderCard({ status: 'REJECTED', conversationId: 42 });
+    expect(
+      screen.queryByTestId('client-quotation-chat-button'),
+    ).not.toBeInTheDocument();
+  });
 });

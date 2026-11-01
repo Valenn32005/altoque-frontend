@@ -227,6 +227,7 @@ export const quotationMockService: IQuotationMockService = {
         distanceKm: quotation.distanceKm,
         status: quotation.status,
         createdAt: quotation.createdAt,
+        ...(quotation.status === 'ACCEPTED' ? { conversationId: 1 } : {}),
       },
     ];
   },

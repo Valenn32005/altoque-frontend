@@ -12,6 +12,7 @@
 import { Check, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { QuotationSummary, QuotationStatus } from '../../types/quotation';
+import { chatConversationPath } from '../../constants/routes';
 import {
   DISTANCE_FALLBACK,
   formatDistanceBadge,
@@ -172,6 +173,18 @@ export function ClientQuotationCard({
           >
             {isAccepting ? 'Confirmando...' : 'Aceptar cotización'}
           </button>
+        </div>
+      )}
+
+      {quotation.status === 'ACCEPTED' && quotation.conversationId != null && (
+        <div className="mt-4 flex justify-end">
+          <Link
+            to={chatConversationPath(quotation.conversationId)}
+            data-testid="client-quotation-chat-button"
+            className="inline-flex items-center gap-2 rounded-md border border-brand-green bg-white px-4 py-2 text-sm font-semibold text-brand-green transition-colors hover:bg-brand-green-tint"
+          >
+            Chat
+          </Link>
         </div>
       )}
     </article>

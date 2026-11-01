@@ -49,6 +49,8 @@ export interface QuotationSummary {
   readonly status: QuotationStatus;
   /** Fecha ISO-8601 informada por el backend. */
   readonly createdAt: string;
+  /** US 9: chat habilitado; presente solo cuando la cotización está aceptada. */
+  readonly conversationId?: number | null;
 }
 
 /**
@@ -78,6 +80,8 @@ export interface ProfessionalQuotationPreview {
   readonly distanceKm?: number | null;
   readonly status: QuotationStatus;
   readonly createdAt: string;
+  /** US 9: chat habilitado; presente solo cuando la cotización está aceptada. */
+  readonly conversationId?: number | null;
 }
 
 export type QuotationErrorCode =
@@ -171,7 +175,10 @@ export function isProfessionalQuotationPreview(
       candidate.distanceKm === null ||
       isFiniteNumber(candidate.distanceKm)) &&
     isQuotationStatus(candidate.status) &&
-    typeof candidate.createdAt === 'string'
+    typeof candidate.createdAt === 'string' &&
+    (candidate.conversationId === undefined ||
+      candidate.conversationId === null ||
+      isFiniteNumber(candidate.conversationId))
   );
 }
 
@@ -193,7 +200,10 @@ export function isQuotationSummary(value: unknown): value is QuotationSummary {
     (candidate.note === null || typeof candidate.note === 'string') &&
     (candidate.distanceKm === null || isFiniteNumber(candidate.distanceKm)) &&
     isQuotationStatus(candidate.status) &&
-    typeof candidate.createdAt === 'string'
+    typeof candidate.createdAt === 'string' &&
+    (candidate.conversationId === undefined ||
+      candidate.conversationId === null ||
+      isFiniteNumber(candidate.conversationId))
   );
 }
 

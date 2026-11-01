@@ -1,6 +1,12 @@
 import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
+import type { ReactElement } from 'react';
 import { QuotationSentIndicator } from './QuotationSentIndicator';
+
+function renderIndicator(element: ReactElement) {
+  return render(<MemoryRouter>{element}</MemoryRouter>);
+}
 
 describe('QuotationSentIndicator (US 4B)', () => {
   it('muestra el monto y los minutos del presupuesto enviado', () => {
@@ -83,8 +89,33 @@ describe('QuotationSentIndicator (US 4B)', () => {
     ).toBeInTheDocument();
   });
 
-  it('US 9: aceptado y rechazado son visualmente distinguibles del estado enviado', () => {
-    const sent = render(
+  it('US 9: muestra el botón Chat cuando la cotización aceptada tiene conversación', () => {
+    const { unmount } = renderIndicator(
+      <QuotationSentIndicator
+        quotation={{ amount: 15000, estimatedMinutes: 120 }}
+        status="ACCEPTED"
+        conversationId={17}
+      />,
+    );
+
+    expect(
+      screen.getByTestId('professional-quotation-chat-button'),
+    ).toHaveAttribute('href', '/chat?conversation=17');
+    unmount();
+
+    renderIndicator(
+      <QuotationSentIndicator
+        quotation={{ amount: 15000, estimatedMinutes: 120 }}
+        status="SENT"
+        conversationId={17}
+      />,
+    );
+    expect(
+      screen.queryByTestId('professional-quotation-chat-button'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('US 9: aceptado y rechazado son visualmente distinguibles del estado enviado', () => {    const sent = render(
       <QuotationSentIndicator
         quotation={{ amount: 15000, estimatedMinutes: 120 }}
         status="SENT"

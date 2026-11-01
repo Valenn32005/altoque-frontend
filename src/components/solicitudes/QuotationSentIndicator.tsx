@@ -9,6 +9,8 @@ import type {
   QuotationResponse,
   QuotationStatus,
 } from '../../types/quotation';
+import { Link } from 'react-router-dom';
+import { chatConversationPath } from '../../constants/routes';
 import { formatDistanceBadge } from '../../utils/solicitudFormat';
 
 /** Campos comunes que el indicador necesita de cualquier cotización. */
@@ -24,6 +26,8 @@ export interface QuotationSentIndicatorProps {
    * ("enviado") para mantener la compatibilidad con llamadores previos.
    */
   readonly status?: QuotationStatus | null;
+  /** US 9: conversación habilitada cuando la cotización fue aceptada. */
+  readonly conversationId?: number | null;
 }
 
 const currencyFormatter = new Intl.NumberFormat('es-AR', {
@@ -35,6 +39,7 @@ const currencyFormatter = new Intl.NumberFormat('es-AR', {
 export function QuotationSentIndicator({
   quotation = null,
   status = null,
+  conversationId = null,
 }: QuotationSentIndicatorProps) {
   const statusVariant = status ?? 'SENT';
   const accepted = statusVariant === 'ACCEPTED';
@@ -103,6 +108,17 @@ export function QuotationSentIndicator({
         </dl>
       ) : null}
       <p className={`mt-2 text-sm ${heading}`}>{detail}</p>
+      {accepted && conversationId != null && (
+        <div className="mt-3 flex justify-end">
+          <Link
+            to={chatConversationPath(conversationId)}
+            data-testid="professional-quotation-chat-button"
+            className="inline-flex items-center gap-2 rounded-md border border-brand-green bg-white px-4 py-2 text-sm font-semibold text-brand-green transition-colors hover:bg-white/70"
+          >
+            Chat
+          </Link>
+        </div>
+      )}
     </section>
   );
 }

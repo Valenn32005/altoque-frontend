@@ -60,12 +60,12 @@ describe('TradeMultiSelect', () => {
     expect(screen.getByText('Elegí tus oficios')).toBeInTheDocument();
   });
 
-  it('deshabilita los oficios no seleccionados al llegar a 8', () => {
-    const trades = Array.from({ length: 9 }, (_, index) => ({
+  it('permite seleccionar todos los oficios del catálogo sin límite', () => {
+    const trades = Array.from({ length: 12 }, (_, index) => ({
       code: `oficio-${index}`,
       name: `Oficio ${index}`,
     }));
-    const selected = trades.slice(0, 8).map((trade) => trade.code);
+    const selected = trades.slice(0, 11).map((trade) => trade.code);
 
     render(
       <TradeMultiSelect
@@ -79,8 +79,7 @@ describe('TradeMultiSelect', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: /Oficio 0/ }));
-    expect(screen.getByLabelText('Oficio 8')).toBeDisabled();
-    expect(screen.getByLabelText('Oficio 0')).not.toBeDisabled();
+    expect(screen.getByLabelText('Oficio 11')).not.toBeDisabled();
   });
 
   it('muestra estados de carga, error y vacío con reintento', () => {

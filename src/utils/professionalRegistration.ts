@@ -58,9 +58,6 @@ export function validateTrades(codes: string[]): string {
   if (codes.length === 0) {
     return 'Elegí al menos un oficio.';
   }
-  if (codes.length > 8) {
-    return 'Podés elegir hasta 8 oficios.';
-  }
   if (new Set(codes).size !== codes.length) {
     return 'No podés repetir oficios.';
   }

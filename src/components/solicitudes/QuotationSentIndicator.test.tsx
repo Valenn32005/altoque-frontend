@@ -49,4 +49,60 @@ describe('QuotationSentIndicator (US 4B)', () => {
       screen.getByText('Ya enviaste un presupuesto a esta solicitud.'),
     ).toBeInTheDocument();
   });
+
+  it('US 9: refleja el estado ACEPTADO con el mensaje de contratación confirmada', () => {
+    render(
+      <QuotationSentIndicator
+        quotation={{ amount: 15000, estimatedMinutes: 120 }}
+        status="ACCEPTED"
+      />,
+    );
+
+    expect(
+      screen.getByRole('heading', { name: /Tu presupuesto fue aceptado/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/El cliente confirmó la contratación/),
+    ).toBeInTheDocument();
+  });
+
+  it('US 9: refleja el estado RECHAZADO con testid y mensaje dedicados', () => {
+    render(
+      <QuotationSentIndicator
+        quotation={{ amount: 15000, estimatedMinutes: 120 }}
+        status="REJECTED"
+      />,
+    );
+
+    expect(screen.getByTestId('quotation-sent-indicator-rejected')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /Tu presupuesto no fue seleccionado/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/El cliente eligió otra cotización/),
+    ).toBeInTheDocument();
+  });
+
+  it('US 9: aceptado y rechazado son visualmente distinguibles del estado enviado', () => {
+    const sent = render(
+      <QuotationSentIndicator
+        quotation={{ amount: 15000, estimatedMinutes: 120 }}
+        status="SENT"
+      />,
+    );
+    const sentClasses = screen.getByTestId('quotation-sent-indicator').className;
+    sent.unmount();
+
+    render(
+      <QuotationSentIndicator
+        quotation={{ amount: 15000, estimatedMinutes: 120 }}
+        status="REJECTED"
+      />,
+    );
+    const rejectedClasses = screen.getByTestId(
+      'quotation-sent-indicator-rejected',
+    ).className;
+
+    expect(rejectedClasses).not.toBe(sentClasses);
+  });
 });

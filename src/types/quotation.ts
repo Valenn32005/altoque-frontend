@@ -52,6 +52,20 @@ export interface QuotationSummary {
 }
 
 /**
+ * Resultado de la aceptación de una cotización por el Cliente (US 9).
+ * Paridad con `AcceptQuotationResponseDTO` del backend. `conversationId`
+ * identifica el chat interno habilitado por la contratación.
+ */
+export interface AcceptQuotationResponse {
+  readonly quotationId: number;
+  readonly serviceRequestId: number;
+  readonly serviceRequestStatus: string;
+  readonly conversationId: number;
+  readonly amount: number;
+  readonly acceptedAt: string;
+}
+
+/**
  * Resumen del presupuesto propio que el backend incluye en el detalle de la
  * solicitud (`hasQuotation` / `myQuotation`) para mostrar el indicador al
  * reabrir la pantalla.
@@ -73,6 +87,8 @@ export type QuotationErrorCode =
   | 'NOT_FOUND'
   | 'NOT_QUOTABLE'
   | 'DUPLICATE'
+  | 'ALREADY_PROCESSED'
+  | 'REQUEST_NOT_ACTIVE'
   | 'NETWORK_ERROR'
   | 'SERVER_ERROR'
   | 'UNKNOWN';
@@ -116,6 +132,9 @@ export const QUOTATION_ERROR_MESSAGES: Record<QuotationErrorCode, string> = {
   NOT_FOUND: 'La solicitud ya no está disponible.',
   NOT_QUOTABLE: 'Esta solicitud ya no acepta presupuestos.',
   DUPLICATE: 'Ya enviaste un presupuesto para esta solicitud.',
+  ALREADY_PROCESSED: 'Esta cotización ya fue procesada.',
+  REQUEST_NOT_ACTIVE:
+    'La solicitud ya está contratada, completada o cancelada.',
   NETWORK_ERROR: 'No se pudo conectar con el servidor.',
   SERVER_ERROR: 'Ocurrió un error en el servidor.',
   UNKNOWN: 'Ocurrió un error inesperado.',
@@ -184,8 +203,7 @@ export function isQuotationSummaryList(
   return Array.isArray(value) && value.every(isQuotationSummary);
 }
 
-export function isQuotationResponse(value: unknown): value is QuotationResponse {
-  if (typeof value !== 'object' || value === null) {
+export function isQuotationResponse(value: unknown): value is QuotationResponse {  if (typeof value !== 'object' || value === null) {
     return false;
   }
 
@@ -201,6 +219,24 @@ export function isQuotationResponse(value: unknown): value is QuotationResponse 
     (candidate.distanceKm === null || isFiniteNumber(candidate.distanceKm)) &&
     isQuotationStatus(candidate.status) &&
     typeof candidate.createdAt === 'string'
+  );
+}
+
+export function isAcceptQuotationResponse(
+  value: unknown,
+): value is AcceptQuotationResponse {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const candidate = value as Record<string, unknown>;
+  return (
+    isFiniteNumber(candidate.quotationId) &&
+    isFiniteNumber(candidate.serviceRequestId) &&
+    isFiniteNumber(candidate.conversationId) &&
+    typeof candidate.serviceRequestStatus === 'string' &&
+    isFiniteNumber(candidate.amount) &&
+    typeof candidate.acceptedAt === 'string'
   );
 }
 
@@ -373,7 +409,6 @@ export function isProfessionalQuotationDetail(
 
   return true;
 }
-
 /** Convierte un error cualquiera al modelo de error de la UI. */
 export function toQuotationUiError(error: unknown): QuotationUiError {
   if (error instanceof QuotationApiError) {

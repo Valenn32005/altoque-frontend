@@ -173,7 +173,7 @@ describe('tipos de cotización (US 4B)', () => {
   });
 
   it('expone mensajes de respaldo por cada código de error', () => {
-    expect(Object.keys(QUOTATION_ERROR_MESSAGES)).toHaveLength(9);
+    expect(Object.keys(QUOTATION_ERROR_MESSAGES)).toHaveLength(11);
     expect(QUOTATION_ERROR_MESSAGES.NOT_QUOTABLE).toBe(
       'Esta solicitud ya no acepta presupuestos.',
     );

@@ -385,3 +385,83 @@ describe('quotationRealService (US 4B)', () => {
     });
   });
 });
+
+describe('quotationService — accept (US 9)', () => {
+  const acceptanceResponse = {
+    quotationId: 42,
+    serviceRequestId: 2003,
+    serviceRequestStatus: 'HIRED',
+    conversationId: 9,
+    amount: 15000,
+    acceptedAt: '2026-10-30T21:00:00Z',
+  };
+
+  beforeEach(() => {
+    mockedPost.mockReset();
+    mockedGet.mockReset();
+  });
+
+  it('envía el POST de aceptación y valida la respuesta', async () => {
+    mockedPost.mockResolvedValueOnce({ data: acceptanceResponse, status: 200 });
+
+    const result = await quotationRealService.accept(2003, 42);
+
+    expect(mockedPost).toHaveBeenCalledWith(
+      `${CLIENT_QUOTATION_BASE_PATH}/2003/quotations/42/accept`,
+    );
+    expect(result.serviceRequestStatus).toBe('HIRED');
+    expect(result.conversationId).toBe(9);
+  });
+
+  it('rechaza ids inválidos sin llamar al backend', async () => {
+    await expect(quotationRealService.accept(0, 42)).rejects.toMatchObject({
+      code: 'VALIDATION_ERROR',
+    });
+    await expect(quotationRealService.accept(2003, -1)).rejects.toMatchObject({
+      code: 'VALIDATION_ERROR',
+    });
+    expect(mockedPost).not.toHaveBeenCalled();
+  });
+
+  it('mapea 409 de cotización ya procesada al código ALREADY_PROCESSED', async () => {
+    mockedPost.mockRejectedValueOnce(
+      createAxiosError(409, buildApiError(409, 'Esta cotización ya fue procesada.')),
+    );
+
+    const error = await getRejectedError(quotationRealService.accept(2003, 42));
+
+    expect(error.code).toBe('ALREADY_PROCESSED');
+    expect(error.statusCode).toBe(409);
+  });
+
+  it('mapea 409 de solicitud contratada al código REQUEST_NOT_ACTIVE', async () => {
+    mockedPost.mockRejectedValueOnce(
+      createAxiosError(
+        409,
+        buildApiError(409, 'La solicitud ya está contratada, completada o cancelada.'),
+      ),
+    );
+
+    const error = await getRejectedError(quotationRealService.accept(2003, 42));
+
+    expect(error.code).toBe('REQUEST_NOT_ACTIVE');
+  });
+
+  it('mapea 404 de solicitud ajena', async () => {
+    mockedPost.mockRejectedValueOnce(
+      createAxiosError(404, buildApiError(404, 'La cotización no existe.')),
+    );
+
+    const error = await getRejectedError(quotationRealService.accept(2003, 42));
+
+    expect(error.code).toBe('NOT_FOUND');
+  });
+
+  it('rechaza respuestas con forma inválida', async () => {
+    mockedPost.mockResolvedValueOnce({ data: { foo: 'bar' }, status: 200 });
+
+    const error = await getRejectedError(quotationRealService.accept(2003, 42));
+
+    expect(error.code).toBe('UNKNOWN');
+  });
+});

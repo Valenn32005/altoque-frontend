@@ -18,3 +18,9 @@ export const clientQuotationListPath = (id: number): string =>
 
 /** Vista pública de Términos y Condiciones. */
 export const TERMS_AND_CONDITIONS_PATH = '/terminos-y-condiciones';
+
+/** US 9: chat interno entre Cliente y Profesional contratado. */
+export const CHAT_PATH = '/chat';
+
+export const chatConversationPath = (conversationId: number): string =>
+  `${CHAT_PATH}?conversation=${conversationId}`;

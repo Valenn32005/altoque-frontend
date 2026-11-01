@@ -23,6 +23,7 @@ import { SolicitudesIndexPage } from './pages/SolicitudesIndexPage';
 import { ProfessionalSolicitudDetailPage } from './pages/ProfessionalSolicitudDetailPage';
 import { ProfessionalQuotationsPage } from './pages/ProfessionalQuotationsPage';
 import { ClientQuotationsPage } from './pages/ClientQuotationsPage';
+import { ChatPage } from './pages/ChatPage';
 import { ClientRegisterPage } from './pages/ClientRegisterPage';
 import { ProfessionalRegisterPage } from './pages/ProfessionalRegisterPage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -34,6 +35,7 @@ import { AuthProvider } from './context/AuthContext';
 import { ProtectedRoute } from './components/routing/ProtectedRoute';
 import { useAuth } from './hooks/useAuth';
 import {
+  CHAT_PATH,
   DASHBOARD_PATH,
   DISPONIBILIDAD_PATH,
   PROFESSIONAL_QUOTATIONS_PATH,
@@ -189,6 +191,14 @@ export function AppRoutes() {
         }
       />
       <Route path="/mi-portfolio" element={<MyPortfolioPage />} />
+      <Route
+        path={CHAT_PATH}
+        element={
+          <ProtectedRoute allowedRoles={['CLIENT', 'PROFESSIONAL']}>
+            <ChatPage />
+          </ProtectedRoute>
+        }
+      />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );

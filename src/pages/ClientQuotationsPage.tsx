@@ -1,23 +1,81 @@
 /**
- * Presupuestos recibidos por el Cliente para una solicitud (US 19C).
+ * Presupuestos recibidos por el Cliente para una solicitud (US 19C, US 9).
  *
  * <p>Lista las cotizaciones con la distancia congelada al envío. El Cliente
  * solo accede a solicitudes propias: el backend responde 404 en caso
  * contrario.</p>
+ *
+ * <p>US 9: botón "Aceptar cotización" con confirmación final (modal con
+ * resumen y aviso de rechazo del resto); al confirmar se recarga la lista,
+ * se notifica con un banner de éxito y se habilita el acceso al chat
+ * interno.</p>
  */
+import { useCallback, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, MessageCircle } from 'lucide-react';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
+import { AcceptQuotationDialog } from '../components/solicitudes/AcceptQuotationDialog';
 import { ClientQuotationCard } from '../components/solicitudes/ClientQuotationCard';
+import { useAcceptQuotation } from '../hooks/useAcceptQuotation';
 import { useClientQuotations } from '../hooks/useClientQuotations';
+import { useSolicitudDetail } from '../hooks/useSolicitudDetail';
+import type { QuotationSummary } from '../types/quotation';
 import { parseSolicitudRouteId } from '../utils/solicitudFormat';
+import { CHAT_PATH } from '../constants/routes';
 import { MIS_SOLICITUDES_PATH } from './MisSolicitudesPage';
+
+/** La contratación solo se permite con la solicitud aún activa. */
+const HIRABLE_STATUSES = new Set(['OPEN', 'IN_QUOTATION']);
 
 export function ClientQuotationsPage() {
   const { id } = useParams<{ id: string }>();
   const requestId = parseSolicitudRouteId(id);
   const { status, quotations, error, reload } =
     useClientQuotations(requestId);
+  const { solicitud } = useSolicitudDetail(requestId ?? 0);
+  const { status: acceptStatus, accept, reset, error: acceptError } = useAcceptQuotation();
+
+  /** Cotización con la confirmación final abierta. */
+  const [pendingQuotation, setPendingQuotation] =
+    useState<QuotationSummary | null>(null);
+  /** Conversación habilitada por la última contratación confirmada. */
+  const [hiredConversationId, setHiredConversationId] = useState<number | null>(
+    null,
+  );
+
+  /** Mientras no cargó el detalle, se muestra el botón: el backend baja al 409 de todos modos */
+  const requestStatus = solicitud?.status ?? null;
+  const canHire = requestStatus === null || HIRABLE_STATUSES.has(requestStatus);
+
+  const handleOpenConfirmation = useCallback(
+    (quotation: QuotationSummary) => {
+      setPendingQuotation(quotation);
+    },
+    [],
+  );
+
+  const handleCancelConfirmation = useCallback(() => {
+    setPendingQuotation(null);
+    reset();
+  }, [reset]);
+
+  const handleConfirm = useCallback(async () => {
+    if (requestId === null || pendingQuotation === null) {
+      return;
+    }
+    const result = await accept(requestId, pendingQuotation.id);
+    if (result !== null) {
+      setHiredConversationId(result.conversationId);
+      setPendingQuotation(null);
+      reset();
+      reload();
+    }
+  }, [accept, pendingQuotation, requestId, reload, reset]);
+
+  const remainingQuotations =
+    pendingQuotation !== null
+      ? quotations.filter((q) => q.id !== pendingQuotation.id).length
+      : 0;
 
   return (
     <DashboardLayout>
@@ -40,6 +98,27 @@ export function ClientQuotationsPage() {
               : 'La solicitud indicada no es válida.'}
           </p>
         </header>
+
+        {hiredConversationId !== null && (
+          <div
+            role="status"
+            data-testid="hire-success-banner"
+            className="mt-4 rounded-mark border border-green-200 bg-green-50 p-4"
+          >
+            <p className="text-sm font-semibold text-green-800">
+              ¡Contratación confirmada! La cotización quedó aceptada y las demás pasaron a
+              rechazadas.
+            </p>
+            <Link
+              to={`${CHAT_PATH}?conversation=${hiredConversationId}`}
+              data-testid="hire-chat-link"
+              className="mt-2 inline-flex items-center gap-2 rounded-md bg-brand-green px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-green-dark"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              Ir al chat
+            </Link>
+          </div>
+        )}
 
         {status === 'loading' && (
           <div className="mt-8 rounded-card border border-brand-line bg-white p-8 text-center text-sm text-brand-muted shadow-sm">
@@ -82,7 +161,15 @@ export function ClientQuotationsPage() {
           >
             {quotations.map((quotation) => (
               <li key={quotation.id}>
-                <ClientQuotationCard quotation={quotation} />
+                <ClientQuotationCard
+                  quotation={quotation}
+                  onAccept={
+                    canHire && acceptStatus !== 'accepting'
+                      ? handleOpenConfirmation
+                      : undefined
+                  }
+                  isAccepting={acceptStatus === 'accepting'}
+                />
               </li>
             ))}
           </ul>
@@ -97,6 +184,22 @@ export function ClientQuotationsPage() {
               Revisá el enlace o volvé al listado de tus solicitudes.
             </p>
           </div>
+        )}
+
+        {pendingQuotation !== null && (
+          <AcceptQuotationDialog
+            professionalName={pendingQuotation.professionalName}
+            amount={pendingQuotation.amount}
+            remainingQuotations={remainingQuotations}
+            isSubmitting={acceptStatus === 'accepting'}
+            apiError={
+              acceptError !== null && acceptStatus === 'error'
+                ? acceptError.message
+                : null
+            }
+            onCancel={handleCancelConfirmation}
+            onConfirm={() => void handleConfirm()}
+          />
         )}
       </div>
     </DashboardLayout>

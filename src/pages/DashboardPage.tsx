@@ -3,6 +3,7 @@ import { Star } from 'lucide-react';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { OnboardingFlow } from '../components/onboarding/OnboardingFlow';
 import { Link } from 'react-router-dom';
+import { PROFESSIONAL_QUOTATIONS_PATH } from '../constants/routes';
 import { useAuth } from '../hooks/useAuth';
 
 interface Quote {
@@ -160,13 +161,23 @@ export function DashboardPage() {
           aria-labelledby="quotes-title"
           className="rounded-card border border-brand-line bg-white p-6 shadow-sm"
         >
-          <div className="mb-4">
-            <h2 id="quotes-title" className="text-lg font-bold text-slate-900">
-              {isProfessional ? 'Cotizaciones enviadas' : 'Cotizaciones recibidas'}
-            </h2>
-            <p className="text-xs text-slate-500">
-              Pérdida de agua en la cocina · Publicada hoy, a 1,2 km
-            </p>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 id="quotes-title" className="text-lg font-bold text-slate-900">
+                {isProfessional ? 'Cotizaciones enviadas' : 'Cotizaciones recibidas'}
+              </h2>
+              <p className="text-xs text-slate-500">
+                Pérdida de agua en la cocina · Publicada hoy, a 1,2 km
+              </p>
+            </div>
+            {isProfessional && (
+              <Link
+                to={PROFESSIONAL_QUOTATIONS_PATH}
+                className="inline-flex items-center justify-center rounded-full border border-brand-blue px-3.5 py-1.5 text-xs font-bold text-brand-blue transition hover:bg-brand-blue-tint"
+              >
+                Ver todas mis cotizaciones
+              </Link>
+            )}
           </div>
 
           <div className="space-y-3">

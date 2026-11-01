@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   Briefcase,
   Clock,
+  FileText,
   Home,
   LayoutDashboard,
   Search,
@@ -13,6 +14,7 @@ import {
 import {
   DASHBOARD_PATH,
   DISPONIBILIDAD_PATH,
+  PROFESSIONAL_QUOTATIONS_PATH,
   PROFESSIONAL_SOLICITUDES_PATH,
 } from '../../constants/routes';
 import { useAuth } from '../../hooks/useAuth';
@@ -68,6 +70,7 @@ export function DashboardLayout({
   const isSearchActive = location.pathname.startsWith('/buscar');
   const isDisponibilidadActive = location.pathname.startsWith(DISPONIBILIDAD_PATH);
   const isSolicitudesActive = location.pathname.startsWith(PROFESSIONAL_SOLICITUDES_PATH);
+  const isQuotationsActive = location.pathname.startsWith(PROFESSIONAL_QUOTATIONS_PATH);
   const isProfessional =
     variant === 'professional' ||
     (variant === 'auto' && user?.role === 'PROFESSIONAL');
@@ -186,6 +189,20 @@ export function DashboardLayout({
               <Briefcase size={19} aria-hidden="true" />
             </Link>
           )}
+          {isProfessional && (
+            <Link
+              to={PROFESSIONAL_QUOTATIONS_PATH}
+              aria-label="Mis cotizaciones"
+              title="Mis cotizaciones"
+              className={`flex h-10 w-10 items-center justify-center rounded-xl transition ${
+                isQuotationsActive
+                  ? `bg-white shadow-sm ${brandTheme} ${brandHoverTheme}`
+                  : 'bg-white/20 text-white hover:bg-white/30'
+              }`}
+            >
+              <FileText size={19} aria-hidden="true" />
+            </Link>
+          )}
           {!isProfessional && (
             <Link
               to="/buscar"
@@ -266,6 +283,16 @@ export function DashboardLayout({
               >
                 Editar perfil
               </Link>
+              {isProfessional && (
+                <Link
+                  to={PROFESSIONAL_QUOTATIONS_PATH}
+                  role="menuitem"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="block rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-brand-soft"
+                >
+                  Mis cotizaciones
+                </Link>
+              )}
               {isProfessional && (
                 <Link
                   to={PROFESSIONAL_SOLICITUDES_PATH}

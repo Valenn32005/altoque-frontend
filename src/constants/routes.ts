@@ -6,6 +6,9 @@ export const DISPONIBILIDAD_PATH = '/mi-disponibilidad';
 /** Listado de solicitudes: resuelve por rol en `SolicitudesIndexPage`. */
 export const PROFESSIONAL_SOLICITUDES_PATH = '/solicitudes';
 
+/** US 23: listado de cotizaciones realizadas por el profesional autenticado. */
+export const PROFESSIONAL_QUOTATIONS_PATH = '/mis-cotizaciones';
+
 export const professionalSolicitudDetailPath = (id: number): string =>
   `/solicitudes/${id}`;
 

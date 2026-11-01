@@ -21,6 +21,7 @@ import { NewSolicitudPage } from './pages/NewSolicitudPage';
 import { EditSolicitudPage } from './pages/EditSolicitudPage';
 import { SolicitudesIndexPage } from './pages/SolicitudesIndexPage';
 import { ProfessionalSolicitudDetailPage } from './pages/ProfessionalSolicitudDetailPage';
+import { ProfessionalQuotationsPage } from './pages/ProfessionalQuotationsPage';
 import { ClientQuotationsPage } from './pages/ClientQuotationsPage';
 import { ChatPage } from './pages/ChatPage';
 import { ClientRegisterPage } from './pages/ClientRegisterPage';
@@ -37,6 +38,7 @@ import {
   CHAT_PATH,
   DASHBOARD_PATH,
   DISPONIBILIDAD_PATH,
+  PROFESSIONAL_QUOTATIONS_PATH,
   TERMS_AND_CONDITIONS_PATH,
 } from './constants/routes';
 
@@ -153,6 +155,14 @@ export function AppRoutes() {
         element={
           <ProtectedRoute allowedRoles={['PROFESSIONAL']}>
             <ProfessionalSolicitudDetailPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path={PROFESSIONAL_QUOTATIONS_PATH}
+        element={
+          <ProtectedRoute allowedRoles={['PROFESSIONAL']}>
+            <ProfessionalQuotationsPage />
           </ProtectedRoute>
         }
       />

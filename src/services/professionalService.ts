@@ -3,6 +3,7 @@ import apiClient from './apiClient';
 import { professionalMockService } from './professionalService.mock';
 import type { ApiErrorResponse } from '../types/clientProfile';
 import type {
+  ChangeProfessionalTradesRequest,
   CreateCredentialRequest,
   CredentialResponseDTO,
   ProfessionalProfile,
@@ -74,6 +75,10 @@ export interface IProfessionalService {
   updateMyProfile(
     payload: UpdateProfessionalProfileRequest,
   ): Promise<ProfessionalProfileOwnResponse>;
+  /** Cambia la profesión exigiendo la nueva firma de la declaración jurada. */
+  changeMyTrades(
+    payload: ChangeProfessionalTradesRequest,
+  ): Promise<ProfessionalProfileOwnResponse>;
   createCredential(payload: CreateCredentialRequest): Promise<CredentialResponseDTO>;
   updateCredential(
     credentialId: string,
@@ -126,10 +131,23 @@ export const professionalServiceReal: IProfessionalService = {
     }
   },
 
+  async changeMyTrades(
+    payload: ChangeProfessionalTradesRequest,
+  ): Promise<ProfessionalProfileOwnResponse> {
+    try {
+      const response = await apiClient.put<ProfessionalProfileOwnResponse>(
+        '/api/v1/professionals/me/trades',
+        payload,
+      );
+      return response.data;
+    } catch (err: unknown) {
+      mapProfessionalError(err);
+    }
+  },
+
   async createCredential(
     payload: CreateCredentialRequest,
-  ): Promise<CredentialResponseDTO> {
-    try {
+  ): Promise<CredentialResponseDTO> {    try {
       const response = await apiClient.post<CredentialResponseDTO>(
         '/api/v1/professionals/me/credentials',
         payload,

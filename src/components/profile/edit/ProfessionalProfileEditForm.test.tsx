@@ -56,13 +56,22 @@ vi.mock('../../../hooks/useAuth', () => ({
   }),
 }));
 
+vi.mock('../../../services/authService', () => ({
+  authService: {
+    listTrades: vi.fn().mockResolvedValue([
+      { code: 'electricidad', name: 'Electricidad' },
+      { code: 'plomeria', name: 'Plomería' },
+    ]),
+  },
+}));
+
 const mockProfile: ProfessionalProfileOwnResponse = {
   id: 'pro-201',
   fullName: 'Esteban Quito',
   profileImageUrl: 'https://cdn.altoque.com/avatars/esteban.jpg',
   phone: '+54 11 5566-7788',
   active: true,
-  trades: [{ id: 'trade-1', name: 'Electricidad' }],
+  trades: [{ id: 'trade-1', name: 'Electricidad', code: 'electricidad' }],
   specialties: [
     { id: 'sp-1', name: 'Instalaciones monofásicas', tradeName: 'Electricidad' },
     { id: 'sp-2', name: 'Tableros eléctricos', tradeName: 'Electricidad' },
@@ -104,6 +113,7 @@ function createMockHook(
     errorMessage: null,
     successMessage: null,
     updateProfile: vi.fn().mockResolvedValue(true),
+    changeTrades: vi.fn().mockResolvedValue(true),
     addCredential: vi.fn().mockResolvedValue(null),
     updateCredential: vi.fn().mockResolvedValue(null),
     deleteCredential: vi.fn().mockResolvedValue(true),
@@ -973,5 +983,54 @@ describe('ProfessionalProfileEditForm - zona de cobertura', () => {
     expect(payload).not.toHaveProperty('coverage_latitude');
     expect(payload).not.toHaveProperty('coverage_longitude');
     expect(payload).not.toHaveProperty('coverage_radius_km');
+  });
+
+  it('cambia de profesión reutilizando el selector de oficios y la nueva declaración jurada', async () => {
+    const user = userEvent.setup();
+    const changeTradesMock = vi.fn().mockResolvedValue(true);
+    const hook = createMockHook({ changeTrades: changeTradesMock });
+
+    render(
+      <MemoryRouter>
+        <ProfessionalProfileEditForm hook={hook} />
+      </MemoryRouter>,
+    );
+
+    await user.click(screen.getByRole('button', { name: /Cambiar profesión/i }));
+
+    const dialog = await screen.findByRole('dialog', { name: /Cambiar profesión/i });
+    expect(dialog).toBeInTheDocument();
+    expect(
+      screen.getByText(/Hasta que la aceptes, tu perfil conserva la profesión actual/i),
+    ).toBeInTheDocument();
+
+    // El oficio actual aparece preseleccionado en el selector.
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Electricidad/i })).toBeEnabled();
+    });
+    await user.click(screen.getByRole('button', { name: /Electricidad/i }));
+    expect(screen.getByRole('checkbox', { name: 'Electricidad' })).toBeChecked();
+    await user.click(screen.getByRole('checkbox', { name: 'Plomería' }));
+    await user.click(
+      screen.getByRole('checkbox', {
+        name: /Acepto la declaración jurada con los oficios seleccionados/i,
+      }),
+    );
+
+    expect(
+      screen.getByText(/declaro bajo juramento que cuento con la experiencia/i),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Firmar y cambiar profesión/i }));
+
+    await waitFor(() => {
+      expect(changeTradesMock).toHaveBeenCalledWith(
+        ['electricidad', 'plomeria'],
+        true,
+      );
+    });
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
   });
 });

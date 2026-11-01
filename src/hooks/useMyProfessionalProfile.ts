@@ -22,6 +22,8 @@ export interface UseMyProfessionalProfileResult {
   readonly errorMessage: string | null;
   readonly successMessage: string | null;
   readonly updateProfile: (data: UpdateProfessionalProfileRequest) => Promise<boolean>;
+  /** Cambia la profesión firmando nuevamente la declaración jurada. */
+  readonly changeTrades: (trades: readonly string[], accepted: boolean) => Promise<boolean>;
   readonly addCredential: (data: CreateCredentialRequest) => Promise<CredentialResponseDTO | null>;
   readonly updateCredential: (
     credentialId: string,
@@ -190,8 +192,61 @@ export function useMyProfessionalProfile(): UseMyProfessionalProfileResult {
     [logout, updateSessionUser],
   );
 
-  const addCredential = useCallback(
-    async (data: CreateCredentialRequest): Promise<CredentialResponseDTO | null> => {
+  /**
+   * Cambia la profesión del profesional. El backend solo aplica el cambio si
+   * la declaración jurada fue aceptada con la nueva selección de oficios.
+   */
+  const changeTrades = useCallback(
+    async (trades: readonly string[], accepted: boolean): Promise<boolean> => {
+      if (!isMountedRef.current || isSubmittingRef.current) {
+        return false;
+      }
+
+      const currentSession = sessionIdRef.current;
+      if (currentSession === null) {
+        return false;
+      }
+
+      isSubmittingRef.current = true;
+      setIsSubmitting(true);
+      setErrorMessage(null);
+      setSuccessMessage(null);
+
+      try {
+        const updated = await professionalService.changeMyTrades({
+          trades,
+          declaration_accepted: accepted,
+        });
+        if (!isMountedRef.current || sessionIdRef.current !== currentSession) {
+          return false;
+        }
+
+        setProfile(normalizeProfile(updated));
+        setSuccessMessage('Profesión actualizada. Se registró la nueva declaración jurada.');
+        return true;
+      } catch (err: unknown) {
+        if (!isMountedRef.current || sessionIdRef.current !== currentSession) {
+          return false;
+        }
+
+        if (isSessionExpiredError(err)) {
+          logout();
+          setErrorMessage(PROFILE_ERROR_MESSAGES.sessionExpired);
+        } else {
+          setErrorMessage(getProfileErrorMessage(err, 'profile'));
+        }
+        return false;
+      } finally {
+        isSubmittingRef.current = false;
+        if (isMountedRef.current && sessionIdRef.current === currentSession) {
+          setIsSubmitting(false);
+        }
+      }
+    },
+    [logout],
+  );
+
+  const addCredential = useCallback(    async (data: CreateCredentialRequest): Promise<CredentialResponseDTO | null> => {
       if (!isMountedRef.current || isSubmittingRef.current) {
         return null;
       }
@@ -551,6 +606,7 @@ export function useMyProfessionalProfile(): UseMyProfessionalProfileResult {
     errorMessage,
     successMessage,
     updateProfile,
+    changeTrades,
     addCredential,
     updateCredential,
     deleteCredential,

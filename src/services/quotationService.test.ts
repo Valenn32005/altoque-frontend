@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import apiClient from './apiClient';
 import {
   CLIENT_QUOTATION_BASE_PATH,
+  PROFESSIONAL_QUOTATIONS_BASE_PATH,
   QUOTATION_BASE_PATH,
   quotationRealService,
 } from './quotationService';
@@ -278,6 +279,110 @@ describe('quotationRealService (US 4B)', () => {
 
     expect(error.code).toBe('NOT_FOUND');
     expect(error.statusCode).toBe(404);
+  });
+
+  describe('listMyQuotations (US 23)', () => {
+    const pagedResponse = {
+      content: [
+        {
+          id: 101,
+          amount: 15000,
+          estimatedMinutes: 120,
+          status: 'SENT',
+          createdAt: '2026-10-31T12:00:00Z',
+          serviceRequest: {
+            id: 45,
+            title: 'Reparación cocina',
+            status: 'IN_QUOTATION',
+          },
+          client: {
+            id: 12,
+            fullName: 'Juan Pérez',
+          },
+        },
+      ],
+      page: 0,
+      size: 10,
+      totalElements: 1,
+      totalPages: 1,
+      isLast: true,
+      hasNext: false,
+    };
+
+    it('obtiene la lista paginada enviando parámetros correctamente', async () => {
+      mockedGet.mockResolvedValueOnce({ status: 200, data: pagedResponse });
+
+      const result = await quotationRealService.listMyQuotations({
+        status: 'SENT',
+        page: 0,
+        size: 10,
+      });
+
+      expect(mockedGet).toHaveBeenCalledWith(
+        PROFESSIONAL_QUOTATIONS_BASE_PATH,
+        {
+          params: { status: 'SENT', page: 0, size: 10 },
+        },
+      );
+      expect(result.content).toHaveLength(1);
+      expect(result.content[0].id).toBe(101);
+    });
+
+    it('lanza UNKNOWN cuando la respuesta no cumple el schema', async () => {
+      mockedGet.mockResolvedValueOnce({ status: 200, data: { invalid: true } });
+
+      await expect(
+        quotationRealService.listMyQuotations(),
+      ).rejects.toMatchObject({
+        name: 'QuotationApiError',
+        code: 'UNKNOWN',
+      });
+    });
+  });
+
+  describe('getMyQuotationDetail (US 23)', () => {
+    const detailResponse = {
+      id: 101,
+      amount: 15000,
+      estimatedMinutes: 120,
+      note: 'Nota de prueba',
+      distanceKm: 2.5,
+      status: 'SENT',
+      createdAt: '2026-10-31T12:00:00Z',
+      updatedAt: '2026-10-31T12:00:00Z',
+      serviceRequest: {
+        id: 45,
+        title: 'Reparación cocina',
+        description: 'Detalle de la cocina',
+        status: 'IN_QUOTATION',
+        createdAt: '2026-10-31T10:00:00Z',
+      },
+      client: {
+        id: 12,
+        firstName: 'Juan',
+        lastName: 'Pérez',
+      },
+    };
+
+    it('obtiene el detalle de la cotización por id', async () => {
+      mockedGet.mockResolvedValueOnce({ status: 200, data: detailResponse });
+
+      const result = await quotationRealService.getMyQuotationDetail(101);
+
+      expect(mockedGet).toHaveBeenCalledWith(
+        `${PROFESSIONAL_QUOTATIONS_BASE_PATH}/101`,
+      );
+      expect(result.id).toBe(101);
+      expect(result.note).toBe('Nota de prueba');
+    });
+
+    it('falla con VALIDATION_ERROR si el id no es entero positivo', async () => {
+      await expect(
+        quotationRealService.getMyQuotationDetail(0),
+      ).rejects.toMatchObject({
+        code: 'VALIDATION_ERROR',
+      });
+    });
   });
 });
 

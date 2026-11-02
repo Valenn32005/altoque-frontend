@@ -6,6 +6,7 @@ import {
   Briefcase,
   Clock,
   FileText,
+  Heart,
   LayoutDashboard,
   Search,
   Zap,
@@ -13,6 +14,7 @@ import {
 import {
   DASHBOARD_PATH,
   DISPONIBILIDAD_PATH,
+  FAVORITES_PATH,
   PROFESSIONAL_QUOTATIONS_PATH,
   PROFESSIONAL_SOLICITUDES_PATH,
 } from '../../constants/routes';
@@ -67,6 +69,7 @@ export function DashboardLayout({
   const location = useLocation();
   const [isSwitchingRole, setIsSwitchingRole] = useState(false);
   const isSearchActive = location.pathname.startsWith('/buscar');
+  const isFavoritesActive = location.pathname.startsWith(FAVORITES_PATH);
   const isDisponibilidadActive = location.pathname.startsWith(DISPONIBILIDAD_PATH);
   const isSolicitudesActive = location.pathname.startsWith(PROFESSIONAL_SOLICITUDES_PATH);
   const isQuotationsActive = location.pathname.startsWith(PROFESSIONAL_QUOTATIONS_PATH);
@@ -212,6 +215,20 @@ export function DashboardLayout({
               <Search size={19} aria-hidden="true" />
             </Link>
           )}
+          {!isProfessional && (
+            <Link
+              to={FAVORITES_PATH}
+              aria-label="Favoritos"
+              title="Favoritos"
+              className={`flex h-10 w-10 items-center justify-center rounded-xl transition ${
+                isFavoritesActive
+                  ? `bg-white shadow-sm ${brandTheme} ${brandHoverTheme}`
+                  : 'bg-white/20 text-white hover:bg-white/30'
+              }`}
+            >
+              <Heart size={19} aria-hidden="true" />
+            </Link>
+          )}
           {isProfessional && (
             <Link
               to={DISPONIBILIDAD_PATH}
@@ -278,6 +295,16 @@ export function DashboardLayout({
               >
                 Editar perfil
               </Link>
+              {!isProfessional && (
+                <Link
+                  to={FAVORITES_PATH}
+                  role="menuitem"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="block rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-brand-soft"
+                >
+                  Mis favoritos
+                </Link>
+              )}
               {isProfessional && (
                 <Link
                   to={PROFESSIONAL_QUOTATIONS_PATH}

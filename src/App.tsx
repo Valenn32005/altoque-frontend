@@ -225,6 +225,7 @@ function AppLayout() {
     // del dashboard con su layout, sin Header/Footer públicos.
     location.pathname.startsWith('/solicitudes') ||
     location.pathname === '/buscar' ||
+    location.pathname === FAVORITES_PATH ||
     location.pathname === DISPONIBILIDAD_PATH ||
     location.pathname.startsWith(PROFESSIONAL_QUOTATIONS_PATH) ||
     location.pathname.startsWith(CHAT_PATH);

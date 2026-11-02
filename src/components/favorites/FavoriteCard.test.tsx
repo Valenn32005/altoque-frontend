@@ -29,11 +29,13 @@ describe('FavoriteCard', () => {
     );
 
     expect(screen.getByText('Lucía Fernández')).toBeInTheDocument();
-    expect(screen.getByText('Pintura')).toBeInTheDocument();
-    expect(screen.getByText('Empapelado')).toBeInTheDocument();
-    expect(screen.getByText('4.8')).toBeInTheDocument();
-    expect(screen.getByText('(18)')).toBeInTheDocument();
-    expect(screen.getByText('Caballito, Almagro')).toBeInTheDocument();
+    expect(
+      screen.getByText('Pintura · Empapelado · Caballito, Almagro'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('4,8')).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', { name: /calificación 4,8 de 5/i }),
+    ).toBeInTheDocument();
 
     const link = screen.getByRole('link', { name: /lucía fernández/i });
     expect(link).toHaveAttribute('href', '/profesionales/prof-42');

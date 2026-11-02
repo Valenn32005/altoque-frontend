@@ -1,9 +1,14 @@
+import type { ReactNode } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MyFavoritesPage } from './MyFavoritesPage';
 import { useFavoritesList } from '../hooks/useFavoritesList';
 import type { FavoriteProfessionalItem } from '../types/favorites';
+
+vi.mock('../components/layout/DashboardLayout', () => ({
+  DashboardLayout: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+}));
 
 vi.mock('../hooks/useFavoritesList', () => ({
   useFavoritesList: vi.fn(),
@@ -21,6 +26,14 @@ const mockItems: FavoriteProfessionalItem[] = [
     zoneCoverage: 'Núñez',
   },
 ];
+
+function renderPage() {
+  return render(
+    <MemoryRouter>
+      <MyFavoritesPage />
+    </MemoryRouter>,
+  );
+}
 
 describe('MyFavoritesPage', () => {
   beforeEach(() => {
@@ -42,11 +55,7 @@ describe('MyFavoritesPage', () => {
       removeFavoriteFromList: vi.fn(),
     });
 
-    render(
-      <MemoryRouter>
-        <MyFavoritesPage />
-      </MemoryRouter>,
-    );
+    renderPage();
 
     expect(screen.getByTestId('favorites-loading-skeleton')).toBeInTheDocument();
   });
@@ -66,19 +75,20 @@ describe('MyFavoritesPage', () => {
       removeFavoriteFromList: vi.fn(),
     });
 
-    render(
-      <MemoryRouter>
-        <MyFavoritesPage />
-      </MemoryRouter>,
-    );
+    renderPage();
 
     expect(
-      screen.getByText(/Aún no tenés profesionales guardados en favoritos/i),
+      screen.getByText(/Todavía no tenés favoritos/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/¿Encontraste a alguien para tu próximo trabajo\?/i),
     ).toBeInTheDocument();
 
-    const ctaButton = screen.getByRole('link', { name: /buscar profesionales/i });
-    expect(ctaButton).toBeInTheDocument();
-    expect(ctaButton).toHaveAttribute('href', '/buscar');
+    const ctaButtons = screen.getAllByRole('link', { name: /buscar profesionales/i });
+    expect(ctaButtons.length).toBeGreaterThan(0);
+    expect(ctaButtons.every((link) => link.getAttribute('href') === '/buscar')).toBe(
+      true,
+    );
   });
 
   it('muestra mensaje de error y permite reintentar con botón', () => {
@@ -97,11 +107,7 @@ describe('MyFavoritesPage', () => {
       removeFavoriteFromList: vi.fn(),
     });
 
-    render(
-      <MemoryRouter>
-        <MyFavoritesPage />
-      </MemoryRouter>,
-    );
+    renderPage();
 
     expect(
       screen.getByText(/Error al conectar con el servidor/i),
@@ -113,7 +119,7 @@ describe('MyFavoritesPage', () => {
     expect(mockRefetch).toHaveBeenCalledTimes(1);
   });
 
-  it('renderiza tarjetas de profesionales y controles de paginación', () => {
+  it('renderiza la lista de profesionales y controles de paginación', () => {
     const mockGoToPage = vi.fn();
     mockedUseFavoritesList.mockReturnValue({
       items: mockItems,
@@ -129,18 +135,43 @@ describe('MyFavoritesPage', () => {
       removeFavoriteFromList: vi.fn(),
     });
 
-    render(
-      <MemoryRouter>
-        <MyFavoritesPage />
-      </MemoryRouter>,
-    );
+    renderPage();
 
     expect(screen.getByText('Roberto Sánchez')).toBeInTheDocument();
+    expect(screen.getByText('Profesionales guardados')).toBeInTheDocument();
     expect(screen.getByText(/Página 1 de 3/i)).toBeInTheDocument();
 
     const nextButton = screen.getByRole('button', { name: /siguiente/i });
     fireEvent.click(nextButton);
 
     expect(mockGoToPage).toHaveBeenCalledWith(1);
+  });
+
+  it('muestra el aviso de confirmación al quitar un profesional', async () => {
+    mockedUseFavoritesList.mockReturnValue({
+      items: mockItems,
+      page: 0,
+      pageSize: 20,
+      totalPages: 1,
+      totalElements: 1,
+      isLoading: false,
+      error: null,
+      isRemovingId: null,
+      goToPage: vi.fn(),
+      refetch: vi.fn(),
+      removeFavoriteFromList: vi.fn().mockResolvedValue(true),
+    });
+
+    renderPage();
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: /quitar a roberto sánchez de favoritos/i,
+      }),
+    );
+
+    expect(
+      await screen.findByText(/Quitaste a Roberto Sánchez de favoritos/i),
+    ).toBeInTheDocument();
   });
 });

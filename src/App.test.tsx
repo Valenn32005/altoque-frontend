@@ -702,7 +702,7 @@ describe('App', () => {
     renderRoutes('/mis-favoritos');
 
     expect(
-      await screen.findByRole('heading', { name: 'Mis Favoritos' }),
+      await screen.findByRole('heading', { name: 'Favoritos' }),
     ).toBeInTheDocument();
   });
 

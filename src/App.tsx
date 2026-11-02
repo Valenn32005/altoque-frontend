@@ -241,7 +241,7 @@ function AppLayout() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-white pb-24 sm:pb-20">
+    <div className="flex min-h-screen flex-col bg-white">
       <Header variant={headerVariant} />
       <main
         className={

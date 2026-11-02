@@ -226,6 +226,7 @@ function AppLayout() {
     location.pathname.startsWith('/solicitudes') ||
     location.pathname === '/buscar' ||
     location.pathname === DISPONIBILIDAD_PATH ||
+    location.pathname.startsWith(PROFESSIONAL_QUOTATIONS_PATH) ||
     location.pathname.startsWith(CHAT_PATH);
   const isPortfolio = location.pathname === '/mi-portfolio';
   // Las vistas de perfil propio conservan el Header público, pero el cliente

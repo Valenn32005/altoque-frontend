@@ -26,16 +26,25 @@ const quotation: QuotationSummary = {
   distanceKm: 3.2,
   status: 'SENT',
   createdAt: '2026-10-26T18:00:00Z',
+  averageRating: 4.8,
+  totalReviews: 25,
 };
 
 function createHookResult(
   overrides: Partial<UseClientQuotationsResult> = {},
 ): UseClientQuotationsResult {
+  const quotes = overrides.quotations ?? [];
   return {
     status: 'success',
-    quotations: [],
+    quotations: quotes,
+    rawQuotations: overrides.rawQuotations ?? quotes,
+    serviceRequest: overrides.serviceRequest ?? null,
     error: null,
     reload: vi.fn(),
+    sortBy: 'DATE_DESC',
+    setSortBy: vi.fn(),
+    statusFilter: 'ALL',
+    setStatusFilter: vi.fn(),
     ...overrides,
   };
 }
@@ -55,7 +64,7 @@ function renderPage(path = '/solicitudes/2003/presupuestos') {
   );
 }
 
-describe('ClientQuotationsPage (US 19C)', () => {
+describe('ClientQuotationsPage (US 19C, US 08)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
@@ -72,30 +81,46 @@ describe('ClientQuotationsPage (US 19C)', () => {
     );
   });
 
-  it('lista los presupuestos con el badge de distancia', async () => {
+  it('lista las cotizaciones recibidas con cabecera y badge de distancia (8.0)', async () => {
     mockedUseClientQuotations.mockReturnValue(
-      createHookResult({ quotations: [quotation] }),
+      createHookResult({
+        quotations: [quotation],
+        serviceRequest: {
+          id: 2003,
+          title: 'Instalación de aire split',
+          description: 'Colocación en dormitorio',
+          status: 'OPEN',
+          serviceLocation: 'Palermo, CABA',
+          tradeName: 'Aire acondicionado',
+          createdAt: '2026-11-01T10:00:00Z',
+        },
+      }),
     );
 
     renderPage();
 
     expect(
-      await screen.findByRole('heading', { name: 'Presupuestos recibidos' }),
+      await screen.findByRole('heading', { name: 'Cotizaciones recibidas' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Juan García')).toBeInTheDocument();
     expect(screen.getByTestId('quotation-distance-badge')).toHaveTextContent(
       'A 3,2 km',
     );
+    expect(screen.getByText('1 cotización')).toBeInTheDocument();
+    expect(screen.getByText('Instalación de aire split')).toBeInTheDocument();
     expect(mockedUseClientQuotations).toHaveBeenCalledWith(2003);
   });
 
-  it('muestra el estado vacío cuando todavía no hay cotizaciones', () => {
+  it('muestra el estado vacío con reloj de arena cuando no hay cotizaciones (8.3)', () => {
     mockedUseClientQuotations.mockReturnValue(createHookResult());
 
     renderPage();
 
     expect(
-      screen.getByText('Todavía no recibiste presupuestos'),
+      screen.getByRole('heading', { name: 'Todavía no recibiste cotizaciones' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Te avisamos apenas un profesional cotice tu solicitud.'),
     ).toBeInTheDocument();
   });
 
@@ -121,7 +146,7 @@ describe('ClientQuotationsPage (US 19C)', () => {
 
     renderPage('/solicitudes/abc/presupuestos');
 
-    expect(screen.getByText('Solicitud no encontrada')).toBeInTheDocument();
+    expect(screen.getByText('Solicitud no válida')).toBeInTheDocument();
     expect(mockedUseClientQuotations).toHaveBeenCalledWith(null);
   });
 });

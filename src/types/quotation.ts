@@ -7,6 +7,14 @@ import type { ApiErrorResponse } from './clientProfile';
 
 export type QuotationStatus = 'SENT' | 'ACCEPTED' | 'REJECTED' | 'CANCELLED';
 
+/** US 08: criterios de ordenamiento para cotizaciones recibidas por el cliente. */
+export type QuotationSortBy =
+  | 'PRICE_ASC'
+  | 'PRICE_DESC'
+  | 'RATING_DESC'
+  | 'TIME_ASC'
+  | 'DATE_DESC';
+
 const QUOTATION_STATUSES: readonly QuotationStatus[] = [
   'SENT',
   'ACCEPTED',
@@ -51,6 +59,32 @@ export interface QuotationSummary {
   readonly createdAt: string;
   /** US 9: chat habilitado; presente solo cuando la cotización está aceptada. */
   readonly conversationId?: number | null;
+  /** US 08: calificación promedio del profesional (1.0 a 5.0) o null si es nuevo. */
+  readonly averageRating?: number | null;
+  /** US 08: total de reseñas o trabajos completados. */
+  readonly totalReviews?: number;
+}
+
+/** US 08: cabecera contextual de la solicitud para comparación de cotizaciones. */
+export interface ServiceRequestComparisonHeader {
+  readonly id: number;
+  readonly title: string;
+  readonly description: string;
+  readonly status: string;
+  readonly serviceLocation: string;
+  readonly serviceAddressNormalized?: string | null;
+  readonly tradeName?: string | null;
+  readonly tradeCode?: string | null;
+  readonly preferredDate?: string | null;
+  readonly preferredTimeSlot?: string | null;
+  readonly availability?: string | null;
+  readonly createdAt: string;
+}
+
+/** US 08: respuesta unificada con la solicitud y sus cotizaciones recibidas. */
+export interface ServiceRequestQuotationsResponse {
+  readonly serviceRequest: ServiceRequestComparisonHeader;
+  readonly quotations: readonly QuotationSummary[];
 }
 
 /**
@@ -203,7 +237,13 @@ export function isQuotationSummary(value: unknown): value is QuotationSummary {
     typeof candidate.createdAt === 'string' &&
     (candidate.conversationId === undefined ||
       candidate.conversationId === null ||
-      isFiniteNumber(candidate.conversationId))
+      isFiniteNumber(candidate.conversationId)) &&
+    (candidate.averageRating === undefined ||
+      candidate.averageRating === null ||
+      isFiniteNumber(candidate.averageRating)) &&
+    (candidate.totalReviews === undefined ||
+      candidate.totalReviews === null ||
+      isFiniteNumber(candidate.totalReviews))
   );
 }
 
@@ -211,6 +251,31 @@ export function isQuotationSummaryList(
   value: unknown,
 ): value is readonly QuotationSummary[] {
   return Array.isArray(value) && value.every(isQuotationSummary);
+}
+
+export function isServiceRequestQuotationsResponse(
+  value: unknown,
+): value is ServiceRequestQuotationsResponse {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const candidate = value as Record<string, unknown>;
+  if (
+    typeof candidate.serviceRequest !== 'object' ||
+    candidate.serviceRequest === null ||
+    !Array.isArray(candidate.quotations)
+  ) {
+    return false;
+  }
+
+  const sr = candidate.serviceRequest as Record<string, unknown>;
+  return (
+    isFiniteNumber(sr.id) &&
+    typeof sr.title === 'string' &&
+    typeof sr.description === 'string' &&
+    candidate.quotations.every(isQuotationSummary)
+  );
 }
 
 export function isQuotationResponse(value: unknown): value is QuotationResponse {  if (typeof value !== 'object' || value === null) {

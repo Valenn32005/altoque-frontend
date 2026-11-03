@@ -137,7 +137,17 @@ export interface ResendVerificationResponse {
 // ==========================================
 
 /** Roles de usuario admitidos en la plataforma. */
-export type UserRole = 'CLIENT' | 'PROFESSIONAL';
+export type UserRole = 'CLIENT' | 'PROFESSIONAL' | 'ADMIN';
+
+/** Códigos de error devueltos cuando una cuenta de usuario posee una sanción activa. */
+export type SanctionErrorCode = 'ACCOUNT_BANNED' | 'ACCOUNT_RESTRICTED';
+
+/** Cuerpo de error HTTP 403 cuando la cuenta autenticada está sancionada. */
+export interface AuthSanctionErrorPayload {
+  code: SanctionErrorCode;
+  message: string;
+  endsAt?: string;
+}
 
 /** Payload para el inicio de sesión tradicional. `POST /api/v1/login` */
 export interface LoginRequest {
@@ -302,12 +312,15 @@ export type AuthFeedbackType =
   | 'unverified_account'
   | 'rate_limited'
   | 'network_error'
-  | 'resend_success';
+  | 'resend_success'
+  | 'account_banned'
+  | 'account_restricted';
 
 export interface StatusFeedback {
   type: AuthFeedbackType;
   message: string;
   canResendVerification?: boolean;
+  endsAt?: string;
 }
 
 export interface LoginFormState {
@@ -327,18 +340,21 @@ export class AuthServiceError extends Error {
   readonly status: number;
   readonly feedbackType: AuthFeedbackType;
   readonly fieldErrors: ApiFieldError[];
+  readonly endsAt?: string;
 
   constructor(
     message: string,
     status: number,
     feedbackType: AuthFeedbackType,
     fieldErrors: ApiFieldError[] = [],
+    endsAt?: string,
   ) {
     super(message);
     this.name = 'AuthServiceError';
     this.status = status;
     this.feedbackType = feedbackType;
     this.fieldErrors = fieldErrors;
+    this.endsAt = endsAt;
   }
 }
 

@@ -251,7 +251,7 @@ export function DashboardPage() {
         </DashboardLayout>
       </div>
 
-      {shouldShowOnboarding && user?.role && (
+      {shouldShowOnboarding && (user?.role === 'CLIENT' || user?.role === 'PROFESSIONAL') && (
         <OnboardingFlow
           role={user.role}
           onFinished={handleOnboardingFinished}

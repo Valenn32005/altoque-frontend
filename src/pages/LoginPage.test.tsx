@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { LoginPage } from './LoginPage';
 import { AuthProvider } from '../context/AuthContext';
 import { authService } from '../services/authService';
+import { SANCTION_NOTICE_STORAGE_KEY } from '../services/apiClient';
 import { DASHBOARD_PATH } from '../constants/routes';
 import type { LoginResponse, UserSession } from '../types/auth';
 
@@ -66,6 +67,7 @@ function renderPage() {
         <Routes>
           <Route path="/" element={<p>marcador-home</p>} />
           <Route path={DASHBOARD_PATH} element={<p>marcador-dashboard</p>} />
+          <Route path="/admin" element={<p>marcador-admin</p>} />
         </Routes>
       </AuthProvider>
     </MemoryRouter>,
@@ -76,10 +78,12 @@ describe('LoginPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
+    sessionStorage.clear();
   });
 
   afterEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
   });
 
   it('renderiza el formulario, el separador y el botón de Google', async () => {
@@ -102,6 +106,18 @@ describe('LoginPage', () => {
     expect(await screen.findByText('marcador-dashboard')).toBeInTheDocument();
   });
 
+  it('redirige a /admin si ya hay una sesión activa con rol ADMIN', async () => {
+    mockAuthService.getStoredSession.mockReturnValue({
+      ...storedSession,
+      role: 'ADMIN',
+      roles: ['ADMIN'],
+    });
+
+    renderPage();
+
+    expect(await screen.findByText('marcador-admin')).toBeInTheDocument();
+  });
+
   it('navega al Dashboard después de iniciar sesión correctamente', async () => {
     mockAuthService.getStoredSession.mockReturnValue(null);
     mockAuthService.login.mockResolvedValueOnce(loginResponse);
@@ -121,6 +137,31 @@ describe('LoginPage', () => {
       email: 'usuario@ejemplo.com',
       password: 'Password123#',
     });
+  });
+
+  it('navega a /admin después de iniciar sesión correctamente como ADMIN', async () => {
+    mockAuthService.getStoredSession.mockReturnValue(null);
+    mockAuthService.login.mockImplementation(async () => {
+      const resp = {
+        ...loginResponse,
+        role: 'ADMIN',
+        roles: ['ADMIN'],
+      };
+      mockAuthService.getStoredSession.mockReturnValue(resp);
+      return resp;
+    });
+
+    renderPage();
+
+    fireEvent.change(await screen.findByLabelText(/Correo electrónico/i), {
+      target: { value: 'admin@altoque.com' },
+    });
+    fireEvent.change(screen.getByPlaceholderText('••••••••'), {
+      target: { value: 'Password123#' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Ingresar/i }));
+
+    expect(await screen.findByText('marcador-admin')).toBeInTheDocument();
   });
 
   it('renderiza la estructura modal accesible con role="dialog"', async () => {
@@ -181,5 +222,40 @@ describe('LoginPage', () => {
 
     expect(screen.queryByText('marcador-home')).not.toBeInTheDocument();
     expect(dialog).toBeInTheDocument();
+  });
+
+  it('consume el aviso flash de sanción desde sessionStorage y lo muestra una sola vez', async () => {
+    mockAuthService.getStoredSession.mockReturnValue(null);
+    sessionStorage.setItem(
+      SANCTION_NOTICE_STORAGE_KEY,
+      JSON.stringify({
+        code: 'ACCOUNT_BANNED',
+        message: 'Tu cuenta fue suspendida de forma permanente por un administrador.',
+      }),
+    );
+
+    renderPage();
+
+    expect(
+      await screen.findByText('Tu cuenta fue suspendida de forma permanente por un administrador.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Cuenta suspendida')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Reenviar correo de activación/i }),
+    ).not.toBeInTheDocument();
+
+    // Debe eliminarse inmediatamente de sessionStorage para que sea de un solo uso
+    expect(sessionStorage.getItem(SANCTION_NOTICE_STORAGE_KEY)).toBeNull();
+  });
+
+  it('un JSON corrupto en sessionStorage se ignora, se elimina y no rompe la página', async () => {
+    mockAuthService.getStoredSession.mockReturnValue(null);
+    sessionStorage.setItem(SANCTION_NOTICE_STORAGE_KEY, '{ json-invalido-corrupto');
+
+    renderPage();
+
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    expect(screen.queryByText('Cuenta suspendida')).not.toBeInTheDocument();
+    expect(sessionStorage.getItem(SANCTION_NOTICE_STORAGE_KEY)).toBeNull();
   });
 });

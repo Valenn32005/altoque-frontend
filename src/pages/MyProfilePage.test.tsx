@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MyProfilePage } from './MyProfilePage';
 import type { ClientProfile } from '../types/clientProfile';
@@ -18,7 +18,7 @@ let mockAuthUser: {
   id: number;
   fullName: string;
   email: string;
-  role?: 'CLIENT' | 'PROFESSIONAL';
+  role?: 'CLIENT' | 'PROFESSIONAL' | 'ADMIN';
   token: string;
 } | null = null;
 
@@ -256,5 +256,26 @@ describe('MyProfilePage', () => {
 
     expect(mockLogout).toHaveBeenCalledTimes(1);
     expect(mockNavigate).toHaveBeenCalledWith('/login');
+  });
+
+  it('redirige a /admin cuando user.role es ADMIN', () => {
+    mockAuthUser = {
+      id: 999,
+      fullName: 'Administrador AlToque',
+      email: 'admin@altoque.com',
+      role: 'ADMIN',
+      token: 'jwt-admin',
+    };
+
+    render(
+      <MemoryRouter initialEntries={['/mi-perfil']}>
+        <Routes>
+          <Route path="/mi-perfil" element={<MyProfilePage />} />
+          <Route path="/admin" element={<div>Panel de administración</div>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText('Panel de administración')).toBeInTheDocument();
   });
 });

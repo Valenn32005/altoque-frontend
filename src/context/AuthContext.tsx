@@ -2,7 +2,11 @@ import { createContext, useCallback, useEffect, useMemo, useRef, useState } from
 import type { ReactNode } from 'react';
 import { useInRouterContext, useNavigate } from 'react-router-dom';
 import { authService, toUserSession } from '../services/authService';
-import { setAuthToken } from '../services/apiClient';
+import {
+  registerSanctionListener,
+  resetSanctionHandling,
+  setAuthToken,
+} from '../services/apiClient';
 import { clientProfileService } from '../services/clientProfile';
 import { professionalService } from '../services/professionalService';
 import {
@@ -105,6 +109,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
 
     if (stored.role) {
+      if (stored.role === 'ADMIN') {
+        return () => {
+          active = false;
+        };
+      }
       // Sesiones previas a la separación de fotos no traen la foto profesional.
       // Se hidrata una única vez para que el avatar del rol activo sea correcto.
       if (
@@ -177,6 +186,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, []);
 
   const persist = useCallback((session: UserSession) => {
+    resetSanctionHandling();
     authService.saveSession(session);
     setAuthToken(session.token);
     setUser(session);
@@ -224,6 +234,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const selectRole = useCallback(
     async (role: UserRole) => {
+      resetSanctionHandling();
       if (!pendingRoleSelection) {
         return;
       }
@@ -264,7 +275,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const switchRole = useCallback(
     async (role: UserRole) => {
-      if (!userRef.current) {
+      if (!userRef.current || userRef.current.role === 'ADMIN') {
         return;
       }
       const response = await authService.switchRole(role);
@@ -292,6 +303,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   );
 
   const establishSession = useCallback((input: EstablishSessionInput) => {
+    resetSanctionHandling();
     const session: UserSession = {
       id: input.id,
       fullName: input.fullName,
@@ -349,6 +361,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setAuthToken(null);
     setUser(null);
   }, []);
+
+  // Escucha del evento global de cuenta sancionada (403 ACCOUNT_BANNED / ACCOUNT_RESTRICTED).
+  useEffect(() => {
+    const unregister = registerSanctionListener(() => {
+      logout();
+      navigate('/login', { replace: true });
+    });
+    return () => {
+      unregister();
+    };
+  }, [logout, navigate]);
 
   const value = useMemo<AuthContextType>(
     () => ({

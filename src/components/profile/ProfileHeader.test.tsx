@@ -3,6 +3,18 @@ import { vi } from 'vitest';
 import { ProfileHeader } from './ProfileHeader';
 import type { RatingSummary, Trade } from '../../types/professional';
 
+vi.mock('../reports/ReportUserButton', () => ({
+  ReportUserButton: vi.fn(({ target, targetFullName }) => (
+    <button type="button" data-testid="report-user-btn">
+      Reportar {targetFullName} ({target.professionalId})
+    </button>
+  )),
+}));
+
+vi.mock('./FavoriteButton', () => ({
+  FavoriteButton: vi.fn(() => <button type="button">Fav</button>),
+}));
+
 const trades: readonly Trade[] = [
   { id: 'e0a7f14b-7cb8-479e-a89e-436449191d8e', name: 'Gasista Matriculado' },
   { id: '9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d', name: 'Plomería' },
@@ -79,5 +91,20 @@ describe('ProfileHeader', () => {
 
     expect(onBackClick).toHaveBeenCalledTimes(1);
     expect(onContactClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('renderiza ReportUserButton cuando se proporciona professionalId', () => {
+    render(
+      <ProfileHeader
+        professionalId="prof-123"
+        fullName="Mariano Rodríguez"
+        profileImageUrl={null}
+        trades={trades}
+        ratingSummary={ratingSummary}
+      />,
+    );
+
+    expect(screen.getByTestId('report-user-btn')).toBeInTheDocument();
+    expect(screen.getByText('Reportar Mariano Rodríguez (prof-123)')).toBeInTheDocument();
   });
 });

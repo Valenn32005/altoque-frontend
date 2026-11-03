@@ -76,7 +76,12 @@ export function ClientProfilePage({ clientId: propClientId }: ClientProfilePageP
       )}
 
       {!isLoading && data && (
-        <ClientProfileCard profile={data} isOwnProfile={isOwnProfile} onBack={handleBack} />
+        <ClientProfileCard
+          profile={data}
+          isOwnProfile={isOwnProfile}
+          onBack={handleBack}
+          viewerRole={user?.role}
+        />
       )}
     </div>
   );

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useMyProfessionalProfile } from '../hooks/useMyProfessionalProfile';
 import { useCredentialDocument } from '../hooks/useCredentialDocument';
@@ -181,6 +181,10 @@ export function EditProfilePage() {
         </button>
       </div>
     );
+  }
+
+  if (user.role === 'ADMIN') {
+    return <Navigate to="/admin" replace />;
   }
 
   if (user.role === 'CLIENT') {

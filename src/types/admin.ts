@@ -1,0 +1,126 @@
+/**
+ * Tipos y DTOs para el Panel de Administración y Moderación (US 35)
+ *
+ * Contrato de backend: specs/35-reporte-usuarios/contracts/backend-api-contracts.md
+ */
+
+import type { ReportReason, ReportStatus } from './reports';
+
+/** Resumen de métricas operativas del panel (`GET /api/v1/admin/dashboard/summary`). */
+export interface AdminDashboardSummary {
+  totalClients: number;
+  totalProfessionals: number;
+  pendingReports: number;
+}
+
+/** Información de usuario en el listado de reportes. */
+export interface AdminReportUserSummary {
+  id: number;
+  fullName: string;
+  email: string;
+  role?: 'CLIENT' | 'PROFESSIONAL' | 'ADMIN';
+  professionalPublicId?: string;
+}
+
+/** Ítem individual devuelto en el listado paginado (`GET /api/v1/admin/reports`). */
+export interface AdminReportListItem {
+  id: number;
+  reporter: {
+    id: number;
+    fullName: string;
+    email: string;
+  };
+  reportedUser: AdminReportUserSummary;
+  status: ReportStatus;
+  reasons: ReportReason[];
+  createdAt: string;
+}
+
+/** Estructura de paginación devuelta por el backend para administración. */
+export interface AdminReportsPageResponse<T = AdminReportListItem> {
+  content: T[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+}
+
+/** Tipos de sanciones aplicables a una cuenta de usuario. */
+export type SanctionType = 'BAN' | 'RESTRICCION';
+
+/** Sanción activa vigente sobre una cuenta devuelta en el detalle del reporte. */
+export interface ActiveSanction {
+  id: number;
+  sanctionType: SanctionType;
+  endsAt: string | null;
+}
+
+/** Evidencia fotográfica asociada a un reporte. */
+export interface AdminEvidence {
+  id: number;
+  originalFilename: string;
+  mimeType: string;
+  fileSize: number;
+  downloadUrl: string;
+}
+
+/** Detalle completo de un reporte (`GET /api/v1/admin/reports/{id}`). */
+export interface AdminReportDetail {
+  id: number;
+  reporter: {
+    id: number;
+    fullName: string;
+    email: string;
+  };
+  reportedUser: AdminReportUserSummary;
+  activeSanction: ActiveSanction | null;
+  status: ReportStatus;
+  reasons: ReportReason[];
+  description: string | null;
+  evidences: AdminEvidence[];
+  createdAt: string;
+}
+
+/** Payload para actualización de estado (`PATCH /api/v1/admin/reports/{id}/status`). */
+export interface UpdateReportStatusRequest {
+  status: 'REVISADO' | 'DESESTIMADO';
+}
+
+/** Respuesta de actualización de estado de reporte. */
+export interface UpdateReportStatusResponse {
+  id: number;
+  status: ReportStatus;
+  updatedAt: string;
+}
+
+/** Payload para aplicar sanción a una cuenta (`POST /api/v1/admin/users/{userId}/sanctions`). */
+export interface ApplySanctionRequest {
+  sanctionType: SanctionType;
+  reason: string;
+  originReportId?: number;
+  durationYears?: number;
+  durationMonths?: number;
+  durationDays?: number;
+}
+
+/** Respuesta exitosa de creación de sanción (HTTP 201 Created). */
+export interface SanctionResponse {
+  id: number;
+  userId: number;
+  adminId: number;
+  originReportId: number | null;
+  sanctionType: SanctionType;
+  reason: string;
+  endsAt: string | null;
+  createdAt: string;
+  revokedAt: string | null;
+}
+
+/** Respuesta exitosa al revocar una sanción activa (`POST /api/v1/admin/sanctions/{id}/revoke`). */
+export interface RevokeSanctionResponse {
+  id: number;
+  userId: number;
+  sanctionType: SanctionType;
+  revokedAt: string;
+  revokedBy: number;
+}

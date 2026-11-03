@@ -5,19 +5,77 @@ import { GoogleLoginButton } from '../components/auth/GoogleLoginButton';
 import { RoleSelectorModal } from '../components/auth/RoleSelectorModal';
 import { Alert } from '../components/ui/Alert';
 import { useAuth } from '../hooks/useAuth';
+import { authService, formatSanctionDate } from '../services/authService';
+import { SANCTION_NOTICE_STORAGE_KEY } from '../services/apiClient';
 import { DASHBOARD_PATH } from '../constants/routes';
+import type { StatusFeedback } from '../types/auth';
 
 export function LoginPage() {
-  const { isAuthenticated, isInitializing, pendingRoleSelection } = useAuth();
+  const { user, isAuthenticated, isInitializing, pendingRoleSelection } = useAuth();
   const navigate = useNavigate();
   const [googleError, setGoogleError] = useState<string | null>(null);
+
+  // Lectura del aviso flash de cuenta sancionada (consumo de un solo uso).
+  const [sanctionNotice] = useState<StatusFeedback | undefined>(() => {
+    try {
+      if (typeof window === 'undefined' || !window.sessionStorage) {
+        return undefined;
+      }
+      const raw = window.sessionStorage.getItem(SANCTION_NOTICE_STORAGE_KEY);
+      if (!raw) {
+        return undefined;
+      }
+      window.sessionStorage.removeItem(SANCTION_NOTICE_STORAGE_KEY);
+      const parsed = JSON.parse(raw) as { code?: unknown; message?: unknown; endsAt?: unknown };
+      if (!parsed || typeof parsed !== 'object') {
+        return undefined;
+      }
+      if (parsed.code === 'ACCOUNT_BANNED') {
+        return {
+          type: 'account_banned',
+          message:
+            typeof parsed.message === 'string' && parsed.message.length > 0
+              ? parsed.message
+              : 'Tu cuenta fue suspendida de forma permanente por un administrador.',
+        };
+      }
+      if (parsed.code === 'ACCOUNT_RESTRICTED') {
+        const rawEndsAt = typeof parsed.endsAt === 'string' ? parsed.endsAt : undefined;
+        const formatted = rawEndsAt ? formatSanctionDate(rawEndsAt) : null;
+        return {
+          type: 'account_restricted',
+          message: formatted
+            ? `Tu cuenta está restringida hasta el ${formatted}.`
+            : typeof parsed.message === 'string' && parsed.message.length > 0
+              ? parsed.message
+              : 'Tu cuenta está restringida temporalmente.',
+          endsAt: rawEndsAt,
+        };
+      }
+      return undefined;
+    } catch {
+      try {
+        if (typeof window !== 'undefined' && window.sessionStorage) {
+          window.sessionStorage.removeItem(SANCTION_NOTICE_STORAGE_KEY);
+        }
+      } catch {
+        // Almacenamiento inaccesible
+      }
+      return undefined;
+    }
+  });
+
+  const resolveTarget = () => {
+    const stored = authService.getStoredSession();
+    return (stored?.role ?? user?.role) === 'ADMIN' ? '/admin' : DASHBOARD_PATH;
+  };
 
   // FR-014: un usuario con sesión activa no debe permanecer en /login.
   useEffect(() => {
     if (!isInitializing && isAuthenticated) {
-      navigate(DASHBOARD_PATH, { replace: true });
+      navigate(resolveTarget(), { replace: true });
     }
-  }, [isAuthenticated, isInitializing, navigate]);
+  }, [isAuthenticated, isInitializing, navigate, user?.role]);
 
   // Bloqueo de scroll en body mientras el modal está abierto
   useEffect(() => {
@@ -40,6 +98,10 @@ export function LoginPage() {
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [navigate]);
+
+  const handleSuccess = () => {
+    navigate(resolveTarget());
+  };
 
   return (
     <div
@@ -66,7 +128,7 @@ export function LoginPage() {
           Iniciar sesión
         </h2>
 
-        <LoginForm onSuccess={() => navigate(DASHBOARD_PATH)} />
+        <LoginForm onSuccess={handleSuccess} initialFeedback={sanctionNotice} />
 
         <div className="my-5 flex items-center gap-3" aria-hidden="true">
           <span className="h-px flex-1 bg-gray-200" />
@@ -81,7 +143,7 @@ export function LoginPage() {
         )}
 
         <GoogleLoginButton
-          onSuccess={() => navigate(DASHBOARD_PATH)}
+          onSuccess={handleSuccess}
           onError={(error) => setGoogleError(error.message)}
         />
       </div>

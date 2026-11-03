@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { EditProfilePage } from './EditProfilePage';
 import type { ClientProfile } from '../types/clientProfile';
@@ -18,7 +18,7 @@ let mockAuthUser: {
   id: number;
   fullName: string;
   email: string;
-  role?: 'CLIENT' | 'PROFESSIONAL';
+  role?: 'CLIENT' | 'PROFESSIONAL' | 'ADMIN';
   token: string;
 } | null = null;
 
@@ -367,5 +367,26 @@ describe('EditProfilePage', () => {
     expect(
       screen.getByText('Para ver tu perfil necesitamos que vuelvas a iniciar sesión'),
     ).toBeInTheDocument();
+  });
+
+  it('redirige a /admin cuando user.role es ADMIN', () => {
+    mockAuthUser = {
+      id: 999,
+      fullName: 'Administrador AlToque',
+      email: 'admin@altoque.com',
+      role: 'ADMIN',
+      token: 'jwt-admin',
+    };
+
+    render(
+      <MemoryRouter initialEntries={['/mi-perfil/editar']}>
+        <Routes>
+          <Route path="/mi-perfil/editar" element={<EditProfilePage />} />
+          <Route path="/admin" element={<div>Panel de administración</div>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText('Panel de administración')).toBeInTheDocument();
   });
 });

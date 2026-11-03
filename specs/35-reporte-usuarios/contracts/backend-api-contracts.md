@@ -111,7 +111,9 @@ Detalle completo de un reporte con URLs seguras para acceder a sus evidencias.
   "reportedUser": {
     "id": 45,
     "fullName": "Carlos Lopez",
-    "email": "carlos@example.com"
+    "email": "carlos@example.com",
+    "role": "PROFESSIONAL",
+    "professionalPublicId": "a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d"
   },
   "activeSanction": {
     "id": 5,
@@ -133,6 +135,7 @@ Detalle completo de un reporte con URLs seguras para acceder a sus evidencias.
   "createdAt": "2026-11-02T22:00:00Z"
 }
 ```
+*(Nota: `reportedUser.professionalPublicId` es el UUID público del perfil profesional asociado, o `null` si la cuenta no tiene perfil profesional)*
 
 ---
 

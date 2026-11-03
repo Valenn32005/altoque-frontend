@@ -107,7 +107,7 @@
 
 **Checkpoint**: `src/services/apiClient.test.ts`, `src/services/authService.test.ts` y `src/components/auth/LoginForm.test.tsx` en verde. Interceptor actúa solo en 403 con código de sanción, ignora URLs de login y es idempotente ante ráfagas concurrentes pero se reinicia tras nuevo login.
 
-- [ ] T014 [US5] Implementar interceptor de respuestas 403 por sanción e idempotencia con reinicio en `src/services/apiClient.ts` y tests en `src/services/apiClient.test.ts`.
+- [x] T014 [US5] Implementar interceptor de respuestas 403 por sanción e idempotencia con reinicio en `src/services/apiClient.ts` y tests en `src/services/apiClient.test.ts`.
   - **Detalle**:
     - Agregar interceptor de respuesta en `apiClient.interceptors.response.use`.
     - Filtrar: solo actuar si `error.response?.status === 403` y `error.config?.url` NO contiene `/api/v1/login`.
@@ -116,19 +116,19 @@
     - Exportar función `resetSanctionHandling()` para permitir reiniciar el semáforo cuando se establece una nueva sesión o finaliza el procesamiento.
   - **Tests**: Validar emisión de evento y guardado en `sessionStorage` ante 403 con código de sanción; validar que ignora `/api/v1/login`; validar idempotencia frente a 5 peticiones 403 simultáneas; validar que tras invocar `resetSanctionHandling()`, una nueva sanción vuelve a emitir el evento.
 
-- [ ] T015 [US5] Integrar listener del evento de sanción y reinicio de semáforo en `src/context/AuthContext.tsx` y tests en `src/context/AuthContext.test.tsx`.
+- [x] T015 [US5] Integrar listener del evento de sanción y reinicio de semáforo en `src/context/AuthContext.tsx` y tests en `src/context/AuthContext.test.tsx`.
   - **Detalle**:
     - En `AuthProvider`: suscribirse al evento `al_toque:account_sanctioned`. Al recibirlo, invocar `logout()`, limpiar estados y navegar a `/login` con `{ replace: true }`.
     - En `login`, `loginWithGoogle`, `establishSession` y `selectRole`: invocar `resetSanctionHandling()` para que una segunda sanción en la misma pestaña vuelva a cortar la sesión.
   - **Tests**: Validar que el evento ejecuta `logout()`; validar escenario de sanción -> logout -> nuevo login -> nueva sanción que vuelve a cerrar la sesión.
 
-- [ ] T016 [US5] Mapear errores de sanción 403 en `src/services/authService.ts` y tests en `src/services/authService.test.ts`.
+- [x] T016 [US5] Mapear errores de sanción 403 en `src/services/authService.ts` y tests en `src/services/authService.test.ts`.
   - **Detalle**:
     - En `toAuthServiceError`: si `status === 403`, inspeccionar `payload.code`. Si es `ACCOUNT_BANNED`, retornar `AuthServiceError` con `feedbackType: 'account_banned'` y mensaje del backend o fallback. Si es `ACCOUNT_RESTRICTED`, retornar `feedbackType: 'account_restricted'`, mensaje y `endsAt`. Si no hay código de sanción, mantener `unverified_account`.
     - En `toGoogleLoginError`: aplicar la misma detección antes del fallback de token inválido.
   - **Tests**: Validar retorno de `account_banned` y `account_restricted` con `endsAt` en login tradicional y Google; validar que un 403 estándar sigue mapeando a `unverified_account`.
 
-- [ ] T017 [US5] Presentar alertas de sanción sin reenvío y con fecha formateada en `src/components/auth/LoginForm.tsx` y `src/pages/LoginPage.tsx` con sus tests colocalizados.
+- [x] T017 [US5] Presentar alertas de sanción sin reenvío y con fecha formateada en `src/components/auth/LoginForm.tsx` y `src/pages/LoginPage.tsx` con sus tests colocalizados.
   - **Detalle**:
     - Crear helper `formatSanctionDate(endsAt: string)` que formatea en español neutro (ej. `"17 de diciembre de 2026 a las 20:15"`).
     - En `LoginForm`: si `feedback.type === 'account_banned'`, mostrar alerta roja con mensaje de suspensión permanente. Si `feedback.type === 'account_restricted'`, mostrar alerta con mensaje de restricción hasta la fecha formateada. En ninguno de estos casos renderizar el botón de reenviar verificación.

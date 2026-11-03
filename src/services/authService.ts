@@ -159,6 +159,25 @@ function isNetworkFailure(error: AxiosError): boolean {
   return !error.response;
 }
 
+/**
+ * Formatea una fecha ISO de sanción en español neutro (es-AR).
+ * Retorna `null` si la fecha es inválida o no se puede formatear.
+ */
+export function formatSanctionDate(endsAt: string): string | null {
+  try {
+    const date = new Date(endsAt);
+    if (isNaN(date.getTime())) {
+      return null;
+    }
+    return new Intl.DateTimeFormat('es-AR', {
+      dateStyle: 'long',
+      timeStyle: 'short',
+    }).format(date);
+  } catch {
+    return null;
+  }
+}
+
 /** Traduce un error HTTP a un `AuthServiceError` con mensaje seguro y tipo de feedback. */
 function toAuthServiceError(error: unknown): AuthServiceError {
   if (error instanceof AuthServiceError) {
@@ -187,8 +206,33 @@ function toAuthServiceError(error: unknown): AuthServiceError {
       );
     case 401:
       return new AuthServiceError(AUTH_MESSAGES.invalidCredentials, 401, 'invalid_credentials');
-    case 403:
+    case 403: {
+      const data = error.response?.data;
+      if (isRecord(data)) {
+        if (data.code === 'ACCOUNT_BANNED') {
+          return new AuthServiceError(
+            'Tu cuenta fue suspendida de forma permanente por un administrador.',
+            403,
+            'account_banned',
+          );
+        }
+        if (data.code === 'ACCOUNT_RESTRICTED') {
+          const rawEndsAt = typeof data.endsAt === 'string' ? data.endsAt : undefined;
+          const formatted = rawEndsAt ? formatSanctionDate(rawEndsAt) : null;
+          const message = formatted
+            ? `Tu cuenta está restringida hasta el ${formatted}.`
+            : 'Tu cuenta está restringida temporalmente.';
+          return new AuthServiceError(
+            message,
+            403,
+            'account_restricted',
+            fieldErrors,
+            formatted ? rawEndsAt : undefined,
+          );
+        }
+      }
       return new AuthServiceError(AUTH_MESSAGES.unverifiedAccount, 403, 'unverified_account');
+    }
     case 429:
       return new AuthServiceError(AUTH_MESSAGES.rateLimited, 429, 'rate_limited');
     default:
@@ -207,6 +251,9 @@ function toGoogleLoginError(error: unknown): AuthServiceError {
     const code = isRecord(data) && typeof data.code === 'string' ? data.code : undefined;
     const status = error.response.status;
 
+    if (status === 403 && (code === 'ACCOUNT_BANNED' || code === 'ACCOUNT_RESTRICTED')) {
+      return toAuthServiceError(error);
+    }
     if (code === 'GOOGLE_INVALID_TOKEN' || status === 403) {
       return new AuthServiceError(AUTH_MESSAGES.googleInvalidToken, status, 'invalid_credentials');
     }

@@ -439,6 +439,73 @@ describe('LoginForm · US4 rate limiting y contingencia de red', () => {
     expect(registerLink).toBeInTheDocument();
     expect(registerLink).toHaveAttribute('href', '/registro');
   });
+
+  it('muestra alerta destacada de cuenta suspendida (ban) sin botón de reenviar correo', async () => {
+    mockAuthService.login.mockRejectedValueOnce(
+      new AuthServiceError(
+        'Tu cuenta fue suspendida de forma permanente por un administrador.',
+        403,
+        'account_banned',
+      ),
+    );
+
+    await renderReady();
+    await submitValidCredentials();
+
+    await waitFor(() =>
+      expect(
+        screen.getByText('Tu cuenta fue suspendida de forma permanente por un administrador.'),
+      ).toBeInTheDocument(),
+    );
+    expect(screen.getByText('Cuenta suspendida')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Reenviar correo de activación/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('muestra alerta destacada de cuenta restringida sin botón de reenviar correo', async () => {
+    mockAuthService.login.mockRejectedValueOnce(
+      new AuthServiceError(
+        'Tu cuenta está restringida hasta el 17 de diciembre de 2026.',
+        403,
+        'account_restricted',
+      ),
+    );
+
+    await renderReady();
+    await submitValidCredentials();
+
+    await waitFor(() =>
+      expect(
+        screen.getByText('Tu cuenta está restringida hasta el 17 de diciembre de 2026.'),
+      ).toBeInTheDocument(),
+    );
+    expect(screen.getByText('Cuenta restringida')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Reenviar correo de activación/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('renderiza initialFeedback si es provisto al componente', async () => {
+    render(
+      <MemoryRouter>
+        <AuthProvider>
+          <LoginForm
+            initialFeedback={{
+              type: 'account_banned',
+              message: 'Aviso flash inicial',
+            }}
+          />
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => expect(screen.getByText('Aviso flash inicial')).toBeInTheDocument());
+    expect(screen.getByText('Cuenta suspendida')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Reenviar correo de activación/i }),
+    ).not.toBeInTheDocument();
+  });
 });
 
 

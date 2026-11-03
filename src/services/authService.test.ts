@@ -1,7 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { AxiosError, AxiosHeaders } from 'axios';
 import apiClient, { SESSION_STORAGE_KEY } from './apiClient';
-import { authService, AuthApiError, AUTH_MESSAGES, toUserSession } from './authService';
+import {
+  authService,
+  AuthApiError,
+  AUTH_MESSAGES,
+  formatSanctionDate,
+  toUserSession,
+} from './authService';
 import { AuthServiceError } from '../types/auth';
 import type { LoginResponse, SwitchRoleResponse, UserSession } from '../types/auth';
 
@@ -488,7 +494,7 @@ describe('authService · mapeo de errores HTTP (login)', () => {
     expect(error.fieldErrors).toEqual([{ field: 'email', message: 'Formato de email inválido' }]);
   });
 
-  it('mapea 403 a cuenta no verificada', async () => {
+  it('mapea 403 a cuenta no verificada cuando no hay código de sanción', async () => {
     mockPost.mockRejectedValueOnce(buildHttpError(403, { status: 403 }));
 
     const error = await expectAuthError();
@@ -496,6 +502,110 @@ describe('authService · mapeo de errores HTTP (login)', () => {
     expect(error.feedbackType).toBe('unverified_account');
     expect(error.status).toBe(403);
     expect(error.message).toBe(AUTH_MESSAGES.unverifiedAccount);
+  });
+
+  it('mapea 403 ACCOUNT_BANNED a feedback de ban permanente en login tradicional', async () => {
+    mockPost.mockRejectedValueOnce(
+      buildHttpError(403, {
+        code: 'ACCOUNT_BANNED',
+        message: 'Account banned',
+      }),
+    );
+
+    const error = await expectAuthError();
+
+    expect(error.feedbackType).toBe('account_banned');
+    expect(error.status).toBe(403);
+    expect(error.message).toBe('Tu cuenta fue suspendida de forma permanente por un administrador.');
+    expect(error.endsAt).toBeUndefined();
+  });
+
+  it('mapea 403 ACCOUNT_RESTRICTED con fecha válida formateada en login tradicional', async () => {
+    const rawDate = '2026-12-17T20:15:00Z';
+    const formattedDate = formatSanctionDate(rawDate);
+
+    mockPost.mockRejectedValueOnce(
+      buildHttpError(403, {
+        code: 'ACCOUNT_RESTRICTED',
+        message: 'Account restricted',
+        endsAt: rawDate,
+      }),
+    );
+
+    const error = await expectAuthError();
+
+    expect(error.feedbackType).toBe('account_restricted');
+    expect(error.status).toBe(403);
+    expect(error.endsAt).toBe(rawDate);
+    expect(error.message).toBe(`Tu cuenta está restringida hasta el ${formattedDate}.`);
+  });
+
+  it('mapea 403 ACCOUNT_RESTRICTED sin fecha o con fecha inválida a mensaje sin fecha', async () => {
+    // Sin fecha
+    mockPost.mockRejectedValueOnce(
+      buildHttpError(403, {
+        code: 'ACCOUNT_RESTRICTED',
+      }),
+    );
+
+    const errorNoDate = await expectAuthError();
+    expect(errorNoDate.feedbackType).toBe('account_restricted');
+    expect(errorNoDate.endsAt).toBeUndefined();
+    expect(errorNoDate.message).toBe('Tu cuenta está restringida temporalmente.');
+
+    // Con fecha inválida
+    mockPost.mockRejectedValueOnce(
+      buildHttpError(403, {
+        code: 'ACCOUNT_RESTRICTED',
+        endsAt: 'fecha-invalida',
+      }),
+    );
+
+    const errorInvalidDate = await expectAuthError();
+    expect(errorInvalidDate.feedbackType).toBe('account_restricted');
+    expect(errorInvalidDate.endsAt).toBeUndefined();
+    expect(errorInvalidDate.message).toBe('Tu cuenta está restringida temporalmente.');
+  });
+
+  it('mapea 403 de sanción en login de Google a account_banned y account_restricted', async () => {
+    // Google login con ACCOUNT_BANNED
+    mockPost.mockRejectedValueOnce(
+      buildHttpError(403, { code: 'ACCOUNT_BANNED', message: 'Ban' }),
+    );
+
+    await expect(authService.loginWithGoogle({ idToken: 'token' })).rejects.toMatchObject({
+      feedbackType: 'account_banned',
+      status: 403,
+      message: 'Tu cuenta fue suspendida de forma permanente por un administrador.',
+    });
+
+    // Google login con ACCOUNT_RESTRICTED
+    const rawDate = '2026-12-17T20:15:00Z';
+    const formatted = formatSanctionDate(rawDate);
+    mockPost.mockRejectedValueOnce(
+      buildHttpError(403, { code: 'ACCOUNT_RESTRICTED', endsAt: rawDate }),
+    );
+
+    await expect(authService.loginWithGoogle({ idToken: 'token' })).rejects.toMatchObject({
+      feedbackType: 'account_restricted',
+      status: 403,
+      endsAt: rawDate,
+      message: `Tu cuenta está restringida hasta el ${formatted}.`,
+    });
+
+    // Google login con 403 estándar sin código de sanción
+    mockPost.mockRejectedValueOnce(buildHttpError(403, { status: 403 }));
+
+    await expect(authService.loginWithGoogle({ idToken: 'token' })).rejects.toMatchObject({
+      feedbackType: 'invalid_credentials',
+      status: 403,
+      message: AUTH_MESSAGES.googleInvalidToken,
+    });
+  });
+
+  it('formatSanctionDate formatea fechas válidas y retorna null para inválidas', () => {
+    expect(formatSanctionDate('2026-12-17T20:15:00Z')).toBeTruthy();
+    expect(formatSanctionDate('invalido')).toBeNull();
   });
 
   it('mapea 429 a rate limiting con mensaje de espera', async () => {

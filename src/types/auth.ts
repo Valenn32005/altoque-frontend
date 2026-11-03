@@ -312,12 +312,15 @@ export type AuthFeedbackType =
   | 'unverified_account'
   | 'rate_limited'
   | 'network_error'
-  | 'resend_success';
+  | 'resend_success'
+  | 'account_banned'
+  | 'account_restricted';
 
 export interface StatusFeedback {
   type: AuthFeedbackType;
   message: string;
   canResendVerification?: boolean;
+  endsAt?: string;
 }
 
 export interface LoginFormState {
@@ -337,18 +340,21 @@ export class AuthServiceError extends Error {
   readonly status: number;
   readonly feedbackType: AuthFeedbackType;
   readonly fieldErrors: ApiFieldError[];
+  readonly endsAt?: string;
 
   constructor(
     message: string,
     status: number,
     feedbackType: AuthFeedbackType,
     fieldErrors: ApiFieldError[] = [],
+    endsAt?: string,
   ) {
     super(message);
     this.name = 'AuthServiceError';
     this.status = status;
     this.feedbackType = feedbackType;
     this.fieldErrors = fieldErrors;
+    this.endsAt = endsAt;
   }
 }
 

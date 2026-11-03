@@ -20,18 +20,20 @@ export interface LoginFormProps {
   onSuccess?: () => void;
   /** Permite inyectar una dirección de correo prellenada (opcional). */
   initialEmail?: string;
+  /** Feedback inicial opcional (ej. aviso de sanción flash). */
+  initialFeedback?: StatusFeedback;
 }
 
 const IDLE_FEEDBACK: StatusFeedback = { type: 'idle', message: '' };
 
-export function LoginForm({ onSuccess, initialEmail = '' }: LoginFormProps) {
+export function LoginForm({ onSuccess, initialEmail = '', initialFeedback }: LoginFormProps) {
   const { login } = useAuth();
 
   const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<LoginFormErrors>({});
-  const [feedback, setFeedback] = useState<StatusFeedback>(IDLE_FEEDBACK);
+  const [feedback, setFeedback] = useState<StatusFeedback>(initialFeedback ?? IDLE_FEEDBACK);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isResendingVerification, setIsResendingVerification] = useState(false);
 
@@ -135,7 +137,11 @@ export function LoginForm({ onSuccess, initialEmail = '' }: LoginFormProps) {
               ? 'Listo'
               : feedback.type === 'unverified_account'
                 ? 'Tu cuenta no está verificada'
-                : 'No pudimos iniciar tu sesión'
+                : feedback.type === 'account_banned'
+                  ? 'Cuenta suspendida'
+                  : feedback.type === 'account_restricted'
+                    ? 'Cuenta restringida'
+                    : 'No pudimos iniciar tu sesión'
           }
           action={
             feedback.type === 'unverified_account' ? (

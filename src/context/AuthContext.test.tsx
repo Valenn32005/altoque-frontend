@@ -1,12 +1,19 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './AuthContext';
 import { useAuth } from '../hooks/useAuth';
 import { authService } from '../services/authService';
 import { clientProfileService } from '../services/clientProfile';
 import { professionalService } from '../services/professionalService';
-import { SESSION_STORAGE_KEY, setAuthToken, getAuthToken } from '../services/apiClient';
+import {
+  SESSION_STORAGE_KEY,
+  setAuthToken,
+  getAuthToken,
+  SANCTION_EVENT_NAME,
+  getSanctionListenerCount,
+} from '../services/apiClient';
 import type { LoginResponse, UserSession } from '../types/auth';
 
 vi.mock('../services/professionalService', () => ({
@@ -713,6 +720,124 @@ describe('AuthContext', () => {
 
       expect(mockAuthService.switchRole).not.toHaveBeenCalled();
       expect(screen.getByTestId('user-role').textContent).toBe('ADMIN');
+    });
+  });
+
+  describe('intercepción y eventos de cuenta sancionada', () => {
+    it('evento de sanción ejecuta logout y navega a /login con replace', async () => {
+      mockAuthService.getStoredSession.mockReturnValue({
+        ...storedSession,
+        role: 'CLIENT',
+        roles: ['CLIENT'],
+      });
+
+      render(
+        <MemoryRouter initialEntries={['/dashboard']}>
+          <AuthProvider>
+            <AuthProbe />
+            <Routes>
+              <Route path="/dashboard" element={<p>marcador-dashboard</p>} />
+              <Route path="/login" element={<p>marcador-login</p>} />
+            </Routes>
+          </AuthProvider>
+        </MemoryRouter>,
+      );
+
+      await waitFor(() =>
+        expect(screen.getByTestId('is-authenticated').textContent).toBe('true'),
+      );
+
+      // Despacha el evento emitido por el interceptor de apiClient
+      window.dispatchEvent(
+        new CustomEvent(SANCTION_EVENT_NAME, {
+          detail: { code: 'ACCOUNT_BANNED', message: 'Cuenta suspendida' },
+        }),
+      );
+
+      await waitFor(() => {
+        expect(screen.getByTestId('is-authenticated').textContent).toBe('false');
+      });
+      expect(mockAuthService.clearSession).toHaveBeenCalled();
+      expect(await screen.findByText('marcador-login')).toBeInTheDocument();
+    });
+
+    it('el listener de sanciones se da de baja al desmontar AuthProvider', () => {
+      const initialCount = getSanctionListenerCount();
+
+      const { unmount } = render(
+        <MemoryRouter>
+          <AuthProvider>
+            <AuthProbe />
+          </AuthProvider>
+        </MemoryRouter>,
+      );
+
+      expect(getSanctionListenerCount()).toBe(initialCount + 1);
+
+      unmount();
+
+      expect(getSanctionListenerCount()).toBe(initialCount);
+    });
+
+    it('ciclo completo: sanción -> logout -> nuevo login -> nueva sanción vuelve a cortar la sesión', async () => {
+      mockAuthService.getStoredSession.mockReturnValue({
+        ...storedSession,
+        role: 'CLIENT',
+        roles: ['CLIENT'],
+      });
+
+      render(
+        <MemoryRouter initialEntries={['/dashboard']}>
+          <AuthProvider>
+            <AuthProbe />
+            <Routes>
+              <Route path="/dashboard" element={<p>marcador-dashboard</p>} />
+              <Route path="/login" element={<p>marcador-login</p>} />
+            </Routes>
+          </AuthProvider>
+        </MemoryRouter>,
+      );
+
+      await waitFor(() =>
+        expect(screen.getByTestId('is-authenticated').textContent).toBe('true'),
+      );
+
+      // 1. Primera sanción
+      window.dispatchEvent(
+        new CustomEvent(SANCTION_EVENT_NAME, {
+          detail: { code: 'ACCOUNT_RESTRICTED', message: 'Restringido' },
+        }),
+      );
+
+      await waitFor(() =>
+        expect(screen.getByTestId('is-authenticated').textContent).toBe('false'),
+      );
+      expect(await screen.findByText('marcador-login')).toBeInTheDocument();
+
+      // 2. Nuevo login exitoso (restablece sesión y semáforo con persist)
+      mockAuthService.login.mockResolvedValueOnce({
+        ...mockLoginResponse,
+        role: 'CLIENT',
+        roles: ['CLIENT'],
+      });
+
+      const user = userEvent.setup();
+      await user.click(screen.getByText('login'));
+
+      await waitFor(() =>
+        expect(screen.getByTestId('is-authenticated').textContent).toBe('true'),
+      );
+
+      // 3. Segunda sanción: vuelve a desalojar y cerrar sesión
+      window.dispatchEvent(
+        new CustomEvent(SANCTION_EVENT_NAME, {
+          detail: { code: 'ACCOUNT_BANNED', message: 'Baneado' },
+        }),
+      );
+
+      await waitFor(() =>
+        expect(screen.getByTestId('is-authenticated').textContent).toBe('false'),
+      );
     });
   });
 });

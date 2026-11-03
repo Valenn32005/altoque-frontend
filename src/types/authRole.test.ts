@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import type {
-  AuthSanctionErrorPayload,
-  LoginResponse,
-  PendingRoleSelection,
-  SanctionErrorCode,
-  SwitchRoleRequest,
-  SwitchRoleResponse,
-  UserRole,
-  UserSession,
+import {
+  AuthServiceError,
+  type AuthFeedbackType,
+  type AuthSanctionErrorPayload,
+  type LoginResponse,
+  type PendingRoleSelection,
+  type SanctionErrorCode,
+  type SwitchRoleRequest,
+  type SwitchRoleResponse,
+  type UserRole,
+  type UserSession,
 } from './auth';
 
 describe('tipos de rol de usuario en autenticación', () => {
@@ -40,6 +42,33 @@ describe('tipos de rol de usuario en autenticación', () => {
     expect(bannedPayload.endsAt).toBeUndefined();
     expect(restrictedPayload.code).toBe('ACCOUNT_RESTRICTED');
     expect(restrictedPayload.endsAt).toBe('2026-12-17T23:15:00Z');
+  });
+
+  it('valida valores de feedback de sanción en AuthFeedbackType y AuthServiceError', () => {
+    const bannedFeedback: AuthFeedbackType = 'account_banned';
+    const restrictedFeedback: AuthFeedbackType = 'account_restricted';
+
+    const bannedError = new AuthServiceError(
+      'Tu cuenta fue suspendida de forma permanente por un administrador.',
+      403,
+      bannedFeedback,
+    );
+
+    const restrictedError = new AuthServiceError(
+      'Tu cuenta está restringida hasta el 17 de diciembre de 2026.',
+      403,
+      restrictedFeedback,
+      [],
+      '2026-12-17T23:15:00Z',
+    );
+
+    expect(bannedError.feedbackType).toBe('account_banned');
+    expect(bannedError.status).toBe(403);
+    expect(bannedError.endsAt).toBeUndefined();
+
+    expect(restrictedError.feedbackType).toBe('account_restricted');
+    expect(restrictedError.status).toBe(403);
+    expect(restrictedError.endsAt).toBe('2026-12-17T23:15:00Z');
   });
 
   it('valida UserSession con rol CLIENT', () => {

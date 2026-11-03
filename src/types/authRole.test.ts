@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type {
+  AuthSanctionErrorPayload,
   LoginResponse,
   PendingRoleSelection,
+  SanctionErrorCode,
   SwitchRoleRequest,
   SwitchRoleResponse,
   UserRole,
@@ -9,12 +11,35 @@ import type {
 } from './auth';
 
 describe('tipos de rol de usuario en autenticación', () => {
-  it('admite UserRole con valores CLIENT y PROFESSIONAL', () => {
+  it('admite UserRole con valores CLIENT, PROFESSIONAL y ADMIN', () => {
     const clientRole: UserRole = 'CLIENT';
     const professionalRole: UserRole = 'PROFESSIONAL';
+    const adminRole: UserRole = 'ADMIN';
 
     expect(clientRole).toBe('CLIENT');
     expect(professionalRole).toBe('PROFESSIONAL');
+    expect(adminRole).toBe('ADMIN');
+  });
+
+  it('valida tipos de error de cuenta sancionada (AuthSanctionErrorPayload)', () => {
+    const bannedCode: SanctionErrorCode = 'ACCOUNT_BANNED';
+    const restrictedCode: SanctionErrorCode = 'ACCOUNT_RESTRICTED';
+
+    const bannedPayload: AuthSanctionErrorPayload = {
+      code: bannedCode,
+      message: 'Tu cuenta ha sido suspendida permanentemente por un administrador.',
+    };
+
+    const restrictedPayload: AuthSanctionErrorPayload = {
+      code: restrictedCode,
+      message: 'Tu cuenta se encuentra temporalmente restringida.',
+      endsAt: '2026-12-17T23:15:00Z',
+    };
+
+    expect(bannedPayload.code).toBe('ACCOUNT_BANNED');
+    expect(bannedPayload.endsAt).toBeUndefined();
+    expect(restrictedPayload.code).toBe('ACCOUNT_RESTRICTED');
+    expect(restrictedPayload.endsAt).toBe('2026-12-17T23:15:00Z');
   });
 
   it('valida UserSession con rol CLIENT', () => {

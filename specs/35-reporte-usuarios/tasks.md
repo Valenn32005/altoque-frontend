@@ -28,23 +28,23 @@
 
 **Checkpoint**: `src/types/reports.ts`, `src/types/admin.ts` y `src/types/auth.ts` tipados en modo estricto sin `any`. `reportService.ts` y `adminService.ts` testeados con mocks de `apiClient` cubriendo serialización multipart, query params y manejo de errores. `npm run typecheck` y `npm test` en verde.
 
-- [ ] T001 [P] Crear tipos de datos y DTOs para reportes en `src/types/reports.ts` y tests de compatibilidad en `src/types/reports.test.ts`.
+- [x] T001 [P] Crear tipos de datos y DTOs para reportes en `src/types/reports.ts` y tests de compatibilidad en `src/types/reports.test.ts`.
   - **Detalle**: Definir `ReportReason` (`'COMPORTAMIENTO_INADECUADO' | 'INCUMPLIMIENTO' | 'FRAUDE' | 'OTRO'`), `ReportStatus` (`'PENDIENTE' | 'REVISADO' | 'DESESTIMADO'`), `ReportTarget` (tipo discriminado para cliente con `clientId: number` o profesional con `professionalId: string`), `CreateReportParams` y `ReportResponse` (`id`, `reporterId`, `reportedUserId`, `status`, `reasons`, `description`, `evidenceCount`, `createdAt`). Sin `any`.
   - **Tests**: Validar compatibilidad estructural de payloads válidos y contratos de respuesta.
 
-- [ ] T002 [P] Crear tipos de datos para administración y sanciones en `src/types/admin.ts` y tests en `src/types/admin.test.ts`.
+- [x] T002 [P] Crear tipos de datos para administración y sanciones en `src/types/admin.ts` y tests en `src/types/admin.test.ts`.
   - **Detalle**: Definir `AdminDashboardSummary` (`totalClients`, `totalProfessionals`, `pendingReports`), `AdminReportUserSummary`, `AdminReportListItem`, `AdminReportsPageResponse` (`content`, `page`, `size`, `totalElements`, `totalPages`), `AdminEvidence` (`id`, `originalFilename`, `mimeType`, `fileSize`, `downloadUrl`), `SanctionType` (`'BAN' | 'RESTRICCION'`), `ActiveSanction`, `AdminReportDetail`, `ApplySanctionRequest` (`sanctionType`, `reason`, `originReportId?`, `durationYears?`, `durationMonths?`, `durationDays?`), `SanctionResponse` y `RevokeSanctionResponse`.
   - **Tests**: Validar consistencia de tipos discriminados y esquemas de respuesta del panel.
 
-- [ ] T003 Extender tipos de autenticación con rol `ADMIN` y errores de sanción en `src/types/auth.ts` y tests en `src/types/authRole.test.ts`.
+- [x] T003 Extender tipos de autenticación con rol `ADMIN` y errores de sanción en `src/types/auth.ts` y tests en `src/types/authRole.test.ts`.
   - **Detalle**: Extender `UserRole = 'CLIENT' | 'PROFESSIONAL' | 'ADMIN'`. Incorporar `AuthSanctionErrorPayload` (`code: 'ACCOUNT_BANNED' | 'ACCOUNT_RESTRICTED'`, `message: string`, `endsAt?: string`). Extender `AuthFeedbackType` con `'account_banned'` y `'account_restricted'`. Agregar `endsAt?: string` opcional a `StatusFeedback`.
   - **Tests**: Verificar que `UserRole` admite `'ADMIN'` y que las interfaces de sesión aceptan los nuevos valores.
 
-- [ ] T004 Implementar servicio de reportes en `src/services/reportService.ts` y sus pruebas en `src/services/reportService.test.ts`.
+- [x] T004 Implementar servicio de reportes en `src/services/reportService.ts` y sus pruebas en `src/services/reportService.test.ts`.
   - **Detalle**: Exportar `reportService` con el método `createReport(params: CreateReportParams): Promise<ReportResponse>`. Construir `FormData` con las claves exactas del contrato: `reportedClientId` (Long) o `reportedProfessionalId` (UUID), `reasons` (entradas repetidas para cada causa), `description` (si existe texto) y `files` (cada archivo File adjunto). Despachar `POST /api/v1/reports` con `multipart/form-data`.
   - **Tests**: Validar armado correcto de `FormData` con destinatario cliente o profesional; validar múltiples causas en `reasons`; validar inclusión de adjuntos en `files`; validar captura y propagación de errores HTTP (400, 404, 409).
 
-- [ ] T005 Implementar servicio de administración en `src/services/adminService.ts` y sus pruebas en `src/services/adminService.test.ts`.
+- [x] T005 Implementar servicio de administración en `src/services/adminService.ts` y sus pruebas en `src/services/adminService.test.ts`.
   - **Detalle**: Exportar `adminService` con los métodos: `getSummary()`, `getReports(status?, page?, size?)` con query string ordenada, `getReport(id)`, `getEvidenceBlob(reportId, evidenceId)` con `responseType: 'blob'`, `updateReportStatus(id, status)`, `applySanction(userId, request)` y `revokeSanction(sanctionId)`.
   - **Tests**: Validar llamadas a endpoints correctos; serialización de query params en `getReports`; respuesta de Blob binario en evidencias; payloads JSON en actualización de estado y aplicación/revocación de sanciones.
 

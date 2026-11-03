@@ -137,7 +137,17 @@ export interface ResendVerificationResponse {
 // ==========================================
 
 /** Roles de usuario admitidos en la plataforma. */
-export type UserRole = 'CLIENT' | 'PROFESSIONAL';
+export type UserRole = 'CLIENT' | 'PROFESSIONAL' | 'ADMIN';
+
+/** Códigos de error devueltos cuando una cuenta de usuario posee una sanción activa. */
+export type SanctionErrorCode = 'ACCOUNT_BANNED' | 'ACCOUNT_RESTRICTED';
+
+/** Cuerpo de error HTTP 403 cuando la cuenta autenticada está sancionada. */
+export interface AuthSanctionErrorPayload {
+  code: SanctionErrorCode;
+  message: string;
+  endsAt?: string;
+}
 
 /** Payload para el inicio de sesión tradicional. `POST /api/v1/login` */
 export interface LoginRequest {

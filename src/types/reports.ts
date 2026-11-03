@@ -21,6 +21,11 @@ export const MAX_REPORT_DESCRIPTION_LENGTH = 1000;
 export const ALLOWED_REPORT_IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png'] as const;
 export const ALLOWED_REPORT_IMAGE_MIME_TYPES = ['image/jpeg', 'image/png'] as const;
 
+/** Destinatario del reporte (cliente o profesional). */
+export type ReportTarget =
+  | { type: 'client'; clientId: number }
+  | { type: 'professional'; professionalId: string };
+
 /** Payload del frontend para solicitar la creación de un nuevo reporte. */
 export interface CreateReportPayload {
   /** ID numérico de usuario cliente (opcional si es profesional). */

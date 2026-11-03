@@ -4,6 +4,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { ClientProfileCard } from './ClientProfileCard';
 import type { ClientProfile } from '../../types/clientProfile';
 
+vi.mock('../reports/ReportUserButton', () => ({
+  ReportUserButton: vi.fn(({ target, targetFullName }) => (
+    <button type="button" data-testid="report-user-btn">
+      Reportar {targetFullName} ({target.clientId})
+    </button>
+  )),
+}));
+
 const mockCompleteProfile: ClientProfile = {
   clientId: 101,
   fullName: 'Valentina Rossi',
@@ -53,6 +61,8 @@ describe('ClientProfileCard', () => {
 
     // No debe mostrar la nota exclusiva para profesionales cuando es perfil propio
     expect(screen.queryByText(/Información para Profesionales/i)).not.toBeInTheDocument();
+    // Ni el botón de reporte
+    expect(screen.queryByTestId('report-user-btn')).not.toBeInTheDocument();
   });
 
   it('muestra "Sin completar" cuando el teléfono está ausente, es null o está compuesto por espacios', () => {
@@ -165,5 +175,21 @@ describe('ClientProfileCard', () => {
     fireEvent.error(img);
 
     expect(screen.getByTestId('default-avatar')).toHaveTextContent('VR');
+  });
+
+  it('muestra el botón ReportUserButton en vista ajena (isOwnProfile=false)', () => {
+    render(
+      <MemoryRouter>
+        <ClientProfileCard
+          profile={mockCompleteProfile}
+          isOwnProfile={false}
+          onBack={vi.fn()}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByTestId('report-user-btn')).toBeInTheDocument();
+    expect(screen.getByText('Reportar Valentina Rossi (101)')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Editar perfil/i })).not.toBeInTheDocument();
   });
 });

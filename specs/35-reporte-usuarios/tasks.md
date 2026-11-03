@@ -143,11 +143,11 @@
 
 **Checkpoint**: `ReportUserButton.test.tsx`, `ReportUserModal.test.tsx`, `ClientProfilePage.test.tsx` y `ProfessionalProfilePage.test.tsx` en verde. El botón nunca aparece en el perfil propio (incluso con doble rol en modo opuesto), ni para anónimos ni para ADMIN. El modal envía `FormData` correcto y muestra confirmación con autocierre a 2.5 s.
 
-- [ ] T018 [P] [US1] Implementar hook de estado y validación para el reporte en `src/hooks/useReportUser.ts` y tests en `src/hooks/useReportUser.test.ts`.
+- [x] T018 [P] [US1] Implementar hook de estado y validación para el reporte en `src/hooks/useReportUser.ts` y tests en `src/hooks/useReportUser.test.ts`.
   - **Detalle**: Manejar estados de apertura del modal, causas seleccionadas, texto de descripción, lista de archivos `{ file: File, previewUrl: string }`, errores de validación, estado de envío (`isSubmitting`), estado de éxito (`isSuccess`) y error de red (`errorMessage`). Exponer métodos para alternar motivos, cambiar texto, agregar archivos (validando formato JPG/PNG y 5 MB máx., hasta 5 fotos en total), quitar archivo (revocando su URL), resetear y enviar invocando `reportService.createReport`.
   - **Tests**: Validar obligatoriedad de descripción si se selecciona `OTRO`; validar descarte de archivos inválidos o pesados; validar tope de 5 fotos; validar revocación de URLs al quitar foto; mapeo de error 409 a *"Ya reportaste a este usuario"*.
 
-- [ ] T019 [US1] Implementar modal accesible de reporte con confirmación visual en `src/components/reports/ReportUserModal.tsx` y tests en `src/components/reports/ReportUserModal.test.tsx`.
+- [x] T019 [US1] Implementar modal accesible de reporte con confirmación visual en `src/components/reports/ReportUserModal.tsx` y tests en `src/components/reports/ReportUserModal.test.tsx`.
   - **Detalle**:
     - Modal accesible (`role="dialog"`, `aria-modal="true"`, foco atrapado, Escape para cerrar).
     - Casillas de verificación para `COMPORTAMIENTO_INADECUADO`, `INCUMPLIMIENTO`, `FRAUDE`, `OTRO`.
@@ -157,7 +157,7 @@
     - Al tener éxito: mostrar tarjeta intermedia con checkmark verde, mensaje de confirmación y autocierre programado a los 2.5 segundos con `setTimeout`, además de botón manual de cerrar.
   - **Tests**: Validar accesibilidad del diálogo; habilitación/deshabilitación del botón de enviar; renderizado de miniaturas; pantalla de éxito con autocierre; visualización de errores del backend.
 
-- [ ] T020 [US1] Implementar botón de reporte con detección agnóstica de perfil propio en `src/components/reports/ReportUserButton.tsx` y tests en `src/components/reports/ReportUserButton.test.tsx`.
+- [x] T020 [US1] Implementar botón de reporte con detección agnóstica de perfil propio en `src/components/reports/ReportUserButton.tsx` y tests en `src/components/reports/ReportUserButton.test.tsx`.
   - **Detalle**:
     - Recibir `target: ReportTarget` y `targetFullName: string`.
     - Evaluar visibilidad: si `!user` o `user.role === 'ADMIN'`, retornar `null`.
@@ -165,7 +165,7 @@
     - Botón accesible con ícono de bandera/alerta en esquina superior de cabecera que abre `ReportUserModal`.
   - **Tests**: Validar visibilidad para cliente y profesional en fichas ajenas; validar que se oculta para anónimos, admin y perfil propio en ambos roles.
 
-- [ ] T021 [US1] Integrar `ReportUserButton` en fichas públicas ajenas en `src/pages/ClientProfilePage.tsx` y `src/pages/ProfessionalProfilePage.tsx` con sus tests colocalizados.
+- [x] T021 [US1] Integrar `ReportUserButton` en fichas públicas ajenas en `src/pages/ClientProfilePage.tsx` y `src/pages/ProfessionalProfilePage.tsx` con sus tests colocalizados.
   - **Detalle**:
     - En `ClientProfilePage`: ubicar `ReportUserButton` en el encabezado de la ficha de cliente pasando `target={{ type: 'client', clientId: Number(effectiveClientId) }}`.
     - En `ProfessionalProfilePage`: ubicar `ReportUserButton` en `ProfileHeader` pasando `target={{ type: 'professional', professionalId: id }}`.

@@ -9,6 +9,7 @@ import {
   type ReportReason,
   type ReportStatus,
   type ReportSummaryResponse,
+  type ReportTarget,
 } from './reports';
 
 describe('tipos y límites de reportes de usuario', () => {
@@ -94,5 +95,18 @@ describe('tipos y límites de reportes de usuario', () => {
     expect(response.description).toBe('Detalle de la denuncia');
     expect(response.evidenceCount).toBe(2);
     expect(response.createdAt).toBe('2026-11-02T23:00:00Z');
+  });
+
+  it('valida el tipo discriminado ReportTarget para cliente y profesional', () => {
+    const clientTarget: ReportTarget = { type: 'client', clientId: 105 };
+    const proTarget: ReportTarget = {
+      type: 'professional',
+      professionalId: '123e4567-e89b-12d3-a456-426614174000',
+    };
+
+    expect(clientTarget.type).toBe('client');
+    expect(clientTarget.clientId).toBe(105);
+    expect(proTarget.type).toBe('professional');
+    expect(proTarget.professionalId).toBe('123e4567-e89b-12d3-a456-426614174000');
   });
 });

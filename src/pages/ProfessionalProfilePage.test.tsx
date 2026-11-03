@@ -320,4 +320,46 @@ describe('ProfessionalProfilePage', () => {
       screen.queryByRole('button', { name: /favoritos/i }),
     ).not.toBeInTheDocument();
   });
+
+  it('muestra el botón de reportar en la ficha de otro profesional y abre el modal', async () => {
+    mockAuthUser = {
+      id: 101,
+      fullName: 'Cliente Autenticado',
+      email: 'cliente@altoque.com',
+      role: 'CLIENT',
+      token: 'jwt-cli',
+    };
+    mockedGetProfile.mockResolvedValueOnce(profile);
+
+    renderPage(profile.id);
+
+    await screen.findByRole('heading', { name: 'Mariano Rodríguez' });
+
+    const reportBtn = screen.getByRole('button', {
+      name: `Reportar a ${profile.fullName}`,
+    });
+    expect(reportBtn).toBeInTheDocument();
+
+    fireEvent.click(reportBtn);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Reportar usuario' })).toBeInTheDocument();
+  });
+
+  it('no muestra el botón de reportar en el perfil profesional propio', async () => {
+    mockAuthUser = {
+      id: 50,
+      fullName: 'Mariano Rodríguez',
+      email: 'mariano@altoque.com',
+      role: 'PROFESSIONAL',
+      professionalId: profile.id,
+      token: 'jwt-pro',
+    };
+    mockedGetMyProfile.mockResolvedValueOnce(profile);
+
+    renderPage(profile.id);
+
+    await screen.findByRole('heading', { name: 'Mariano Rodríguez' });
+
+    expect(screen.queryByRole('button', { name: /Reportar/i })).not.toBeInTheDocument();
+  });
 });

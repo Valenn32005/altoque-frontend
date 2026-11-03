@@ -345,7 +345,7 @@ export const quotationMockService: IQuotationMockService = {
       items.push({
         id: submitted.id,
         professionalId: '00000000-0000-0000-0000-000000000001',
-        professionalName: 'Valeria Ortiz',
+        professionalName: 'Profesional de prueba',
         professionalImageUrl: null,
         amount: submitted.amount,
         estimatedMinutes: submitted.estimatedMinutes,

@@ -2,16 +2,28 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useClientQuotations } from './useClientQuotations';
 import { quotationService } from '../services/quotationService';
-import type { QuotationSummary } from '../types/quotation';
+import type { QuotationSummary, ServiceRequestComparisonHeader } from '../types/quotation';
 import { QuotationApiError } from '../types/quotation';
 
 vi.mock('../services/quotationService', () => ({
   quotationService: {
     listForRequest: vi.fn(),
+    getServiceRequestQuotations: vi.fn(),
   },
 }));
 
-const mockedList = vi.mocked(quotationService.listForRequest);
+const mockedGetServiceRequest = vi.mocked(
+  quotationService.getServiceRequestQuotations,
+);
+
+const mockServiceRequest: ServiceRequestComparisonHeader = {
+  id: 2003,
+  title: 'Solicitud de prueba',
+  description: 'Descripción de prueba',
+  status: 'OPEN',
+  serviceLocation: 'Buenos Aires',
+  createdAt: '2026-10-20T10:00:00Z',
+};
 
 const quotation: QuotationSummary = {
   id: 42,
@@ -28,11 +40,14 @@ const quotation: QuotationSummary = {
 
 describe('useClientQuotations (US 19C)', () => {
   beforeEach(() => {
-    mockedList.mockReset();
+    mockedGetServiceRequest.mockReset();
   });
 
   it('carga los presupuestos recibidos con su distancia', async () => {
-    mockedList.mockResolvedValueOnce([quotation]);
+    mockedGetServiceRequest.mockResolvedValueOnce({
+      serviceRequest: mockServiceRequest,
+      quotations: [quotation],
+    });
 
     const { result } = renderHook(() => useClientQuotations(2003));
 
@@ -42,11 +57,14 @@ describe('useClientQuotations (US 19C)', () => {
 
     expect(result.current.quotations).toEqual([quotation]);
     expect(result.current.error).toBeNull();
-    expect(mockedList).toHaveBeenCalledWith(2003);
+    expect(mockedGetServiceRequest).toHaveBeenCalledWith(2003, {
+      status: undefined,
+      sortBy: 'DATE_DESC',
+    });
   });
 
   it('expone el error de la API y permite reintentar', async () => {
-    mockedList.mockRejectedValueOnce(
+    mockedGetServiceRequest.mockRejectedValueOnce(
       new QuotationApiError('Sin conexión', 'NETWORK_ERROR', undefined, true),
     );
 
@@ -56,7 +74,10 @@ describe('useClientQuotations (US 19C)', () => {
     expect(result.current.error?.code).toBe('NETWORK_ERROR');
     expect(result.current.quotations).toEqual([]);
 
-    mockedList.mockResolvedValueOnce([quotation]);
+    mockedGetServiceRequest.mockResolvedValueOnce({
+      serviceRequest: mockServiceRequest,
+      quotations: [quotation],
+    });
     act(() => result.current.reload());
 
     await waitFor(() => expect(result.current.status).toBe('success'));
@@ -68,11 +89,14 @@ describe('useClientQuotations (US 19C)', () => {
 
     expect(result.current.status).toBe('idle');
     expect(result.current.quotations).toEqual([]);
-    expect(mockedList).not.toHaveBeenCalled();
+    expect(mockedGetServiceRequest).not.toHaveBeenCalled();
   });
 
   it('vuelve a consultar al cambiar la solicitud', async () => {
-    mockedList.mockResolvedValue([quotation]);
+    mockedGetServiceRequest.mockResolvedValue({
+      serviceRequest: mockServiceRequest,
+      quotations: [quotation],
+    });
 
     const { result, rerender } = renderHook(
       ({ id }: { id: number }) => useClientQuotations(id),
@@ -82,6 +106,9 @@ describe('useClientQuotations (US 19C)', () => {
     await waitFor(() => expect(result.current.status).toBe('success'));
     rerender({ id: 2004 });
 
-    await waitFor(() => expect(mockedList).toHaveBeenCalledWith(2004));
+    await waitFor(() =>
+      expect(mockedGetServiceRequest).toHaveBeenCalledWith(2004, expect.any(Object)),
+    );
   });
 });
+

@@ -24,12 +24,14 @@ describe('ClientQuotationDetailView (US 08 - Referencia 8.2)', () => {
       <ClientQuotationDetailView
         quotation={mockQuotation}
         onBack={vi.fn()}
+        onAccept={vi.fn()}
       />,
     );
 
     expect(screen.getByText('Volver a las cotizaciones')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Valeria Ortiz' })).toBeInTheDocument();
-    expect(screen.getByText(/4\.9 · 62 trabajos completados/i)).toBeInTheDocument();
+    expect(screen.getByText('4.9')).toBeInTheDocument();
+    expect(screen.getByText(/62 trabajos completados/i)).toBeInTheDocument();
     expect(screen.getByText('Zonas de trabajo')).toBeInTheDocument();
     expect(screen.getByText('Reseñas recientes')).toBeInTheDocument();
 

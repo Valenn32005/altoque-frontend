@@ -38,7 +38,6 @@ export function ClientQuotationSortFilter({
             <button
               key={filter.value}
               type="button"
-              role="tab"
               aria-selected={isActive}
               onClick={() => onStatusChange(filter.value)}
               className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-brand-blue ${

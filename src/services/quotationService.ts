@@ -9,8 +9,10 @@ import type {
   ProfessionalQuotationDetail,
   QuotationErrorCode,
   QuotationResponse,
+  QuotationSortBy,
   QuotationStatus,
   QuotationSummary,
+  ServiceRequestQuotationsResponse,
 } from '../types/quotation';
 import {
   isAcceptQuotationResponse,
@@ -18,6 +20,7 @@ import {
   isProfessionalQuotationDetail,
   isQuotationResponse,
   isQuotationSummaryList,
+  isServiceRequestQuotationsResponse,
   QUOTATION_ERROR_MESSAGES,
   QuotationApiError,
 } from '../types/quotation';
@@ -40,12 +43,30 @@ export interface IQuotationService {
   ): Promise<QuotationResponse>;
 
   /**
-   * US 19C: lista los presupuestos recibidos para una solicitud propia del
-   * Cliente, con la distancia congelada al envío.
+   * US 19C / US 08: lista los presupuestos recibidos para una solicitud propia del
+   * Cliente, con la distancia congelada al envío y soporte de orden/filtro.
    * @param requestId entero positivo
+   * @param params filtros opcionales de status y sortBy
    * @throws QuotationApiError
    */
-  listForRequest(requestId: number): Promise<readonly QuotationSummary[]>;
+  listForRequest(
+    requestId: number,
+    params?: {
+      status?: QuotationStatus;
+      sortBy?: QuotationSortBy;
+    },
+  ): Promise<readonly QuotationSummary[]>;
+
+  /**
+   * US 08: consulta unificada de la solicitud y sus cotizaciones recibidas.
+   */
+  getServiceRequestQuotations(
+    requestId: number,
+    params?: {
+      status?: QuotationStatus;
+      sortBy?: QuotationSortBy;
+    },
+  ): Promise<ServiceRequestQuotationsResponse>;
 
   /**
   /**
@@ -277,13 +298,27 @@ export const quotationRealService: IQuotationService = {
 
   async listForRequest(
     requestId: number,
+    params?: {
+      status?: QuotationStatus;
+      sortBy?: QuotationSortBy;
+    },
   ): Promise<readonly QuotationSummary[]> {
     assertValidRequestId(requestId);
 
     try {
       const response = await apiClient.get<unknown>(
         `${CLIENT_QUOTATION_BASE_PATH}/${requestId}/quotations`,
+        {
+          params: {
+            status: params?.status,
+            sortBy: params?.sortBy,
+          },
+        },
       );
+
+      if (isServiceRequestQuotationsResponse(response.data)) {
+        return response.data.quotations;
+      }
 
       if (!isQuotationSummaryList(response.data)) {
         throw new QuotationApiError(
@@ -294,6 +329,54 @@ export const quotationRealService: IQuotationService = {
       }
 
       return response.data;
+    } catch (error: unknown) {
+      throw mapError(error);
+    }
+  },
+
+  async getServiceRequestQuotations(
+    requestId: number,
+    params?: {
+      status?: QuotationStatus;
+      sortBy?: QuotationSortBy;
+    },
+  ): Promise<ServiceRequestQuotationsResponse> {
+    assertValidRequestId(requestId);
+
+    try {
+      const response = await apiClient.get<unknown>(
+        `${CLIENT_QUOTATION_BASE_PATH}/${requestId}/quotations`,
+        {
+          params: {
+            status: params?.status,
+            sortBy: params?.sortBy,
+          },
+        },
+      );
+
+      if (isServiceRequestQuotationsResponse(response.data)) {
+        return response.data;
+      }
+
+      if (isQuotationSummaryList(response.data)) {
+        return {
+          serviceRequest: {
+            id: requestId,
+            title: `Solicitud #${requestId}`,
+            description: '',
+            status: 'OPEN',
+            serviceLocation: '',
+            createdAt: new Date().toISOString(),
+          },
+          quotations: response.data,
+        };
+      }
+
+      throw new QuotationApiError(
+        QUOTATION_ERROR_MESSAGES.UNKNOWN,
+        'UNKNOWN',
+        response.status,
+      );
     } catch (error: unknown) {
       throw mapError(error);
     }

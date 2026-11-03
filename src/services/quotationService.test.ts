@@ -236,6 +236,12 @@ describe('quotationRealService (US 4B)', () => {
 
     expect(mockedGet).toHaveBeenCalledWith(
       `${CLIENT_QUOTATION_BASE_PATH}/2003/quotations`,
+      {
+        params: {
+          status: undefined,
+          sortBy: undefined,
+        },
+      },
     );
   });
 
@@ -279,6 +285,40 @@ describe('quotationRealService (US 4B)', () => {
 
     expect(error.code).toBe('NOT_FOUND');
     expect(error.statusCode).toBe(404);
+  });
+
+  describe('US 08: getServiceRequestQuotations', () => {
+    it('obtiene la solicitud contextual y lista de cotizaciones unificadas', async () => {
+      const payload = {
+        serviceRequest: {
+          id: 1042,
+          title: 'Instalación de split',
+          description: '3000 frigorías',
+          status: 'OPEN',
+          serviceLocation: 'Palermo, CABA',
+          createdAt: '2026-11-01T14:30:00Z',
+        },
+        quotations: [summary],
+      };
+
+      mockedGet.mockResolvedValueOnce({ data: payload, status: 200 });
+
+      const result = await quotationRealService.getServiceRequestQuotations(1042, {
+        sortBy: 'PRICE_ASC',
+      });
+
+      expect(result.serviceRequest.id).toBe(1042);
+      expect(result.quotations).toHaveLength(1);
+      expect(mockedGet).toHaveBeenCalledWith(
+        `${CLIENT_QUOTATION_BASE_PATH}/1042/quotations`,
+        {
+          params: {
+            status: undefined,
+            sortBy: 'PRICE_ASC',
+          },
+        },
+      );
+    });
   });
 
   describe('listMyQuotations (US 23)', () => {

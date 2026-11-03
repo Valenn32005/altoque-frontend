@@ -12,9 +12,15 @@ export const PROFESSIONAL_QUOTATIONS_PATH = '/mis-cotizaciones';
 export const professionalSolicitudDetailPath = (id: number): string =>
   `/solicitudes/${id}`;
 
-/** US 19C: presupuestos recibidos por el Cliente para una solicitud propia. */
+/** US 19C / US 08: presupuestos recibidos por el Cliente para una solicitud propia. */
 export const clientQuotationListPath = (id: number): string =>
   `/solicitudes/${id}/presupuestos`;
+
+/** US 08: vista detallada de una cotización recibida (pantalla 8.2). */
+export const clientQuotationDetailPath = (
+  requestId: number,
+  quotationId: number,
+): string => `/solicitudes/${requestId}/presupuestos?cotizacion=${quotationId}`;
 
 /** Vista pública de Términos y Condiciones. */
 export const TERMS_AND_CONDITIONS_PATH = '/terminos-y-condiciones';

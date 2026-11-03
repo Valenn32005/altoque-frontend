@@ -54,11 +54,18 @@ const rejectedQuotation: QuotationSummary = {
 function createQuotationsResult(
   overrides: Partial<UseClientQuotationsResult> = {},
 ): UseClientQuotationsResult {
+  const items = overrides.quotations ?? [quotation, rejectedQuotation];
   return {
     status: 'success',
-    quotations: [quotation, rejectedQuotation],
+    quotations: items,
+    rawQuotations: overrides.rawQuotations ?? items,
+    serviceRequest: null,
     error: null,
     reload: vi.fn(),
+    sortBy: 'DATE_DESC',
+    setSortBy: vi.fn(),
+    statusFilter: 'ALL',
+    setStatusFilter: vi.fn(),
     ...overrides,
   };
 }

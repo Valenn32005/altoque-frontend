@@ -643,5 +643,76 @@ describe('AuthContext', () => {
       );
       expect(getAuthToken()).toBe('jwt-new-pro-token');
     });
+
+    it('hidratación con rol ADMIN no consulta perfil profesional ni de cliente', async () => {
+      const adminSession: UserSession = {
+        ...mockLoginResponse,
+        profilePhotoUrl: null,
+        role: 'ADMIN',
+        roles: ['ADMIN'],
+        authenticatedAt: Date.now(),
+      };
+      mockAuthService.getStoredSession.mockReturnValue(adminSession);
+
+      renderWithProvider();
+
+      await waitFor(() =>
+        expect(screen.getByTestId('is-initializing').textContent).toBe('false'),
+      );
+
+      expect(screen.getByTestId('user-role').textContent).toBe('ADMIN');
+      expect(mockGetMyProfessionalProfile).not.toHaveBeenCalled();
+      expect(mockGetMyClientProfile).not.toHaveBeenCalled();
+    });
+
+    it('login con rol ADMIN persiste la sesión directamente sin pendingRoleSelection', async () => {
+      mockAuthService.login.mockResolvedValueOnce({
+        ...mockLoginResponse,
+        role: 'ADMIN',
+        roles: ['ADMIN'],
+      });
+
+      renderWithProvider();
+
+      const user = userEvent.setup();
+      await waitFor(() =>
+        expect(screen.getByTestId('is-initializing').textContent).toBe('false'),
+      );
+
+      await user.click(screen.getByText('login'));
+
+      await waitFor(() => expect(screen.getByTestId('user-role').textContent).toBe('ADMIN'));
+      expect(screen.getByTestId('pending-roles').textContent).toBe('sin-pending');
+      expect(mockAuthService.saveSession).toHaveBeenCalledWith(
+        expect.objectContaining({
+          role: 'ADMIN',
+          roles: ['ADMIN'],
+        }),
+      );
+    });
+
+    it('switchRole cuando el rol activo es ADMIN es un no-op y no llama a authService.switchRole', async () => {
+      const adminSession: UserSession = {
+        ...mockLoginResponse,
+        profilePhotoUrl: null,
+        role: 'ADMIN',
+        roles: ['ADMIN'],
+        authenticatedAt: Date.now(),
+      };
+      mockAuthService.getStoredSession.mockReturnValue(adminSession);
+
+      renderWithProvider();
+
+      const user = userEvent.setup();
+      await waitFor(() =>
+        expect(screen.getByTestId('is-initializing').textContent).toBe('false'),
+      );
+      expect(screen.getByTestId('user-role').textContent).toBe('ADMIN');
+
+      await user.click(screen.getByText('switch-to-pro'));
+
+      expect(mockAuthService.switchRole).not.toHaveBeenCalled();
+      expect(screen.getByTestId('user-role').textContent).toBe('ADMIN');
+    });
   });
 });

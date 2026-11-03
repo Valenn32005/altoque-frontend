@@ -66,6 +66,7 @@ function renderPage() {
         <Routes>
           <Route path="/" element={<p>marcador-home</p>} />
           <Route path={DASHBOARD_PATH} element={<p>marcador-dashboard</p>} />
+          <Route path="/admin" element={<p>marcador-admin</p>} />
         </Routes>
       </AuthProvider>
     </MemoryRouter>,
@@ -102,6 +103,18 @@ describe('LoginPage', () => {
     expect(await screen.findByText('marcador-dashboard')).toBeInTheDocument();
   });
 
+  it('redirige a /admin si ya hay una sesión activa con rol ADMIN', async () => {
+    mockAuthService.getStoredSession.mockReturnValue({
+      ...storedSession,
+      role: 'ADMIN',
+      roles: ['ADMIN'],
+    });
+
+    renderPage();
+
+    expect(await screen.findByText('marcador-admin')).toBeInTheDocument();
+  });
+
   it('navega al Dashboard después de iniciar sesión correctamente', async () => {
     mockAuthService.getStoredSession.mockReturnValue(null);
     mockAuthService.login.mockResolvedValueOnce(loginResponse);
@@ -121,6 +134,31 @@ describe('LoginPage', () => {
       email: 'usuario@ejemplo.com',
       password: 'Password123#',
     });
+  });
+
+  it('navega a /admin después de iniciar sesión correctamente como ADMIN', async () => {
+    mockAuthService.getStoredSession.mockReturnValue(null);
+    mockAuthService.login.mockImplementation(async () => {
+      const resp = {
+        ...loginResponse,
+        role: 'ADMIN',
+        roles: ['ADMIN'],
+      };
+      mockAuthService.getStoredSession.mockReturnValue(resp);
+      return resp;
+    });
+
+    renderPage();
+
+    fireEvent.change(await screen.findByLabelText(/Correo electrónico/i), {
+      target: { value: 'admin@altoque.com' },
+    });
+    fireEvent.change(screen.getByPlaceholderText('••••••••'), {
+      target: { value: 'Password123#' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Ingresar/i }));
+
+    expect(await screen.findByText('marcador-admin')).toBeInTheDocument();
   });
 
   it('renderiza la estructura modal accesible con role="dialog"', async () => {

@@ -56,44 +56,44 @@
 
 **Checkpoint**: `npm run typecheck` y `npm test` en verde. Un admin que inicia sesión llega a `/admin`; si intenta ir a `/dashboard`, `/mi-perfil` o `/buscar` es redirigido a `/admin` sin bucles. Un usuario no admin en `/admin` ve pantalla de sin permiso.
 
-- [ ] T006 [US6] Adaptar validación de sesión de usuario en `src/services/authService.ts` y tests en `src/services/authService.test.ts`.
+- [x] T006 [US6] Adaptar validación de sesión de usuario en `src/services/authService.ts` y tests en `src/services/authService.test.ts`.
   - **Detalle**: Modificar `isUserSession(value: unknown)` para admitir `value.role === 'ADMIN'` junto a `CLIENT` y `PROFESSIONAL`, evitando que `getStoredSession()` descarte sesiones de administradores.
   - **Tests**: Validar que `isUserSession` retorne `true` para objetos con `role: 'ADMIN'`.
 
-- [ ] T007 [US6] Adaptar hidratación de sesión y exclusión de conmutación de roles en `src/context/AuthContext.tsx` y tests en `src/context/AuthContext.test.tsx`.
+- [x] T007 [US6] Adaptar hidratación de sesión y exclusión de conmutación de roles en `src/context/AuthContext.tsx` y tests en `src/context/AuthContext.test.tsx`.
   - **Detalle**:
     - En el `useEffect` de hidratación: si `stored.role === 'ADMIN'`, omitir explícitamente las consultas a `getMyProfessionalProfile` y `getMyClientProfile` (un admin no posee perfiles en esas tablas).
     - En `login` y `loginWithGoogle`: para un usuario `ADMIN`, `roles` contiene `["ADMIN"]` (longitud 1), por lo que se persiste directamente sin abrir `RoleSelectorModal`.
     - En `switchRole` y `selectRole`: si el rol activo es `ADMIN`, no ejecutar acción de cambio o lanzar excepción controlada.
   - **Tests**: Verificar que la sesión `ADMIN` se hidrata sin invocar servicios de perfil de clientes ni profesionales; verificar que no se dispara `pendingRoleSelection`.
 
-- [ ] T008 [US2] [US6] Adaptar control de acceso y redirección defensiva en `src/components/routing/ProtectedRoute.tsx` y tests en `src/components/routing/ProtectedRoute.test.tsx`.
+- [x] T008 [US2] [US6] Adaptar control de acceso y redirección defensiva en `src/components/routing/ProtectedRoute.tsx` y tests en `src/components/routing/ProtectedRoute.test.tsx`.
   - **Detalle**:
     - Soportar `'ADMIN'` en `allowedRoles`.
     - Si la ruta requiere roles específicos (ej. `['ADMIN']`) y el usuario no lo posee, renderizar la pantalla de "sin permiso".
     - Si la ruta NO especifica `allowedRoles` (o solo permite `CLIENT`/`PROFESSIONAL`) y el usuario activo tiene `user.role === 'ADMIN'`, redirigir inmediatamente a `/admin` con `{ replace: true }`.
   - **Tests**: Validar acceso concedido a `ADMIN` en rutas con `allowedRoles={['ADMIN']}`; validar bloqueo de cliente/profesional en rutas de admin; validar redirección de `ADMIN` a `/admin` en rutas protegidas generales.
 
-- [ ] T009 [US2] [US6] Configurar rutas `/admin`, `/admin/reportes/:id`, `RootRoute` y `AppLayout` en `src/App.tsx` y tests en `src/App.test.tsx`.
+- [x] T009 [US2] [US6] Configurar rutas `/admin`, `/admin/reportes/:id`, `RootRoute` y `AppLayout` en `src/App.tsx` y tests en `src/App.test.tsx`.
   - **Detalle**:
     - En `RootRoute`: si `isAuthenticated` es verdadero y `user.role === 'ADMIN'`, redirigir a `/admin` con `{ replace: true }`. Para otros roles, redirigir a `DASHBOARD_PATH`.
     - En `AppLayout`: evaluar `const isAdminRoute = location.pathname.startsWith('/admin')`. Si es ruta de admin, renderizar directamente `<AppRoutes />` sin `Header` ni `Footer` públicos.
     - Declarar las rutas protegidas `/admin` (renderizando `AdminDashboardPage`) y `/admin/reportes/:id` (renderizando `AdminReportDetailPage`) con `allowedRoles={['ADMIN']}`.
   - **Tests**: Validar redirección de `RootRoute` según rol; validar ausencia de `Header`/`Footer` en `/admin`; validar montaje de páginas administrativas.
 
-- [ ] T010 [US6] Adaptar menú contextual de usuario en `src/components/layout/Header.tsx` y tests en `src/components/layout/Header.test.tsx`.
+- [x] T010 [US6] Adaptar menú contextual de usuario en `src/components/layout/Header.tsx` y tests en `src/components/layout/Header.test.tsx`.
   - **Detalle**: Si el usuario autenticado tiene `user.role === 'ADMIN'`, el menú desplegable de usuario debe mostrar únicamente: enlace a "Panel de administración" (`/admin`) y botón "Cerrar sesión". Ocultar "Mi perfil", "Editar perfil", "Mis Favoritos", "Mis cotizaciones" y conmutación de rol.
   - **Tests**: Validar renderizado de opciones de menú para rol `ADMIN`; validar ausencia de enlaces a perfiles de cliente y profesional.
 
-- [ ] T011 [P] [US6] Blindar redirección para `ADMIN` en `src/components/layout/DashboardLayout.tsx` y tests en `src/components/layout/DashboardLayout.test.tsx`.
+- [x] T011 [P] [US6] Blindar redirección para `ADMIN` en `src/components/layout/DashboardLayout.tsx` y tests en `src/components/layout/DashboardLayout.test.tsx`.
   - **Detalle**: Si `user?.role === 'ADMIN'`, retornar `<Navigate to="/admin" replace />`. Asegurar que la lógica de selección de tema (`sidebarTheme`) no asuma que si no es profesional es cliente cuando se evalúa un admin.
   - **Tests**: Validar redirección inmediata a `/admin` cuando un usuario con rol `ADMIN` entra a `DashboardLayout`.
 
-- [ ] T012 [P] [US6] Blindar vistas de perfil propio para `ADMIN` en `src/pages/MyProfilePage.tsx` y `src/pages/EditProfilePage.tsx` con sus tests colocalizados.
+- [x] T012 [P] [US6] Blindar vistas de perfil propio para `ADMIN` en `src/pages/MyProfilePage.tsx` y `src/pages/EditProfilePage.tsx` con sus tests colocalizados.
   - **Detalle**: En ambas páginas, agregar salvaguarda al inicio: si `user?.role === 'ADMIN'`, redirigir a `/admin` con `<Navigate to="/admin" replace />`.
   - **Tests**: Validar redirección a `/admin` en `MyProfilePage.test.tsx` y `EditProfilePage.test.tsx` cuando la sesión es de rol `ADMIN`.
 
-- [ ] T013 [US2] [US6] Adaptar redirecciones post-login y sesión activa en `src/pages/LoginPage.tsx` y tests en `src/pages/LoginPage.test.tsx`.
+- [x] T013 [US2] [US6] Adaptar redirecciones post-login y sesión activa en `src/pages/LoginPage.tsx` y tests en `src/pages/LoginPage.test.tsx`.
   - **Detalle**:
     - Resolver la ruta de destino: `const targetPath = user?.role === 'ADMIN' ? '/admin' : DASHBOARD_PATH;`.
     - Usar `targetPath` en el `useEffect` de sesión activa y en los callbacks `onSuccess` del formulario tradicional y de Google.

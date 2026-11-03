@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { DashboardLayout } from './DashboardLayout';
 import { AuthProvider } from '../../context/AuthContext';
 import { authService } from '../../services/authService';
@@ -285,5 +285,39 @@ describe('DashboardLayout — conmutación de rol dual en el menú del sidebar',
 
     expect(screen.queryByRole('menuitem', { name: 'Cambiar a Cliente' })).not.toBeInTheDocument();
     expect(screen.queryByRole('menuitem', { name: 'Cambiar a Profesional' })).not.toBeInTheDocument();
+  });
+
+  it('redirige a /admin cuando el usuario autenticado tiene rol ADMIN', async () => {
+    mockAuthService.getStoredSession.mockReturnValue({
+      id: 999,
+      fullName: 'Admin User',
+      email: 'admin@altoque.com',
+      role: 'ADMIN',
+      roles: ['ADMIN'],
+      token: 'jwt-token-admin',
+      profilePhotoUrl: null,
+      authenticatedAt: Date.now(),
+    });
+
+    render(
+      <MemoryRouter initialEntries={[PROFESSIONAL_SOLICITUDES_PATH]}>
+        <AuthProvider>
+          <Routes>
+            <Route
+              path={PROFESSIONAL_SOLICITUDES_PATH}
+              element={
+                <DashboardLayout>
+                  <p>Contenido</p>
+                </DashboardLayout>
+              }
+            />
+            <Route path="/admin" element={<p>Panel de administración</p>} />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText('Panel de administración')).toBeInTheDocument();
+    expect(screen.queryByText('Contenido')).not.toBeInTheDocument();
   });
 });

@@ -62,7 +62,7 @@ function NotFoundPage() {
 }
 
 function RootRoute() {
-  const { isAuthenticated, isInitializing } = useAuth();
+  const { user, isAuthenticated, isInitializing } = useAuth();
 
   // Mientras se hidrata la sesión no mostramos la portada pública, para evitar
   // que un usuario autenticado vea el Home antes de ser redirigido.
@@ -79,6 +79,9 @@ function RootRoute() {
   }
 
   if (isAuthenticated) {
+    if (user?.role === 'ADMIN') {
+      return <Navigate to="/admin" replace />;
+    }
     return <Navigate to={DASHBOARD_PATH} replace />;
   }
 
@@ -87,6 +90,16 @@ function RootRoute() {
       <HomePage />
       <Outlet />
     </>
+  );
+}
+
+function AdminPlaceholder() {
+  return (
+    <div className="p-8">
+      <h1 className="font-heading text-2xl font-bold text-slate-900">
+        Panel de administración
+      </h1>
+    </div>
   );
 }
 
@@ -209,6 +222,22 @@ export function AppRoutes() {
           </ProtectedRoute>
         }
       />
+      <Route
+        path="/admin"
+        element={
+          <ProtectedRoute allowedRoles={['ADMIN']}>
+            <AdminPlaceholder />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/reportes/:id"
+        element={
+          <ProtectedRoute allowedRoles={['ADMIN']}>
+            <AdminPlaceholder />
+          </ProtectedRoute>
+        }
+      />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
@@ -218,6 +247,8 @@ function AppLayout() {
   const location = useLocation();
   const { user } = useAuth();
   const isHome = location.pathname === '/' || location.pathname === '/login';
+  const isAdmin =
+    location.pathname === '/admin' || location.pathname.startsWith('/admin/');
   const isDashboard =
     location.pathname === DASHBOARD_PATH ||
     location.pathname.startsWith(`${DASHBOARD_PATH}/`) ||
@@ -238,7 +269,7 @@ function AppLayout() {
   const headerVariant =
     isProfileRoute && user?.role === 'CLIENT' ? 'client' : 'public';
 
-  if (isDashboard || isPortfolio) {
+  if (isDashboard || isPortfolio || isAdmin) {
     return <AppRoutes />;
   }
 

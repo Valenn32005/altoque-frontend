@@ -234,18 +234,30 @@ const professionalDetailIdleResult: UseProfessionalSolicitudDetailResult = {
   retry: vi.fn(),
 };
 
-function setSession(role: 'CLIENT' | 'PROFESSIONAL') {
+function setSession(role: 'CLIENT' | 'PROFESSIONAL' | 'ADMIN') {
   localStorage.setItem(
     SESSION_STORAGE_KEY,
     JSON.stringify({
-      id: role === 'PROFESSIONAL' ? 202 : 101,
-      fullName: role === 'PROFESSIONAL' ? 'Mariano Rodríguez' : 'Carlos Gómez',
+      id: role === 'PROFESSIONAL' ? 202 : role === 'ADMIN' ? 999 : 101,
+      fullName:
+        role === 'PROFESSIONAL'
+          ? 'Mariano Rodríguez'
+          : role === 'ADMIN'
+            ? 'Administrador AlToque'
+            : 'Carlos Gómez',
       email:
         role === 'PROFESSIONAL'
           ? 'mariano@altoque.com'
-          : 'carlos@altoque.com',
+          : role === 'ADMIN'
+            ? 'admin@altoque.com'
+            : 'carlos@altoque.com',
       role,
-      token: role === 'PROFESSIONAL' ? 'jwt-token-456' : 'jwt-token-123',
+      token:
+        role === 'PROFESSIONAL'
+          ? 'jwt-token-456'
+          : role === 'ADMIN'
+            ? 'jwt-token-admin'
+            : 'jwt-token-123',
       authenticatedAt: Date.now(),
     }),
   );
@@ -726,5 +738,28 @@ describe('App', () => {
     expect(
       await screen.findByRole('heading', { name: 'Iniciar sesión' }),
     ).toBeInTheDocument();
+  });
+
+  it('RootRoute redirige a /admin cuando el usuario autenticado tiene rol ADMIN', async () => {
+    setSession('ADMIN');
+
+    renderRoutes('/');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Panel de administración' }),
+    ).toBeInTheDocument();
+  });
+
+  it('permite a un ADMIN acceder a /admin y no muestra cabecera pública', async () => {
+    setSession('ADMIN');
+    window.history.pushState({}, '', '/admin');
+
+    render(<App />);
+
+    expect(
+      await screen.findByRole('heading', { name: 'Panel de administración' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('banner')).not.toBeInTheDocument();
+    expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
   });
 });

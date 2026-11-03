@@ -5,19 +5,25 @@ import { GoogleLoginButton } from '../components/auth/GoogleLoginButton';
 import { RoleSelectorModal } from '../components/auth/RoleSelectorModal';
 import { Alert } from '../components/ui/Alert';
 import { useAuth } from '../hooks/useAuth';
+import { authService } from '../services/authService';
 import { DASHBOARD_PATH } from '../constants/routes';
 
 export function LoginPage() {
-  const { isAuthenticated, isInitializing, pendingRoleSelection } = useAuth();
+  const { user, isAuthenticated, isInitializing, pendingRoleSelection } = useAuth();
   const navigate = useNavigate();
   const [googleError, setGoogleError] = useState<string | null>(null);
+
+  const resolveTarget = () => {
+    const stored = authService.getStoredSession();
+    return (stored?.role ?? user?.role) === 'ADMIN' ? '/admin' : DASHBOARD_PATH;
+  };
 
   // FR-014: un usuario con sesión activa no debe permanecer en /login.
   useEffect(() => {
     if (!isInitializing && isAuthenticated) {
-      navigate(DASHBOARD_PATH, { replace: true });
+      navigate(resolveTarget(), { replace: true });
     }
-  }, [isAuthenticated, isInitializing, navigate]);
+  }, [isAuthenticated, isInitializing, navigate, user?.role]);
 
   // Bloqueo de scroll en body mientras el modal está abierto
   useEffect(() => {
@@ -40,6 +46,10 @@ export function LoginPage() {
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [navigate]);
+
+  const handleSuccess = () => {
+    navigate(resolveTarget());
+  };
 
   return (
     <div
@@ -66,7 +76,7 @@ export function LoginPage() {
           Iniciar sesión
         </h2>
 
-        <LoginForm onSuccess={() => navigate(DASHBOARD_PATH)} />
+        <LoginForm onSuccess={handleSuccess} />
 
         <div className="my-5 flex items-center gap-3" aria-hidden="true">
           <span className="h-px flex-1 bg-gray-200" />
@@ -81,7 +91,7 @@ export function LoginPage() {
         )}
 
         <GoogleLoginButton
-          onSuccess={() => navigate(DASHBOARD_PATH)}
+          onSuccess={handleSuccess}
           onError={(error) => setGoogleError(error.message)}
         />
       </div>

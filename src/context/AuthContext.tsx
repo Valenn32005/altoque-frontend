@@ -105,6 +105,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
 
     if (stored.role) {
+      if (stored.role === 'ADMIN') {
+        return () => {
+          active = false;
+        };
+      }
       // Sesiones previas a la separación de fotos no traen la foto profesional.
       // Se hidrata una única vez para que el avatar del rol activo sea correcto.
       if (
@@ -264,7 +269,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const switchRole = useCallback(
     async (role: UserRole) => {
-      if (!userRef.current) {
+      if (!userRef.current || userRef.current.role === 'ADMIN') {
         return;
       }
       const response = await authService.switchRole(role);

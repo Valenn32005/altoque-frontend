@@ -50,7 +50,7 @@ export function Header({ variant = 'public' }: HeaderProps) {
   };
 
   const handleSwitchRole = async () => {
-    if (!user || isSwitchingRole) {
+    if (!user || user.role === 'ADMIN' || isSwitchingRole) {
       return;
     }
     const targetRole = user.role === 'CLIENT' ? 'PROFESSIONAL' : 'CLIENT';
@@ -165,65 +165,88 @@ export function Header({ variant = 'public' }: HeaderProps) {
                   aria-label="Menú de usuario"
                   className="absolute right-0 top-full z-50 mt-2 w-48 rounded-xl border border-brand-line bg-white p-1.5 text-brand-ink shadow-lg"
                 >
-                  <Link
-                    to="/mi-perfil"
-                    role="menuitem"
-                    onClick={() => closeMenu()}
-                    className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-brand-ink transition hover:bg-brand-soft"
-                  >
-                    Mi perfil
-                  </Link>
-                  <Link
-                    to="/mi-perfil/editar"
-                    role="menuitem"
-                    onClick={() => closeMenu()}
-                    className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-brand-ink transition hover:bg-brand-soft"
-                  >
-                    Editar perfil
-                  </Link>
-                  {user.role === 'CLIENT' && (
-                    <Link
-                      to={FAVORITES_PATH}
-                      role="menuitem"
-                      onClick={() => closeMenu()}
-                      className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-brand-ink transition hover:bg-brand-soft"
-                    >
-                      Mis Favoritos
-                    </Link>
+                  {user.role === 'ADMIN' ? (
+                    <>
+                      <Link
+                        to="/admin"
+                        role="menuitem"
+                        onClick={() => closeMenu()}
+                        className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-brand-ink transition hover:bg-brand-soft"
+                      >
+                        Panel de administración
+                      </Link>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={handleLogout}
+                        className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-brand-red transition hover:bg-brand-red-tint"
+                      >
+                        Cerrar sesión
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <Link
+                        to="/mi-perfil"
+                        role="menuitem"
+                        onClick={() => closeMenu()}
+                        className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-brand-ink transition hover:bg-brand-soft"
+                      >
+                        Mi perfil
+                      </Link>
+                      <Link
+                        to="/mi-perfil/editar"
+                        role="menuitem"
+                        onClick={() => closeMenu()}
+                        className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-brand-ink transition hover:bg-brand-soft"
+                      >
+                        Editar perfil
+                      </Link>
+                      {user.role === 'CLIENT' && (
+                        <Link
+                          to={FAVORITES_PATH}
+                          role="menuitem"
+                          onClick={() => closeMenu()}
+                          className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-brand-ink transition hover:bg-brand-soft"
+                        >
+                          Mis Favoritos
+                        </Link>
+                      )}
+                      {user.role === 'PROFESSIONAL' && (
+                        <Link
+                          to={PROFESSIONAL_QUOTATIONS_PATH}
+                          role="menuitem"
+                          onClick={() => closeMenu()}
+                          className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-brand-ink transition hover:bg-brand-soft"
+                        >
+                          Mis cotizaciones
+                        </Link>
+                      )}
+                      {user.roles && user.roles.length === 2 && (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={handleSwitchRole}
+                          disabled={isSwitchingRole}
+                          className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-brand-ink transition hover:bg-brand-soft disabled:opacity-60 disabled:cursor-not-allowed"
+                        >
+                          {isSwitchingRole
+                            ? 'Cambiando rol...'
+                            : user.role === 'CLIENT'
+                              ? 'Cambiar a Profesional'
+                              : 'Cambiar a Cliente'}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={handleLogout}
+                        className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-brand-red transition hover:bg-brand-red-tint"
+                      >
+                        Cerrar sesión
+                      </button>
+                    </>
                   )}
-                  {user.role === 'PROFESSIONAL' && (
-                    <Link
-                      to={PROFESSIONAL_QUOTATIONS_PATH}
-                      role="menuitem"
-                      onClick={() => closeMenu()}
-                      className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-brand-ink transition hover:bg-brand-soft"
-                    >
-                      Mis cotizaciones
-                    </Link>
-                  )}
-                  {user.roles && user.roles.length === 2 && (
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={handleSwitchRole}
-                      disabled={isSwitchingRole}
-                      className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-brand-ink transition hover:bg-brand-soft disabled:opacity-60 disabled:cursor-not-allowed"
-                    >
-                      {isSwitchingRole
-                        ? 'Cambiando rol...'
-                        : user.role === 'CLIENT'
-                          ? 'Cambiar a Profesional'
-                          : 'Cambiar a Cliente'}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={handleLogout}
-                    className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-brand-red transition hover:bg-brand-red-tint"
-                  >
-                    Cerrar sesión
-                  </button>
                 </div>
               )}
             </div>

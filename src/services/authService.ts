@@ -230,7 +230,8 @@ function isUserSession(value: unknown): value is UserSession {
   const hasValidRole =
     typeof value.role === 'undefined' ||
     value.role === 'CLIENT' ||
-    value.role === 'PROFESSIONAL';
+    value.role === 'PROFESSIONAL' ||
+    value.role === 'ADMIN';
 
   const hasValidProfileCompleted =
     typeof value.profileCompleted === 'undefined' ||

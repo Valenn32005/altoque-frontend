@@ -296,7 +296,7 @@ describe('authService · persistencia de sesión', () => {
     expect(authService.getStoredSession()).toBeNull();
   });
 
-  it('getStoredSession acepta sesiones con rol CLIENT y PROFESSIONAL', () => {
+  it('getStoredSession acepta sesiones con rol CLIENT, PROFESSIONAL y ADMIN', () => {
     const clientSession: UserSession = {
       ...mockLoginResponse,
       role: 'CLIENT',
@@ -316,6 +316,16 @@ describe('authService · persistencia de sesión', () => {
     };
     authService.saveSession(proSession);
     expect(authService.getStoredSession()).toEqual(proSession);
+
+    const adminSession: UserSession = {
+      ...mockLoginResponse,
+      role: 'ADMIN',
+      roles: ['ADMIN'],
+      profilePhotoUrl: null,
+      authenticatedAt: Date.now(),
+    };
+    authService.saveSession(adminSession);
+    expect(authService.getStoredSession()).toEqual(adminSession);
   });
 
   it('getStoredSession acepta sesiones legadas sin rol ni roles', () => {
@@ -332,7 +342,7 @@ describe('authService · persistencia de sesión', () => {
     expect(stored?.roles).toBeUndefined();
   });
 
-  it('getStoredSession rechaza sesiones con rol inválido (ADMIN, número o null)', () => {
+  it('getStoredSession rechaza sesiones con rol inválido (cadena no reconocida, número o null)', () => {
     const base = {
       id: 1,
       fullName: 'Usuario',
@@ -341,7 +351,7 @@ describe('authService · persistencia de sesión', () => {
       authenticatedAt: Date.now(),
     };
 
-    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ ...base, role: 'ADMIN' }));
+    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ ...base, role: 'SUPERUSER' }));
     expect(authService.getStoredSession()).toBeNull();
 
     localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ ...base, role: 123 }));
@@ -383,6 +393,15 @@ describe('toUserSession', () => {
     const proSession = toUserSession(proResponse);
     expect(proSession.role).toBe('PROFESSIONAL');
     expect('role' in proSession).toBe(true);
+
+    const adminResponse: LoginResponse = {
+      ...mockLoginResponse,
+      role: 'ADMIN',
+      roles: ['ADMIN'],
+    };
+    const adminSession = toUserSession(adminResponse);
+    expect(adminSession.role).toBe('ADMIN');
+    expect(adminSession.roles).toEqual(['ADMIN']);
   });
 
   it('no incluye la propiedad role si response.role es undefined', () => {

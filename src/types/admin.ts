@@ -72,11 +72,7 @@ export interface AdminReportDetail {
     fullName: string;
     email: string;
   };
-  reportedUser: {
-    id: number;
-    fullName: string;
-    email: string;
-  };
+  reportedUser: AdminReportUserSummary;
   activeSanction: ActiveSanction | null;
   status: ReportStatus;
   reasons: ReportReason[];

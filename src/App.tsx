@@ -32,6 +32,8 @@ import { LoginPage } from './pages/LoginPage';
 import { MiDisponibilidadPage } from './pages/MiDisponibilidadPage';
 import { MyFavoritesPage } from './pages/MyFavoritesPage';
 import { TermsAndConditionsPage } from './pages/TermsAndConditionsPage';
+import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
+import { AdminReportDetailPage } from './pages/admin/AdminReportDetailPage';
 import { AuthProvider } from './context/AuthContext';
 import { ProtectedRoute } from './components/routing/ProtectedRoute';
 import { useAuth } from './hooks/useAuth';
@@ -90,16 +92,6 @@ function RootRoute() {
       <HomePage />
       <Outlet />
     </>
-  );
-}
-
-function AdminPlaceholder() {
-  return (
-    <div className="p-8">
-      <h1 className="font-heading text-2xl font-bold text-slate-900">
-        Panel de administración
-      </h1>
-    </div>
   );
 }
 
@@ -226,7 +218,7 @@ export function AppRoutes() {
         path="/admin"
         element={
           <ProtectedRoute allowedRoles={['ADMIN']}>
-            <AdminPlaceholder />
+            <AdminDashboardPage />
           </ProtectedRoute>
         }
       />
@@ -234,7 +226,7 @@ export function AppRoutes() {
         path="/admin/reportes/:id"
         element={
           <ProtectedRoute allowedRoles={['ADMIN']}>
-            <AdminPlaceholder />
+            <AdminReportDetailPage />
           </ProtectedRoute>
         }
       />

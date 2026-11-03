@@ -46,6 +46,48 @@ vi.mock('./services/favoritesService', () => ({
   },
 }));
 
+vi.mock('./services/adminService', () => ({
+  adminService: {
+    getSummary: vi.fn().mockResolvedValue({
+      totalClients: 10,
+      totalProfessionals: 5,
+      pendingReports: 1,
+    }),
+    getReports: vi.fn().mockResolvedValue({
+      content: [],
+      page: 0,
+      size: 10,
+      totalElements: 0,
+      totalPages: 0,
+    }),
+    getReport: vi.fn().mockResolvedValue({
+      id: 123,
+      createdAt: '2026-11-03T10:00:00Z',
+      status: 'PENDIENTE',
+      reasons: ['FRAUDE'],
+      description: 'Reporte de prueba',
+      reporter: { id: 1, fullName: 'Reportante', email: 'rep@test.com' },
+      reportedUser: { id: 2, fullName: 'Reportado', email: 'rep2@test.com', role: 'CLIENT' },
+      activeSanction: null,
+      evidences: [],
+    }),
+    getEvidenceBlob: vi.fn(),
+    updateReportStatus: vi.fn(),
+    applySanction: vi.fn(),
+    revokeSanction: vi.fn(),
+  },
+  AdminApiError: class extends Error {
+    readonly code: string;
+    readonly status?: number;
+    constructor(message: string, code: string, status?: number) {
+      super(message);
+      this.name = 'AdminApiError';
+      this.code = code;
+      this.status = status;
+    }
+  },
+}));
+
 vi.mock('./services/clientProfile', () => {
   const profile = {
     clientId: 1001,
@@ -761,5 +803,16 @@ describe('App', () => {
     ).toBeInTheDocument();
     expect(screen.queryByRole('banner')).not.toBeInTheDocument();
     expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
+  });
+
+  it('permite a un ADMIN acceder a /admin/reportes/:id y ver el detalle del reporte', async () => {
+    setSession('ADMIN');
+    window.history.pushState({}, '', '/admin/reportes/123');
+
+    render(<App />);
+
+    expect(
+      await screen.findByRole('heading', { name: 'Reporte #123' }),
+    ).toBeInTheDocument();
   });
 });

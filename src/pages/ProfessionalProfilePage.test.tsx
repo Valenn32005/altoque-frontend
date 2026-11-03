@@ -6,12 +6,13 @@ import { AuthProvider } from '../context/AuthContext';
 import { professionalService } from '../services/professionalService';
 import { favoritesService } from '../services/favoritesService';
 import type { ProfessionalProfile } from '../types/professional';
+import type { UserRole } from '../types/auth';
 
 let mockAuthUser: {
   id: number;
   fullName: string;
   email: string;
-  role?: 'CLIENT' | 'PROFESSIONAL';
+  role?: UserRole;
   professionalId?: string | null;
   token: string;
 } | null = null;
@@ -360,6 +361,24 @@ describe('ProfessionalProfilePage', () => {
 
     await screen.findByRole('heading', { name: 'Mariano Rodríguez' });
 
+    expect(screen.queryByRole('button', { name: /Reportar/i })).not.toBeInTheDocument();
+  });
+
+  it('no muestra el botón de favoritos ni el botón de reportar cuando el visitante tiene rol ADMIN', async () => {
+    mockAuthUser = {
+      id: 999,
+      fullName: 'Admin User',
+      email: 'admin@altoque.com',
+      role: 'ADMIN',
+      token: 'jwt-admin',
+    };
+    mockedGetProfile.mockResolvedValueOnce(profile);
+
+    renderPage(profile.id);
+
+    await screen.findByRole('heading', { name: 'Mariano Rodríguez' });
+
+    expect(screen.queryByRole('button', { name: /favoritos/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Reportar/i })).not.toBeInTheDocument();
   });
 });

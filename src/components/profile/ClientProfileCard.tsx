@@ -17,6 +17,7 @@ export interface ClientProfileCardProps {
   isOwnProfile?: boolean;
   onBack?: () => void;
   onEdit?: () => void;
+  viewerRole?: string | null;
 }
 
 function EditButton({ onEdit }: { onEdit?: () => void }) {
@@ -63,6 +64,7 @@ export function ClientProfileCard({
   onBack,
   onEdit,
   isOwnProfile,
+  viewerRole,
 }: ClientProfileCardProps) {
   const [imgError, setImgError] = useState(false);
   const isOwn = isOwnProfile ?? !onBack;
@@ -208,7 +210,7 @@ export function ClientProfileCard({
       />
 
       {/* Nota informativa exclusiva para vista de Profesionales */}
-      {!isOwn && (
+      {!isOwn && viewerRole !== 'ADMIN' && (
         <div className="rounded-lg border border-blue-100 bg-blue-50/60 p-4 text-xs text-blue-800">
           <p className="font-semibold">Información para Profesionales</p>
           <p className="mt-0.5 text-blue-700">

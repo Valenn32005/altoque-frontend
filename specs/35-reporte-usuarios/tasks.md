@@ -179,27 +179,27 @@
 
 **Checkpoint**: `src/pages/admin/AdminDashboardPage.test.tsx`, `AdminSummaryCards.test.tsx`, `AdminReportsFilter.test.tsx`, `AdminReportsTable.test.tsx` y `AdminPagination.test.tsx` en verde. Un admin visualiza contadores, filtra por estado y navega páginas numéricamente.
 
-- [ ] T022 [P] [US2] Implementar layout de administración en slate oscuro en `src/components/admin/AdminLayout.tsx` y tests en `src/components/admin/AdminLayout.test.tsx`.
+- [x] T022 [P] [US2] Implementar layout de administración en slate oscuro en `src/components/admin/AdminLayout.tsx` y tests en `src/components/admin/AdminLayout.test.tsx`.
   - **Detalle**: Maquetar contenedor con fondo `bg-slate-900` / `bg-slate-800` y texto claro, barra superior con logo AlToque, etiqueta de "Administración", nombre del administrador autenticado y botón accesible de "Cerrar sesión" invocando `logout()`. Sin buscador de profesionales ni menús de clientes/profesionales.
   - **Tests**: Validar renderizado de elementos del layout; ejecución de logout al presionar salir; estructura semántica.
 
-- [ ] T023 [P] [US2] Implementar hook y tarjetas de métricas en `src/hooks/useAdminSummary.ts` y `src/components/admin/AdminSummaryCards.tsx` con tests en `src/components/admin/AdminSummaryCards.test.tsx`.
+- [x] T023 [P] [US2] Implementar hook y tarjetas de métricas en `src/hooks/useAdminSummary.ts` y `src/components/admin/AdminSummaryCards.tsx` con tests en `src/components/admin/AdminSummaryCards.test.tsx`.
   - **Detalle**: Hook que consulta `adminService.getSummary()`. Componente que renderiza 3 tarjetas: Total de Clientes (`totalClients`), Total de Profesionales (`totalProfessionals`) y Reportes Pendientes (`pendingReports`) con íconos alusivos y estados de carga skeleton.
   - **Tests**: Validar renderizado de valores numéricos; visualización de estados de carga y error con botón de reintentar.
 
-- [ ] T024 [P] [US3] Implementar selector de filtros por estado y paginación numerada en `src/components/admin/AdminReportsFilter.tsx` y `src/components/admin/AdminPagination.tsx` con sus tests colocalizados.
+- [x] T024 [P] [US3] Implementar selector de filtros por estado y paginación numerada en `src/components/admin/AdminReportsFilter.tsx` y `src/components/admin/AdminPagination.tsx` con sus tests colocalizados.
   - **Detalle**:
     - `AdminReportsFilter`: pestañas o botones para filtrar por `'TODOS'`, `'PENDIENTE'`, `'REVISADO'`, `'DESESTIMADO'`.
     - `AdminPagination`: controles "Anterior", "Siguiente" y botones numéricos de página según `page` y `totalPages` (con elipsis si hay muchas páginas), deshabilitando botones en extremos.
   - **Tests**: Validar emisión de cambio de filtro; validación de números de página y emisión de cambio de página; deshabilitación de anterior en página 0 y siguiente en última página.
 
-- [ ] T025 [US3] Implementar hook de listado y tabla de reportes en `src/hooks/useAdminReports.ts` y `src/components/admin/AdminReportsTable.tsx` con tests en `src/components/admin/AdminReportsTable.test.tsx`.
+- [x] T025 [US3] Implementar hook de listado y tabla de reportes en `src/hooks/useAdminReports.ts` y `src/components/admin/AdminReportsTable.tsx` con tests en `src/components/admin/AdminReportsTable.test.tsx`.
   - **Detalle**:
     - Hook `useAdminReports`: orquesta carga de reportes según filtro de estado y página actual invocando `adminService.getReports`.
     - Componente `AdminReportsTable`: tabla con columnas: ID, Fecha, Motivos (badges), Reportante (nombre y email), Reportado (nombre, rol y enlace externo con `target="_blank"` a su perfil público), Estado (badge de color) y Acción ("Ver detalle" navegando a `/admin/reportes/:id`). Estado vacío y skeletons de carga.
   - **Tests**: Validar renderizado de filas; formato de fecha local; enlaces con `target="_blank"`; navegación a detalle al hacer clic.
 
-- [ ] T026 [US2] [US3] Integrar pantalla principal del panel de administración en `src/pages/admin/AdminDashboardPage.tsx` y tests en `src/pages/admin/AdminDashboardPage.test.tsx`.
+- [x] T026 [US2] [US3] Integrar pantalla principal del panel de administración en `src/pages/admin/AdminDashboardPage.tsx` y tests en `src/pages/admin/AdminDashboardPage.test.tsx`.
   - **Detalle**: Integrar `AdminLayout`, `AdminSummaryCards`, `AdminReportsFilter`, `AdminReportsTable` y `AdminPagination` en la vista de la ruta `/admin`.
   - **Tests**: Validar renderizado integral de la pantalla; actualización de la tabla al cambiar filtros o de página.
 
@@ -211,17 +211,17 @@
 
 **Checkpoint**: `src/pages/admin/AdminReportDetailPage.test.tsx`, `AdminEvidenceGallery.test.tsx`, `ApplySanctionModal.test.tsx` y `ActiveSanctionCard.test.tsx` en verde. Las evidencias se cargan en paralelo con token y revocan sus Object URLs al salir; el cambio de estado y las sanciones se ejecutan con bloqueo de doble envío.
 
-- [ ] T027 [US3] Implementar hook de carga segura de evidencias y galería con visor ampliado en `src/hooks/useAdminEvidence.ts` y `src/components/admin/AdminEvidenceGallery.tsx` con tests en `src/components/admin/AdminEvidenceGallery.test.tsx`.
+- [x] T027 [US3] Implementar hook de carga segura de evidencias y galería con visor ampliado en `src/hooks/useAdminEvidence.ts` y `src/components/admin/AdminEvidenceGallery.tsx` con tests en `src/components/admin/AdminEvidenceGallery.test.tsx`.
   - **Detalle**:
     - Hook `useAdminEvidence`: descarga cada evidencia en paralelo mediante `adminService.getEvidenceBlob(reportId, evidence.id)`. Almacena las URLs en `activeUrlsRef = useRef<string[]>([])` y las revoca en el return del efecto de limpieza.
     - Componente `AdminEvidenceGallery`: cuadrícula de miniaturas con spinner individual por foto y reintento en caso de fallo. Al hacer clic en una foto, abre modal de visor ampliado (lightbox) con imagen completa, nombre original, tamaño, descarga directa y cierre por Escape.
   - **Tests**: Validar llamadas paralelas; visualización de miniaturas y errores individuales; apertura y cierre del lightbox; revocación de Object URLs al desmontar.
 
-- [ ] T028 [P] [US3] Implementar botones de cambio de estado en `src/components/admin/AdminStatusActionButtons.tsx` y tests en `src/components/admin/AdminStatusActionButtons.test.tsx`.
+- [x] T028 [P] [US3] Implementar botones de cambio de estado en `src/components/admin/AdminStatusActionButtons.tsx` y tests en `src/components/admin/AdminStatusActionButtons.test.tsx`.
   - **Detalle**: Si el reporte está `PENDIENTE`, renderizar botones "Marcar como revisado" y "Desestimar reporte". Al hacer clic, invocar `adminService.updateReportStatus` con feedback de carga y bloqueo de doble envío. Si el estado es `REVISADO` o `DESESTIMADO`, mostrar badge inmutable sin botones de cambio.
   - **Tests**: Validar despacho de `PATCH /status`; estados de loading; ausencia de botones para reportes ya revisados o desestimados.
 
-- [ ] T029 [P] [US4] Implementar modal para aplicar sanción en `src/components/admin/ApplySanctionModal.tsx` y tests en `src/components/admin/ApplySanctionModal.test.tsx`.
+- [x] T029 [P] [US4] Implementar modal para aplicar sanción en `src/components/admin/ApplySanctionModal.tsx` y tests en `src/components/admin/ApplySanctionModal.test.tsx`.
   - **Detalle**:
     - Opciones: `BAN` (baneo permanente) o `RESTRICCION` (restricción temporal).
     - Campo de motivo obligatorio (mínimo 5 caracteres, máx. 500).
@@ -231,11 +231,11 @@
     - Bloqueo de doble envío (`isSubmitting`) y mapeo de errores en español.
   - **Tests**: Validar deshabilitación de envío si falta motivo o checkbox en BAN; validación de al menos un valor > 0 en RESTRICCION; despacho exitoso de `POST /sanctions`.
 
-- [ ] T030 [P] [US4] Implementar tarjeta de sanción activa con revocación en `src/components/admin/ActiveSanctionCard.tsx` y tests en `src/components/admin/ActiveSanctionCard.test.tsx`.
+- [x] T030 [P] [US4] Implementar tarjeta de sanción activa con revocación en `src/components/admin/ActiveSanctionCard.tsx` y tests en `src/components/admin/ActiveSanctionCard.test.tsx`.
   - **Detalle**: Renderizar estado de la sanción vigente (`activeSanction`): tipo (`BAN` permanente o `RESTRICCION` con fecha `endsAt` formateada). Botón accesible "Levantar sanción" que solicita confirmación y despacha `adminService.revokeSanction` con estado de carga.
   - **Tests**: Validar renderizado de baneo y restricción; confirmación y ejecución de revocación; actualización de interfaz tras revocar.
 
-- [ ] T031 [US3] [US4] Integrar hook de detalle y pantalla `/admin/reportes/:id` en `src/hooks/useAdminReportDetail.ts` y `src/pages/admin/AdminReportDetailPage.tsx` con tests en `src/pages/admin/AdminReportDetailPage.test.tsx`.
+- [x] T031 [US3] [US4] Integrar hook de detalle y pantalla `/admin/reportes/:id` en `src/hooks/useAdminReportDetail.ts` y `src/pages/admin/AdminReportDetailPage.tsx` con tests en `src/pages/admin/AdminReportDetailPage.test.tsx`.
   - **Detalle**:
     - Hook `useAdminReportDetail`: carga el reporte por ID (`adminService.getReport`), gestiona mutaciones de estado y actualización de sanción activa.
     - Página `AdminReportDetailPage`: envuelta en `AdminLayout`. Muestra miga de pan hacia `/admin`, cabecera con estado y fecha, datos del reportante y reportado (con link a su perfil público), causas, descripción completa, `AdminStatusActionButtons`, `ActiveSanctionCard` (o botón para abrir `ApplySanctionModal`), y `AdminEvidenceGallery`.

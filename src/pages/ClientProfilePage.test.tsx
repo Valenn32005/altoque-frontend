@@ -327,4 +327,30 @@ describe('ClientProfilePage', () => {
 
     expect(screen.queryByRole('button', { name: /Reportar/i })).not.toBeInTheDocument();
   });
+
+  it('cuando el visitante es un ADMIN, no muestra la nota de Información para Profesionales ni el botón de reportar', () => {
+    mockUseAuth.mockReturnValue({
+      user: { id: 999, role: 'ADMIN' },
+      isAuthenticated: true,
+      isInitializing: false,
+      isAuthenticating: false,
+      login: vi.fn(),
+      loginWithGoogle: vi.fn(),
+      establishSession: vi.fn(),
+      logout: vi.fn(),
+    });
+    mockUseClientProfile.mockReturnValue({
+      isLoading: false,
+      data: mockProfile,
+      errorType: null,
+      errorMessage: null,
+      statusCode: 200,
+      retry: vi.fn(),
+    });
+
+    renderWithRouter();
+
+    expect(screen.queryByText('Información para Profesionales')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Reportar/i })).not.toBeInTheDocument();
+  });
 });

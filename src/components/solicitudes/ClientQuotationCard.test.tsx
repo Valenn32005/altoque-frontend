@@ -106,4 +106,16 @@ describe('ClientQuotationCard (US 19C)', () => {
       screen.queryByTestId('client-quotation-chat-button'),
     ).not.toBeInTheDocument();
   });
+
+  it('US 16: muestra el Chat bloqueado mientras la cotización está pendiente', () => {
+    renderCard({ status: 'SENT' });
+
+    const locked = screen.getByTestId('client-quotation-chat-locked');
+    expect(locked).toBeDisabled();
+    expect(locked).toHaveTextContent('Chat');
+    expect(locked).toHaveAttribute(
+      'title',
+      'El chat se habilita cuando aceptes la cotización',
+    );
+  });
 });

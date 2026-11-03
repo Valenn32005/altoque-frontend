@@ -1,19 +1,19 @@
 /**
- * Chat interno mínimo (US 9): bandeja de conversaciones y thread con polling.
- * Accesible para CLIENT y PROFESSIONAL; la autorización la resuelve el
- * backend (404 a terceros).
+ * Chat interno Cliente–Profesional (US 9, extendido en US 16):
+ * bandeja de conversaciones y thread con polling, texto, imágenes y modo
+ * solo lectura cuando la contratación finalizó.
  */
 import { useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Send } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { MessageCircle } from 'lucide-react';
+import { ChatComposer } from '../components/chat/ChatComposer';
+import { ChatConversationList } from '../components/chat/ChatConversationList';
+import { ChatImageLightbox } from '../components/chat/ChatImageLightbox';
+import { ChatMessageBubble } from '../components/chat/ChatMessageBubble';
+import { ChatThreadHeader } from '../components/chat/ChatThreadHeader';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
-import { CHAT_PATH, chatConversationPath } from '../constants/routes';
 import { useChatConversations, useChatMessages } from '../hooks/useChat';
-
-const dateFormatter = new Intl.DateTimeFormat('es-AR', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-});
+import type { ChatAttachment, ConversationSummary } from '../types/chat';
 
 export function ChatPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -23,155 +23,110 @@ export function ChatPage() {
       ? Number(rawConversationId)
       : null;
 
+  const { status, conversations, error, reload } = useChatConversations();
+  const selectedConversation =
+    conversationId !== null
+      ? conversations.find((conversation) => conversation.id === conversationId) ??
+        null
+      : null;
+
   return (
-    <DashboardLayout searchPlaceholder={null}>
-      <div className="mx-auto max-w-3xl">
-        {conversationId === null ? (
-          <ConversationList />
-        ) : (
-          <ConversationThread
-            conversationId={conversationId}
-            onBack={() => setSearchParams({})}
+    <DashboardLayout fullBleed>
+      <div className="flex h-full min-h-0">
+        <aside
+          className={`min-h-0 w-full flex-col border-r border-brand-line lg:flex lg:w-[420px] lg:min-w-[360px] ${
+            conversationId !== null ? 'hidden lg:flex' : 'flex'
+          }`}
+        >
+          <ChatConversationList
+            status={status}
+            conversations={conversations}
+            error={error}
+            selectedId={conversationId}
+            onRetry={reload}
           />
-        )}
+        </aside>
+
+        <section
+          className={`min-h-0 min-w-0 flex-1 flex-col ${
+            conversationId === null ? 'hidden lg:flex' : 'flex'
+          }`}
+        >
+          {conversationId === null ? (
+            <EmptyThread />
+          ) : (
+            <ConversationThread
+              conversationId={conversationId}
+              conversation={selectedConversation}
+              onBack={() => setSearchParams({})}
+            />
+          )}
+        </section>
       </div>
     </DashboardLayout>
   );
 }
 
-function ConversationList() {
-  const { status, conversations, error, reload } = useChatConversations();
-
+function EmptyThread() {
   return (
-    <div>
-      <header className="mt-3">
-        <h1 className="font-heading text-2xl font-bold text-brand-ink">Chats</h1>
-        <p className="mt-1 text-sm text-brand-muted">
-          Conversaciones con los profesionales contratados (o los clientes que te contrataron).
-        </p>
-      </header>
-
-      {status === 'loading' && (
-        <div className="mt-8 rounded-card border border-brand-line bg-white p-8 text-center text-sm text-brand-muted shadow-sm">
-          Cargando conversaciones...
-        </div>
-      )}
-
-      {status === 'error' && error !== null && (
-        <div
-          role="alert"
-          className="mt-6 rounded-mark border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-800"
-        >
-          {error.message}
-          <button
-            type="button"
-            onClick={reload}
-            className="ml-3 font-semibold text-blue-700 hover:underline"
-          >
-            Reintentar
-          </button>
-        </div>
-      )}
-
-      {status === 'success' && conversations.length === 0 && (
-        <div className="mt-8 rounded-card border border-brand-line bg-white p-8 text-center shadow-sm">
-          <h2 className="text-base font-semibold text-slate-800">
-            Todavía no tenés conversaciones
-          </h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Al aceptar una cotización se abre el chat con el profesional.
-          </p>
-        </div>
-      )}
-
-      {status === 'success' && conversations.length > 0 && (
-        <ul aria-label="Conversaciones de chat" className="mt-6 space-y-3">
-          {conversations.map((conversation) => (
-            <li key={conversation.id}>
-              <Link
-                to={chatConversationPath(conversation.id)}
-                data-testid="chat-conversation-item"
-                className="block rounded-card border border-brand-line bg-white p-4 shadow-sm transition-colors hover:border-brand-green"
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-slate-800">
-                      {conversation.counterpartName}
-                    </p>
-                    <p className="truncate text-xs text-slate-500">
-                      {conversation.serviceRequestTitle}
-                    </p>
-                  </div>
-                  {conversation.lastMessageAt !== null && (
-                    <time className="shrink-0 text-xs text-slate-400">
-                      {dateFormatter.format(new Date(conversation.lastMessageAt))}
-                    </time>
-                  )}
-                </div>
-                {conversation.lastMessagePreview !== null && (
-                  <p className="mt-2 truncate text-sm text-slate-600">
-                    {conversation.lastMessagePreview}
-                  </p>
-                )}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+    <div className="flex h-full flex-col items-center justify-center px-6 text-center">
+      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-brand-green shadow-sm">
+        <MessageCircle className="h-7 w-7" aria-hidden="true" />
+      </span>
+      <h2 className="mt-4 font-heading text-lg font-bold text-brand-ink">
+        Elegí una conversación
+      </h2>
+      <p className="mt-1 max-w-sm text-sm text-brand-muted">
+        Seleccioná un chat de la lista para coordinar los detalles del trabajo.
+      </p>
     </div>
   );
 }
 
 interface ConversationThreadProps {
   readonly conversationId: number;
+  readonly conversation: ConversationSummary | null;
   readonly onBack: () => void;
 }
 
-function ConversationThread({ conversationId, onBack }: ConversationThreadProps) {
-  const { status, messages, error, sendError, isSending, send, reload } =
-    useChatMessages(conversationId);
-  const [draft, setDraft] = useState('');
+function ConversationThread({
+  conversationId,
+  conversation,
+  onBack,
+}: ConversationThreadProps) {
+  const {
+    status,
+    messages,
+    error,
+    sendError,
+    isSending,
+    isUploading,
+    readOnly,
+    send,
+    sendImage,
+    reload,
+  } = useChatMessages(conversationId);
+  const [lightbox, setLightbox] = useState<ChatAttachment | null>(null);
   const listEndRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     listEndRef.current?.scrollIntoView?.({ block: 'end' });
   }, [messages.length]);
 
-  const handleSubmit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    const content = draft.trim();
-    if (content.length === 0) {
-      return;
-    }
-    const ok = await send(content);
-    if (ok) {
-      setDraft('');
-    }
-  };
-
   return (
-    <div className="flex h-[70vh] flex-col">
-      <div className="flex items-center gap-2 py-2">
-        <Link
-          to={CHAT_PATH}
-          onClick={onBack}
-          className="inline-flex items-center gap-1 text-sm font-semibold text-brand-blue hover:underline"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Volver a los chats
-        </Link>
-      </div>
+    <div className="flex h-full min-h-0 flex-col">
+      <ChatThreadHeader conversation={conversation} onBack={onBack} />
 
       {status === 'error' && error !== null && (
         <div
           role="alert"
-          className="mt-6 rounded-mark border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-800"
+          className="m-3 rounded-mark border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-800"
         >
           {error.message}
           <button
             type="button"
             onClick={reload}
-            className="ml-3 font-semibold text-blue-700 hover:underline"
+            className="ml-3 font-semibold text-red-700 underline"
           >
             Reintentar
           </button>
@@ -180,37 +135,25 @@ function ConversationThread({ conversationId, onBack }: ConversationThreadProps)
 
       <div
         aria-label="Mensajes del chat"
-        className="flex-1 space-y-2 overflow-y-auto rounded-card border border-brand-line bg-white p-4 shadow-sm"
+        aria-live="polite"
+        className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-brand-ice p-4"
       >
         {status === 'loading' && (
-          <p className="text-center text-sm text-brand-muted">Cargando mensajes...</p>
+          <p className="text-center text-sm text-brand-muted">
+            Cargando mensajes...
+          </p>
         )}
         {status === 'success' && messages.length === 0 && (
-          <p className="text-center text-sm text-slate-500">
+          <p className="text-center text-sm text-brand-muted">
             Escribí el primer mensaje para coordinar el trabajo.
           </p>
         )}
         {messages.map((message) => (
-          <div
+          <ChatMessageBubble
             key={message.id}
-            data-testid="chat-message"
-            className={`flex ${message.mine ? 'justify-end' : 'justify-start'}`}
-          >
-            <div
-              className={`max-w-[75%] rounded-2xl px-3 py-2 text-sm ${
-                message.mine
-                  ? 'bg-brand-green text-white'
-                  : 'bg-slate-100 text-slate-800'
-              }`}
-            >
-              <p className="whitespace-pre-line">{message.content}</p>
-              <time
-                className={`mt-1 block text-[10px] ${message.mine ? 'text-white/70' : 'text-slate-400'}`}
-              >
-                {dateFormatter.format(new Date(message.createdAt))}
-              </time>
-            </div>
-          </div>
+            message={message}
+            onOpenImage={setLightbox}
+          />
         ))}
         <div ref={listEndRef} />
       </div>
@@ -218,32 +161,26 @@ function ConversationThread({ conversationId, onBack }: ConversationThreadProps)
       {sendError !== null && (
         <div
           role="alert"
-          className="mt-2 rounded-mark border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-800"
+          className="border-t border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-800"
         >
           {sendError.message}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="mt-3 flex items-center gap-2">
-        <input
-          type="text"
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          placeholder="Escribí un mensaje..."
-          aria-label="Nuevo mensaje"
-          maxLength={2000}
-          className="flex-1 rounded-md border border-brand-line px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green"
+      <ChatComposer
+        isSending={isSending}
+        isUploading={isUploading}
+        readOnly={readOnly}
+        onSendText={send}
+        onSendImage={sendImage}
+      />
+
+      {lightbox !== null && (
+        <ChatImageLightbox
+          attachment={lightbox}
+          onClose={() => setLightbox(null)}
         />
-        <button
-          type="submit"
-          data-testid="send-chat-message"
-          disabled={isSending || draft.trim().length === 0}
-          className="inline-flex items-center gap-2 rounded-md bg-brand-green px-4 py-2 text-sm font-semibold text-white hover:bg-brand-green-dark disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <Send className="h-4 w-4" aria-hidden="true" />
-          {isSending ? 'Enviando...' : 'Enviar'}
-        </button>
-      </form>
+      )}
     </div>
   );
 }

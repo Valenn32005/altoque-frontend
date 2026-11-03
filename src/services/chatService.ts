@@ -1,10 +1,16 @@
 /**
- * Servicio del chat interno mínimo (US 9): hook -> service -> apiClient.
- * Los endpoints del backend responden 404 a terceros; el front solo mapea
- * errores como los demás services del repo.
+ * Servicio del chat interno Cliente–Profesional (US 9, extendido en US 16).
+ * Flujo: hook -> service -> apiClient.
+ *
+ * Endpoints:
+ * - `GET  /api/v1/chat/conversations`
+ * - `GET  /api/v1/chat/conversations/{id}/messages`
+ * - `POST /api/v1/chat/conversations/{id}/messages`        (texto)
+ * - `POST /api/v1/chat/conversations/{id}/messages/images` (multipart)
  */
 import axios from 'axios';
 import apiClient from './apiClient';
+import { chatMockService } from './chatService.mock';
 import {
   CHAT_ERROR_MESSAGES,
   ChatApiError,
@@ -15,10 +21,13 @@ import {
   type ConversationSummary,
 } from '../types/chat';
 import type { ApiErrorResponse } from '../types/clientProfile';
+import { validateChatImage } from '../utils/chatValidation';
 
 export const CHAT_BASE_PATH = '/api/v1/chat/conversations';
+export const CHAT_PRESENCE_PATH = '/api/v1/chat/presence';
 
 const MAX_MESSAGE_LENGTH = 2000;
+const IMAGE_UPLOAD_TIMEOUT_MS = 60000;
 
 function isApiErrorResponse(data: unknown): data is ApiErrorResponse {
   if (typeof data !== 'object' || data === null) {
@@ -41,8 +50,15 @@ function mapStatusToCode(statusCode: number): keyof typeof CHAT_ERROR_MESSAGES {
     case 401:
       return 'UNAUTHORIZED';
     case 403:
+      return 'FORBIDDEN';
     case 404:
       return 'NOT_FOUND';
+    case 409:
+      return 'CHAT_READ_ONLY';
+    case 413:
+      return 'IMAGE_TOO_LARGE';
+    case 415:
+      return 'UNSUPPORTED_IMAGE';
     default:
       return statusCode >= 500 ? 'SERVER_ERROR' : 'UNKNOWN';
   }
@@ -117,10 +133,28 @@ function validateContent(content: string): void {
   }
 }
 
+function validateImage(file: File): void {
+  const result = validateChatImage(file);
+  if (result.valid) {
+    return;
+  }
+  const code = result.code === 'FILE_TOO_LARGE' ? 'IMAGE_TOO_LARGE' : 'VALIDATION_ERROR';
+  throw new ChatApiError(result.message ?? CHAT_ERROR_MESSAGES[code], code, 400);
+}
+
+function buildImageFormData(file: File): FormData {
+  const formData = new FormData();
+  formData.append('file', file);
+  return formData;
+}
+
 export interface IChatService {
   listConversations(): Promise<readonly ConversationSummary[]>;
   listMessages(conversationId: number): Promise<readonly ChatMessage[]>;
   sendMessage(conversationId: number, content: string): Promise<ChatMessage>;
+  sendImage(conversationId: number, file: File): Promise<ChatMessage>;
+  /** Heartbeat de presencia (US 16); el error no debe romper la UI. */
+  sendPresencePing(): Promise<void>;
 }
 
 export const chatRealService: IChatService = {
@@ -180,6 +214,44 @@ export const chatRealService: IChatService = {
       throw mapError(error);
     }
   },
+
+  async sendImage(conversationId: number, file: File): Promise<ChatMessage> {
+    validateConversationId(conversationId);
+    validateImage(file);
+    try {
+      const response = await apiClient.post<unknown>(
+        `${CHAT_BASE_PATH}/${conversationId}/messages/images`,
+        buildImageFormData(file),
+        {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+          timeout: IMAGE_UPLOAD_TIMEOUT_MS,
+        },
+      );
+      if (!isChatMessage(response.data)) {
+        throw new ChatApiError(
+          CHAT_ERROR_MESSAGES.UNKNOWN,
+          'UNKNOWN',
+          response.status,
+        );
+      }
+      return response.data;
+    } catch (error: unknown) {
+      throw mapError(error);
+    }
+  },
+
+  async sendPresencePing(): Promise<void> {
+    try {
+      await apiClient.post(CHAT_PRESENCE_PATH);
+    } catch (error: unknown) {
+      throw mapError(error);
+    }
+  },
 };
 
-export const chatService: IChatService = chatRealService;
+export const chatService: IChatService =
+  import.meta.env.VITE_ENABLE_MOCK_API === 'true'
+    ? chatMockService
+    : chatRealService;

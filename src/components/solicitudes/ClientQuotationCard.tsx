@@ -9,7 +9,7 @@
  * cuando la operación está disponible (prop `onAccept`); el modal de
  * confirmación lo maneja la página.</p>
  */
-import { Check, MapPin } from 'lucide-react';
+import { Check, Lock, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { QuotationSummary, QuotationStatus } from '../../types/quotation';
 import { chatConversationPath } from '../../constants/routes';
@@ -162,17 +162,29 @@ export function ClientQuotationCard({
         </p>
       ) : null}
 
-      {canAccept && (
-        <div className="mt-4 flex justify-end">
+      {quotation.status === 'SENT' && (
+        <div className="mt-4 flex flex-wrap justify-end gap-2">
           <button
             type="button"
-            data-testid="accept-quotation-button"
-            className="inline-flex items-center gap-2 rounded-md bg-brand-green px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-green-dark disabled:cursor-not-allowed disabled:opacity-50"
-            disabled={isAccepting}
-            onClick={() => onAccept?.(quotation)}
+            disabled
+            data-testid="client-quotation-chat-locked"
+            title="El chat se habilita cuando aceptes la cotización"
+            className="inline-flex items-center gap-2 rounded-md border border-brand-line bg-white px-4 py-2 text-sm font-semibold text-brand-muted opacity-70"
           >
-            {isAccepting ? 'Confirmando...' : 'Aceptar cotización'}
+            <Lock className="h-4 w-4" aria-hidden="true" />
+            Chat
           </button>
+          {canAccept && (
+            <button
+              type="button"
+              data-testid="accept-quotation-button"
+              className="inline-flex items-center gap-2 rounded-md bg-brand-green px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-green-dark disabled:cursor-not-allowed disabled:opacity-50"
+              disabled={isAccepting}
+              onClick={() => onAccept?.(quotation)}
+            >
+              {isAccepting ? 'Confirmando...' : 'Aceptar cotización'}
+            </button>
+          )}
         </div>
       )}
 

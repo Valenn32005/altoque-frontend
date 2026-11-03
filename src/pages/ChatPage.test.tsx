@@ -1,15 +1,21 @@
 /**
- * Tests de humo y flujo del chat interno mínimo (US 9): bandeja, thread con
- * polling y envío de mensajes.
+ * Tests del chat interno (US 9, extendido en US 16): bandeja, thread con
+ * polling, envío de texto e imágenes, validación local, lightbox y modo
+ * solo lectura.
  */
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthProvider } from '../context/AuthContext';
 import { chatService } from '../services/chatService';
 import { SESSION_STORAGE_KEY } from '../services/apiClient';
-import type { ChatMessage, ConversationSummary } from '../types/chat';
+import {
+  ChatApiError,
+  type ChatAttachment,
+  type ChatMessage,
+  type ConversationSummary,
+} from '../types/chat';
 import { ChatPage } from './ChatPage';
 
 vi.mock('../services/chatService', () => ({
@@ -17,10 +23,18 @@ vi.mock('../services/chatService', () => ({
     listConversations: vi.fn(),
     listMessages: vi.fn(),
     sendMessage: vi.fn(),
+    sendImage: vi.fn(),
+    sendPresencePing: vi.fn().mockResolvedValue(undefined),
   },
 }));
 
-const mockedChatService = vi.mocked(chatService);
+const mockedChatService = chatService as unknown as {
+  listConversations: ReturnType<typeof vi.fn>;
+  listMessages: ReturnType<typeof vi.fn>;
+  sendMessage: ReturnType<typeof vi.fn>;
+  sendImage: ReturnType<typeof vi.fn>;
+  sendPresencePing: ReturnType<typeof vi.fn>;
+};
 
 const conversation: ConversationSummary = {
   id: 15,
@@ -29,9 +43,11 @@ const conversation: ConversationSummary = {
   counterpartUserId: 10,
   counterpartName: 'Profesional Contratado',
   myRole: 'CLIENT',
+  lastMessageType: 'TEXT',
   lastMessagePreview: '¿Cuándo podés empezar?',
   lastMessageAt: '2026-10-30T21:05:00Z',
   createdAt: '2026-10-30T21:00:00Z',
+  counterpartOnline: true,
 };
 
 const message: ChatMessage = {
@@ -39,10 +55,47 @@ const message: ChatMessage = {
   conversationId: 15,
   senderUserId: 303,
   mine: true,
+  type: 'TEXT',
   content: '¿Cuándo podés empezar?',
+  attachment: null,
   readAt: null,
   createdAt: '2026-10-30T21:05:00Z',
 };
+
+const imageMessage: ChatMessage = {
+  id: 901,
+  conversationId: 15,
+  senderUserId: 303,
+  mine: true,
+  type: 'IMAGE',
+  content: null,
+  attachment: {
+    imageUrl: 'http://localhost:8080/media/falla-bano.jpg',
+    contentType: 'image/jpeg',
+    sizeBytes: 3 * 1024 * 1024,
+    originalFilename: 'falla-bano.jpg',
+  } satisfies ChatAttachment,
+  readAt: null,
+  createdAt: '2026-10-30T21:06:00Z',
+};
+
+function createImageFile(): File {
+  const file = new File(['x'], 'falla-bano.jpg', { type: 'image/jpeg' });
+  Object.defineProperty(file, 'size', { value: 3 * 1024 * 1024 });
+  return file;
+}
+
+function createGifFile(): File {
+  const file = new File(['x'], 'falla.gif', { type: 'image/gif' });
+  Object.defineProperty(file, 'size', { value: 1024 });
+  return file;
+}
+
+function createOversizedFile(): File {
+  const file = new File(['x'], 'falla.jpg', { type: 'image/jpeg' });
+  Object.defineProperty(file, 'size', { value: 6 * 1024 * 1024 });
+  return file;
+}
 
 function renderPage(initialEntry = '/chat') {
   return render(
@@ -54,7 +107,7 @@ function renderPage(initialEntry = '/chat') {
   );
 }
 
-describe('ChatPage (US 9)', () => {
+describe('ChatPage (US 9, extendido en US 16)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
@@ -74,16 +127,16 @@ describe('ChatPage (US 9)', () => {
     mockedChatService.sendMessage.mockResolvedValue({
       ...message,
       id: 901,
-      mine: true,
       content: 'Mañana a la mañana.',
     });
+    mockedChatService.sendImage.mockResolvedValue(imageMessage);
   });
 
   it('lista las conversaciones con contraparte, solicitud y vista previa', async () => {
     renderPage();
 
     expect(
-      await screen.findByRole('heading', { name: 'Chats' }),
+      await screen.findByRole('heading', { name: 'Mensajes' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Profesional Contratado')).toBeInTheDocument();
     expect(screen.getByText('Reparación de parches')).toBeInTheDocument();
@@ -104,7 +157,11 @@ describe('ChatPage (US 9)', () => {
     renderPage('/chat?conversation=15');
 
     expect(await screen.findByTestId('chat-message')).toBeInTheDocument();
-    expect(screen.getByText('¿Cuándo podés empezar?')).toBeInTheDocument();
+    expect(
+      within(screen.getByLabelText('Mensajes del chat')).getByText(
+        '¿Cuándo podés empezar?',
+      ),
+    ).toBeInTheDocument();
 
     await userEvent.type(
       screen.getByLabelText('Nuevo mensaje'),
@@ -126,5 +183,194 @@ describe('ChatPage (US 9)', () => {
     const sendButton = await screen.findByTestId('send-chat-message');
     expect(sendButton).toBeDisabled();
     expect(mockedChatService.sendMessage).not.toHaveBeenCalled();
+  });
+
+  it('envía una imagen adjunta y la renderiza como miniatura', async () => {
+    renderPage('/chat?conversation=15');
+
+    expect(await screen.findByTestId('chat-message')).toBeInTheDocument();
+
+    fireEvent.change(screen.getByTestId('chat-image-input'), {
+      target: { files: [createImageFile()] },
+    });
+
+    await waitFor(() => {
+      expect(mockedChatService.sendImage).toHaveBeenCalled();
+    });
+
+    expect(
+      await screen.findByTestId('chat-message-image'),
+    ).toBeInTheDocument();
+  });
+
+  it('muestra un error y no envía un adjunto con formato no permitido', async () => {
+    renderPage('/chat?conversation=15');
+
+    expect(await screen.findByTestId('chat-image-input')).toBeInTheDocument();
+    await userEvent.click(screen.getByTestId('chat-attach-image'));
+
+    fireEvent.change(screen.getByTestId('chat-image-input'), {
+      target: { files: [createGifFile()] },
+    });
+
+    expect(
+      await screen.findByText('Formato no permitido. Solo se aceptan imágenes .jpg, .jpeg o .png.'),
+    ).toBeInTheDocument();
+    expect(mockedChatService.sendImage).not.toHaveBeenCalled();
+  });
+
+  it('muestra un error y no envía un adjunto superior a 5 MB', async () => {
+    renderPage('/chat?conversation=15');
+
+    expect(await screen.findByTestId('chat-image-input')).toBeInTheDocument();
+    await userEvent.click(screen.getByTestId('chat-attach-image'));
+
+    fireEvent.change(screen.getByTestId('chat-image-input'), {
+      target: { files: [createOversizedFile()] },
+    });
+
+    expect(
+      await screen.findByText('La imagen supera el tamaño máximo permitido de 5 MB.'),
+    ).toBeInTheDocument();
+    expect(mockedChatService.sendImage).not.toHaveBeenCalled();
+  });
+
+  it('abre y cierra el lightbox de la imagen del chat', async () => {
+    mockedChatService.listMessages.mockResolvedValue([imageMessage]);
+    renderPage('/chat?conversation=15');
+
+    const image = await screen.findByTestId('chat-message-image');
+    await userEvent.click(image);
+
+    expect(screen.getByTestId('chat-image-dialog')).toBeInTheDocument();
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(screen.queryByTestId('chat-image-dialog')).not.toBeInTheDocument();
+  });
+
+  it('pasa a modo solo lectura ante un conflicto de contratación', async () => {
+    mockedChatService.sendMessage.mockRejectedValue(
+      new ChatApiError(
+        'La contratación finalizó o fue cancelada: el chat es de solo lectura.',
+        'CHAT_READ_ONLY',
+        409,
+      ),
+    );
+
+    renderPage('/chat?conversation=15');
+
+    expect(await screen.findByTestId('chat-message')).toBeInTheDocument();
+
+    await userEvent.type(screen.getByLabelText('Nuevo mensaje'), 'Hola');
+    await userEvent.click(screen.getByTestId('send-chat-message'));
+
+    expect(
+      await screen.findByTestId('chat-read-only-notice'),
+    ).toHaveTextContent('La contratación finalizó o fue cancelada');
+    expect(screen.getByTestId('chat-read-only-notice')).toBeInTheDocument();
+    expect(mockedChatService.sendMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it('renderiza mensajes con enlaces a mapas en pestaña nueva', async () => {
+    mockedChatService.listMessages.mockResolvedValue([
+      {
+        ...message,
+        id: 902,
+        type: 'TEXT',
+        content: 'Av. Corrientes 1234, piso 3.',
+      },
+      {
+        ...message,
+        id: 903,
+        senderUserId: 10,
+        type: 'TEXT',
+        content: 'Mirá el mapa: https://maps.google.com/?q=Corrientes+1234',
+      },
+    ]);
+
+    renderPage('/chat?conversation=15');
+
+    expect(
+      await screen.findByText('Av. Corrientes 1234, piso 3.'),
+    ).toBeInTheDocument();
+
+    const mapLink = screen.getByRole('link', { name: 'https://maps.google.com/?q=Corrientes+1234' });
+    expect(mapLink).toHaveAttribute('href', 'https://maps.google.com/?q=Corrientes+1234');
+    expect(mapLink).toHaveAttribute('target', '_blank');
+    expect(mapLink).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
+  it('no genera enlaces para mensajes sin URL', async () => {
+    mockedChatService.listMessages.mockResolvedValue([
+      { ...message, id: 904, type: 'TEXT', content: 'Sin link acá.' },
+    ]);
+
+    renderPage('/chat?conversation=15');
+
+    expect(await screen.findByText('Sin link acá.')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: /maps\.google\.com/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('muestra la cabecera del hilo con servicio y presencia', async () => {
+    renderPage('/chat?conversation=15');
+
+    expect(await screen.findByTestId('chat-message')).toBeInTheDocument();
+    expect(
+      screen.getByText('Reparación de parches · Cotización aceptada'),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('chat-presence')).toHaveTextContent('En línea');
+  });
+
+  it('adjunta varias fotos y marca los archivos inválidos', async () => {
+    renderPage('/chat?conversation=15');
+    await screen.findByTestId('chat-message');
+    await userEvent.click(screen.getByTestId('chat-attach-image'));
+
+    const pdf = new File(['x'], 'medidas.pdf', { type: 'application/pdf' });
+    Object.defineProperty(pdf, 'size', { value: 800 * 1024 });
+
+    fireEvent.change(screen.getByTestId('chat-image-input'), {
+      target: { files: [createImageFile(), pdf, createOversizedFile()] },
+    });
+
+    await waitFor(() => {
+      expect(mockedChatService.sendImage).toHaveBeenCalledTimes(1);
+    });
+    expect(await screen.findByText(/medidas\.pdf/)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Formato no permitido. Solo se aceptan imágenes .jpg, .jpeg o .png.',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('La imagen supera el tamaño máximo permitido de 5 MB.'),
+    ).toBeInTheDocument();
+  });
+
+  it('comparte una ubicación como mensaje de texto', async () => {
+    renderPage('/chat?conversation=15');
+    await screen.findByTestId('chat-message');
+
+    await userEvent.click(screen.getByTestId('chat-location-toggle'));
+    await userEvent.type(
+      screen.getByTestId('chat-location-input'),
+      'Timbre 3B, Av. Corrientes 1234',
+    );
+    await userEvent.click(screen.getByTestId('chat-location-send'));
+
+    await waitFor(() => {
+      expect(mockedChatService.sendMessage).toHaveBeenCalledWith(
+        15,
+        'Timbre 3B, Av. Corrientes 1234',
+      );
+    });
+    await waitFor(() => {
+      expect(
+        screen.queryByTestId('chat-location-panel'),
+      ).not.toBeInTheDocument();
+    });
   });
 });

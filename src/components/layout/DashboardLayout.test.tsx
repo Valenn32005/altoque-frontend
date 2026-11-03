@@ -287,3 +287,42 @@ describe('DashboardLayout — conmutación de rol dual en el menú del sidebar',
     expect(screen.queryByRole('menuitem', { name: 'Cambiar a Profesional' })).not.toBeInTheDocument();
   });
 });
+
+describe('DashboardLayout — chat interno (US 16)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockAuthService.getStoredSession.mockReturnValue({
+      id: 101,
+      fullName: 'Carlos Gómez',
+      email: 'carlos@altoque.com',
+      role: 'CLIENT' as SessionRole,
+      token: 'jwt-token-client',
+      profilePhotoUrl: null,
+      authenticatedAt: Date.now(),
+    });
+  });
+
+  it('muestra el ítem "Chats" en el sidebar para el cliente', () => {
+    renderLayout();
+
+    const chatLink = screen.getByRole('link', { name: 'Chats' });
+    expect(chatLink).toHaveAttribute('href', '/chat');
+  });
+
+  it('muestra el ítem "Chats" en el sidebar para el profesional', async () => {
+    mockAuthService.getStoredSession.mockReturnValue({
+      id: 202,
+      fullName: 'Mariano Profesional',
+      email: 'mariano@altoque.com',
+      role: 'PROFESSIONAL' as SessionRole,
+      token: 'jwt-token-professional',
+      profilePhotoUrl: null,
+      authenticatedAt: Date.now(),
+    });
+
+    renderLayout();
+
+    const chatLink = screen.getByRole('link', { name: 'Chats' });
+    expect(chatLink).toHaveAttribute('href', '/chat');
+  });
+});

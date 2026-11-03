@@ -12,7 +12,7 @@
  */
 import { useCallback, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, MessageCircle } from 'lucide-react';
+import { ArrowLeft, MessageCircle, MessageSquareOff } from 'lucide-react';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { AcceptQuotationDialog } from '../components/solicitudes/AcceptQuotationDialog';
 import { ClientQuotationCard } from '../components/solicitudes/ClientQuotationCard';
@@ -20,12 +20,21 @@ import { useAcceptQuotation } from '../hooks/useAcceptQuotation';
 import { useClientQuotations } from '../hooks/useClientQuotations';
 import { useSolicitudDetail } from '../hooks/useSolicitudDetail';
 import type { QuotationSummary } from '../types/quotation';
+import type { ServiceRequestStatus } from '../types/solicitud';
 import { parseSolicitudRouteId } from '../utils/solicitudFormat';
 import { CHAT_PATH } from '../constants/routes';
 import { MIS_SOLICITUDES_PATH } from './MisSolicitudesPage';
 
 /** La contratación solo se permite con la solicitud aún activa. */
 const HIRABLE_STATUSES = new Set(['OPEN', 'IN_QUOTATION']);
+
+const REQUEST_STATUS_LABELS: Record<ServiceRequestStatus, string> = {
+  OPEN: 'Activa',
+  IN_QUOTATION: 'En cotización',
+  HIRED: 'Contratada',
+  COMPLETED: 'Finalizada',
+  CANCELLED: 'Cancelada',
+};
 
 export function ClientQuotationsPage() {
   const { id } = useParams<{ id: string }>();
@@ -77,6 +86,11 @@ export function ClientQuotationsPage() {
       ? quotations.filter((q) => q.id !== pendingQuotation.id).length
       : 0;
 
+  const hasAcceptedChat = quotations.some(
+    (quotation) =>
+      quotation.status === 'ACCEPTED' && quotation.conversationId != null,
+  );
+
   return (
     <DashboardLayout>
       <div className="mx-auto max-w-4xl">
@@ -89,12 +103,18 @@ export function ClientQuotationsPage() {
         </Link>
 
         <header className="mt-3">
+          <p className="text-sm text-brand-muted">
+            Solicitud #{solicitud?.id ?? requestId ?? '—'} ·{' '}
+            {requestStatus !== null
+              ? REQUEST_STATUS_LABELS[requestStatus]
+              : 'Cargando'}
+          </p>
           <h1 className="font-heading text-2xl font-bold text-brand-ink">
-            Presupuestos recibidos
+            {solicitud?.title ?? 'Presupuestos recibidos'}
           </h1>
           <p className="mt-1 text-sm text-brand-muted">
             {requestId !== null
-              ? `Compará las propuestas para tu solicitud #${requestId}.`
+              ? 'Compará las propuestas y aceptá la que prefieras para habilitar el chat.'
               : 'La solicitud indicada no es válida.'}
           </p>
         </header>
@@ -154,8 +174,34 @@ export function ClientQuotationsPage() {
           </div>
         )}
 
+        {status === 'success' && quotations.length > 0 && !hasAcceptedChat && (
+          <div
+            data-testid="chat-unavailable-panel"
+            className="mt-6 rounded-card border border-brand-line bg-white p-8 text-center shadow-sm"
+          >
+            <MessageSquareOff
+              className="mx-auto h-10 w-10 text-brand-line"
+              aria-hidden="true"
+            />
+            <h2 className="mt-3 font-heading text-lg font-bold text-brand-ink">
+              El chat todavía no está disponible
+            </h2>
+            <p className="mx-auto mt-1 max-w-md text-sm text-brand-muted">
+              Se habilita cuando aceptes una cotización y quedás conectado con
+              ese profesional.
+            </p>
+            <a
+              href="#presupuestos"
+              className="mt-4 inline-flex items-center justify-center rounded-md border border-brand-line px-4 py-2 text-sm font-semibold text-brand-ink transition hover:bg-brand-ice"
+            >
+              Ver cotizaciones
+            </a>
+          </div>
+        )}
+
         {status === 'success' && quotations.length > 0 && (
           <ul
+            id="presupuestos"
             aria-label="Presupuestos recibidos"
             className="mt-6 space-y-4"
           >

@@ -1,6 +1,6 @@
 /**
  * Detalle de una solicitud para el profesional (US-4A) con el flujo de envío
- * de presupuesto (US-4B).
+ * de cotización (US-4B).
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -33,6 +33,7 @@ import {
   formatDistanceKm,
   formatSolicitudDate,
   getSolicitudAvailability,
+  getTimeSlotLabel,
   getSolicitudDescription,
   getSolicitudLocation,
   getSolicitudTitle,
@@ -49,6 +50,24 @@ const RETRYABLE_ERROR_CODES: readonly ProfessionalSolicitudErrorCode[] = [
   'SERVER_ERROR',
   'NETWORK_ERROR',
 ];
+
+const DAY_LABELS: Record<string, string> = {
+  MONDAY: 'lunes', TUESDAY: 'martes', WEDNESDAY: 'miércoles', THURSDAY: 'jueves',
+  FRIDAY: 'viernes', SATURDAY: 'sábado', SUNDAY: 'domingo',
+};
+
+function formatClientAvailability(solicitud: NonNullable<ReturnType<typeof useProfessionalSolicitudDetail>['solicitud']>): string {
+  const days = solicitud.preferredDaysOfWeek?.map((day) => DAY_LABELS[day] ?? day) ?? [];
+  const slots = solicitud.preferredTimeSlots?.map((slot) => getTimeSlotLabel(slot)).filter(Boolean) ?? [];
+  const hours = solicitud.preferredHours?.length ? ` · ${solicitud.preferredHours.map((hour) => `${hour}:00`).join(', ')}` : '';
+  if (days.length || slots.length || solicitud.preferredDate) {
+    const dateOrDays = solicitud.preferredDate
+      ? formatSolicitudDate(`${solicitud.preferredDate}T12:00:00`)
+      : days.join(', ');
+    return [dateOrDays, slots.join(' / ')].filter(Boolean).join(' · ') + hours;
+  }
+  return getSolicitudAvailability(solicitud.availability);
+}
 
 const RETRYABLE_QUOTATION_ERRORS: readonly QuotationErrorCode[] = [
   'SERVER_ERROR',
@@ -341,12 +360,12 @@ export function ProfessionalSolicitudDetailPage() {
 
           {requestClosed && (
             <Alert variant="warning" title="Solicitud cerrada">
-              Esta solicitud ya no acepta presupuestos.
+              Esta solicitud ya no acepta cotizaciones.
             </Alert>
           )}
 
           {showSuccessMessage && (
-            <Alert variant="success" title="Presupuesto enviado correctamente">
+            <Alert variant="success" title="Cotización enviado correctamente">
               El cliente ya puede ver tu propuesta.
             </Alert>
           )}
@@ -384,7 +403,7 @@ export function ProfessionalSolicitudDetailPage() {
                   Disponibilidad
                 </dt>
                 <dd className="text-brand-ink">
-                  {getSolicitudAvailability(solicitud.availability)}
+                  {formatClientAvailability(solicitud)}
                 </dd>
               </div>
               <div>
@@ -423,7 +442,7 @@ export function ProfessionalSolicitudDetailPage() {
               canQuote && (
                 <div className="mt-5">
                   <Button variant="brand" size="lg" onClick={openDialog}>
-                    Enviar presupuesto
+                    Enviar cotización
                   </Button>
                 </div>
               )
@@ -467,7 +486,7 @@ export function ProfessionalSolicitudDetailPage() {
                   Disponibilidad
                 </dt>
                 <dd className="text-brand-ink">
-                  {getSolicitudAvailability(solicitud.availability)}
+                  {formatClientAvailability(solicitud)}
                 </dd>
               </div>
             </dl>

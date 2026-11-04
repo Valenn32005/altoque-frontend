@@ -38,13 +38,17 @@ export interface ProfessionalServiceRequestDetail
    */
   readonly clientId: number;
   readonly availability: string;
+  readonly preferredDate?: string | null;
+  readonly preferredTimeSlots?: readonly string[];
+  readonly preferredDaysOfWeek?: readonly string[];
+  readonly preferredHours?: readonly number[];
   readonly photos: readonly ProfessionalServiceRequestPhoto[];
   /**
-   * US 4B: indica si el profesional autenticado ya envió un presupuesto.
+   * US 4B: indica si el profesional autenticado ya envió una cotización.
    * Opcional para tolerar respuestas de backends previos.
    */
   readonly hasQuotation?: boolean;
-  /** US 4B: resumen del presupuesto propio, si existe. */
+  /** US 4B: resumen de la cotización propia, si existe. */
   readonly myQuotation?: ProfessionalQuotationPreview | null;
 }
 

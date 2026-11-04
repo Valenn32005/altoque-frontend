@@ -355,7 +355,7 @@ describe('ProfessionalSolicitudDetailPage', () => {
   });
 
   // ------------------------------------------------------------------
-  // US 4B: envío de presupuesto
+  // US 4B: envío de cotización
   // ------------------------------------------------------------------
 
   const createdQuotation: QuotationResponse = {
@@ -371,7 +371,7 @@ describe('ProfessionalSolicitudDetailPage', () => {
 
   function openQuotationDialog(): void {
     fireEvent.click(
-      screen.getByRole('button', { name: 'Enviar presupuesto' }),
+      screen.getByRole('button', { name: 'Enviar cotización' }),
     );
   }
 
@@ -385,7 +385,7 @@ describe('ProfessionalSolicitudDetailPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar envío' }));
   }
 
-  it('muestra Enviar presupuesto en una solicitud activa y abre el formulario', () => {
+  it('muestra Enviar cotización en una solicitud activa y abre el formulario', () => {
     mockedUseProfessionalSolicitudDetail.mockReturnValue(
       createHookResult({ status: 'success', solicitud: detail }),
     );
@@ -425,7 +425,7 @@ describe('ProfessionalSolicitudDetailPage', () => {
       'A 2,4 km',
     );
     expect(
-      screen.queryByRole('button', { name: 'Enviar presupuesto' }),
+      screen.queryByRole('button', { name: 'Enviar cotización' }),
     ).not.toBeInTheDocument();
   });
 
@@ -448,11 +448,11 @@ describe('ProfessionalSolicitudDetailPage', () => {
     renderPage();
 
     expect(
-      screen.queryByRole('button', { name: 'Enviar presupuesto' }),
+      screen.queryByRole('button', { name: 'Enviar cotización' }),
     ).not.toBeInTheDocument();
   });
 
-  it('envía el presupuesto, cierra el modal y muestra la confirmación', async () => {
+  it('envía la cotización, cierra el modal y muestra la confirmación', async () => {
     mockedQuotationSubmit.mockResolvedValueOnce(createdQuotation);
     mockedUseProfessionalSolicitudDetail.mockReturnValue(
       createHookResult({ status: 'success', solicitud: detail }),
@@ -471,15 +471,15 @@ describe('ProfessionalSolicitudDetailPage', () => {
       estimatedMinutes: 120,
     });
     expect(
-      screen.getByText('Presupuesto enviado correctamente'),
+      screen.getByText('Cotización enviado correctamente'),
     ).toBeInTheDocument();
     expect(screen.getByTestId('quotation-sent-indicator')).toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: 'Enviar presupuesto' }),
+      screen.queryByRole('button', { name: 'Enviar cotización' }),
     ).not.toBeInTheDocument();
   });
 
-  it('no invoca la API de geolocalización al enviar el presupuesto', async () => {
+  it('no invoca la API de geolocalización al enviar la cotización', async () => {
     const getCurrentPosition = vi.fn();
     Object.defineProperty(navigator, 'geolocation', {
       configurable: true,
@@ -503,7 +503,7 @@ describe('ProfessionalSolicitudDetailPage', () => {
   it('ante un duplicado cierra el modal y muestra el indicador', async () => {
     mockedQuotationSubmit.mockRejectedValueOnce(
       new QuotationApiError(
-        'Ya existe un presupuesto tuyo para esta solicitud.',
+        'Ya existe una cotización tuya para esta solicitud.',
         'DUPLICATE',
         409,
       ),
@@ -525,7 +525,7 @@ describe('ProfessionalSolicitudDetailPage', () => {
   it('ante una solicitud no cotizable cierra el modal y oculta el botón', async () => {
     mockedQuotationSubmit.mockRejectedValueOnce(
       new QuotationApiError(
-        'La solicitud ya no acepta nuevos presupuestos.',
+        'La solicitud ya no acepta nuevas cotizaciones.',
         'NOT_QUOTABLE',
         409,
       ),
@@ -542,10 +542,10 @@ describe('ProfessionalSolicitudDetailPage', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
     expect(
-      screen.getByText('Esta solicitud ya no acepta presupuestos.'),
+      screen.getByText('Esta solicitud ya no acepta cotizaciones.'),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: 'Enviar presupuesto' }),
+      screen.queryByRole('button', { name: 'Enviar cotización' }),
     ).not.toBeInTheDocument();
   });
 
@@ -575,7 +575,7 @@ describe('ProfessionalSolicitudDetailPage', () => {
       screen.getAllByRole('link', { name: /Volver al listado/ }).length,
     ).toBeGreaterThan(0);
     expect(
-      screen.queryByRole('button', { name: 'Enviar presupuesto' }),
+      screen.queryByRole('button', { name: 'Enviar cotización' }),
     ).not.toBeInTheDocument();
   });
 
@@ -653,7 +653,7 @@ describe('ProfessionalSolicitudDetailPage', () => {
     });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: 'Enviar presupuesto' }),
+      screen.queryByRole('button', { name: 'Enviar cotización' }),
     ).not.toBeInTheDocument();
   });
 

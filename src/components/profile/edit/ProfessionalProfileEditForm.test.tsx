@@ -232,6 +232,19 @@ describe('ProfessionalProfileEditForm', () => {
     });
   });
 
+  it('valida y guarda el costo de visita del profesional', async () => {
+    const user = userEvent.setup();
+    const updateProfileMock = vi.fn().mockResolvedValue(true);
+    render(
+      <MemoryRouter>
+        <ProfessionalProfileEditForm hook={createMockHook({ updateProfile: updateProfileMock })} />
+      </MemoryRouter>,
+    );
+    await user.type(screen.getByLabelText('Costo de visita'), '12500');
+    await user.click(screen.getByRole('button', { name: /Guardar cambios/i }));
+    expect(updateProfileMock).toHaveBeenCalledWith(expect.objectContaining({ visit_cost: 12500 }));
+  });
+
   it('bloquea el submit y muestra error si el nombre está vacío o con puros espacios', async () => {
     const user = userEvent.setup();
     const updateProfileMock = vi.fn();

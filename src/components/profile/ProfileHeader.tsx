@@ -10,6 +10,7 @@ export interface ProfileHeaderProps {
   profileImageUrl: string | null;
   trades: readonly Trade[];
   ratingSummary: RatingSummary;
+  visitCost?: number | null;
   onContactClick?: () => void;
   onBackClick?: () => void;
 }
@@ -29,6 +30,7 @@ export function ProfileHeader({
   profileImageUrl,
   trades,
   ratingSummary,
+  visitCost,
   onContactClick,
   onBackClick,
 }: ProfileHeaderProps) {
@@ -73,6 +75,12 @@ export function ProfileHeader({
                 ))}
               </div>
             </div>
+
+            {visitCost != null && (
+              <p className="text-sm font-semibold text-brand-ink">
+                Costo de visita: {new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 2 }).format(visitCost)}
+              </p>
+            )}
 
             <div className="flex items-center gap-2">
               {professionalId && (

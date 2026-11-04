@@ -64,6 +64,7 @@ export interface ProfessionalProfile {
   readonly coverageLongitude?: number | null;
   readonly coverageRadiusKm?: number | null;
   readonly acceptsUrgent?: boolean | null;
+  readonly visitCost?: number | null;
   readonly trades: readonly Trade[];
   readonly specialties: readonly Specialty[];
   readonly credentials: readonly Credential[];
@@ -99,6 +100,7 @@ export interface UpdateProfessionalProfileRequest {
   readonly coverage_latitude?: number | null;
   readonly coverage_longitude?: number | null;
   readonly coverage_radius_km?: number | null;
+  readonly visit_cost?: number | null;
 }
 
 export interface CreateProfessionalSpecialtyRequest {

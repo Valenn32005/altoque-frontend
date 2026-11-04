@@ -63,6 +63,7 @@ export function ProfessionalProfilePage() {
         profileImageUrl={profile.profileImageUrl}
         trades={profile.trades}
         ratingSummary={profile.ratingSummary}
+        visitCost={profile.visitCost}
         onBackClick={handleBack}
       />
 

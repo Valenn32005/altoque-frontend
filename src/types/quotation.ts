@@ -63,6 +63,7 @@ export interface QuotationSummary {
   readonly averageRating?: number | null;
   /** US 08: total de reseñas o trabajos completados. */
   readonly totalReviews?: number;
+  readonly visitCost?: number | null;
 }
 
 /** US 08: cabecera contextual de la solicitud para comparación de cotizaciones. */
@@ -263,7 +264,8 @@ export function isQuotationSummary(value: unknown): value is QuotationSummary {
       isFiniteNumber(candidate.averageRating)) &&
     (candidate.totalReviews === undefined ||
       candidate.totalReviews === null ||
-      isFiniteNumber(candidate.totalReviews))
+      isFiniteNumber(candidate.totalReviews)) &&
+    (candidate.visitCost === undefined || candidate.visitCost === null || isFiniteNumber(candidate.visitCost))
   );
 }
 

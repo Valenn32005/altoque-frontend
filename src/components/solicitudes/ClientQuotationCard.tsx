@@ -173,6 +173,11 @@ export function ClientQuotationCard({
           <p className="mt-0.5 text-xs text-slate-500">
             {formatPlazo(quotation.estimatedMinutes)}
           </p>
+          {quotation.visitCost != null && (
+            <p className="mt-1 text-xs text-slate-500">
+              Visita: {currencyFormatter.format(quotation.visitCost)}
+            </p>
+          )}
           <span
             data-testid={`quotation-status-${quotation.status.toLowerCase()}`}
             aria-label={`Estado: ${STATUS_LABELS[quotation.status]}`}

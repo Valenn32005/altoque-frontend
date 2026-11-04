@@ -13,6 +13,7 @@ export interface OnboardingProfileSummary {
   readonly tradeNames: readonly string[];
   /** Códigos de los oficios ya declarados en el registro/perfil. */
   readonly tradeCodes: readonly string[];
+  readonly visitCost?: number | null;
 }
 
 /** Datos reunidos por el wizard y enviados al backend al finalizar. */
@@ -28,6 +29,7 @@ export interface OnboardingSubmission {
    * configuración que guardar.
    */
   readonly coverage: OnboardingCoverage | null;
+  readonly visitCost: number | null;
 }
 
 /** Cobertura capturada en el paso "Zona de cobertura" del onboarding. */

@@ -107,6 +107,7 @@ export function ProfessionalProfileEditForm({
   // Estados locales de los campos editables
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
+  const [visitCost, setVisitCost] = useState('');
   const [active, setActive] = useState(true);
 
   // US 19A refactor: cobertura geográfica con radio en km (0 a 100), gobernada
@@ -155,6 +156,7 @@ export function ProfessionalProfileEditForm({
         setNewSpecialtyTradeCode(profile.trades.find((trade) => trade.code)?.code ?? '');
       }
       setPhone(profile.phone ?? '');
+      setVisitCost(profile.visitCost == null ? '' : String(profile.visitCost));
       setActive(profile.active ?? true);
       setCoverageLatitude(profile.coverageLatitude ?? null);
       setCoverageLongitude(profile.coverageLongitude ?? null);
@@ -377,6 +379,13 @@ export function ProfessionalProfileEditForm({
       return;
     }
 
+    const parsedVisitCost = visitCost.trim() === '' ? null : Number(visitCost);
+    if (parsedVisitCost !== null && (!Number.isFinite(parsedVisitCost) || parsedVisitCost < 0)) {
+      const msg = 'El costo de visita debe ser un número mayor o igual a 0.';
+      setGeneralError(msg);
+      return;
+    }
+
     const parsedRadius = coverageRadiusKm;
     if (parsedRadius < MIN_COVERAGE_RADIUS_KM || parsedRadius > MAX_COVERAGE_RADIUS_KM) {
       const msg = 'El radio de cobertura debe estar entre 0 y 100 km.';
@@ -432,6 +441,7 @@ export function ProfessionalProfileEditForm({
     const payload: UpdateProfessionalProfileRequest = {
       full_name: fullName.trim(),
       phone: phone.trim(),
+      ...(parsedVisitCost !== null ? { visit_cost: parsedVisitCost } : {}),
       active,
       ...(hasCoordinates
         ? {
@@ -642,6 +652,20 @@ export function ProfessionalProfileEditForm({
           placeholder="Ej. +54 11 1234-5678"
           error={fieldErrors.phone}
           autoComplete="tel"
+        />
+
+        <Input
+          id="pro-visit-cost"
+          label="Costo de visita"
+          type="number"
+          min="0"
+          step="0.01"
+          value={visitCost}
+          onChange={(event) => setVisitCost(event.target.value)}
+          placeholder="Ej. 15000"
+          error={visitCost.trim() !== '' && Number(visitCost) < 0
+            ? 'El costo de visita no puede ser negativo.'
+            : undefined}
         />
 
         {/* US 19A refactor: toggle de zona de cobertura + slider de radio.

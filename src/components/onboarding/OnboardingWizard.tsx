@@ -51,6 +51,7 @@ const CLOSE_ANIMATION_MS = 220;
 interface FormErrors {
   fullName?: string;
   phone?: string;
+  visitCost?: string;
   photo?: string;
   trades?: string;
 }
@@ -151,6 +152,7 @@ export function OnboardingWizard({
   const [step, setStep] = useState(1);
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
+  const [visitCost, setVisitCost] = useState('');
   const [selectedTradeCodes, setSelectedTradeCodes] = useState<string[]>([]);
   const [isTradeSelectionDirty, setIsTradeSelectionDirty] = useState(false);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
@@ -199,6 +201,7 @@ export function OnboardingWizard({
     initializedProfileRef.current = profileKey;
     setFullName(profile.fullName);
     setPhone(profile.phone ?? '');
+    setVisitCost(profile.visitCost == null ? '' : String(profile.visitCost));
   }, [profile, profileKey]);
 
   useEffect(() => {
@@ -323,6 +326,9 @@ export function OnboardingWizard({
       if (!phoneResult.valid && phoneResult.message) {
         nextErrors.phone = phoneResult.message;
       }
+      if (isProfessional && visitCost.trim() !== '' && (!Number.isFinite(Number(visitCost)) || Number(visitCost) < 0)) {
+        nextErrors.visitCost = 'El costo de visita debe ser un número mayor o igual a 0.';
+      }
     }
 
     if (step === 3) {
@@ -351,6 +357,7 @@ export function OnboardingWizard({
     isProfessional,
     isTradeSelectionDirty,
     phone,
+    visitCost,
     photoFile,
     profile?.photoUrl,
     role,
@@ -389,6 +396,7 @@ export function OnboardingWizard({
       const completed = await onSubmit({
         fullName: fullName.trim(),
         phone: phone.trim(),
+        visitCost: isProfessional && visitCost.trim() !== '' ? Number(visitCost) : null,
         photoFile,
         // `null` indica que los oficios ya registrados no se modificaron.
         tradeCodes: isTradeSelectionDirty ? selectedTradeCodes : null,
@@ -670,6 +678,19 @@ export function OnboardingWizard({
           autoComplete="tel"
           inputMode="tel"
         />
+        {isProfessional && (
+          <Input
+            id="onboarding-visit-cost"
+            label="Costo de visita"
+            type="number"
+            min="0"
+            step="0.01"
+            value={visitCost}
+            onChange={(event) => setVisitCost(event.target.value)}
+            error={errors.visitCost}
+            helperText="Opcional. El cliente lo verá en tu perfil."
+          />
+        )}
       </div>
     </div>
   );

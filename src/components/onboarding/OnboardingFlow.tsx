@@ -49,6 +49,7 @@ function buildProfessionalSummary(
     phone: profile.phone ?? null,
     photoUrl: profile.profileImageUrl,
     tradeNames: profile.trades.map((trade) => trade.name),
+    visitCost: profile.visitCost ?? null,
     tradeCodes: profile.trades
       .map((trade) => trade.code)
       .filter((code): code is string => typeof code === 'string' && code.length > 0),
@@ -81,6 +82,7 @@ function ClientOnboardingFlow({ onFinished }: Pick<OnboardingFlowProps, 'onFinis
         const profileUpdated = await updateProfile({
           full_name: values.fullName,
           phone: values.phone.length > 0 ? values.phone : null,
+          ...(values.visitCost !== null ? { visit_cost: values.visitCost } : {}),
         });
         if (!profileUpdated) {
           return false;

@@ -8,6 +8,7 @@ import {
   isQuotationStatus,
   isQuotationSummary,
   isQuotationSummaryList,
+  isServiceRequestQuotationsResponse,
   QUOTATION_ERROR_MESSAGES,
   QuotationApiError,
   toQuotationUiError,
@@ -164,12 +165,36 @@ describe('tipos de cotización (US 4B)', () => {
 
     expect(isQuotationSummary(summary)).toBe(true);
     expect(isQuotationSummary({ ...summary, distanceKm: null })).toBe(true);
+    expect(
+      isQuotationSummary({ ...summary, averageRating: 4.8, totalReviews: 12 }),
+    ).toBe(true);
     expect(isQuotationSummaryList([summary])).toBe(true);
     expect(isQuotationSummaryList([])).toBe(true);
     expect(isQuotationSummaryList([{ ...summary, distanceKm: '3.2' }])).toBe(
       false,
     );
     expect(isQuotationSummary({ ...summary, professionalId: '' })).toBe(false);
+
+    const fullResponse = {
+      serviceRequest: {
+        id: 1042,
+        title: 'Instalación de aire acondicionado split',
+        description: 'Split 3000 frigorías',
+        status: 'OPEN',
+        serviceLocation: 'Palermo, CABA',
+        createdAt: '2026-11-01T14:30:00Z',
+      },
+      quotations: [
+        {
+          ...summary,
+          averageRating: 4.9,
+          totalReviews: 62,
+        },
+      ],
+    };
+    expect(isServiceRequestQuotationsResponse(fullResponse)).toBe(true);
+    expect(isServiceRequestQuotationsResponse({ ...fullResponse, serviceRequest: null })).toBe(false);
+    expect(isServiceRequestQuotationsResponse({ ...fullResponse, quotations: 'not-an-array' })).toBe(false);
   });
 
   it('expone mensajes de respaldo por cada código de error', () => {

@@ -52,6 +52,7 @@ function renderProtected(
           <Route path="/outlet" element={<div>Contenido en Outlet</div>} />
         </Route>
         <Route path="/login" element={<div>Página de Login</div>} />
+        <Route path="/admin" element={<div>Panel de Administración</div>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -176,5 +177,62 @@ describe('ProtectedRoute', () => {
     renderProtected(['CLIENT'], undefined, '/outlet');
 
     expect(screen.getByText('Contenido en Outlet')).toBeInTheDocument();
+  });
+
+  it('permite el acceso a un ADMIN cuando allowedRoles incluye ADMIN', () => {
+    mockAuthValue = {
+      user: createSession('ADMIN'),
+      isAuthenticated: true,
+      isInitializing: false,
+      logout: mockLogout,
+    };
+
+    renderProtected(['ADMIN']);
+
+    expect(screen.getByText('Contenido Protegido')).toBeInTheDocument();
+  });
+
+  it('redirige a /admin cuando un ADMIN intenta acceder a una ruta que no admite ADMIN', () => {
+    mockAuthValue = {
+      user: createSession('ADMIN'),
+      isAuthenticated: true,
+      isInitializing: false,
+      logout: mockLogout,
+    };
+
+    renderProtected(['CLIENT']);
+
+    expect(screen.getByText('Panel de Administración')).toBeInTheDocument();
+    expect(screen.queryByText('Contenido Protegido')).not.toBeInTheDocument();
+  });
+
+  it('redirige a /admin cuando un ADMIN intenta acceder a una ruta protegida general sin allowedRoles', () => {
+    mockAuthValue = {
+      user: createSession('ADMIN'),
+      isAuthenticated: true,
+      isInitializing: false,
+      logout: mockLogout,
+    };
+
+    renderProtected(undefined);
+
+    expect(screen.getByText('Panel de Administración')).toBeInTheDocument();
+    expect(screen.queryByText('Contenido Protegido')).not.toBeInTheDocument();
+  });
+
+  it('muestra aviso de permiso denegado cuando un CLIENT intenta acceder a una ruta solo para ADMIN', () => {
+    mockAuthValue = {
+      user: createSession('CLIENT'),
+      isAuthenticated: true,
+      isInitializing: false,
+      logout: mockLogout,
+    };
+
+    renderProtected(['ADMIN']);
+
+    expect(
+      screen.getByRole('heading', { name: 'No tenés permiso para ver esta página' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Contenido Protegido')).not.toBeInTheDocument();
   });
 });

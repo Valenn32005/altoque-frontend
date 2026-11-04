@@ -32,6 +32,8 @@ import { LoginPage } from './pages/LoginPage';
 import { MiDisponibilidadPage } from './pages/MiDisponibilidadPage';
 import { MyFavoritesPage } from './pages/MyFavoritesPage';
 import { TermsAndConditionsPage } from './pages/TermsAndConditionsPage';
+import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
+import { AdminReportDetailPage } from './pages/admin/AdminReportDetailPage';
 import { AuthProvider } from './context/AuthContext';
 import { ProtectedRoute } from './components/routing/ProtectedRoute';
 import { useAuth } from './hooks/useAuth';
@@ -62,7 +64,7 @@ function NotFoundPage() {
 }
 
 function RootRoute() {
-  const { isAuthenticated, isInitializing } = useAuth();
+  const { user, isAuthenticated, isInitializing } = useAuth();
 
   // Mientras se hidrata la sesión no mostramos la portada pública, para evitar
   // que un usuario autenticado vea el Home antes de ser redirigido.
@@ -79,6 +81,9 @@ function RootRoute() {
   }
 
   if (isAuthenticated) {
+    if (user?.role === 'ADMIN') {
+      return <Navigate to="/admin" replace />;
+    }
     return <Navigate to={DASHBOARD_PATH} replace />;
   }
 
@@ -209,6 +214,22 @@ export function AppRoutes() {
           </ProtectedRoute>
         }
       />
+      <Route
+        path="/admin"
+        element={
+          <ProtectedRoute allowedRoles={['ADMIN']}>
+            <AdminDashboardPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/reportes/:id"
+        element={
+          <ProtectedRoute allowedRoles={['ADMIN']}>
+            <AdminReportDetailPage />
+          </ProtectedRoute>
+        }
+      />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
@@ -218,6 +239,8 @@ function AppLayout() {
   const location = useLocation();
   const { user } = useAuth();
   const isHome = location.pathname === '/' || location.pathname === '/login';
+  const isAdmin =
+    location.pathname === '/admin' || location.pathname.startsWith('/admin/');
   const isDashboard =
     location.pathname === DASHBOARD_PATH ||
     location.pathname.startsWith(`${DASHBOARD_PATH}/`) ||
@@ -225,7 +248,9 @@ function AppLayout() {
     // del dashboard con su layout, sin Header/Footer públicos.
     location.pathname.startsWith('/solicitudes') ||
     location.pathname === '/buscar' ||
+    location.pathname === FAVORITES_PATH ||
     location.pathname === DISPONIBILIDAD_PATH ||
+    location.pathname.startsWith(PROFESSIONAL_QUOTATIONS_PATH) ||
     location.pathname.startsWith(CHAT_PATH);
   const isPortfolio = location.pathname === '/mi-portfolio';
   // Las vistas de perfil propio conservan el Header público, pero el cliente
@@ -236,12 +261,12 @@ function AppLayout() {
   const headerVariant =
     isProfileRoute && user?.role === 'CLIENT' ? 'client' : 'public';
 
-  if (isDashboard || isPortfolio) {
+  if (isDashboard || isPortfolio || isAdmin) {
     return <AppRoutes />;
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-white pb-24 sm:pb-20">
+    <div className="flex min-h-screen flex-col bg-white">
       <Header variant={headerVariant} />
       <main
         className={

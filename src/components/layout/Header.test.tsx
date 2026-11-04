@@ -73,6 +73,7 @@ function renderHeader(
           <Route path="/registro" element={<p>marcador-registro</p>} />
           <Route path="/mi-perfil" element={<p>marcador-mi-perfil</p>} />
           <Route path="/mi-perfil/editar" element={<p>marcador-editar-perfil</p>} />
+          <Route path="/admin" element={<p>marcador-admin</p>} />
         </Routes>
       </AuthProvider>
     </MemoryRouter>,
@@ -418,6 +419,35 @@ describe('Header · autenticado', () => {
       expect(
         screen.queryByRole('menuitem', { name: 'Mis Favoritos' }),
       ).not.toBeInTheDocument();
+    });
+
+    it('para un usuario ADMIN muestra únicamente "Panel de administración" y "Cerrar sesión"', async () => {
+      mockAuthService.getStoredSession.mockReturnValue({
+        ...storedSession,
+        role: 'ADMIN',
+        roles: ['ADMIN'],
+      });
+
+      renderHeader();
+
+      const user = userEvent.setup();
+      await waitFor(() => expect(screen.getByText('Juan Pérez')).toBeInTheDocument());
+      await user.click(screen.getByRole('button', { name: /Menú de Juan Pérez/i }));
+
+      const adminLink = screen.getByRole('menuitem', { name: 'Panel de administración' });
+      expect(adminLink).toBeInTheDocument();
+      expect(adminLink).toHaveAttribute('href', '/admin');
+
+      expect(screen.getByRole('menuitem', { name: 'Cerrar sesión' })).toBeInTheDocument();
+
+      expect(screen.queryByRole('menuitem', { name: 'Mi perfil' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('menuitem', { name: 'Editar perfil' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('menuitem', { name: 'Mis Favoritos' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('menuitem', { name: 'Mis cotizaciones' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('menuitem', { name: /Cambiar a/i })).not.toBeInTheDocument();
+
+      await user.click(adminLink);
+      expect(screen.getByText('marcador-admin')).toBeInTheDocument();
     });
   });
 });

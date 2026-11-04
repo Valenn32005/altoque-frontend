@@ -73,6 +73,10 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
     );
   }
 
+  if (user.role === 'ADMIN' && (!allowedRoles || !allowedRoles.includes('ADMIN'))) {
+    return <Navigate to="/admin" replace />;
+  }
+
   if (allowedRoles && !allowedRoles.includes(user.role)) {
     return (
       <div className="mx-auto my-12 max-w-md rounded-xl border border-brand-line bg-white p-8 text-center shadow-sm">

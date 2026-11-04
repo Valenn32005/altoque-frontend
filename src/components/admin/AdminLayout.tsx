@@ -1,0 +1,91 @@
+import type { ReactNode } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { useAuth } from '../../hooks/useAuth';
+import { LogOut, ShieldAlert, LayoutDashboard } from 'lucide-react';
+
+export interface AdminLayoutProps {
+  children: ReactNode;
+}
+
+export function AdminLayout({ children }: AdminLayoutProps) {
+  const { user, logout } = useAuth();
+  const location = useLocation();
+
+  const isPanelActive =
+    location.pathname === '/admin' || location.pathname.startsWith('/admin/reportes');
+
+  return (
+    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+      {/* Barra superior de administración en slate oscuro */}
+      <div className="bg-slate-900 border-b border-slate-800 text-white shadow-md">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 gap-3">
+            {/* Identidad de marca y título */}
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-800 text-amber-400 border border-slate-700">
+                <ShieldAlert className="h-6 w-6" aria-hidden="true" />
+              </div>
+              <div className="flex flex-col">
+                <Link
+                  to="/admin"
+                  className="font-heading text-lg font-bold tracking-tight text-white hover:text-slate-200 transition-colors"
+                >
+                  AlToque · Administración
+                </Link>
+                <span className="text-xs text-slate-400">
+                  Panel de control y moderación
+                </span>
+              </div>
+            </div>
+
+            {/* Navegación y acciones del administrador */}
+            <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 sm:gap-6">
+              <nav
+                aria-label="Navegación de administración"
+                className="flex items-center gap-2"
+              >
+                <Link
+                  to="/admin"
+                  aria-current={isPanelActive ? 'page' : undefined}
+                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                    isPanelActive
+                      ? 'bg-slate-800 text-white border border-slate-700 shadow-sm'
+                      : 'text-slate-300 hover:bg-slate-800/60 hover:text-white'
+                  }`}
+                >
+                  <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
+                  <span>Panel</span>
+                </Link>
+              </nav>
+
+              <div className="flex items-center gap-3 border-l border-slate-800 pl-3 sm:pl-6">
+                <div className="flex flex-col text-right">
+                  <span className="text-sm font-semibold text-white">
+                    {user?.fullName || 'Administrador'}
+                  </span>
+                  <span className="text-xs text-slate-400">
+                    {user?.email || 'admin@altoque.com'}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => logout()}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-red-950/40 hover:text-red-200 hover:border-red-900 transition-colors focus:outline-none focus:ring-2 focus:ring-red-500"
+                >
+                  <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Cerrar sesión</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Área principal con landmark accesible */}
+      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {children}
+      </main>
+    </div>
+  );
+}

@@ -1,7 +1,18 @@
-import { Heart, RefreshCw, Search } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Heart,
+  Info,
+  RefreshCw,
+  Search,
+  X,
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { useFavoritesList } from '../hooks/useFavoritesList';
 import { FavoriteCard } from '../components/favorites/FavoriteCard';
+import { DASHBOARD_PATH } from '../constants/routes';
 
 export function MyFavoritesPage() {
   const {
@@ -17,150 +28,272 @@ export function MyFavoritesPage() {
     removeFavoriteFromList,
   } = useFavoritesList();
 
+  const [lastRemovedName, setLastRemovedName] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!lastRemovedName) {
+      return;
+    }
+
+    const timeoutId = window.setTimeout(() => setLastRemovedName(null), 8000);
+    return () => window.clearTimeout(timeoutId);
+  }, [lastRemovedName]);
+
+  const handleRemove = async (professionalId: string) => {
+    const professional = items.find((item) => item.id === professionalId);
+    const removed = await removeFavoriteFromList(professionalId);
+
+    if (removed && professional) {
+      setLastRemovedName(professional.fullName);
+    }
+
+    return removed;
+  };
+
+  const favoritesLabel =
+    totalElements === 1 ? '1 profesional' : `${totalElements} profesionales`;
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      {/* Encabezado */}
-      <header className="mb-8">
-        <h1 className="font-heading text-2xl font-bold text-brand-ink sm:text-3xl">
-          Mis Favoritos
-        </h1>
-        <p className="mt-2 text-sm text-brand-muted sm:text-base">
-          Accedé rápidamente a los profesionales que guardaste para tus futuros proyectos y reparaciones.
-        </p>
-      </header>
-
-      {/* Alerta de error global */}
-      {error && (
-        <div
-          role="alert"
-          className="mb-6 flex flex-col items-start justify-between gap-4 rounded-xl border border-red-200 bg-red-50 p-4 sm:flex-row sm:items-center"
-        >
-          <div className="flex items-center gap-3">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-red-100 text-brand-red">
-              !
-            </span>
-            <p className="text-sm font-medium text-red-800">{error}</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => refetch()}
-            className="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-brand-ink shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-blue"
+    <DashboardLayout>
+      <div className="mx-auto w-full max-w-6xl space-y-6">
+        {/* Volver al inicio */}
+        <div>
+          <Link
+            to={DASHBOARD_PATH}
+            className="inline-flex items-center gap-2 text-sm font-semibold text-brand-green transition hover:text-brand-green-dark"
           >
-            <RefreshCw className="h-4 w-4" aria-hidden="true" />
-            Reintentar
-          </button>
+            <ArrowLeft size={18} aria-hidden="true" />
+            Volver al inicio
+          </Link>
         </div>
-      )}
 
-      {/* Estado de carga */}
-      {isLoading && (
-        <div
-          data-testid="favorites-loading-skeleton"
-          className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
-        >
-          {Array.from({ length: 6 }).map((_, index) => (
-            <div
-              key={index}
-              className="animate-pulse rounded-card border border-brand-line bg-white p-5 shadow-sm"
+        {/* Encabezado */}
+        <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <div className="flex items-center gap-3">
+              <h1 className="font-heading text-3xl font-bold tracking-tight text-brand-ink">
+                Favoritos
+              </h1>
+              <span
+                aria-label={`${favoritesLabel} guardados`}
+                className="inline-flex min-w-[2rem] items-center justify-center rounded-full bg-brand-green-tint px-2.5 py-0.5 text-sm font-bold text-brand-green"
+              >
+                {totalElements}
+              </span>
+            </div>
+            <p className="mt-2 text-sm text-brand-muted sm:text-[15px]">
+              Los profesionales que guardaste, a mano para cuando los necesites.
+            </p>
+          </div>
+
+          <Link
+            to="/buscar"
+            className="inline-flex w-fit items-center gap-2 rounded-full border border-brand-green px-5 py-2.5 text-sm font-semibold text-brand-green transition hover:bg-brand-green-tint focus:outline-none focus:ring-2 focus:ring-brand-green focus:ring-offset-2"
+          >
+            <Search size={16} aria-hidden="true" />
+            Buscar profesionales
+          </Link>
+        </header>
+
+        {/* Alerta de error global */}
+        {error && (
+          <div
+            role="alert"
+            className="flex flex-col items-start justify-between gap-4 rounded-xl border border-red-200 bg-red-50 p-4 sm:flex-row sm:items-center"
+          >
+            <div className="flex items-center gap-3">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-red-100 text-sm font-bold text-brand-red">
+                !
+              </span>
+              <p className="text-sm font-medium text-red-800">{error}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => refetch()}
+              className="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-brand-ink shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-blue"
             >
-              <div className="flex items-center gap-3">
-                <div className="h-14 w-14 rounded-full bg-slate-200" />
-                <div className="flex-1 space-y-2">
-                  <div className="h-4 w-3/4 rounded bg-slate-200" />
-                  <div className="h-3 w-1/2 rounded bg-slate-200" />
-                </div>
-              </div>
-              <div className="mt-4 flex gap-2">
-                <div className="h-5 w-16 rounded-full bg-slate-200" />
-                <div className="h-5 w-20 rounded-full bg-slate-200" />
-              </div>
-              <div className="mt-5 border-t border-slate-100 pt-3">
-                <div className="h-4 w-1/3 rounded bg-slate-200" />
+              <RefreshCw className="h-4 w-4" aria-hidden="true" />
+              Reintentar
+            </button>
+          </div>
+        )}
+
+        {/* Aviso de profesional quitado */}
+        {lastRemovedName && (
+          <div
+            role="status"
+            className="flex items-start justify-between gap-4 rounded-xl bg-brand-green-tint px-5 py-4"
+          >
+            <div className="flex items-start gap-3">
+              <CheckCircle2
+                size={20}
+                strokeWidth={1.8}
+                className="mt-0.5 flex-shrink-0 text-brand-green"
+                aria-hidden="true"
+              />
+              <div>
+                <p className="text-sm font-bold text-brand-ink">
+                  Quitaste a {lastRemovedName} de favoritos
+                </p>
+                <p className="mt-0.5 text-[13px] text-brand-muted">
+                  Si cambiás de idea, podés volver a guardarlo desde su perfil.
+                </p>
               </div>
             </div>
-          ))}
-        </div>
-      )}
-
-      {/* Estado vacío */}
-      {!isLoading && items.length === 0 && !error && (
-        <section
-          aria-label="Sin favoritos"
-          className="flex flex-col items-center justify-center rounded-card border border-dashed border-brand-line bg-white px-6 py-16 text-center shadow-sm"
-        >
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-red-tint text-brand-red">
-            <Heart className="h-8 w-8 text-brand-red" aria-hidden="true" />
+            <button
+              type="button"
+              onClick={() => setLastRemovedName(null)}
+              aria-label="Cerrar aviso"
+              className="inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-brand-muted transition hover:bg-white/70 hover:text-brand-ink focus:outline-none focus:ring-2 focus:ring-brand-green"
+            >
+              <X size={17} aria-hidden="true" />
+            </button>
           </div>
-          <h2 className="mt-4 font-heading text-lg font-bold text-brand-ink sm:text-xl">
-            Aún no tenés profesionales guardados en favoritos
-          </h2>
-          <p className="mt-2 max-w-md text-sm text-brand-muted">
-            Explorá el catálogo para encontrar especialistas calificados y guardalos acá para contactarlos fácilmente.
-          </p>
-          <div className="mt-6">
+        )}
+
+        {/* Estado de carga */}
+        {isLoading && (
+          <div
+            data-testid="favorites-loading-skeleton"
+            className="overflow-hidden rounded-card border border-brand-line bg-white shadow-sm"
+          >
+            <div className="flex items-center justify-between px-5 py-5">
+              <div className="h-5 w-48 animate-pulse rounded bg-slate-200" />
+              <div className="h-4 w-24 animate-pulse rounded bg-slate-200" />
+            </div>
+            <div className="divide-y divide-slate-100">
+              {Array.from({ length: 4 }).map((_, index) => (
+                <div key={index} className="flex items-center gap-4 px-5 py-4">
+                  <div className="h-12 w-12 flex-shrink-0 animate-pulse rounded-full bg-slate-200" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-4 w-40 animate-pulse rounded bg-slate-200" />
+                    <div className="h-3 w-28 animate-pulse rounded bg-slate-200" />
+                  </div>
+                  <div className="hidden h-9 w-24 animate-pulse rounded-full bg-slate-200 sm:block" />
+                  <div className="hidden h-9 w-36 animate-pulse rounded-full bg-slate-200 sm:block" />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Estado vacío */}
+        {!isLoading && items.length === 0 && !error && (
+          <section
+            aria-label="Sin favoritos"
+            className="rounded-card border border-brand-line bg-white px-6 py-14 text-center shadow-sm sm:py-16"
+          >
+            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-brand-green-tint">
+              <Heart
+                size={36}
+                strokeWidth={1.5}
+                className="text-brand-green"
+                aria-hidden="true"
+              />
+            </div>
+
+            <h2 className="mt-6 font-heading text-xl font-bold text-brand-ink sm:text-2xl">
+              Todavía no tenés favoritos
+            </h2>
+            <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-brand-muted">
+              Buscá profesionales por oficio y guardá los perfiles que te interesen. La
+              próxima vez los vas a encontrar acá.
+            </p>
+
             <Link
               to="/buscar"
-              className="inline-flex items-center gap-2 rounded-full bg-brand-blue px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-brand-blue-dark focus:outline-none focus:ring-2 focus:ring-brand-blue focus:ring-offset-2"
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-brand-green px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-brand-green-dark focus:outline-none focus:ring-2 focus:ring-brand-green focus:ring-offset-2"
             >
-              <Search className="h-4 w-4" aria-hidden="true" />
+              <Search size={16} aria-hidden="true" />
               Buscar profesionales
             </Link>
-          </div>
-        </section>
-      )}
 
-      {/* Listado de tarjetas de favoritos */}
-      {!isLoading && items.length > 0 && (
-        <>
-          <div className="mb-4 flex items-center justify-between text-sm text-brand-muted">
-            <span>
-              Total de guardados: <strong className="text-brand-ink">{totalElements}</strong>
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {items.map((item) => (
-              <FavoriteCard
-                key={item.id}
-                professional={item}
-                onRemove={removeFavoriteFromList}
-                isRemoving={isRemovingId === item.id}
+            <div className="mx-auto mt-8 flex max-w-xl items-start gap-3 rounded-xl bg-slate-50 px-5 py-4 text-left">
+              <Heart
+                size={20}
+                strokeWidth={1.8}
+                className="mt-0.5 flex-shrink-0 text-brand-green"
+                aria-hidden="true"
               />
-            ))}
-          </div>
+              <div>
+                <p className="text-sm font-semibold text-brand-ink">
+                  ¿Encontraste a alguien para tu próximo trabajo?
+                </p>
+                <p className="mt-0.5 text-[13px] text-brand-muted">
+                  Entrá a su perfil y elegí «Guardar en favoritos».
+                </p>
+              </div>
+            </div>
+          </section>
+        )}
 
-          {/* Controles de paginación */}
-          {totalPages > 1 && (
-            <nav
-              aria-label="Paginación de favoritos"
-              className="mt-8 flex items-center justify-between border-t border-brand-line pt-4"
+        {/* Listado de profesionales guardados */}
+        {!isLoading && items.length > 0 && (
+          <>
+            <section
+              aria-labelledby="saved-professionals-title"
+              className="overflow-hidden rounded-card border border-brand-line bg-white shadow-sm"
             >
-              <button
-                type="button"
-                onClick={() => goToPage(page - 1)}
-                disabled={page <= 0}
-                className="inline-flex items-center rounded-lg border border-brand-line bg-white px-4 py-2 text-sm font-medium text-brand-ink shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                Anterior
-              </button>
+              <div className="flex items-center justify-between gap-3 border-b border-brand-line px-5 py-5">
+                <h2
+                  id="saved-professionals-title"
+                  className="font-heading text-xl font-bold text-brand-ink"
+                >
+                  Profesionales guardados
+                </h2>
+                <span className="text-sm text-brand-muted">{favoritesLabel}</span>
+              </div>
 
-              <span className="text-sm font-medium text-brand-muted">
-                Página {page + 1} de {totalPages}
-              </span>
+              <div className="divide-y divide-brand-line">
+                {items.map((item) => (
+                  <FavoriteCard
+                    key={item.id}
+                    professional={item}
+                    onRemove={handleRemove}
+                    isRemoving={isRemovingId === item.id}
+                  />
+                ))}
+              </div>
+            </section>
 
-              <button
-                type="button"
-                onClick={() => goToPage(page + 1)}
-                disabled={page >= totalPages - 1}
-                className="inline-flex items-center rounded-lg border border-brand-line bg-white px-4 py-2 text-sm font-medium text-brand-ink shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+            <p className="flex items-center gap-2 text-[13px] text-brand-muted">
+              <Info size={15} className="flex-shrink-0" aria-hidden="true" />
+              Podés sumar profesionales desde su perfil con «Guardar en favoritos».
+            </p>
+
+            {/* Controles de paginación */}
+            {totalPages > 1 && (
+              <nav
+                aria-label="Paginación de favoritos"
+                className="flex items-center justify-between border-t border-brand-line pt-4"
               >
-                Siguiente
-              </button>
-            </nav>
-          )}
-        </>
-      )}
-    </div>
+                <button
+                  type="button"
+                  onClick={() => goToPage(page - 1)}
+                  disabled={page <= 0}
+                  className="inline-flex items-center rounded-full border border-brand-line bg-white px-4 py-2 text-sm font-medium text-brand-ink shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Anterior
+                </button>
+
+                <span className="text-sm font-medium text-brand-muted">
+                  Página {page + 1} de {totalPages}
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => goToPage(page + 1)}
+                  disabled={page >= totalPages - 1}
+                  className="inline-flex items-center rounded-full border border-brand-line bg-white px-4 py-2 text-sm font-medium text-brand-ink shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Siguiente
+                </button>
+              </nav>
+            )}
+          </>
+        )}
+      </div>
+    </DashboardLayout>
   );
 }
 

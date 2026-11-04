@@ -17,12 +17,12 @@ function renderFooter() {
 }
 
 describe('Footer', () => {
-  it('se mantiene fijo al pie de la pantalla', () => {
+  it('se renderiza en el flujo del layout sin superponerse al contenido', () => {
     renderFooter();
 
     const footer = screen.getByRole('contentinfo');
-    expect(footer.className).toContain('fixed');
-    expect(footer.className).toContain('bottom-0');
+    expect(footer.className).not.toContain('fixed');
+    expect(footer.className).toContain('flex-shrink-0');
   });
 
   it('renderiza el enlace a Términos y Condiciones con la ruta correcta', () => {

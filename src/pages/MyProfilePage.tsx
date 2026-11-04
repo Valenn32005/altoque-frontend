@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { AlertTriangle } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useMyClientProfile } from '../hooks/useMyClientProfile';
@@ -115,6 +115,10 @@ export function MyProfilePage() {
         </button>
       </div>
     );
+  }
+
+  if (user.role === 'ADMIN') {
+    return <Navigate to="/admin" replace />;
   }
 
   if (user.role === 'CLIENT') {

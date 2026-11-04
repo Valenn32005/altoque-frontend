@@ -2,6 +2,7 @@ import { ArrowLeft, Star } from 'lucide-react';
 import type { RatingSummary, Trade } from '../../types/professional';
 import { toMediaSrc } from '../../utils/mediaUrl';
 import { FavoriteButton } from './FavoriteButton';
+import { ReportUserButton } from '../reports/ReportUserButton';
 
 export interface ProfileHeaderProps {
   professionalId?: string;
@@ -75,10 +76,16 @@ export function ProfileHeader({
 
             <div className="flex items-center gap-2">
               {professionalId && (
-                <FavoriteButton
-                  professionalId={professionalId}
-                  professionalName={fullName}
-                />
+                <>
+                  <FavoriteButton
+                    professionalId={professionalId}
+                    professionalName={fullName}
+                  />
+                  <ReportUserButton
+                    target={{ type: 'professional', professionalId }}
+                    targetFullName={fullName}
+                  />
+                </>
               )}
 
               {onBackClick && (

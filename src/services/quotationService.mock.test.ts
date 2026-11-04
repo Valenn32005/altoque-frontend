@@ -182,6 +182,40 @@ describe('quotationMockService (US 4B)', () => {
     ).resolves.toEqual([]);
   });
 
+  describe('US 08: listForRequest y getServiceRequestQuotations para Cliente', () => {
+    it('retorna las 3 cotizaciones para solicitud 1042 ordenadas por precio asc', async () => {
+      const items = await quotationMockService.listForRequest(1042, {
+        sortBy: 'PRICE_ASC',
+      });
+      expect(items).toHaveLength(3);
+      expect(items[0].professionalName).toBe('Valeria Ortiz');
+      expect(items[0].amount).toBe(178000);
+      expect(items[1].amount).toBe(185000);
+      expect(items[2].amount).toBe(210000);
+    });
+
+    it('ordena cotizaciones por mejor calificacion', async () => {
+      const items = await quotationMockService.listForRequest(1042, {
+        sortBy: 'RATING_DESC',
+      });
+      expect(items[0].averageRating).toBe(4.9);
+      expect(items[1].averageRating).toBe(4.7);
+      expect(items[2].averageRating).toBe(4.4);
+    });
+
+    it('retorna la solicitud contextual completa en getServiceRequestQuotations', async () => {
+      const result = await quotationMockService.getServiceRequestQuotations(1042);
+      expect(result.serviceRequest.id).toBe(1042);
+      expect(result.serviceRequest.title).toBe('Instalación de aire acondicionado split');
+      expect(result.quotations).toHaveLength(3);
+    });
+
+    it('retorna lista vacia para solicitud sin cotizaciones 9999', async () => {
+      const items = await quotationMockService.listForRequest(9999);
+      expect(items).toEqual([]);
+    });
+  });
+
   it('reset limpia las cotizaciones y el escenario', async () => {
     setQuotationMockScenario('success');
     await quotationMockService.submit(2003, payload);

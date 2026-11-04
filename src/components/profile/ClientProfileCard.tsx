@@ -10,12 +10,14 @@ import { ClientActivityMetrics } from './ClientActivityMetrics';
 import { ClientReviewsList } from './ClientReviewsList';
 import type { ClientProfile } from '../../types/clientProfile';
 import { toMediaSrc } from '../../utils/mediaUrl';
+import { ReportUserButton } from '../reports/ReportUserButton';
 
 export interface ClientProfileCardProps {
   profile: ClientProfile;
   isOwnProfile?: boolean;
   onBack?: () => void;
   onEdit?: () => void;
+  viewerRole?: string | null;
 }
 
 function EditButton({ onEdit }: { onEdit?: () => void }) {
@@ -62,6 +64,7 @@ export function ClientProfileCard({
   onBack,
   onEdit,
   isOwnProfile,
+  viewerRole,
 }: ClientProfileCardProps) {
   const [imgError, setImgError] = useState(false);
   const isOwn = isOwnProfile ?? !onBack;
@@ -153,12 +156,20 @@ export function ClientProfileCard({
           </div>
         </div>
       ) : (
-        <ClientProfileHeader
-          fullName={profile.fullName}
-          avatarUrl={profile.avatarUrl}
-          approximateZone={profile.approximateZone}
-          memberSince={profile.memberSince}
-        />
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <ClientProfileHeader
+            fullName={profile.fullName}
+            avatarUrl={profile.avatarUrl}
+            approximateZone={profile.approximateZone}
+            memberSince={profile.memberSince}
+          />
+          <div className="flex-shrink-0 pt-2 sm:pt-0">
+            <ReportUserButton
+              target={{ type: 'client', clientId: profile.clientId }}
+              targetFullName={profile.fullName}
+            />
+          </div>
+        </div>
       )}
 
       {/* Datos personales del cliente (Teléfono y Ubicación) en su propio perfil */}
@@ -199,7 +210,7 @@ export function ClientProfileCard({
       />
 
       {/* Nota informativa exclusiva para vista de Profesionales */}
-      {!isOwn && (
+      {!isOwn && viewerRole !== 'ADMIN' && (
         <div className="rounded-lg border border-blue-100 bg-blue-50/60 p-4 text-xs text-blue-800">
           <p className="font-semibold">Información para Profesionales</p>
           <p className="mt-0.5 text-blue-700">

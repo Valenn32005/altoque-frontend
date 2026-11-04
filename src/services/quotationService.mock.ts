@@ -5,8 +5,10 @@ import type {
   PagedProfessionalQuotationSummary,
   ProfessionalQuotationDetail,
   QuotationResponse,
+  QuotationSortBy,
   QuotationStatus,
   QuotationSummary,
+  ServiceRequestQuotationsResponse,
 } from '../types/quotation';
 import {
   QUOTATION_ERROR_MESSAGES,
@@ -318,29 +320,146 @@ export const quotationMockService: IQuotationMockService = {
 
   async listForRequest(
     requestId: number,
+    params?: {
+      status?: QuotationStatus;
+      sortBy?: QuotationSortBy;
+    },
   ): Promise<readonly QuotationSummary[]> {
     validateRequestId(requestId);
 
-    const quotation = quotations.get(requestId);
-    if (!quotation) {
+    const scenario = getQuotationMockScenario();
+    if (scenario === 'network-error') {
+      throwNetworkError();
+    }
+    if (scenario === 'server-error') {
+      throwServerError();
+    }
+
+    if (requestId === 9999) {
       return [];
     }
 
-    return [
-      {
-        id: quotation.id,
+    let items: QuotationSummary[] = [];
+    const submitted = quotations.get(requestId);
+    if (submitted) {
+      items.push({
+        id: submitted.id,
         professionalId: '00000000-0000-0000-0000-000000000001',
         professionalName: 'Profesional de prueba',
         professionalImageUrl: null,
-        amount: quotation.amount,
-        estimatedMinutes: quotation.estimatedMinutes,
-        note: quotation.note ?? null,
-        distanceKm: quotation.distanceKm,
-        status: quotation.status,
-        createdAt: quotation.createdAt,
-        ...(quotation.status === 'ACCEPTED' ? { conversationId: 1 } : {}),
+        amount: submitted.amount,
+        estimatedMinutes: submitted.estimatedMinutes,
+        note: submitted.note ?? null,
+        distanceKm: submitted.distanceKm,
+        status: submitted.status,
+        createdAt: submitted.createdAt,
+        averageRating: 4.9,
+        totalReviews: 62,
+        ...(submitted.status === 'ACCEPTED' ? { conversationId: 1 } : {}),
+      });
+    } else if (requestId === 1042) {
+      items = [
+        {
+          id: 10421,
+          professionalId: '00000000-0000-0000-0000-000000000001',
+          professionalName: 'Valeria Ortiz',
+          professionalImageUrl: null,
+          amount: 178000,
+          estimatedMinutes: 2880,
+          note: 'Incluye soporte, 3 m de cañería y puesta en marcha. Garantía de 6 meses.',
+          distanceKm: 2.4,
+          status: 'SENT',
+          createdAt: new Date(Date.now() - 1000 * 60 * 60 * 3).toISOString(),
+          averageRating: 4.9,
+          totalReviews: 62,
+        },
+        {
+          id: 10422,
+          professionalId: '00000000-0000-0000-0000-000000000002',
+          professionalName: 'Martín Sosa',
+          professionalImageUrl: null,
+          amount: 185000,
+          estimatedMinutes: 2880,
+          note: 'Materiales incluidos. Puedo ir el jueves a la tarde.',
+          distanceKm: 3.8,
+          status: 'SENT',
+          createdAt: new Date(Date.now() - 1000 * 60 * 60 * 5).toISOString(),
+          averageRating: 4.7,
+          totalReviews: 41,
+        },
+        {
+          id: 10423,
+          professionalId: '00000000-0000-0000-0000-000000000003',
+          professionalName: 'Gabriel Núñez',
+          professionalImageUrl: null,
+          amount: 210000,
+          estimatedMinutes: 1440,
+          note: 'Instalación en el día, con vacío de cañerías y prueba.',
+          distanceKm: 4.5,
+          status: 'SENT',
+          createdAt: new Date(Date.now() - 1000 * 60 * 60 * 8).toISOString(),
+          averageRating: 4.4,
+          totalReviews: 18,
+        },
+      ];
+    }
+
+    if (params?.status) {
+      items = items.filter((q) => q.status === params.status);
+    }
+
+    if (params?.sortBy) {
+      switch (params.sortBy) {
+        case 'PRICE_ASC':
+          items.sort((a, b) => a.amount - b.amount);
+          break;
+        case 'PRICE_DESC':
+          items.sort((a, b) => b.amount - a.amount);
+          break;
+        case 'RATING_DESC':
+          items.sort(
+            (a, b) => (b.averageRating ?? 0) - (a.averageRating ?? 0),
+          );
+          break;
+        case 'TIME_ASC':
+          items.sort((a, b) => a.estimatedMinutes - b.estimatedMinutes);
+          break;
+        case 'DATE_DESC':
+        default:
+          items.sort(
+            (a, b) =>
+              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+          );
+          break;
+      }
+    }
+
+    return items;
+  },
+
+  async getServiceRequestQuotations(
+    requestId: number,
+    params?: {
+      status?: QuotationStatus;
+      sortBy?: QuotationSortBy;
+    },
+  ): Promise<ServiceRequestQuotationsResponse> {
+    const quotationsList = await this.listForRequest(requestId, params);
+
+    return {
+      serviceRequest: {
+        id: requestId,
+        title: 'Instalación de aire acondicionado split',
+        description:
+          'Split 3000 frigorías en dormitorio, segundo piso. Necesito provisión de soporte y cañería.',
+        status: 'OPEN',
+        serviceLocation: 'Palermo, CABA',
+        tradeName: 'Aire acondicionado',
+        availability: 'Jue 5/11 · Tarde',
+        createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 2).toISOString(),
       },
-    ];
+      quotations: quotationsList,
+    };
   },
 
   async listMyQuotations(params?: {

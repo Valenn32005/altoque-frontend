@@ -3,7 +3,7 @@
  * la bandeja reciente y marcaje de lectura (individual o total).
  */
 import { useEffect, useRef, useState } from 'react';
-import { Bell } from 'lucide-react';
+import { Bell, FileText } from 'lucide-react';
 import { useNotifications } from '../../hooks/useNotifications';
 import type { AppNotification } from '../../types/notification';
 
@@ -135,16 +135,34 @@ export function NotificationBell() {
                     data-testid={`notification-item-${notification.id}`}
                     onClick={() => handleClickNotification(notification)}
                     className={`block w-full border-b border-slate-100 px-4 py-3 text-left transition last:border-b-0 hover:bg-slate-50 ${
-                      notification.readAt === null ? 'bg-brand-green-tint/50' : ''
+                      notification.readAt === null ? 'bg-emerald-50/70' : ''
                     }`}
                   >
-                    <p className="text-sm font-semibold text-slate-800">
-                      {notification.title}
-                    </p>
-                    <p className="mt-0.5 text-xs text-slate-600">{notification.message}</p>
-                    <time className="mt-1 block text-[10px] text-slate-400">
-                      {dateFormatter.format(new Date(notification.createdAt))}
-                    </time>
+                    <div className="flex items-start gap-2.5">
+                      {notification.type === 'QUOTATION_RECEIVED' && (
+                        <FileText
+                          className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-700"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <p
+                          className={`text-sm font-semibold ${
+                            notification.readAt === null
+                              ? 'text-emerald-900'
+                              : 'text-slate-800'
+                          }`}
+                        >
+                          {notification.title}
+                        </p>
+                        <p className="mt-0.5 text-xs text-slate-600">
+                          {notification.message}
+                        </p>
+                        <time className="mt-1 block text-[10px] text-slate-400">
+                          {dateFormatter.format(new Date(notification.createdAt))}
+                        </time>
+                      </div>
+                    </div>
                   </button>
                 </li>
               ))}

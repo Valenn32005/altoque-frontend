@@ -338,7 +338,7 @@ describe('MyPortfolioPage', () => {
     const photosDialog = screen.getByRole('dialog', { name: 'Fotos de Trabajo uno' });
 
     const file = new File(['contenido'], 'foto.jpg', { type: 'image/jpeg' });
-    fireEvent.change(within(photosDialog).getByLabelText('Agregar foto al trabajo'), {
+    fireEvent.change(within(photosDialog).getByLabelText('Agregar fotos al trabajo'), {
       target: { files: [file] },
     });
     fireEvent.click(within(photosDialog).getByRole('button', { name: 'Agregar foto' }));

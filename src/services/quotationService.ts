@@ -12,6 +12,7 @@ import type {
   QuotationSortBy,
   QuotationStatus,
   QuotationSummary,
+  RecentClientQuotation,
   ServiceRequestQuotationsResponse,
 } from '../types/quotation';
 import {
@@ -21,6 +22,7 @@ import {
   isQuotationResponse,
   isQuotationSummaryList,
   isServiceRequestQuotationsResponse,
+  normalizeRecentClientQuotations,
   QUOTATION_ERROR_MESSAGES,
   QuotationApiError,
 } from '../types/quotation';
@@ -30,6 +32,8 @@ export const PROFESSIONAL_QUOTATIONS_BASE_PATH =
   '/api/v1/professionals/me/quotations';
 export const CLIENT_QUOTATION_BASE_PATH =
   '/api/v1/clients/me/service-requests';
+export const CLIENT_RECENT_QUOTATIONS_PATH =
+  '/api/v1/clients/me/quotations/recent';
 
 export interface IQuotationService {
   /**
@@ -95,6 +99,14 @@ export interface IQuotationService {
     requestId: number,
     quotationId: number,
   ): Promise<AcceptQuotationResponse>;
+
+  /**
+   * Obtiene las cotizaciones recientes recibidas por el cliente autenticado.
+   * @param limit cantidad máxima opcional
+   */
+  getRecentClientQuotations(
+    limit?: number,
+  ): Promise<readonly RecentClientQuotation[]>;
 }
 
 function mapStatusToCode(statusCode: number): QuotationErrorCode {
@@ -460,6 +472,30 @@ export const quotationRealService: IQuotationService = {
       return response.data;
     } catch (error: unknown) {
       throw mapAcceptError(error);
+    }
+  },
+
+  async getRecentClientQuotations(
+    limit?: number,
+  ): Promise<readonly RecentClientQuotation[]> {
+    try {
+      const params = typeof limit === 'number' && limit > 0 ? { limit } : undefined;
+      const response = await apiClient.get<unknown>(
+        CLIENT_RECENT_QUOTATIONS_PATH,
+        { params },
+      );
+
+      if (!Array.isArray(response.data)) {
+        throw new QuotationApiError(
+          QUOTATION_ERROR_MESSAGES.UNKNOWN,
+          'UNKNOWN',
+          response.status,
+        );
+      }
+
+      return normalizeRecentClientQuotations(response.data);
+    } catch (error: unknown) {
+      throw mapError(error);
     }
   },
 };

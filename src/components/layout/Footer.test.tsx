@@ -40,4 +40,13 @@ describe('Footer', () => {
 
     expect(screen.getByText('marcador-terminos')).toBeInTheDocument();
   });
+
+  it('no incluye la leyenda de datos de ejemplo', () => {
+    renderFooter();
+
+    expect(screen.queryByText(/ejemplo/i)).not.toBeInTheDocument();
+    expect(
+      screen.getByText('AlToque · Del boca a boca a encontrar, al toque, quién te lo resuelve.'),
+    ).toBeInTheDocument();
+  });
 });

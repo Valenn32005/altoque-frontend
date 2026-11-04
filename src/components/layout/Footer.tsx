@@ -7,7 +7,6 @@ export function Footer() {
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-1 px-4 text-center text-xs text-brand-muted sm:flex-row sm:text-left sm:text-sm">
         <p>
           AlToque · Del boca a boca a encontrar, al toque, quién te lo resuelve.
-          {' '}Los perfiles, precios y distancias son de ejemplo.
         </p>
         <Link
           to={TERMS_AND_CONDITIONS_PATH}

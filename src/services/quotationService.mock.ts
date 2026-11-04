@@ -8,6 +8,7 @@ import type {
   QuotationSortBy,
   QuotationStatus,
   QuotationSummary,
+  RecentClientQuotation,
   ServiceRequestQuotationsResponse,
 } from '../types/quotation';
 import {
@@ -544,6 +545,56 @@ export const quotationMockService: IQuotationMockService = {
     }
 
     return { ...found };
+  },
+
+  async getRecentClientQuotations(
+    limit: number = 3,
+  ): Promise<readonly RecentClientQuotation[]> {
+    const scenario = getQuotationMockScenario();
+    if (scenario === 'network-error') {
+      throwNetworkError();
+    }
+    if (scenario === 'server-error') {
+      throwServerError();
+    }
+    if (scenario === 'expired-session') {
+      throwExpiredSession();
+    }
+
+    const mockRecent: RecentClientQuotation[] = [
+      {
+        id: 1,
+        serviceRequestId: 101,
+        serviceRequestTitle: 'Reparación de pérdida bajo mesada',
+        serviceRequestTradeName: 'Plomería',
+        professionalId: 'prof-uuid-1',
+        professionalName: 'Mariano Rodríguez',
+        professionalImageUrl: null,
+        amount: 15000,
+        status: 'SENT',
+        createdAt: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
+        averageRating: 4.8,
+        totalReviews: 12,
+        conversationId: null,
+      },
+      {
+        id: 2,
+        serviceRequestId: 102,
+        serviceRequestTitle: 'Instalación de tomacorrientes',
+        serviceRequestTradeName: 'Electricidad',
+        professionalId: 'prof-uuid-2',
+        professionalName: 'Laura Morales',
+        professionalImageUrl: null,
+        amount: 22000,
+        status: 'ACCEPTED',
+        createdAt: new Date(Date.now() - 1000 * 60 * 120).toISOString(),
+        averageRating: 4.9,
+        totalReviews: 25,
+        conversationId: 55,
+      },
+    ];
+
+    return mockRecent.slice(0, limit);
   },
 
   reset(): void {

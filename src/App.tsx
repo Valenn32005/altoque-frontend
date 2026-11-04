@@ -9,6 +9,7 @@ import {
 } from 'react-router-dom';
 import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
+import { DashboardLayout } from './components/layout/DashboardLayout';
 import { HomePage } from './pages/HomePage';
 import { DashboardPage } from './pages/DashboardPage';
 import { ClientProfilePage } from './pages/ClientProfilePage';
@@ -253,6 +254,13 @@ function AppLayout() {
     location.pathname.startsWith(PROFESSIONAL_QUOTATIONS_PATH) ||
     location.pathname.startsWith(CHAT_PATH);
   const isPortfolio = location.pathname === '/mi-portfolio';
+  const isAuthenticatedProfileScreen = Boolean(user) && (
+    location.pathname === '/mi-perfil' ||
+    location.pathname === '/mi-perfil/editar' ||
+    location.pathname.startsWith('/profesionales/') ||
+    location.pathname.startsWith('/clients/') ||
+    location.pathname.startsWith('/clientes/')
+  );
   // Las vistas de perfil propio conservan el Header público, pero el cliente
   // mantiene su identidad verde también acá (el profesional usa el azul).
   const isProfileRoute =
@@ -263,6 +271,14 @@ function AppLayout() {
 
   if (isDashboard || isPortfolio || isAdmin) {
     return <AppRoutes />;
+  }
+
+  if (isAuthenticatedProfileScreen) {
+    return (
+      <DashboardLayout searchPlaceholder={null}>
+        <AppRoutes />
+      </DashboardLayout>
+    );
   }
 
   return (

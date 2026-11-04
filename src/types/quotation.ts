@@ -88,6 +88,26 @@ export interface ServiceRequestQuotationsResponse {
 }
 
 /**
+ * Resumen de cotización reciente recibida por el Cliente en el Dashboard.
+ * Endpoint: `GET /api/v1/clients/me/quotations/recent?limit={limit}`.
+ */
+export interface RecentClientQuotation {
+  readonly id: number;
+  readonly serviceRequestId: number;
+  readonly serviceRequestTitle: string;
+  readonly serviceRequestTradeName?: string | null;
+  readonly professionalId: string;
+  readonly professionalName: string;
+  readonly professionalImageUrl?: string | null;
+  readonly amount: number;
+  readonly status: 'SENT' | 'ACCEPTED';
+  readonly createdAt: string;
+  readonly averageRating?: number | null;
+  readonly totalReviews?: number;
+  readonly conversationId?: number | null;
+}
+
+/**
  * Resultado de la aceptación de una cotización por el Cliente (US 9).
  * Paridad con `AcceptQuotationResponseDTO` del backend. `conversationId`
  * identifica el chat interno habilitado por la contratación.
@@ -276,6 +296,150 @@ export function isServiceRequestQuotationsResponse(
     typeof sr.description === 'string' &&
     candidate.quotations.every(isQuotationSummary)
   );
+}
+
+export function isRecentClientQuotation(
+  value: unknown,
+): value is RecentClientQuotation {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const candidate = value as Record<string, unknown>;
+  return (
+    isFiniteNumber(candidate.id) &&
+    isFiniteNumber(candidate.serviceRequestId) &&
+    typeof candidate.serviceRequestTitle === 'string' &&
+    (candidate.serviceRequestTradeName === undefined ||
+      candidate.serviceRequestTradeName === null ||
+      typeof candidate.serviceRequestTradeName === 'string') &&
+    typeof candidate.professionalId === 'string' &&
+    candidate.professionalId.trim().length > 0 &&
+    typeof candidate.professionalName === 'string' &&
+    (candidate.professionalImageUrl === undefined ||
+      candidate.professionalImageUrl === null ||
+      typeof candidate.professionalImageUrl === 'string') &&
+    isFiniteNumber(candidate.amount) &&
+    (candidate.status === 'SENT' || candidate.status === 'ACCEPTED') &&
+    typeof candidate.createdAt === 'string' &&
+    (candidate.averageRating === undefined ||
+      candidate.averageRating === null ||
+      isFiniteNumber(candidate.averageRating)) &&
+    (candidate.totalReviews === undefined ||
+      candidate.totalReviews === null ||
+      isFiniteNumber(candidate.totalReviews)) &&
+    (candidate.conversationId === undefined ||
+      candidate.conversationId === null ||
+      isFiniteNumber(candidate.conversationId))
+  );
+}
+
+export function isRecentClientQuotationList(
+  value: unknown,
+): value is readonly RecentClientQuotation[] {
+  return Array.isArray(value) && value.every(isRecentClientQuotation);
+}
+
+/**
+ * Normaliza de forma defensiva un elemento devuelto por GET /api/v1/clients/me/quotations/recent.
+ * Si los campos obligatorios indispensables no están presentes o son inválidos, devuelve null.
+ */
+export function normalizeRecentClientQuotation(
+  raw: unknown,
+): RecentClientQuotation | null {
+  if (typeof raw !== 'object' || raw === null) {
+    return null;
+  }
+
+  const item = raw as Record<string, unknown>;
+  const id = Number(item.id);
+  const serviceRequestId = Number(item.serviceRequestId);
+  const amount = Number(item.amount);
+
+  if (!Number.isFinite(id) || !Number.isFinite(serviceRequestId) || !Number.isFinite(amount)) {
+    return null;
+  }
+
+  const professionalId =
+    typeof item.professionalId === 'string' ? item.professionalId.trim() : '';
+  if (!professionalId) {
+    return null;
+  }
+
+  const professionalName =
+    typeof item.professionalName === 'string' && item.professionalName.trim().length > 0
+      ? item.professionalName.trim()
+      : 'Profesional';
+
+  const serviceRequestTitle =
+    typeof item.serviceRequestTitle === 'string' && item.serviceRequestTitle.trim().length > 0
+      ? item.serviceRequestTitle.trim()
+      : 'Solicitud';
+
+  const statusRaw = typeof item.status === 'string' ? item.status.toUpperCase() : '';
+  const status: 'SENT' | 'ACCEPTED' = statusRaw === 'ACCEPTED' ? 'ACCEPTED' : 'SENT';
+
+  const createdAt = typeof item.createdAt === 'string' && item.createdAt.trim().length > 0
+    ? item.createdAt
+    : new Date().toISOString();
+
+  const serviceRequestTradeName =
+    typeof item.serviceRequestTradeName === 'string' && item.serviceRequestTradeName.trim().length > 0
+      ? item.serviceRequestTradeName.trim()
+      : null;
+
+  const professionalImageUrl =
+    typeof item.professionalImageUrl === 'string' && item.professionalImageUrl.trim().length > 0
+      ? item.professionalImageUrl.trim()
+      : null;
+
+  const averageRating =
+    item.averageRating !== undefined &&
+    item.averageRating !== null &&
+    Number.isFinite(Number(item.averageRating))
+      ? Number(item.averageRating)
+      : null;
+
+  const totalReviews =
+    item.totalReviews !== undefined &&
+    item.totalReviews !== null &&
+    Number.isFinite(Number(item.totalReviews))
+      ? Number(item.totalReviews)
+      : undefined;
+
+  const conversationId =
+    item.conversationId !== undefined &&
+    item.conversationId !== null &&
+    Number.isFinite(Number(item.conversationId))
+      ? Number(item.conversationId)
+      : null;
+
+  return {
+    id,
+    serviceRequestId,
+    serviceRequestTitle,
+    serviceRequestTradeName,
+    professionalId,
+    professionalName,
+    professionalImageUrl,
+    amount,
+    status,
+    createdAt,
+    averageRating,
+    totalReviews,
+    conversationId,
+  };
+}
+
+export function normalizeRecentClientQuotations(
+  raw: unknown,
+): RecentClientQuotation[] {
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+  return raw
+    .map(normalizeRecentClientQuotation)
+    .filter((q): q is RecentClientQuotation => q !== null);
 }
 
 export function isQuotationResponse(value: unknown): value is QuotationResponse {  if (typeof value !== 'object' || value === null) {

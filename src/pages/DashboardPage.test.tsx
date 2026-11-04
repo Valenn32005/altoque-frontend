@@ -1,10 +1,43 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { DashboardPage } from './DashboardPage';
 import { AuthProvider } from '../context/AuthContext';
 import { SESSION_STORAGE_KEY } from '../services/apiClient';
+import { quotationService } from '../services/quotationService';
+import { favoritesService } from '../services/favoritesService';
+import type { RecentClientQuotation, PagedProfessionalQuotationSummary } from '../types/quotation';
+import type { PaginatedFavoritesResponse } from '../types/favorites';
+
+vi.mock('../services/quotationService', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../services/quotationService')>();
+  return {
+    ...actual,
+    quotationService: {
+      ...actual.quotationService,
+      getRecentClientQuotations: vi.fn(),
+      listMyQuotations: vi.fn(),
+    },
+  };
+});
+
+vi.mock('../services/favoritesService', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../services/favoritesService')>();
+  return {
+    ...actual,
+    favoritesService: {
+      ...actual.favoritesService,
+      getFavorites: vi.fn(),
+    },
+  };
+});
+
+const mockGetRecentClientQuotations = vi.mocked(
+  quotationService.getRecentClientQuotations,
+);
+const mockListMyQuotations = vi.mocked(quotationService.listMyQuotations);
+const mockGetFavorites = vi.mocked(favoritesService.getFavorites);
 
 vi.mock('../components/onboarding/OnboardingFlow', () => ({
   OnboardingFlow: ({
@@ -34,6 +67,7 @@ function renderDashboard() {
 
 describe('DashboardPage', () => {
   beforeEach(() => {
+    vi.clearAllMocks();
     localStorage.clear();
     localStorage.setItem(
       SESSION_STORAGE_KEY,
@@ -46,6 +80,26 @@ describe('DashboardPage', () => {
         authenticatedAt: Date.now(),
       }),
     );
+
+    mockGetRecentClientQuotations.mockResolvedValue([]);
+    mockGetFavorites.mockResolvedValue({
+      content: [],
+      pageable: { pageNumber: 0, pageSize: 3 },
+      totalElements: 0,
+      totalPages: 0,
+      last: true,
+      first: true,
+      empty: true,
+    });
+    mockListMyQuotations.mockResolvedValue({
+      content: [],
+      page: 0,
+      size: 3,
+      totalElements: 0,
+      totalPages: 0,
+      isLast: true,
+      hasNext: false,
+    });
   });
 
   it('muestra el layout privado con buscador, notificaciones y las tres tarjetas', async () => {
@@ -60,7 +114,7 @@ describe('DashboardPage', () => {
       screen.getByPlaceholderText('Buscar profesionales por oficio'),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Notificaciones' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Buscar profesionales' })).toHaveAttribute(
+    expect(screen.getAllByRole('link', { name: 'Buscar profesionales' })[0]).toHaveAttribute(
       'href',
       '/buscar',
     );
@@ -188,5 +242,284 @@ describe('DashboardPage', () => {
     await user.click(screen.getByRole('menuitem', { name: 'Cerrar sesión' }));
 
     expect(localStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
+  });
+
+  it('elimina los datos fijos de ejemplo (Laura M., Juan P., Diego P. y la nota de ejemplo)', async () => {
+    renderDashboard();
+
+    await screen.findByRole('heading', { name: 'Trabajos activos' });
+
+    expect(screen.queryByText('Laura M.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Juan P.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Diego P.')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('Pérdida de agua en la cocina · Publicada hoy, a 1,2 km'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/Listas con datos de ejemplo/i),
+    ).not.toBeInTheDocument();
+  });
+
+  it('renderiza cotizaciones recibidas reales con enlaces y formato ARS para cliente', async () => {
+    const mockQuotations: RecentClientQuotation[] = [
+      {
+        id: 11,
+        serviceRequestId: 101,
+        serviceRequestTitle: 'Reparación de caño de agua',
+        serviceRequestTradeName: 'Plomería',
+        professionalId: 'prof-uuid-99',
+        professionalName: 'Martín Pintos',
+        professionalImageUrl: null,
+        amount: 25000,
+        status: 'SENT',
+        createdAt: '2026-11-04T12:00:00Z',
+        averageRating: 4.3333333,
+        totalReviews: 14,
+        conversationId: null,
+      },
+      {
+        id: 12,
+        serviceRequestId: 102,
+        serviceRequestTitle: 'Revisión eléctrica',
+        serviceRequestTradeName: 'Electricidad',
+        professionalId: 'prof-uuid-88',
+        professionalName: 'Lucas Electricista',
+        professionalImageUrl: null,
+        amount: 18000,
+        status: 'SENT',
+        createdAt: '2026-11-04T12:00:00Z',
+        averageRating: null,
+        totalReviews: 0,
+        conversationId: null,
+      },
+    ];
+    mockGetRecentClientQuotations.mockResolvedValueOnce(mockQuotations);
+
+    renderDashboard();
+
+    expect(await screen.findByText('Martín Pintos')).toBeInTheDocument();
+    expect(
+      screen.getByText('Plomería · Reparación de caño de agua'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('$ 25.000')).toBeInTheDocument();
+
+    // Promedio con muchos decimales (4.3333333) se formatea a 1 decimal con coma
+    expect(screen.getByText('4,3')).toBeInTheDocument();
+    const ratingElement = screen.getByRole('img', {
+      name: 'Calificación 4,3 de 5',
+    });
+    expect(ratingElement).toBeInTheDocument();
+    expect(ratingElement).toHaveClass('text-brand-green-dark');
+    // Las 5 estrellas reflejan el redondeo (4 llenas en verde, 1 vacía)
+    const stars = ratingElement.querySelectorAll('svg');
+    expect(stars).toHaveLength(5);
+    expect(stars[0]).toHaveClass('text-brand-green');
+    expect(stars[3]).toHaveClass('text-brand-green');
+    expect(stars[4]).toHaveClass('text-slate-300');
+
+    // La cotización sin calificación no muestra ningún bloque de estrellas
+    expect(screen.getByText('Lucas Electricista')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('img', { name: /Calificación .* Lucas Electricista/i }),
+    ).not.toBeInTheDocument();
+
+    const profileLink = screen.getByRole('link', {
+      name: 'Ver perfil de Martín Pintos',
+    });
+    expect(profileLink).toHaveAttribute('href', '/profesionales/prof-uuid-99');
+    expect(profileLink).toHaveClass('text-brand-green', 'border-brand-green');
+
+    const misSolicitudesLink = screen.getByRole('link', {
+      name: 'Ver mis solicitudes',
+    });
+    expect(misSolicitudesLink).toHaveAttribute('href', '/solicitudes');
+    expect(misSolicitudesLink).toHaveClass('text-brand-green');
+  });
+
+  it('renderiza favoritos reales con estrellas y botón de perfil para cliente', async () => {
+    const mockFavorites: PaginatedFavoritesResponse = {
+      content: [
+        {
+          id: 'fav-prof-1',
+          fullName: 'Valeria Gasista',
+          profileImageUrl: null,
+          trades: [{ id: 1, name: 'Gasista' }],
+          ratingSummary: {
+            averageRating: 4.3333333,
+            totalReviews: 20,
+            hasReviews: true,
+          },
+          zoneCoverage: 'Palermo',
+        },
+        {
+          id: 'fav-prof-2',
+          fullName: 'Esteban SinReviews',
+          profileImageUrl: null,
+          trades: [{ id: 2, name: 'Pintura' }],
+          ratingSummary: {
+            averageRating: null,
+            totalReviews: 0,
+            hasReviews: false,
+          },
+          zoneCoverage: 'Belgrano',
+        },
+      ],
+      pageable: { pageNumber: 0, pageSize: 3 },
+      totalElements: 2,
+      totalPages: 1,
+      last: true,
+      first: true,
+      empty: false,
+    };
+    mockGetFavorites.mockResolvedValueOnce(mockFavorites);
+
+    renderDashboard();
+
+    expect(await screen.findByText('Valeria Gasista')).toBeInTheDocument();
+    expect(screen.getByText('Gasista · Palermo')).toBeInTheDocument();
+
+    // 4.3333333 redondea a 4,3 y a 4 estrellas llenas
+    expect(screen.getByText('4,3')).toBeInTheDocument();
+    const favRating = screen.getByRole('img', {
+      name: 'Calificación 4,3 de 5',
+    });
+    expect(favRating).toBeInTheDocument();
+    expect(favRating).toHaveClass('text-brand-green-dark');
+    const favStars = favRating.querySelectorAll('svg');
+    expect(favStars).toHaveLength(5);
+    expect(favStars[0]).toHaveClass('text-brand-green');
+    expect(favStars[3]).toHaveClass('text-brand-green');
+    expect(favStars[4]).toHaveClass('text-slate-300');
+
+    // Favorito sin calificación no muestra calificación
+    expect(screen.getByText('Esteban SinReviews')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('img', { name: /Calificación .* Esteban SinReviews/i }),
+    ).not.toBeInTheDocument();
+
+    const profileLink = screen.getByRole('link', {
+      name: 'Ver perfil de Valeria Gasista',
+    });
+    expect(profileLink).toHaveAttribute('href', '/profesionales/fav-prof-1');
+    expect(profileLink).toHaveClass('text-brand-green', 'border-brand-green');
+
+    const allFavoritesLink = screen.getByRole('link', {
+      name: 'Ver todos mis favoritos →',
+    });
+    expect(allFavoritesLink).toHaveAttribute('href', '/mis-favoritos');
+    expect(allFavoritesLink).toHaveClass('text-brand-green');
+  });
+
+  it('muestra estados vacíos de cotizaciones y favoritos con enlaces de acción', async () => {
+    renderDashboard();
+
+    const quotesHeading = await screen.findByRole('heading', {
+      name: 'Cotizaciones recibidas',
+    });
+    const quotesSection = quotesHeading.closest('section')!;
+    expect(
+      within(quotesSection).getByText('Todavía no recibiste cotizaciones'),
+    ).toBeInTheDocument();
+    expect(
+      within(quotesSection).getByRole('link', { name: 'Nueva solicitud' }),
+    ).toHaveAttribute('href', '/solicitudes/nueva');
+
+    const favsHeading = screen.getByRole('heading', { name: 'Favoritos' });
+    const favsSection = favsHeading.closest('section')!;
+    expect(
+      within(favsSection).getByText('Todavía no guardaste favoritos'),
+    ).toBeInTheDocument();
+    expect(
+      within(favsSection).getByRole('link', { name: 'Buscar profesionales' }),
+    ).toHaveAttribute('href', '/buscar');
+  });
+
+  it('renderiza cotizaciones enviadas para profesional con badges de estado y enlace', async () => {
+    localStorage.setItem(
+      SESSION_STORAGE_KEY,
+      JSON.stringify({
+        id: 202,
+        fullName: 'Mariano Profesional',
+        email: 'mariano@altoque.com',
+        role: 'PROFESSIONAL',
+        profileCompleted: true,
+        token: 'jwt-token-professional',
+        authenticatedAt: Date.now(),
+      }),
+    );
+
+    const mockSummary: PagedProfessionalQuotationSummary = {
+      content: [
+        {
+          id: 45,
+          amount: 32000,
+          estimatedMinutes: 90,
+          status: 'SENT',
+          createdAt: '2026-11-04T10:00:00Z',
+          serviceRequest: {
+            id: 88,
+            title: 'Reparación de filtración de gas',
+            status: 'IN_QUOTATION',
+          },
+          client: {
+            id: 301,
+            fullName: 'Ana Martínez',
+          },
+        },
+      ],
+      page: 0,
+      size: 3,
+      totalElements: 1,
+      totalPages: 1,
+      isLast: true,
+      hasNext: false,
+    };
+    mockListMyQuotations.mockResolvedValueOnce(mockSummary);
+
+    renderDashboard();
+
+    expect(
+      await screen.findByText('Reparación de filtración de gas'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Cliente: Ana Martínez')).toBeInTheDocument();
+    expect(screen.getByText('Enviada')).toBeInTheDocument();
+    expect(screen.getByText('$ 32.000')).toBeInTheDocument();
+
+    const quoteLink = screen.getByRole('link', {
+      name: 'Ver cotización de Reparación de filtración de gas',
+    });
+    expect(quoteLink).toHaveAttribute('href', '/solicitudes/88');
+    expect(quoteLink).toHaveClass('text-brand-blue', 'border-brand-blue');
+
+    const allQuotesLink = screen.getByRole('link', {
+      name: 'Ver todas mis cotizaciones',
+    });
+    expect(allQuotesLink).toHaveAttribute('href', '/mis-cotizaciones');
+    expect(allQuotesLink).toHaveClass('text-brand-blue');
+  });
+
+  it('permite reintentar si falla la carga de cotizaciones recientes sin romper favoritos', async () => {
+    const user = userEvent.setup();
+    mockGetRecentClientQuotations
+      .mockRejectedValueOnce(new Error('Falla en el servidor'))
+      .mockResolvedValueOnce([]);
+
+    renderDashboard();
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Falla en el servidor');
+
+    // Favoritos sigue disponible y visible
+    expect(screen.getByRole('heading', { name: 'Favoritos' })).toBeInTheDocument();
+
+    const retryButton = screen.getByRole('button', { name: 'Reintentar' });
+    await user.click(retryButton);
+
+    await waitFor(() => {
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+    expect(
+      screen.getByText('Todavía no recibiste cotizaciones'),
+    ).toBeInTheDocument();
   });
 });

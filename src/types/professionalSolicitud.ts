@@ -33,8 +33,8 @@ export interface ProfessionalServiceRequestSummary {
 export interface ProfessionalServiceRequestDetail
   extends ProfessionalServiceRequestSummary {
   /**
-   * Presente por paridad con el DTO del backend.
-   * PROHIBIDO renderizarlo o usarlo en lógica de UI.
+   * Identificador del cliente solicitante.
+   * Permite consultar el perfil del cliente vía GET /api/v1/clients/{clientId}/profile.
    */
   readonly clientId: number;
   readonly availability: string;

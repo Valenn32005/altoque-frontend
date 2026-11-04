@@ -75,7 +75,7 @@ describe('ClientProfileModal', () => {
 
     const dialog = screen.getByRole('dialog');
     expect(dialog).toBeInTheDocument();
-    expect(screen.getByTestId('profile-loading-skeleton')).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: 'Cargando perfil del cliente...' })).toBeInTheDocument();
   });
 
   it('renderiza la información del perfil del solicitante cuando carga exitosamente', () => {

@@ -116,6 +116,20 @@ function renderPage(id: string) {
   );
 }
 
+function renderPageWithHistory(id: string) {
+  return render(
+    <MemoryRouter initialEntries={['/solicitudes', `/profesionales/${id}`]} initialIndex={1}>
+      <AuthProvider>
+        <Routes>
+          <Route path="/profesionales/:id" element={<ProfessionalProfilePage />} />
+          <Route path="/solicitudes" element={<p>Solicitudes anteriores</p>} />
+          <Route path="/" element={<p>Inicio de AlToque</p>} />
+        </Routes>
+      </AuthProvider>
+    </MemoryRouter>,
+  );
+}
+
 describe('ProfessionalProfilePage', () => {
   beforeEach(() => {
     mockAuthUser = null;
@@ -141,6 +155,14 @@ describe('ProfessionalProfilePage', () => {
     expect(screen.getAllByText('4.8').length).toBeGreaterThan(0);
     expect(screen.getByText('Gonzalo P.')).toBeInTheDocument();
     expect(screen.getByAltText('Instalación de caldera dual')).toBeInTheDocument();
+  });
+
+  it('vuelve a la pantalla anterior del historial desde el detalle', async () => {
+    mockedGetProfile.mockResolvedValueOnce(profile);
+    renderPageWithHistory(profile.id);
+    await screen.findByRole('heading', { name: 'Mariano Rodríguez' });
+    fireEvent.click(screen.getByRole('button', { name: 'Volver' }));
+    expect(await screen.findByText('Solicitudes anteriores')).toBeInTheDocument();
   });
 
   it('renderiza la pantalla de profesional no encontrado ante un 404', async () => {

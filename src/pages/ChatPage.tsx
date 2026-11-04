@@ -13,6 +13,10 @@ import { ChatMessageBubble } from '../components/chat/ChatMessageBubble';
 import { ChatThreadHeader } from '../components/chat/ChatThreadHeader';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { useChatConversations, useChatMessages } from '../hooks/useChat';
+import {
+  emitChatOpened,
+  setActiveConversationId,
+} from '../services/realtimeEvents';
 import type { ChatAttachment, ConversationSummary } from '../types/chat';
 
 export function ChatPage() {
@@ -108,6 +112,14 @@ function ConversationThread({
   } = useChatMessages(conversationId);
   const [lightbox, setLightbox] = useState<ChatAttachment | null>(null);
   const listEndRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    setActiveConversationId(conversationId);
+    emitChatOpened(conversationId);
+    return () => {
+      setActiveConversationId(null);
+    };
+  }, [conversationId]);
 
   useEffect(() => {
     listEndRef.current?.scrollIntoView?.({ block: 'end' });

@@ -1,13 +1,14 @@
 /**
  * Hooks del chat interno Cliente–Profesional (US 9, extendido en US 16).
  *
- * Polling ligero: 5 s en la conversación abierta y 30 s en la bandeja.
- * El modo solo lectura se activa cuando el backend responde `CHAT_READ_ONLY`
- * (contratación finalizada o cancelada) y se mantiene durante la sesión de la
- * página.
+ * Los datos iniciales se cargan por REST y los cambios llegan por SSE
+ * (`chatStream`): no hay polling periódico. Al reconectar el stream se
+ * resincroniza el historial y la bandeja para cubrir el intervalo sin
+ * conexión.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { chatService } from '../services/chatService';
+import { subscribeChatStream } from '../services/chatStream';
 import type { ChatMessage, ChatUiError, ConversationSummary } from '../types/chat';
 
 function toUiError(error: unknown): ChatUiError {
@@ -50,6 +51,44 @@ function mergeMessages(
   });
 }
 
+function previewOf(message: ChatMessage): string | null {
+  return message.type === 'IMAGE' ? '[Imagen]' : message.content;
+}
+
+function applyIncomingMessage(
+  current: readonly ConversationSummary[],
+  message: ChatMessage,
+): readonly ConversationSummary[] {
+  let found = false;
+  const updated = current.map((conversation) => {
+    if (conversation.id !== message.conversationId) {
+      return conversation;
+    }
+    found = true;
+    return {
+      ...conversation,
+      lastMessageType: message.type,
+      lastMessagePreview: previewOf(message),
+      lastMessageAt: message.createdAt,
+    };
+  });
+  if (!found) {
+    return current;
+  }
+  return [...updated].sort((first, second) => {
+    if (first.lastMessageAt === second.lastMessageAt) {
+      return second.id - first.id;
+    }
+    if (first.lastMessageAt === null) {
+      return 1;
+    }
+    if (second.lastMessageAt === null) {
+      return -1;
+    }
+    return second.lastMessageAt.localeCompare(first.lastMessageAt);
+  });
+}
+
 export type ChatListStatus = 'idle' | 'loading' | 'success' | 'error';
 
 export interface UseChatConversationsResult {
@@ -58,8 +97,6 @@ export interface UseChatConversationsResult {
   readonly error: ChatUiError | null;
   readonly reload: () => void;
 }
-
-const CONVERSATIONS_POLL_MS = 30_000;
 
 export function useChatConversations(): UseChatConversationsResult {
   const [status, setStatus] = useState<ChatListStatus>('loading');
@@ -94,8 +131,26 @@ export function useChatConversations(): UseChatConversationsResult {
 
   useEffect(() => {
     void load();
-    const interval = window.setInterval(() => void load(), CONVERSATIONS_POLL_MS);
-    return () => window.clearInterval(interval);
+  }, [load]);
+
+  useEffect(() => {
+    return subscribeChatStream((event) => {
+      if (event.type === 'chat-message') {
+        setConversations((current) =>
+          applyIncomingMessage(current, event.payload),
+        );
+      } else if (event.type === 'presence') {
+        setConversations((current) =>
+          current.map((conversation) =>
+            conversation.counterpartUserId === event.payload.userId
+              ? { ...conversation, counterpartOnline: event.payload.online }
+              : conversation,
+          ),
+        );
+      } else if (event.type === 'connected' && event.reconnected) {
+        void load();
+      }
+    });
   }, [load]);
 
   const reload = useCallback((): void => {
@@ -109,7 +164,7 @@ export interface UseChatMessagesResult {
   readonly status: ChatListStatus;
   readonly messages: readonly ChatMessage[];
   readonly error: ChatUiError | null;
-  /** Error del último envío, independiente del polling. */
+  /** Error del último envío, independiente de la carga del historial. */
   readonly sendError: ChatUiError | null;
   readonly isSending: boolean;
   readonly isUploading: boolean;
@@ -119,8 +174,6 @@ export interface UseChatMessagesResult {
   readonly sendImage: (file: File) => Promise<boolean>;
   readonly reload: () => void;
 }
-
-const MESSAGES_POLL_MS = 5_000;
 
 export function useChatMessages(
   conversationId: number | null,
@@ -142,6 +195,30 @@ export function useChatMessages(
     };
   }, []);
 
+  const load = useCallback(async (): Promise<void> => {
+    if (conversationId === null || isLoadingRef.current) {
+      return;
+    }
+    isLoadingRef.current = true;
+    try {
+      const data = await chatService.listMessages(conversationId);
+      if (!mounted.current) {
+        return;
+      }
+      setMessages((current) => mergeMessages(current, data));
+      setError(null);
+      setStatus('success');
+    } catch (cause) {
+      if (!mounted.current) {
+        return;
+      }
+      setError(toUiError(cause));
+      setStatus('error');
+    } finally {
+      isLoadingRef.current = false;
+    }
+  }, [conversationId]);
+
   useEffect(() => {
     setReadOnly(false);
     if (conversationId === null) {
@@ -150,33 +227,24 @@ export function useChatMessages(
       setError(null);
       return;
     }
-    const load = async (): Promise<void> => {
-      if (isLoadingRef.current) {
-        return;
-      }
-      isLoadingRef.current = true;
-      try {
-        const data = await chatService.listMessages(conversationId);
-        if (!mounted.current) {
-          return;
-        }
-        setMessages((current) => mergeMessages(current, data));
-        setError(null);
-        setStatus('success');
-      } catch (cause) {
-        if (!mounted.current) {
-          return;
-        }
-        setError(toUiError(cause));
-        setStatus('error');
-      } finally {
-        isLoadingRef.current = false;
-      }
-    };
     void load();
-    const interval = window.setInterval(() => void load(), MESSAGES_POLL_MS);
-    return () => window.clearInterval(interval);
-  }, [conversationId]);
+  }, [conversationId, load]);
+
+  useEffect(() => {
+    if (conversationId === null) {
+      return;
+    }
+    return subscribeChatStream((event) => {
+      if (
+        event.type === 'chat-message' &&
+        event.payload.conversationId === conversationId
+      ) {
+        setMessages((current) => mergeMessages(current, [event.payload]));
+      } else if (event.type === 'connected' && event.reconnected) {
+        void load();
+      }
+    });
+  }, [conversationId, load]);
 
   const handleSendFailure = useCallback((cause: unknown): void => {
     if (isReadOnlyError(cause)) {
@@ -238,21 +306,8 @@ export function useChatMessages(
   );
 
   const reload = useCallback((): void => {
-    if (conversationId !== null) {
-      void chatService
-        .listMessages(conversationId)
-        .then((data) => {
-          if (mounted.current) {
-            setMessages((current) => mergeMessages(current, data));
-            setError(null);
-            setStatus('success');
-          }
-        })
-        .catch(() => {
-          // El polling reintenta; se mantiene el último estado correcto.
-        });
-    }
-  }, [conversationId]);
+    void load();
+  }, [load]);
 
   return {
     status,

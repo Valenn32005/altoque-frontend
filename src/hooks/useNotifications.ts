@@ -1,9 +1,17 @@
 /**
- * Hook de la bandeja de notificaciones (US 9): polling ligero cada 45s para
- * el badge de la campana y acciones de marcaje de lectura.
+ * Hook de la bandeja de notificaciones (US 9, extendido en US 16).
+ *
+ * La bandeja inicial se carga por REST y las notificaciones nuevas llegan por
+ * SSE. Ya no hay polling: al reconectar el stream se resincroniza la lista.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { notificationService } from '../services/notificationService';
+import { subscribeChatStream } from '../services/chatStream';
+import {
+  emitRealtimeToast,
+  getActiveConversationId,
+  subscribeChatOpened,
+} from '../services/realtimeEvents';
 import type { AppNotification, NotificationUiError } from '../types/notification';
 
 export type NotificationInboxStatus = 'idle' | 'loading' | 'success' | 'error';
@@ -17,8 +25,6 @@ export interface UseNotificationsResult {
   readonly markAllRead: () => Promise<void>;
   readonly refresh: () => void;
 }
-
-const POLL_MS = 45_000;
 
 function toUiError(error: unknown): NotificationUiError {
   if (
@@ -77,8 +83,6 @@ export function useNotifications(enabled: boolean): UseNotificationsResult {
       return;
     }
     void load();
-    const interval = window.setInterval(() => void load(), POLL_MS);
-    return () => window.clearInterval(interval);
   }, [enabled, load]);
 
   const markRead = useCallback(async (notificationId: number): Promise<void> => {
@@ -97,11 +101,88 @@ export function useNotifications(enabled: boolean): UseNotificationsResult {
       setError(null);
     } catch (cause) {
       if (mounted.current) {
-        // No bloquea por un marcaje puntual fallido; el polling reintenta.
+        // No bloquea por un marcaje puntual fallido; la campana reintenta.
         setError(toUiError(cause));
       }
     }
   }, []);
+
+  const markConversationReadLocally = useCallback((conversationId: number): void => {
+    const now = new Date().toISOString();
+    setNotifications((current) =>
+      current.map((notification) =>
+        notification.conversationId === conversationId &&
+        notification.readAt === null
+          ? { ...notification, readAt: now }
+          : notification,
+      ),
+    );
+  }, []);
+
+  const handleIncomingNotification = useCallback(
+    (notification: AppNotification): void => {
+      const isActiveConversation =
+        notification.conversationId !== null &&
+        notification.conversationId === getActiveConversationId();
+
+      if (isActiveConversation) {
+        void markRead(notification.id);
+        return;
+      }
+
+      setNotifications((current) => {
+        const withoutPendingConversation =
+          notification.conversationId === null
+            ? current
+            : current.filter(
+                (item) =>
+                  !(
+                    item.type === 'CHAT_MESSAGE' &&
+                    item.conversationId === notification.conversationId &&
+                    item.readAt === null
+                  ),
+              );
+        return [
+          notification,
+          ...withoutPendingConversation.filter(
+            (item) => item.id !== notification.id,
+          ),
+        ];
+      });
+
+      emitRealtimeToast({
+        title: notification.title,
+        message: notification.message,
+        conversationId: notification.conversationId,
+      });
+    },
+    [markRead],
+  );
+
+  useEffect(() => {
+    if (!enabled) {
+      return;
+    }
+    const unsubscribeStream = subscribeChatStream((event) => {
+      if (event.type === 'notification') {
+        handleIncomingNotification(event.payload);
+      } else if (event.type === 'notifications-read') {
+        markConversationReadLocally(event.payload.conversationId);
+      } else if (event.type === 'connected' && event.reconnected) {
+        void load();
+      }
+    });
+    const unsubscribeOpened = subscribeChatOpened(markConversationReadLocally);
+    return () => {
+      unsubscribeStream();
+      unsubscribeOpened();
+    };
+  }, [
+    enabled,
+    handleIncomingNotification,
+    load,
+    markConversationReadLocally,
+  ]);
 
   const markAllRead = useCallback(async (): Promise<void> => {
     try {

@@ -4,7 +4,7 @@
  */
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthProvider } from '../../context/AuthContext';
 import { notificationService } from '../../services/notificationService';
@@ -29,15 +29,24 @@ const notification: AppNotification = {
   message: 'Cliente Secreto aceptó tu cotización.',
   quotationId: 5,
   serviceRequestId: 11,
+  conversationId: null,
   readAt: null,
   createdAt: '2026-10-30T21:00:04Z',
 };
+
+function LocationDisplay() {
+  const location = useLocation();
+  return (
+    <div data-testid="location">{`${location.pathname}${location.search}`}</div>
+  );
+}
 
 function renderBell() {
   return render(
     <MemoryRouter>
       <AuthProvider>
         <NotificationBell />
+        <LocationDisplay />
       </AuthProvider>
     </MemoryRouter>,
   );
@@ -98,6 +107,36 @@ describe('NotificationBell (US 9)', () => {
     await waitFor(() => {
       expect(mockedService.markRead).toHaveBeenCalledWith(27);
     });
+  });
+
+  it('al hacer clic en una notificación de chat navega a la conversación', async () => {
+    const chatNotification: AppNotification = {
+      ...notification,
+      id: 28,
+      type: 'CHAT_MESSAGE',
+      title: 'Nuevo mensaje de Profesional Contratado',
+      message: 'Llego en 10 minutos.',
+      quotationId: null,
+      conversationId: 15,
+    };
+    mockedService.list.mockResolvedValue([chatNotification]);
+    mockedService.markRead.mockResolvedValue({
+      ...chatNotification,
+      readAt: '2026-10-30T21:10:00Z',
+    });
+
+    renderBell();
+    await userEvent.click(await screen.findByTestId('notification-bell-button'));
+    await userEvent.click(
+      await screen.findByTestId(`notification-item-${chatNotification.id}`),
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('location')).toHaveTextContent(
+        '/chat?conversation=15',
+      );
+    });
+    expect(mockedService.markRead).toHaveBeenCalledWith(28);
   });
 
   it('marcar todas como leídas oculta el badge', async () => {

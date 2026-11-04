@@ -3,7 +3,9 @@
  * la bandeja reciente y marcaje de lectura (individual o total).
  */
 import { useEffect, useRef, useState } from 'react';
-import { Bell, FileText } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Bell, FileText, MessageCircle } from 'lucide-react';
+import { chatConversationPath } from '../../constants/routes';
 import { useNotifications } from '../../hooks/useNotifications';
 import type { AppNotification } from '../../types/notification';
 
@@ -24,6 +26,7 @@ export function NotificationBell() {
   } = useNotifications(true);
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (!isOpen) {
@@ -58,6 +61,10 @@ export function NotificationBell() {
   const handleClickNotification = (notification: AppNotification) => {
     if (notification.readAt === null) {
       void markRead(notification.id);
+    }
+    setIsOpen(false);
+    if (notification.conversationId !== null) {
+      navigate(chatConversationPath(notification.conversationId));
     }
   };
 
@@ -142,6 +149,12 @@ export function NotificationBell() {
                       {notification.type === 'QUOTATION_RECEIVED' && (
                         <FileText
                           className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-700"
+                          aria-hidden="true"
+                        />
+                      )}
+                      {notification.type === 'CHAT_MESSAGE' && (
+                        <MessageCircle
+                          className="mt-0.5 h-4 w-4 flex-shrink-0 text-brand-green"
                           aria-hidden="true"
                         />
                       )}

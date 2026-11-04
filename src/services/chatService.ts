@@ -24,7 +24,6 @@ import type { ApiErrorResponse } from '../types/clientProfile';
 import { validateChatImage } from '../utils/chatValidation';
 
 export const CHAT_BASE_PATH = '/api/v1/chat/conversations';
-export const CHAT_PRESENCE_PATH = '/api/v1/chat/presence';
 
 const MAX_MESSAGE_LENGTH = 2000;
 const IMAGE_UPLOAD_TIMEOUT_MS = 60000;
@@ -153,8 +152,6 @@ export interface IChatService {
   listMessages(conversationId: number): Promise<readonly ChatMessage[]>;
   sendMessage(conversationId: number, content: string): Promise<ChatMessage>;
   sendImage(conversationId: number, file: File): Promise<ChatMessage>;
-  /** Heartbeat de presencia (US 16); el error no debe romper la UI. */
-  sendPresencePing(): Promise<void>;
 }
 
 export const chatRealService: IChatService = {
@@ -242,13 +239,6 @@ export const chatRealService: IChatService = {
     }
   },
 
-  async sendPresencePing(): Promise<void> {
-    try {
-      await apiClient.post(CHAT_PRESENCE_PATH);
-    } catch (error: unknown) {
-      throw mapError(error);
-    }
-  },
 };
 
 export const chatService: IChatService =

@@ -275,10 +275,6 @@ export const chatMockService = {
     return appendMessage(conversation, message);
   },
 
-  async sendPresencePing(): Promise<void> {
-    // Sin backend no hay presencia real: el mock no hace nada.
-  },
-
   async sendImage(conversationId: number, file: File): Promise<ChatMessage> {
     const conversation = assertWritable(conversationId);
     const validation = validateChatImage(file);

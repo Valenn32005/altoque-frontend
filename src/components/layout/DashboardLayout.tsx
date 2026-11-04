@@ -21,8 +21,13 @@ import {
   PROFESSIONAL_SOLICITUDES_PATH,
 } from '../../constants/routes';
 import { useAuth } from '../../hooks/useAuth';
-import { usePresenceHeartbeat } from '../../hooks/usePresenceHeartbeat';
+import { useChatStreamStatus } from '../../hooks/useChatStreamStatus';
 import { useProfessionalLocationSync } from '../../hooks/useProfessionalLocationSync';
+import {
+  connectChatStream,
+  disconnectChatStream,
+} from '../../services/chatStream';
+import { RealtimeToasts } from '../ui/RealtimeToasts';
 import { Footer } from './Footer';
 import { NotificationBell } from './NotificationBell';
 import { toMediaSrc } from '../../utils/mediaUrl';
@@ -62,12 +67,46 @@ function ProfessionalLocationSync() {
 }
 
 /**
- * US 16: mantiene actualizada la última actividad del usuario para que la
- * contraparte pueda ver su presencia en el chat.
+ * US 16: abre el canal SSE del chat mientras hay sesión activa. La conexión
+ * reemplaza al heartbeat de presencia y alimenta mensajes, notificaciones y
+ * presencia en tiempo real.
  */
-function PresenceHeartbeat() {
-  usePresenceHeartbeat();
+function RealtimeChatBridge() {
+  const { isAuthenticated } = useAuth();
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      return;
+    }
+    connectChatStream();
+    return () => {
+      disconnectChatStream();
+    };
+  }, [isAuthenticated]);
+
   return null;
+}
+
+/**
+ * US 16: aviso discreto cuando el canal en tiempo real se cayó y se está
+ * reconectando (no hay polling de respaldo).
+ */
+function RealtimeStatusBanner() {
+  const status = useChatStreamStatus();
+
+  if (status !== 'disconnected') {
+    return null;
+  }
+
+  return (
+    <div
+      role="status"
+      data-testid="chat-stream-status"
+      className="flex-shrink-0 border-b border-amber-200 bg-amber-50 px-4 py-1.5 text-center text-xs font-medium text-amber-800"
+    >
+      Reconectando el chat en tiempo real…
+    </div>
+  );
 }
 
 /**
@@ -175,7 +214,8 @@ export function DashboardLayout({
   return (
     <div className="flex h-screen overflow-hidden bg-brand-ice text-brand-ink">
       {isProfessional && <ProfessionalLocationSync />}
-      <PresenceHeartbeat />
+      <RealtimeChatBridge />
+      <RealtimeToasts />
       <aside
         className={`z-10 flex w-16 flex-shrink-0 flex-col items-center justify-between py-4 ${sidebarTheme}`}
       >
@@ -400,6 +440,7 @@ export function DashboardLayout({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <RealtimeStatusBanner />
         <header className="flex h-16 flex-shrink-0 items-center justify-between border-b border-brand-line bg-white px-4 sm:px-6">
           <div
             className={`flex flex-1 items-center gap-3 sm:gap-4 ${

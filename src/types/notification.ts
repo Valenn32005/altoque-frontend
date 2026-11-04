@@ -8,7 +8,8 @@ import type { ApiErrorResponse } from './clientProfile';
 export type NotificationType =
   | 'QUOTATION_RECEIVED'
   | 'QUOTATION_ACCEPTED'
-  | 'QUOTATION_REJECTED';
+  | 'QUOTATION_REJECTED'
+  | 'CHAT_MESSAGE';
 
 export interface AppNotification {
   readonly id: number;
@@ -17,6 +18,8 @@ export interface AppNotification {
   readonly message: string;
   readonly quotationId: number | null;
   readonly serviceRequestId: number | null;
+  /** Conversación de chat asociada (US 16), si corresponde. */
+  readonly conversationId: number | null;
   readonly readAt: string | null;
   readonly createdAt: string;
 }
@@ -69,6 +72,8 @@ export function isAppNotification(value: unknown): value is AppNotification {
     (candidate.quotationId === null || typeof candidate.quotationId === 'number') &&
     (candidate.serviceRequestId === null ||
       typeof candidate.serviceRequestId === 'number') &&
+    (candidate.conversationId === null ||
+      typeof candidate.conversationId === 'number') &&
     (candidate.readAt === null || typeof candidate.readAt === 'string') &&
     typeof candidate.createdAt === 'string'
   );

@@ -159,6 +159,22 @@ Proyecto único (SPA React): `src/` en la raíz del repositorio. Tests junto al 
 - [x] T045 Frontend: estado "chat no disponible" en "Presupuestos recibidos" y botón Chat bloqueado (`client-quotation-chat-locked`).
 - [x] T046 Tests de la iteración (adjuntos múltiples, ubicación, presencia, panel bloqueado) y validación `typecheck` + `lint` + `test` + `build`.
 
+## Phase 9: Tiempo real con SSE y notificaciones (US 16 — iteración de tiempo real)
+
+> Reemplaza el polling y el heartbeat de la Fase 8. La entrega sigue siendo REST; el servidor notifica por SSE.
+
+- [x] T047 Backend: `ChatStreamService`/`ChatStreamServiceImpl` con registro en memoria de `SseEmitter`, heartbeat cada 20 s y broadcast de presencia al conectar/desconectar.
+- [x] T048 Backend: `GET /api/v1/chat/stream` (`ChatStreamController`, `text/event-stream`) y JWT por query param `token` en `JwtAuthenticationFilter`.
+- [x] T049 Backend: notificaciones `CHAT_MESSAGE` (`V123__chat_notifications.sql`, `conversation_id`, `NotificationRepository`, `NotificationMapper`, `NotificationInboxServiceImpl`) con una pendiente por conversación.
+- [x] T050 Backend: `ChatSendResult` y push SSE de `chat-message`/`notification` al enviar; `notifications-read` al abrir el historial. Tests de stream, seguridad, filtro JWT y notificaciones.
+- [x] T051 Frontend: `src/services/chatStream.ts` (singleton `EventSource`, backoff, guards de eventos) y `useChatStreamStatus`.
+- [x] T052 Frontend: `RealtimeChatBridge` y aviso de reconexión en `DashboardLayout`; `useChat` sin polling con resync al reconectar.
+- [x] T053 Frontend: `useNotifications` por SSE, deduplicación por conversación, marcaje de lectura y toasts in-app (`RealtimeToasts`).
+- [x] T054 Frontend: campana con ícono `MessageCircle` y navegación a `/chat?conversation=id`; `ChatPage` publica conversación activa y `chat-opened`.
+- [x] T055 Frontend: eliminar `usePresenceHeartbeat` y `sendPresencePing` (la presencia surge de la conexión SSE).
+- [x] T056 Infra/docs: `nginx.conf`/`nginx.conf.template` con `location = /api/v1/chat/stream` (sin access log ni buffering), README y contrato actualizados.
+- [x] T057 Tests y validación final: `chatStream.test.ts`, `useChat.test.ts`, `useNotifications.test.ts`, `RealtimeToasts.test.tsx`, `NotificationBell.test.tsx`, `DashboardLayout.test.tsx`; `typecheck` + `lint` + `test` + `build`.
+
 ---
 
 ## Dependencies & Execution Order

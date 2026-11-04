@@ -13,9 +13,6 @@ export interface IChatService {
   sendMessage(conversationId: number, content: string): Promise<ChatMessage>;
 
   sendImage(conversationId: number, file: File): Promise<ChatMessage>;
-
-  /** Heartbeat de presencia (US 16); los errores no deben romper la UI. */
-  sendPresencePing(): Promise<void>;
 }
 ```
 
@@ -25,7 +22,6 @@ export interface IChatService {
 | `listMessages` | `GET /api/v1/chat/conversations/{id}/messages` | — | `ChatMessage[]` (ascendente; marca leídos) |
 | `sendMessage` | `POST /api/v1/chat/conversations/{id}/messages` | `{ content: string }` (trim, 1–2000) | `ChatMessage` (`type=TEXT`) |
 | `sendImage` | `POST /api/v1/chat/conversations/{id}/messages/images` | `multipart/form-data` con `file` | `ChatMessage` (`type=IMAGE`, `attachment`) |
-| `sendPresencePing` | `POST /api/v1/chat/presence` | — | `204 No Content` |
 
 ### 1.1 Validaciones previas en el servicio
 
@@ -33,7 +29,6 @@ export interface IChatService {
 - `content`: trim; vacío → `VALIDATION_ERROR`; > 2000 → `VALIDATION_ERROR`.
 - `file`: delega en `validateChatImage`; inválida → `ChatApiError` con el código correspondiente (`VALIDATION_ERROR` para archivo vacío/formato, `IMAGE_TOO_LARGE` para tamaño). No se realiza la petición.
 - `sendImage` usa `headers: { 'Content-Type': 'multipart/form-data' }` y `timeout: 60000`.
-- `sendPresencePing` no valida nada: es un heartbeat auxiliar que se dispara cada 30 s mientras hay sesión activa (`usePresenceHeartbeat`).
 
 ### 1.2 Mapeo de respuestas HTTP
 
@@ -61,6 +56,13 @@ export const chatService: IChatService =
     : chatRealService;
 ```
 
+### 1.4 Canal SSE (`src/services/chatStream.ts`)
+
+- `connectChatStream()` abre `EventSource` contra `${VITE_API_BASE_URL}/api/v1/chat/stream?token=<jwt>` (el navegador no permite headers en SSE); `disconnectChatStream()` cierra el canal y detiene las reconexiones.
+- Eventos recibidos: `chat-message` (`ChatMessage`), `notification` (`AppNotification`), `notifications-read` (`{ conversationId }`) y `presence` (`{ userId, online }`). El heartbeat del servidor llega como comentario `ping`.
+- `subscribeChatStream(listener)` devuelve la función de baja. El evento `connected` incluye `reconnected` para que `useChat`/`useNotifications` resincronicen por REST tras una caída.
+- Reconexión con backoff exponencial (1 s → 30 s). No hay polling de respaldo.
+
 ## 2. Contrato del mock (`src/services/chatService.mock.ts`)
 
 - Mantiene estado en memoria: conversaciones, mensajes y un flag de escritura por conversación.
@@ -73,7 +75,7 @@ export const chatService: IChatService =
 
 ### 3.0 `ConversationSummary`
 
-Se agrega `counterpartOnline: boolean` (actividad de la contraparte en los últimos 60 s) para el chip de presencia.
+Se agrega `counterpartOnline: boolean`, actualizado por los eventos `presence` del canal SSE, para el chip de presencia.
 
 ### 3.0b Adjuntos múltiples y ubicación
 
@@ -124,12 +126,16 @@ Se agrega `counterpartOnline: boolean` (actividad de la contraparte en los últi
 
 - `DashboardLayout` agrega `<Link to={CHAT_PATH} aria-label="Chats" title="Chats">` con icono `MessageCircle`, visible para `CLIENT` y `PROFESSIONAL`, resaltado cuando `location.pathname.startsWith(CHAT_PATH)`.
 - Se mantienen los enlaces existentes desde `ClientQuotationCard` y `QuotationSentIndicator` hacia `chatConversationPath(conversationId)`.
+- `NotificationBell` muestra `CHAT_MESSAGE` con icono `MessageCircle` y navega a `chatConversationPath(conversationId)`; `RealtimeToasts` (`data-testid="realtime-toast"`) permite abrir la conversación desde el toast.
 
 ## 4. Matriz de pruebas (contrato de verificación)
 
 | Artefacto | Casos mínimos |
 | --- | --- |
 | `chatService.test.ts` | listado OK/404/401; historial; texto OK/400/409; imagen multipart OK/413/415; red; selección mock |
-| `useChat.test.ts` | polling 5 s/30 s, merge sin duplicados, `sendImage`, `readOnly` tras 409, borrador conservado |
+| `chatStream.test.ts` | URL con token, parsing de eventos, payload inválido, reconexión con backoff, cierre manual |
+| `useChat.test.ts` | carga REST, merge sin duplicados, `sendImage`, `readOnly` tras 409, eventos SSE y resync al reconectar |
+| `useNotifications.test.ts` | carga, notificación entrante + toast, deduplicación por conversación, lectura activa/`chat-opened`, resync |
+| `RealtimeToasts.test.tsx` | render, auto-cierre, descarte y navegación |
 | `ChatPage.test.tsx` | lista, vacío, error+reintento, envío texto, render imagen, lightbox, link, validación formato/tamaño, solo lectura |
 | `DashboardLayout.test.tsx` | ítem Chats visible/activo por rol |

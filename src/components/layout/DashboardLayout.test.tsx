@@ -6,6 +6,11 @@ import { DashboardLayout } from './DashboardLayout';
 import { AuthProvider } from '../../context/AuthContext';
 import { authService } from '../../services/authService';
 import {
+  connectChatStream,
+  disconnectChatStream,
+} from '../../services/chatStream';
+import { useChatStreamStatus } from '../../hooks/useChatStreamStatus';
+import {
   PROFESSIONAL_SOLICITUDES_PATH,
   TERMS_AND_CONDITIONS_PATH,
 } from '../../constants/routes';
@@ -23,6 +28,19 @@ vi.mock('../../services/authService', async (importOriginal) => {
     },
   };
 });
+
+vi.mock('../../services/chatStream', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../services/chatStream')>();
+  return {
+    ...actual,
+    connectChatStream: vi.fn(),
+    disconnectChatStream: vi.fn(),
+  };
+});
+
+vi.mock('../../hooks/useChatStreamStatus', () => ({
+  useChatStreamStatus: vi.fn(),
+}));
 
 const mockAuthService = authService as unknown as {
   getStoredSession: ReturnType<typeof vi.fn>;
@@ -325,6 +343,7 @@ describe('DashboardLayout — conmutación de rol dual en el menú del sidebar',
 describe('DashboardLayout — chat interno (US 16)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(useChatStreamStatus).mockReturnValue(null);
     mockAuthService.getStoredSession.mockReturnValue({
       id: 101,
       fullName: 'Carlos Gómez',
@@ -358,5 +377,21 @@ describe('DashboardLayout — chat interno (US 16)', () => {
 
     const chatLink = screen.getByRole('link', { name: 'Chats' });
     expect(chatLink).toHaveAttribute('href', '/chat');
+  });
+
+  it('abre el canal SSE al autenticarse y lo cierra al desmontar', () => {
+    const { unmount } = renderLayout();
+
+    expect(vi.mocked(connectChatStream)).toHaveBeenCalledTimes(1);
+    unmount();
+    expect(vi.mocked(disconnectChatStream)).toHaveBeenCalled();
+  });
+
+  it('muestra el aviso de reconexión cuando el stream se corta', () => {
+    vi.mocked(useChatStreamStatus).mockReturnValue('disconnected');
+
+    renderLayout();
+
+    expect(screen.getByTestId('chat-stream-status')).toBeInTheDocument();
   });
 });

@@ -24,7 +24,6 @@ vi.mock('../services/chatService', () => ({
     listMessages: vi.fn(),
     sendMessage: vi.fn(),
     sendImage: vi.fn(),
-    sendPresencePing: vi.fn().mockResolvedValue(undefined),
   },
 }));
 
@@ -33,7 +32,6 @@ const mockedChatService = chatService as unknown as {
   listMessages: ReturnType<typeof vi.fn>;
   sendMessage: ReturnType<typeof vi.fn>;
   sendImage: ReturnType<typeof vi.fn>;
-  sendPresencePing: ReturnType<typeof vi.fn>;
 };
 
 const conversation: ConversationSummary = {

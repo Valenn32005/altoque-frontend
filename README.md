@@ -169,8 +169,9 @@ El chat entre Cliente y Profesional se habilita únicamente con una cotización 
 1. **Acceso**: el ítem "Chats" del sidebar (`src/components/layout/DashboardLayout.tsx`) lleva a `/chat`; la conversación aceptada también se alcanza desde el detalle/carta de cotización (`conversationId`). La vista usa dos paneles (bandeja + hilo) en desktop y un panel único en mobile.
 2. **Envío de texto**: `POST /api/v1/chat/conversations/{id}/messages` (1–2000 caracteres). Indicaciones de ubicación y links de mapas viajan como texto desde el panel "Compartir ubicación".
 3. **Adjuntos**: `POST /api/v1/chat/conversations/{id}/messages/images` (multipart, `file`). Solo `.jpg`/`.jpeg`/`.png`, máximo 5 MB por archivo. El panel "Adjuntar foto" permite seleccionar varias imágenes: cada una válida se envía como mensaje propio y los archivos inválidos (PDF o >5 MB) se marcan en su fila. Validación en cliente (`src/utils/chatValidation.ts`) y errores 413/415 del backend reflejados en UI.
-4. **Tiempo real y presencia**: polling del historial (5 s en thread) y de la bandeja (30 s). Mientras hay sesión activa se envía `POST /api/v1/chat/presence` cada 30 s (heartbeat); la cabecera del hilo muestra "En línea" o "Desconectado" según `counterpartOnline` (actividad en los últimos 60 s).
-5. **Solo lectura**: ante 409 (`CHAT_READ_ONLY`) se muestra el aviso y se deshabilitan envíos.
+4. **Tiempo real (SSE)**: con sesión activa se abre `GET /api/v1/chat/stream` (`text/event-stream`, JWT por query param `token`). El servidor emite `chat-message`, `notification`, `notifications-read` y `presence`; no hay polling. Si la conexión se corta, `src/services/chatStream.ts` reconecta con backoff y los hooks resincronizan historial y bandeja. La cabecera del hilo muestra "En línea"/"Desconectado" según la presencia transmitida por el stream.
+5. **Notificaciones de chat**: cada mensaje recibido genera una notificación `CHAT_MESSAGE` (una pendiente por conversación hasta leerla). La campana la lista y un toast in-app permite abrir la conversación; al abrir el chat se marcan leídas.
+6. **Solo lectura**: ante 409 (`CHAT_READ_ONLY`) se muestra el aviso y se deshabilitan envíos.
 
 Con `VITE_ENABLE_MOCK_API=true` el servicio de chat usa la implementación en memoria (`src/services/chatService.mock.ts`).
 

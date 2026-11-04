@@ -326,24 +326,6 @@ describe('chatRealService (US 16)', () => {
   });
 });
 
-describe('sendPresencePing', () => {
-  it('registra actividad en el endpoint de presencia', async () => {
-    mockedPost.mockResolvedValue({ status: 204, data: undefined });
-
-    await chatRealService.sendPresencePing();
-
-    expect(mockedPost).toHaveBeenCalledWith('/api/v1/chat/presence');
-  });
-
-  it('propaga la caída de red como NETWORK_ERROR', async () => {
-    mockedPost.mockRejectedValue(createAxiosError());
-
-    await expect(chatRealService.sendPresencePing()).rejects.toMatchObject({
-      code: 'NETWORK_ERROR',
-    });
-  });
-});
-
 describe('selección de chatService', () => {
   afterEach(() => {
     vi.unstubAllEnvs();

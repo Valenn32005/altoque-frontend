@@ -341,7 +341,7 @@ describe('MyPortfolioPage', () => {
     fireEvent.change(within(photosDialog).getByLabelText('Agregar fotos al trabajo'), {
       target: { files: [file] },
     });
-    fireEvent.click(within(photosDialog).getByRole('button', { name: 'Agregar foto' }));
+    fireEvent.click(within(photosDialog).getByRole('button', { name: 'Agregar 1 foto' }));
 
     await waitFor(() =>
       expect(result.addPhoto).toHaveBeenCalledWith(works[0].id, { file }),

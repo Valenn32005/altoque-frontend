@@ -18,7 +18,7 @@ export interface UseCancelSolicitudResult {
   readonly error: ServiceRequestUiError | null;
   readonly cancelled: ServiceRequest | null;
   /** Devuelve true si la baja se confirmó correctamente. */
-  readonly cancel: (requestId: number, reason: ServiceRequestCancelReason) => Promise<boolean>;
+  readonly cancel: (requestId: number, reason: ServiceRequestCancelReason, otherReason?: string) => Promise<boolean>;
 }
 
 function toUiError(error: unknown): ServiceRequestUiError {
@@ -38,7 +38,7 @@ export function useCancelSolicitud(): UseCancelSolicitudResult {
   const isSubmittingRef = useRef(false);
 
   const cancel = useCallback(
-    async (requestId: number, reason: ServiceRequestCancelReason): Promise<boolean> => {
+    async (requestId: number, reason: ServiceRequestCancelReason, otherReason?: string): Promise<boolean> => {
       if (isSubmittingRef.current) {
         return false;
       }
@@ -48,7 +48,9 @@ export function useCancelSolicitud(): UseCancelSolicitudResult {
       setError(null);
 
       try {
-        const result = await solicitudService.cancel(requestId, reason);
+        const result = otherReason === undefined
+          ? await solicitudService.cancel(requestId, reason)
+          : await solicitudService.cancel(requestId, reason, otherReason);
         setCancelled(result);
         setStatus('success');
         return true;

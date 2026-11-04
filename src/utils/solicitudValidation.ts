@@ -9,8 +9,8 @@ export const MAX_LOCATION_LENGTH = 255;
 export const MAX_AVAILABILITY_LENGTH = 255;
 export const MAX_REQUEST_PHOTOS = 5;
 export const MAX_TOTAL_REQUEST_PHOTOS_BYTES = 30 * 1024 * 1024;
-export const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png'] as const;
-export const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png'] as const;
+export const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'] as const;
+export const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 
 export interface SolicitudValidationResult {
   readonly valid: boolean;
@@ -73,7 +73,7 @@ export function validateOptionalLimit(
 
 /**
  * Fotos adjuntas de la solicitud: opcionales. Cuando se adjuntan, entre 1 y 5
- * archivos .jpg/.jpeg/.png con un peso total de hasta 30 MB.
+ * archivos .jpg/.jpeg/.png/.webp con un peso total de hasta 30 MB.
  */
 export function validateSolicitudFiles(files: readonly File[]): SolicitudValidationResult {
   if (files.length > MAX_REQUEST_PHOTOS) {
@@ -98,11 +98,11 @@ export function validateSolicitudFiles(files: readonly File[]): SolicitudValidat
     const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
     const mimeType = file.type.trim().toLowerCase();
 
-    if (!isAllowedExtension(extension) || (mimeType !== '' && !isAllowedMimeType(mimeType))) {
+    if (!isAllowedExtension(extension) || (mimeType !== '' && (!isAllowedMimeType(mimeType) || !isMimeTypeCompatibleWithExtension(file.name, mimeType)))) {
       return {
         valid: false,
         code: 'INVALID_FORMAT',
-        message: 'Formato no válido. Solo se admiten JPG, JPEG o PNG.',
+        message: 'Formato no válido. Solo se admiten JPG, JPEG, PNG o WEBP.',
       };
     }
 
@@ -119,3 +119,4 @@ export function validateSolicitudFiles(files: readonly File[]): SolicitudValidat
 
   return { valid: true };
 }
+import { isMimeTypeCompatibleWithExtension } from './fileUpload';

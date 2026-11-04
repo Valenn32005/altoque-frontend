@@ -160,7 +160,7 @@ describe('SolicitudForm — ubicación estructurada y disponibilidad (US 4B)', (
         availability: '',
         preferredDaysOfWeek: ['FRIDAY'],
         preferredHours: [],
-        preferredTimeSlot: 'AFTERNOON',
+        preferredTimeSlots: ['AFTERNOON'],
       }),
     );
   });
@@ -213,7 +213,7 @@ describe('SolicitudForm — ubicación estructurada y disponibilidad (US 4B)', (
       screen.getByText('El título es obligatorio.'),
     ).toBeInTheDocument();
     expect(screen.getByText('Elegí al menos un día de la semana.')).toBeInTheDocument();
-    expect(screen.getByText('Elegí una franja horaria.')).toBeInTheDocument();
+    expect(screen.getByText('Elegí al menos una franja horaria.')).toBeInTheDocument();
   });
 
   it('envía las horas fraccionadas elegidas dentro de la franja', async () => {
@@ -247,14 +247,14 @@ describe('SolicitudForm — ubicación estructurada y disponibilidad (US 4B)', (
       expect(onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({
           preferredDaysOfWeek: ['MONDAY'],
-          preferredTimeSlot: 'MORNING',
+          preferredTimeSlots: ['MORNING'],
           preferredHours: [8, 11],
         }),
       );
     });
   });
 
-  it('borra las horas fraccionadas al cambiar de franja', async () => {
+  it('permite elegir varias franjas y muestra sus horas', async () => {
     installGeolocation((success) => success(position(-34.6037, -58.3816)));
     const user = userEvent.setup();
     const onSubmit = vi.fn().mockResolvedValue(undefined);
@@ -275,8 +275,8 @@ describe('SolicitudForm — ubicación estructurada y disponibilidad (US 4B)', (
     expect(screen.getByTestId('solicitud-hour-8')).toBeChecked();
     await user.click(screen.getByTestId('solicitud-slot-EVENING'));
 
-    // El rango nuevo (17-20) aparece vacío: la selección anterior no viaja.
-    expect(screen.queryByTestId('solicitud-hour-8')).not.toBeInTheDocument();
+    // Ambos rangos quedan disponibles y ambas franjas viajan a la API.
+    expect(screen.getByTestId('solicitud-hour-8')).toBeInTheDocument();
     expect(screen.getByTestId('solicitud-hour-17')).toBeInTheDocument();
     expect(screen.getByTestId('solicitud-hour-17')).not.toBeChecked();
 
@@ -285,7 +285,7 @@ describe('SolicitudForm — ubicación estructurada y disponibilidad (US 4B)', (
     await waitFor(() => {
       expect(onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({
-          preferredTimeSlot: 'EVENING',
+          preferredTimeSlots: ['MORNING', 'EVENING'],
           preferredHours: [],
         }),
       );
@@ -482,7 +482,7 @@ describe('SolicitudForm — carga de fotos', () => {
     pastePhotos(new File(['gif'], 'captura.gif', { type: 'image/gif' }));
 
     expect(
-      screen.getByText('Formato no válido. Solo se admiten JPG, JPEG o PNG.'),
+      screen.getByText('Formato no válido. Solo se admiten JPG, JPEG, PNG o WEBP.'),
     ).toBeInTheDocument();
     expect(screen.getByText('1/5 seleccionadas')).toBeInTheDocument();
     expect(
@@ -512,7 +512,7 @@ describe('SolicitudForm — carga de fotos', () => {
     dropPhotos(new File(['pdf'], 'comprobante.pdf', { type: 'application/pdf' }));
 
     expect(
-      screen.getByText('Formato no válido. Solo se admiten JPG, JPEG o PNG.'),
+      screen.getByText('Formato no válido. Solo se admiten JPG, JPEG, PNG o WEBP.'),
     ).toBeInTheDocument();
     expect(screen.queryByText('1/5 seleccionadas')).not.toBeInTheDocument();
   });

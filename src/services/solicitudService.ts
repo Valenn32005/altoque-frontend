@@ -23,7 +23,7 @@ const DEFAULT_ERROR_MESSAGES: Record<ServiceRequestErrorCode, string> = {
   CONFLICT:
     'La solicitud ya no puede modificarse porque tiene una cotización aceptada o el trabajo avanzó.',
   FILE_TOO_LARGE: 'El peso total de las fotos supera el máximo permitido.',
-  INVALID_FORMAT: 'Formato no válido. Solo JPG, JPEG o PNG.',
+  INVALID_FORMAT: 'Formato no válido. Solo JPG, JPEG, PNG o WEBP.',
   NETWORK_ERROR: 'No se pudo conectar con el servidor.',
   SERVER_ERROR: 'Ocurrió un error en el servidor.',
   UNKNOWN: 'Ocurrió un error inesperado.',
@@ -38,7 +38,7 @@ export interface ISolicitudService {
   /** US 17: edita una solicitud activa. `photos: null` conserva las fotos. */
   update(id: number, input: UpdateServiceRequestRequest): Promise<ServiceRequest>;
   /** US 18: da de baja una solicitud activa con un motivo predefinido. */
-  cancel(id: number, reason: ServiceRequestCancelReason): Promise<ServiceRequest>;
+  cancel(id: number, reason: ServiceRequestCancelReason, otherReason?: string): Promise<ServiceRequest>;
 }
 
 function mapStatusToCode(statusCode: number): ServiceRequestErrorCode {
@@ -149,8 +149,8 @@ export const solicitudServiceReal: ISolicitudService = {
       );
     }
 
-    if (input.preferredTimeSlot) {
-      formData.append('preferred_time_slot', input.preferredTimeSlot);
+    if (input.preferredTimeSlots?.length) {
+      formData.append('preferred_time_slot', Array.from(input.preferredTimeSlots).join(','));
     }
 
     if (input.preferredHours && input.preferredHours.length > 0) {
@@ -229,11 +229,11 @@ export const solicitudServiceReal: ISolicitudService = {
     }
   },
 
-  async cancel(id: number, reason: ServiceRequestCancelReason): Promise<ServiceRequest> {
+  async cancel(id: number, reason: ServiceRequestCancelReason, otherReason?: string): Promise<ServiceRequest> {
     try {
       const response = await apiClient.post<ServiceRequest>(
         `${SOLICITUDES_BASE_PATH}/${id}/cancel`,
-        { cancel_reason: reason },
+        { cancel_reason: reason, other_reason: otherReason },
         {
           headers: {
             'Content-Type': 'application/json',

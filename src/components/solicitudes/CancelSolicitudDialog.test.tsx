@@ -48,6 +48,17 @@ describe('CancelSolicitudDialog (US 18)', () => {
     expect(screen.getByText(sampleTitle)).toBeInTheDocument();
   });
 
+  it('requiere y envía el detalle cuando se elige Otro', async () => {
+    const user = userEvent.setup();
+    const { onConfirm } = renderDialog();
+    await user.click(screen.getByRole('radio', { name: 'Otro motivo' }));
+    await user.click(screen.getByRole('button', { name: 'Confirmar cancelación' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Contanos el motivo');
+    await user.type(screen.getByLabelText('¿Cuál es el motivo?'), 'Ya no estoy en la zona');
+    await user.click(screen.getByRole('button', { name: 'Confirmar cancelación' }));
+    expect(onConfirm).toHaveBeenCalledWith('OTHER', 'Ya no estoy en la zona');
+  });
+
   it('cierra con Volver y avisa la irreversibilidad', async () => {
     const { onCancel } = renderDialog();
 

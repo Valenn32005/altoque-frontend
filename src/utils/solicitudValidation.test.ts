@@ -63,7 +63,7 @@ describe('validateSolicitudFiles', () => {
     const result = validateSolicitudFiles([fileWith('documento.pdf', 10, 'application/pdf')]);
     expect(result.valid).toBe(false);
     expect(result.code).toBe('INVALID_FORMAT');
-    expect(result.message).toBe('Formato no válido. Solo se admiten JPG, JPEG o PNG.');
+    expect(result.message).toBe('Formato no válido. Solo se admiten JPG, JPEG, PNG o WEBP.');
   });
 
   it('rechaza archivos vacíos', () => {

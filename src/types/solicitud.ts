@@ -32,6 +32,7 @@ export interface ServiceRequest {
   readonly createdAt: string;
   /** US 18: motivo de la cancelación; null si no está cancelada. */
   readonly cancelReason: ServiceRequestCancelReason | null;
+  readonly cancelReasonOther?: string | null;
   /** US 18: instante de la cancelación; null si no está cancelada. */
   readonly cancelledAt: string | null;
   /** US 4B: dirección normalizada por Georef; null en ingreso manual o legado. */
@@ -46,6 +47,7 @@ export interface ServiceRequest {
   readonly preferredDate?: string | null;
   /** US 4B: franja horaria; null en registros legados. */
   readonly preferredTimeSlot?: ServiceRequestTimeSlot | null;
+  readonly preferredTimeSlots?: readonly ServiceRequestTimeSlot[] | null;
   /** US 4B (V116): días preferidos (nombres de DayOfWeek, ordenados); null en legados. */
   readonly preferredDaysOfWeek?: readonly (ScheduleDay | string)[] | null;
   /** US 4B (V116): horas fraccionadas dentro de la franja (8..20); null si solo franja. */
@@ -109,7 +111,7 @@ export interface CreateServiceRequestRequest {
   /** US 4B (V116): horas fraccionadas dentro de la franja (opcional). */
   readonly preferredHours?: readonly number[];
   /** US 4B: franja horaria elegida. */
-  readonly preferredTimeSlot?: ServiceRequestTimeSlot;
+  readonly preferredTimeSlots?: readonly ServiceRequestTimeSlot[];
 }
 
 /**
@@ -152,7 +154,7 @@ export const CANCEL_REASON_OPTIONS: readonly {
   { value: 'NO_LONGER_NEEDED', label: 'Ya no necesito el servicio' },
   { value: 'FOUND_OTHER_PROFESSIONAL', label: 'Encontré un profesional por otro medio' },
   { value: 'DELAYED_QUOTES', label: 'Demora en recibir cotizaciones' },
-  { value: 'BUDGET_TOO_HIGH', label: 'El presupuesto fue muy alto' },
+  { value: 'BUDGET_TOO_HIGH', label: 'El monto de las cotizaciones fue muy alto' },
   { value: 'OTHER', label: 'Otro motivo' },
 ];
 

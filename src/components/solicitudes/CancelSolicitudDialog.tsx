@@ -13,7 +13,7 @@ export interface CancelSolicitudDialogProps {
   readonly isSubmitting: boolean;
   readonly apiError?: string | null;
   readonly onCancel: () => void;
-  readonly onConfirm: (reason: ServiceRequestCancelReason) => Promise<void>;
+  readonly onConfirm: (reason: ServiceRequestCancelReason, otherReason?: string) => Promise<void>;
 }
 
 export function CancelSolicitudDialog({
@@ -24,6 +24,8 @@ export function CancelSolicitudDialog({
   onConfirm,
 }: CancelSolicitudDialogProps) {
   const [selectedReason, setSelectedReason] = useState<ServiceRequestCancelReason | null>(null);
+  const [otherReason, setOtherReason] = useState('');
+  const [otherReasonError, setOtherReasonError] = useState<string | null>(null);
   const previouslyFocusedRef = useRef<HTMLElement | null>(null);
   const dialogCardRef = useRef<HTMLDivElement | null>(null);
 
@@ -62,7 +64,16 @@ export function CancelSolicitudDialog({
     if (selectedReason === null) {
       return;
     }
-    void onConfirm(selectedReason);
+    if (selectedReason === 'OTHER' && !otherReason.trim()) {
+      setOtherReasonError('Contanos el motivo para continuar.');
+      return;
+    }
+    setOtherReasonError(null);
+    if (selectedReason === 'OTHER') {
+      void onConfirm(selectedReason, otherReason.trim());
+    } else {
+      void onConfirm(selectedReason);
+    }
   };
 
   return (
@@ -120,6 +131,16 @@ export function CancelSolicitudDialog({
             </label>
           ))}
         </fieldset>
+
+        {selectedReason === 'OTHER' && (
+          <div className="mt-3">
+            <label htmlFor="cancel-other-reason" className="mb-1 block text-sm font-medium text-slate-700">¿Cuál es el motivo?</label>
+            <textarea id="cancel-other-reason" value={otherReason} maxLength={500} rows={3}
+              disabled={isSubmitting} onChange={(event) => { setOtherReason(event.target.value); setOtherReasonError(null); }}
+              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm" />
+            {otherReasonError && <p role="alert" className="mt-1 text-xs font-medium text-red-600">{otherReasonError}</p>}
+          </div>
+        )}
 
         <div className="mt-5 flex justify-end gap-3">
           <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>

@@ -59,7 +59,7 @@ export interface SolicitudFormValues {
   /** US 4B (V116): horas fraccionadas dentro de la franja; vacío = franja completa. */
   readonly preferredHours: readonly number[];
   /** US 4B: franja horaria elegida; null en edición legada. */
-  readonly preferredTimeSlot: ServiceRequestTimeSlot | null;
+  readonly preferredTimeSlots: readonly ServiceRequestTimeSlot[];
 }
 
 export interface SolicitudFormProps {
@@ -104,7 +104,7 @@ interface FieldErrors {
   photos?: string;
   location?: string;
   preferredDays?: string;
-  preferredTimeSlot?: string;
+  preferredTimeSlots?: string;
 }
 
 const PHOTOS_HINT =
@@ -155,7 +155,7 @@ export function SolicitudForm({
   // horas fraccionadas opcionales dentro de la franja.
   const [province, setProvince] = useState(CABA_GEOREF_VALUE);
   const [preferredDays, setPreferredDays] = useState<readonly ScheduleDay[]>([]);
-  const [preferredTimeSlot, setPreferredTimeSlot] = useState<ServiceRequestTimeSlot | null>(null);
+  const [preferredTimeSlots, setPreferredTimeSlots] = useState<readonly ServiceRequestTimeSlot[]>([]);
   const [preferredHours, setPreferredHours] = useState<readonly number[]>([]);
 
   const {
@@ -360,8 +360,8 @@ export function SolicitudForm({
         preferredDays.length === 0
           ? 'Elegí al menos un día de la semana.'
           : undefined;
-      nextErrors.preferredTimeSlot =
-        preferredTimeSlot === null ? 'Elegí una franja horaria.' : undefined;
+      nextErrors.preferredTimeSlots =
+        preferredTimeSlots.length === 0 ? 'Elegí al menos una franja horaria.' : undefined;
     } else {
       nextErrors.availability = validateRequiredText(
         availability,
@@ -421,7 +421,7 @@ export function SolicitudForm({
         locationSource,
         preferredDaysOfWeek: sortScheduleDays(preferredDays),
         preferredHours: [...preferredHours].sort((a, b) => a - b),
-        preferredTimeSlot,
+        preferredTimeSlots,
       });
       return;
     }
@@ -448,7 +448,7 @@ export function SolicitudForm({
       locationSource: null,
       preferredDaysOfWeek: [],
       preferredHours: [],
-      preferredTimeSlot: null,
+      preferredTimeSlots: [],
     });
   };
 
@@ -467,9 +467,11 @@ export function SolicitudForm({
    * rangos no se solapan, así que las horas del turno anterior pierden
    * sentido al cambiarlo.
    */
-  const selectPreferredTimeSlot = (slot: ServiceRequestTimeSlot) => {
-    setFieldErrors((current) => ({ ...current, preferredTimeSlot: undefined }));
-    setPreferredTimeSlot(slot);
+  const togglePreferredTimeSlot = (slot: ServiceRequestTimeSlot) => {
+    setFieldErrors((current) => ({ ...current, preferredTimeSlots: undefined }));
+    setPreferredTimeSlots((current) => current.includes(slot)
+      ? current.filter((value) => value !== slot)
+      : [...current, slot]);
     setPreferredHours([]);
   };
 
@@ -685,7 +687,7 @@ export function SolicitudForm({
               ref={fileInputRef}
               type="file"
               multiple
-              accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+              accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
               disabled={isSubmitting}
               onChange={handleFileChange}
               className="block w-full cursor-pointer rounded-md border border-gray-300 bg-white p-2 text-sm text-gray-900 file:mr-3 file:rounded-md file:border-0 file:bg-blue-50 file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
@@ -952,27 +954,27 @@ export function SolicitudForm({
                     <input
                       id={`solicitud-slot-${option.value}`}
                       data-testid={`solicitud-slot-${option.value}`}
-                      type="radio"
-                      name="solicitud-preferred-time-slot"
+                      type="checkbox"
+                      name="solicitud-preferred-time-slots"
                       value={option.value}
-                      checked={preferredTimeSlot === option.value}
+                      checked={preferredTimeSlots.includes(option.value)}
                       disabled={isSubmitting}
                       onChange={() => {
-                        selectPreferredTimeSlot(option.value);
+                        togglePreferredTimeSlot(option.value);
                       }}
                     />
                     {option.label}
                   </label>
                 ))}
               </div>
-              {fieldErrors.preferredTimeSlot ? (
+              {fieldErrors.preferredTimeSlots ? (
                 <p role="alert" className="text-xs font-medium text-red-600">
-                  {fieldErrors.preferredTimeSlot}
+                  {fieldErrors.preferredTimeSlots}
                 </p>
               ) : null}
             </fieldset>
 
-            {preferredTimeSlot !== null && (
+            {preferredTimeSlots.length > 0 && (
               <fieldset className="flex flex-col gap-1 sm:col-span-2">
                 <legend className="text-sm font-medium text-gray-700">
                   Horas específicas (opcional)
@@ -981,7 +983,7 @@ export function SolicitudForm({
                   className="flex flex-wrap gap-2 rounded-md border border-gray-300 px-3 py-2"
                   data-testid="solicitud-preferred-hours"
                 >
-                  {TIME_SLOT_HOURS[preferredTimeSlot].map((hour) => (
+                  {preferredTimeSlots.flatMap((slot) => TIME_SLOT_HOURS[slot]).map((hour) => (
                     <label
                       key={hour}
                       htmlFor={`solicitud-hour-${hour}`}

@@ -64,7 +64,7 @@ describe('PortfolioPhotosDialog — carga de fotos', () => {
 
     pasteFiles(new File(['imagen'], 'image', { type: 'image/png' }));
 
-    const addButton = screen.getByRole('button', { name: /Agregar foto/i });
+    const addButton = screen.getByRole('button', { name: /Agregar 1 foto/i });
     expect(addButton).not.toBeDisabled();
 
     fireEvent.click(addButton);
@@ -85,9 +85,9 @@ describe('PortfolioPhotosDialog — carga de fotos', () => {
       screen.getByRole('alert'),
     ).toHaveTextContent('Formato no válido. Solo se admiten JPG, JPEG, PNG o WEBP.');
     expect(onError).toHaveBeenCalledWith(
-      'Formato no válido. Solo se admiten JPG, JPEG, PNG o WEBP.',
+      'captura.gif: Formato no válido. Solo se admiten JPG, JPEG, PNG o WEBP.',
     );
-    expect(screen.getByRole('button', { name: /Agregar foto/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Agregar fotos/i })).toBeDisabled();
   });
 
   it('permite arrastrar una imagen al diálogo y agregarla', async () => {
@@ -95,7 +95,7 @@ describe('PortfolioPhotosDialog — carga de fotos', () => {
 
     dropFiles(new File(['imagen'], 'arrastrada.jpg', { type: 'image/jpeg' }));
 
-    const addButton = screen.getByRole('button', { name: /Agregar foto/i });
+    const addButton = screen.getByRole('button', { name: /Agregar 1 foto/i });
     expect(addButton).not.toBeDisabled();
 
     fireEvent.click(addButton);
@@ -115,8 +115,37 @@ describe('PortfolioPhotosDialog — carga de fotos', () => {
       screen.getByRole('alert'),
     ).toHaveTextContent('Formato no válido. Solo se admiten JPG, JPEG, PNG o WEBP.');
     expect(onError).toHaveBeenCalledWith(
-      'Formato no válido. Solo se admiten JPG, JPEG, PNG o WEBP.',
+      'documento.pdf: Formato no válido. Solo se admiten JPG, JPEG, PNG o WEBP.',
     );
-    expect(screen.getByRole('button', { name: /Agregar foto/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Agregar fotos/i })).toBeDisabled();
+  });
+
+  it('previsualiza y sube varias fotos, conservando las que fallan individualmente', async () => {
+    const onAddPhoto = vi.fn(async (_workId: string, file: File) => file.name !== 'falla.png');
+    const { onError } = renderDialog({ onAddPhoto });
+    const input = screen.getByLabelText('Agregar fotos al trabajo');
+    const first = new File(['a'], 'bien.jpg', { type: 'image/jpeg' });
+    const second = new File(['b'], 'falla.png', { type: 'image/png' });
+
+    fireEvent.change(input, { target: { files: [first, second] } });
+    expect(await screen.findByAltText('Vista previa de bien.jpg')).toBeInTheDocument();
+    expect(screen.getByAltText('Vista previa de falla.png')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Agregar 2 fotos/i }));
+
+    await waitFor(() => expect(onAddPhoto).toHaveBeenCalledTimes(2));
+    expect(await screen.findByRole('alert')).toHaveTextContent('falla.png: no se pudo subir');
+    expect(onError).toHaveBeenCalledWith(expect.stringContaining('falla.png'));
+    expect(screen.queryByAltText('Vista previa de bien.jpg')).not.toBeInTheDocument();
+    expect(screen.getByAltText('Vista previa de falla.png')).toBeInTheDocument();
+  });
+
+  it('informa cuál archivo supera el límite de tamaño', () => {
+    const { onError } = renderDialog();
+    const oversized = new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'grande.jpg', { type: 'image/jpeg' });
+    fireEvent.change(screen.getByLabelText('Agregar fotos al trabajo'), {
+      target: { files: [oversized] },
+    });
+    expect(screen.getByRole('alert')).toHaveTextContent('grande.jpg');
+    expect(onError).toHaveBeenCalledWith(expect.stringContaining('grande.jpg'));
   });
 });

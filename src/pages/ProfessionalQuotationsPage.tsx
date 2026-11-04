@@ -84,7 +84,7 @@ export function ProfessionalQuotationsPage() {
           <div
             role="status"
             aria-label="Cargando cotizaciones"
-            className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
+            className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
           >
             {Array.from({ length: 6 }).map((_, index) => (
               <div
@@ -141,7 +141,7 @@ export function ProfessionalQuotationsPage() {
         {/* Grilla de cotizaciones */}
         {!isLoading && !error && quotations.length > 0 && (
           <div className="space-y-6">
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
               {quotations.map((quotation) => (
                 <ProfessionalQuotationCard
                   key={quotation.id}

@@ -186,7 +186,8 @@ export function useChatMessages(
   const [isUploading, setIsUploading] = useState(false);
   const [readOnly, setReadOnly] = useState(false);
   const mounted = useRef(true);
-  const isLoadingRef = useRef(false);
+  const activeConversationRef = useRef<number | null>(conversationId);
+  const loadRequestRef = useRef(0);
 
   useEffect(() => {
     mounted.current = true;
@@ -196,37 +197,57 @@ export function useChatMessages(
   }, []);
 
   const load = useCallback(async (): Promise<void> => {
-    if (conversationId === null || isLoadingRef.current) {
+    if (conversationId === null) {
       return;
     }
-    isLoadingRef.current = true;
+    const requestedConversationId = conversationId;
+    const requestId = loadRequestRef.current + 1;
+    loadRequestRef.current = requestId;
     try {
-      const data = await chatService.listMessages(conversationId);
-      if (!mounted.current) {
+      const data = await chatService.listMessages(requestedConversationId);
+      if (
+        !mounted.current ||
+        loadRequestRef.current !== requestId ||
+        activeConversationRef.current !== requestedConversationId
+      ) {
         return;
       }
-      setMessages((current) => mergeMessages(current, data));
+      setMessages((current) =>
+        mergeMessages(
+          current.filter(
+            (message) => message.conversationId === requestedConversationId,
+          ),
+          data,
+        ),
+      );
       setError(null);
       setStatus('success');
     } catch (cause) {
-      if (!mounted.current) {
+      if (
+        !mounted.current ||
+        loadRequestRef.current !== requestId ||
+        activeConversationRef.current !== requestedConversationId
+      ) {
         return;
       }
       setError(toUiError(cause));
       setStatus('error');
-    } finally {
-      isLoadingRef.current = false;
     }
   }, [conversationId]);
 
   useEffect(() => {
+    activeConversationRef.current = conversationId;
+    setMessages([]);
+    setError(null);
+    setSendError(null);
     setReadOnly(false);
+    setIsSending(false);
+    setIsUploading(false);
     if (conversationId === null) {
       setStatus('idle');
-      setMessages([]);
-      setError(null);
       return;
     }
+    setStatus('loading');
     void load();
   }, [conversationId, load]);
 
@@ -235,12 +256,14 @@ export function useChatMessages(
       return;
     }
     return subscribeChatStream((event) => {
+      const isActive = activeConversationRef.current === conversationId;
       if (
+        isActive &&
         event.type === 'chat-message' &&
         event.payload.conversationId === conversationId
       ) {
         setMessages((current) => mergeMessages(current, [event.payload]));
-      } else if (event.type === 'connected' && event.reconnected) {
+      } else if (isActive && event.type === 'connected' && event.reconnected) {
         void load();
       }
     });
@@ -260,19 +283,36 @@ export function useChatMessages(
       if (conversationId === null || readOnly) {
         return false;
       }
+      const requestedConversationId = conversationId;
+      const isStillActive = (): boolean =>
+        mounted.current &&
+        activeConversationRef.current === requestedConversationId;
       setIsSending(true);
       setSendError(null);
       try {
-        const message = await chatService.sendMessage(conversationId, content);
-        if (mounted.current) {
-          setMessages((current) => mergeMessages(current, [message]));
+        const message = await chatService.sendMessage(
+          requestedConversationId,
+          content,
+        );
+        if (isStillActive()) {
+          setMessages((current) =>
+            mergeMessages(
+              current.filter(
+                (currentMessage) =>
+                  currentMessage.conversationId === requestedConversationId,
+              ),
+              [message],
+            ),
+          );
         }
         return true;
       } catch (cause) {
-        handleSendFailure(cause);
+        if (isStillActive()) {
+          handleSendFailure(cause);
+        }
         return false;
       } finally {
-        if (mounted.current) {
+        if (isStillActive()) {
           setIsSending(false);
         }
       }
@@ -285,19 +325,36 @@ export function useChatMessages(
       if (conversationId === null || readOnly) {
         return false;
       }
+      const requestedConversationId = conversationId;
+      const isStillActive = (): boolean =>
+        mounted.current &&
+        activeConversationRef.current === requestedConversationId;
       setIsUploading(true);
       setSendError(null);
       try {
-        const message = await chatService.sendImage(conversationId, file);
-        if (mounted.current) {
-          setMessages((current) => mergeMessages(current, [message]));
+        const message = await chatService.sendImage(
+          requestedConversationId,
+          file,
+        );
+        if (isStillActive()) {
+          setMessages((current) =>
+            mergeMessages(
+              current.filter(
+                (currentMessage) =>
+                  currentMessage.conversationId === requestedConversationId,
+              ),
+              [message],
+            ),
+          );
         }
         return true;
       } catch (cause) {
-        handleSendFailure(cause);
+        if (isStillActive()) {
+          handleSendFailure(cause);
+        }
         return false;
       } finally {
-        if (mounted.current) {
+        if (isStillActive()) {
           setIsUploading(false);
         }
       }

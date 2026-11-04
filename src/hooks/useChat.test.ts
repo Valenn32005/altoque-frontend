@@ -117,6 +117,143 @@ describe('useChatMessages', () => {
     expect(mockedChatService.sendMessage).toHaveBeenCalledWith(15, 'Mañana a la mañana.');
   });
 
+  it('descarta el historial anterior al cambiar de conversación', async () => {
+    const messageFrom15: ChatMessage = {
+      ...message,
+      id: 900,
+      conversationId: 15,
+      content: 'Mensaje de la conversación 15',
+    };
+    const messageFrom16: ChatMessage = {
+      ...message,
+      id: 950,
+      conversationId: 16,
+      content: 'Mensaje de la conversación 16',
+    };
+    mockedChatService.listMessages
+      .mockResolvedValueOnce([messageFrom15])
+      .mockResolvedValueOnce([messageFrom16]);
+
+    const { result, rerender } = renderHook(
+      ({ conversationId }: { conversationId: number }) =>
+        useChatMessages(conversationId),
+      { initialProps: { conversationId: 15 } },
+    );
+
+    await waitFor(() => expect(result.current.status).toBe('success'));
+    expect(result.current.messages.map((item) => item.content)).toEqual([
+      'Mensaje de la conversación 15',
+    ]);
+
+    rerender({ conversationId: 16 });
+
+    await waitFor(() => expect(result.current.status).toBe('success'));
+    expect(result.current.messages.map((item) => item.conversationId)).toEqual([
+      16,
+    ]);
+    expect(result.current.messages.map((item) => item.content)).toEqual([
+      'Mensaje de la conversación 16',
+    ]);
+  });
+
+  it('ignora una respuesta tardía de la conversación anterior', async () => {
+    let resolveFirst!: (value: ChatMessage[]) => void;
+    const firstResponse = new Promise<ChatMessage[]>((resolve) => {
+      resolveFirst = resolve;
+    });
+    const messageFrom15: ChatMessage = {
+      ...message,
+      id: 900,
+      conversationId: 15,
+      content: 'Mensaje viejo de la conversación 15',
+    };
+    const messageFrom16: ChatMessage = {
+      ...message,
+      id: 950,
+      conversationId: 16,
+      content: 'Mensaje de la conversación 16',
+    };
+    mockedChatService.listMessages
+      .mockReturnValueOnce(firstResponse)
+      .mockResolvedValueOnce([messageFrom16]);
+
+    const { result, rerender } = renderHook(
+      ({ conversationId }: { conversationId: number }) =>
+        useChatMessages(conversationId),
+      { initialProps: { conversationId: 15 } },
+    );
+
+    rerender({ conversationId: 16 });
+
+    await waitFor(() => expect(result.current.status).toBe('success'));
+    expect(result.current.messages.map((item) => item.conversationId)).toEqual([
+      16,
+    ]);
+
+    await act(async () => {
+      resolveFirst([messageFrom15]);
+      await firstResponse;
+    });
+
+    expect(result.current.messages.map((item) => item.conversationId)).toEqual([
+      16,
+    ]);
+    expect(result.current.messages.map((item) => item.content)).toEqual([
+      'Mensaje de la conversación 16',
+    ]);
+  });
+
+  it('no agrega a la conversación nueva un mensaje enviado en la anterior', async () => {
+    let resolveSend!: (value: ChatMessage) => void;
+    const pendingSend = new Promise<ChatMessage>((resolve) => {
+      resolveSend = resolve;
+    });
+    const messageFrom16: ChatMessage = {
+      ...message,
+      id: 950,
+      conversationId: 16,
+      content: 'Mensaje de la conversación 16',
+    };
+    const sentFrom15: ChatMessage = {
+      ...message,
+      id: 901,
+      conversationId: 15,
+      content: 'Mensaje enviado a la conversación 15',
+    };
+    mockedChatService.listMessages
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([messageFrom16]);
+    mockedChatService.sendMessage.mockReturnValueOnce(pendingSend);
+
+    const { result, rerender } = renderHook(
+      ({ conversationId }: { conversationId: number }) =>
+        useChatMessages(conversationId),
+      { initialProps: { conversationId: 15 } },
+    );
+
+    await waitFor(() => expect(result.current.status).toBe('success'));
+
+    let sendResult!: Promise<boolean>;
+    act(() => {
+      sendResult = result.current.send('Mensaje enviado a la conversación 15');
+    });
+
+    rerender({ conversationId: 16 });
+    await waitFor(() => expect(result.current.status).toBe('success'));
+
+    await act(async () => {
+      resolveSend(sentFrom15);
+      await sendResult;
+    });
+
+    expect(result.current.messages.map((item) => item.conversationId)).toEqual([
+      16,
+    ]);
+    expect(result.current.messages.map((item) => item.content)).toEqual([
+      'Mensaje de la conversación 16',
+    ]);
+  });
+
   it('marca solo lectura cuando el backend responde CHAT_READ_ONLY', async () => {
     mockedChatService.listMessages.mockResolvedValue([message]);
     mockedChatService.sendMessage.mockRejectedValue(

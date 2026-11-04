@@ -60,6 +60,7 @@ export function ChatPage() {
             <EmptyThread />
           ) : (
             <ConversationThread
+              key={conversationId}
               conversationId={conversationId}
               conversation={selectedConversation}
               onBack={() => setSearchParams({})}

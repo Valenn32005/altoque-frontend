@@ -175,6 +175,55 @@ describe('ChatPage (US 9, extendido en US 16)', () => {
     });
   });
 
+  it('no mezcla los mensajes al cambiar de conversación', async () => {
+    const otherConversation: ConversationSummary = {
+      ...conversation,
+      id: 16,
+      serviceRequestId: 2004,
+      serviceRequestTitle: 'Otra solicitud',
+      counterpartName: 'Otro Profesional',
+      lastMessagePreview: 'Mensaje de la otra conversación',
+    };
+    const otherMessage: ChatMessage = {
+      ...message,
+      id: 950,
+      conversationId: 16,
+      content: 'Mensaje de la otra conversación',
+    };
+    mockedChatService.listConversations.mockResolvedValue([
+      conversation,
+      otherConversation,
+    ]);
+    mockedChatService.listMessages.mockImplementation((id: number) =>
+      Promise.resolve(id === 15 ? [message] : [otherMessage]),
+    );
+
+    renderPage('/chat?conversation=15');
+
+    const getThread = () => within(screen.getByLabelText('Mensajes del chat'));
+
+    expect(
+      await getThread().findByText('¿Cuándo podés empezar?'),
+    ).toBeInTheDocument();
+
+    const otherItem = screen
+      .getAllByTestId('chat-conversation-item')
+      .find((item) => within(item).queryByText('Otro Profesional') !== null);
+
+    if (!otherItem) {
+      throw new Error('No se encontró la conversación 16');
+    }
+
+    await userEvent.click(otherItem);
+
+    expect(
+      await getThread().findByText('Mensaje de la otra conversación'),
+    ).toBeInTheDocument();
+    expect(
+      getThread().queryByText('¿Cuándo podés empezar?'),
+    ).not.toBeInTheDocument();
+  });
+
   it('no permite enviar mensajes vacíos', async () => {
     renderPage('/chat?conversation=15');
 

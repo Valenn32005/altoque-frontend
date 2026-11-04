@@ -150,7 +150,7 @@ Proyecto único (SPA React): `src/` en la raíz del repositorio. Tests junto al 
 ## Phase 8: Adaptación a wireframes y presencia (US 16 — iteración de diseño)
 
 - [x] T038 Backend: migración `V121__user_last_seen.sql`, campo `lastSeenAt` en `User`, `updateLastSeenAt` en `UserRepository`.
-- [x] T039 Backend: `counterpartOnline` en `ConversationSummaryDTO` (TTL 60 s) y `POST /api/v1/chat/presence` (`ChatPresenceController`, 204).
+- [x] T039 Backend: `counterpartOnline` en `ConversationSummaryDTO` (derivado de las conexiones SSE activas) y `POST /api/v1/chat/presence` (`ChatPresenceController`, 204) como endpoint de compatibilidad.
 - [x] T040 Backend: tests de presencia (`ChatConversationServiceImplTest`, `ChatPresenceControllerSecurityTest`) y contrato `chat-api.yaml` actualizado.
 - [x] T041 Frontend: `counterpartOnline` en tipos/mocks y `sendPresencePing` en `IChatService`.
 - [x] T042 Frontend: `usePresenceHeartbeat` (30 s) montado en `DashboardLayout` y chip "En línea"/"Desconectado" en `ChatThreadHeader`.

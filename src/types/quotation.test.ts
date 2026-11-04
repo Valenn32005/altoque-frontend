@@ -82,16 +82,17 @@ describe('tipos de cotización (US 4B)', () => {
         title: 'Reparación cocina',
         description: 'Pérdida de agua bajo mesada',
         status: 'IN_QUOTATION',
-        addressStreet: 'Av. Corrientes 1234',
-        addressCity: 'CABA',
+        serviceLocation: 'Palermo, CABA',
+        serviceAddressNormalized: 'Av. Corrientes 1234, CABA',
         createdAt: '2026-10-31T10:00:00Z',
       },
       client: {
         id: 12,
-        firstName: 'Juan',
-        lastName: 'Pérez',
+        fullName: 'Juan Pérez',
+        email: 'juan@example.com',
         phone: '+5491112345678',
-        avatarUrl: null,
+        profilePhotoUrl: null,
+        locationZone: 'Palermo, CABA',
       },
     } as const;
 
@@ -119,6 +120,9 @@ describe('tipos de cotización (US 4B)', () => {
       expect(isProfessionalQuotationDetail(detail)).toBe(true);
       expect(isProfessionalQuotationDetail({ ...detail, note: null, distanceKm: null })).toBe(true);
       expect(isProfessionalQuotationDetail({ ...detail, serviceRequest: { id: 45 } })).toBe(false);
+      for (const status of ['ACCEPTED', 'REJECTED', 'CANCELLED'] as const) {
+        expect(isProfessionalQuotationDetail({ ...detail, status })).toBe(true);
+      }
     });
   });
 

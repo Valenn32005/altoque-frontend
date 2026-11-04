@@ -521,17 +521,18 @@ export interface ProfessionalQuotationDetailServiceRequest {
   readonly title: string;
   readonly description: string;
   readonly status: string;
-  readonly addressStreet?: string | null;
-  readonly addressCity?: string | null;
+  readonly serviceLocation: string;
+  readonly serviceAddressNormalized: string | null;
   readonly createdAt: string;
 }
 
 export interface ProfessionalQuotationDetailClient {
   readonly id: number;
-  readonly firstName: string;
-  readonly lastName: string;
+  readonly fullName: string;
+  readonly email: string;
   readonly phone?: string | null;
-  readonly avatarUrl?: string | null;
+  readonly profilePhotoUrl?: string | null;
+  readonly locationZone: string;
 }
 
 export interface ProfessionalQuotationDetail {
@@ -631,6 +632,9 @@ export function isProfessionalQuotationDetail(
     typeof req.title !== 'string' ||
     typeof req.description !== 'string' ||
     typeof req.status !== 'string' ||
+    typeof req.serviceLocation !== 'string' ||
+    (req.serviceAddressNormalized !== null &&
+      typeof req.serviceAddressNormalized !== 'string') ||
     typeof req.createdAt !== 'string'
   ) {
     return false;
@@ -640,8 +644,11 @@ export function isProfessionalQuotationDetail(
   if (
     !cl ||
     !isFiniteNumber(cl.id) ||
-    typeof cl.firstName !== 'string' ||
-    typeof cl.lastName !== 'string'
+    typeof cl.fullName !== 'string' ||
+    typeof cl.email !== 'string' ||
+    (cl.phone !== null && typeof cl.phone !== 'string') ||
+    (cl.profilePhotoUrl !== null && typeof cl.profilePhotoUrl !== 'string') ||
+    typeof cl.locationZone !== 'string'
   ) {
     return false;
   }

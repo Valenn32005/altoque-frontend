@@ -396,12 +396,17 @@ describe('quotationRealService (US 4B)', () => {
         title: 'Reparación cocina',
         description: 'Detalle de la cocina',
         status: 'IN_QUOTATION',
+        serviceLocation: 'Palermo, CABA',
+        serviceAddressNormalized: null,
         createdAt: '2026-10-31T10:00:00Z',
       },
       client: {
         id: 12,
-        firstName: 'Juan',
-        lastName: 'Pérez',
+        fullName: 'Juan Pérez',
+        email: 'juan@example.com',
+        phone: null,
+        profilePhotoUrl: null,
+        locationZone: 'Palermo, CABA',
       },
     };
 

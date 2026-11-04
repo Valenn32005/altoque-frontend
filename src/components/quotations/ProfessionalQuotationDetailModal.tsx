@@ -201,11 +201,11 @@ export function ProfessionalQuotationDetailModal({
                   </h4>
                   <div className="mt-3 flex items-center gap-2.5">
                     <div className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-cyan/20 text-brand-blue font-bold text-sm">
-                      {quotation.client.firstName.charAt(0).toUpperCase()}
+                      {quotation.client.fullName.charAt(0).toUpperCase()}
                     </div>
                     <div>
                       <div className="text-sm font-bold text-brand-ink">
-                        {quotation.client.firstName} {quotation.client.lastName}
+                        {quotation.client.fullName}
                       </div>
                       {quotation.client.phone && (
                         <div className="text-xs text-brand-muted">
@@ -227,15 +227,10 @@ export function ProfessionalQuotationDetailModal({
                         <span>A ~{quotation.distanceKm} km de tu ubicación</span>
                       </div>
                     )}
-                    {quotation.serviceRequest.addressStreet && (
+                    {quotation.serviceRequest.serviceLocation && (
                       <div className="flex items-center gap-1.5 text-xs text-brand-muted">
                         <MapPin size={14} aria-hidden="true" />
-                        <span>
-                          {quotation.serviceRequest.addressStreet}
-                          {quotation.serviceRequest.addressCity
-                            ? `, ${quotation.serviceRequest.addressCity}`
-                            : ''}
-                        </span>
+                        <span>{quotation.serviceRequest.serviceLocation}</span>
                       </div>
                     )}
                   </div>

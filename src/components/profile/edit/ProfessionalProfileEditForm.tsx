@@ -528,7 +528,7 @@ export function ProfessionalProfileEditForm({
               <p className="text-sm font-semibold text-gray-900">Foto de perfil</p>
               <p className="text-xs text-gray-500">
                 Subí una imagen desde tu dispositivo, arrastrala a esta zona o pegala con
-                Ctrl+V. Formatos JPG, JPEG o PNG. Tamaño máximo: 5 MB. La foto es obligatoria
+                Ctrl+V. Formatos JPG, JPEG, PNG o WEBP. Tamaño máximo: 5 MB. La foto es obligatoria
                 para profesionales: podés reemplazarla, pero no eliminarla.
               </p>
             </div>
@@ -544,14 +544,14 @@ export function ProfessionalProfileEditForm({
                 id="pro-photo-file"
                 ref={photoInputRef}
                 type="file"
-                accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
                 onChange={handlePhotoFileChange}
                 disabled={isSubmitting}
                 aria-describedby="pro-photo-file-note"
                 className="block w-full text-sm text-gray-500 file:mr-4 file:rounded-md file:border-0 file:bg-blue-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-blue-700 hover:file:bg-blue-100 disabled:opacity-50"
               />
               <p id="pro-photo-file-note" className="text-xs text-gray-500">
-                JPG, JPEG o PNG de hasta 5 MB. También podés pegar con Ctrl+V o arrastrar la
+                JPG, JPEG, PNG o WEBP de hasta 5 MB. También podés pegar con Ctrl+V o arrastrar la
                 imagen.
               </p>
               {photoError && (

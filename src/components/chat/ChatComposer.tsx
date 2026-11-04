@@ -1,6 +1,6 @@
 /**
  * Composer del chat (US 16): envío de texto, adjunto múltiple de imágenes con
- * validación local (jpg/jpeg/png, máximo 5 MB por archivo) y panel para
+ * validación local (jpg/jpeg/png/webp, máximo 5 MB por archivo) y panel para
  * compartir ubicación como texto. Respeta el modo solo lectura.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -186,7 +186,7 @@ export function ChatComposer({
                 Adjuntar foto
               </h3>
               <p className="mt-0.5 text-xs text-brand-muted">
-                Formatos .jpg, .png o .jpeg, hasta 5 MB.
+                Formatos .jpg, .png, .jpeg o .webp, hasta 5 MB.
               </p>
             </div>
             <button
@@ -330,7 +330,7 @@ export function ChatComposer({
       <input
         ref={fileInputRef}
         type="file"
-        accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+        accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
         multiple
         data-testid="chat-image-input"
         onChange={(event) => void handleFiles(event.target.files)}

@@ -81,7 +81,7 @@ describe('PortfolioUploadForm', () => {
       ),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/JPG, PNG o JPEG · hasta 5 MB por archivo · máximo 5 fotos/),
+      screen.getByText(/JPG, PNG, JPEG o WEBP · hasta 5 MB por archivo · máximo 5 fotos/),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: 'Crear trabajo' }),
@@ -297,10 +297,10 @@ describe('PortfolioUploadForm', () => {
     selectFiles(createFile('foto.gif', 'image/gif'));
 
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'Formato no válido. Solo se admiten JPG, JPEG o PNG.',
+      'Formato no válido. Solo se admiten JPG, JPEG, PNG o WEBP.',
     );
     expect(onError).toHaveBeenCalledWith(
-      'Formato no válido. Solo se admiten JPG, JPEG o PNG.',
+      'Formato no válido. Solo se admiten JPG, JPEG, PNG o WEBP.',
     );
     expect(
       screen.queryByAltText('Previsualización de foto.gif'),

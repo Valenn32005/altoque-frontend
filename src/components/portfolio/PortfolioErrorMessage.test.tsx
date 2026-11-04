@@ -49,7 +49,7 @@ describe('PortfolioErrorMessage', () => {
 
     rerender(<PortfolioErrorMessage error={createError('INVALID_FORMAT')} />);
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'Formato no válido. Solo se admiten JPG, JPEG o PNG.',
+      'Formato no válido. Solo se admiten JPG, JPEG, PNG o WEBP.',
     );
   });
 

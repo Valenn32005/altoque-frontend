@@ -80,7 +80,7 @@ export function DocumentUploadModal({
 
   /**
    * Aplica un archivo elegido, pegado o arrastrado. Las tres vías comparten la
-   * validación de formato (PDF, JPG, JPEG, PNG) y tamaño.
+   * validación de formato (PDF, JPG, JPEG, PNG, WEBP) y tamaño.
    */
   const applySelectedFile = (file: File | null): boolean => {
     setValidationError(null);
@@ -266,12 +266,12 @@ export function DocumentUploadModal({
               Archivo de comprobante
             </label>
             <p className="mt-0.5 text-xs text-gray-500">
-              Formatos aceptados: PDF, JPG, JPEG, PNG. Tamaño máximo: 5 MB.
+              Formatos aceptados: PDF, JPG, JPEG, PNG, WEBP. Tamaño máximo: 5 MB.
             </p>
             <input
               id="upload-document-input"
               type="file"
-              accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+              accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
               onChange={handleFileChange}
               disabled={activeUploading}
               className="mt-2 block w-full text-sm text-gray-500 file:mr-4 file:rounded-md file:border-0 file:bg-blue-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-blue-700 hover:file:bg-blue-100 disabled:opacity-50"

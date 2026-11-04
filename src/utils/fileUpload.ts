@@ -5,14 +5,25 @@
  * sin nombre o sin extensión.
  */
 
-export const IMAGE_FILE_EXTENSIONS = ['jpg', 'jpeg', 'png'] as const;
-export const DOCUMENT_FILE_EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png'] as const;
+export const IMAGE_FILE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'] as const;
+export const DOCUMENT_FILE_EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png', 'webp'] as const;
 
 const MIME_TO_EXTENSION: Readonly<Record<string, string>> = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
+  'image/webp': 'webp',
   'application/pdf': 'pdf',
 };
+
+/** Verifica la pareja extensión/MIME declarada; un MIME vacío se deja al backend. */
+export function isMimeTypeCompatibleWithExtension(fileName: string, mimeType: string): boolean {
+  const normalizedMime = mimeType.trim().toLowerCase();
+  if (!normalizedMime) return true;
+  const extension = getFileExtension(fileName);
+  const expectedExtension = MIME_TO_EXTENSION[normalizedMime];
+  return expectedExtension !== undefined &&
+    (expectedExtension === 'jpg' ? extension === 'jpg' || extension === 'jpeg' : extension === expectedExtension);
+}
 
 /** Devuelve la extensión en minúsculas del nombre, o cadena vacía si no tiene. */
 export function getFileExtension(fileName: string): string {

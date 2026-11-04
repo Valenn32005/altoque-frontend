@@ -327,14 +327,14 @@ export function ReportUserModal({
                       id="report-file-input"
                       type="file"
                       multiple
-                      accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                      accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
                       disabled={files.length >= MAX_REPORT_FILES || isSubmitting}
                       onChange={handleFileChange}
                       className="sr-only"
                     />
                   </label>
                   <span className="text-xs text-brand-muted">
-                    JPG o PNG de hasta 5 MB.
+                    JPG, PNG o WEBP de hasta 5 MB.
                   </span>
                 </div>
 

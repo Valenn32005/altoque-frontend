@@ -28,7 +28,7 @@ export const REPORT_ERROR_MESSAGES: Record<ReportErrorCode, string> = {
   CANNOT_REPORT_SELF: 'No podés reportar tu propia cuenta.',
   CANNOT_REPORT_ADMIN: 'No es posible reportar a un administrador.',
   DESCRIPTION_REQUIRED_FOR_OTHER: 'La descripción es obligatoria cuando se selecciona "Otro motivo".',
-  INVALID_IMAGE_FORMAT: 'Formato no válido. Solo se admiten archivos JPG o PNG.',
+  INVALID_IMAGE_FORMAT: 'Formato no válido. Solo se admiten archivos JPG, PNG o WEBP.',
   IMAGE_TOO_LARGE: 'Una de las imágenes supera el tamaño máximo permitido de 5 MB.',
   USER_NOT_FOUND: 'El usuario reportado no existe o fue dado de baja.',
   REPORT_ALREADY_EXISTS: 'Ya reportaste a este usuario.',

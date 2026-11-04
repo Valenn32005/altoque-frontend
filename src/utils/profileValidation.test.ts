@@ -349,11 +349,12 @@ describe('validateSpecialties', () => {
 
 describe('validateProfileDocument', () => {
   it('exporta las extensiones y tipos MIME permitidos para documentos', () => {
-    expect(ALLOWED_DOCUMENT_EXTENSIONS).toEqual(['pdf', 'jpg', 'jpeg', 'png']);
+    expect(ALLOWED_DOCUMENT_EXTENSIONS).toEqual(['pdf', 'jpg', 'jpeg', 'png', 'webp']);
     expect(ALLOWED_DOCUMENT_MIME_TYPES).toEqual([
       'application/pdf',
       'image/jpeg',
       'image/png',
+      'image/webp',
     ]);
   });
 
@@ -440,14 +441,15 @@ describe('validateProfileDocument', () => {
 
 describe('validateProfilePhotoFile', () => {
   it('expone los mismos formatos y MIME admitidos por el backend', () => {
-    expect(ALLOWED_PROFILE_PHOTO_EXTENSIONS).toEqual(['jpg', 'jpeg', 'png']);
-    expect(ALLOWED_PROFILE_PHOTO_MIME_TYPES).toEqual(['image/jpeg', 'image/png']);
+    expect(ALLOWED_PROFILE_PHOTO_EXTENSIONS).toEqual(['jpg', 'jpeg', 'png', 'webp']);
+    expect(ALLOWED_PROFILE_PHOTO_MIME_TYPES).toEqual(['image/jpeg', 'image/png', 'image/webp']);
   });
 
   it('acepta imágenes JPG, JPEG y PNG', () => {
     expect(validateProfilePhotoFile(makeFile('avatar.jpg', 'image/jpeg'))).toEqual({ valid: true });
     expect(validateProfilePhotoFile(makeFile('avatar.jpeg', 'image/jpeg'))).toEqual({ valid: true });
     expect(validateProfilePhotoFile(makeFile('avatar.png', 'image/png'))).toEqual({ valid: true });
+    expect(validateProfilePhotoFile(makeFile('avatar.WEBP', 'image/webp'))).toEqual({ valid: true });
   });
 
   it('acepta archivo con MIME vacío si la extensión es válida', () => {
@@ -462,15 +464,14 @@ describe('validateProfilePhotoFile', () => {
     });
   });
 
-  it('rechaza formatos que no son imágenes (PDF, WEBP, GIF, TXT)', () => {
+  it('rechaza formatos que no son imágenes (PDF, GIF, TXT)', () => {
     const expected = {
       valid: false,
       code: 'INVALID_FORMAT',
-      message: 'Formato no permitido. Solo se aceptan imágenes JPG, JPEG o PNG.',
+      message: 'Formato no permitido. Solo se aceptan imágenes JPG, JPEG, PNG o WEBP.',
     };
 
     expect(validateProfilePhotoFile(makeFile('documento.pdf', 'application/pdf'))).toEqual(expected);
-    expect(validateProfilePhotoFile(makeFile('foto.webp', 'image/webp'))).toEqual(expected);
     expect(validateProfilePhotoFile(makeFile('animacion.gif', 'image/gif'))).toEqual(expected);
     expect(validateProfilePhotoFile(makeFile('nota.txt', 'text/plain'))).toEqual(expected);
   });
@@ -479,7 +480,7 @@ describe('validateProfilePhotoFile', () => {
     expect(validateProfilePhotoFile(makeFile('avatar.png', 'image/gif'))).toEqual({
       valid: false,
       code: 'INVALID_FORMAT',
-      message: 'Formato no permitido. Solo se aceptan imágenes JPG, JPEG o PNG.',
+      message: 'Formato no permitido. Solo se aceptan imágenes JPG, JPEG, PNG o WEBP.',
     });
   });
 

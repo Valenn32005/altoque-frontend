@@ -1,4 +1,5 @@
 import { MAX_FILE_SIZE_BYTES } from './portfolioValidation';
+import { isMimeTypeCompatibleWithExtension } from './fileUpload';
 import type { CredentialType } from '../types/professional';
 
 export { MAX_FILE_SIZE_BYTES };
@@ -15,19 +16,20 @@ export const CREDENTIAL_LICENSE_NUMBER_MAX_LENGTH = 100;
 export const CREDENTIAL_YEAR_MIN = 1900;
 export const CREDENTIAL_YEAR_MAX = 2100;
 
-export const ALLOWED_DOCUMENT_EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png'] as const;
+export const ALLOWED_DOCUMENT_EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png', 'webp'] as const;
 export const ALLOWED_DOCUMENT_MIME_TYPES = [
   'application/pdf',
   'image/jpeg',
   'image/png',
+  'image/webp',
 ] as const;
 
 /**
  * Formatos admitidos para la foto de perfil.
- * Réplica las reglas del backend (`ImageValidationService`): JPG, JPEG y PNG.
+ * Réplica las reglas del backend (`ImageValidationService`): JPG, JPEG, PNG y WEBP.
  */
-export const ALLOWED_PROFILE_PHOTO_EXTENSIONS = ['jpg', 'jpeg', 'png'] as const;
-export const ALLOWED_PROFILE_PHOTO_MIME_TYPES = ['image/jpeg', 'image/png'] as const;
+export const ALLOWED_PROFILE_PHOTO_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'] as const;
+export const ALLOWED_PROFILE_PHOTO_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 
 export const VALID_CREDENTIAL_TYPES: readonly CredentialType[] = [
   'OFFICIAL_LICENSE',
@@ -293,7 +295,7 @@ function isAllowedPhotoMimeType(mimeType: string): boolean {
 
 /**
  * Valida un archivo de comprobante documental para credencial técnica.
- * Cumple con límites de tamaño (<= 5 MB), tipos MIME (PDF, JPG, JPEG, PNG) y contenido no vacío.
+ * Cumple con límites de tamaño (<= 5 MB), tipos MIME (PDF, JPG, JPEG, PNG, WEBP) y contenido no vacío.
  */
 export function validateProfileDocument(file: File): ProfileValidationResult {
   if (file.size <= 0) {
@@ -309,7 +311,7 @@ export function validateProfileDocument(file: File): ProfileValidationResult {
 
   if (
     !isAllowedDocumentExtension(extension) ||
-    (mimeType !== '' && !isAllowedDocumentMimeType(mimeType))
+    (mimeType !== '' && (!isAllowedDocumentMimeType(mimeType) || !isMimeTypeCompatibleWithExtension(file.name, mimeType)))
   ) {
     return {
       valid: false,
@@ -333,7 +335,7 @@ export function validateProfileDocument(file: File): ProfileValidationResult {
  * Valida un archivo de imagen para la foto de perfil (cliente o profesional).
  * <p>
  * Aplica las mismas reglas que el backend en {@code ImageValidationService}:
- * formato JPG, JPEG o PNG y un máximo de 5 MB. El contenido real del archivo
+ * formato JPG, JPEG, PNG o WEBP y un máximo de 5 MB. El contenido real del archivo
  * se verifica en el backend por magic bytes.
  */
 export function validateProfilePhotoFile(file: File): ProfileValidationResult {
@@ -350,12 +352,12 @@ export function validateProfilePhotoFile(file: File): ProfileValidationResult {
 
   if (
     !isAllowedPhotoExtension(extension) ||
-    (mimeType !== '' && !isAllowedPhotoMimeType(mimeType))
+    (mimeType !== '' && (!isAllowedPhotoMimeType(mimeType) || !isMimeTypeCompatibleWithExtension(file.name, mimeType)))
   ) {
     return {
       valid: false,
       code: 'INVALID_FORMAT',
-      message: 'Formato no permitido. Solo se aceptan imágenes JPG, JPEG o PNG.',
+      message: 'Formato no permitido. Solo se aceptan imágenes JPG, JPEG, PNG o WEBP.',
     };
   }
 

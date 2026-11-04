@@ -148,7 +148,7 @@ function buildAttachment(file: File): ChatAttachment {
   const extension = getChatImageExtension(file);
   return {
     imageUrl: URL.createObjectURL(file),
-    contentType: file.type === 'image/png' ? 'image/png' : 'image/jpeg',
+    contentType: file.type.trim().toLowerCase() === 'image/png' ? 'image/png' : file.type.trim().toLowerCase() === 'image/webp' ? 'image/webp' : 'image/jpeg',
     sizeBytes: file.size,
     originalFilename: file.name || `imagen.${extension}`,
   };

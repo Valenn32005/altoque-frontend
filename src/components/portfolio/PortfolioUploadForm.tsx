@@ -377,8 +377,12 @@ export function PortfolioUploadForm({
       if (success) {
         resetForm();
       }
-    } catch {
-      onError('No se pudo crear el trabajo. Intentá nuevamente.');
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error && err.message
+          ? err.message
+          : 'No se pudo crear el trabajo. Intentá nuevamente.';
+      onError(message);
     } finally {
       isSubmittingRef.current = false;
       setIsSubmitting(false);
@@ -409,7 +413,7 @@ export function PortfolioUploadForm({
           ref={inputElementRef}
           type="file"
           multiple
-          accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+          accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
           disabled={isDropDisabled}
           onChange={handleFileChange}
           aria-label="Fotos"
@@ -420,7 +424,7 @@ export function PortfolioUploadForm({
           Arrastrá tus fotos, pegalas con Ctrl+V o clic derecho, o hacé clic para subirlas
         </span>
         <span className="text-xs text-brand-muted">
-          JPG, PNG o JPEG · hasta 5 MB por archivo · máximo {MAX_PHOTOS_PER_WORK} fotos
+          JPG, PNG, JPEG o WEBP · hasta 5 MB por archivo · máximo {MAX_PHOTOS_PER_WORK} fotos
         </span>
         {isAtLimit && (
           <span className="mt-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">

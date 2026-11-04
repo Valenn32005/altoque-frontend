@@ -21,10 +21,10 @@ export const PROFILE_ERROR_MESSAGES = {
   fileTooLarge: 'El archivo supera el tamaño máximo permitido de 5 MB.',
   /** 415 — formato de archivo no admitido por el backend. */
   unsupportedMediaType:
-    'Formato no permitido. Solo se aceptan archivos PDF, JPG, JPEG o PNG.',
+    'Formato no permitido. Solo se aceptan archivos PDF, JPG, JPEG, PNG o WEBP.',
   /** 415 — formato de imagen no admitido por el backend para la foto de perfil. */
   unsupportedPhotoFormat:
-    'Formato no permitido. Solo se aceptan imágenes JPG, JPEG o PNG.',
+    'Formato no permitido. Solo se aceptan imágenes JPG, JPEG, PNG o WEBP.',
   /** 5xx o fallo de red sin respuesta. */
   networkOrServerError:
     'No fue posible conectar con el servidor. Revisá tu conexión a internet.',

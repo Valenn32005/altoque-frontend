@@ -1,11 +1,12 @@
 import { isValidUuid } from './uuid';
+import { isMimeTypeCompatibleWithExtension } from './fileUpload';
 
 export const MAX_PORTFOLIO_WORKS = 4;
 export const MAX_PHOTOS_PER_WORK = 5;
 export const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
 export const MAX_TEXT_LENGTH = 200;
-export const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png'] as const;
-export const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png'] as const;
+export const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'] as const;
+export const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 
 export interface PortfolioValidationResult {
   readonly valid: boolean;
@@ -43,11 +44,11 @@ export function validatePortfolioFile(
   const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
   const mimeType = file.type.trim().toLowerCase();
 
-  if (!isAllowedExtension(extension) || (mimeType !== '' && !isAllowedMimeType(mimeType))) {
+  if (!isAllowedExtension(extension) || (mimeType !== '' && (!isAllowedMimeType(mimeType) || !isMimeTypeCompatibleWithExtension(file.name, mimeType)))) {
     return {
       valid: false,
       code: 'INVALID_FORMAT',
-      message: 'Formato no válido. Solo se admiten JPG, JPEG o PNG.',
+      message: 'Formato no válido. Solo se admiten JPG, JPEG, PNG o WEBP.',
     };
   }
 

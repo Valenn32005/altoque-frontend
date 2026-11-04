@@ -284,7 +284,7 @@ describe('portfolioServiceReal', () => {
     [404, 'NOT_FOUND', 'El recurso solicitado no existe.'],
     [409, 'LIMIT_REACHED', 'Ya alcanzaste el límite de 4 trabajos o 5 fotos por trabajo.'],
     [413, 'FILE_TOO_LARGE', 'El archivo supera los 5 MB.'],
-    [415, 'INVALID_FORMAT', 'Formato no válido. Solo JPG, JPEG o PNG.'],
+    [415, 'INVALID_FORMAT', 'Formato no válido. Solo JPG, JPEG, PNG o WEBP.'],
     [500, 'SERVER_ERROR', 'Ocurrió un error en el servidor.'],
     [418, 'UNKNOWN', 'Ocurrió un error inesperado.'],
   ];

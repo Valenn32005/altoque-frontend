@@ -15,7 +15,7 @@ export type MessageType = 'TEXT' | 'IMAGE';
 export interface ChatAttachment {
   /** URL pública de la imagen (`/media/{storageKey}`). */
   readonly imageUrl: string;
-  readonly contentType: 'image/jpeg' | 'image/png';
+  readonly contentType: 'image/jpeg' | 'image/png' | 'image/webp';
   /** Tamaño en bytes; entero entre 1 y 5 242 880 (5 MB). */
   readonly sizeBytes: number;
   readonly originalFilename: string | null;
@@ -75,7 +75,7 @@ export const CHAT_ERROR_MESSAGES: Record<ChatErrorCode, string> = {
     'La contratación finalizó o fue cancelada: el chat es de solo lectura.',
   IMAGE_TOO_LARGE: 'La imagen supera el tamaño máximo permitido de 5 MB.',
   UNSUPPORTED_IMAGE:
-    'Formato no permitido. Solo se aceptan imágenes .jpg, .jpeg o .png.',
+    'Formato no permitido. Solo se aceptan imágenes .jpg, .jpeg, .png o .webp.',
   NETWORK_ERROR: 'No se pudo conectar con el servidor.',
   SERVER_ERROR: 'Ocurrió un error en el servidor.',
   UNKNOWN: 'Ocurrió un error inesperado en el chat.',
@@ -123,7 +123,7 @@ export function isChatAttachment(value: unknown): value is ChatAttachment {
     typeof candidate.imageUrl === 'string' &&
     candidate.imageUrl.trim().length > 0 &&
     (candidate.contentType === 'image/jpeg' ||
-      candidate.contentType === 'image/png') &&
+      candidate.contentType === 'image/png' || candidate.contentType === 'image/webp') &&
     typeof candidate.sizeBytes === 'number' &&
     Number.isInteger(candidate.sizeBytes) &&
     candidate.sizeBytes > 0 &&

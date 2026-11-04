@@ -195,7 +195,7 @@ describe('ProfessionalProfileEditForm', () => {
 
     const photoInput = screen.getByLabelText(/Imagen de perfil/i);
     expect(photoInput).toHaveAttribute('type', 'file');
-    expect(photoInput).toHaveAttribute('accept', '.jpg,.jpeg,.png,image/jpeg,image/png');
+    expect(photoInput).toHaveAttribute('accept', '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp');
 
     const toggle = screen.getByLabelText(/Disponibilidad operativa/i);
     expect(toggle).toBeChecked();
@@ -459,7 +459,7 @@ describe('ProfessionalProfileEditForm', () => {
     });
 
     expect(
-      await screen.findByText('Formato no permitido. Solo se aceptan imágenes JPG, JPEG o PNG.'),
+      await screen.findByText('Formato no permitido. Solo se aceptan imágenes JPG, JPEG, PNG o WEBP.'),
     ).toBeInTheDocument();
 
     expect(screen.getByRole('button', { name: /(Subir|Reemplazar) foto/i })).toBeDisabled();
@@ -529,7 +529,7 @@ describe('ProfessionalProfileEditForm', () => {
     pasteFiles(createImageFile('captura.gif', 'image/gif'));
 
     expect(
-      await screen.findByText('Formato no permitido. Solo se aceptan imágenes JPG, JPEG o PNG.'),
+      await screen.findByText('Formato no permitido. Solo se aceptan imágenes JPG, JPEG, PNG o WEBP.'),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /(Subir|Reemplazar) foto/i })).toBeDisabled();
     expect(uploadPhotoMock).not.toHaveBeenCalled();
@@ -566,7 +566,7 @@ describe('ProfessionalProfileEditForm', () => {
     dropFiles(createImageFile('documento.pdf', 'application/pdf'));
 
     expect(
-      await screen.findByText('Formato no permitido. Solo se aceptan imágenes JPG, JPEG o PNG.'),
+      await screen.findByText('Formato no permitido. Solo se aceptan imágenes JPG, JPEG, PNG o WEBP.'),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /(Subir|Reemplazar) foto/i })).toBeDisabled();
     expect(uploadPhotoMock).not.toHaveBeenCalled();

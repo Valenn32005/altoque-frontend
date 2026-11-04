@@ -68,13 +68,13 @@ describe('DocumentUploadModal', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Matrícula Nacional Gasista')).toBeInTheDocument();
     expect(
-      screen.getByText(/Formatos aceptados: PDF, JPG, JPEG, PNG\. Tamaño máximo: 5 MB\./i),
+      screen.getByText(/Formatos aceptados: PDF, JPG, JPEG, PNG, WEBP\. Tamaño máximo: 5 MB\./i),
     ).toBeInTheDocument();
 
     const input = screen.getByLabelText(/Archivo de comprobante/i);
     expect(input).toHaveAttribute(
       'accept',
-      '.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png',
+      '.pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp',
     );
   });
 

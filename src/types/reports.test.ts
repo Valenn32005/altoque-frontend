@@ -17,8 +17,8 @@ describe('tipos y límites de reportes de usuario', () => {
     expect(MAX_REPORT_FILES).toBe(5);
     expect(MAX_REPORT_FILE_SIZE_BYTES).toBe(5242880);
     expect(MAX_REPORT_DESCRIPTION_LENGTH).toBe(1000);
-    expect(ALLOWED_REPORT_IMAGE_EXTENSIONS).toEqual(['jpg', 'jpeg', 'png']);
-    expect(ALLOWED_REPORT_IMAGE_MIME_TYPES).toEqual(['image/jpeg', 'image/png']);
+    expect(ALLOWED_REPORT_IMAGE_EXTENSIONS).toEqual(['jpg', 'jpeg', 'png', 'webp']);
+    expect(ALLOWED_REPORT_IMAGE_MIME_TYPES).toEqual(['image/jpeg', 'image/png', 'image/webp']);
   });
 
   it('valida motivos admitidos (ReportReason)', () => {

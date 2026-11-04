@@ -150,7 +150,7 @@ describe('reportService', () => {
         400,
         'La descripción es obligatoria cuando se selecciona "Otro motivo".',
       ],
-      ['INVALID_IMAGE_FORMAT', 400, 'Formato no válido. Solo se admiten archivos JPG o PNG.'],
+      ['INVALID_IMAGE_FORMAT', 400, 'Formato no válido. Solo se admiten archivos JPG, PNG o WEBP.'],
       ['IMAGE_TOO_LARGE', 400, 'Una de las imágenes supera el tamaño máximo permitido de 5 MB.'],
       ['USER_NOT_FOUND', 404, 'El usuario reportado no existe o fue dado de baja.'],
     ] as const)(

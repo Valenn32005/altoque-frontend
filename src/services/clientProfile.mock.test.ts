@@ -113,7 +113,7 @@ describe('clientProfileMockService', () => {
       expect(profile.avatarUrl).toBe(updated.avatarUrl);
     });
 
-    it('rechaza con 415 un archivo que no es una imagen JPG, JPEG o PNG', async () => {
+    it('rechaza con 415 un archivo que no es una imagen JPG, JPEG, PNG o WEBP', async () => {
       const file = new File([new Uint8Array(16)], 'documento.pdf', {
         type: 'application/pdf',
       });

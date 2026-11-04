@@ -2,8 +2,8 @@
  * Validación cliente de imágenes del chat (US 16).
  *
  * Reglas de negocio (paridad con `ChatRules` del backend):
- * - Extensiones permitidas: jpg, jpeg, png.
- * - Tipos MIME permitidos: image/jpeg, image/png.
+ * - Extensiones permitidas: jpg, jpeg, png y webp.
+ * - Tipos MIME permitidos: image/jpeg, image/png y image/webp.
  * - Tamaño máximo por archivo: 5 MB (5 242 880 bytes).
  *
  * El contenido real (magic bytes) lo valida el backend; aquí solo se evita
@@ -13,11 +13,16 @@ import {
   IMAGE_FILE_EXTENSIONS,
   getFileExtension,
   hasFileExtension,
+  isMimeTypeCompatibleWithExtension,
 } from './fileUpload';
 
 export const CHAT_MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 export const CHAT_ALLOWED_EXTENSIONS = IMAGE_FILE_EXTENSIONS;
-export const CHAT_ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png'] as const;
+export const CHAT_ALLOWED_MIME_TYPES = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+] as const;
 
 export type ChatImageValidationCode =
   | 'EMPTY_FILE'
@@ -48,12 +53,12 @@ export function validateChatImage(file: File): ChatImageValidationResult {
   const mimeType = file.type.trim().toLowerCase();
   if (
     !hasFileExtension(file.name, CHAT_ALLOWED_EXTENSIONS) ||
-    (mimeType !== '' && !isAllowedMimeType(mimeType))
+    (mimeType !== '' && (!isAllowedMimeType(mimeType) || !isMimeTypeCompatibleWithExtension(file.name, mimeType)))
   ) {
     return {
       valid: false,
       code: 'INVALID_FORMAT',
-      message: 'Formato no permitido. Solo se aceptan imágenes .jpg, .jpeg o .png.',
+      message: 'Formato no permitido. Solo se aceptan imágenes .jpg, .jpeg, .png o .webp.',
     };
   }
 
@@ -69,9 +74,9 @@ export function validateChatImage(file: File): ChatImageValidationResult {
 }
 
 /** Extensión canónica de una imagen válida, usada por el mock. */
-export function getChatImageExtension(file: File): 'jpg' | 'png' {
+export function getChatImageExtension(file: File): 'jpg' | 'png' | 'webp' {
   const extension = getFileExtension(file.name);
-  return extension === 'png' ? 'png' : 'jpg';
+  return extension === 'png' || extension === 'webp' ? extension : 'jpg';
 }
 
 /** Formatea bytes como "3,4 MB" o "512 KB" para mensajes de UI. */

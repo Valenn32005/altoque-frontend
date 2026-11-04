@@ -190,8 +190,12 @@ export function PortfolioPhotosDialog({
           photoInputRef.current.value = '';
         }
       }
-    } catch {
-      onError('No se pudo agregar la foto. Intentá nuevamente.');
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error && err.message
+          ? err.message
+          : 'No se pudo agregar la foto. Intentá nuevamente.';
+      onError(message);
     } finally {
       setIsAdding(false);
     }
@@ -285,7 +289,7 @@ export function PortfolioPhotosDialog({
                   id="portfolio-work-photo"
                   ref={photoInputRef}
                   type="file"
-                  accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                  accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
                   disabled={isInteractionBlocked}
                   onChange={handleFileChange}
                   className="block w-full cursor-pointer rounded-[10px] border border-brand-line bg-white px-2 py-1.5 text-xs text-brand-ink file:mr-3 file:rounded-md file:border-0 file:bg-brand-ice file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-brand-ink disabled:cursor-not-allowed disabled:opacity-60"

@@ -18,8 +18,8 @@ export type ReportStatus = 'PENDIENTE' | 'REVISADO' | 'DESESTIMADO';
 export const MAX_REPORT_FILES = 5;
 export const MAX_REPORT_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 export const MAX_REPORT_DESCRIPTION_LENGTH = 1000;
-export const ALLOWED_REPORT_IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png'] as const;
-export const ALLOWED_REPORT_IMAGE_MIME_TYPES = ['image/jpeg', 'image/png'] as const;
+export const ALLOWED_REPORT_IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'] as const;
+export const ALLOWED_REPORT_IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 
 /** Destinatario del reporte (cliente o profesional). */
 export type ReportTarget =

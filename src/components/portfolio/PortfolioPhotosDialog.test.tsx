@@ -83,9 +83,9 @@ describe('PortfolioPhotosDialog — carga de fotos', () => {
 
     expect(
       screen.getByRole('alert'),
-    ).toHaveTextContent('Formato no válido. Solo se admiten JPG, JPEG o PNG.');
+    ).toHaveTextContent('Formato no válido. Solo se admiten JPG, JPEG, PNG o WEBP.');
     expect(onError).toHaveBeenCalledWith(
-      'Formato no válido. Solo se admiten JPG, JPEG o PNG.',
+      'Formato no válido. Solo se admiten JPG, JPEG, PNG o WEBP.',
     );
     expect(screen.getByRole('button', { name: /Agregar foto/i })).toBeDisabled();
   });
@@ -113,9 +113,9 @@ describe('PortfolioPhotosDialog — carga de fotos', () => {
 
     expect(
       screen.getByRole('alert'),
-    ).toHaveTextContent('Formato no válido. Solo se admiten JPG, JPEG o PNG.');
+    ).toHaveTextContent('Formato no válido. Solo se admiten JPG, JPEG, PNG o WEBP.');
     expect(onError).toHaveBeenCalledWith(
-      'Formato no válido. Solo se admiten JPG, JPEG o PNG.',
+      'Formato no válido. Solo se admiten JPG, JPEG, PNG o WEBP.',
     );
     expect(screen.getByRole('button', { name: /Agregar foto/i })).toBeDisabled();
   });

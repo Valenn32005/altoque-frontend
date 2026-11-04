@@ -289,7 +289,7 @@ describe('chatRealService (US 16)', () => {
 
     it('mapea 415 a UNSUPPORTED_IMAGE', async () => {
       mockedPost.mockRejectedValueOnce(
-        createAxiosError(415, buildApiError(415, 'El archivo no es una imagen JPG o PNG válida.')),
+        createAxiosError(415, buildApiError(415, 'El archivo no es una imagen JPG, PNG o WEBP válida.')),
       );
 
       const error = await getRejectedError(

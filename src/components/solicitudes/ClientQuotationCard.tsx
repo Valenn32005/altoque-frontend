@@ -5,7 +5,7 @@
  * avatar, nombre, reputación con estrellas y trabajos, precio destacado, plazo,
  * mensaje explicativo y botones "Ver perfil completo" y "Aceptar cotización".</p>
  */
-import { Check, MapPin, Star, User } from 'lucide-react';
+import { Check, Lock, MapPin, Star, User } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { QuotationSummary, QuotationStatus } from '../../types/quotation';
 import { chatConversationPath } from '../../constants/routes';
@@ -204,6 +204,19 @@ export function ClientQuotationCard({
           <User className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
           Ver perfil completo
         </button>
+
+        {quotation.status === 'SENT' && (
+          <button
+            type="button"
+            disabled
+            data-testid="client-quotation-chat-locked"
+            title="El chat se habilita cuando aceptes la cotización"
+            className="inline-flex items-center gap-1.5 rounded-md border border-brand-line bg-white px-3.5 py-1.5 text-xs font-semibold text-brand-muted opacity-70"
+          >
+            <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+            Chat
+          </button>
+        )}
 
         {canAccept && (
           <button

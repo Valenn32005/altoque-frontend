@@ -111,6 +111,43 @@ describe('ClientQuotationsPage (US 19C, US 08)', () => {
     expect(mockedUseClientQuotations).toHaveBeenCalledWith(2003);
   });
 
+  it('US 16: muestra el panel de chat no disponible sin cotización aceptada', async () => {
+    mockedUseClientQuotations.mockReturnValue(
+      createHookResult({ quotations: [quotation] }),
+    );
+
+    renderPage();
+
+    expect(
+      await screen.findByTestId('chat-unavailable-panel'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('El chat todavía no está disponible'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByTestId('client-quotation-chat-locked'),
+    ).toBeInTheDocument();
+  });
+
+  it('US 16: oculta el panel cuando hay una cotización aceptada con conversación', async () => {
+    mockedUseClientQuotations.mockReturnValue(
+      createHookResult({
+        quotations: [
+          { ...quotation, status: 'ACCEPTED', conversationId: 42 },
+        ],
+      }),
+    );
+
+    renderPage();
+
+    expect(
+      await screen.findByTestId('client-quotation-chat-button'),
+    ).toHaveAttribute('href', '/chat?conversation=42');
+    expect(
+      screen.queryByTestId('chat-unavailable-panel'),
+    ).not.toBeInTheDocument();
+  });
+
   it('muestra el estado vacío con reloj de arena cuando no hay cotizaciones (8.3)', () => {
     mockedUseClientQuotations.mockReturnValue(createHookResult());
 

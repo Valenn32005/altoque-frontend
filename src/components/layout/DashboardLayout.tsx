@@ -8,10 +8,12 @@ import {
   FileText,
   Heart,
   LayoutDashboard,
+  MessageCircle,
   Search,
   Zap,
 } from 'lucide-react';
 import {
+  CHAT_PATH,
   DASHBOARD_PATH,
   DISPONIBILIDAD_PATH,
   FAVORITES_PATH,
@@ -19,6 +21,7 @@ import {
   PROFESSIONAL_SOLICITUDES_PATH,
 } from '../../constants/routes';
 import { useAuth } from '../../hooks/useAuth';
+import { usePresenceHeartbeat } from '../../hooks/usePresenceHeartbeat';
 import { useProfessionalLocationSync } from '../../hooks/useProfessionalLocationSync';
 import { Footer } from './Footer';
 import { NotificationBell } from './NotificationBell';
@@ -36,6 +39,11 @@ interface DashboardLayoutProps {
    * rol de la sesión.
    */
   variant?: 'auto' | 'professional' | 'client';
+  /**
+   * Oculta el padding del área principal y el footer para vistas que ocupan
+   * todo el alto disponible (por ejemplo el chat).
+   */
+  fullBleed?: boolean;
 }
 
 function getInitials(fullName: string) {
@@ -54,6 +62,15 @@ function ProfessionalLocationSync() {
 }
 
 /**
+ * US 16: mantiene actualizada la última actividad del usuario para que la
+ * contraparte pueda ver su presencia en el chat.
+ */
+function PresenceHeartbeat() {
+  usePresenceHeartbeat();
+  return null;
+}
+
+/**
  * Layout privado del Dashboard. El tema cambia según el rol: verde para
  * clientes y azul para profesionales. El buscador de oficios y el ítem
  * "Buscar" solo se muestran en la experiencia de cliente; el profesional
@@ -63,6 +80,7 @@ export function DashboardLayout({
   children,
   searchPlaceholder,
   variant = 'auto',
+  fullBleed = false,
 }: DashboardLayoutProps) {
   const { user, logout, switchRole } = useAuth();
   const navigate = useNavigate();
@@ -73,6 +91,7 @@ export function DashboardLayout({
   const isDisponibilidadActive = location.pathname.startsWith(DISPONIBILIDAD_PATH);
   const isSolicitudesActive = location.pathname.startsWith(PROFESSIONAL_SOLICITUDES_PATH);
   const isQuotationsActive = location.pathname.startsWith(PROFESSIONAL_QUOTATIONS_PATH);
+  const isChatActive = location.pathname.startsWith(CHAT_PATH);
   const isProfessional =
     variant === 'professional' ||
     (variant === 'auto' && user?.role === 'PROFESSIONAL');
@@ -156,6 +175,7 @@ export function DashboardLayout({
   return (
     <div className="flex h-screen overflow-hidden bg-brand-ice text-brand-ink">
       {isProfessional && <ProfessionalLocationSync />}
+      <PresenceHeartbeat />
       <aside
         className={`z-10 flex w-16 flex-shrink-0 flex-col items-center justify-between py-4 ${sidebarTheme}`}
       >
@@ -176,6 +196,18 @@ export function DashboardLayout({
             className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 text-white transition hover:bg-white/30"
           >
             <LayoutDashboard size={19} aria-hidden="true" />
+          </Link>
+          <Link
+            to={CHAT_PATH}
+            aria-label="Chats"
+            title="Chats"
+            className={`flex h-10 w-10 items-center justify-center rounded-xl transition ${
+              isChatActive
+                ? `bg-white shadow-sm ${brandTheme} ${brandHoverTheme}`
+                : 'bg-white/20 text-white hover:bg-white/30'
+            }`}
+          >
+            <MessageCircle size={19} aria-hidden="true" />
           </Link>
           {isProfessional && (
             <Link
@@ -401,10 +433,18 @@ export function DashboardLayout({
 
           <NotificationBell />
         </header>
-        <main className="min-h-0 flex-1 space-y-6 overflow-y-auto bg-brand-ice p-4 sm:p-6">
-          {children}
-        </main>
-        <Footer />
+        {fullBleed ? (
+          <main className="min-h-0 flex-1 overflow-hidden bg-brand-ice">
+            {children}
+          </main>
+        ) : (
+          <>
+            <main className="min-h-0 flex-1 space-y-6 overflow-y-auto bg-brand-ice p-4 sm:p-6">
+              {children}
+            </main>
+            <Footer />
+          </>
+        )}
       </div>
     </div>
   );

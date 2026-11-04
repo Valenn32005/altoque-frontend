@@ -162,6 +162,18 @@ La feature `03-login-de-cuenta` implementa el acceso a AlToque:
 
 La arquitectura respeta la separación de capas: componentes de UI → `AuthContext`/`useAuth` → `authService` → `apiClient` (Axios con interceptor `Authorization: Bearer <token>`).
 
+### Flujo del Chat Interno (US 16)
+
+El chat entre Cliente y Profesional se habilita únicamente con una cotización aceptada:
+
+1. **Acceso**: el ítem "Chats" del sidebar (`src/components/layout/DashboardLayout.tsx`) lleva a `/chat`; la conversación aceptada también se alcanza desde el detalle/carta de cotización (`conversationId`). La vista usa dos paneles (bandeja + hilo) en desktop y un panel único en mobile.
+2. **Envío de texto**: `POST /api/v1/chat/conversations/{id}/messages` (1–2000 caracteres). Indicaciones de ubicación y links de mapas viajan como texto desde el panel "Compartir ubicación".
+3. **Adjuntos**: `POST /api/v1/chat/conversations/{id}/messages/images` (multipart, `file`). Solo `.jpg`/`.jpeg`/`.png`, máximo 5 MB por archivo. El panel "Adjuntar foto" permite seleccionar varias imágenes: cada una válida se envía como mensaje propio y los archivos inválidos (PDF o >5 MB) se marcan en su fila. Validación en cliente (`src/utils/chatValidation.ts`) y errores 413/415 del backend reflejados en UI.
+4. **Tiempo real y presencia**: polling del historial (5 s en thread) y de la bandeja (30 s). Mientras hay sesión activa se envía `POST /api/v1/chat/presence` cada 30 s (heartbeat); la cabecera del hilo muestra "En línea" o "Desconectado" según `counterpartOnline` (actividad en los últimos 60 s).
+5. **Solo lectura**: ante 409 (`CHAT_READ_ONLY`) se muestra el aviso y se deshabilitan envíos.
+
+Con `VITE_ENABLE_MOCK_API=true` el servicio de chat usa la implementación en memoria (`src/services/chatService.mock.ts`).
+
 3. **Instalar dependencias:**
    ```bash
    npm install

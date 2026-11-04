@@ -8,7 +8,7 @@
  */
 import { useCallback, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, MessageCircle } from 'lucide-react';
+import { ArrowLeft, MessageCircle, MessageSquareOff } from 'lucide-react';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { AcceptQuotationDialog } from '../components/solicitudes/AcceptQuotationDialog';
 import { ClientQuotationCard } from '../components/solicitudes/ClientQuotationCard';
@@ -154,6 +154,11 @@ export function ClientQuotationsPage() {
       ? rawQuotations.filter((q) => q.id !== pendingQuotation.id).length
       : 0;
 
+  const hasAcceptedChat = rawQuotations.some(
+    (quotation) =>
+      quotation.status === 'ACCEPTED' && quotation.conversationId != null,
+  );
+
   return (
     <DashboardLayout>
       <div className="mx-auto max-w-4xl space-y-6">
@@ -241,6 +246,31 @@ export function ClientQuotationsPage() {
               <ClientQuotationsEmptyState />
             )}
 
+            {status === 'success' && rawQuotations.length > 0 && !hasAcceptedChat && (
+              <div
+                data-testid="chat-unavailable-panel"
+                className="rounded-card border border-brand-line bg-white p-8 text-center shadow-sm"
+              >
+                <MessageSquareOff
+                  className="mx-auto h-10 w-10 text-brand-line"
+                  aria-hidden="true"
+                />
+                <h2 className="mt-3 font-heading text-lg font-bold text-brand-ink">
+                  El chat todavía no está disponible
+                </h2>
+                <p className="mx-auto mt-1 max-w-md text-sm text-brand-muted">
+                  Se habilita cuando aceptes una cotización y quedás conectado con
+                  ese profesional.
+                </p>
+                <a
+                  href="#presupuestos"
+                  className="mt-4 inline-flex items-center justify-center rounded-md border border-brand-line px-4 py-2 text-sm font-semibold text-brand-ink transition hover:bg-brand-ice"
+                >
+                  Ver cotizaciones
+                </a>
+              </div>
+            )}
+
             {status === 'success' && rawQuotations.length > 0 && (
               <section aria-label="Cotizaciones recibidas" className="space-y-4">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -262,6 +292,7 @@ export function ClientQuotationsPage() {
                   </div>
                 ) : (
                   <ul
+                    id="presupuestos"
                     aria-label="Presupuestos recibidos"
                     className="space-y-4"
                   >

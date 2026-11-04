@@ -1,6 +1,10 @@
 /**
- * Hooks de chat interno mínimo (US 9): listado de conversaciones y mensajes
- * con polling ligero (5s en conversación abierta, 30s en la bandeja).
+ * Hooks del chat interno Cliente–Profesional (US 9, extendido en US 16).
+ *
+ * Polling ligero: 5 s en la conversación abierta y 30 s en la bandeja.
+ * El modo solo lectura se activa cuando el backend responde `CHAT_READ_ONLY`
+ * (contratación finalizada o cancelada) y se mantiene durante la sesión de la
+ * página.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { chatService } from '../services/chatService';
@@ -15,6 +19,35 @@ function toUiError(error: unknown): ChatUiError {
     return { code: 'UNKNOWN', message: error.message };
   }
   return { code: 'UNKNOWN', message: 'Ocurrió un error inesperado en el chat.' };
+}
+
+function isReadOnlyError(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    (error as { code?: unknown }).code === 'CHAT_READ_ONLY'
+  );
+}
+
+/** Une mensajes por `id` y los ordena cronológicamente (createdAt, id). */
+function mergeMessages(
+  current: readonly ChatMessage[],
+  incoming: readonly ChatMessage[],
+): readonly ChatMessage[] {
+  const byId = new Map<number, ChatMessage>();
+  for (const message of current) {
+    byId.set(message.id, message);
+  }
+  for (const message of incoming) {
+    byId.set(message.id, message);
+  }
+  return [...byId.values()].sort((first, second) => {
+    if (first.createdAt === second.createdAt) {
+      return first.id - second.id;
+    }
+    return first.createdAt.localeCompare(second.createdAt);
+  });
 }
 
 export type ChatListStatus = 'idle' | 'loading' | 'success' | 'error';
@@ -79,7 +112,11 @@ export interface UseChatMessagesResult {
   /** Error del último envío, independiente del polling. */
   readonly sendError: ChatUiError | null;
   readonly isSending: boolean;
+  readonly isUploading: boolean;
+  /** `true` cuando la contratación finalizó o fue cancelada. */
+  readonly readOnly: boolean;
   readonly send: (content: string) => Promise<boolean>;
+  readonly sendImage: (file: File) => Promise<boolean>;
   readonly reload: () => void;
 }
 
@@ -93,6 +130,8 @@ export function useChatMessages(
   const [error, setError] = useState<ChatUiError | null>(null);
   const [sendError, setSendError] = useState<ChatUiError | null>(null);
   const [isSending, setIsSending] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [readOnly, setReadOnly] = useState(false);
   const mounted = useRef(true);
   const isLoadingRef = useRef(false);
 
@@ -104,6 +143,7 @@ export function useChatMessages(
   }, []);
 
   useEffect(() => {
+    setReadOnly(false);
     if (conversationId === null) {
       setStatus('idle');
       setMessages([]);
@@ -120,7 +160,7 @@ export function useChatMessages(
         if (!mounted.current) {
           return;
         }
-        setMessages(data);
+        setMessages((current) => mergeMessages(current, data));
         setError(null);
         setStatus('success');
       } catch (cause) {
@@ -138,9 +178,18 @@ export function useChatMessages(
     return () => window.clearInterval(interval);
   }, [conversationId]);
 
+  const handleSendFailure = useCallback((cause: unknown): void => {
+    if (isReadOnlyError(cause)) {
+      setReadOnly(true);
+    }
+    if (mounted.current) {
+      setSendError(toUiError(cause));
+    }
+  }, []);
+
   const send = useCallback(
     async (content: string): Promise<boolean> => {
-      if (conversationId === null) {
+      if (conversationId === null || readOnly) {
         return false;
       }
       setIsSending(true);
@@ -148,13 +197,11 @@ export function useChatMessages(
       try {
         const message = await chatService.sendMessage(conversationId, content);
         if (mounted.current) {
-          setMessages((current) => [...current, message]);
+          setMessages((current) => mergeMessages(current, [message]));
         }
         return true;
       } catch (cause) {
-        if (mounted.current) {
-          setSendError(toUiError(cause));
-        }
+        handleSendFailure(cause);
         return false;
       } finally {
         if (mounted.current) {
@@ -162,7 +209,32 @@ export function useChatMessages(
         }
       }
     },
-    [conversationId],
+    [conversationId, handleSendFailure, readOnly],
+  );
+
+  const sendImage = useCallback(
+    async (file: File): Promise<boolean> => {
+      if (conversationId === null || readOnly) {
+        return false;
+      }
+      setIsUploading(true);
+      setSendError(null);
+      try {
+        const message = await chatService.sendImage(conversationId, file);
+        if (mounted.current) {
+          setMessages((current) => mergeMessages(current, [message]));
+        }
+        return true;
+      } catch (cause) {
+        handleSendFailure(cause);
+        return false;
+      } finally {
+        if (mounted.current) {
+          setIsUploading(false);
+        }
+      }
+    },
+    [conversationId, handleSendFailure, readOnly],
   );
 
   const reload = useCallback((): void => {
@@ -171,7 +243,7 @@ export function useChatMessages(
         .listMessages(conversationId)
         .then((data) => {
           if (mounted.current) {
-            setMessages(data);
+            setMessages((current) => mergeMessages(current, data));
             setError(null);
             setStatus('success');
           }
@@ -182,5 +254,16 @@ export function useChatMessages(
     }
   }, [conversationId]);
 
-  return { status, messages, error, sendError, isSending, send, reload };
+  return {
+    status,
+    messages,
+    error,
+    sendError,
+    isSending,
+    isUploading,
+    readOnly,
+    send,
+    sendImage,
+    reload,
+  };
 }

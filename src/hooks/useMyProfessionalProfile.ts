@@ -4,6 +4,7 @@ import { professionalService } from '../services/professionalService';
 import type { UserSession } from '../types/auth';
 import type {
   CreateCredentialRequest,
+  CreateProfessionalSpecialtyRequest,
   Credential,
   CredentialResponseDTO,
   ProfessionalProfileOwnResponse,
@@ -33,6 +34,7 @@ export interface UseMyProfessionalProfileResult {
   readonly uploadDocument: (credentialId: string, file: File) => Promise<boolean>;
   readonly uploadPhoto: (file: File) => Promise<boolean>;
   readonly removeSpecialty: (specialtyId: string) => Promise<boolean>;
+  readonly addSpecialty: (data: CreateProfessionalSpecialtyRequest) => Promise<boolean>;
   readonly refetch: () => Promise<void>;
   readonly clearMessages: () => void;
 }
@@ -590,6 +592,56 @@ export function useMyProfessionalProfile(): UseMyProfessionalProfileResult {
     [logout, profile],
   );
 
+  const addSpecialty = useCallback(
+    async (data: CreateProfessionalSpecialtyRequest): Promise<boolean> => {
+      if (!isMountedRef.current || isSubmittingRef.current) {
+        return false;
+      }
+      const currentSession = sessionIdRef.current;
+      if (currentSession === null) {
+        return false;
+      }
+
+      isSubmittingRef.current = true;
+      setIsSubmitting(true);
+      setErrorMessage(null);
+      setSuccessMessage(null);
+      try {
+        const specialty = await professionalService.addMySpecialty(data);
+        if (!isMountedRef.current || sessionIdRef.current !== currentSession) {
+          return false;
+        }
+        setProfile((current) => current
+          ? {
+              ...current,
+              specialties: current.specialties.some((item) => item.id === specialty.id)
+                ? current.specialties
+                : [...current.specialties, specialty],
+            }
+          : current);
+        setSuccessMessage('Especialidad agregada.');
+        return true;
+      } catch (err: unknown) {
+        if (!isMountedRef.current || sessionIdRef.current !== currentSession) {
+          return false;
+        }
+        if (isSessionExpiredError(err)) {
+          logout();
+          setErrorMessage(PROFILE_ERROR_MESSAGES.sessionExpired);
+        } else {
+          setErrorMessage(getProfileErrorMessage(err, 'profile'));
+        }
+        return false;
+      } finally {
+        isSubmittingRef.current = false;
+        if (isMountedRef.current && sessionIdRef.current === currentSession) {
+          setIsSubmitting(false);
+        }
+      }
+    },
+    [logout],
+  );
+
   const refetch = useCallback(async (): Promise<void> => {
     await loadProfile();
   }, [loadProfile]);
@@ -613,6 +665,7 @@ export function useMyProfessionalProfile(): UseMyProfessionalProfileResult {
     uploadDocument,
     uploadPhoto,
     removeSpecialty,
+    addSpecialty,
     refetch,
     clearMessages,
   };

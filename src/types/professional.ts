@@ -101,6 +101,11 @@ export interface UpdateProfessionalProfileRequest {
   readonly coverage_radius_km?: number | null;
 }
 
+export interface CreateProfessionalSpecialtyRequest {
+  readonly trade_code: string;
+  readonly name: string;
+}
+
 /**
  * Payload para cambiar la profesión del profesional autenticado
  * (PUT /api/v1/professionals/me/trades). El cambio solo se aplica cuando se

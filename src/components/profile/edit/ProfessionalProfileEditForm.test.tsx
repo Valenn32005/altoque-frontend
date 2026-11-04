@@ -120,6 +120,7 @@ function createMockHook(
     uploadDocument: vi.fn().mockResolvedValue(true),
     uploadPhoto: vi.fn().mockResolvedValue(true),
     removeSpecialty: vi.fn().mockResolvedValue(true),
+    addSpecialty: vi.fn().mockResolvedValue(true),
     refetch: vi.fn().mockResolvedValue(undefined),
     clearMessages: vi.fn(),
     ...overrides,
@@ -312,6 +313,29 @@ describe('ProfessionalProfileEditForm', () => {
     await user.click(confirmBtn);
 
     expect(removeSpecialtyMock).toHaveBeenCalledWith('sp-1');
+  });
+
+  it('agrega una especialidad técnica asociada a uno de los oficios del profesional', async () => {
+    const user = userEvent.setup();
+    const addSpecialtyMock = vi.fn().mockResolvedValue(true);
+    const hook = createMockHook({ addSpecialty: addSpecialtyMock });
+
+    render(
+      <MemoryRouter>
+        <ProfessionalProfileEditForm hook={hook} />
+      </MemoryRouter>,
+    );
+
+    await user.selectOptions(screen.getByLabelText('Oficio de la nueva especialidad'), 'electricidad');
+    await user.type(screen.getByLabelText('Nueva especialidad técnica'), 'Bombas presurizadoras');
+    await user.click(screen.getByRole('button', { name: 'Agregar especialidad' }));
+
+    await waitFor(() => {
+      expect(addSpecialtyMock).toHaveBeenCalledWith({
+        trade_code: 'electricidad',
+        name: 'Bombas presurizadoras',
+      });
+    });
   });
 
   it('deshabilita el botón "Quitar" y muestra advertencia cuando solo queda 1 especialidad', () => {

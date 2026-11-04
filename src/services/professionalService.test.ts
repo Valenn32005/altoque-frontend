@@ -206,6 +206,24 @@ describe('professionalService', () => {
     });
   });
 
+  describe('addMySpecialty', () => {
+    it('crea una especialidad técnica para el oficio elegido', async () => {
+      const payload = { trade_code: 'electricidad', name: 'Bombas presurizadoras' };
+      const specialty = {
+        id: 'specialty-new',
+        tradeName: 'Electricidad',
+        name: 'Bombas presurizadoras',
+      };
+      mockedPost.mockResolvedValueOnce({ data: specialty });
+
+      await expect(professionalService.addMySpecialty(payload)).resolves.toEqual(specialty);
+      expect(mockedPost).toHaveBeenCalledWith(
+        '/api/v1/professionals/me/specialties',
+        payload,
+      );
+    });
+  });
+
   describe('changeMyTrades', () => {
     it('invoca PUT a /api/v1/professionals/me/trades con los oficios y la firma', async () => {
       const payload = {

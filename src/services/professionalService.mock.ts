@@ -2,6 +2,7 @@ import type { IProfessionalService } from './professionalService';
 import type { ApiErrorResponse } from '../types/clientProfile';
 import type {
   ChangeProfessionalTradesRequest,
+  CreateProfessionalSpecialtyRequest,
   CreateCredentialRequest,
   Credential,
   CredentialResponseDTO,
@@ -340,6 +341,23 @@ export const professionalMockService: IProfessionalMockService = {
     }
 
     return cloneProfile(currentProfile);
+  },
+
+  async addMySpecialty(payload: CreateProfessionalSpecialtyRequest): Promise<Specialty> {
+    const name = payload.name.trim();
+    const trade = currentProfile.trades.find((item) => item.code === payload.trade_code);
+    if (!name || name.length > 100 || !trade) {
+      throw new MockProfessionalError('Revisá el oficio y el nombre de la especialidad.', 400);
+    }
+    const existing = currentProfile.specialties.find(
+      (item) => item.tradeName === trade.name && item.name.toLocaleLowerCase() === name.toLocaleLowerCase(),
+    );
+    if (existing) {
+      return { ...existing };
+    }
+    const specialty = { id: `custom-${crypto.randomUUID()}`, tradeName: trade.name, name };
+    currentProfile = { ...currentProfile, specialties: [...currentProfile.specialties, specialty] };
+    return { ...specialty };
   },
 
   async changeMyTrades(

@@ -98,6 +98,7 @@ export function ProfessionalProfileEditForm({
     changeTrades,
     uploadPhoto,
     removeSpecialty,
+    addSpecialty,
     clearMessages,
   } = injectedHook ?? defaultHook;
 
@@ -130,6 +131,8 @@ export function ProfessionalProfileEditForm({
   // Modal para quitar especialidad
   const [specialtyToDelete, setSpecialtyToDelete] = useState<Specialty | null>(null);
   const [isDeletingSpecialty, setIsDeletingSpecialty] = useState(false);
+  const [newSpecialtyName, setNewSpecialtyName] = useState('');
+  const [newSpecialtyTradeCode, setNewSpecialtyTradeCode] = useState('');
 
   // Cambio de profesión con nueva firma de la declaración jurada
   const [isChangeProfessionOpen, setIsChangeProfessionOpen] = useState(false);
@@ -148,6 +151,9 @@ export function ProfessionalProfileEditForm({
   useEffect(() => {
     if (profile) {
       setFullName(profile.fullName ?? '');
+      if (!newSpecialtyTradeCode) {
+        setNewSpecialtyTradeCode(profile.trades.find((trade) => trade.code)?.code ?? '');
+      }
       setPhone(profile.phone ?? '');
       setActive(profile.active ?? true);
       setCoverageLatitude(profile.coverageLatitude ?? null);
@@ -164,7 +170,7 @@ export function ProfessionalProfileEditForm({
       setRadiusTouched(false);
       setPreviewError(false);
     }
-  }, [profile]);
+  }, [profile, newSpecialtyTradeCode]);
 
   // Libera la URL temporal de la vista previa cuando cambia o se desmonta
   useEffect(() => {
@@ -327,6 +333,23 @@ export function ProfessionalProfileEditForm({
     setCoverageRadiusKm(radiusKm);
     setRadiusTouched(true);
     setCoverageError(null);
+  };
+
+  const handleAddSpecialty = async () => {
+    const name = newSpecialtyName.trim();
+    if (!newSpecialtyTradeCode) {
+      setGeneralError('Seleccioná el oficio de la especialidad.');
+      return;
+    }
+    if (!name || name.length > 100) {
+      setGeneralError('Escribí una especialidad de hasta 100 caracteres.');
+      return;
+    }
+    clearMessages();
+    setGeneralError(null);
+    if (await addSpecialty({ trade_code: newSpecialtyTradeCode, name })) {
+      setNewSpecialtyName('');
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -754,6 +777,43 @@ export function ProfessionalProfileEditForm({
               ))}
             </ul>
           )}
+
+          <div className="grid gap-3 border-t border-gray-200 pt-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
+            <label className="space-y-1 text-xs font-medium text-gray-700">
+              Oficio
+              <select
+                aria-label="Oficio de la nueva especialidad"
+                value={newSpecialtyTradeCode}
+                onChange={(event) => setNewSpecialtyTradeCode(event.target.value)}
+                disabled={isSubmitting || !(profile?.trades.some((trade) => trade.code))}
+                className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+              >
+                {(profile?.trades ?? []).filter((trade) => trade.code).map((trade) => (
+                  <option key={trade.code} value={trade.code ?? ''}>{trade.name}</option>
+                ))}
+              </select>
+            </label>
+            <label className="space-y-1 text-xs font-medium text-gray-700">
+              Nueva especialidad técnica
+              <input
+                aria-label="Nueva especialidad técnica"
+                value={newSpecialtyName}
+                onChange={(event) => setNewSpecialtyName(event.target.value)}
+                maxLength={100}
+                disabled={isSubmitting}
+                placeholder="Ej.: Instalación de bombas presurizadoras"
+                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+              />
+            </label>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isSubmitting || !newSpecialtyName.trim() || !newSpecialtyTradeCode}
+              onClick={() => void handleAddSpecialty()}
+            >
+              Agregar especialidad
+            </Button>
+          </div>
         </section>
 
         {/* Sección de Portfolio */}

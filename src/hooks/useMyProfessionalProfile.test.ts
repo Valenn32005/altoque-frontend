@@ -25,6 +25,7 @@ vi.mock('../services/professionalService', () => ({
   professionalService: {
     getMyProfile: vi.fn(),
     updateMyProfile: vi.fn(),
+    addMySpecialty: vi.fn(),
     createCredential: vi.fn(),
     updateCredential: vi.fn(),
     deleteCredential: vi.fn(),
@@ -34,6 +35,7 @@ vi.mock('../services/professionalService', () => ({
 
 const mockedGetMyProfile = vi.mocked(professionalService.getMyProfile);
 const mockedUpdateMyProfile = vi.mocked(professionalService.updateMyProfile);
+const mockedAddMySpecialty = vi.mocked(professionalService.addMySpecialty);
 const mockedCreateCredential = vi.mocked(professionalService.createCredential);
 const mockedUpdateCredential = vi.mocked(professionalService.updateCredential);
 const mockedDeleteCredential = vi.mocked(professionalService.deleteCredential);
@@ -87,6 +89,36 @@ describe('useMyProfessionalProfile', () => {
     expect(result.current.profile?.phone).toBeNull();
     expect(result.current.profile?.fullName).toBe('Mariano Rodríguez');
     expect(result.current.errorMessage).toBeNull();
+  });
+
+  it('agrega una especialidad técnica al perfil y la conserva en el estado', async () => {
+    mockUser = { id: 10, fullName: 'Mariano Rodríguez', email: 'pro@example.com', token: 'token' } as UserSession;
+    mockedGetMyProfile.mockResolvedValueOnce(mockBaseProfile);
+    const specialty = {
+      id: 'spec-custom',
+      tradeName: 'Electricidad',
+      name: 'Bombas presurizadoras',
+    };
+    mockedAddMySpecialty.mockResolvedValueOnce(specialty);
+
+    const { result } = renderHook(() => useMyProfessionalProfile());
+    await waitFor(() => expect(result.current.isFetching).toBe(false));
+
+    let added = false;
+    await act(async () => {
+      added = await result.current.addSpecialty({
+        trade_code: 'electricidad',
+        name: specialty.name,
+      });
+    });
+
+    expect(added).toBe(true);
+    expect(result.current.profile?.specialties).toContainEqual(specialty);
+    expect(result.current.successMessage).toBe('Especialidad agregada.');
+    expect(mockedAddMySpecialty).toHaveBeenCalledWith({
+      trade_code: 'electricidad',
+      name: specialty.name,
+    });
   });
 
   it('obtiene el perfil propio con phone presente', async () => {

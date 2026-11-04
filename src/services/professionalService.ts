@@ -4,10 +4,12 @@ import { professionalMockService } from './professionalService.mock';
 import type { ApiErrorResponse } from '../types/clientProfile';
 import type {
   ChangeProfessionalTradesRequest,
+  CreateProfessionalSpecialtyRequest,
   CreateCredentialRequest,
   CredentialResponseDTO,
   ProfessionalProfile,
   ProfessionalProfileOwnResponse,
+  Specialty,
   UpdateProfessionalLocationRequest,
   UpdateProfessionalProfileRequest,
 } from '../types/professional';
@@ -75,6 +77,7 @@ export interface IProfessionalService {
   updateMyProfile(
     payload: UpdateProfessionalProfileRequest,
   ): Promise<ProfessionalProfileOwnResponse>;
+  addMySpecialty(payload: CreateProfessionalSpecialtyRequest): Promise<Specialty>;
   /** Cambia la profesión exigiendo la nueva firma de la declaración jurada. */
   changeMyTrades(
     payload: ChangeProfessionalTradesRequest,
@@ -123,6 +126,18 @@ export const professionalServiceReal: IProfessionalService = {
     try {
       const response = await apiClient.patch<ProfessionalProfileOwnResponse>(
         '/api/v1/professionals/me/profile',
+        payload,
+      );
+      return response.data;
+    } catch (err: unknown) {
+      mapProfessionalError(err);
+    }
+  },
+
+  async addMySpecialty(payload: CreateProfessionalSpecialtyRequest): Promise<Specialty> {
+    try {
+      const response = await apiClient.post<Specialty>(
+        '/api/v1/professionals/me/specialties',
         payload,
       );
       return response.data;

@@ -82,6 +82,31 @@ export function consumePendingRegistrationUser(): PendingRegistrationUser | null
   }
 }
 
+/**
+ * Consulta de solo lectura del rol pendiente de activación en `localStorage`.
+ * No borra ni modifica nada en el almacenamiento.
+ * Devuelve 'CLIENT' o 'PROFESSIONAL' si está guardado y es válido; `null` en caso contrario.
+ */
+export function peekPendingRegistrationRole(): 'CLIENT' | 'PROFESSIONAL' | null {
+  try {
+    const raw = window.localStorage.getItem(PENDING_REGISTRATION_KEY);
+    if (!raw) {
+      return null;
+    }
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== 'object' || parsed === null) {
+      return null;
+    }
+    const candidate = parsed as { role?: unknown };
+    if (candidate.role === 'CLIENT' || candidate.role === 'PROFESSIONAL') {
+      return candidate.role;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 /** Elimina cualquier dato pendiente de activación (cleanup defensivo). */
 export function clearPendingRegistrationUser(): void {
   try {

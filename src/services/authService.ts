@@ -79,16 +79,23 @@ export class AuthApiError extends Error {
   readonly code?: AuthErrorCode;
   readonly fields: ApiFieldError[] | null;
   readonly status?: number;
+  readonly role?: 'CLIENT' | 'PROFESSIONAL';
 
   constructor(
     message: string,
-    options: { code?: AuthErrorCode; fields?: ApiFieldError[] | null; status?: number } = {},
+    options: {
+      code?: AuthErrorCode;
+      fields?: ApiFieldError[] | null;
+      status?: number;
+      role?: 'CLIENT' | 'PROFESSIONAL';
+    } = {},
   ) {
     super(message);
     this.name = 'AuthApiError';
     this.code = options.code;
     this.fields = options.fields ?? null;
     this.status = options.status;
+    this.role = options.role;
   }
 }
 
@@ -105,10 +112,15 @@ function mapError(error: unknown): never {
     const payload = error.response?.data;
 
     if (isApiErrorPayload(payload)) {
+      const rawRole = (payload as { role?: unknown }).role;
+      const role =
+        rawRole === 'CLIENT' || rawRole === 'PROFESSIONAL' ? rawRole : undefined;
+
       throw new AuthApiError(payload.message, {
         code: payload.code as AuthErrorCode,
         fields: payload.fields,
         status: error.response?.status,
+        role,
       });
     }
 

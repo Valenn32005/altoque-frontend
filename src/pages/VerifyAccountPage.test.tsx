@@ -5,6 +5,7 @@ import { VerifyAccountPage } from './VerifyAccountPage';
 import { authService } from '../services/authService';
 import { setAuthToken } from '../services/apiClient';
 import { savePendingRegistrationUser } from '../services/pendingRegistration';
+import { ROLE_ICONS } from '../constants/roleIcons';
 
 const { mockEstablishSession } = vi.hoisted(() => ({ mockEstablishSession: vi.fn() }));
 
@@ -35,7 +36,7 @@ const mockedResendVerification = vi.mocked(authService.resendVerification);
 const mockedSetAuthToken = vi.mocked(setAuthToken);
 
 function renderPage(initialEntry: string) {
-  render(
+  return render(
     <MemoryRouter initialEntries={[initialEntry]}>
       <Routes>
         <Route path="/verificar-cuenta" element={<VerifyAccountPage />} />
@@ -263,6 +264,202 @@ describe('VerifyAccountPage', () => {
       email: 'maria@example.com',
       token: 'jwt-pro-verify',
       role: 'PROFESSIONAL',
+    });
+  });
+
+  describe('Identidad visual y resolución de rol', () => {
+    describe('Éxito', () => {
+      it('con role PROFESSIONAL en la respuesta, la vista usa reg-pro y el maletín', async () => {
+        mockedVerifyEmail.mockResolvedValueOnce({
+          message: 'Email verificado exitosamente',
+          accessToken: 'jwt-pro',
+          role: 'PROFESSIONAL',
+        });
+
+        const { container } = renderPage('/verificar-cuenta?token=valid-token');
+
+        await screen.findByRole('heading', { name: '¡Cuenta verificada!' });
+        const section = container.querySelector('section');
+        expect(section).toHaveClass('reg-pro');
+        const peekPath = container.querySelector('.peek path');
+        expect(peekPath).toHaveAttribute('d', ROLE_ICONS.PROFESSIONAL);
+      });
+
+      it('con role CLIENT en la respuesta, no usa reg-pro y muestra la casita', async () => {
+        mockedVerifyEmail.mockResolvedValueOnce({
+          message: 'Email verificado exitosamente',
+          accessToken: 'jwt-cli',
+          role: 'CLIENT',
+        });
+
+        const { container } = renderPage('/verificar-cuenta?token=valid-token');
+
+        await screen.findByRole('heading', { name: '¡Cuenta verificada!' });
+        const section = container.querySelector('section');
+        expect(section).not.toHaveClass('reg-pro');
+        const peekPath = container.querySelector('.peek path');
+        expect(peekPath).toHaveAttribute('d', ROLE_ICONS.CLIENT);
+      });
+
+      it('si la respuesta no trae rol y hay datos guardados con rol, usa ese', async () => {
+        savePendingRegistrationUser({
+          id: 9,
+          fullName: 'Paula Profesional',
+          email: 'paula@example.com',
+          role: 'PROFESSIONAL',
+        });
+        mockedVerifyEmail.mockResolvedValueOnce({
+          message: 'Email verificado exitosamente',
+          accessToken: 'jwt-verify',
+        });
+
+        const { container } = renderPage('/verificar-cuenta?token=valid-token');
+
+        await screen.findByRole('heading', { name: '¡Cuenta verificada!' });
+        const section = container.querySelector('section');
+        expect(section).toHaveClass('reg-pro');
+        const peekPath = container.querySelector('.peek path');
+        expect(peekPath).toHaveAttribute('d', ROLE_ICONS.PROFESSIONAL);
+      });
+
+      it('sin ninguno de los dos, queda en verde', async () => {
+        mockedVerifyEmail.mockResolvedValueOnce({
+          message: 'Email verificado exitosamente',
+          accessToken: 'jwt-verify',
+        });
+
+        const { container } = renderPage('/verificar-cuenta?token=valid-token');
+
+        await screen.findByRole('heading', { name: '¡Cuenta verificada!' });
+        const section = container.querySelector('section');
+        expect(section).not.toHaveClass('reg-pro');
+        const peekPath = container.querySelector('.peek path');
+        expect(peekPath).toHaveAttribute('d', ROLE_ICONS.CLIENT);
+      });
+    });
+
+    describe('Enlace vencido o ya usado (410, TOKEN_EXPIRED)', () => {
+      it('con role PROFESSIONAL en el error, la vista usa reg-pro y el maletín aunque no haya datos guardados', async () => {
+        mockedVerifyEmail.mockRejectedValueOnce({
+          code: 'TOKEN_EXPIRED',
+          status: 410,
+          role: 'PROFESSIONAL',
+          message: 'El token expiró o ya fue utilizado',
+        });
+
+        const { container } = renderPage('/verificar-cuenta?token=expired-token');
+
+        await screen.findByRole('heading', { name: 'Este enlace ya no es válido' });
+        const section = container.querySelector('section');
+        expect(section).toHaveClass('reg-pro');
+        const peekPath = container.querySelector('.peek path');
+        expect(peekPath).toHaveAttribute('d', ROLE_ICONS.PROFESSIONAL);
+      });
+
+      it('con role CLIENT en el error, queda en verde', async () => {
+        mockedVerifyEmail.mockRejectedValueOnce({
+          code: 'TOKEN_EXPIRED',
+          status: 410,
+          role: 'CLIENT',
+          message: 'El token expiró o ya fue utilizado',
+        });
+
+        const { container } = renderPage('/verificar-cuenta?token=expired-token');
+
+        await screen.findByRole('heading', { name: 'Este enlace ya no es válido' });
+        const section = container.querySelector('section');
+        expect(section).not.toHaveClass('reg-pro');
+        const peekPath = container.querySelector('.peek path');
+        expect(peekPath).toHaveAttribute('d', ROLE_ICONS.CLIENT);
+      });
+
+      it('sin role en el error pero con datos guardados PROFESSIONAL, usa reg-pro', async () => {
+        savePendingRegistrationUser({
+          id: 10,
+          fullName: 'Paula Profesional',
+          email: 'paula@example.com',
+          role: 'PROFESSIONAL',
+        });
+        mockedVerifyEmail.mockRejectedValueOnce({
+          code: 'TOKEN_EXPIRED',
+          status: 410,
+          message: 'El token expiró o ya fue utilizado',
+        });
+
+        const { container } = renderPage('/verificar-cuenta?token=expired-token');
+
+        await screen.findByRole('heading', { name: 'Este enlace ya no es válido' });
+        const section = container.querySelector('section');
+        expect(section).toHaveClass('reg-pro');
+      });
+    });
+
+    describe('Enlace inválido (400) y procesando', () => {
+      it('enlace inválido con datos guardados PROFESSIONAL usa reg-pro y no borra los datos', async () => {
+        savePendingRegistrationUser({
+          id: 11,
+          fullName: 'Paula Profesional',
+          email: 'paula@example.com',
+          role: 'PROFESSIONAL',
+        });
+        mockedVerifyEmail.mockRejectedValueOnce({
+          code: 'INVALID_TOKEN',
+          status: 400,
+          message: 'El token no es válido',
+        });
+
+        const { container } = renderPage('/verificar-cuenta?token=invalid-token');
+
+        await screen.findByRole('heading', { name: 'No pudimos verificar tu cuenta' });
+        const section = container.querySelector('section');
+        expect(section).toHaveClass('reg-pro');
+        expect(localStorage.getItem('al_toque_pending_registration')).not.toBeNull();
+      });
+
+      it('enlace inválido sin datos guardados queda en verde', async () => {
+        mockedVerifyEmail.mockRejectedValueOnce({
+          code: 'INVALID_TOKEN',
+          status: 400,
+          message: 'El token no es válido',
+        });
+
+        const { container } = renderPage('/verificar-cuenta?token=invalid-token');
+
+        await screen.findByRole('heading', { name: 'No pudimos verificar tu cuenta' });
+        const section = container.querySelector('section');
+        expect(section).not.toHaveClass('reg-pro');
+      });
+
+      it('procesando con datos guardados PROFESSIONAL usa reg-pro y no borra datos', () => {
+        savePendingRegistrationUser({
+          id: 12,
+          fullName: 'Paula Profesional',
+          email: 'paula@example.com',
+          role: 'PROFESSIONAL',
+        });
+        mockedVerifyEmail.mockReturnValueOnce(new Promise(() => {}));
+
+        const { container } = renderPage('/verificar-cuenta?token=loading-token');
+
+        expect(screen.getByRole('heading', { name: 'Verificando tu cuenta' })).toBeInTheDocument();
+        const section = container.querySelector('section');
+        expect(section).toHaveClass('reg-pro');
+        const peekPath = container.querySelector('.peek path');
+        expect(peekPath).toHaveAttribute('d', ROLE_ICONS.PROFESSIONAL);
+        expect(localStorage.getItem('al_toque_pending_registration')).not.toBeNull();
+      });
+
+      it('procesando sin datos guardados queda en verde', () => {
+        mockedVerifyEmail.mockReturnValueOnce(new Promise(() => {}));
+
+        const { container } = renderPage('/verificar-cuenta?token=loading-token-2');
+
+        expect(screen.getByRole('heading', { name: 'Verificando tu cuenta' })).toBeInTheDocument();
+        const section = container.querySelector('section');
+        expect(section).not.toHaveClass('reg-pro');
+        const peekPath = container.querySelector('.peek path');
+        expect(peekPath).toHaveAttribute('d', ROLE_ICONS.CLIENT);
+      });
     });
   });
 });

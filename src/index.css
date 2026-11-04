@@ -88,25 +88,6 @@
   --cdeep: var(--blue);
 }
 
-/* Página de verificación: tarjeta centrada sobre el fondo de marca. */
-.reg-page {
-  --accent: var(--cred);
-  --on-accent: var(--on-c);
-  position: relative;
-  overflow: hidden;
-  background: var(--accent);
-  color: var(--on-accent);
-  border-radius: 20px;
-  padding: clamp(32px, 5vw, 64px) clamp(16px, 5vw, 72px);
-}
-
-.reg-page.reg-pro {
-  --accent: var(--cblue);
-  --on-accent: #ffffff;
-  --ctint: var(--tint-b);
-  --cdeep: var(--blue);
-}
-
 .reg-choose .logo,
 .reg-view .logo {
   display: flex;
@@ -1060,11 +1041,6 @@
   background: var(--ctint);
   color: var(--cdeep);
   margin-bottom: 14px;
-}
-
-.verify-wrap {
-  max-width: 480px;
-  margin: 0 auto;
 }
 
 /* ==========================================================================

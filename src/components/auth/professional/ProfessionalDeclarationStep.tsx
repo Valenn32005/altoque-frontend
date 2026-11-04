@@ -69,7 +69,7 @@ export function ProfessionalDeclarationStep({
   const isSubmitDisabled = !accepted || !termsAccepted || isSubmitting || requiresGoogleReauth;
 
   return (
-    <div className="card">
+    <div className="card declaration-step">
       <h2>Un paso más</h2>
       <p className="sub">
         Para activar tu perfil, revisá y aceptá la declaración jurada sobre los oficios que
@@ -175,7 +175,7 @@ export function ProfessionalDeclarationStep({
         </div>
       )}
 
-      <div className="actions">
+      <div className="actions actions--main">
         <button
           type="button"
           className="btn out c sm"

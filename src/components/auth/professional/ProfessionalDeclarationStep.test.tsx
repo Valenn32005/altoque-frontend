@@ -195,4 +195,36 @@ describe('ProfessionalDeclarationStep', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Corregir datos' }));
     expect(onBack).toHaveBeenCalled();
   });
+
+  it('la última fila de acciones tiene la clase actions--main y contiene los botones Volver y Crear cuenta', () => {
+    const { container } = render(
+      <ProfessionalDeclarationStep
+        fullName="Ana Pérez"
+        email="ana@example.com"
+        selectedTrades={TRADES}
+        declarationText={DECLARATION}
+        accepted
+        termsAccepted
+        errors={{}}
+        formError={null}
+        isDuplicateEmail={false}
+        isDuplicateDni={false}
+        isSubmitting={false}
+        requiresGoogleReauth={false}
+        onAcceptedChange={vi.fn()}
+        onBack={vi.fn()}
+        onCorrectEmail={vi.fn()}
+        onSubmit={vi.fn()}
+      />,
+    );
+
+    const mainActions = container.querySelector('.actions.actions--main');
+    expect(mainActions).toBeInTheDocument();
+
+    const volverButton = screen.getByRole('button', { name: 'Volver' });
+    const crearCuentaButton = screen.getByRole('button', { name: 'Crear cuenta' });
+
+    expect(mainActions).toContainElement(volverButton);
+    expect(mainActions).toContainElement(crearCuentaButton);
+  });
 });

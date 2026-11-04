@@ -26,6 +26,7 @@ export interface ProfessionalServiceRequestSummary {
   readonly status: ProfessionalServiceRequestStatus;
   /** US 19A: destaca la solicitud como urgente en el feed. */
   readonly isUrgent?: boolean;
+  readonly clientRating?: number | null;
   /** Fecha ISO-8601 informada por el backend. */
   readonly createdAt: string;
 }

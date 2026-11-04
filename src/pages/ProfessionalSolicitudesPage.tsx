@@ -11,6 +11,7 @@ import { SolicitudOutOfRangeState } from '../components/solicitudes/SolicitudOut
 import { SolicitudPagination } from '../components/solicitudes/SolicitudPagination';
 import { SolicitudZoneEmptyState } from '../components/solicitudes/SolicitudZoneEmptyState';
 import { useProfessionalSolicitudes } from '../hooks/useProfessionalSolicitudes';
+import { useMyProfessionalProfile } from '../hooks/useMyProfessionalProfile';
 import type { ProfessionalSolicitudMockScenario } from '../utils/professionalSolicitudMockScenario';
 import { getProfessionalSolicitudMockScenario } from '../utils/professionalSolicitudMockScenario';
 
@@ -31,7 +32,13 @@ export function ProfessionalSolicitudesPage() {
     goToFirstPage,
     retry,
     refetch,
+    applyFilters,
+    clearFilters,
   } = useProfessionalSolicitudes();
+  const { profile } = useMyProfessionalProfile();
+  const [selectedTradeCodes, setSelectedTradeCodes] = useState<string[]>([]);
+  const [maxDistanceKm, setMaxDistanceKm] = useState('');
+  const [minClientRating, setMinClientRating] = useState('');
 
   const [scenario, setScenario] = useState<ProfessionalSolicitudMockScenario>(
     getProfessionalSolicitudMockScenario,
@@ -85,6 +92,52 @@ export function ProfessionalSolicitudesPage() {
         </h1>
         <p className="mt-1 text-sm text-brand-muted">{PAGE_SUBTITLE}</p>
       </header>
+
+      <form
+        aria-label="Filtros de solicitudes"
+        className="mt-4 grid gap-4 rounded-xl border border-brand-line bg-white p-4 sm:grid-cols-2 lg:grid-cols-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          applyFilters({
+            tradeCodes: selectedTradeCodes,
+            ...(maxDistanceKm ? { maxDistanceKm: Number(maxDistanceKm) } : {}),
+            ...(minClientRating ? { minClientRating: Number(minClientRating) } : {}),
+          });
+        }}
+      >
+        <fieldset className="space-y-1">
+          <legend className="text-sm font-semibold">Oficios</legend>
+          {profile?.trades.map((trade) => (
+            <label key={trade.code ?? trade.id} className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                value={trade.code ?? ''}
+                checked={selectedTradeCodes.includes(trade.code ?? '')}
+                onChange={(event) => setSelectedTradeCodes((current) => event.target.checked
+                  ? [...current, event.target.value]
+                  : current.filter((code) => code !== event.target.value))}
+              />
+              {trade.name}
+            </label>
+          ))}
+          {(!profile || profile.trades.length === 0) && <span className="text-xs text-brand-muted">Cargando oficios…</span>}
+        </fieldset>
+        <label className="space-y-1 text-sm font-semibold">
+          Cercanía máxima (km)
+          <input type="number" min="1" max="100" value={maxDistanceKm} onChange={(event) => setMaxDistanceKm(event.target.value)} className="block w-full rounded border p-2 font-normal" placeholder="Sin límite adicional" />
+        </label>
+        <label className="space-y-1 text-sm font-semibold">
+          Calificación mínima del cliente
+          <select value={minClientRating} onChange={(event) => setMinClientRating(event.target.value)} className="block w-full rounded border p-2 font-normal">
+            <option value="">Cualquiera</option>
+            {[1, 2, 3, 4, 5].map((rating) => <option key={rating} value={rating}>{rating} estrellas</option>)}
+          </select>
+        </label>
+        <div className="flex items-end gap-2">
+          <button type="submit" className="rounded bg-brand-blue px-4 py-2 text-sm font-semibold text-white">Aplicar</button>
+          <button type="button" onClick={() => { setSelectedTradeCodes([]); setMaxDistanceKm(''); setMinClientRating(''); clearFilters(); }} className="rounded border px-4 py-2 text-sm">Limpiar</button>
+        </div>
+      </form>
 
       {status === 'loading' && <SolicitudListSkeleton />}
 

@@ -57,6 +57,9 @@ function createHookResult(
     goToFirstPage: vi.fn(),
     retry: vi.fn(),
     refetch: vi.fn(),
+    filters: {},
+    applyFilters: vi.fn(),
+    clearFilters: vi.fn(),
     ...overrides,
   };
 }
@@ -109,6 +112,21 @@ describe('ProfessionalSolicitudesPage', () => {
       screen.getByRole('status', { name: 'Cargando solicitudes' }),
     ).toBeInTheDocument();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  });
+
+  it('aplica filtros de cercanía y calificación y permite limpiarlos', () => {
+    const applyFilters = vi.fn();
+    const clearFilters = vi.fn();
+    mockedUseProfessionalSolicitudes.mockReturnValue(
+      createHookResult({ applyFilters, clearFilters }),
+    );
+    renderPage();
+    fireEvent.change(screen.getByLabelText('Cercanía máxima (km)'), { target: { value: '20' } });
+    fireEvent.change(screen.getByLabelText('Calificación mínima del cliente'), { target: { value: '4' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Aplicar' }));
+    expect(applyFilters).toHaveBeenCalledWith({ tradeCodes: [], maxDistanceKm: 20, minClientRating: 4 });
+    fireEvent.click(screen.getByRole('button', { name: 'Limpiar' }));
+    expect(clearFilters).toHaveBeenCalledTimes(1);
   });
 
   it('muestra el vacío de zona sin total cuando no hay elementos', () => {

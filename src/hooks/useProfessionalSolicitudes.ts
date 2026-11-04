@@ -4,6 +4,7 @@ import {
   PROFESSIONAL_REQUESTS_PAGE_SIZE,
   professionalSolicitudService,
 } from '../services/professionalSolicitudService';
+import type { ProfessionalRequestFilters } from '../services/professionalSolicitudService';
 import type {
   ProfessionalServiceRequestSummary,
   ProfessionalSolicitudUiError,
@@ -37,6 +38,9 @@ export interface UseProfessionalSolicitudesResult {
   readonly retry: () => void;
   /** Recarga la página vigente (usado al cambiar de escenario). */
   readonly refetch: () => void;
+  readonly filters: ProfessionalRequestFilters;
+  readonly applyFilters: (filters: ProfessionalRequestFilters) => void;
+  readonly clearFilters: () => void;
 }
 
 function toUiError(error: unknown): ProfessionalSolicitudUiError {
@@ -71,6 +75,7 @@ export function useProfessionalSolicitudes(): UseProfessionalSolicitudesResult {
   const [totalPages, setTotalPages] = useState(0);
   const [hasNext, setHasNext] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [filters, setFilters] = useState<ProfessionalRequestFilters>({});
 
   const isMountedRef = useRef(false);
   const requestIdRef = useRef(0);
@@ -92,10 +97,9 @@ export function useProfessionalSolicitudes(): UseProfessionalSolicitudesResult {
       setError(null);
 
       try {
-        const response = await professionalSolicitudService.list(
-          pageToFetch,
-          PROFESSIONAL_REQUESTS_PAGE_SIZE,
-        );
+        const response = Object.keys(filters).length > 0
+          ? await professionalSolicitudService.list(pageToFetch, PROFESSIONAL_REQUESTS_PAGE_SIZE, filters)
+          : await professionalSolicitudService.list(pageToFetch, PROFESSIONAL_REQUESTS_PAGE_SIZE);
 
         if (!isMountedRef.current || requestIdRef.current !== requestId) {
           return;
@@ -137,7 +141,7 @@ export function useProfessionalSolicitudes(): UseProfessionalSolicitudesResult {
         }
       }
     },
-    [logout],
+    [logout, filters],
   );
 
   useEffect(() => {
@@ -190,6 +194,13 @@ export function useProfessionalSolicitudes(): UseProfessionalSolicitudesResult {
     void fetchPage(currentPageRef.current);
   }, [fetchPage]);
 
+  const applyFilters = useCallback((next: ProfessionalRequestFilters) => {
+    setFilters(next);
+    currentPageRef.current = 0;
+    setPage(0);
+  }, []);
+  const clearFilters = useCallback(() => applyFilters({}), [applyFilters]);
+
   return {
     status,
     requests,
@@ -203,5 +214,8 @@ export function useProfessionalSolicitudes(): UseProfessionalSolicitudesResult {
     goToFirstPage,
     retry,
     refetch,
+    filters,
+    applyFilters,
+    clearFilters,
   };
 }

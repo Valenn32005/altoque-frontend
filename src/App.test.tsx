@@ -267,6 +267,9 @@ const professionalSolicitudesResult: UseProfessionalSolicitudesResult = {
   goToFirstPage: vi.fn(),
   retry: vi.fn(),
   refetch: vi.fn(),
+  filters: {},
+  applyFilters: vi.fn(),
+  clearFilters: vi.fn(),
 };
 
 const professionalDetailIdleResult: UseProfessionalSolicitudDetailResult = {

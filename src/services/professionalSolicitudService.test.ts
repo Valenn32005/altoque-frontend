@@ -119,6 +119,20 @@ describe('professionalSolicitudRealService', () => {
     expect(PROFESSIONAL_REQUESTS_PAGE_SIZE).toBe(20);
     expect(mockedGet).toHaveBeenCalledWith(BASE_PATH, {
       params: { page: 1, size: 20 },
+      paramsSerializer: { indexes: null },
+    });
+  });
+
+  it('envía filtros de oficios, distancia y calificación al backend', async () => {
+    mockedGet.mockResolvedValueOnce({ data: page });
+    await professionalSolicitudRealService.list(0, 20, {
+      tradeCodes: ['PLOMERIA', 'PINTURA'],
+      maxDistanceKm: 15,
+      minClientRating: 4,
+    });
+    expect(mockedGet).toHaveBeenCalledWith(BASE_PATH, {
+      params: { page: 0, size: 20, tradeCodes: ['PLOMERIA', 'PINTURA'], maxDistanceKm: 15, minClientRating: 4 },
+      paramsSerializer: { indexes: null },
     });
   });
 

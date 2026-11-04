@@ -62,6 +62,14 @@ export function ProfessionalSolicitudCard({
           <dt className="sr-only">Distancia</dt>
           <dd>{formatDistanceBadge(solicitud.distanceKm)}</dd>
         </div>
+        {solicitud.clientRating != null && (
+          <div>
+            <dt className="sr-only">Calificación del cliente</dt>
+            <dd aria-label={`Calificación del cliente ${solicitud.clientRating.toFixed(1)} de 5`}>
+              Cliente ★ {solicitud.clientRating.toFixed(1)}
+            </dd>
+          </div>
+        )}
         <div>
           <dt className="sr-only">Fecha de publicación</dt>
           <dd>{formatSolicitudDate(solicitud.createdAt)}</dd>

@@ -11,6 +11,12 @@ import { PROFESSIONAL_SOLICITUD_ERROR_MESSAGES, ProfessionalSolicitudApiError } 
 
 export const PROFESSIONAL_REQUESTS_PAGE_SIZE = 20;
 
+export interface ProfessionalRequestFilters {
+  readonly tradeCodes?: readonly string[];
+  readonly maxDistanceKm?: number;
+  readonly minClientRating?: number;
+}
+
 const PROFESSIONAL_REQUESTS_BASE_PATH = '/api/v1/professionals/me/service-requests';
 
 export interface IProfessionalSolicitudService {
@@ -19,7 +25,7 @@ export interface IProfessionalSolicitudService {
    * @param size 1..50
    * @throws ProfessionalSolicitudApiError
    */
-  list(page: number, size: number): Promise<ProfessionalServiceRequestPage>;
+  list(page: number, size: number, filters?: ProfessionalRequestFilters): Promise<ProfessionalServiceRequestPage>;
 
   /**
    * @param id entero positivo
@@ -130,11 +136,22 @@ export const professionalSolicitudRealService: IProfessionalSolicitudService =
     async list(
       page: number,
       size: number,
+      filters?: ProfessionalRequestFilters,
     ): Promise<ProfessionalServiceRequestPage> {
       try {
         const response = await apiClient.get<ProfessionalServiceRequestPage>(
           PROFESSIONAL_REQUESTS_BASE_PATH,
-          { params: { page, size } },
+          {
+            params: {
+              page,
+              size,
+              ...filters,
+              ...(filters?.tradeCodes !== undefined
+                ? { tradeCodes: filters.tradeCodes.length === 0 ? '' : filters.tradeCodes }
+                : {}),
+            },
+            paramsSerializer: { indexes: null },
+          },
         );
         return response.data;
       } catch (error: unknown) {

@@ -95,6 +95,23 @@ describe('ProfessionalQuotationDetailModal (US 23)', () => {
       screen.getByText('Detalle de trabajo con materiales incluidos.'),
     ).toBeInTheDocument();
     expect(screen.getByText(/4\.2 km/)).toBeInTheDocument();
+    expect(screen.getByText('Palermo, CABA')).toBeInTheDocument();
+    expect(screen.queryByText(/Av\. Corrientes 1234/)).not.toBeInTheDocument();
+  });
+
+  it('muestra la dirección completa después de aceptar la cotización', () => {
+    mockUseDetail.mockReturnValue({
+      quotation: { ...sampleQuotation, status: 'ACCEPTED' },
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+    });
+    render(
+      <BrowserRouter>
+        <ProfessionalQuotationDetailModal quotationId={101} onClose={onClose} />
+      </BrowserRouter>,
+    );
+    expect(screen.getByText('Dirección: Av. Corrientes 1234, CABA')).toBeInTheDocument();
   });
 
   it('invoca onClose al hacer clic en el botón de cerrar', () => {

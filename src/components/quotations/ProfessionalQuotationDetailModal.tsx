@@ -233,6 +233,12 @@ export function ProfessionalQuotationDetailModal({
                         <span>{quotation.serviceRequest.serviceLocation}</span>
                       </div>
                     )}
+                    {quotation.status === 'ACCEPTED' && quotation.serviceRequest.serviceAddressNormalized && (
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-brand-ink">
+                        <MapPin size={14} aria-hidden="true" />
+                        <span>Dirección: {quotation.serviceRequest.serviceAddressNormalized}</span>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>

@@ -4,8 +4,10 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { User } from 'lucide-react';
 import { Alert } from '../components/ui/Alert';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
+import { ClientProfileModal } from '../components/profile/ClientProfileModal';
 import { MockScenarioSelector } from '../components/solicitudes/MockScenarioSelector';
 import { QuotationFormDialog } from '../components/solicitudes/QuotationFormDialog';
 import { QuotationMockScenarioSelector } from '../components/solicitudes/QuotationMockScenarioSelector';
@@ -88,6 +90,7 @@ export function ProfessionalSolicitudDetailPage() {
   const isMockEnabled = import.meta.env.VITE_ENABLE_MOCK_API === 'true';
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isClientProfileOpen, setIsClientProfileOpen] = useState(false);
   const [submittedQuotation, setSubmittedQuotation] =
     useState<SubmittedQuotation | null>(null);
   const [alreadyQuoted, setAlreadyQuoted] = useState(false);
@@ -409,6 +412,21 @@ export function ProfessionalSolicitudDetailPage() {
                   <SolicitudStatusBadge status={solicitud.status} />
                 </dd>
               </div>
+              {Boolean(solicitud.clientId) && (
+                <div>
+                  <dt className="text-xs font-medium text-brand-muted">Solicitante</dt>
+                  <dd className="mt-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setIsClientProfileOpen(true)}
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-blue hover:text-brand-blue-dark hover:underline focus:outline-none"
+                    >
+                      <User size={14} aria-hidden="true" />
+                      Ver perfil del solicitante
+                    </button>
+                  </dd>
+                </div>
+              )}
             </dl>
 
             {alreadyQuoted ? (
@@ -495,6 +513,12 @@ export function ProfessionalSolicitudDetailPage() {
           onSubmit={handleSubmitQuotation}
         />
       )}
+
+      <ClientProfileModal
+        isOpen={isClientProfileOpen}
+        clientId={solicitud?.clientId ?? null}
+        onClose={() => setIsClientProfileOpen(false)}
+      />
     </DashboardLayout>
   );
 }

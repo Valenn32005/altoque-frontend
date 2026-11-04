@@ -34,6 +34,29 @@ vi.mock('../services/quotationService', () => ({
   },
 }));
 
+vi.mock('../hooks/useClientProfile', () => ({
+  useClientProfile: vi.fn(() => ({
+    isLoading: false,
+    data: {
+      clientId: 987654,
+      fullName: 'Cliente Solicitante',
+      avatarUrl: null,
+      phone: null,
+      approximateZone: 'Caballito',
+      memberSince: '2026-01-01T00:00:00Z',
+      averageRating: 5,
+      totalReviewsCount: 1,
+      totalRequestsCount: 2,
+      completedHiringsCount: 1,
+      reviews: [],
+    },
+    errorType: null,
+    errorMessage: null,
+    statusCode: 200,
+    retry: vi.fn(),
+  })),
+}));
+
 const mockedUseProfessionalSolicitudDetail = vi.mocked(
   useProfessionalSolicitudDetail,
 );
@@ -701,5 +724,28 @@ describe('ProfessionalSolicitudDetailPage', () => {
     expect(screen.getByLabelText('Escenario de cotización')).toHaveValue(
       'duplicate',
     );
+  });
+
+  it('permite abrir y cerrar el modal con el perfil del solicitante', () => {
+    mockedUseProfessionalSolicitudDetail.mockReturnValue(
+      createHookResult({ status: 'success', solicitud: detail }),
+    );
+
+    renderPage();
+
+    const viewProfileButton = screen.getByRole('button', {
+      name: /Ver perfil del solicitante/i,
+    });
+    expect(viewProfileButton).toBeInTheDocument();
+
+    fireEvent.click(viewProfileButton);
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByText('Perfil de Cliente Solicitante')).toBeInTheDocument();
+
+    const closeButton = screen.getByRole('button', { name: /Cerrar perfil/i });
+    fireEvent.click(closeButton);
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

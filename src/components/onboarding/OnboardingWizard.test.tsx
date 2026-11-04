@@ -547,4 +547,148 @@ describe('OnboardingWizard - paso de zona de cobertura (profesional)', () => {
       await screen.findByText('No autorizaste el acceso a tu ubicación.'),
     ).toBeInTheDocument();
   });
+
+  describe('Identidad visual y colores por rol', () => {
+    function assertRoleColors(container: HTMLElement, expectedRole: 'CLIENT' | 'PROFESSIONAL') {
+      const elements = container.querySelectorAll('*');
+      const greenClasses: string[] = [];
+      const blueClasses: string[] = [];
+
+      elements.forEach((el) => {
+        const classNames = (el.getAttribute('class') ?? '').split(/\s+/).filter(Boolean);
+        classNames.forEach((cls) => {
+          if (cls.includes('brand-green')) {
+            greenClasses.push(cls);
+          }
+          if (cls.includes('brand-blue')) {
+            blueClasses.push(cls);
+          }
+        });
+      });
+
+      if (expectedRole === 'PROFESSIONAL') {
+        expect(greenClasses).toEqual([]);
+        expect(blueClasses.length).toBeGreaterThan(0);
+      } else {
+        expect(blueClasses).toEqual([]);
+        expect(greenClasses.length).toBeGreaterThan(0);
+      }
+    }
+
+    it('aplica tema azul para PROFESSIONAL en cada paso sin clases brand-green', async () => {
+      const user = userEvent.setup();
+      render(
+        <OnboardingWizard
+          role="PROFESSIONAL"
+          profile={{
+            ...CLIENT_PROFILE,
+            fullName: 'Mariano Rodríguez',
+            phone: '+541155554444',
+            photoUrl: null,
+            tradeNames: ['Electricidad'],
+            tradeCodes: ['electricidad'],
+          }}
+          isLoadingProfile={false}
+          loadError={null}
+          onRetryProfile={vi.fn()}
+          tradesState={PROFESSIONAL_TRADES}
+          isSubmitting={false}
+          submitError={null}
+          onSubmit={vi.fn(async () => true)}
+          onFinished={vi.fn()}
+        />,
+      );
+
+      const dialog = screen.getByRole('dialog');
+
+      // Paso 1: Bienvenida
+      expect(screen.getByRole('heading', { name: 'Te damos la bienvenida a AlToque' })).toBeInTheDocument();
+      assertRoleColors(dialog, 'PROFESSIONAL');
+
+      // Paso 2: Datos personales
+      await user.click(screen.getByRole('button', { name: /Acepto y continuar/i }));
+      expect(screen.getByRole('heading', { name: 'Confirmá tus datos personales' })).toBeInTheDocument();
+      assertRoleColors(dialog, 'PROFESSIONAL');
+
+      // Paso 3: Foto de perfil
+      await user.click(screen.getByRole('button', { name: /Continuar/i }));
+      expect(screen.getByRole('heading', { name: 'Tu foto de perfil' })).toBeInTheDocument();
+      assertRoleColors(dialog, 'PROFESSIONAL');
+
+      // Cargar foto para poder avanzar al paso 4
+      const file = new File(['foto'], 'foto.jpg', { type: 'image/jpeg' });
+      await user.upload(screen.getByLabelText(/Seleccionar foto/i), file);
+      assertRoleColors(dialog, 'PROFESSIONAL');
+
+      // Paso 4: Oficios
+      await user.click(screen.getByRole('button', { name: /Continuar/i }));
+      expect(screen.getByRole('heading', { name: 'Confirmá tus oficios' })).toBeInTheDocument();
+      assertRoleColors(dialog, 'PROFESSIONAL');
+
+      // Paso 5: Cobertura
+      await user.click(screen.getByRole('button', { name: /Continuar/i }));
+      expect(screen.getByRole('heading', { name: 'Zona de cobertura' })).toBeInTheDocument();
+      assertRoleColors(dialog, 'PROFESSIONAL');
+    });
+
+    it('aplica tema verde para CLIENT en cada paso sin clases brand-blue', async () => {
+      const user = userEvent.setup();
+      renderClientWizard();
+
+      const dialog = screen.getByRole('dialog');
+
+      // Paso 1: Bienvenida
+      expect(screen.getByRole('heading', { name: 'Te damos la bienvenida a AlToque' })).toBeInTheDocument();
+      assertRoleColors(dialog, 'CLIENT');
+
+      // Paso 2: Datos personales
+      await user.click(screen.getByRole('button', { name: /Acepto y continuar/i }));
+      expect(screen.getByRole('heading', { name: 'Confirmá tus datos personales' })).toBeInTheDocument();
+      assertRoleColors(dialog, 'CLIENT');
+
+      // Paso 3: Foto de perfil
+      await user.click(screen.getByRole('button', { name: /Continuar/i }));
+      expect(screen.getByRole('heading', { name: 'Tu foto de perfil' })).toBeInTheDocument();
+      assertRoleColors(dialog, 'CLIENT');
+    });
+
+    it('los spinners usan el color correspondiente a cada rol en estado de carga', () => {
+      const { unmount } = render(
+        <OnboardingWizard
+          role="PROFESSIONAL"
+          profile={null}
+          isLoadingProfile={true}
+          loadError={null}
+          onRetryProfile={vi.fn()}
+          tradesState={EMPTY_TRADES}
+          isSubmitting={false}
+          submitError={null}
+          onSubmit={vi.fn(async () => true)}
+          onFinished={vi.fn()}
+        />,
+      );
+
+      let dialog = screen.getByRole('dialog');
+      assertRoleColors(dialog, 'PROFESSIONAL');
+      unmount();
+
+      render(
+        <OnboardingWizard
+          role="CLIENT"
+          profile={null}
+          isLoadingProfile={true}
+          loadError={null}
+          onRetryProfile={vi.fn()}
+          tradesState={EMPTY_TRADES}
+          isSubmitting={false}
+          submitError={null}
+          onSubmit={vi.fn(async () => true)}
+          onFinished={vi.fn()}
+        />,
+      );
+
+      dialog = screen.getByRole('dialog');
+      assertRoleColors(dialog, 'CLIENT');
+    });
+  });
 });

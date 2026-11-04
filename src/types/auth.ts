@@ -119,6 +119,7 @@ export interface VerifyEmailRequest {
 export interface VerifyEmailResponse {
   message: string;
   accessToken: string;
+  role?: 'CLIENT' | 'PROFESSIONAL';
 }
 
 // ==========================================
@@ -341,6 +342,7 @@ export class AuthServiceError extends Error {
   readonly feedbackType: AuthFeedbackType;
   readonly fieldErrors: ApiFieldError[];
   readonly endsAt?: string;
+  readonly role?: 'CLIENT' | 'PROFESSIONAL';
 
   constructor(
     message: string,
@@ -348,6 +350,7 @@ export class AuthServiceError extends Error {
     feedbackType: AuthFeedbackType,
     fieldErrors: ApiFieldError[] = [],
     endsAt?: string,
+    role?: 'CLIENT' | 'PROFESSIONAL',
   ) {
     super(message);
     this.name = 'AuthServiceError';
@@ -355,6 +358,7 @@ export class AuthServiceError extends Error {
     this.feedbackType = feedbackType;
     this.fieldErrors = fieldErrors;
     this.endsAt = endsAt;
+    this.role = role;
   }
 }
 

@@ -3,17 +3,37 @@ import type { FormEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CheckCircle2 } from 'lucide-react';
 import type { AuthErrorCode, VerifyEmailResponse } from '../types/auth';
-import { authService, getAuthErrorCode, getAuthErrorMessage } from '../services/authService';
+import {
+  AuthApiError,
+  authService,
+  getAuthErrorCode,
+  getAuthErrorMessage,
+} from '../services/authService';
 import { setAuthToken } from '../services/apiClient';
 import {
   clearPendingRegistrationUser,
   consumePendingRegistrationUser,
+  peekPendingRegistrationRole,
 } from '../services/pendingRegistration';
 import { useAuth } from '../hooks/useAuth';
 import { DASHBOARD_PATH } from '../constants/routes';
 import { mapProfessionalRegistrationError } from '../utils/authErrorMessages';
+import { ROLE_ICONS } from '../constants/roleIcons';
 
 type VerificationStatus = 'verifying' | 'success' | 'error';
+
+function Logo({ inverted = false }: { inverted?: boolean }) {
+  return (
+    <div className={inverted ? 'logo inv' : 'logo'}>
+      <span className="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M13 2 4 14h7l-1 8 9-12h-7z" />
+        </svg>
+      </span>
+      AlToque
+    </div>
+  );
+}
 
 function Spinner() {
   return (
@@ -30,6 +50,9 @@ export function VerifyAccountPage() {
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
 
+  const [role, setRole] = useState<'CLIENT' | 'PROFESSIONAL'>(
+    () => peekPendingRegistrationRole() ?? 'CLIENT',
+  );
   const [status, setStatus] = useState<VerificationStatus>(token ? 'verifying' : 'error');
   const [errorCode, setErrorCode] = useState<AuthErrorCode | undefined>(
     token ? undefined : 'INVALID_TOKEN',
@@ -55,6 +78,7 @@ export function VerifyAccountPage() {
       setStatus('error');
       setErrorCode('INVALID_TOKEN');
       setErrorMessage('El enlace de verificación no es válido.');
+      setRole(peekPendingRegistrationRole() ?? 'CLIENT');
       return;
     }
 
@@ -74,18 +98,26 @@ export function VerifyAccountPage() {
         if (!active) {
           return;
         }
+        // Resolución de rol en éxito: respuesta del backend -> datos guardados -> cliente por defecto.
+        const pending = consumePendingRegistrationUser();
+        const pendingRole =
+          pending?.role === 'PROFESSIONAL' || pending?.role === 'CLIENT'
+            ? pending.role
+            : undefined;
+        const finalRole = response.role ?? pendingRole ?? 'CLIENT';
+        setRole(finalRole);
+
         // Si el registro guardó los datos del usuario, la sesión se establece
         // completa en el `AuthContext` (Header) y no solo el token en el
-        // `apiClient`. En el caso contrario (enlace abierto en otro navegador)
-        // se mantiene el comportamiento legado de solo-token.
-        const pending = consumePendingRegistrationUser();
+        // `apiClient`. Si no había rol en los datos guardados, se usa el de la respuesta.
         if (pending) {
+          const roleForSession = pending.role ?? response.role;
           establishSession({
             id: pending.id,
             fullName: pending.fullName,
             email: pending.email,
             token: response.accessToken,
-            ...(pending.role !== undefined ? { role: pending.role } : {}),
+            ...(roleForSession ? { role: roleForSession } : {}),
           });
         } else {
           clearPendingRegistrationUser();
@@ -98,12 +130,33 @@ export function VerifyAccountPage() {
           return;
         }
         const mapping = mapProfessionalRegistrationError(error);
-        setErrorCode(getAuthErrorCode(error) ?? (mapping.code as AuthErrorCode) ?? undefined);
+        const code = getAuthErrorCode(error) ?? (mapping.code as AuthErrorCode) ?? undefined;
+        setErrorCode(code);
         setErrorMessage(
           mapping.formError ??
             getAuthErrorMessage(error) ??
             'No pudimos verificar tu cuenta. Intentá nuevamente.',
         );
+
+        // Resolución de rol ante errores:
+        // - Enlace vencido/usado (TOKEN_EXPIRED / 410): role del error -> peek -> CLIENT
+        // - Enlace inválido u otros: peek -> CLIENT
+        const errorRole =
+          error instanceof AuthApiError
+            ? error.role
+            : typeof error === 'object' &&
+                error !== null &&
+                'role' in error &&
+                (error.role === 'CLIENT' || error.role === 'PROFESSIONAL')
+              ? (error as { role?: 'CLIENT' | 'PROFESSIONAL' }).role
+              : undefined;
+
+        if (code === 'TOKEN_EXPIRED') {
+          setRole(errorRole ?? peekPendingRegistrationRole() ?? 'CLIENT');
+        } else {
+          setRole(peekPendingRegistrationRole() ?? 'CLIENT');
+        }
+
         setStatus('error');
       });
 
@@ -165,81 +218,100 @@ export function VerifyAccountPage() {
         ? 'El enlace de verificación no es válido.'
         : errorMessage;
 
+  const roleIcon = role === 'PROFESSIONAL' ? ROLE_ICONS.PROFESSIONAL : ROLE_ICONS.CLIENT;
+
   return (
-    <div className="reg-page">
-      <div className="verify-wrap">
-        <div className="card">
-          {status === 'verifying' && (
-            <>
-              <div className="check-badge" aria-hidden="true">
-                <Spinner />
-              </div>
-              <h2>Verificando tu cuenta</h2>
-              <p className="sub">Estamos procesando tu enlace de activación. Esperá un momento.</p>
-            </>
-          )}
+    <section
+      className={role === 'PROFESSIONAL' ? 'reg-view reg-pro' : 'reg-view'}
+      aria-label="Verificación de cuenta"
+    >
+      <div className="brand-bar">
+        <Logo inverted />
+      </div>
 
-          {status === 'success' && (
-            <>
-              <div className="check-badge" aria-hidden="true">
-                <CheckCircle2 size={30} strokeWidth={2.2} />
-              </div>
-              <h2>¡Cuenta verificada!</h2>
-              <p className="sub">
-                Tu cuenta ya está activa y tu sesión se inició automáticamente. Ya podés
-                continuar en AlToque.
-              </p>
-              <button className="go" type="button" onClick={() => navigate(DASHBOARD_PATH)}>
-                Continuar a la aplicación
-              </button>
-            </>
-          )}
+      <div className="reg-wrap">
+        <div className="reg-lay">
+          <div className="card-wrap">
+            <span className="peek" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d={roleIcon} />
+              </svg>
+            </span>
 
-          {status === 'error' && (
-            <>
-              <h2>{errorHeading}</h2>
-              <p className="sub">{errorDetail}</p>
+            <div className="card">
+              {status === 'verifying' && (
+                <>
+                  <div className="check-badge" aria-hidden="true">
+                    <Spinner />
+                  </div>
+                  <h2>Verificando tu cuenta</h2>
+                  <p className="sub">Estamos procesando tu enlace de activación. Esperá un momento.</p>
+                </>
+              )}
 
-              <form onSubmit={handleResend}>
-                <label className="fl" htmlFor="verification-email">
-                  Email de tu cuenta
-                  <input
-                    id="verification-email"
-                    type="email"
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                    placeholder="nombre@email.com"
-                    autoComplete="email"
-                    aria-label="Email de tu cuenta"
-                  />
-                </label>
-
-                {resendFeedback && (
-                  <p
-                    className={resendFeedback.type === 'ok' ? 'ok' : 'err'}
-                    role={resendFeedback.type === 'ok' ? 'status' : 'alert'}
-                  >
-                    {resendFeedback.message}
+              {status === 'success' && (
+                <>
+                  <div className="check-badge" aria-hidden="true">
+                    <CheckCircle2 size={30} strokeWidth={2.2} />
+                  </div>
+                  <h2>¡Cuenta verificada!</h2>
+                  <p className="sub">
+                    Tu cuenta ya está activa y tu sesión se inició automáticamente. Ya podés
+                    continuar en AlToque.
                   </p>
-                )}
+                  <button className="go" type="button" onClick={() => navigate(DASHBOARD_PATH)}>
+                    Continuar a la aplicación
+                  </button>
+                </>
+              )}
 
-                <button className="go" type="submit" disabled={isResending || !email.trim()}>
-                  {isResending ? 'Reenviando...' : 'Reenviar verificación'}
-                </button>
-              </form>
+              {status === 'error' && (
+                <>
+                  <h2>{errorHeading}</h2>
+                  <p className="sub">{errorDetail}</p>
 
-              <p className="sub">También podés volver al inicio.</p>
-              <button
-                type="button"
-                className="btn out c sm"
-                onClick={() => navigate('/')}
-              >
-                Volver al inicio
-              </button>
-            </>
-          )}
+                  <form onSubmit={handleResend}>
+                    <label className="fl" htmlFor="verification-email">
+                      Email de tu cuenta
+                      <input
+                        id="verification-email"
+                        type="email"
+                        value={email}
+                        onChange={(event) => setEmail(event.target.value)}
+                        placeholder="nombre@email.com"
+                        autoComplete="email"
+                        aria-label="Email de tu cuenta"
+                      />
+                    </label>
+
+                    {resendFeedback && (
+                      <p
+                        className={resendFeedback.type === 'ok' ? 'ok' : 'err'}
+                        role={resendFeedback.type === 'ok' ? 'status' : 'alert'}
+                      >
+                        {resendFeedback.message}
+                      </p>
+                    )}
+
+                    <button className="go" type="submit" disabled={isResending || !email.trim()}>
+                      {isResending ? 'Reenviando...' : 'Reenviar verificación'}
+                    </button>
+                  </form>
+
+                  <p className="sub">También podés volver al inicio.</p>
+                  <button
+                    type="button"
+                    className="btn out c sm"
+                    onClick={() => navigate('/')}
+                  >
+                    Volver al inicio
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

@@ -94,6 +94,46 @@ function normalizeTradeName(value: string): string {
     .replace(/[\u0300-\u036f]/g, '');
 }
 
+interface RoleTheme {
+  text: string;
+  textDark: string;
+  bg: string;
+  bgHover: string;
+  tintBg: string;
+  border: string;
+  borderHover: string;
+  focusRing: string;
+  focusWithinRing: string;
+  buttonVariant: 'brand' | 'brand-blue';
+}
+
+const ROLE_THEMES: Record<OnboardingRole, RoleTheme> = {
+  CLIENT: {
+    text: 'text-brand-green',
+    textDark: 'text-brand-green-dark',
+    bg: 'bg-brand-green',
+    bgHover: 'hover:bg-brand-green-dark',
+    tintBg: 'bg-brand-green-tint',
+    border: 'border-brand-green',
+    borderHover: 'hover:border-brand-green/60',
+    focusRing: 'focus:ring-brand-green',
+    focusWithinRing: 'focus-within:ring-brand-green',
+    buttonVariant: 'brand',
+  },
+  PROFESSIONAL: {
+    text: 'text-brand-blue',
+    textDark: 'text-brand-blue-dark',
+    bg: 'bg-brand-blue',
+    bgHover: 'hover:bg-brand-blue-dark',
+    tintBg: 'bg-brand-blue-tint',
+    border: 'border-brand-blue',
+    borderHover: 'hover:border-brand-blue/60',
+    focusRing: 'focus:ring-brand-blue',
+    focusWithinRing: 'focus-within:ring-brand-blue',
+    buttonVariant: 'brand-blue',
+  },
+};
+
 export function OnboardingWizard({
   role,
   profile,
@@ -135,6 +175,7 @@ export function OnboardingWizard({
   const tradesInitializedRef = useRef(false);
 
   const isProfessional = role === 'PROFESSIONAL';
+  const theme = ROLE_THEMES[role] ?? (isProfessional ? ROLE_THEMES.PROFESSIONAL : ROLE_THEMES.CLIENT);
   const busy = isSubmitting || isFinalizing;
   const submittedErrorMessage = localSubmitError ?? submitError;
   const hasExistingTrades = Boolean(
@@ -516,7 +557,7 @@ export function OnboardingWizard({
   const renderWelcome = () => (
     <div className="space-y-6">
       <div>
-        <span className="inline-flex items-center gap-2 rounded-full bg-brand-green-tint px-3 py-1 text-xs font-bold text-brand-green-dark">
+        <span className={`inline-flex items-center gap-2 rounded-full ${theme.tintBg} px-3 py-1 text-xs font-bold ${theme.textDark}`}>
           <HeartHandshake size={14} aria-hidden="true" />
           Comunidad AlToque
         </span>
@@ -536,21 +577,21 @@ export function OnboardingWizard({
 
       <div className="grid gap-3 sm:grid-cols-3">
         <article className="rounded-2xl border border-brand-line bg-brand-ice p-4">
-          <UsersRound className="text-brand-green" size={22} aria-hidden="true" />
+          <UsersRound className={theme.text} size={22} aria-hidden="true" />
           <h3 className="mt-3 text-sm font-bold text-brand-ink">Comunidad</h3>
           <p className="mt-1 text-xs leading-5 text-brand-muted">
             Tratamos con respeto, respondemos a tiempo y cuidamos la reputación de todos.
           </p>
         </article>
         <article className="rounded-2xl border border-brand-line bg-brand-ice p-4">
-          <ShieldCheck className="text-brand-blue" size={22} aria-hidden="true" />
+          <ShieldCheck className={theme.text} size={22} aria-hidden="true" />
           <h3 className="mt-3 text-sm font-bold text-brand-ink">Seguridad</h3>
           <p className="mt-1 text-xs leading-5 text-brand-muted">
             Verificamos identidades y te acompañamos para que coordines con tranquilidad.
           </p>
         </article>
         <article className="rounded-2xl border border-brand-line bg-brand-ice p-4">
-          <BadgeCheck className="text-brand-green-dark" size={22} aria-hidden="true" />
+          <BadgeCheck className={theme.textDark} size={22} aria-hidden="true" />
           <h3 className="mt-3 text-sm font-bold text-brand-ink">Confianza</h3>
           <p className="mt-1 text-xs leading-5 text-brand-muted">
             Las reseñas y calificaciones construyen una red de profesionales confiables.
@@ -562,19 +603,19 @@ export function OnboardingWizard({
         <h3 className="text-sm font-bold text-brand-ink">Nuestras normas de convivencia</h3>
         <ul className="mt-3 space-y-2.5 text-sm text-brand-muted">
           <li className="flex gap-2.5">
-            <Check className="mt-0.5 flex-shrink-0 text-brand-green" size={17} aria-hidden="true" />
+            <Check className={`mt-0.5 flex-shrink-0 ${theme.text}`} size={17} aria-hidden="true" />
             Comunicate con respeto y sin discriminación.
           </li>
           <li className="flex gap-2.5">
-            <Check className="mt-0.5 flex-shrink-0 text-brand-green" size={17} aria-hidden="true" />
+            <Check className={`mt-0.5 flex-shrink-0 ${theme.text}`} size={17} aria-hidden="true" />
             Coordiná los trabajos y pagos dentro de la plataforma.
           </li>
           <li className="flex gap-2.5">
-            <Check className="mt-0.5 flex-shrink-0 text-brand-green" size={17} aria-hidden="true" />
+            <Check className={`mt-0.5 flex-shrink-0 ${theme.text}`} size={17} aria-hidden="true" />
             No compartas datos sensibles ni acuerdes por fuera de AlToque.
           </li>
           <li className="flex gap-2.5">
-            <LockKeyhole className="mt-0.5 flex-shrink-0 text-brand-blue" size={17} aria-hidden="true" />
+            <LockKeyhole className={`mt-0.5 flex-shrink-0 ${theme.text}`} size={17} aria-hidden="true" />
             Tu información personal está protegida y solo se usa para brindarte el servicio.
           </li>
         </ul>
@@ -585,7 +626,7 @@ export function OnboardingWizard({
   const renderPersonalData = () => (
     <div className="space-y-6">
       <div>
-        <span className="inline-flex items-center gap-2 rounded-full bg-brand-blue-tint px-3 py-1 text-xs font-bold text-brand-blue">
+        <span className={`inline-flex items-center gap-2 rounded-full ${theme.tintBg} px-3 py-1 text-xs font-bold ${theme.textDark}`}>
           <UserRound size={14} aria-hidden="true" />
           Tus datos
         </span>
@@ -636,7 +677,7 @@ export function OnboardingWizard({
   const renderPhoto = () => (
     <div className="space-y-6">
       <div>
-        <span className="inline-flex items-center gap-2 rounded-full bg-brand-green-tint px-3 py-1 text-xs font-bold text-brand-green-dark">
+        <span className={`inline-flex items-center gap-2 rounded-full ${theme.tintBg} px-3 py-1 text-xs font-bold ${theme.textDark}`}>
           <Camera size={14} aria-hidden="true" />
           Presentate
         </span>
@@ -662,7 +703,7 @@ export function OnboardingWizard({
         onDrop={handlePhotoDrop}
         className={`flex flex-col items-center gap-5 rounded-2xl border-2 border-dashed p-6 transition-colors sm:flex-row sm:items-center sm:justify-start ${
           isDraggingPhoto
-            ? 'border-brand-green bg-brand-green-tint'
+            ? `${theme.border} ${theme.tintBg}`
             : 'border-brand-line bg-brand-ice'
         }`}
       >
@@ -675,7 +716,7 @@ export function OnboardingWizard({
         ) : (
           <span
             aria-hidden="true"
-            className="flex h-24 w-24 flex-shrink-0 items-center justify-center rounded-full border-4 border-white bg-brand-green font-heading text-2xl font-bold text-white shadow-sm"
+            className={`flex h-24 w-24 flex-shrink-0 items-center justify-center rounded-full border-4 border-white ${theme.bg} font-heading text-2xl font-bold text-white shadow-sm`}
           >
             {getInitials(fullName || profile?.fullName || '')}
           </span>
@@ -685,7 +726,7 @@ export function OnboardingWizard({
           <div className="flex flex-col items-center gap-2 sm:flex-row">
             <label
               htmlFor="onboarding-photo"
-              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-brand-green px-5 py-2.5 text-sm font-bold text-white transition hover:bg-brand-green-dark focus-within:ring-2 focus-within:ring-brand-green focus-within:ring-offset-2"
+              className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-full ${theme.bg} px-5 py-2.5 text-sm font-bold text-white transition ${theme.bgHover} focus-within:ring-2 ${theme.focusWithinRing} focus-within:ring-offset-2`}
             >
               <ImagePlus size={17} aria-hidden="true" />
               {photoFile ? 'Elegir otra foto' : 'Seleccionar foto'}
@@ -740,7 +781,7 @@ export function OnboardingWizard({
   const renderProfessionalData = () => (
     <div className="space-y-6">
       <div>
-        <span className="inline-flex items-center gap-2 rounded-full bg-brand-blue-tint px-3 py-1 text-xs font-bold text-brand-blue">
+        <span className={`inline-flex items-center gap-2 rounded-full ${theme.tintBg} px-3 py-1 text-xs font-bold ${theme.textDark}`}>
           <BriefcaseBusiness size={14} aria-hidden="true" />
           Tu trabajo
         </span>
@@ -775,7 +816,7 @@ export function OnboardingWizard({
             aria-label="Cargando oficios"
             className="mt-3 flex items-center gap-2 rounded-2xl border border-brand-line bg-brand-ice px-4 py-5 text-sm text-brand-muted"
           >
-            <Loader2 size={17} className="animate-spin" aria-hidden="true" />
+            <Loader2 size={17} className={`animate-spin ${theme.text}`} aria-hidden="true" />
             Cargando el catálogo de oficios...
           </div>
         )}
@@ -812,17 +853,17 @@ export function OnboardingWizard({
                   aria-checked={isSelected}
                   disabled={busy}
                   onClick={() => toggleTrade(trade.code)}
-                  className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-3 text-left text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-brand-green focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50 ${
+                  className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-3 text-left text-sm font-medium transition focus:outline-none focus:ring-2 ${theme.focusRing} focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50 ${
                     isSelected
-                      ? 'border-brand-green bg-brand-green-tint text-brand-green-dark'
-                      : 'border-brand-line bg-white text-brand-ink hover:border-brand-green/60 hover:bg-brand-ice'
+                      ? `${theme.border} ${theme.tintBg} ${theme.textDark}`
+                      : `border-brand-line bg-white text-brand-ink ${theme.borderHover} hover:bg-brand-ice`
                   }`}
                 >
                   <span
                     aria-hidden="true"
                     className={`flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md border ${
                       isSelected
-                        ? 'border-brand-green bg-brand-green text-white'
+                        ? `${theme.border} ${theme.bg} text-white`
                         : 'border-slate-300 bg-white'
                     }`}
                   >
@@ -846,7 +887,7 @@ export function OnboardingWizard({
   const renderCoverage = () => (
     <div className="space-y-6">
       <div>
-        <span className="inline-flex items-center gap-2 rounded-full bg-brand-blue-tint px-3 py-1 text-xs font-bold text-brand-blue">
+        <span className={`inline-flex items-center gap-2 rounded-full ${theme.tintBg} px-3 py-1 text-xs font-bold ${theme.textDark}`}>
           <MapPin size={14} aria-hidden="true" />
           Tu zona de trabajo
         </span>
@@ -895,7 +936,7 @@ export function OnboardingWizard({
           >
             Preparando tu perfil
           </h2>
-          <Loader2 size={30} className="animate-spin text-brand-green" aria-hidden="true" />
+          <Loader2 size={30} className={`animate-spin ${theme.text}`} aria-hidden="true" />
           <p className="text-sm font-medium text-brand-muted">Preparando tu perfil...</p>
         </div>
       );
@@ -914,7 +955,7 @@ export function OnboardingWizard({
             No pudimos cargar tu perfil
           </h2>
           <p className="max-w-md text-sm text-brand-muted">{loadError}</p>
-          <Button type="button" variant="brand" onClick={onRetryProfile}>
+          <Button type="button" variant={theme.buttonVariant} onClick={onRetryProfile}>
             <RefreshCw size={16} aria-hidden="true" className="mr-1.5" />
             Reintentar
           </Button>
@@ -990,7 +1031,7 @@ export function OnboardingWizard({
         <header className="flex-shrink-0 border-b border-brand-line px-5 pb-4 pt-5 sm:px-7">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-green text-white shadow-sm">
+              <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${theme.bg} text-white shadow-sm`}>
                 <Zap size={19} fill="currentColor" aria-hidden="true" />
               </span>
               <div>
@@ -1015,7 +1056,7 @@ export function OnboardingWizard({
             className="mt-4 h-1.5 overflow-hidden rounded-full bg-brand-line"
           >
             <div
-              className="h-full rounded-full bg-brand-green transition-all duration-300"
+              className={`h-full rounded-full ${theme.bg} transition-all duration-300`}
               style={{ width: `${(step / totalSteps) * 100}%` }}
             />
           </div>
@@ -1056,7 +1097,7 @@ export function OnboardingWizard({
           <div className="flex justify-end">
             <Button
               type="button"
-              variant="brand"
+              variant={theme.buttonVariant}
               size="lg"
               onClick={() => void handleContinue()}
               isLoading={busy}

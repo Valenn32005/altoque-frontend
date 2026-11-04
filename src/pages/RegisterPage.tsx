@@ -4,6 +4,7 @@ import { useAuth } from '../hooks/useAuth';
 import { ClientRegistrationFlow } from '../components/auth/ClientRegistrationFlow';
 import { ProfessionalRegistrationFlow } from '../components/auth/professional/ProfessionalRegistrationFlow';
 import { DASHBOARD_PATH } from '../constants/routes';
+import { ROLE_ICONS } from '../constants/roleIcons';
 
 export type RegistrationRole = 'client' | 'professional';
 
@@ -28,7 +29,7 @@ const ROLE_INFO: Record<RegistrationRole, RoleInfo> = {
       'Compará cotizaciones de profesionales de tu zona',
       'Pagá por la plataforma, con el dinero resguardado',
     ],
-    icon: 'M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6',
+    icon: ROLE_ICONS.CLIENT,
   },
   professional: {
     label: 'Soy profesional',
@@ -38,7 +39,7 @@ const ROLE_INFO: Record<RegistrationRole, RoleInfo> = {
       'Recibí solicitudes cercanas a tu zona y oficio',
       'Construí reputación con reseñas de clientes reales',
     ],
-    icon: 'M3 8h18v11H3zM9 8V5h6v3M3 13h18',
+    icon: ROLE_ICONS.PROFESSIONAL,
   },
 };
 
@@ -104,7 +105,7 @@ function RoleChooser({ onPick, onBack }: RoleChooserProps) {
               onClick={() => activate('client')}
             >
               <svg className="bg" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6" />
+                <path d={ROLE_ICONS.CLIENT} />
               </svg>
               <div className="lb">Soy cliente</div>
               <h2>Necesito resolver un problema en casa</h2>
@@ -136,7 +137,7 @@ function RoleChooser({ onPick, onBack }: RoleChooserProps) {
               onClick={() => activate('professional')}
             >
               <svg className="bg" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M3 8h18v11H3zM9 8V5h6v3M3 13h18" />
+                <path d={ROLE_ICONS.PROFESSIONAL} />
               </svg>
               <div className="lb">Soy profesional</div>
               <h2>Ofrezco mis servicios de oficio</h2>

@@ -1,7 +1,7 @@
 import React from 'react';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'brand' | 'secondary' | 'outline' | 'danger';
+  variant?: 'primary' | 'brand' | 'brand-blue' | 'secondary' | 'outline' | 'danger';
   size?: 'sm' | 'md' | 'lg';
   isLoading?: boolean;
 }
@@ -9,6 +9,7 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 const variantClasses: Record<NonNullable<ButtonProps['variant']>, string> = {
   primary: 'bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500',
   brand: 'bg-brand-green text-white hover:bg-brand-green-dark focus:ring-brand-green',
+  'brand-blue': 'bg-brand-blue text-white hover:bg-brand-blue-dark focus:ring-brand-blue',
   secondary: 'bg-gray-600 text-white hover:bg-gray-700 focus:ring-gray-500',
   outline: 'border border-gray-300 text-gray-700 hover:bg-gray-50 focus:ring-gray-300',
   danger: 'bg-red-600 text-white hover:bg-red-700 focus:ring-red-500',

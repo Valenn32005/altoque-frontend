@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   clearPendingRegistrationUser,
   consumePendingRegistrationUser,
+  peekPendingRegistrationRole,
   savePendingRegistrationUser,
 } from './pendingRegistration';
 
@@ -159,5 +160,47 @@ describe('pendingRegistration service', () => {
 
     clearPendingRegistrationUser();
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
+  describe('peekPendingRegistrationRole', () => {
+    it('devuelve el rol PROFESSIONAL sin borrar nada del storage', () => {
+      savePendingRegistrationUser({
+        id: 707,
+        fullName: 'Paula Profesional',
+        email: 'paula@ejemplo.com',
+        role: 'PROFESSIONAL',
+      });
+
+      expect(peekPendingRegistrationRole()).toBe('PROFESSIONAL');
+      // No borra los datos
+      expect(localStorage.getItem(STORAGE_KEY)).not.toBeNull();
+      expect(consumePendingRegistrationUser()?.role).toBe('PROFESSIONAL');
+    });
+
+    it('devuelve el rol CLIENT sin borrar nada del storage', () => {
+      savePendingRegistrationUser({
+        id: 708,
+        fullName: 'Carlos Cliente',
+        email: 'carlos@ejemplo.com',
+        role: 'CLIENT',
+      });
+
+      expect(peekPendingRegistrationRole()).toBe('CLIENT');
+      expect(localStorage.getItem(STORAGE_KEY)).not.toBeNull();
+    });
+
+    it('devuelve null si no hay datos o el rol es inválido o no existe', () => {
+      expect(peekPendingRegistrationRole()).toBeNull();
+
+      savePendingRegistrationUser({
+        id: 709,
+        fullName: 'Sin Rol',
+        email: 'sinrol@ejemplo.com',
+      });
+      expect(peekPendingRegistrationRole()).toBeNull();
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ role: 'ADMIN' }));
+      expect(peekPendingRegistrationRole()).toBeNull();
+    });
   });
 });

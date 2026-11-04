@@ -902,6 +902,50 @@ describe('authService · mapeo de errores del registro', () => {
     });
   });
 
+  it('copia role del error 410 al AuthApiError cuando es CLIENT o PROFESSIONAL y lo descarta si es otro valor', async () => {
+    // 1. Caso PROFESSIONAL
+    mockPost.mockRejectedValueOnce(
+      axiosError(410, {
+        code: 'TOKEN_EXPIRED',
+        message: 'El token expiró o ya fue utilizado',
+        role: 'PROFESSIONAL',
+        fields: null,
+      }),
+    );
+    const errorPro = await authService.verifyEmail({ token: 'expired-pro' }).catch((e) => e);
+    expect(errorPro).toBeInstanceOf(AuthApiError);
+    expect(errorPro.role).toBe('PROFESSIONAL');
+    expect(errorPro.status).toBe(410);
+
+    // 2. Caso CLIENT
+    mockPost.mockRejectedValueOnce(
+      axiosError(410, {
+        code: 'TOKEN_EXPIRED',
+        message: 'El token expiró o ya fue utilizado',
+        role: 'CLIENT',
+        fields: null,
+      }),
+    );
+    const errorClient = await authService.verifyEmail({ token: 'expired-cli' }).catch((e) => e);
+    expect(errorClient).toBeInstanceOf(AuthApiError);
+    expect(errorClient.role).toBe('CLIENT');
+    expect(errorClient.status).toBe(410);
+
+    // 3. Caso otro valor (descartado -> undefined)
+    mockPost.mockRejectedValueOnce(
+      axiosError(410, {
+        code: 'TOKEN_EXPIRED',
+        message: 'El token expiró o ya fue utilizado',
+        role: 'ADMIN',
+        fields: null,
+      }),
+    );
+    const errorOther = await authService.verifyEmail({ token: 'expired-other' }).catch((e) => e);
+    expect(errorOther).toBeInstanceOf(AuthApiError);
+    expect(errorOther.role).toBeUndefined();
+    expect(errorOther.status).toBe(410);
+  });
+
   it('mapea errores de red a un mensaje amigable', async () => {
     mockPost.mockRejectedValueOnce(axiosError(undefined, undefined));
 

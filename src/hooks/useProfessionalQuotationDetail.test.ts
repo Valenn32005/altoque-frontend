@@ -17,7 +17,7 @@ const sampleDetail = {
   id: 101,
   amount: 15000,
   estimatedMinutes: 120,
-  note: 'Nota de presupuesto',
+  note: 'Nota de cotización',
   distanceKm: 3.5,
   status: 'SENT' as const,
   createdAt: '2026-10-31T12:00:00Z',

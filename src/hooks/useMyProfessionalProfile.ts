@@ -477,7 +477,7 @@ export function useMyProfessionalProfile(): UseMyProfessionalProfileResult {
   /**
    * Sube la foto de perfil del profesional como archivo de imagen.
    * El backend valida el archivo con las reglas de imagen de la plataforma
-   * (JPG, JPEG o PNG de hasta 5 MB) y devuelve el perfil con la nueva URL.
+   * (JPG, JPEG, PNG o WEBP de hasta 5 MB) y devuelve el perfil con la nueva URL.
    */
   const uploadPhoto = useCallback(
     async (file: File): Promise<boolean> => {

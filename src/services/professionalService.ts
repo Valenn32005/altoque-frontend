@@ -224,7 +224,7 @@ export const professionalServiceReal: IProfessionalService = {
 
   /**
    * Sube la foto de perfil del profesional como archivo de imagen.
-   * El backend valida el archivo (JPG, JPEG o PNG de hasta 5 MB), lo almacena
+   * El backend valida el archivo (JPG, JPEG, PNG o WEBP de hasta 5 MB), lo almacena
    * bajo `/media/**` y devuelve el perfil actualizado con la nueva URL.
    */
   async uploadMyProfilePhoto(file: File): Promise<ProfessionalProfileOwnResponse> {

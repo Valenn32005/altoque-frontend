@@ -176,7 +176,7 @@ describe('MyPortfolioPage', () => {
     [404, 'NOT_FOUND', 'El recurso solicitado no existe.'],
     [409, 'LIMIT_REACHED', 'Ya alcanzaste el límite de 4 trabajos o 5 fotos por trabajo.'],
     [413, 'FILE_TOO_LARGE', 'El archivo supera el tamaño máximo permitido de 5 MB.'],
-    [415, 'INVALID_FORMAT', 'Formato no válido. Solo se admiten JPG, JPEG o PNG.'],
+    [415, 'INVALID_FORMAT', 'Formato no válido. Solo se admiten JPG, JPEG, PNG o WEBP.'],
   ];
 
   it.each(mappedErrors)(

@@ -122,7 +122,7 @@ describe('tipos de cotización (US 4B)', () => {
     });
   });
 
-  it('valida el resumen del presupuesto propio del detalle', () => {
+  it('valida el resumen de la cotización propia del detalle', () => {
     const preview = {
       id: 42,
       amount: 15000,
@@ -149,7 +149,7 @@ describe('tipos de cotización (US 4B)', () => {
     ).toBe(false);
   });
 
-  it('valida el resumen de presupuesto recibido por el cliente', () => {
+  it('valida el resumen de cotización recibida por el cliente', () => {
     const summary = {
       id: 101,
       professionalId: '00000000-0000-0000-0000-000000000042',
@@ -200,10 +200,10 @@ describe('tipos de cotización (US 4B)', () => {
   it('expone mensajes de respaldo por cada código de error', () => {
     expect(Object.keys(QUOTATION_ERROR_MESSAGES)).toHaveLength(11);
     expect(QUOTATION_ERROR_MESSAGES.NOT_QUOTABLE).toBe(
-      'Esta solicitud ya no acepta presupuestos.',
+      'Esta solicitud ya no acepta cotizaciones.',
     );
     expect(QUOTATION_ERROR_MESSAGES.DUPLICATE).toBe(
-      'Ya enviaste un presupuesto para esta solicitud.',
+      'Ya enviaste una cotización para esta solicitud.',
     );
   });
 

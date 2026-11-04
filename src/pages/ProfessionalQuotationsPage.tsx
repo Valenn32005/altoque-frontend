@@ -34,7 +34,7 @@ export function ProfessionalQuotationsPage() {
               Mis Cotizaciones
             </h1>
             <p className="mt-1 text-sm text-brand-muted">
-              Gestioná y consultá el estado de los presupuestos que enviaste a clientes.
+              Gestioná y consultá el estado de los cotizaciones que enviaste a clientes.
             </p>
           </div>
 

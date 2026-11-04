@@ -131,7 +131,7 @@ export function ProfessionalQuotationDetailModal({
                 className="h-8 w-8 animate-spin rounded-full border-4 border-brand-blue border-t-transparent"
               />
               <span className="text-sm text-brand-muted">
-                Cargando datos del presupuesto...
+                Cargando datos de la cotización...
               </span>
             </div>
           )}
@@ -180,14 +180,14 @@ export function ProfessionalQuotationDetailModal({
               {/* Nota y especificaciones */}
               <div>
                 <h4 className="text-xs font-bold uppercase tracking-wider text-brand-muted">
-                  Nota / Aclaraciones del Presupuesto
+                  Nota / Aclaraciones del Cotización
                 </h4>
                 <div className="mt-2 rounded-xl border border-brand-line/70 bg-white p-4 text-sm text-brand-ink whitespace-pre-wrap">
                   {quotation.note ? (
                     quotation.note
                   ) : (
                     <span className="italic text-brand-muted">
-                      No incluiste notas aclaratorias en este presupuesto.
+                      No incluiste notas aclaratorias en este cotización.
                     </span>
                   )}
                 </div>

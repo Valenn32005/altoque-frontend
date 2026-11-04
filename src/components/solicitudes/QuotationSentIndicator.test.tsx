@@ -9,7 +9,7 @@ function renderIndicator(element: ReactElement) {
 }
 
 describe('QuotationSentIndicator (US 4B)', () => {
-  it('muestra el monto y los minutos del presupuesto enviado', () => {
+  it('muestra el monto y los minutos de la cotización enviada', () => {
     render(
       <QuotationSentIndicator
         quotation={{ amount: 15000, estimatedMinutes: 120 }}
@@ -17,7 +17,7 @@ describe('QuotationSentIndicator (US 4B)', () => {
     );
 
     expect(
-      screen.getByRole('heading', { name: /Presupuesto enviado/ }),
+      screen.getByRole('heading', { name: /Cotización enviado/ }),
     ).toBeInTheDocument();
     expect(screen.getByText(/15\.000/)).toBeInTheDocument();
     expect(screen.getByText('120 min')).toBeInTheDocument();
@@ -48,11 +48,11 @@ describe('QuotationSentIndicator (US 4B)', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('muestra un mensaje genérico cuando no hay datos del presupuesto', () => {
+  it('muestra un mensaje genérico cuando no hay datos de la cotización', () => {
     render(<QuotationSentIndicator />);
 
     expect(
-      screen.getByText('Ya enviaste un presupuesto a esta solicitud.'),
+      screen.getByText('Ya enviaste una cotización a esta solicitud.'),
     ).toBeInTheDocument();
   });
 
@@ -65,7 +65,7 @@ describe('QuotationSentIndicator (US 4B)', () => {
     );
 
     expect(
-      screen.getByRole('heading', { name: /Tu presupuesto fue aceptado/ }),
+      screen.getByRole('heading', { name: /Tu cotización fue aceptada/ }),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/El cliente confirmó la contratación/),
@@ -82,7 +82,7 @@ describe('QuotationSentIndicator (US 4B)', () => {
 
     expect(screen.getByTestId('quotation-sent-indicator-rejected')).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: /Tu presupuesto no fue seleccionado/ }),
+      screen.getByRole('heading', { name: /Tu cotización no fue seleccionada/ }),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/El cliente eligió otra cotización/),

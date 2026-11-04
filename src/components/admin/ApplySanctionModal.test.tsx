@@ -78,7 +78,7 @@ describe('ApplySanctionModal', () => {
       adminId: 99,
       originReportId: 10,
       sanctionType: 'RESTRICCION',
-      reason: 'Incumplimiento reiterado de presupuestos',
+      reason: 'Incumplimiento reiterado de cotizaciones',
       endsAt: '2026-12-03T12:00:00Z',
       createdAt: '2026-11-03T12:00:00Z',
       revokedAt: null,
@@ -105,14 +105,14 @@ describe('ApplySanctionModal', () => {
 
     // Completar motivo
     const reasonInput = screen.getByLabelText(/Motivo de la sanción/i);
-    await user.type(reasonInput, 'Incumplimiento reiterado de presupuestos');
+    await user.type(reasonInput, 'Incumplimiento reiterado de cotizaciones');
 
     expect(submitBtn).toBeEnabled();
     await user.click(submitBtn);
 
     expect(adminService.applySanction).toHaveBeenCalledWith(45, {
       sanctionType: 'RESTRICCION',
-      reason: 'Incumplimiento reiterado de presupuestos',
+      reason: 'Incumplimiento reiterado de cotizaciones',
       originReportId: 10,
       durationYears: 0,
       durationMonths: 1,

@@ -57,7 +57,7 @@ const INITIAL_MOCK_QUOTATIONS: readonly ProfessionalQuotationDetail[] = [
     id: 102,
     amount: 32000,
     estimatedMinutes: 180,
-    note: 'Presupuesto con cañería termofusión de primera calidad y prueba de estanqueidad.',
+    note: 'Cotización con cañería termofusión de primera calidad y prueba de estanqueidad.',
     distanceKm: 5.8,
     status: 'ACCEPTED',
     createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 2).toISOString(),
@@ -135,8 +135,8 @@ const INITIAL_MOCK_QUOTATIONS: readonly ProfessionalQuotationDetail[] = [
 
 const EXPIRED_SESSION_MESSAGE =
   'Tu sesión ha expirado. Iniciá sesión nuevamente.';
-const NOT_QUOTABLE_MESSAGE = 'La solicitud ya no acepta nuevos presupuestos.';
-const DUPLICATE_MESSAGE = 'Ya existe un presupuesto tuyo para esta solicitud.';
+const NOT_QUOTABLE_MESSAGE = 'La solicitud ya no acepta nuevas cotizaciones.';
+const DUPLICATE_MESSAGE = 'Ya existe una cotización tuya para esta solicitud.';
 const NOT_FOUND_MESSAGE =
   'La solicitud no existe o no está disponible para tu perfil.';
 const VALIDATION_MESSAGE = 'El costo debe ser mayor a cero';

@@ -19,7 +19,7 @@ const TERMS_SECTIONS: TermsSection[] = [
     title: '2. Relación entre clientes y profesionales',
     content: [
       'AlToque actúa como un canal de vinculación digital entre clientes y profesionales independientes. La plataforma no presta los oficios, no ejecuta los trabajos y no forma parte de la relación contractual que se celebre entre las partes.',
-      'Las condiciones del servicio, el alcance del trabajo, los plazos y el precio final son acordados exclusivamente entre el cliente y el profesional. AlToque puede ofrecer herramientas de presupuesto y seguimiento, pero no garantiza la concreción de un acuerdo ni la calidad del trabajo contratado.',
+      'Las condiciones del servicio, el alcance del trabajo, los plazos y el precio final son acordados exclusivamente entre el cliente y el profesional. AlToque puede ofrecer herramientas de cotización y seguimiento, pero no garantiza la concreción de un acuerdo ni la calidad del trabajo contratado.',
     ],
   },
   {

@@ -14,7 +14,7 @@ const currencyFormatter = new Intl.NumberFormat('es-AR', {
 export interface AcceptQuotationDialogProps {
   /** Nombre del profesional cuya cotización se va a aceptar. */
   readonly professionalName: string;
-  /** Monto del presupuesto a aceptar. */
+  /** Monto de la cotización a aceptar. */
   readonly amount: number;
   /** Cantidad de cotizaciones restantes que serán rechazadas. */
   readonly remainingQuotations: number;

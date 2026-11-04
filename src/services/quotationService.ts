@@ -37,7 +37,7 @@ export const CLIENT_RECENT_QUOTATIONS_PATH =
 
 export interface IQuotationService {
   /**
-   * Envía un presupuesto a una solicitud activa.
+   * Envía una cotización a una solicitud activa.
    * @param requestId entero positivo
    * @throws QuotationApiError
    */
@@ -47,7 +47,7 @@ export interface IQuotationService {
   ): Promise<QuotationResponse>;
 
   /**
-   * US 19C / US 08: lista los presupuestos recibidos para una solicitud propia del
+   * US 19C / US 08: lista los cotizaciones recibidos para una solicitud propia del
    * Cliente, con la distancia congelada al envío y soporte de orden/filtro.
    * @param requestId entero positivo
    * @param params filtros opcionales de status y sortBy

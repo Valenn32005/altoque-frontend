@@ -53,11 +53,13 @@ export function MisSolicitudesPage() {
     setTargetToCancel(null);
   };
 
-  const confirmCancel = async (reason: ServiceRequestCancelReason) => {
+  const confirmCancel = async (reason: ServiceRequestCancelReason, otherReason?: string) => {
     if (!targetToCancel) {
       return;
     }
-    const result = await cancel(targetToCancel.id, reason);
+    const result = otherReason === undefined
+      ? await cancel(targetToCancel.id, reason)
+      : await cancel(targetToCancel.id, reason, otherReason);
     if (result) {
       closeCancelDialog();
       void reload();
@@ -171,7 +173,7 @@ export function MisSolicitudesPage() {
                         to={clientQuotationListPath(request.id)}
                         data-testid={`view-quotations-${request.id}`}
                       >
-                        <Button variant="outline">Ver presupuestos</Button>
+                        <Button variant="outline">Ver cotizaciones</Button>
                       </Link>
                       <Link
                         to={

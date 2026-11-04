@@ -261,7 +261,7 @@ describe('ChatPage (US 9, extendido en US 16)', () => {
     });
 
     expect(
-      await screen.findByText('Formato no permitido. Solo se aceptan imágenes .jpg, .jpeg o .png.'),
+      await screen.findByText('Formato no permitido. Solo se aceptan imágenes .jpg, .jpeg, .png o .webp.'),
     ).toBeInTheDocument();
     expect(mockedChatService.sendImage).not.toHaveBeenCalled();
   });
@@ -389,7 +389,7 @@ describe('ChatPage (US 9, extendido en US 16)', () => {
     expect(await screen.findByText(/medidas\.pdf/)).toBeInTheDocument();
     expect(
       screen.getByText(
-        'Formato no permitido. Solo se aceptan imágenes .jpg, .jpeg o .png.',
+        'Formato no permitido. Solo se aceptan imágenes .jpg, .jpeg, .png o .webp.',
       ),
     ).toBeInTheDocument();
     expect(

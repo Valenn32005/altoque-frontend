@@ -1,5 +1,5 @@
 /**
- * Hook de presupuestos recibidos por el Cliente para una solicitud (US 19C, US 08).
+ * Hook de cotizaciones recibidos por el Cliente para una solicitud (US 19C, US 08).
  * Componente UI -> hook -> service -> apiClient (constitución).
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';

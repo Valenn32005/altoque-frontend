@@ -123,7 +123,7 @@ describe('useReportUser', () => {
     expect(result.current.files).toHaveLength(1);
     expect(result.current.files[0].file.name).toBe('captura.png');
     expect(result.current.validationError).toBe(
-      'Formato no válido. Solo se admiten archivos JPG o PNG.',
+      'Formato no válido. Solo se admiten archivos JPG, PNG o WEBP.',
     );
   });
 

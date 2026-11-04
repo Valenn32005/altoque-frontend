@@ -48,7 +48,7 @@ const validInput: CreateServiceRequestRequest = {
   photos: [new File([new Blob(['data'])], 'foto.jpg', { type: 'image/jpeg' })],
   preferredDaysOfWeek: ['MONDAY', 'SATURDAY'],
   preferredHours: [9, 10],
-  preferredTimeSlot: 'MORNING',
+  preferredTimeSlots: ['MORNING'],
 };
 
 interface MockAxiosError extends Error {

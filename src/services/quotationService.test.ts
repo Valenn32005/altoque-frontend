@@ -104,7 +104,7 @@ describe('quotationRealService (US 4B)', () => {
     vi.clearAllMocks();
   });
 
-  it('envía el presupuesto al endpoint del contrato con el cuerpo correcto', async () => {
+  it('envía la cotización al endpoint del contrato con el cuerpo correcto', async () => {
     mockedPost.mockResolvedValueOnce({ data: response, status: 201 });
 
     await expect(quotationRealService.submit(2003, payload)).resolves.toEqual(
@@ -139,13 +139,13 @@ describe('quotationRealService (US 4B)', () => {
     },
   );
 
-  it('distingue el 409 de presupuesto duplicado por el mensaje del backend', async () => {
+  it('distingue el 409 de cotización duplicado por el mensaje del backend', async () => {
     mockedPost.mockRejectedValueOnce(
       createAxiosError(
         409,
         buildApiError(
           409,
-          'Ya existe un presupuesto tuyo para esta solicitud.',
+          'Ya existe una cotización tuya para esta solicitud.',
         ),
       ),
     );
@@ -154,7 +154,7 @@ describe('quotationRealService (US 4B)', () => {
 
     expect(error.code).toBe('DUPLICATE');
     expect(error.message).toBe(
-      'Ya existe un presupuesto tuyo para esta solicitud.',
+      'Ya existe una cotización tuya para esta solicitud.',
     );
   });
 
@@ -162,14 +162,14 @@ describe('quotationRealService (US 4B)', () => {
     mockedPost.mockRejectedValueOnce(
       createAxiosError(
         409,
-        buildApiError(409, 'La solicitud ya no acepta nuevos presupuestos.'),
+        buildApiError(409, 'La solicitud ya no acepta nuevas cotizaciones.'),
       ),
     );
 
     const error = await getRejectedError(quotationRealService.submit(2003, payload));
 
     expect(error.code).toBe('NOT_QUOTABLE');
-    expect(error.message).toBe('La solicitud ya no acepta nuevos presupuestos.');
+    expect(error.message).toBe('La solicitud ya no acepta nuevas cotizaciones.');
   });
 
   it('usa el mensaje de respaldo cuando el 409 no trae mensaje', async () => {
@@ -228,7 +228,7 @@ describe('quotationRealService (US 4B)', () => {
     expect(error.code).toBe('UNKNOWN');
   });
 
-  it('lista los presupuestos del cliente con la distancia congelada (US 19C)', async () => {
+  it('lista los cotizaciones del cliente con la distancia congelada (US 19C)', async () => {
     mockedGet.mockResolvedValueOnce({ data: [summary], status: 200 });
 
     await expect(
@@ -246,7 +246,7 @@ describe('quotationRealService (US 4B)', () => {
     );
   });
 
-  it('acepta distanceKm nulo al listar presupuestos', async () => {
+  it('acepta distanceKm nulo al listar cotizaciones', async () => {
     mockedGet.mockResolvedValueOnce({
       data: [{ ...summary, distanceKm: null }],
       status: 200,
@@ -275,7 +275,7 @@ describe('quotationRealService (US 4B)', () => {
     expect(mockedGet).toHaveBeenCalledTimes(1);
   });
 
-  it('mapea el 404 del listado de presupuestos', async () => {
+  it('mapea el 404 del listado de cotizaciones', async () => {
     mockedGet.mockRejectedValueOnce(
       createAxiosError(404, buildApiError(404, 'Solicitud no disponible')),
     );

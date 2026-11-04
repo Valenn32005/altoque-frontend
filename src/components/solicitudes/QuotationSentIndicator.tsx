@@ -1,5 +1,5 @@
 /**
- * Indicador del presupuesto propio del profesional (US-4B, US 9). Reemplaza
+ * Indicador de la cotización propia del profesional (US-4B, US 9). Reemplaza
  * al botón de envío cuando ya cotizó la solicitud, sin ofrecer acciones de
  * reenvío. US 9: refleja el estado final — aceptado (contratado) o
  * rechazado (el cliente eligió otra cotización).
@@ -53,15 +53,15 @@ export function QuotationSentIndicator({
   const heading = accepted ? 'text-brand-green' : rejected ? 'text-slate-700' : 'text-green-900';
   const muted = accepted ? 'text-brand-green/80' : rejected ? 'text-slate-500' : 'text-green-800';
   const title = accepted
-    ? '¡Tu presupuesto fue aceptado!'
+    ? '¡Tu cotización fue aceptada!'
     : rejected
-      ? 'Tu presupuesto no fue seleccionado'
-      : 'Presupuesto enviado';
+      ? 'Tu cotización no fue seleccionada'
+      : 'Cotización enviado';
   const detail = accepted
     ? 'El cliente confirmó la contratación. Ahora pueden coordinar el trabajo por el chat interno.'
     : rejected
       ? 'El cliente eligió otra cotización para esta solicitud. ¡Te esperamos en otras publicaciones de tu zona!'
-      : 'Ya enviaste un presupuesto a esta solicitud.';
+      : 'Ya enviaste una cotización a esta solicitud.';
 
   return (
     <section

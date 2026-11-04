@@ -192,14 +192,14 @@ describe('MisSolicitudesPage (US 17)', () => {
     );
 
     await user.click(
-      screen.getByRole('radio', { name: 'El presupuesto fue muy alto' }),
+      screen.getByRole('radio', { name: 'El monto de las cotizaciones fue muy alto' }),
     );
     await user.click(screen.getByRole('button', { name: 'Confirmar cancelación' }));
 
     await waitFor(() => expect(mockedCancel).toHaveBeenCalledWith(1, 'BUDGET_TOO_HIGH'));
     expect(await screen.findByText('Solicitud cancelada')).toBeInTheDocument();
     expect(
-      screen.getByText('Cancelada por: El presupuesto fue muy alto'),
+      screen.getByText('Cancelada por: El monto de las cotizaciones fue muy alto'),
     ).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByTestId('solicitud-status-badge')).toHaveTextContent('Cancelada');

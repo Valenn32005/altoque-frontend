@@ -41,7 +41,7 @@ export interface QuotationResponse {
 }
 
 /**
- * Presupuesto recibido por el Cliente (US 19C).
+ * Cotización recibido por el Cliente (US 19C).
  * Paridad con `QuotationSummaryDTO` del backend. Incluye la distancia
  * congelada al envío y nunca coordenadas del profesional.
  */
@@ -122,7 +122,7 @@ export interface AcceptQuotationResponse {
 }
 
 /**
- * Resumen del presupuesto propio que el backend incluye en el detalle de la
+ * Resumen de la cotización propia que el backend incluye en el detalle de la
  * solicitud (`hasQuotation` / `myQuotation`) para mostrar el indicador al
  * reabrir la pantalla.
  */
@@ -184,12 +184,12 @@ export interface QuotationUiError {
  * prioridad cuando es un string no vacío.
  */
 export const QUOTATION_ERROR_MESSAGES: Record<QuotationErrorCode, string> = {
-  VALIDATION_ERROR: 'Revisá los datos del presupuesto e intentá nuevamente.',
+  VALIDATION_ERROR: 'Revisá los datos de la cotización e intentá nuevamente.',
   UNAUTHORIZED: 'Tu sesión ha expirado. Iniciá sesión nuevamente.',
-  FORBIDDEN: 'No tenés permiso para enviar presupuestos.',
+  FORBIDDEN: 'No tenés permiso para enviar cotizaciones.',
   NOT_FOUND: 'La solicitud ya no está disponible.',
-  NOT_QUOTABLE: 'Esta solicitud ya no acepta presupuestos.',
-  DUPLICATE: 'Ya enviaste un presupuesto para esta solicitud.',
+  NOT_QUOTABLE: 'Esta solicitud ya no acepta cotizaciones.',
+  DUPLICATE: 'Ya enviaste una cotización para esta solicitud.',
   ALREADY_PROCESSED: 'Esta cotización ya fue procesada.',
   REQUEST_NOT_ACTIVE:
     'La solicitud ya está contratada, completada o cancelada.',

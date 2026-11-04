@@ -365,7 +365,7 @@ describe('OnboardingWizard', () => {
     pasteFiles(new File(['gif'], 'captura.gif', { type: 'image/gif' }));
 
     expect(
-      await screen.findByText('Formato no permitido. Solo se aceptan imágenes JPG, JPEG o PNG.'),
+      await screen.findByText('Formato no permitido. Solo se aceptan imágenes JPG, JPEG, PNG o WEBP.'),
     ).toBeInTheDocument();
     expect(screen.queryByAltText('Foto de perfil seleccionada')).not.toBeInTheDocument();
   });
@@ -385,7 +385,7 @@ describe('OnboardingWizard', () => {
     dropPhoto(new File(['pdf'], 'documento.pdf', { type: 'application/pdf' }));
 
     expect(
-      await screen.findByText('Formato no permitido. Solo se aceptan imágenes JPG, JPEG o PNG.'),
+      await screen.findByText('Formato no permitido. Solo se aceptan imágenes JPG, JPEG, PNG o WEBP.'),
     ).toBeInTheDocument();
     expect(screen.queryByAltText('Foto de perfil seleccionada')).not.toBeInTheDocument();
   });

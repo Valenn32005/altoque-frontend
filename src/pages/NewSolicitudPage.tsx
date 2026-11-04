@@ -75,7 +75,7 @@ export function NewSolicitudPage() {
               locationSource: values.locationSource ?? undefined,
               preferredDaysOfWeek: values.preferredDaysOfWeek,
               preferredHours: values.preferredHours.length > 0 ? values.preferredHours : undefined,
-              preferredTimeSlot: values.preferredTimeSlot ?? undefined,
+              preferredTimeSlots: values.preferredTimeSlots,
             });
           }}
         />

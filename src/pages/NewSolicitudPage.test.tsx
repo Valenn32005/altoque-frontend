@@ -186,7 +186,7 @@ describe('NewSolicitudPage (US 5)', () => {
     expect(screen.getByText('La descripción del problema es obligatoria.')).toBeInTheDocument();
     expect(screen.getByText('La ubicación del servicio es obligatoria.')).toBeInTheDocument();
     expect(screen.getByText('Elegí al menos un día de la semana.')).toBeInTheDocument();
-    expect(screen.getByText('Elegí una franja horaria.')).toBeInTheDocument();
+    expect(screen.getByText('Elegí al menos una franja horaria.')).toBeInTheDocument();
 
     expect(mockedCreate).not.toHaveBeenCalled();
   });
@@ -242,7 +242,7 @@ describe('NewSolicitudPage (US 5)', () => {
     );
 
     expect(
-      await screen.findByText('Formato no válido. Solo se admiten JPG, JPEG o PNG.'),
+      await screen.findByText('Formato no válido. Solo se admiten JPG, JPEG, PNG o WEBP.'),
     ).toBeInTheDocument();
   });
 
@@ -276,7 +276,7 @@ describe('NewSolicitudPage (US 5)', () => {
     expect(input.serviceLatitude).toBe(-34.9211);
     expect(input.serviceLongitude).toBe(-57.9529);
     expect(input.preferredDaysOfWeek).toEqual(['FRIDAY']);
-    expect(input.preferredTimeSlot).toBe('AFTERNOON');
+    expect(input.preferredTimeSlots).toEqual(['AFTERNOON']);
     expect(input.preferredHours).toBeUndefined(); // franja completa, sin horas
     expect(input.availability).toBeUndefined();
     expect(input.photos).toHaveLength(1);

@@ -241,7 +241,7 @@ function WhatIsSection() {
                 'Mostrá tu experiencia, matrícula y portfolio a nuevos vecinos.',
                 'Recibí solicitudes reales cercanas a tu zona y especialidad.',
                 'Construí reputación con calificaciones y reseñas de clientes.',
-                'Gestioná presupuestos, contrataciones y cobros en un solo lugar.',
+                'Gestioná cotizaciones, contrataciones y cobros en un solo lugar.',
               ].map((item) => (
                 <li key={item} className="flex gap-2.5">
                   <span className="font-bold" aria-hidden="true">✓</span>

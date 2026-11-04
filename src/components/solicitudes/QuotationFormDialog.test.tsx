@@ -151,7 +151,7 @@ describe('QuotationFormDialog (US 4B)', () => {
 
   it('no muestra Reintentar para errores no reintentables', () => {
     renderDialog({
-      apiError: 'Esta solicitud ya no acepta presupuestos.',
+      apiError: 'Esta solicitud ya no acepta cotizaciones.',
       isRetryable: false,
     });
 

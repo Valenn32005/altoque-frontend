@@ -1,5 +1,5 @@
 /**
- * Hook de envío de presupuestos (US-4B): Componente UI -> hook -> service.
+ * Hook de envío de cotizaciones (US-4B): Componente UI -> hook -> service.
  * Incluye anti-doble-envío para que un doble clic no dispare dos peticiones.
  */
 import { useCallback, useRef, useState } from 'react';

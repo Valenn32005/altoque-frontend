@@ -1,5 +1,5 @@
 /**
- * Presupuestos recibidos por el Cliente para una solicitud (US 19C, US 9, US 08).
+ * Cotizaciones recibidos por el Cliente para una solicitud (US 19C, US 9, US 08).
  *
  * <p>Alineado fielmente con las referencias visuales docs/ui-reference/:
  * - 8.0: Resumen de solicitud con badge de cotizaciones y listado de propuestas recibidas.
@@ -219,10 +219,10 @@ export function ClientQuotationsPage() {
             {status === 'loading' && (
               <div
                 role="status"
-                aria-label="Cargando presupuestos"
+                aria-label="Cargando cotizaciones"
                 className="mt-8 rounded-card border border-brand-line bg-white p-8 text-center text-sm text-brand-muted shadow-sm"
               >
-                Cargando presupuestos...
+                Cargando cotizaciones...
               </div>
             )}
 
@@ -293,7 +293,7 @@ export function ClientQuotationsPage() {
                 ) : (
                   <ul
                     id="presupuestos"
-                    aria-label="Presupuestos recibidos"
+                    aria-label="Cotizaciones recibidos"
                     className="space-y-4"
                   >
                     {quotations.map((quotation) => (

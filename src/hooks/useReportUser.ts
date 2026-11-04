@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { reportService, ReportApiError } from '../services/reportService';
 import { useAuth } from './useAuth';
 import { isSessionExpiredError } from '../utils/profileErrorMessages';
+import { isMimeTypeCompatibleWithExtension } from '../utils/fileUpload';
 import {
   ALLOWED_REPORT_IMAGE_EXTENSIONS,
   ALLOWED_REPORT_IMAGE_MIME_TYPES,
@@ -107,8 +108,8 @@ export function useReportUser({ target, onSuccess }: UseReportUserOptions) {
         const isMimeAllowed =
           mimeType === '' || (ALLOWED_REPORT_IMAGE_MIME_TYPES as readonly string[]).includes(mimeType);
 
-        if (!isExtensionAllowed || !isMimeAllowed) {
-          setValidationError('Formato no válido. Solo se admiten archivos JPG o PNG.');
+        if (!isExtensionAllowed || !isMimeAllowed || !isMimeTypeCompatibleWithExtension(file.name, mimeType)) {
+          setValidationError('Formato no válido. Solo se admiten archivos JPG, PNG o WEBP.');
           continue;
         }
 

@@ -98,13 +98,13 @@ describe('quotationMockService (US 4B)', () => {
       'not-quotable',
       'NOT_QUOTABLE',
       409,
-      'La solicitud ya no acepta nuevos presupuestos.',
+      'La solicitud ya no acepta nuevas cotizaciones.',
     ],
     [
       'duplicate',
       'DUPLICATE',
       409,
-      'Ya existe un presupuesto tuyo para esta solicitud.',
+      'Ya existe una cotización tuya para esta solicitud.',
     ],
     [
       'not-found',
@@ -160,7 +160,7 @@ describe('quotationMockService (US 4B)', () => {
     expect(getQuotationMockScenario()).toBe('success');
   });
 
-  it('lista el presupuesto enviado con su distancia congelada', async () => {
+  it('lista la cotización enviada con su distancia congelada', async () => {
     setQuotationMockScenario('success');
     await quotationMockService.submit(2003, payload);
 
@@ -176,7 +176,7 @@ describe('quotationMockService (US 4B)', () => {
     expect(summaries[0]?.professionalName).toBe('Profesional de prueba');
   });
 
-  it('devuelve una lista vacía si la solicitud no tiene presupuestos', async () => {
+  it('devuelve una lista vacía si la solicitud no tiene cotizaciones', async () => {
     await expect(
       quotationMockService.listForRequest(2003),
     ).resolves.toEqual([]);

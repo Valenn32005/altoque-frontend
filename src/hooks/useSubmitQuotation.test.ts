@@ -35,7 +35,7 @@ describe('useSubmitQuotation (US 4B)', () => {
     mockedSubmit.mockReset();
   });
 
-  it('envía el presupuesto y expone la cotización creada', async () => {
+  it('envía la cotización y expone la cotización creada', async () => {
     mockedSubmit.mockResolvedValueOnce(created);
 
     const { result } = renderHook(() => useSubmitQuotation());

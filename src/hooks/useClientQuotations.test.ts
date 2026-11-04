@@ -43,7 +43,7 @@ describe('useClientQuotations (US 19C)', () => {
     mockedGetServiceRequest.mockReset();
   });
 
-  it('carga los presupuestos recibidos con su distancia', async () => {
+  it('carga los cotizaciones recibidos con su distancia', async () => {
     mockedGetServiceRequest.mockResolvedValueOnce({
       serviceRequest: mockServiceRequest,
       quotations: [quotation],

@@ -1,5 +1,5 @@
 /**
- * Tarjeta de un presupuesto recibido por el Cliente (US 19C, US 9, US 08).
+ * Tarjeta de una cotización recibida por el Cliente (US 19C, US 9, US 08).
  *
  * <p>Muestra la cotización con formato de la referencia visual 8.0:
  * avatar, nombre, reputación con estrellas y trabajos, precio destacado, plazo,
@@ -138,7 +138,7 @@ export function ClientQuotationCard({
               </div>
             ) : (
               <p className="mt-0.5 text-xs text-slate-500">
-                Presupuesto del {formatSolicitudDate(quotation.createdAt)}
+                Cotización del {formatSolicitudDate(quotation.createdAt)}
               </p>
             )}
 

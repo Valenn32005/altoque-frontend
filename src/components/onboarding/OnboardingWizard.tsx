@@ -735,7 +735,7 @@ export function OnboardingWizard({
               ref={photoInputRef}
               id="onboarding-photo"
               type="file"
-              accept="image/jpeg,image/png,.jpg,.jpeg,.png"
+              accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
               className="sr-only"
               aria-describedby="onboarding-photo-helper"
               onChange={handlePhotoChange}
@@ -753,7 +753,7 @@ export function OnboardingWizard({
           </div>
 
           <p id="onboarding-photo-helper" className="mt-2 text-xs leading-5 text-brand-muted">
-            Una sola imagen en formato JPG, JPEG o PNG, de hasta 5 MB. Podés elegirla,
+            Una sola imagen en formato JPG, JPEG, PNG o WEBP, de hasta 5 MB. Podés elegirla,
             arrastrarla a esta zona o pegarla con Ctrl+V.
             {isProfessional && !isPhotoReady && (
               <span className="mt-1 block font-semibold text-brand-red">

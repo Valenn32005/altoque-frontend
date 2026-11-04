@@ -1,6 +1,6 @@
 /**
  * Tests del flujo de aceptación de cotización (US 9) en la página de
- * presupuestos del cliente: botón, modal de confirmación final, resultado
+ * cotizaciones del cliente: botón, modal de confirmación final, resultado
  * (reload + banner de éxito con chat) y errores.
  */
 import { render, screen, waitFor } from '@testing-library/react';

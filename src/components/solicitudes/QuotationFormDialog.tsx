@@ -1,5 +1,5 @@
 /**
- * Formulario modal para enviar un presupuesto (US-4B).
+ * Formulario modal para enviar una cotización (US-4B).
  *
  * Valida localmente monto, minutos y nota antes de despachar la petición. El
  * envío lo ejecuta el hook del padre; este componente solo comunica el error
@@ -222,10 +222,10 @@ export function QuotationFormDialog({
           id="quotation-dialog-title"
           className="font-heading text-lg font-bold text-brand-ink"
         >
-          Enviar presupuesto
+          Enviar cotización
         </h2>
         <p id="quotation-dialog-context" className="mt-2 text-sm text-slate-600">
-          Vas a enviar un presupuesto para{' '}
+          Vas a enviar una cotización para{' '}
           <span className="font-semibold">{requestTitle}</span>. El cliente podrá
           ver el costo y el tiempo estimado.
         </p>

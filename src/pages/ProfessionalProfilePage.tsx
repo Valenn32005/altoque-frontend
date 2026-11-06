@@ -61,6 +61,7 @@ export function ProfessionalProfilePage() {
         professionalId={profile.id ?? id}
         fullName={profile.fullName}
         profileImageUrl={profile.profileImageUrl}
+        description={profile.description}
         trades={profile.trades}
         ratingSummary={profile.ratingSummary}
         visitCost={profile.visitCost}

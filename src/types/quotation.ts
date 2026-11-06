@@ -50,6 +50,8 @@ export interface QuotationSummary {
   readonly professionalId: string;
   readonly professionalName: string;
   readonly professionalImageUrl: string | null;
+  /** Descripción profesional cargada por el prestador; null si aún no la completó. */
+  readonly professionalDescription?: string | null;
   readonly amount: number;
   readonly estimatedMinutes: number;
   readonly note: string | null;
@@ -250,6 +252,9 @@ export function isQuotationSummary(value: unknown): value is QuotationSummary {
     typeof candidate.professionalName === 'string' &&
     (candidate.professionalImageUrl === null ||
       typeof candidate.professionalImageUrl === 'string') &&
+    (candidate.professionalDescription === undefined ||
+      candidate.professionalDescription === null ||
+      typeof candidate.professionalDescription === 'string') &&
     isFiniteNumber(candidate.amount) &&
     isPositiveInteger(candidate.estimatedMinutes) &&
     (candidate.note === null || typeof candidate.note === 'string') &&

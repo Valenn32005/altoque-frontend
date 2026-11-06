@@ -106,6 +106,7 @@ export function ProfessionalProfileEditForm({
 
   // Estados locales de los campos editables
   const [fullName, setFullName] = useState('');
+  const [description, setDescription] = useState('');
   const [phone, setPhone] = useState('');
   const [visitCost, setVisitCost] = useState('');
   const [active, setActive] = useState(true);
@@ -152,6 +153,7 @@ export function ProfessionalProfileEditForm({
   useEffect(() => {
     if (profile) {
       setFullName(profile.fullName ?? '');
+      setDescription(profile.description ?? '');
       if (!newSpecialtyTradeCode) {
         setNewSpecialtyTradeCode(profile.trades.find((trade) => trade.code)?.code ?? '');
       }
@@ -440,6 +442,7 @@ export function ProfessionalProfileEditForm({
     const capturedLongitude = coverageLongitude;
     const payload: UpdateProfessionalProfileRequest = {
       full_name: fullName.trim(),
+      description: description.trim(),
       phone: phone.trim(),
       ...(parsedVisitCost !== null ? { visit_cost: parsedVisitCost } : {}),
       active,
@@ -624,6 +627,28 @@ export function ProfessionalProfileEditForm({
           error={fieldErrors.fullName}
           autoComplete="name"
         />
+
+        {/* Descripción profesional (opcional) */}
+        <div>
+          <label
+            htmlFor="pro-description"
+            className="mb-1 block text-sm font-medium text-gray-700"
+          >
+            Descripción profesional
+          </label>
+          <textarea
+            id="pro-description"
+            rows={4}
+            maxLength={1000}
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            placeholder="Contá brevemente tu experiencia, especialidad y forma de trabajo."
+            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          <p className="mt-1 text-xs text-gray-500">
+            Se muestra en tu ficha pública y en las cotizaciones que enviás. Máximo 1000 caracteres.
+          </p>
+        </div>
 
         {/* Email de sesión (solo lectura) */}
         <Input

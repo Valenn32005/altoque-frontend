@@ -57,6 +57,8 @@ export interface ProfessionalProfile {
   readonly id: string;
   readonly fullName: string;
   readonly profileImageUrl: string | null;
+  /** Descripción profesional visible en la ficha pública y en las cotizaciones. */
+  readonly description?: string | null;
   readonly phone?: string | null;
   readonly active?: boolean;
   /** US 19A: centro y radio de cobertura; solo los expone el perfil propio. */
@@ -90,6 +92,8 @@ export interface UpdateProfessionalProfileRequest {
   readonly full_name?: string | null;
   readonly phone?: string | null;
   readonly profile_image_url?: string | null;
+  /** Descripción profesional libre (máximo 1000 caracteres). */
+  readonly description?: string | null;
   readonly active?: boolean | null;
   readonly specialty_ids?: readonly string[] | null;
   /** Códigos del catálogo oficial de oficios. */

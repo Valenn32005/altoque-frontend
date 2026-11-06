@@ -184,7 +184,7 @@ describe('NewSolicitudPage (US 5)', () => {
 
     expect(await screen.findByText('El título es obligatorio.')).toBeInTheDocument();
     expect(screen.getByText('La descripción del problema es obligatoria.')).toBeInTheDocument();
-    expect(screen.getByText('La ubicación del servicio es obligatoria.')).toBeInTheDocument();
+    expect(screen.getByText('Buscá y elegí una dirección de las sugerencias.')).toBeInTheDocument();
     expect(screen.getByText('Elegí al menos un día de la semana.')).toBeInTheDocument();
     expect(screen.getByText('Elegí al menos una franja horaria.')).toBeInTheDocument();
 

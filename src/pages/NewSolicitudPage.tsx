@@ -74,6 +74,7 @@ export function NewSolicitudPage() {
               serviceLatitude: values.serviceLatitude ?? undefined,
               serviceLongitude: values.serviceLongitude ?? undefined,
               serviceAddressNormalized: values.serviceAddressNormalized ?? undefined,
+              servicePublicLocation: values.servicePublicLocation ?? undefined,
               serviceLocationNotes: values.serviceLocationNotes ?? undefined,
               locationSource: values.locationSource ?? undefined,
               preferredDaysOfWeek: values.preferredDaysOfWeek,

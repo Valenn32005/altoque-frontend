@@ -133,7 +133,6 @@ describe('SearchFiltersPanel', () => {
   });
 
   it('al seleccionar un radio solicita la ubicación y actualiza las coordenadas', async () => {
-    const user = userEvent.setup();
     const updateDraft = vi.fn();
 
     Object.defineProperty(navigator, 'geolocation', {

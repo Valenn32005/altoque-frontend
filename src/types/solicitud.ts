@@ -100,6 +100,8 @@ export interface CreateServiceRequestRequest {
   readonly serviceLongitude?: number;
   /** US 4B: dirección normalizada por Georef (o undefined en ingreso manual). */
   readonly serviceAddressNormalized?: string;
+  /** Zona pública (localidad y provincia) visible para profesionales. */
+  readonly servicePublicLocation?: string;
   /** US 4B: aclaraciones de ubicación (opcional). */
   readonly serviceLocationNotes?: string;
   /** US 4B: origen de las coordenadas enviadas. */
@@ -137,6 +139,8 @@ export interface UpdateServiceRequestRequest {
   readonly preferredDaysOfWeek?: readonly ScheduleDay[];
   readonly preferredTimeSlots?: readonly ServiceRequestTimeSlot[];
   readonly preferredHours?: readonly number[];
+  /** Zona pública (localidad y provincia) visible para profesionales. */
+  readonly servicePublicLocation?: string;
 }
 
 export type ServiceRequestErrorCode =

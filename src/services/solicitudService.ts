@@ -137,6 +137,10 @@ export const solicitudServiceReal: ISolicitudService = {
       formData.append('service_address_normalized', input.serviceAddressNormalized);
     }
 
+    if (input.servicePublicLocation) {
+      formData.append('service_public_location', input.servicePublicLocation);
+    }
+
     if (input.serviceLocationNotes) {
       formData.append('service_location_notes', input.serviceLocationNotes);
     }
@@ -203,6 +207,10 @@ export const solicitudServiceReal: ISolicitudService = {
     formData.append('description', input.description);
     formData.append('service_location', input.serviceLocation);
     formData.append('availability', input.availability);
+
+    if (input.servicePublicLocation) {
+      formData.append('service_public_location', input.servicePublicLocation);
+    }
 
     if (input.tradeCode !== null && input.tradeCode.trim().length > 0) {
       formData.append('trade_code', input.tradeCode);

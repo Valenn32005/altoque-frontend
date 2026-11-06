@@ -165,7 +165,7 @@ describe('SolicitudForm — ubicación estructurada y disponibilidad (US 4B)', (
     );
   });
 
-  it('usa la coordenada del navegador (BROWSER) en modo de ingreso manual', async () => {
+  it('no permite publicar con una ubicación escrita a mano sin elegir una sugerencia', async () => {
     installGeolocation((success) => success(position(-34.6037, -58.3816)));
     const user = userEvent.setup();
     const onSubmit = vi.fn().mockResolvedValue(undefined);
@@ -177,8 +177,6 @@ describe('SolicitudForm — ubicación estructurada y disponibilidad (US 4B)', (
       screen.getByLabelText(/Descripción del problema/),
       'Pérdida de agua continua en la bacha',
     );
-
-    await user.click(screen.getByRole('button', { name: 'Ingresar manualmente' }));
     await user.type(
       screen.getByLabelText(/^Ubicación del servicio/),
       'Palermo, CABA',
@@ -187,17 +185,10 @@ describe('SolicitudForm — ubicación estructurada y disponibilidad (US 4B)', (
 
     await user.click(screen.getByRole('button', { name: 'Publicar solicitud' }));
 
-    await waitFor(() => {
-      expect(onSubmit).toHaveBeenCalledWith(
-        expect.objectContaining({
-          serviceLocation: 'Palermo, CABA',
-          serviceAddressNormalized: null,
-          locationSource: 'BROWSER',
-          serviceLatitude: -34.6037,
-          serviceLongitude: -58.3816,
-        }),
-      );
-    });
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(
+      screen.getByText('Buscá y elegí una dirección de las sugerencias.'),
+    ).toBeInTheDocument();
   });
 
   it('valida días y franja horaria por campo y no envía nada', async () => {

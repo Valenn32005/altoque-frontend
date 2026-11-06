@@ -3,7 +3,7 @@
  * Formulario con oficio opcional del catálogo, descripción obligatoria,
  * fotos opcionales, ubicación y disponibilidad horaria.
  */
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { Button } from '../components/ui/Button';
 import { SolicitudForm } from '../components/solicitudes/SolicitudForm';
@@ -13,6 +13,8 @@ import { useCreateSolicitud } from '../hooks/useCreateSolicitud';
 export const NEW_SOLICITUD_PATH = '/solicitudes/nueva';
 
 export function NewSolicitudPage() {
+  const [searchParams] = useSearchParams();
+  const targetProfessionalId = searchParams.get('profesional') ?? undefined;
   const tradesCatalog = useTradesCatalog();
   const { status, error, created, create } = useCreateSolicitud();
 
@@ -44,7 +46,7 @@ export function NewSolicitudPage() {
   return (
     <DashboardLayout>
       <div className="mx-auto max-w-2xl">
-        <h1 className="font-heading text-2xl font-bold text-brand-ink">Nueva solicitud</h1>
+        <h1 className="font-heading text-2xl font-bold text-brand-ink">{targetProfessionalId ? 'Enviar oferta de trabajo' : 'Nueva solicitud'}</h1>
         <p className="mt-1 text-sm text-brand-muted">
           Publicá tu solicitud y seguí su estado desde Mis solicitudes.
         </p>
@@ -63,6 +65,7 @@ export function NewSolicitudPage() {
           onSubmit={async (values) => {
             await create({
               title: values.title,
+              targetProfessionalId,
               description: values.description,
               tradeCode: values.tradeCode,
               serviceLocation: values.serviceLocation,

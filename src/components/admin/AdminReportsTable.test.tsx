@@ -75,20 +75,23 @@ describe('AdminReportsTable', () => {
 
     // Reportados
     const juanLink = screen.getByRole('link', { name: /Juan Pérez/i });
-    expect(juanLink).toHaveAttribute('href', '/profesionales/juan-perez-123');
-    expect(juanLink).toHaveAttribute('target', '_blank');
-    expect(juanLink).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(juanLink).toHaveAttribute('href', '/admin/reportes/usuario/301');
+    const profileLink = screen.getByTitle('Ver ficha profesional (abre en nueva pestaña)');
+    expect(profileLink).toHaveAttribute('href', '/profesionales/juan-perez-123');
+    expect(profileLink).toHaveAttribute('target', '_blank');
+    expect(profileLink).toHaveAttribute('rel', 'noopener noreferrer');
     expect(screen.getByText('Profesional')).toBeInTheDocument();
 
     const mariaLink = screen.getByRole('link', { name: /María López/i });
-    expect(mariaLink).toHaveAttribute('href', '/clientes/302');
-    expect(mariaLink).toHaveAttribute('target', '_blank');
-    expect(mariaLink).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(mariaLink).toHaveAttribute('href', '/admin/reportes/usuario/302');
+    const clientProfileLink = screen.getByTitle('Ver ficha de cliente (abre en nueva pestaña)');
+    expect(clientProfileLink).toHaveAttribute('href', '/clientes/302');
+    expect(clientProfileLink).toHaveAttribute('target', '_blank');
+    expect(clientProfileLink).toHaveAttribute('rel', 'noopener noreferrer');
     expect(screen.getByText('Cliente')).toBeInTheDocument();
 
     // Usuario sin enlace (ADMIN) se muestra en texto plano
-    expect(screen.getByText('Admin Sin Ficha')).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /Admin Sin Ficha/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Admin Sin Ficha/i })).toHaveAttribute('href', '/admin/reportes/usuario/303');
     expect(screen.getByText('Administrador')).toBeInTheDocument();
 
     // Reportantes

@@ -111,6 +111,9 @@ export const solicitudServiceReal: ISolicitudService = {
     formData.append('title', input.title);
     formData.append('description', input.description);
     formData.append('service_location', input.serviceLocation);
+    if (input.targetProfessionalId) {
+      formData.append('target_professional', input.targetProfessionalId);
+    }
 
     if (input.availability !== undefined) {
       formData.append('availability', input.availability);
@@ -203,6 +206,43 @@ export const solicitudServiceReal: ISolicitudService = {
 
     if (input.tradeCode !== null && input.tradeCode.trim().length > 0) {
       formData.append('trade_code', input.tradeCode);
+    }
+
+    if (
+      typeof input.serviceLatitude === 'number' &&
+      Number.isFinite(input.serviceLatitude) &&
+      typeof input.serviceLongitude === 'number' &&
+      Number.isFinite(input.serviceLongitude)
+    ) {
+      formData.append('service_latitude', String(input.serviceLatitude));
+      formData.append('service_longitude', String(input.serviceLongitude));
+    }
+
+    if (input.serviceAddressNormalized) {
+      formData.append('service_address_normalized', input.serviceAddressNormalized);
+    }
+
+    if (input.serviceLocationNotes) {
+      formData.append('service_location_notes', input.serviceLocationNotes);
+    }
+
+    if (input.locationSource) {
+      formData.append('location_source', input.locationSource);
+    }
+
+    if (input.preferredDaysOfWeek && input.preferredDaysOfWeek.length > 0) {
+      formData.append(
+        'preferred_days_of_week',
+        Array.from(input.preferredDaysOfWeek).join(','),
+      );
+    }
+
+    if (input.preferredTimeSlots && input.preferredTimeSlots.length > 0) {
+      formData.append('preferred_time_slot', Array.from(input.preferredTimeSlots).join(','));
+    }
+
+    if (input.preferredHours && input.preferredHours.length > 0) {
+      formData.append('preferred_hours', Array.from(input.preferredHours).join(','));
     }
 
     if (input.photos !== null) {

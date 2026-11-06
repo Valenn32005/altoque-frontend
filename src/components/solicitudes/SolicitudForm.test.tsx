@@ -517,7 +517,7 @@ describe('SolicitudForm — carga de fotos', () => {
     pastePhotos(new File(['gif'], 'captura.gif', { type: 'image/gif' }));
 
     expect(
-      screen.getByText('Formato no válido. Solo se admiten JPG, JPEG, PNG o WEBP.'),
+      screen.getByText('Formato no válido. Solo se admiten JPG, JPEG o PNG.'),
     ).toBeInTheDocument();
     expect(screen.getByText('1/5 seleccionadas')).toBeInTheDocument();
     expect(
@@ -547,7 +547,7 @@ describe('SolicitudForm — carga de fotos', () => {
     dropPhotos(new File(['pdf'], 'comprobante.pdf', { type: 'application/pdf' }));
 
     expect(
-      screen.getByText('Formato no válido. Solo se admiten JPG, JPEG, PNG o WEBP.'),
+      screen.getByText('Formato no válido. Solo se admiten JPG, JPEG o PNG.'),
     ).toBeInTheDocument();
     expect(screen.queryByText('1/5 seleccionadas')).not.toBeInTheDocument();
   });

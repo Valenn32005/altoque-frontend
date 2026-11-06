@@ -111,6 +111,13 @@ export function FavoriteCard({
           Ver perfil
         </Link>
 
+        <Link
+          to={`/solicitudes/nueva?profesional=${encodeURIComponent(id)}`}
+          className="inline-flex items-center justify-center rounded-full bg-brand-green px-5 py-2 text-[13px] font-semibold text-white transition hover:bg-brand-green-dark focus:outline-none focus:ring-2 focus:ring-brand-green focus:ring-offset-2"
+        >
+          Enviar oferta de trabajo
+        </Link>
+
         <button
           type="button"
           onClick={handleRemove}

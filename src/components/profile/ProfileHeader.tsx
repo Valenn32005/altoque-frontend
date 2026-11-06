@@ -8,6 +8,7 @@ export interface ProfileHeaderProps {
   professionalId?: string;
   fullName: string;
   profileImageUrl: string | null;
+  description?: string | null;
   trades: readonly Trade[];
   ratingSummary: RatingSummary;
   visitCost?: number | null;
@@ -28,6 +29,7 @@ export function ProfileHeader({
   professionalId,
   fullName,
   profileImageUrl,
+  description,
   trades,
   ratingSummary,
   visitCost,
@@ -74,6 +76,12 @@ export function ProfileHeader({
                   </span>
                 ))}
               </div>
+
+              {description?.trim() && (
+                <p className="mt-4 max-w-2xl whitespace-pre-line text-sm leading-relaxed text-brand-muted">
+                  {description.trim()}
+                </p>
+              )}
             </div>
 
             {visitCost != null && (

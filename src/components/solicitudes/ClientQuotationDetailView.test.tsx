@@ -9,6 +9,7 @@ describe('ClientQuotationDetailView (US 08 - Referencia 8.2)', () => {
     professionalId: '00000000-0000-0000-0000-000000000001',
     professionalName: 'Valeria Ortiz',
     professionalImageUrl: null,
+    professionalDescription: 'Técnica en refrigeración con 9 años de experiencia.',
     amount: 178000,
     estimatedMinutes: 2880,
     note: 'Incluye soporte, 3 m de cañería y puesta en marcha. Garantía de 6 meses.',
@@ -32,8 +33,9 @@ describe('ClientQuotationDetailView (US 08 - Referencia 8.2)', () => {
     expect(screen.getByRole('heading', { name: 'Valeria Ortiz' })).toBeInTheDocument();
     expect(screen.getByText('4.9')).toBeInTheDocument();
     expect(screen.getByText(/62 trabajos completados/i)).toBeInTheDocument();
-    expect(screen.getByText('Zonas de trabajo')).toBeInTheDocument();
-    expect(screen.getByText('Reseñas recientes')).toBeInTheDocument();
+    expect(
+      screen.getByText('Técnica en refrigeración con 9 años de experiencia.'),
+    ).toBeInTheDocument();
 
     expect(screen.getByRole('heading', { name: 'Su cotización' })).toBeInTheDocument();
     expect(screen.getByText(/178\.000/)).toBeInTheDocument();

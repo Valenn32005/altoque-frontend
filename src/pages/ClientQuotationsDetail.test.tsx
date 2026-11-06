@@ -102,8 +102,7 @@ describe('ClientQuotationsDetail (US 08 - Transición 8.0 a 8.2)', () => {
 
     expect(screen.getByText('Volver a las cotizaciones')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Su cotización' })).toBeInTheDocument();
-    expect(screen.getByText('Zonas de trabajo')).toBeInTheDocument();
-    expect(screen.getByText('Reseñas recientes')).toBeInTheDocument();
+    expect(screen.getByText('El profesional aún no agregó una descripción')).toBeInTheDocument();
 
     // Clic en Volver a las cotizaciones -> regresa a 8.0
     fireEvent.click(screen.getByText('Volver a las cotizaciones'));

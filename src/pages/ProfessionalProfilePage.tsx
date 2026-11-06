@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useProfessionalProfile } from '../hooks/useProfessionalProfile';
 import { ProfileHeader } from '../components/profile/ProfileHeader';
@@ -9,6 +9,7 @@ import { ReviewsList } from '../components/profile/ReviewsList';
 import { PortfolioGallery } from '../components/profile/PortfolioGallery';
 import { ProfileSkeleton } from '../components/profile/ProfileSkeleton';
 import { ProfileErrorView } from '../components/profile/ProfileErrorView';
+import { Button } from '../components/ui/Button';
 
 export function ProfessionalProfilePage() {
   const { id } = useParams<{ id: string }>();
@@ -61,11 +62,17 @@ export function ProfessionalProfilePage() {
         professionalId={profile.id ?? id}
         fullName={profile.fullName}
         profileImageUrl={profile.profileImageUrl}
+        description={profile.description}
         trades={profile.trades}
         ratingSummary={profile.ratingSummary}
         visitCost={profile.visitCost}
         onBackClick={handleBack}
       />
+      {user?.role === 'CLIENT' && profile.id && (
+        <Link to={`/solicitudes/nueva?profesional=${encodeURIComponent(profile.id)}`}>
+          <Button variant="brand">Enviar oferta de trabajo</Button>
+        </Link>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">

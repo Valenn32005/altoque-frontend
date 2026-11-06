@@ -52,6 +52,14 @@ const solicitud: ServiceRequest = {
   createdAt: '2026-10-23T12:00:00Z',
   cancelReason: null,
   cancelledAt: null,
+  serviceAddressNormalized: 'Palermo, CABA',
+  serviceLocationNotes: null,
+  locationSource: 'GEOCODED',
+  serviceLatitude: -34.58,
+  serviceLongitude: -58.42,
+  preferredDaysOfWeek: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'],
+  preferredTimeSlots: ['MORNING'],
+  preferredHours: [9],
 };
 
 const updatedSolicitud: ServiceRequest = {
@@ -131,6 +139,18 @@ describe('EditSolicitudPage (US 17)', () => {
     expect(requestId).toBe(5001);
     expect(input.title).toBe('Reparación con repaso de junta');
     expect(input.photos).toBeNull();
+    expect(input.serviceLatitude).toBe(-34.58);
+    expect(input.serviceLongitude).toBe(-58.42);
+    expect(input.serviceAddressNormalized).toBe('Palermo, CABA');
+    expect(input.preferredDaysOfWeek).toEqual([
+      'MONDAY',
+      'TUESDAY',
+      'WEDNESDAY',
+      'THURSDAY',
+      'FRIDAY',
+    ]);
+    expect(input.preferredTimeSlots).toEqual(['MORNING']);
+    expect(input.preferredHours).toEqual([9]);
 
     expect(
       await screen.findByText('Cambios guardados'),

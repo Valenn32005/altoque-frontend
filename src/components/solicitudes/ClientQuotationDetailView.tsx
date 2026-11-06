@@ -89,38 +89,24 @@ export function ClientQuotationDetailView({
               </h2>
 
               <div className="mt-1 flex items-center gap-1.5 text-sm text-slate-600">
-                <span className="flex items-center gap-0.5 font-medium text-amber-700">
-                  <Star className="h-4 w-4 fill-amber-400 text-amber-400" aria-hidden="true" />
-                  {(quotation.averageRating ?? 4.9).toFixed(1)}
-                </span>
+                {quotation.averageRating != null ? (
+                  <span className="flex items-center gap-0.5 font-medium text-amber-700">
+                    <Star className="h-4 w-4 fill-amber-400 text-amber-400" aria-hidden="true" />
+                    {quotation.averageRating.toFixed(1)}
+                  </span>
+                ) : (
+                  <span>Sin calificaciones</span>
+                )}
                 <span>·</span>
-                <span>{quotation.totalReviews ?? 62} trabajos completados</span>
+                <span>{quotation.totalReviews ?? 0} trabajos completados</span>
               </div>
             </div>
           </div>
 
           <p className="mt-5 text-sm text-slate-700 leading-relaxed">
-            Técnica en refrigeración, 9 años de experiencia.
+            {quotation.professionalDescription?.trim() ||
+              'El profesional aún no agregó una descripción'}
           </p>
-
-          <div className="mt-6 border-t border-slate-100 pt-5">
-            <h3 className="text-sm font-bold text-slate-900">Zonas de trabajo</h3>
-            <p className="mt-1 text-sm text-slate-600">
-              Palermo, Recoleta, Belgrano
-            </p>
-          </div>
-
-          <div className="mt-6 border-t border-slate-100 pt-5">
-            <h3 className="text-sm font-bold text-slate-900">Reseñas recientes</h3>
-            <div className="mt-3 space-y-3">
-              <div className="rounded-md border border-slate-50 bg-slate-50/60 p-3 text-sm text-slate-700">
-                &ldquo;Llegó puntual y dejó todo limpio.&rdquo;
-              </div>
-              <div className="rounded-md border border-slate-50 bg-slate-50/60 p-3 text-sm text-slate-700">
-                &ldquo;Muy prolijo, explicó cada paso.&rdquo;
-              </div>
-            </div>
-          </div>
         </section>
 
         {/* Columna Derecha: Su cotización y botón de acción (8.2) */}

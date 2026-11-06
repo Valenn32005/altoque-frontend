@@ -14,6 +14,8 @@ import { useSolicitudDetail } from '../hooks/useSolicitudDetail';
 import { useUpdateSolicitud } from '../hooks/useUpdateSolicitud';
 import { useTradesCatalog } from '../hooks/useTradesCatalog';
 import { isEditableStatus, nonEditableReason } from '../utils/solicitudStatus';
+import type { ScheduleDay } from '../types/schedule';
+import type { ServiceRequestTimeSlot } from '../types/solicitud';
 
 export function EditSolicitudPage() {
   const params = useParams<{ id: string }>();
@@ -41,6 +43,14 @@ export function EditSolicitudPage() {
     availability: string;
     photos: readonly File[];
     photosChanged: boolean;
+    serviceLatitude: number | null;
+    serviceLongitude: number | null;
+    serviceAddressNormalized: string | null;
+    serviceLocationNotes: string | null;
+    locationSource: 'BROWSER' | 'GEOCODED' | null;
+    preferredDaysOfWeek: readonly ScheduleDay[];
+    preferredHours: readonly number[];
+    preferredTimeSlots: readonly ServiceRequestTimeSlot[];
   }) => {
     setSubmitted(false);
 
@@ -51,6 +61,14 @@ export function EditSolicitudPage() {
       serviceLocation: values.serviceLocation,
       availability: values.availability,
       photos: values.photosChanged ? values.photos : null,
+      serviceLatitude: values.serviceLatitude,
+      serviceLongitude: values.serviceLongitude,
+      serviceAddressNormalized: values.serviceAddressNormalized,
+      serviceLocationNotes: values.serviceLocationNotes,
+      locationSource: values.locationSource,
+      preferredDaysOfWeek: values.preferredDaysOfWeek,
+      preferredHours: values.preferredHours,
+      preferredTimeSlots: values.preferredTimeSlots,
     });
 
     if (saved) {
@@ -132,6 +150,14 @@ export function EditSolicitudPage() {
             tradeCode: solicitud.tradeCode,
             serviceLocation: solicitud.serviceLocation,
             availability: solicitud.availability ?? '',
+            serviceLatitude: solicitud.serviceLatitude ?? null,
+            serviceLongitude: solicitud.serviceLongitude ?? null,
+            serviceAddressNormalized: solicitud.serviceAddressNormalized ?? null,
+            serviceLocationNotes: solicitud.serviceLocationNotes ?? null,
+            locationSource: solicitud.locationSource ?? null,
+            preferredDaysOfWeek: solicitud.preferredDaysOfWeek ?? null,
+            preferredHours: solicitud.preferredHours ?? null,
+            preferredTimeSlots: solicitud.preferredTimeSlots ?? null,
           }}
           existingPhotos={updated?.id === solicitud.id ? updated.photos : solicitud.photos}
           trades={tradesCatalog.trades}

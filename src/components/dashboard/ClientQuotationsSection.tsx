@@ -76,15 +76,9 @@ export function ClientQuotationsSection() {
 
       {!isLoading && !error && quotations.length === 0 && (
         <div className="py-6 text-center">
-          <p className="mb-3 text-sm text-slate-500">
+          <p className="text-sm text-slate-500">
             Todavía no recibiste cotizaciones
           </p>
-          <Link
-            to="/solicitudes/nueva"
-            className="inline-flex items-center justify-center rounded-full bg-brand-green px-4 py-1.5 text-xs font-bold text-white transition hover:bg-brand-green-dark"
-          >
-            Nueva solicitud
-          </Link>
         </div>
       )}
 

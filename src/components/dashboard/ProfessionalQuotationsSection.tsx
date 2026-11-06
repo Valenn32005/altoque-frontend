@@ -1,10 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useProfessionalQuotations } from '../../hooks/useProfessionalQuotations';
 import { QuotationStatusBadge } from '../quotations/QuotationStatusBadge';
-import {
-  PROFESSIONAL_QUOTATIONS_PATH,
-  PROFESSIONAL_SOLICITUDES_PATH,
-} from '../../constants/routes';
+import { PROFESSIONAL_QUOTATIONS_PATH } from '../../constants/routes';
 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -75,15 +72,9 @@ export function ProfessionalQuotationsSection() {
 
       {!isLoading && !error && quotations.length === 0 && (
         <div className="py-6 text-center">
-          <p className="mb-3 text-sm text-slate-500">
+          <p className="text-sm text-slate-500">
             Todavía no enviaste cotizaciones
           </p>
-          <Link
-            to={PROFESSIONAL_SOLICITUDES_PATH}
-            className="inline-flex items-center justify-center rounded-full bg-brand-blue px-4 py-1.5 text-xs font-bold text-white transition hover:bg-brand-blue-dark"
-          >
-            Ver solicitudes
-          </Link>
         </div>
       )}
 

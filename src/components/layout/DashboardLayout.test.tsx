@@ -113,12 +113,20 @@ describe('DashboardLayout — navegación de solicitudes por rol (US 4A)', () =>
     expect(screen.queryByRole('link', { name: 'Buscar profesionales' })).not.toBeInTheDocument();
   });
 
-  it('mantiene la sidebar del cliente sin "Solicitudes" y con "Buscar"', async () => {
+  it('mantiene la sidebar del cliente con accesos rápidos a sus solicitudes y "Buscar"', async () => {
     renderLayout();
 
     expect(screen.getByRole('link', { name: 'Buscar profesionales' })).toHaveAttribute(
       'href',
       '/buscar',
+    );
+    expect(screen.getByRole('link', { name: 'Nueva solicitud' })).toHaveAttribute(
+      'href',
+      '/solicitudes/nueva',
+    );
+    expect(screen.getByRole('link', { name: 'Ver solicitudes' })).toHaveAttribute(
+      'href',
+      '/solicitudes',
     );
     expect(screen.queryByRole('link', { name: 'Solicitudes' })).not.toBeInTheDocument();
 

@@ -421,8 +421,8 @@ describe('DashboardPage', () => {
       within(quotesSection).getByText('Todavía no recibiste cotizaciones'),
     ).toBeInTheDocument();
     expect(
-      within(quotesSection).getByRole('link', { name: 'Nueva solicitud' }),
-    ).toHaveAttribute('href', '/solicitudes/nueva');
+      within(quotesSection).queryByRole('link', { name: 'Nueva solicitud' }),
+    ).not.toBeInTheDocument();
 
     const favsHeading = screen.getByRole('heading', { name: 'Favoritos' });
     const favsSection = favsHeading.closest('section')!;

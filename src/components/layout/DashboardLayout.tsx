@@ -7,8 +7,10 @@ import {
   Clock,
   FileText,
   Heart,
+  ClipboardList,
   LayoutDashboard,
   MessageCircle,
+  Plus,
   Search,
   Zap,
 } from 'lucide-react';
@@ -303,6 +305,34 @@ export function DashboardLayout({
               }`}
             >
               <Heart size={19} aria-hidden="true" />
+            </Link>
+          )}
+          {!isProfessional && (
+            <Link
+              to="/solicitudes/nueva"
+              aria-label="Nueva solicitud"
+              title="Nueva solicitud"
+              className={`flex h-10 w-10 items-center justify-center rounded-xl transition ${
+                isSolicitudesActive
+                  ? `bg-white shadow-sm ${brandTheme} ${brandHoverTheme}`
+                  : 'bg-white/20 text-white hover:bg-white/30'
+              }`}
+            >
+              <Plus size={19} aria-hidden="true" />
+            </Link>
+          )}
+          {!isProfessional && (
+            <Link
+              to={PROFESSIONAL_SOLICITUDES_PATH}
+              aria-label="Ver solicitudes"
+              title="Ver solicitudes"
+              className={`flex h-10 w-10 items-center justify-center rounded-xl transition ${
+                isSolicitudesActive
+                  ? `bg-white shadow-sm ${brandTheme} ${brandHoverTheme}`
+                  : 'bg-white/20 text-white hover:bg-white/30'
+              }`}
+            >
+              <ClipboardList size={19} aria-hidden="true" />
             </Link>
           )}
           {isProfessional && (

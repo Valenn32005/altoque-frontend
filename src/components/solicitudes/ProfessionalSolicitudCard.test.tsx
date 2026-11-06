@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { ProfessionalServiceRequestSummary } from '../../types/professionalSolicitud';
 import { formatSolicitudDate } from '../../utils/solicitudFormat';
 import { ProfessionalSolicitudCard } from './ProfessionalSolicitudCard';
@@ -112,6 +112,23 @@ describe('ProfessionalSolicitudCard', () => {
       screen.queryByRole('button', { name: /cotizar/i }),
     ).not.toBeInTheDocument();
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
+  });
+
+  it('muestra el botón Cotizar y avisa la solicitud elegida', () => {
+    const onQuote = vi.fn();
+    render(
+      <MemoryRouter>
+        <ProfessionalSolicitudCard solicitud={baseSolicitud} onQuote={onQuote} />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Enviar cotización para Arreglo de pérdida de agua',
+      }),
+    );
+
+    expect(onQuote).toHaveBeenCalledWith(baseSolicitud);
   });
 
   it('destaca las solicitudes urgentes con un badge', () => {

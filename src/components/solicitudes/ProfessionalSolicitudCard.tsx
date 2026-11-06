@@ -18,10 +18,13 @@ import { SolicitudStatusBadge } from './SolicitudStatusBadge';
 
 export interface ProfessionalSolicitudCardProps {
   readonly solicitud: ProfessionalServiceRequestSummary;
+  /** Abre el formulario de cotización directamente desde la lista. */
+  readonly onQuote?: (solicitud: ProfessionalServiceRequestSummary) => void;
 }
 
 export function ProfessionalSolicitudCard({
   solicitud,
+  onQuote,
 }: ProfessionalSolicitudCardProps) {
   const title = getSolicitudTitle(solicitud.title);
 
@@ -76,7 +79,7 @@ export function ProfessionalSolicitudCard({
         </div>
       </dl>
 
-      <div className="mt-4">
+      <div className="mt-4 flex flex-wrap gap-2">
         <Link
           to={professionalSolicitudDetailPath(solicitud.id)}
           aria-label={`Ver detalle de ${title}`}
@@ -84,6 +87,16 @@ export function ProfessionalSolicitudCard({
         >
           Ver detalle
         </Link>
+        {onQuote !== undefined && (
+          <button
+            type="button"
+            onClick={() => onQuote(solicitud)}
+            aria-label={`Enviar cotización para ${title}`}
+            className="inline-flex items-center justify-center rounded-full border border-brand-blue px-4 py-2 text-sm font-bold text-brand-blue transition-colors hover:bg-brand-blue-tint"
+          >
+            Cotizar
+          </button>
+        )}
       </div>
     </article>
   );

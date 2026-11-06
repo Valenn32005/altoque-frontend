@@ -12,7 +12,13 @@ import { SolicitudPagination } from '../components/solicitudes/SolicitudPaginati
 import { SolicitudZoneEmptyState } from '../components/solicitudes/SolicitudZoneEmptyState';
 import { useProfessionalSolicitudes } from '../hooks/useProfessionalSolicitudes';
 import { useMyProfessionalProfile } from '../hooks/useMyProfessionalProfile';
+import { useSubmitQuotation } from '../hooks/useSubmitQuotation';
+import { useAuth } from '../hooks/useAuth';
 import { DistanceSlider } from '../components/ui/DistanceSlider';
+import { QuotationFormDialog } from '../components/solicitudes/QuotationFormDialog';
+import type { ProfessionalServiceRequestSummary } from '../types/professionalSolicitud';
+import type { CreateQuotationRequest } from '../types/quotation';
+import { getSolicitudTitle } from '../utils/solicitudFormat';
 import type { ProfessionalSolicitudMockScenario } from '../utils/professionalSolicitudMockScenario';
 import { getProfessionalSolicitudMockScenario } from '../utils/professionalSolicitudMockScenario';
 
@@ -37,9 +43,20 @@ export function ProfessionalSolicitudesPage() {
     clearFilters,
   } = useProfessionalSolicitudes();
   const { profile } = useMyProfessionalProfile();
+  const { logout } = useAuth();
   const [selectedTradeCodes, setSelectedTradeCodes] = useState<string[]>([]);
   const [maxDistanceKm, setMaxDistanceKm] = useState('');
   const [minClientRating, setMinClientRating] = useState('');
+  const [quotingRequest, setQuotingRequest] =
+    useState<ProfessionalServiceRequestSummary | null>(null);
+  const [quotationFeedback, setQuotationFeedback] = useState<string | null>(null);
+  const {
+    status: submitStatus,
+    error: submitError,
+    quotation: createdQuotation,
+    submit: submitQuotation,
+    reset: resetQuotationSubmit,
+  } = useSubmitQuotation();
 
   const [scenario, setScenario] = useState<ProfessionalSolicitudMockScenario>(
     getProfessionalSolicitudMockScenario,
@@ -69,6 +86,59 @@ export function ProfessionalSolicitudesPage() {
     [refetch],
   );
 
+  const handleOpenQuotation = useCallback(
+    (solicitud: ProfessionalServiceRequestSummary): void => {
+      resetQuotationSubmit();
+      setQuotationFeedback(null);
+      setQuotingRequest(solicitud);
+    },
+    [resetQuotationSubmit],
+  );
+
+  const handleSubmitQuotation = useCallback(
+    (payload: CreateQuotationRequest): void => {
+      if (quotingRequest === null) {
+        return;
+      }
+      void submitQuotation(quotingRequest.id, payload);
+    },
+    [quotingRequest, submitQuotation],
+  );
+
+  useEffect(() => {
+    if (submitStatus !== 'success' || createdQuotation === null) {
+      return;
+    }
+    setQuotingRequest(null);
+    setQuotationFeedback('Cotización enviada correctamente.');
+    refetch();
+  }, [createdQuotation, refetch, submitStatus]);
+
+  useEffect(() => {
+    if (submitStatus !== 'error' || submitError === null) {
+      return;
+    }
+
+    if (submitError.code === 'DUPLICATE') {
+      setQuotingRequest(null);
+      setQuotationFeedback('Ya enviaste una cotización para esta solicitud.');
+      refetch();
+      return;
+    }
+
+    if (submitError.code === 'NOT_QUOTABLE' || submitError.code === 'NOT_FOUND') {
+      setQuotingRequest(null);
+      setQuotationFeedback(submitError.message);
+      refetch();
+      return;
+    }
+
+    if (submitError.code === 'UNAUTHORIZED') {
+      setQuotingRequest(null);
+      logout();
+    }
+  }, [logout, refetch, submitError, submitStatus]);
+
   if (status === 'unauthorized') {
     return null;
   }
@@ -93,6 +163,15 @@ export function ProfessionalSolicitudesPage() {
         </h1>
         <p className="mt-1 text-sm text-brand-muted">{PAGE_SUBTITLE}</p>
       </header>
+
+      {quotationFeedback !== null && (
+        <p
+          role="status"
+          className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-900"
+        >
+          {quotationFeedback}
+        </p>
+      )}
 
       <form
         aria-label="Filtros de solicitudes"
@@ -178,7 +257,10 @@ export function ProfessionalSolicitudesPage() {
               >
                 {requests.map((solicitud) => (
                   <li key={solicitud.id}>
-                    <ProfessionalSolicitudCard solicitud={solicitud} />
+                    <ProfessionalSolicitudCard
+                      solicitud={solicitud}
+                      onQuote={handleOpenQuotation}
+                    />
                   </li>
                 ))}
               </ul>
@@ -196,6 +278,23 @@ export function ProfessionalSolicitudesPage() {
             </>
           )}
         </>
+      )}
+
+      {quotingRequest !== null && (
+        <QuotationFormDialog
+          requestTitle={getSolicitudTitle(quotingRequest.title)}
+          isSubmitting={submitStatus === 'submitting'}
+          apiError={submitError?.message ?? null}
+          isRetryable={
+            submitError?.code === 'SERVER_ERROR' ||
+            submitError?.code === 'NETWORK_ERROR'
+          }
+          onCancel={() => {
+            resetQuotationSubmit();
+            setQuotingRequest(null);
+          }}
+          onSubmit={handleSubmitQuotation}
+        />
       )}
     </DashboardLayout>
   );

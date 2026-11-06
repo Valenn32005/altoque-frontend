@@ -175,22 +175,19 @@ export function AdminReportsTable({
                   <td className="px-6 py-4">
                     <div className="flex flex-col">
                       <div className="flex items-center gap-1.5">
-                        {primaryLink ? (
+                        <Link to={`/admin/reportes/usuario/${report.reportedUser.id}`} className="inline-flex items-center gap-1.5 font-semibold text-slate-900 hover:text-slate-700 hover:underline transition-colors" title="Ver reportes vigentes de esta persona">
+                            <span>{report.reportedUser.fullName}</span>
+                        </Link>
+                        {primaryLink && (
                           <a
                             href={primaryLink.path}
                             target="_blank"
                             rel="noopener noreferrer"
                             title={`${primaryLink.label} (abre en nueva pestaña)`}
-                            className="inline-flex items-center gap-1.5 font-semibold text-slate-900 hover:text-slate-700 hover:underline transition-colors"
+                            className="inline-flex items-center"
                           >
-                            <span>{report.reportedUser.fullName}</span>
                             <ExternalLink className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                            <span className="sr-only">({primaryLink.label})</span>
                           </a>
-                        ) : (
-                          <span className="font-semibold text-slate-900">
-                            {report.reportedUser.fullName}
-                          </span>
                         )}
                       </div>
                       <div className="flex items-center gap-2 mt-0.5">

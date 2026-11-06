@@ -35,6 +35,7 @@ import { MyFavoritesPage } from './pages/MyFavoritesPage';
 import { TermsAndConditionsPage } from './pages/TermsAndConditionsPage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 import { AdminReportDetailPage } from './pages/admin/AdminReportDetailPage';
+import { AdminUserReportsPage } from './pages/admin/AdminUserReportsPage';
 import { AuthProvider } from './context/AuthContext';
 import { ProtectedRoute } from './components/routing/ProtectedRoute';
 import { useAuth } from './hooks/useAuth';
@@ -222,6 +223,10 @@ export function AppRoutes() {
             <AdminDashboardPage />
           </ProtectedRoute>
         }
+      />
+      <Route
+        path="/admin/reportes/usuario/:userId"
+        element={<ProtectedRoute allowedRoles={['ADMIN']}><AdminUserReportsPage /></ProtectedRoute>}
       />
       <Route
         path="/admin/reportes/:id"

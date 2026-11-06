@@ -36,6 +36,8 @@ export interface AdminReportListItem {
   createdAt: string;
 }
 
+export type AdminReportedUserReport = AdminReportListItem;
+
 /** Estructura de paginación devuelta por el backend para administración. */
 export interface AdminReportsPageResponse<T = AdminReportListItem> {
   content: T[];

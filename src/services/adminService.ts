@@ -15,6 +15,7 @@ import type {
   SanctionResponse,
   UpdateReportStatusRequest,
   UpdateReportStatusResponse,
+  AdminReportedUserReport,
 } from '../types/admin';
 import type { ReportStatus } from '../types/reports';
 
@@ -151,6 +152,7 @@ export interface GetReportsParams {
 export interface AdminServiceContract {
   getSummary(): Promise<AdminDashboardSummary>;
   getReports(params?: GetReportsParams): Promise<AdminReportsPageResponse>;
+  getActiveUserReports(userId: number): Promise<AdminReportedUserReport[]>;
   getReport(id: number): Promise<AdminReportDetail>;
   getEvidenceBlob(reportId: number, evidenceId: number): Promise<Blob>;
   updateReportStatus(id: number, status: UpdateReportStatusRequest['status']): Promise<UpdateReportStatusResponse>;
@@ -159,6 +161,14 @@ export interface AdminServiceContract {
 }
 
 export const adminService: AdminServiceContract = {
+  async getActiveUserReports(userId: number): Promise<AdminReportedUserReport[]> {
+    try {
+      const response = await apiClient.get<AdminReportedUserReport[]>(`/api/v1/admin/reports/users/${userId}`);
+      return response.data;
+    } catch (error: unknown) {
+      throw mapAdminError(error);
+    }
+  },
   async getSummary(): Promise<AdminDashboardSummary> {
     try {
       const response = await apiClient.get<AdminDashboardSummary>('/api/v1/admin/dashboard/summary');

@@ -228,6 +228,7 @@ describe('ProfessionalProfileEditForm', () => {
     expect(updateProfileMock).toHaveBeenCalledWith({
       full_name: 'Esteban Julio Quito',
       phone: '+54 11 5566-7788',
+      description: '',
       active: false,
     });
   });
@@ -290,6 +291,7 @@ describe('ProfessionalProfileEditForm', () => {
     expect(updateProfileMock).toHaveBeenCalledWith({
       full_name: 'Esteban Quito',
       phone: '',
+      description: '',
       active: true,
     });
   });

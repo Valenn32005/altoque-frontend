@@ -123,8 +123,18 @@ export interface UpdateServiceRequestRequest {
   readonly description: string;
   readonly tradeCode: string | null;
   readonly serviceLocation: string;
+  /** Texto libre legado; la edición estructurada envía días y franjas. */
   readonly availability: string;
   readonly photos: readonly File[] | null;
+  /** US 4B: coordenadas capturadas o geocodificadas de la ubicación. */
+  readonly serviceLatitude?: number | null;
+  readonly serviceLongitude?: number | null;
+  readonly serviceAddressNormalized?: string | null;
+  readonly serviceLocationNotes?: string | null;
+  readonly locationSource?: ServiceRequestLocationSource | null;
+  readonly preferredDaysOfWeek?: readonly ScheduleDay[];
+  readonly preferredTimeSlots?: readonly ServiceRequestTimeSlot[];
+  readonly preferredHours?: readonly number[];
 }
 
 export type ServiceRequestErrorCode =

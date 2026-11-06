@@ -44,7 +44,7 @@ export function DashboardPage() {
         <DashboardLayout>
           <h1 className="sr-only">Dashboard</h1>
 
-          <ActiveJobsSection />
+          <ActiveJobsSection isProfessional={isProfessional} />
 
           {isProfessional ? (
             <ProfessionalQuotationsSection />

@@ -7,6 +7,7 @@ import { AuthProvider } from '../context/AuthContext';
 import { SESSION_STORAGE_KEY } from '../services/apiClient';
 import { quotationService } from '../services/quotationService';
 import { favoritesService } from '../services/favoritesService';
+import { solicitudService } from '../services/solicitudService';
 import type { RecentClientQuotation, PagedProfessionalQuotationSummary } from '../types/quotation';
 import type { PaginatedFavoritesResponse } from '../types/favorites';
 
@@ -18,6 +19,17 @@ vi.mock('../services/quotationService', async (importOriginal) => {
       ...actual.quotationService,
       getRecentClientQuotations: vi.fn(),
       listMyQuotations: vi.fn(),
+    },
+  };
+});
+
+vi.mock('../services/solicitudService', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../services/solicitudService')>();
+  return {
+    ...actual,
+    solicitudService: {
+      ...actual.solicitudService,
+      listMy: vi.fn(),
     },
   };
 });
@@ -38,6 +50,7 @@ const mockGetRecentClientQuotations = vi.mocked(
 );
 const mockListMyQuotations = vi.mocked(quotationService.listMyQuotations);
 const mockGetFavorites = vi.mocked(favoritesService.getFavorites);
+const mockListMySolicitudes = vi.mocked(solicitudService.listMy);
 
 vi.mock('../components/onboarding/OnboardingFlow', () => ({
   OnboardingFlow: ({
@@ -81,6 +94,7 @@ describe('DashboardPage', () => {
       }),
     );
 
+    mockListMySolicitudes.mockResolvedValue([]);
     mockGetRecentClientQuotations.mockResolvedValue([]);
     mockGetFavorites.mockResolvedValue({
       content: [],
@@ -474,7 +488,7 @@ describe('DashboardPage', () => {
       isLast: true,
       hasNext: false,
     };
-    mockListMyQuotations.mockResolvedValueOnce(mockSummary);
+    mockListMyQuotations.mockResolvedValue(mockSummary);
 
     renderDashboard();
 

@@ -242,7 +242,7 @@ describe('NewSolicitudPage (US 5)', () => {
     );
 
     expect(
-      await screen.findByText('Formato no válido. Solo se admiten JPG, JPEG, PNG o WEBP.'),
+      await screen.findByText('Formato no válido. Solo se admiten JPG, JPEG o PNG.'),
     ).toBeInTheDocument();
   });
 

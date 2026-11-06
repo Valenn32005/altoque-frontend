@@ -292,6 +292,41 @@ describe('SolicitudForm — ubicación estructurada y disponibilidad (US 4B)', (
     });
   });
 
+  it('muestra las horas específicas en orden natural aunque se elija noche antes que mañana', async () => {
+    installGeolocation((success) => success(position(-34.6037, -58.3816)));
+    const user = userEvent.setup();
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+
+    renderForm(onSubmit);
+
+    await user.type(screen.getByLabelText(/^Título/), 'Reparación canilla');
+    await user.type(
+      screen.getByLabelText(/Descripción del problema/),
+      'Pérdida de agua continua en la bacha',
+    );
+    await fillAddressViaAutocomplete(user);
+
+    await user.click(screen.getByTestId('solicitud-slot-EVENING'));
+    await user.click(screen.getByTestId('solicitud-slot-MORNING'));
+
+    const hourInputs = Array.from(
+      document.querySelectorAll<HTMLInputElement>(
+        'input[name="solicitud-preferred-hours"]',
+      ),
+    );
+
+    expect(hourInputs.map((input) => input.value)).toEqual([
+      '8',
+      '9',
+      '10',
+      '11',
+      '17',
+      '18',
+      '19',
+      '20',
+    ]);
+  });
+
   it('no consulta Georef mientras se escribe: la búsqueda se dispara con Enter o Buscar', async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     renderForm(onSubmit);

@@ -983,7 +983,9 @@ export function SolicitudForm({
                   className="flex flex-wrap gap-2 rounded-md border border-gray-300 px-3 py-2"
                   data-testid="solicitud-preferred-hours"
                 >
-                  {preferredTimeSlots.flatMap((slot) => TIME_SLOT_HOURS[slot]).map((hour) => (
+                  {[...new Set(preferredTimeSlots.flatMap((slot) => TIME_SLOT_HOURS[slot]))]
+                    .sort((first, second) => first - second)
+                    .map((hour) => (
                     <label
                       key={hour}
                       htmlFor={`solicitud-hour-${hour}`}

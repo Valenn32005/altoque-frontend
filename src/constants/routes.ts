@@ -31,5 +31,7 @@ export const FAVORITES_PATH = '/mis-favoritos';
 /** US 9: chat interno entre Cliente y Profesional contratado. */
 export const CHAT_PATH = '/chat';
 
+export const NOTIFICATIONS_PATH = '/notificaciones';
+
 export const chatConversationPath = (conversationId: number): string =>
   `${CHAT_PATH}?conversation=${conversationId}`;

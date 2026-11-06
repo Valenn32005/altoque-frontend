@@ -9,6 +9,7 @@ import {
   Heart,
   LayoutDashboard,
   MessageCircle,
+  Bell,
   Search,
   Zap,
 } from 'lucide-react';
@@ -19,6 +20,7 @@ import {
   FAVORITES_PATH,
   PROFESSIONAL_QUOTATIONS_PATH,
   PROFESSIONAL_SOLICITUDES_PATH,
+  NOTIFICATIONS_PATH,
 } from '../../constants/routes';
 import { useAuth } from '../../hooks/useAuth';
 import { useChatStreamStatus } from '../../hooks/useChatStreamStatus';
@@ -131,6 +133,7 @@ export function DashboardLayout({
   const isSolicitudesActive = location.pathname.startsWith(PROFESSIONAL_SOLICITUDES_PATH);
   const isQuotationsActive = location.pathname.startsWith(PROFESSIONAL_QUOTATIONS_PATH);
   const isChatActive = location.pathname.startsWith(CHAT_PATH);
+  const isNotificationsActive = location.pathname.startsWith(NOTIFICATIONS_PATH);
   const isProfessional =
     variant === 'professional' ||
     (variant === 'auto' && user?.role === 'PROFESSIONAL');
@@ -248,6 +251,9 @@ export function DashboardLayout({
             }`}
           >
             <MessageCircle size={19} aria-hidden="true" />
+          </Link>
+          <Link to={NOTIFICATIONS_PATH} aria-label="Notificaciones" title="Notificaciones" className={`flex h-10 w-10 items-center justify-center rounded-xl transition ${isNotificationsActive ? `bg-white shadow-sm ${brandTheme}` : 'bg-white/20 text-white hover:bg-white/30'}`}>
+            <Bell size={19} aria-hidden="true" />
           </Link>
           {isProfessional && (
             <Link
@@ -371,6 +377,7 @@ export function DashboardLayout({
               >
                 Editar perfil
               </Link>
+              <Link to={NOTIFICATIONS_PATH} role="menuitem" onClick={() => setIsMenuOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-brand-soft">Notificaciones</Link>
               {!isProfessional && (
                 <Link
                   to={FAVORITES_PATH}

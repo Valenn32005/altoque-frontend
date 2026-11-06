@@ -5,7 +5,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bell, FileText, MessageCircle } from 'lucide-react';
-import { chatConversationPath } from '../../constants/routes';
+import { notificationDestination } from '../../utils/notifications';
+import { useAuth } from '../../hooks/useAuth';
 import { useNotifications } from '../../hooks/useNotifications';
 import type { AppNotification } from '../../types/notification';
 
@@ -24,6 +25,7 @@ export function NotificationBell() {
     markAllRead,
     refresh,
   } = useNotifications(true);
+  const { user } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const navigate = useNavigate();
@@ -63,8 +65,9 @@ export function NotificationBell() {
       void markRead(notification.id);
     }
     setIsOpen(false);
-    if (notification.conversationId !== null) {
-      navigate(chatConversationPath(notification.conversationId));
+    const destination = notificationDestination(notification, user?.role);
+    if (destination) {
+      navigate(destination);
     }
   };
 

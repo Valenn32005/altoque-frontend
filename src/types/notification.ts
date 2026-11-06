@@ -1,7 +1,7 @@
 /**
- * Tipos y errores de la bandeja de notificaciones in-app (US 9).
- * Contrato fuente: `GET /api/v1/notifications`, `POST /{id}/read`,
- * `POST /read-all`.
+ * Tipos y errores de la bandeja de notificaciones in-app (US 9, extendido en US 28).
+ * Contrato fuente: `GET /api/v1/notifications`, `GET /api/v1/notifications/{id}`,
+ * `PATCH /api/v1/notifications/{id}/leida`, `PATCH /api/v1/notifications/leidas`.
  */
 import type { ApiErrorResponse } from './clientProfile';
 

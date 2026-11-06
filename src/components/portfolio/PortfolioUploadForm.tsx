@@ -237,7 +237,9 @@ export function PortfolioUploadForm({
       event.target.value = '';
     }
 
-    processSelectedFiles(selectedFiles);
+    // Cada selección se suma detrás de las anteriores; elegir fotos de a una
+    // no debe reemplazar la cola ya cargada.
+    addFiles(selectedFiles);
   };
 
   const handleDrop = (event: DragEvent<HTMLLabelElement>) => {
@@ -249,7 +251,7 @@ export function PortfolioUploadForm({
     }
 
     const droppedFiles = Array.from(event.dataTransfer.files ?? []);
-    processSelectedFiles(droppedFiles);
+    addFiles(droppedFiles);
   };
 
   const handleDragOver = (event: DragEvent<HTMLLabelElement>) => {

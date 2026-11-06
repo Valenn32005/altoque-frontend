@@ -114,6 +114,26 @@ describe('PortfolioUploadForm', () => {
     expect(screen.getByRole('button', { name: 'Crear trabajo' })).toBeEnabled();
   });
 
+  it('acumula fotos cuando se seleccionan de a una', () => {
+    render(
+      <PortfolioUploadForm
+        currentWorkCount={1}
+        isUploading={false}
+        onUpload={onUpload}
+        onError={onError}
+      />,
+    );
+
+    selectFiles(createFile('foto-1.jpg'));
+    selectFiles(createFile('foto-2.jpg'));
+    selectFiles(createFile('foto-3.jpg'));
+
+    expect(screen.getByAltText('Previsualización de foto-1.jpg')).toBeInTheDocument();
+    expect(screen.getByAltText('Previsualización de foto-2.jpg')).toBeInTheDocument();
+    expect(screen.getByAltText('Previsualización de foto-3.jpg')).toBeInTheDocument();
+    expect(screen.getByText('3/5 seleccionadas')).toBeInTheDocument();
+  });
+
   it('permite pegar una foto desde el portapapeles y la suma a las seleccionadas', () => {
     render(
       <PortfolioUploadForm

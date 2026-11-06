@@ -86,6 +86,8 @@ export const TIME_SLOT_OPTIONS: readonly {
 export type RequestTrade = Trade;
 
 export interface CreateServiceRequestRequest {
+  /** UUID público del profesional destinatario para una oferta directa. */
+  readonly targetProfessionalId?: string;
   readonly title: string;
   readonly description: string;
   readonly tradeCode: string | null;

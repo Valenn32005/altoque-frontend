@@ -111,6 +111,9 @@ export const solicitudServiceReal: ISolicitudService = {
     formData.append('title', input.title);
     formData.append('description', input.description);
     formData.append('service_location', input.serviceLocation);
+    if (input.targetProfessionalId) {
+      formData.append('target_professional', input.targetProfessionalId);
+    }
 
     if (input.availability !== undefined) {
       formData.append('availability', input.availability);

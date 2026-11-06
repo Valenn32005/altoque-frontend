@@ -16,6 +16,7 @@ import { useSubmitQuotation } from '../hooks/useSubmitQuotation';
 import { useAuth } from '../hooks/useAuth';
 import { DistanceSlider } from '../components/ui/DistanceSlider';
 import { QuotationFormDialog } from '../components/solicitudes/QuotationFormDialog';
+import { TradeFilterDropdown } from '../components/solicitudes/TradeFilterDropdown';
 import type { ProfessionalServiceRequestSummary } from '../types/professionalSolicitud';
 import type { CreateQuotationRequest } from '../types/quotation';
 import { getSolicitudTitle } from '../utils/solicitudFormat';
@@ -185,23 +186,21 @@ export function ProfessionalSolicitudesPage() {
           });
         }}
       >
-        <fieldset className="space-y-1">
-          <legend className="text-sm font-semibold">Oficios</legend>
-          {profile?.trades.map((trade) => (
-            <label key={trade.code ?? trade.id} className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                value={trade.code ?? ''}
-                checked={selectedTradeCodes.includes(trade.code ?? '')}
-                onChange={(event) => setSelectedTradeCodes((current) => event.target.checked
-                  ? [...current, event.target.value]
-                  : current.filter((code) => code !== event.target.value))}
-              />
-              {trade.name}
-            </label>
-          ))}
-          {(!profile || profile.trades.length === 0) && <span className="text-xs text-brand-muted">Cargando oficios…</span>}
-        </fieldset>
+        <TradeFilterDropdown
+          trades={(profile?.trades ?? []).flatMap((trade) =>
+            trade.code ? [{ code: trade.code, name: trade.name }] : [],
+          )}
+          selectedCodes={selectedTradeCodes}
+          loading={!profile}
+          onToggle={(code) =>
+            setSelectedTradeCodes((current) =>
+              current.includes(code)
+                ? current.filter((selected) => selected !== code)
+                : [...current, code],
+            )
+          }
+          onClear={() => setSelectedTradeCodes([])}
+        />
         <div className="space-y-1">
           <DistanceSlider
             id="professional-max-distance"

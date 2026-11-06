@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { MapPin } from 'lucide-react';
+import { DistanceSlider } from '../ui/DistanceSlider';
 import { useCurrentLocation } from '../../hooks/useCurrentLocation';
 import { useTradesCatalog } from '../../hooks/useTradesCatalog';
 import type {
@@ -85,14 +86,9 @@ export function SearchFiltersPanel({
     updateDraft('maxDistanceKm', draftFilters.maxDistanceKm ?? 10);
   };
 
-  const handleDistanceChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const raw = e.target.value;
-    if (raw === '') {
+  const handleDistanceChange = async (value: number) => {
+    if (!Number.isFinite(value) || value <= 0) {
       updateDraft('maxDistanceKm', undefined);
-      return;
-    }
-    const distance = Number(raw);
-    if (!Number.isFinite(distance)) {
       return;
     }
 
@@ -104,7 +100,7 @@ export function SearchFiltersPanel({
       updateDraft('clientLatitude', coordinates.latitude);
       updateDraft('clientLongitude', coordinates.longitude);
     }
-    updateDraft('maxDistanceKm', distance);
+    updateDraft('maxDistanceKm', value);
   };
 
   const handleTradeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -238,34 +234,20 @@ export function SearchFiltersPanel({
             </button>
           </div>
 
-          {/* 2b. Radio máximo de proximidad */}
-          <div className="w-full sm:w-auto">
-            <label htmlFor="search-distance-select" className="sr-only">
-              Distancia máxima
-            </label>
-            <div className="relative">
-              <select
-                id="search-distance-select"
-                aria-label="Distancia máxima"
-                value={draftFilters.maxDistanceKm ?? ''}
-                onChange={(event) => {
-                  void handleDistanceChange(event);
-                }}
-                className="w-full appearance-none rounded-lg border border-brand-line bg-white pl-3.5 pr-8 py-2 text-sm font-medium text-brand-ink focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue"
-              >
-                <option value="">Distancia máxima</option>
-                <option value="5">Hasta 5 km</option>
-                <option value="10">Hasta 10 km</option>
-                <option value="15">Hasta 15 km</option>
-                <option value="25">Hasta 25 km</option>
-                <option value="50">Hasta 50 km</option>
-              </select>
-              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-brand-muted">
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </svg>
-              </div>
-            </div>
+          {/* 2b. Radio máximo de proximidad (slider) */}
+          <div className="w-full sm:w-56">
+            <DistanceSlider
+              id="search-distance-slider"
+              label="Distancia máxima"
+              value={draftFilters.maxDistanceKm ?? 0}
+              min={0}
+              max={200}
+              step={5}
+              onChange={(value) => {
+                void handleDistanceChange(value);
+              }}
+              helperText="0 km = sin límite"
+            />
           </div>
 
           {/* 3. Selector de Costo de visita */}

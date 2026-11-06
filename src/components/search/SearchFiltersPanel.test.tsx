@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SearchFiltersDraft } from '../../types/search';
@@ -169,11 +169,15 @@ describe('SearchFiltersPanel', () => {
         />,
       );
 
-      await user.selectOptions(screen.getByRole('combobox', { name: /Distancia máxima/i }), '5');
+      fireEvent.change(screen.getByRole('slider', { name: /Distancia máxima/i }), {
+        target: { value: '5' },
+      });
 
-      expect(updateDraft).toHaveBeenCalledWith('clientLatitude', -34.6037);
-      expect(updateDraft).toHaveBeenCalledWith('clientLongitude', -58.3816);
-      expect(updateDraft).toHaveBeenCalledWith('maxDistanceKm', 5);
+      await waitFor(() => {
+        expect(updateDraft).toHaveBeenCalledWith('clientLatitude', -34.6037);
+        expect(updateDraft).toHaveBeenCalledWith('clientLongitude', -58.3816);
+        expect(updateDraft).toHaveBeenCalledWith('maxDistanceKm', 5);
+      });
     } finally {
       Object.defineProperty(navigator, 'geolocation', {
         configurable: true,

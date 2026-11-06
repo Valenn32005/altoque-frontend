@@ -12,6 +12,7 @@ import { SolicitudPagination } from '../components/solicitudes/SolicitudPaginati
 import { SolicitudZoneEmptyState } from '../components/solicitudes/SolicitudZoneEmptyState';
 import { useProfessionalSolicitudes } from '../hooks/useProfessionalSolicitudes';
 import { useMyProfessionalProfile } from '../hooks/useMyProfessionalProfile';
+import { DistanceSlider } from '../components/ui/DistanceSlider';
 import type { ProfessionalSolicitudMockScenario } from '../utils/professionalSolicitudMockScenario';
 import { getProfessionalSolicitudMockScenario } from '../utils/professionalSolicitudMockScenario';
 
@@ -122,10 +123,18 @@ export function ProfessionalSolicitudesPage() {
           ))}
           {(!profile || profile.trades.length === 0) && <span className="text-xs text-brand-muted">Cargando oficios…</span>}
         </fieldset>
-        <label className="space-y-1 text-sm font-semibold">
-          Cercanía máxima (km)
-          <input type="number" min="1" max="100" value={maxDistanceKm} onChange={(event) => setMaxDistanceKm(event.target.value)} className="block w-full rounded border p-2 font-normal" placeholder="Sin límite adicional" />
-        </label>
+        <div className="space-y-1">
+          <DistanceSlider
+            id="professional-max-distance"
+            label="Cercanía máxima (km)"
+            value={maxDistanceKm === '' ? 0 : Number(maxDistanceKm)}
+            min={0}
+            max={100}
+            step={5}
+            onChange={(value) => setMaxDistanceKm(value > 0 ? String(value) : '')}
+            helperText="0 km = sin límite adicional"
+          />
+        </div>
         <label className="space-y-1 text-sm font-semibold">
           Calificación mínima del cliente
           <select value={minClientRating} onChange={(event) => setMinClientRating(event.target.value)} className="block w-full rounded border p-2 font-normal">

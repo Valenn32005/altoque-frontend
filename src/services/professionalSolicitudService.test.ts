@@ -136,6 +136,21 @@ describe('professionalSolicitudRealService', () => {
     });
   });
 
+  it('no envía filtro de oficios cuando la lista está vacía', async () => {
+    mockedGet.mockResolvedValueOnce({ data: page });
+
+    await professionalSolicitudRealService.list(0, 20, {
+      tradeCodes: [],
+      maxDistanceKm: 15,
+      minClientRating: 4,
+    });
+
+    expect(mockedGet).toHaveBeenCalledWith(BASE_PATH, {
+      params: { page: 0, size: 20, tradeCodes: '', maxDistanceKm: 15, minClientRating: 4 },
+      paramsSerializer: { indexes: null },
+    });
+  });
+
   it('obtiene el detalle por id desde el endpoint autenticado', async () => {
     mockedGet.mockResolvedValueOnce({ data: detail });
 

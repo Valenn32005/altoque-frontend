@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthProvider } from '../context/AuthContext';
@@ -70,7 +70,7 @@ function renderPage(path = '/solicitudes/1042/presupuestos') {
   );
 }
 
-describe('ClientQuotationsDetail (US 08 - Transición 8.0 a 8.2)', () => {
+describe('ClientQuotationsDetail (US 08 - listado sin vista de detalle)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
@@ -87,35 +87,30 @@ describe('ClientQuotationsDetail (US 08 - Transición 8.0 a 8.2)', () => {
     );
   });
 
-  it('permite abrir el detalle (8.2) desde la tarjeta y volver al listado (8.0)', () => {
+  it('muestra el listado y enlaza al perfil del profesional desde la tarjeta', () => {
     mockedUseClientQuotations.mockReturnValue(createHookResult());
 
     renderPage();
 
-    // En el listado (8.0)
     expect(screen.getByRole('heading', { name: 'Cotizaciones recibidas' })).toBeInTheDocument();
-    const detailButton = screen.getByTestId('view-detail-button');
-    expect(detailButton).toBeInTheDocument();
 
-    // Clic en Ver perfil completo -> pasa a vista de detalle (8.2)
-    fireEvent.click(detailButton);
-
-    expect(screen.getByText('Volver a las cotizaciones')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Su cotización' })).toBeInTheDocument();
-    expect(screen.getByText('El profesional aún no agregó una descripción')).toBeInTheDocument();
-
-    // Clic en Volver a las cotizaciones -> regresa a 8.0
-    fireEvent.click(screen.getByText('Volver a las cotizaciones'));
-    expect(screen.getByRole('heading', { name: 'Cotizaciones recibidas' })).toBeInTheDocument();
+    const profileLink = screen.getByTestId('view-detail-button');
+    expect(profileLink).toHaveTextContent('Ver perfil completo');
+    expect(profileLink).toHaveAttribute(
+      'href',
+      '/profesionales/00000000-0000-0000-0000-000000000001',
+    );
+    expect(screen.queryByText('Volver a las cotizaciones')).not.toBeInTheDocument();
   });
 
-  it('carga directamente la vista de detalle si viene con query param cotizacion', () => {
+  it('ignora el query param cotizacion y mantiene el listado', () => {
     mockedUseClientQuotations.mockReturnValue(createHookResult());
 
     renderPage('/solicitudes/1042/presupuestos?cotizacion=10421');
 
-    expect(screen.getByText('Volver a las cotizaciones')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Su cotización' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Cotizaciones recibidas' })).toBeInTheDocument();
     expect(screen.getByText(/178\.000/)).toBeInTheDocument();
+    expect(screen.queryByText('Volver a las cotizaciones')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Su cotización' })).not.toBeInTheDocument();
   });
 });

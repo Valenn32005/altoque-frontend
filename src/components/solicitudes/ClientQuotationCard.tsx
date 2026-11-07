@@ -43,8 +43,6 @@ export interface ClientQuotationCardProps {
   readonly onAccept?: (quotation: QuotationSummary) => void;
   /** Indica que una aceptación está en curso (bloquea el botón). */
   readonly isAccepting?: boolean;
-  /** US 08: abre la vista de detalle completo con reseñas (pantalla 8.2). */
-  readonly onViewDetail?: (quotation: QuotationSummary) => void;
 }
 
 function getInitials(name: string): string {
@@ -76,7 +74,6 @@ export function ClientQuotationCard({
   quotation,
   onAccept,
   isAccepting = false,
-  onViewDetail,
 }: ClientQuotationCardProps) {
   const hasDistance =
     quotation.distanceKm !== null &&
@@ -116,12 +113,7 @@ export function ClientQuotationCard({
 
           <div className="min-w-0">
             <h2 className="truncate text-base font-bold text-slate-900">
-              <Link
-                to={`/profesionales/${quotation.professionalId}`}
-                className="hover:text-brand-blue hover:underline"
-              >
-                {quotation.professionalName}
-              </Link>
+              {quotation.professionalName}
             </h2>
 
             {quotation.averageRating != null ? (
@@ -200,15 +192,14 @@ export function ClientQuotationCard({
 
       {/* Botones de acción */}
       <div className="mt-4 flex flex-wrap items-center gap-2.5">
-        <button
-          type="button"
+        <Link
+          to={`/profesionales/${quotation.professionalId}`}
           data-testid="view-detail-button"
-          onClick={() => onViewDetail?.(quotation)}
           className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-blue"
         >
           <User className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
           Ver perfil completo
-        </button>
+        </Link>
 
         {quotation.status === 'SENT' && (
           <button

@@ -7,12 +7,11 @@
  * - 8.3: Estado vacío con icono Hourglass cuando no hay cotizaciones.</p>
  */
 import { useCallback, useMemo, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, MessageCircle, MessageSquareOff } from 'lucide-react';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { AcceptQuotationDialog } from '../components/solicitudes/AcceptQuotationDialog';
 import { ClientQuotationCard } from '../components/solicitudes/ClientQuotationCard';
-import { ClientQuotationDetailView } from '../components/solicitudes/ClientQuotationDetailView';
 import { ClientQuotationsEmptyState } from '../components/solicitudes/ClientQuotationsEmptyState';
 import { ClientQuotationSortFilter } from '../components/solicitudes/ClientQuotationSortFilter';
 import { SolicitudSummaryHeader } from '../components/solicitudes/SolicitudSummaryHeader';
@@ -29,7 +28,6 @@ const HIRABLE_STATUSES = new Set(['OPEN', 'IN_QUOTATION']);
 
 export function ClientQuotationsPage() {
   const { id } = useParams<{ id: string }>();
-  const [searchParams, setSearchParams] = useSearchParams();
   const requestId = parseSolicitudRouteId(id);
 
   const {
@@ -99,31 +97,6 @@ export function ClientQuotationsPage() {
     return null;
   }, [headerFromQuotations, detailSolicitud, requestId]);
 
-  // Selección de cotización para vista de detalle (8.2)
-  const cotizacionParam = searchParams.get('cotizacion');
-  const selectedQuotationId = cotizacionParam ? Number(cotizacionParam) : null;
-  const selectedQuotation = useMemo(() => {
-    if (selectedQuotationId === null) return null;
-    return (
-      rawQuotations.find((q) => q.id === selectedQuotationId) ??
-      quotations.find((q) => q.id === selectedQuotationId) ??
-      null
-    );
-  }, [selectedQuotationId, rawQuotations, quotations]);
-
-  const handleOpenDetail = useCallback(
-    (quotation: QuotationSummary) => {
-      setSearchParams({ cotizacion: String(quotation.id) });
-    },
-    [setSearchParams],
-  );
-
-  const handleBackToList = useCallback(() => {
-    const nextParams = new URLSearchParams(searchParams);
-    nextParams.delete('cotizacion');
-    setSearchParams(nextParams);
-  }, [searchParams, setSearchParams]);
-
   const handleOpenConfirmation = useCallback(
     (quotation: QuotationSummary) => {
       setPendingQuotation(quotation);
@@ -184,21 +157,8 @@ export function ClientQuotationsPage() {
           </div>
         )}
 
-        {/* Vista 8.2: Detalle completo de una cotización seleccionada */}
-        {selectedQuotation !== null ? (
-          <ClientQuotationDetailView
-            quotation={selectedQuotation}
-            onBack={handleBackToList}
-            onAccept={
-              canHire && acceptStatus !== 'accepting'
-                ? handleOpenConfirmation
-                : undefined
-            }
-            isAccepting={acceptStatus === 'accepting'}
-          />
-        ) : (
-          /* Vista principal: Listado de cotizaciones y cabecera (8.0 / 8.3) */
-          <>
+        {/* Vista principal: Listado de cotizaciones y cabecera (8.0 / 8.3) */}
+        <>
             <div>
               <Link
                 to={MIS_SOLICITUDES_PATH}
@@ -306,7 +266,6 @@ export function ClientQuotationsPage() {
                               : undefined
                           }
                           isAccepting={acceptStatus === 'accepting'}
-                          onViewDetail={handleOpenDetail}
                         />
                       </li>
                     ))}
@@ -325,8 +284,7 @@ export function ClientQuotationsPage() {
                 </p>
               </div>
             )}
-          </>
-        )}
+        </>
 
         {/* Modal de confirmación de contratación (US 9) */}
         {pendingQuotation !== null && (

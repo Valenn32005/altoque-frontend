@@ -23,7 +23,6 @@ function renderCard(
   overrides: Partial<QuotationSummary> = {},
   handlers: {
     onAccept?: (q: QuotationSummary) => void;
-    onViewDetail?: (q: QuotationSummary) => void;
     isAccepting?: boolean;
   } = {},
 ) {
@@ -32,7 +31,6 @@ function renderCard(
       <ClientQuotationCard
         quotation={{ ...baseQuotation, ...overrides }}
         onAccept={handlers.onAccept}
-        onViewDetail={handlers.onViewDetail}
         isAccepting={handlers.isAccepting}
       />
     </MemoryRouter>,
@@ -76,16 +74,15 @@ describe('ClientQuotationCard (US 19C, US 9, US 08)', () => {
     ).toBeInTheDocument();
   });
 
-  it('dispara onViewDetail al hacer clic en Ver perfil completo', () => {
-    const handleViewDetail = vi.fn();
-    renderCard({}, { onViewDetail: handleViewDetail });
+  it('enlaza al perfil público desde Ver perfil completo', () => {
+    renderCard();
 
-    const btn = screen.getByTestId('view-detail-button');
-    expect(btn).toHaveTextContent('Ver perfil completo');
-    fireEvent.click(btn);
-
-    expect(handleViewDetail).toHaveBeenCalledTimes(1);
-    expect(handleViewDetail).toHaveBeenCalledWith(expect.objectContaining({ id: 101 }));
+    const link = screen.getByTestId('view-detail-button');
+    expect(link).toHaveTextContent('Ver perfil completo');
+    expect(link).toHaveAttribute(
+      'href',
+      '/profesionales/00000000-0000-0000-0000-000000000042',
+    );
   });
 
   it('dispara onAccept al hacer clic en Aceptar cotización', () => {
@@ -99,13 +96,15 @@ describe('ClientQuotationCard (US 19C, US 9, US 08)', () => {
     expect(handleAccept).toHaveBeenCalledTimes(1);
   });
 
-  it('enlaza al perfil público del profesional', () => {
+  it('muestra el nombre del profesional como texto plano', () => {
     renderCard();
 
-    expect(screen.getByRole('link', { name: 'Juan García' })).toHaveAttribute(
-      'href',
-      '/profesionales/00000000-0000-0000-0000-000000000042',
-    );
+    expect(
+      screen.queryByRole('link', { name: 'Juan García' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Juan García' }),
+    ).toBeInTheDocument();
   });
 
   it('muestra el botón Chat solo en cotizaciones aceptadas con conversación (US 9)', () => {

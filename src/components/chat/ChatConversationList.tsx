@@ -5,6 +5,7 @@
 import { Image as ImageIcon, MessageCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { chatConversationPath } from '../../constants/routes';
+import { useAuth } from '../../hooks/useAuth';
 import type { ChatUiError, ConversationSummary } from '../../types/chat';
 import { ChatAvatar } from './ChatAvatar';
 
@@ -28,6 +29,12 @@ export function ChatConversationList({
   selectedId,
   onRetry,
 }: ChatConversationListProps) {
+  const { user } = useAuth();
+  const emptyStateMessage =
+    user?.role === 'PROFESSIONAL'
+      ? 'Cuando te acepten una cotización se abre el chat con el cliente.'
+      : 'Cuando aceptes una cotización se abre el chat con el profesional.';
+
   return (
     <div className="flex h-full min-h-0 flex-col bg-white">
       <header className="flex-shrink-0 px-5 pb-3 pt-5">
@@ -70,7 +77,7 @@ export function ChatConversationList({
               Todavía no tenés conversaciones
             </h2>
             <p className="mt-1 text-xs text-brand-muted">
-              Al aceptar una cotización se abre el chat con el profesional.
+              {emptyStateMessage}
             </p>
           </div>
         )}

@@ -143,12 +143,37 @@ describe('ChatPage (US 9, extendido en US 16)', () => {
     ).toBeGreaterThan(0);
   });
 
-  it('muestra el estado vacío sin conversaciones', async () => {
+  it('muestra el estado vacío sin conversaciones para el cliente', async () => {
     mockedChatService.listConversations.mockResolvedValue([]);
 
     renderPage();
 
     expect(await screen.findByText('Todavía no tenés conversaciones')).toBeInTheDocument();
+    expect(
+      screen.getByText('Cuando aceptes una cotización se abre el chat con el profesional.'),
+    ).toBeInTheDocument();
+  });
+
+  it('muestra el estado vacío con el texto del profesional', async () => {
+    localStorage.setItem(
+      SESSION_STORAGE_KEY,
+      JSON.stringify({
+        id: 404,
+        fullName: 'Profesional',
+        email: 'profesional@altoque.com',
+        role: 'PROFESSIONAL',
+        professionalProfileImageUrl: null,
+        token: 'jwt-token-456',
+        authenticatedAt: Date.now(),
+      }),
+    );
+    mockedChatService.listConversations.mockResolvedValue([]);
+
+    renderPage();
+
+    expect(
+      await screen.findByText('Cuando te acepten una cotización se abre el chat con el cliente.'),
+    ).toBeInTheDocument();
   });
 
   it('abre el thread por query param y envía un mensaje', async () => {

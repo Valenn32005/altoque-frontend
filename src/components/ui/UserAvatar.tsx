@@ -1,0 +1,64 @@
+/**
+ * Avatar circular reutilizable: muestra la foto de perfil cuando existe y
+ * cae a las iniciales del nombre cuando no hay imagen.
+ */
+import { toMediaSrc } from '../../utils/mediaUrl';
+
+export type UserAvatarSize = 'sm' | 'md' | 'lg';
+
+export interface UserAvatarProps {
+  readonly name: string;
+  readonly imageUrl?: string | null;
+  readonly size?: UserAvatarSize;
+  readonly className?: string;
+  readonly testId?: string;
+}
+
+const SIZE_CLASSES: Record<UserAvatarSize, string> = {
+  sm: 'h-9 w-9 text-xs',
+  md: 'h-11 w-11 text-sm',
+  lg: 'h-12 w-12 text-base',
+} as const;
+
+export function getUserInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) {
+    return 'AL';
+  }
+  return parts
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join('');
+}
+
+export function UserAvatar({
+  name,
+  imageUrl = null,
+  size = 'md',
+  className = '',
+  testId = 'user-avatar',
+}: UserAvatarProps) {
+  const sizeClasses = SIZE_CLASSES[size];
+  const normalizedImageUrl = imageUrl?.trim();
+
+  if (normalizedImageUrl) {
+    return (
+      <img
+        src={toMediaSrc(normalizedImageUrl)}
+        alt=""
+        data-testid={testId}
+        className={`flex-shrink-0 rounded-full object-cover ${sizeClasses} ${className}`}
+      />
+    );
+  }
+
+  return (
+    <span
+      aria-hidden="true"
+      data-testid={testId}
+      className={`flex flex-shrink-0 items-center justify-center rounded-full bg-brand-green-tint font-semibold text-brand-green ${sizeClasses} ${className}`}
+    >
+      {getUserInitials(name)}
+    </span>
+  );
+}

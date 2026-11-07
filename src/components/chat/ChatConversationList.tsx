@@ -91,7 +91,11 @@ export function ChatConversationList({
                         : 'border-transparent hover:bg-brand-ice'
                     }`}
                   >
-                    <ChatAvatar name={conversation.counterpartName} size="sm" />
+                    <ChatAvatar
+                      name={conversation.counterpartName}
+                      imageUrl={conversation.counterpartImageUrl ?? null}
+                      size="sm"
+                    />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline justify-between gap-2">
                         <p className="truncate text-sm font-semibold text-brand-ink">

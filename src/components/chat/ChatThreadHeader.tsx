@@ -1,9 +1,13 @@
 /**
  * Cabecera del hilo de chat (US 16): contraparte, trabajo contratado y
- * presencia estimada por el heartbeat.
+ * presencia estimada por el heartbeat. La contraparte muestra su foto y su
+ * ficha pública, y puede reportarse sin salir del chat.
  */
 import { ArrowLeft } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import type { ConversationSummary } from '../../types/chat';
+import type { ReportTarget } from '../../types/reports';
+import { ReportUserButton } from '../reports/ReportUserButton';
 import { ChatAvatar } from './ChatAvatar';
 
 export interface ChatThreadHeaderProps {
@@ -15,6 +19,30 @@ export function ChatThreadHeader({ conversation, onBack }: ChatThreadHeaderProps
   const counterpartName = conversation?.counterpartName ?? 'Conversación';
   const serviceTitle = conversation?.serviceRequestTitle ?? null;
   const isOnline = conversation?.counterpartOnline === true;
+  const counterpartIsProfessional = conversation?.myRole === 'CLIENT';
+
+  const counterpartProfilePath = counterpartIsProfessional
+    ? conversation?.counterpartPublicId
+      ? `/profesionales/${conversation.counterpartPublicId}`
+      : null
+    : conversation?.counterpartUserId != null
+      ? `/clientes/${conversation.counterpartUserId}`
+      : null;
+
+  const reportTarget: ReportTarget | null = counterpartIsProfessional
+    ? conversation?.counterpartPublicId
+      ? { type: 'professional', professionalId: conversation.counterpartPublicId }
+      : null
+    : conversation?.counterpartUserId != null
+      ? { type: 'client', clientId: conversation.counterpartUserId }
+      : null;
+
+  const avatar = (
+    <ChatAvatar
+      name={counterpartName}
+      imageUrl={conversation?.counterpartImageUrl ?? null}
+    />
+  );
 
   return (
     <header className="flex flex-shrink-0 items-center gap-3 border-b border-brand-line bg-white px-4 py-3">
@@ -27,11 +55,23 @@ export function ChatThreadHeader({ conversation, onBack }: ChatThreadHeaderProps
         <ArrowLeft className="h-5 w-5" aria-hidden="true" />
       </button>
 
-      <ChatAvatar name={counterpartName} />
+      {counterpartProfilePath ? (
+        <Link to={counterpartProfilePath} aria-label={`Ver perfil de ${counterpartName}`}>
+          {avatar}
+        </Link>
+      ) : (
+        avatar
+      )}
 
       <div className="min-w-0 flex-1">
         <h2 className="truncate font-heading text-lg font-bold text-brand-ink">
-          {counterpartName}
+          {counterpartProfilePath ? (
+            <Link to={counterpartProfilePath} className="hover:underline">
+              {counterpartName}
+            </Link>
+          ) : (
+            counterpartName
+          )}
         </h2>
         <p className="truncate text-sm text-brand-muted">
           {serviceTitle !== null
@@ -40,16 +80,21 @@ export function ChatThreadHeader({ conversation, onBack }: ChatThreadHeaderProps
         </p>
       </div>
 
-      <span
-        data-testid="chat-presence"
-        className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${
-          isOnline
-            ? 'bg-brand-green-tint text-brand-green'
-            : 'bg-brand-soft text-brand-muted'
-        }`}
-      >
-        {isOnline ? 'En línea' : 'Desconectado'}
-      </span>
+      <div className="flex shrink-0 items-center gap-2">
+        {reportTarget !== null && (
+          <ReportUserButton target={reportTarget} targetFullName={counterpartName} />
+        )}
+        <span
+          data-testid="chat-presence"
+          className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${
+            isOnline
+              ? 'bg-brand-green-tint text-brand-green'
+              : 'bg-brand-soft text-brand-muted'
+          }`}
+        >
+          {isOnline ? 'En línea' : 'Desconectado'}
+        </span>
+      </div>
     </header>
   );
 }

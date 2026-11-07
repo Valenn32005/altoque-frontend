@@ -37,6 +37,10 @@ export interface ConversationSummary {
   readonly createdAt: string;
   /** `true` si la contraparte registró actividad en los últimos 60 s. */
   readonly counterpartOnline: boolean;
+  /** Foto de perfil de la contraparte; null si no tiene. */
+  readonly counterpartImageUrl?: string | null;
+  /** UUID público del profesional cuando la contraparte es profesional. */
+  readonly counterpartPublicId?: string | null;
 }
 
 export interface ChatMessage {
@@ -154,7 +158,13 @@ export function isConversationSummary(value: unknown): value is ConversationSumm
       typeof candidate.lastMessagePreview === 'string') &&
     (candidate.lastMessageAt === null || typeof candidate.lastMessageAt === 'string') &&
     typeof candidate.createdAt === 'string' &&
-    typeof candidate.counterpartOnline === 'boolean'
+    typeof candidate.counterpartOnline === 'boolean' &&
+    (candidate.counterpartImageUrl === undefined ||
+      candidate.counterpartImageUrl === null ||
+      typeof candidate.counterpartImageUrl === 'string') &&
+    (candidate.counterpartPublicId === undefined ||
+      candidate.counterpartPublicId === null ||
+      typeof candidate.counterpartPublicId === 'string')
   );
 }
 

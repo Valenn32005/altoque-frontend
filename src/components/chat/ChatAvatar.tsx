@@ -1,37 +1,29 @@
 /**
- * Avatar circular con iniciales para el chat (US 16).
+ * Avatar circular de la contraparte del chat (US 16). Delega en el avatar
+ * reutilizable para mostrar la foto real o, si no hay, las iniciales.
  */
+import { UserAvatar, getUserInitials } from '../ui/UserAvatar';
+import type { UserAvatarSize } from '../ui/UserAvatar';
+
 export interface ChatAvatarProps {
   readonly name: string;
-  readonly size?: 'sm' | 'md' | 'lg';
+  readonly imageUrl?: string | null;
+  readonly size?: UserAvatarSize;
   readonly className?: string;
 }
 
-const SIZE_CLASSES = {
-  sm: 'h-9 w-9 text-xs',
-  md: 'h-11 w-11 text-sm',
-  lg: 'h-12 w-12 text-base',
-} as const;
-
 export function getChatInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) {
-    return 'AL';
-  }
-  return parts
-    .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
-    .join('');
+  return getUserInitials(name);
 }
 
-export function ChatAvatar({ name, size = 'md', className = '' }: ChatAvatarProps) {
+export function ChatAvatar({ name, imageUrl = null, size = 'md', className = '' }: ChatAvatarProps) {
   return (
-    <span
-      aria-hidden="true"
-      data-testid="chat-avatar"
-      className={`flex flex-shrink-0 items-center justify-center rounded-full bg-brand-green-tint font-semibold text-brand-green ${SIZE_CLASSES[size]} ${className}`}
-    >
-      {getChatInitials(name)}
-    </span>
+    <UserAvatar
+      name={name}
+      imageUrl={imageUrl}
+      size={size}
+      className={className}
+      testId="chat-avatar"
+    />
   );
 }

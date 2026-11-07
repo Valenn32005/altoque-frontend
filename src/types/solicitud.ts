@@ -37,6 +37,8 @@ export interface ServiceRequest {
   readonly cancelledAt: string | null;
   /** US 4B: dirección normalizada por Georef; null en ingreso manual o legado. */
   readonly serviceAddressNormalized?: string | null;
+  /** Zona pública (localidad y provincia) visible para profesionales. */
+  readonly servicePublicLocation?: string | null;
   /** US 4B: aclaraciones de ubicación ("Timbre 3B"); opcional. */
   readonly serviceLocationNotes?: string | null;
   /** US 4B: origen de la coordenada (BROWSER o GEOCODED); null si no hay. */

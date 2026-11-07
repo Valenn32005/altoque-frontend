@@ -80,6 +80,7 @@ export interface SolicitudFormProps {
     readonly serviceLatitude?: number | null;
     readonly serviceLongitude?: number | null;
     readonly serviceAddressNormalized?: string | null;
+    readonly servicePublicLocation?: string | null;
     readonly serviceLocationNotes?: string | null;
     readonly locationSource?: 'BROWSER' | 'GEOCODED' | null;
     readonly preferredDaysOfWeek?: readonly (ScheduleDay | string)[] | null;
@@ -139,8 +140,10 @@ export function SolicitudForm({
   tradesError,
   onReloadTrades,
   requireLocation = false,
+  mode = 'edit',
   onSubmit,
 }: SolicitudFormProps) {
+  const isCreateMode = mode === 'create';
   // US 4B: creación y edición comparten la misma interfaz estructurada de
   // ubicación y disponibilidad; la edición precarga los valores existentes.
   const [title, setTitle] = useState(initialValues?.title ?? '');
@@ -153,9 +156,28 @@ export function SolicitudForm({
   const [isDragging, setIsDragging] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
-  // US 4B: estado estructurado de la creación de solicitudes.
-  const [selectedCandidate, setSelectedCandidate] = useState<AddressCandidateDTO | null>(null);
-  const [locationNotes, setLocationNotes] = useState('');
+  // US 4B: estado estructurado compartido por creación y edición.
+  const [selectedCandidate, setSelectedCandidate] = useState<AddressCandidateDTO | null>(() => {
+    if (
+      initialValues?.serviceAddressNormalized ||
+      initialValues?.serviceLatitude != null ||
+      initialValues?.serviceLongitude != null
+    ) {
+      return {
+        address:
+          initialValues.serviceAddressNormalized ?? initialValues.serviceLocation ?? '',
+        street: null,
+        streetNumber: null,
+        // La zona pública existente se reutiliza para no perderla al editar.
+        locality: initialValues.servicePublicLocation ?? null,
+        province: null,
+        latitude: initialValues.serviceLatitude ?? null,
+        longitude: initialValues.serviceLongitude ?? null,
+      };
+    }
+    return null;
+  });
+  const [locationNotes, setLocationNotes] = useState(initialValues?.serviceLocationNotes ?? '');
   // US 4B (V116): provincia primero (CABA por defecto), días 1..7, franja y
   // horas fraccionadas opcionales dentro de la franja.
   const [province, setProvince] = useState(CABA_GEOREF_VALUE);
@@ -361,36 +383,27 @@ export function SolicitudForm({
       ).message,
     };
 
-    if (isCreateMode) {
-      // La ubicación solo puede provenir del buscador de direcciones: debe
-      // haberse elegido una sugerencia normalizada.
-      nextErrors.serviceLocation = selectedCandidate
-        ? validateRequiredText(
-            serviceLocation,
-            MAX_LOCATION_LENGTH,
-            'La ubicación del servicio',
-            'f',
-          ).message
-        : 'Buscá y elegí una dirección de las sugerencias.';
-      nextErrors.locationNotes = validateOptionalLimit(
-        locationNotes,
-        MAX_LOCATION_LENGTH,
-        'Las notas de ubicación',
-      );
-      nextErrors.preferredDays =
-        preferredDays.length === 0
-          ? 'Elegí al menos un día de la semana.'
-          : undefined;
-      nextErrors.preferredTimeSlots =
-        preferredTimeSlots.length === 0 ? 'Elegí al menos una franja horaria.' : undefined;
-    } else {
-      nextErrors.availability = validateRequiredText(
-        availability,
-        MAX_AVAILABILITY_LENGTH,
-        'La disponibilidad horaria',
-        'f',
-      ).message;
-    }
+    // La ubicación solo puede provenir del buscador de direcciones: debe
+    // haberse elegido una sugerencia normalizada (aplica a creación y edición).
+    nextErrors.serviceLocation = selectedCandidate
+      ? validateRequiredText(
+          serviceLocation,
+          MAX_LOCATION_LENGTH,
+          'La ubicación del servicio',
+          'f',
+        ).message
+      : 'Buscá y elegí una dirección de las sugerencias.';
+    nextErrors.locationNotes = validateOptionalLimit(
+      locationNotes,
+      MAX_LOCATION_LENGTH,
+      'Las notas de ubicación',
+    );
+    nextErrors.preferredDays =
+      preferredDays.length === 0
+        ? 'Elegí al menos un día de la semana.'
+        : undefined;
+    nextErrors.preferredTimeSlots =
+      preferredTimeSlots.length === 0 ? 'Elegí al menos una franja horaria.' : undefined;
 
     const filesValidation = validateSolicitudFiles(files);
     if (!filesValidation.valid) {
@@ -399,53 +412,6 @@ export function SolicitudForm({
 
     const hasErrors = Object.values(nextErrors).some((message) => message !== undefined);
 
-    const hasBrowserLocation =
-      currentLatitude !== null &&
-      currentLongitude !== null &&
-      Number.isFinite(currentLatitude) &&
-      Number.isFinite(currentLongitude);
-
-    if (isCreateMode) {
-      if (hasErrors) {
-        setFieldErrors(nextErrors);
-        return;
-      }
-
-      setFieldErrors({});
-
-      // La dirección y las coordenadas salen del candidato elegido en el
-      // buscador; no se acepta texto libre.
-      const serviceLatitude = selectedCandidate?.latitude ?? null;
-      const serviceLongitude = selectedCandidate?.longitude ?? null;
-      const locationSource: 'BROWSER' | 'GEOCODED' | null = selectedCandidate
-        ? 'GEOCODED'
-        : null;
-      const servicePublicLocation = selectedCandidate
-        ? [selectedCandidate.locality, selectedCandidate.province]
-            .filter((value): value is string => Boolean(value && value.trim()))
-            .join(', ') || selectedCandidate.address
-        : null;
-
-      await onSubmit({
-        title: title.trim(),
-        description: description.trim(),
-        tradeCode: tradeCode.length > 0 ? tradeCode : null,
-        serviceLocation: serviceLocation.trim(),
-        availability: '',
-        photos: files,
-        photosChanged,
-        serviceLatitude: serviceLatitude !== null && Number.isFinite(serviceLatitude) ? serviceLatitude : null,
-        serviceLongitude: serviceLongitude !== null && Number.isFinite(serviceLongitude) ? serviceLongitude : null,
-        serviceAddressNormalized: selectedCandidate?.address ?? null,
-        servicePublicLocation,
-        serviceLocationNotes: locationNotes.trim() || null,
-        locationSource,
-        preferredDaysOfWeek: sortScheduleDays(preferredDays),
-        preferredHours: [...preferredHours].sort((a, b) => a - b),
-        preferredTimeSlots,
-      });
-      return;
-    }
     if (hasErrors) {
       setFieldErrors(nextErrors);
       return;
@@ -453,32 +419,24 @@ export function SolicitudForm({
 
     setFieldErrors({});
 
-    // US 4B: la elección de un candidato geocodificado manda la información
-    // normalizada y sus coordenadas; el ingreso manual conserva la lectura
-    // del navegador (BROWSER) cuando está disponible. En edición, los valores
-    // iniciales se conservan si el usuario no modifica la ubicación.
-    const useCandidate = addressMode === 'search' && selectedCandidate !== null;
-    const serviceLatitude = useCandidate
-      ? selectedCandidate.latitude
-      : hasBrowserLocation
-        ? currentLatitude
-        : null;
-    const serviceLongitude = useCandidate
-      ? selectedCandidate.longitude
-      : hasBrowserLocation
-        ? currentLongitude
-        : null;
+    // La dirección y las coordenadas salen del candidato elegido en el
+    // buscador de direcciones; no se acepta texto libre.
+    const serviceLatitude = selectedCandidate?.latitude ?? null;
+    const serviceLongitude = selectedCandidate?.longitude ?? null;
     const initialAddress =
       initialValues?.serviceAddressNormalized ?? initialValues?.serviceLocation ?? '';
     const isInitialCandidate =
-      useCandidate && selectedCandidate.address === initialAddress;
-    const locationSource: 'BROWSER' | 'GEOCODED' | null = useCandidate
+      selectedCandidate !== null && selectedCandidate.address === initialAddress;
+    const locationSource: 'BROWSER' | 'GEOCODED' | null = selectedCandidate
       ? isInitialCandidate
         ? (initialValues?.locationSource ?? 'GEOCODED')
         : 'GEOCODED'
-      : hasBrowserLocation
-        ? 'BROWSER'
-        : null;
+      : null;
+    const servicePublicLocation = selectedCandidate
+      ? [selectedCandidate.locality, selectedCandidate.province]
+          .filter((value): value is string => Boolean(value && value.trim()))
+          .join(', ') || selectedCandidate.address
+      : null;
 
     await onSubmit({
       title: title.trim(),
@@ -788,8 +746,12 @@ export function SolicitudForm({
           </ul>
         )}
 
-        {isCreateMode ? (
-          <div className="space-y-4">
+        <div className="space-y-4">
+          {!isCreateMode && (
+            <p className="text-xs text-gray-500">
+              Si cambiás la dirección, elegí una sugerencia del buscador.
+            </p>
+          )}
             <div className="space-y-2">
                 <div className="flex flex-col gap-1">
                   <label

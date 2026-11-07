@@ -153,6 +153,7 @@ export function EditSolicitudPage() {
             serviceLatitude: solicitud.serviceLatitude ?? null,
             serviceLongitude: solicitud.serviceLongitude ?? null,
             serviceAddressNormalized: solicitud.serviceAddressNormalized ?? null,
+            servicePublicLocation: solicitud.servicePublicLocation ?? null,
             serviceLocationNotes: solicitud.serviceLocationNotes ?? null,
             locationSource: solicitud.locationSource ?? null,
             preferredDaysOfWeek: solicitud.preferredDaysOfWeek ?? null,

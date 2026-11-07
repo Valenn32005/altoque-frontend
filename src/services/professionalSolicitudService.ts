@@ -28,6 +28,12 @@ export interface IProfessionalSolicitudService {
   list(page: number, size: number, filters?: ProfessionalRequestFilters): Promise<ProfessionalServiceRequestPage>;
 
   /**
+   * Ofertas directas que clientes enviaron al profesional. No forman parte de `list`.
+   * @throws ProfessionalSolicitudApiError
+   */
+  listDirectOffers(page: number, size: number): Promise<ProfessionalServiceRequestPage>;
+
+  /**
    * @param id entero positivo
    * @throws ProfessionalSolicitudApiError
    */
@@ -152,6 +158,21 @@ export const professionalSolicitudRealService: IProfessionalSolicitudService =
             },
             paramsSerializer: { indexes: null },
           },
+        );
+        return response.data;
+      } catch (error: unknown) {
+        throw mapError(error);
+      }
+    },
+
+    async listDirectOffers(
+      page: number,
+      size: number,
+    ): Promise<ProfessionalServiceRequestPage> {
+      try {
+        const response = await apiClient.get<ProfessionalServiceRequestPage>(
+          `${PROFESSIONAL_REQUESTS_BASE_PATH}/direct-offers`,
+          { params: { page, size } },
         );
         return response.data;
       } catch (error: unknown) {

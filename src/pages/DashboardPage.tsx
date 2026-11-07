@@ -5,6 +5,7 @@ import { useAuth } from '../hooks/useAuth';
 import { ActiveJobsSection } from '../components/dashboard/ActiveJobsSection';
 import { ClientQuotationsSection } from '../components/dashboard/ClientQuotationsSection';
 import { ProfessionalQuotationsSection } from '../components/dashboard/ProfessionalQuotationsSection';
+import { DirectOffersSection } from '../components/dashboard/DirectOffersSection';
 import { FavoritesSection } from '../components/dashboard/FavoritesSection';
 
 /**
@@ -47,7 +48,10 @@ export function DashboardPage() {
           <ActiveJobsSection isProfessional={isProfessional} />
 
           {isProfessional ? (
-            <ProfessionalQuotationsSection />
+            <>
+              <DirectOffersSection />
+              <ProfessionalQuotationsSection />
+            </>
           ) : (
             <>
               <ClientQuotationsSection />

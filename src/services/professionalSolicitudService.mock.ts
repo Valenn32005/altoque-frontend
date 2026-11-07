@@ -618,6 +618,13 @@ export const professionalSolicitudMockService: IProfessionalSolicitudMockService
       }
     },
 
+    async listDirectOffers(
+      _page: number,
+      size: number,
+    ): Promise<ProfessionalServiceRequestPage> {
+      return createEmptyPage(size);
+    },
+
     async getById(id: number): Promise<ProfessionalServiceRequestDetail> {
       validateRequestId(id);
 

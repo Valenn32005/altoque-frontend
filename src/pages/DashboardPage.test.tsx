@@ -432,7 +432,7 @@ describe('DashboardPage', () => {
     });
     const quotesSection = quotesHeading.closest('section')!;
     expect(
-      within(quotesSection).getByText('Todavía no recibiste cotizaciones'),
+      await within(quotesSection).findByText('Todavía no recibiste cotizaciones'),
     ).toBeInTheDocument();
     expect(
       within(quotesSection).queryByRole('link', { name: 'Nueva solicitud' }),
@@ -441,7 +441,7 @@ describe('DashboardPage', () => {
     const favsHeading = screen.getByRole('heading', { name: 'Favoritos' });
     const favsSection = favsHeading.closest('section')!;
     expect(
-      within(favsSection).getByText('Todavía no guardaste favoritos'),
+      await within(favsSection).findByText('Todavía no guardaste favoritos'),
     ).toBeInTheDocument();
     expect(
       within(favsSection).getByRole('link', { name: 'Buscar profesionales' }),

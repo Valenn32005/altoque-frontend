@@ -109,6 +109,34 @@ describe('NotificationBell (US 9)', () => {
     });
   });
 
+  it('al hacer clic en una oferta directa navega a las solicitudes', async () => {
+    const offerNotification: AppNotification = {
+      ...notification,
+      id: 29,
+      type: 'SERVICE_REQUEST_OFFER',
+      title: 'Recibiste una oferta de trabajo',
+      message: 'Cliente Secreto te envió una oferta para "Reparación canilla".',
+      quotationId: null,
+      conversationId: null,
+    };
+    mockedService.list.mockResolvedValue([offerNotification]);
+    mockedService.markRead.mockResolvedValue({
+      ...offerNotification,
+      readAt: '2026-10-30T21:10:00Z',
+    });
+
+    renderBell();
+    await userEvent.click(await screen.findByTestId('notification-bell-button'));
+    await userEvent.click(
+      await screen.findByTestId(`notification-item-${offerNotification.id}`),
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('location')).toHaveTextContent('/solicitudes');
+    });
+    expect(mockedService.markRead).toHaveBeenCalledWith(29);
+  });
+
   it('al hacer clic en una notificación de chat navega a la conversación', async () => {
     const chatNotification: AppNotification = {
       ...notification,

@@ -9,7 +9,8 @@ export type NotificationType =
   | 'QUOTATION_RECEIVED'
   | 'QUOTATION_ACCEPTED'
   | 'QUOTATION_REJECTED'
-  | 'CHAT_MESSAGE';
+  | 'CHAT_MESSAGE'
+  | 'SERVICE_REQUEST_OFFER';
 
 export interface AppNotification {
   readonly id: number;

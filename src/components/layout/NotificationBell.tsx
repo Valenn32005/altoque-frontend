@@ -4,7 +4,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bell, FileText, MessageCircle } from 'lucide-react';
+import { Bell, Briefcase, FileText, MessageCircle } from 'lucide-react';
 import { chatConversationPath } from '../../constants/routes';
 import { useNotifications } from '../../hooks/useNotifications';
 import type { AppNotification } from '../../types/notification';
@@ -65,6 +65,8 @@ export function NotificationBell() {
     setIsOpen(false);
     if (notification.conversationId !== null) {
       navigate(chatConversationPath(notification.conversationId));
+    } else if (notification.type === 'SERVICE_REQUEST_OFFER') {
+      navigate('/solicitudes');
     }
   };
 
@@ -155,6 +157,12 @@ export function NotificationBell() {
                       {notification.type === 'CHAT_MESSAGE' && (
                         <MessageCircle
                           className="mt-0.5 h-4 w-4 flex-shrink-0 text-brand-green"
+                          aria-hidden="true"
+                        />
+                      )}
+                      {notification.type === 'SERVICE_REQUEST_OFFER' && (
+                        <Briefcase
+                          className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-700"
                           aria-hidden="true"
                         />
                       )}

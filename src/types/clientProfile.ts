@@ -8,6 +8,7 @@ export interface ClientReview {
   comment: string;
   createdAt: string; // ISO 8601 date string
   professionalName: string;
+  professionalProfilePhotoUrl?: string | null;
 }
 
 /**

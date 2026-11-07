@@ -501,6 +501,7 @@ export interface ProfessionalQuotationSummaryServiceRequest {
 export interface ProfessionalQuotationSummaryClient {
   readonly id: number;
   readonly fullName: string;
+  readonly profilePhotoUrl?: string | null;
 }
 
 export interface ProfessionalQuotationSummary {

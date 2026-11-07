@@ -11,6 +11,7 @@ import {
 import { Link } from 'react-router-dom';
 import { professionalSolicitudDetailPath } from '../../constants/routes';
 import { useProfessionalQuotationDetail } from '../../hooks/useProfessionalQuotationDetail';
+import { UserAvatar } from '../ui/UserAvatar';
 import { QuotationStatusBadge } from './QuotationStatusBadge';
 
 export interface ProfessionalQuotationDetailModalProps {
@@ -200,9 +201,11 @@ export function ProfessionalQuotationDetailModal({
                     Cliente Solicitante
                   </h4>
                   <div className="mt-3 flex items-center gap-2.5">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-cyan/20 text-brand-blue font-bold text-sm">
-                      {quotation.client.fullName.charAt(0).toUpperCase()}
-                    </div>
+                    <UserAvatar
+                      name={quotation.client.fullName}
+                      imageUrl={quotation.client.profilePhotoUrl}
+                      size="sm"
+                    />
                     <div>
                       <div className="text-sm font-bold text-brand-ink">
                         {quotation.client.fullName}

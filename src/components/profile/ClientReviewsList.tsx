@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { UserAvatar } from '../ui/UserAvatar';
 import type { ClientReview } from '../../types/clientProfile';
 
 /** Cantidad de reseñas visibles al ingresar (las más recientes). */
@@ -91,9 +92,11 @@ export function ClientReviewsList({
             <li key={review.reviewId} className="p-4 sm:p-5">
               <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-700">
-                    {review.professionalName.slice(0, 1).toUpperCase()}
-                  </span>
+                  <UserAvatar
+                    name={review.professionalName}
+                    imageUrl={review.professionalProfilePhotoUrl}
+                    size="xs"
+                  />
                   <span className="text-sm font-semibold text-gray-900">
                     {review.professionalName}
                   </span>

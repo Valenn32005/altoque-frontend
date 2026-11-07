@@ -4,7 +4,7 @@
  */
 import { toMediaSrc } from '../../utils/mediaUrl';
 
-export type UserAvatarSize = 'sm' | 'md' | 'lg';
+export type UserAvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
 export interface UserAvatarProps {
   readonly name: string;
@@ -15,9 +15,11 @@ export interface UserAvatarProps {
 }
 
 const SIZE_CLASSES: Record<UserAvatarSize, string> = {
+  xs: 'h-7 w-7 text-xs',
   sm: 'h-9 w-9 text-xs',
   md: 'h-11 w-11 text-sm',
   lg: 'h-12 w-12 text-base',
+  xl: 'h-16 w-16 text-lg',
 } as const;
 
 export function getUserInitials(name: string): string {

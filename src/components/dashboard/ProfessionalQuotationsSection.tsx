@@ -1,16 +1,8 @@
 import { Link } from 'react-router-dom';
 import { useProfessionalQuotations } from '../../hooks/useProfessionalQuotations';
 import { QuotationStatusBadge } from '../quotations/QuotationStatusBadge';
+import { UserAvatar } from '../ui/UserAvatar';
 import { PROFESSIONAL_QUOTATIONS_PATH } from '../../constants/routes';
-
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  const initials = parts
-    .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
-    .join('');
-  return initials || 'C';
-}
 
 function formatCurrency(amount: number): string {
   return new Intl.NumberFormat('es-AR', {
@@ -86,12 +78,11 @@ export function ProfessionalQuotationsSection() {
               className="flex flex-col gap-3 border-b border-slate-100 py-2 last:border-0 sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="flex items-center gap-3">
-                <span
-                  aria-hidden="true"
-                  className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-brand-blue text-xs font-bold text-white"
-                >
-                  {getInitials(quotation.client.fullName)}
-                </span>
+                <UserAvatar
+                  name={quotation.client.fullName}
+                  imageUrl={quotation.client.profilePhotoUrl}
+                  size="md"
+                />
                 <div>
                   <h3 className="text-sm font-semibold text-slate-800">
                     {quotation.serviceRequest.title}

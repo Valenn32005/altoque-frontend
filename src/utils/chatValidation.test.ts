@@ -31,6 +31,13 @@ describe('validateChatImage (US 16)', () => {
     ).toBe(true);
   });
 
+  it('acepta un WebP de 1 MB y conserva su extensión', () => {
+    const file = createFile('falla.webp', 'image/webp', 1024 * 1024);
+
+    expect(validateChatImage(file).valid).toBe(true);
+    expect(getChatImageExtension(file)).toBe('webp');
+  });
+
   it('rechaza un archivo vacío', () => {
     const result = validateChatImage(createFile('vacio.jpg', 'image/jpeg', 0));
 

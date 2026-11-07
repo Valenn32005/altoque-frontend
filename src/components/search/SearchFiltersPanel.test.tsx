@@ -185,7 +185,7 @@ describe('SearchFiltersPanel', () => {
     }
   });
 
-  it('el botón "Aplicar filtros" está deshabilitado si tradeCode está vacío o si !isValid', () => {
+  it('el botón "Aplicar filtros" solo se deshabilita si !isValid', () => {
     const { rerender } = render(
       <SearchFiltersPanel
         draftFilters={defaultDraft} // tradeCode: ''
@@ -198,10 +198,9 @@ describe('SearchFiltersPanel', () => {
       />,
     );
 
-    const applyBtn = screen.getByRole('button', { name: /Aplicar filtros/i });
-    expect(applyBtn).toBeDisabled();
+    // Sin oficio seleccionado pero con filtros válidos -> Habilitado
+    expect(screen.getByRole('button', { name: /Aplicar filtros/i })).toBeEnabled();
 
-    // Ahora con tradeCode pero no válido
     rerender(
       <SearchFiltersPanel
         draftFilters={{ ...defaultDraft, tradeCode: 'PLOMERIA' }}
@@ -215,21 +214,6 @@ describe('SearchFiltersPanel', () => {
     );
 
     expect(screen.getByRole('button', { name: /Aplicar filtros/i })).toBeDisabled();
-
-    // Con tradeCode y válido -> Habilitado
-    rerender(
-      <SearchFiltersPanel
-        draftFilters={{ ...defaultDraft, tradeCode: 'PLOMERIA' }}
-        errors={{}}
-        isValid={true}
-        updateDraft={vi.fn()}
-        applyFilters={vi.fn()}
-        resetFilters={vi.fn()}
-        setTradeCode={vi.fn()}
-      />,
-    );
-
-    expect(screen.getByRole('button', { name: /Aplicar filtros/i })).toBeEnabled();
   });
 
   it('botón "Limpiar filtros" siempre habilitado y llama a resetFilters', async () => {

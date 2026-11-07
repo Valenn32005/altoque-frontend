@@ -54,13 +54,22 @@ describe('useProfessionalSearch', () => {
     hasNext,
   });
 
-  it('no ejecuta búsqueda si tradeCode está vacío', async () => {
+  it('ejecuta la búsqueda inicial aunque tradeCode esté vacío', async () => {
+    const page0 = createPageResult([createItem('1', 'Juan Pérez')], 0, false);
+    vi.mocked(searchService.searchProfessionals).mockResolvedValueOnce(page0);
+
     const filters: ProfessionalSearchFilters = { tradeCode: '' };
     const { result } = renderHook(() => useProfessionalSearch(filters));
 
-    expect(result.current.isLoading).toBe(false);
-    expect(result.current.professionals).toEqual([]);
-    expect(searchService.searchProfessionals).not.toHaveBeenCalled();
+    await waitFor(() => {
+      expect(result.current.isLoading).toBe(false);
+    });
+
+    expect(searchService.searchProfessionals).toHaveBeenCalledWith(
+      expect.objectContaining({ tradeCode: '', page: 0 }),
+      mockLogout,
+    );
+    expect(result.current.professionals).toHaveLength(1);
   });
 
   it('ejecuta búsqueda inicial cuando hay tradeCode y puebla los resultados', async () => {

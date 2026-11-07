@@ -29,10 +29,6 @@ export function SearchPage() {
     loadMore,
   } = useProfessionalSearch(appliedFilters);
 
-  const hasSelectedTrade = Boolean(
-    appliedFilters.tradeCode && appliedFilters.tradeCode.trim().length > 0,
-  );
-
   return (
     <DashboardLayout>
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-6">
@@ -118,7 +114,7 @@ export function SearchPage() {
         </div>
 
         {/* Contador de resultados */}
-        {hasSelectedTrade && !isLoading && !error && (
+        {!isLoading && !error && (
           <div className="text-sm font-semibold text-brand-muted">
             {totalElements}{' '}
             {totalElements === 1 ? 'profesional disponible' : 'profesionales disponibles'}
@@ -127,37 +123,7 @@ export function SearchPage() {
 
         {/* Contenido / Lista de resultados a ancho completo */}
         <main>
-          {!hasSelectedTrade ? (
-            <div
-              role="region"
-              aria-label="Estado inicial de búsqueda"
-              className="rounded-card border border-brand-line bg-white p-10 text-center shadow-sm"
-            >
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-ice text-brand-blue">
-                <svg
-                  className="h-7 w-7"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={1.5}
-                    d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"
-                  />
-                </svg>
-              </div>
-              <h2 className="mt-4 font-heading text-lg font-bold text-brand-ink">
-                Seleccioná una categoría para comenzar
-              </h2>
-              <p className="mt-1.5 text-sm text-brand-muted max-w-md mx-auto">
-                Elegí un oficio en los filtros para explorar los profesionales disponibles y comparar
-                calificaciones, costos y documentación.
-              </p>
-            </div>
-          ) : error ? (
+          {error ? (
             <div
               role="alert"
               className="rounded-card border border-brand-red/20 bg-brand-red-tint/30 p-6 text-center shadow-sm"

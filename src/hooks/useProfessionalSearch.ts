@@ -54,20 +54,6 @@ export function useProfessionalSearch(
       isAppend: boolean,
     ): Promise<PageResult<ProfessionalSummaryItem> | null> => {
       const filters = filtersRef.current;
-      if (!filters.tradeCode || filters.tradeCode.trim().length === 0) {
-        if (!isAppend) {
-          setProfessionals([]);
-          setCurrentPage(0);
-          setTotalElements(0);
-          setTotalPages(0);
-          setHasNext(false);
-          setError(null);
-          setIsLoading(false);
-          setIsLoadingMore(false);
-        }
-        return null;
-      }
-
       const requestId = ++requestIdRef.current;
 
       if (isAppend) {

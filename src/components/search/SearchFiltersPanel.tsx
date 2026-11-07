@@ -174,8 +174,7 @@ export function SearchFiltersPanel({
     }
   };
 
-  const hasSelectedTrade = Boolean(draftFilters.tradeCode && draftFilters.tradeCode.trim().length > 0);
-  const isApplyDisabled = !isValid || !hasSelectedTrade;
+  const isApplyDisabled = !isValid;
 
   return (
     <aside

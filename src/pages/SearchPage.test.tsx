@@ -85,7 +85,7 @@ describe('SearchPage', () => {
       </MemoryRouter>,
     );
 
-  it('renderiza el título de la página y el estado inicial sin oficio seleccionado', () => {
+  it('renderiza el título y los resultados aunque no haya oficio seleccionado', () => {
     vi.mocked(useSearchFilters).mockReturnValue({
       draftFilters: {
         tradeCode: '',
@@ -106,13 +106,13 @@ describe('SearchPage', () => {
     });
 
     vi.mocked(useProfessionalSearch).mockReturnValue({
-      professionals: [],
+      professionals: [mockItem],
       isLoading: false,
       isLoadingMore: false,
       error: null,
       currentPage: 0,
-      totalElements: 0,
-      totalPages: 0,
+      totalElements: 1,
+      totalPages: 1,
       hasNext: false,
       loadMore: mockLoadMore,
       refetch: vi.fn(),
@@ -121,12 +121,10 @@ describe('SearchPage', () => {
     renderPage();
 
     expect(screen.getByRole('heading', { name: 'Buscar profesionales' })).toBeInTheDocument();
+    expect(screen.getByText('Mariano Rodríguez')).toBeInTheDocument();
     expect(
-      screen.getByRole('region', { name: 'Estado inicial de búsqueda' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText('Seleccioná una categoría para comenzar'),
-    ).toBeInTheDocument();
+      screen.queryByText('Seleccioná una categoría para comenzar'),
+    ).not.toBeInTheDocument();
   });
 
   it('renderiza resultados y llama a loadMore al pulsar Ver más cuando hay tradeCode', async () => {

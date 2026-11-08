@@ -86,6 +86,9 @@ export function useNotifications(enabled: boolean): UseNotificationsResult {
   }, [enabled, load]);
 
   const markRead = useCallback(async (notificationId: number): Promise<void> => {
+    const before = notifications;
+    const optimisticAt = new Date().toISOString();
+    setNotifications((current) => current.map((item) => item.id === notificationId ? { ...item, readAt: item.readAt ?? optimisticAt } : item));
     try {
       const updated = await notificationService.markRead(notificationId);
       if (!mounted.current) {
@@ -101,11 +104,12 @@ export function useNotifications(enabled: boolean): UseNotificationsResult {
       setError(null);
     } catch (cause) {
       if (mounted.current) {
+        setNotifications(before);
         // No bloquea por un marcaje puntual fallido; la campana reintenta.
         setError(toUiError(cause));
       }
     }
-  }, []);
+  }, [notifications]);
 
   const markConversationReadLocally = useCallback((conversationId: number): void => {
     const now = new Date().toISOString();
@@ -185,6 +189,9 @@ export function useNotifications(enabled: boolean): UseNotificationsResult {
   ]);
 
   const markAllRead = useCallback(async (): Promise<void> => {
+    const before = notifications;
+    const now = new Date().toISOString();
+    setNotifications((current) => current.map((item) => ({ ...item, readAt: item.readAt ?? now })));
     try {
       await notificationService.markAllRead();
       if (!mounted.current) {
@@ -199,10 +206,11 @@ export function useNotifications(enabled: boolean): UseNotificationsResult {
       setError(null);
     } catch (cause) {
       if (mounted.current) {
+        setNotifications(before);
         setError(toUiError(cause));
       }
     }
-  }, []);
+  }, [notifications]);
 
   const refresh = useCallback((): void => {
     void load();

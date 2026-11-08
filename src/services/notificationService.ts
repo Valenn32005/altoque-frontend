@@ -80,8 +80,10 @@ function mapError(error: unknown): NotificationApiError {
 }
 
 export interface INotificationService {
-  /** Últimas notificaciones del usuario (más recientes primero). */
-  list(): Promise<readonly AppNotification[]>;
+  /** Notificaciones del usuario (más recientes primero), con paginación y filtro opcional. */
+  list(options?: { page?: number; size?: number; leida?: boolean }): Promise<readonly AppNotification[]>;
+  /** Obtiene el detalle y marca como leída si correspondía. */
+  get(notificationId: number): Promise<AppNotification>;
   /** Marca una notificación propia como leída. */
   markRead(notificationId: number): Promise<AppNotification>;
   /** Marca todas las propias como leídas; devuelve el nuevo contador. */
@@ -89,9 +91,9 @@ export interface INotificationService {
 }
 
 export const notificationRealService: INotificationService = {
-  async list(): Promise<readonly AppNotification[]> {
+  async list(options = {}): Promise<readonly AppNotification[]> {
     try {
-      const response = await apiClient.get<unknown>(NOTIFICATIONS_BASE_PATH);
+      const response = await apiClient.get<unknown>(NOTIFICATIONS_BASE_PATH, { params: options });
       if (!isAppNotificationList(response.data)) {
         throw new NotificationApiError(
           NOTIFICATION_ERROR_MESSAGES.UNKNOWN,
@@ -105,10 +107,18 @@ export const notificationRealService: INotificationService = {
     }
   },
 
+  async get(notificationId: number): Promise<AppNotification> {
+    try {
+      const response = await apiClient.get<unknown>(`${NOTIFICATIONS_BASE_PATH}/${notificationId}`);
+      if (!isAppNotification(response.data)) throw new NotificationApiError(NOTIFICATION_ERROR_MESSAGES.UNKNOWN, 'UNKNOWN', response.status);
+      return response.data;
+    } catch (error: unknown) { throw mapError(error); }
+  },
+
   async markRead(notificationId: number): Promise<AppNotification> {
     try {
-      const response = await apiClient.post<unknown>(
-        `${NOTIFICATIONS_BASE_PATH}/${notificationId}/read`,
+      const response = await apiClient.patch<unknown>(
+        `${NOTIFICATIONS_BASE_PATH}/${notificationId}/leida`,
       );
       if (!isAppNotification(response.data)) {
         throw new NotificationApiError(
@@ -125,9 +135,9 @@ export const notificationRealService: INotificationService = {
 
   async markAllRead(): Promise<number> {
     try {
-      const response = await apiClient.post<{
+      const response = await apiClient.patch<{
         unreadCount?: unknown;
-      }>(`${NOTIFICATIONS_BASE_PATH}/read-all`);
+      }>(`${NOTIFICATIONS_BASE_PATH}/leidas`);
       const unreadCount = response.data.unreadCount;
       return typeof unreadCount === 'number' ? unreadCount : 0;
     } catch (error: unknown) {

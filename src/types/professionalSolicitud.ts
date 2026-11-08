@@ -6,7 +6,7 @@
 import type { ApiErrorResponse } from './clientProfile';
 import type { ProfessionalQuotationPreview } from './quotation';
 
-export type ProfessionalServiceRequestStatus = 'OPEN' | 'IN_QUOTATION';
+export type ProfessionalServiceRequestStatus = 'OPEN' | 'IN_QUOTATION' | 'HIRED' | 'COMPLETED' | 'CANCELLED';
 
 export interface ProfessionalServiceRequestPhoto {
   readonly id: string;
@@ -53,6 +53,27 @@ export interface ProfessionalServiceRequestDetail
   readonly myQuotation?: ProfessionalQuotationPreview | null;
 }
 
+/** US 11: resultado de marcar el trabajo como finalizado. */
+export interface ServiceCompletionResponse {
+  readonly serviceRequestId: number;
+  readonly status: string;
+}
+
+export function isServiceCompletionResponse(
+  value: unknown,
+): value is ServiceCompletionResponse {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+  const candidate = value as Record<string, unknown>;
+  return (
+    typeof candidate.serviceRequestId === 'number' &&
+    Number.isFinite(candidate.serviceRequestId) &&
+    typeof candidate.status === 'string' &&
+    candidate.status.trim().length > 0
+  );
+}
+
 export interface ServiceRequestPage<T> {
   /** Puede ser `[]` con `totalElements > 0` (página fuera de rango). */
   readonly content: readonly T[];
@@ -73,6 +94,8 @@ export type ProfessionalSolicitudErrorCode =
   | 'FORBIDDEN'
   | 'NOT_FOUND'
   | 'COVERAGE_NOT_CONFIGURED'
+  | 'INVALID_CONFIRMATION_CODE'
+  | 'SERVICE_NOT_COMPLETABLE'
   | 'NETWORK_ERROR'
   | 'SERVER_ERROR'
   | 'UNKNOWN';
@@ -120,6 +143,10 @@ export const PROFESSIONAL_SOLICITUD_ERROR_MESSAGES: Record<
   NOT_FOUND: 'La solicitud solicitada no está disponible.',
   COVERAGE_NOT_CONFIGURED:
     'Configurá tu ubicación y tu radio de cobertura para ver solicitudes compatibles.',
+  INVALID_CONFIRMATION_CODE:
+    'El código de confirmación es incorrecto. Verificalo con el cliente e intentá nuevamente.',
+  SERVICE_NOT_COMPLETABLE:
+    'El trabajo ya no está pendiente de realización o está en disputa.',
   NETWORK_ERROR: 'No se pudo conectar con el servidor.',
   SERVER_ERROR: 'Ocurrió un error en el servidor.',
   UNKNOWN: 'Ocurrió un error inesperado.',

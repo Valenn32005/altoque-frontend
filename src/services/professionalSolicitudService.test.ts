@@ -16,10 +16,12 @@ import { PROFESSIONAL_SOLICITUD_ERROR_MESSAGES, ProfessionalSolicitudApiError } 
 vi.mock('./apiClient', () => ({
   default: {
     get: vi.fn(),
+    post: vi.fn(),
   },
 }));
 
 const mockedGet = vi.mocked(apiClient.get);
+const mockedPost = vi.mocked(apiClient.post);
 
 const BASE_PATH = '/api/v1/professionals/me/service-requests';
 
@@ -159,6 +161,79 @@ describe('professionalSolicitudRealService', () => {
     );
 
     expect(mockedGet).toHaveBeenCalledWith(`${BASE_PATH}/42`);
+  });
+
+  it('finaliza el trabajo enviando el código de confirmación', async () => {
+    const completion = { serviceRequestId: 42, status: 'COMPLETED' };
+    mockedPost.mockResolvedValueOnce({ data: completion });
+
+    await expect(
+      professionalSolicitudRealService.complete(42, ' 482913 '),
+    ).resolves.toEqual(completion);
+
+    expect(mockedPost).toHaveBeenCalledWith(`${BASE_PATH}/42/complete`, {
+      confirmationCode: '482913',
+    });
+  });
+
+  it.each(['', '12345', '1234567', 'abc123'])(
+    'rechaza el código %s sin llamar a apiClient',
+    async (code) => {
+      const error = await getRejectedError(
+        professionalSolicitudRealService.complete(42, code),
+      );
+
+      expect(error.code).toBe('VALIDATION_ERROR');
+      expect(error.statusCode).toBe(400);
+      expect(mockedPost).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([0, -1, 1.5, Number.NaN])(
+    'rechaza el id %s al finalizar sin llamar a apiClient',
+    async (id) => {
+      const error = await getRejectedError(
+        professionalSolicitudRealService.complete(id, '482913'),
+      );
+
+      expect(error.code).toBe('VALIDATION_ERROR');
+      expect(mockedPost).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    [400, 'INVALID_CONFIRMATION_CODE'],
+    [409, 'SERVICE_NOT_COMPLETABLE'],
+    [403, 'FORBIDDEN'],
+    [404, 'NOT_FOUND'],
+  ])(
+    'mapea el HTTP %s de finalización al código %s',
+    async (status, code) => {
+      mockedPost.mockRejectedValueOnce(
+        createAxiosError(status, { message: `Mensaje ${status}` }),
+      );
+
+      const error = await getRejectedError(
+        professionalSolicitudRealService.complete(42, '482913'),
+      );
+
+      expect(error.code).toBe(code);
+      expect(error.statusCode).toBe(status);
+      expect(error.message).toBe(`Mensaje ${status}`);
+    },
+  );
+
+  it('usa el mensaje de respaldo cuando el backend no explica el error de finalización', async () => {
+    mockedPost.mockRejectedValueOnce(createAxiosError(400, { error: 'Bad Request' }));
+
+    const error = await getRejectedError(
+      professionalSolicitudRealService.complete(42, '482913'),
+    );
+
+    expect(error.code).toBe('INVALID_CONFIRMATION_CODE');
+    expect(error.message).toBe(
+      PROFESSIONAL_SOLICITUD_ERROR_MESSAGES.INVALID_CONFIRMATION_CODE,
+    );
   });
 
   it.each([0, -1, 1.5, Number.NaN])(
@@ -339,6 +414,7 @@ describe('selección del servicio profesional', () => {
     for (const service of services) {
       expect(typeof service.list).toBe('function');
       expect(typeof service.getById).toBe('function');
+      expect(typeof service.complete).toBe('function');
     }
   });
 });

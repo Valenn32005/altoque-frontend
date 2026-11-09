@@ -54,6 +54,16 @@ export interface ServiceRequest {
   readonly preferredDaysOfWeek?: readonly (ScheduleDay | string)[] | null;
   /** US 4B (V116): horas fraccionadas dentro de la franja (8..20); null si solo franja. */
   readonly preferredHours?: readonly number[] | null;
+  /** US 12: código de confirmación del servicio; solo visible para el cliente. */
+  readonly confirmationCode?: string | null;
+  /** US 12: instante en que se confirmó la conformidad del servicio. */
+  readonly confirmedAt?: string | null;
+  /** US 12: indica si el cliente inició un reclamo tentativo. */
+  readonly claimInitiated?: boolean | null;
+  /** US 12: instante en que se inició el reclamo tentativo. */
+  readonly claimInitiatedAt?: string | null;
+  /** US 12: motivo u observaciones preliminares del reclamo tentativo. */
+  readonly claimReason?: string | null;
 }
 
 /** US 4B: franjas horarias predefinidas (paridad con el backend). */
@@ -199,4 +209,23 @@ export interface ServiceRequestUiError {
   readonly code: ServiceRequestErrorCode;
   readonly message: string;
   readonly statusCode?: number;
+}
+
+/** US 12: consulta de código de confirmación del servicio (paridad con ServiceConfirmationCodeResponseDTO). */
+export interface ServiceConfirmationCodeResponse {
+  readonly requestId: number;
+  readonly confirmationCode: string;
+  readonly status: string;
+}
+
+/** US 12: solicitud de inicio preliminar de reclamo (paridad con InitiateClaimRequestDTO). */
+export interface InitiateClaimRequest {
+  readonly reason?: string;
+}
+
+/** US 12: respuesta ante el inicio preliminar de reclamo (paridad con InitiateClaimResponseDTO). */
+export interface InitiateClaimResponse {
+  readonly requestId: number;
+  readonly claimInitiated: boolean;
+  readonly message: string;
 }

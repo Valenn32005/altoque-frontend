@@ -201,8 +201,6 @@ export function SolicitudForm({
 
   const {
     status: locationStatus,
-    latitude: currentLatitude,
-    longitude: currentLongitude,
     errorMessage: locationErrorMessage,
     requestLocation,
   } = useCurrentLocation();

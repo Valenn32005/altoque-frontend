@@ -7,6 +7,9 @@ import apiClient from './apiClient';
 import {
   ServiceRequestApiError,
   type CreateServiceRequestRequest,
+  type InitiateClaimRequest,
+  type InitiateClaimResponse,
+  type ServiceConfirmationCodeResponse,
   type ServiceRequest,
   type ServiceRequestCancelReason,
   type ServiceRequestErrorCode,
@@ -39,6 +42,10 @@ export interface ISolicitudService {
   update(id: number, input: UpdateServiceRequestRequest): Promise<ServiceRequest>;
   /** US 18: da de baja una solicitud activa con un motivo predefinido. */
   cancel(id: number, reason: ServiceRequestCancelReason, otherReason?: string): Promise<ServiceRequest>;
+  /** US 12: obtiene el código de confirmación del servicio (solo cliente dueño). */
+  getConfirmationCode(id: number): Promise<ServiceConfirmationCodeResponse>;
+  /** US 12: registra una disconformidad o intención preliminar de reclamo. */
+  initiateClaim(id: number, reason?: string): Promise<InitiateClaimResponse>;
 }
 
 function mapStatusToCode(statusCode: number): ServiceRequestErrorCode {
@@ -289,6 +296,36 @@ export const solicitudServiceReal: ISolicitudService = {
         },
       );
 
+      return response.data;
+    } catch (error: unknown) {
+      throw mapError(error);
+    }
+  },
+
+  async getConfirmationCode(id: number): Promise<ServiceConfirmationCodeResponse> {
+    try {
+      const response = await apiClient.get<ServiceConfirmationCodeResponse>(
+        `${SOLICITUDES_BASE_PATH}/${id}/confirmation-code`,
+      );
+      return response.data;
+    } catch (error: unknown) {
+      throw mapError(error);
+    }
+  },
+
+  async initiateClaim(id: number, reason?: string): Promise<InitiateClaimResponse> {
+    try {
+      const payload: InitiateClaimRequest =
+        reason !== undefined && reason.trim().length > 0 ? { reason: reason.trim() } : {};
+      const response = await apiClient.post<InitiateClaimResponse>(
+        `${SOLICITUDES_BASE_PATH}/${id}/initiate-claim`,
+        payload,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        },
+      );
       return response.data;
     } catch (error: unknown) {
       throw mapError(error);

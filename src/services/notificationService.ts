@@ -1,6 +1,6 @@
 /**
- * Servicio de notificaciones in-app (US 9): hook -> service -> apiClient.
- * Solo lectura y marcaje de lectura; la creación vive en el backend.
+ * Servicio de notificaciones in-app (US 9, US 16, US 26): hook -> service -> apiClient.
+ * Solo lectura y marcaje de lectura; la creación vive en el backend o simulador.
  */
 import axios from 'axios';
 import apiClient from './apiClient';
@@ -12,8 +12,11 @@ import {
   type AppNotification,
 } from '../types/notification';
 import type { ApiErrorResponse } from '../types/clientProfile';
+import { INITIAL_MOCK_NOTIFICATIONS } from './notificationService.mock';
 
 export const NOTIFICATIONS_BASE_PATH = '/api/v1/notifications';
+
+const isMockEnabled = import.meta.env.VITE_ENABLE_MOCK_API === 'true';
 
 function isApiErrorResponse(data: unknown): data is ApiErrorResponse {
   if (typeof data !== 'object' || data === null) {
@@ -88,6 +91,39 @@ export interface INotificationService {
   markAllRead(): Promise<number>;
 }
 
+// Implementación mock en memoria para cuando VITE_ENABLE_MOCK_API esté activo o fallback
+let mockState: AppNotification[] = [...INITIAL_MOCK_NOTIFICATIONS];
+
+export const notificationMockService: INotificationService = {
+  async list(): Promise<readonly AppNotification[]> {
+    return [...mockState];
+  },
+  async markRead(notificationId: number): Promise<AppNotification> {
+    const target = mockState.find((item) => item.id === notificationId);
+    if (!target) {
+      throw new NotificationApiError('Notificación no encontrada', 'UNKNOWN', 404);
+    }
+    const updated: AppNotification = {
+      ...target,
+      readAt: target.readAt ?? new Date().toISOString(),
+    };
+    mockState = mockState.map((n) => (n.id === notificationId ? updated : n));
+    return updated;
+  },
+  async markAllRead(): Promise<number> {
+    const now = new Date().toISOString();
+    mockState = mockState.map((n) => ({
+      ...n,
+      readAt: n.readAt ?? now,
+    }));
+    return 0;
+  },
+};
+
+export function resetMockNotifications(customItems?: readonly AppNotification[]): void {
+  mockState = customItems ? [...customItems] : [...INITIAL_MOCK_NOTIFICATIONS];
+}
+
 export const notificationRealService: INotificationService = {
   async list(): Promise<readonly AppNotification[]> {
     try {
@@ -136,4 +172,6 @@ export const notificationRealService: INotificationService = {
   },
 };
 
-export const notificationService: INotificationService = notificationRealService;
+export const notificationService: INotificationService = isMockEnabled
+  ? notificationMockService
+  : notificationRealService;

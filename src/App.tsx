@@ -33,6 +33,7 @@ import { LoginPage } from './pages/LoginPage';
 import { MiDisponibilidadPage } from './pages/MiDisponibilidadPage';
 import { MyFavoritesPage } from './pages/MyFavoritesPage';
 import { TermsAndConditionsPage } from './pages/TermsAndConditionsPage';
+import { NotificationsPage } from './pages/NotificationsPage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 import { AdminReportDetailPage } from './pages/admin/AdminReportDetailPage';
 import { AdminUserReportsPage } from './pages/admin/AdminUserReportsPage';
@@ -44,6 +45,7 @@ import {
   DASHBOARD_PATH,
   DISPONIBILIDAD_PATH,
   FAVORITES_PATH,
+  NOTIFICATIONS_PATH,
   PROFESSIONAL_QUOTATIONS_PATH,
   TERMS_AND_CONDITIONS_PATH,
 } from './constants/routes';
@@ -132,6 +134,14 @@ export function AppRoutes() {
         element={
           <ProtectedRoute allowedRoles={['CLIENT']}>
             <MyFavoritesPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path={NOTIFICATIONS_PATH}
+        element={
+          <ProtectedRoute allowedRoles={['CLIENT', 'PROFESSIONAL']}>
+            <NotificationsPage />
           </ProtectedRoute>
         }
       />
@@ -255,6 +265,7 @@ function AppLayout() {
     location.pathname.startsWith('/solicitudes') ||
     location.pathname === '/buscar' ||
     location.pathname === FAVORITES_PATH ||
+    location.pathname === NOTIFICATIONS_PATH ||
     location.pathname === DISPONIBILIDAD_PATH ||
     location.pathname.startsWith(PROFESSIONAL_QUOTATIONS_PATH) ||
     location.pathname.startsWith(CHAT_PATH);

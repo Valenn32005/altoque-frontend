@@ -1,29 +1,29 @@
 /**
- * Campana de notificaciones in-app (US 9): badge de no leídas, dropdown con
- * la bandeja reciente y marcaje de lectura (individual o total).
+ * Campana de notificaciones in-app (US 9, US 16, US 26): badge de no leídas,
+ * panel flotante tipo popover con diseño fiel a docs/ui-reference/Us-26.png,
+ * filtrado por categorías, marcaje de lectura y acceso a historial.
  */
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bell, Briefcase, FileText, MessageCircle } from 'lucide-react';
-import { chatConversationPath } from '../../constants/routes';
+import { Bell } from 'lucide-react';
+import { chatConversationPath, NOTIFICATIONS_PATH } from '../../constants/routes';
 import { useNotifications } from '../../hooks/useNotifications';
 import type { AppNotification } from '../../types/notification';
-
-const dateFormatter = new Intl.DateTimeFormat('es-AR', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-});
+import { NotificationPopover } from './NotificationPopover';
 
 export function NotificationBell() {
   const {
     status,
-    notifications,
+    filteredNotifications,
     unreadCount,
-    error,
+    selectedCategory,
+    setSelectedCategory,
+    categoryCounts,
     markRead,
     markAllRead,
     refresh,
   } = useNotifications(true);
+
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const navigate = useNavigate();
@@ -63,11 +63,22 @@ export function NotificationBell() {
       void markRead(notification.id);
     }
     setIsOpen(false);
+
     if (notification.conversationId !== null) {
       navigate(chatConversationPath(notification.conversationId));
-    } else if (notification.type === 'SERVICE_REQUEST_OFFER') {
+    } else if (
+      notification.type === 'QUOTATION_RECEIVED' ||
+      notification.type === 'SERVICE_REQUEST_OFFER'
+    ) {
+      navigate('/solicitudes');
+    } else if (notification.type === 'SERVICE_REQUEST_COMPLETED') {
       navigate('/solicitudes');
     }
+  };
+
+  const handleNavigateToHistory = () => {
+    setIsOpen(false);
+    navigate(NOTIFICATIONS_PATH);
   };
 
   return (
@@ -92,103 +103,18 @@ export function NotificationBell() {
       </button>
 
       {isOpen && (
-        <div
-          data-testid="notification-panel"
-          className="absolute right-0 top-11 z-50 w-80 rounded-card border border-brand-line bg-white shadow-lg"
-        >
-          <div className="flex items-center justify-between border-b border-brand-line px-4 py-3">
-            <h2 className="text-sm font-bold text-slate-800">Notificaciones</h2>
-            {unreadCount > 0 && (
-              <button
-                type="button"
-                data-testid="notification-mark-all"
-                onClick={() => void markAllRead()}
-                className="text-xs font-semibold text-brand-blue hover:underline"
-              >
-                Marcar todas como leídas
-              </button>
-            )}
-          </div>
-
-          <ul className="max-h-96 overflow-y-auto">
-            {status === 'loading' && (
-              <li className="px-4 py-6 text-center text-sm text-slate-500">
-                Cargando notificaciones...
-              </li>
-            )}
-
-            {status === 'error' && error !== null && (
-              <li className="px-4 py-6 text-center text-sm text-slate-500">
-                No se pudieron cargar las notificaciones.{' '}
-                <button
-                  type="button"
-                  onClick={refresh}
-                  className="font-semibold text-blue-700 hover:underline"
-                >
-                  Reintentar
-                </button>
-              </li>
-            )}
-
-            {status === 'success' && notifications.length === 0 && (
-              <li className="px-4 py-6 text-center text-sm text-slate-500">
-                No tenés notificaciones nuevas.
-              </li>
-            )}
-
-            {status === 'success' &&
-              notifications.map((notification) => (
-                <li key={notification.id}>
-                  <button
-                    type="button"
-                    data-testid={`notification-item-${notification.id}`}
-                    onClick={() => handleClickNotification(notification)}
-                    className={`block w-full border-b border-slate-100 px-4 py-3 text-left transition last:border-b-0 hover:bg-slate-50 ${
-                      notification.readAt === null ? 'bg-emerald-50/70' : ''
-                    }`}
-                  >
-                    <div className="flex items-start gap-2.5">
-                      {notification.type === 'QUOTATION_RECEIVED' && (
-                        <FileText
-                          className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-700"
-                          aria-hidden="true"
-                        />
-                      )}
-                      {notification.type === 'CHAT_MESSAGE' && (
-                        <MessageCircle
-                          className="mt-0.5 h-4 w-4 flex-shrink-0 text-brand-green"
-                          aria-hidden="true"
-                        />
-                      )}
-                      {notification.type === 'SERVICE_REQUEST_OFFER' && (
-                        <Briefcase
-                          className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-700"
-                          aria-hidden="true"
-                        />
-                      )}
-                      <div className="min-w-0 flex-1">
-                        <p
-                          className={`text-sm font-semibold ${
-                            notification.readAt === null
-                              ? 'text-emerald-900'
-                              : 'text-slate-800'
-                          }`}
-                        >
-                          {notification.title}
-                        </p>
-                        <p className="mt-0.5 text-xs text-slate-600">
-                          {notification.message}
-                        </p>
-                        <time className="mt-1 block text-[10px] text-slate-400">
-                          {dateFormatter.format(new Date(notification.createdAt))}
-                        </time>
-                      </div>
-                    </div>
-                  </button>
-                </li>
-              ))}
-          </ul>
-        </div>
+        <NotificationPopover
+          notifications={filteredNotifications}
+          unreadCount={unreadCount}
+          status={status}
+          selectedCategory={selectedCategory}
+          onSelectCategory={setSelectedCategory}
+          categoryCounts={categoryCounts}
+          onMarkAllRead={markAllRead}
+          onClickNotification={handleClickNotification}
+          onNavigateToHistory={handleNavigateToHistory}
+          onRetry={refresh}
+        />
       )}
     </div>
   );

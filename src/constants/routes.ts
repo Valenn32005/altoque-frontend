@@ -33,3 +33,6 @@ export const CHAT_PATH = '/chat';
 
 export const chatConversationPath = (conversationId: number): string =>
   `${CHAT_PATH}?conversation=${conversationId}`;
+
+/** US 26: Historial completo de notificaciones. */
+export const NOTIFICATIONS_PATH = '/notificaciones';

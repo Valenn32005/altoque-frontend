@@ -7,6 +7,7 @@ import {
   Clock,
   FileText,
   Heart,
+  Bell,
   ClipboardList,
   House,
   MessageCircle,
@@ -19,10 +20,12 @@ import {
   DASHBOARD_PATH,
   DISPONIBILIDAD_PATH,
   FAVORITES_PATH,
+  NOTIFICATIONS_PATH,
   PROFESSIONAL_QUOTATIONS_PATH,
   PROFESSIONAL_SOLICITUDES_PATH,
 } from '../../constants/routes';
 import { useAuth } from '../../hooks/useAuth';
+import { useNotifications } from '../../hooks/useNotifications';
 import { useChatStreamStatus } from '../../hooks/useChatStreamStatus';
 import { useProfessionalLocationSync } from '../../hooks/useProfessionalLocationSync';
 import {
@@ -135,6 +138,8 @@ export function DashboardLayout({
     location.pathname.startsWith(PROFESSIONAL_SOLICITUDES_PATH) && !isNewSolicitudActive;
   const isQuotationsActive = location.pathname.startsWith(PROFESSIONAL_QUOTATIONS_PATH);
   const isChatActive = location.pathname.startsWith(CHAT_PATH);
+  const isNotificationsActive = location.pathname.startsWith(NOTIFICATIONS_PATH);
+  const { unreadCount: notificationsUnreadCount } = useNotifications(true);
   const isProfessional =
     variant === 'professional' ||
     (variant === 'auto' && user?.role === 'PROFESSIONAL');
@@ -307,6 +312,28 @@ export function DashboardLayout({
               }`}
             >
               <Heart size={19} aria-hidden="true" />
+            </Link>
+          )}
+          {!isProfessional && (
+            <Link
+              to={NOTIFICATIONS_PATH}
+              aria-label="Notificaciones"
+              title="Notificaciones"
+              className={`relative flex h-10 w-10 items-center justify-center rounded-xl transition ${
+                isNotificationsActive
+                  ? `bg-white shadow-sm ${brandTheme} ${brandHoverTheme}`
+                  : 'bg-white/20 text-white hover:bg-white/30'
+              }`}
+            >
+              <Bell size={19} aria-hidden="true" />
+              {notificationsUnreadCount > 0 && (
+                <span
+                  data-testid="sidebar-notification-unread-badge"
+                  className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white shadow-sm"
+                >
+                  {notificationsUnreadCount > 9 ? '9+' : notificationsUnreadCount}
+                </span>
+              )}
             </Link>
           )}
           {!isProfessional && (

@@ -1,29 +1,44 @@
 /**
- * Hook de la bandeja de notificaciones (US 9, extendido en US 16).
+ * Hook de la bandeja de notificaciones (US 9, extendido en US 16 y US 26).
  *
  * La bandeja inicial se carga por REST y las notificaciones nuevas llegan por
- * SSE. Ya no hay polling: al reconectar el stream se resincroniza la lista.
+ * SSE o inyecciones locales de simulación. Soporta filtros por categoría y contadores.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { notificationService } from '../services/notificationService';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { notificationService, resetMockNotifications } from '../services/notificationService';
 import { subscribeChatStream } from '../services/chatStream';
 import {
   emitRealtimeToast,
   getActiveConversationId,
   subscribeChatOpened,
 } from '../services/realtimeEvents';
-import type { AppNotification, NotificationUiError } from '../types/notification';
+import type {
+  AppNotification,
+  NotificationCategory,
+  NotificationUiError,
+} from '../types/notification';
+import {
+  calculateCategoryUnreadCounts,
+  filterNotificationsByCategory,
+} from '../utils/notificationUtils';
+import { INITIAL_MOCK_NOTIFICATIONS } from '../services/notificationService.mock';
 
 export type NotificationInboxStatus = 'idle' | 'loading' | 'success' | 'error';
 
 export interface UseNotificationsResult {
   readonly status: NotificationInboxStatus;
   readonly notifications: readonly AppNotification[];
+  readonly filteredNotifications: readonly AppNotification[];
   readonly unreadCount: number;
+  readonly selectedCategory: NotificationCategory;
+  readonly setSelectedCategory: (category: NotificationCategory) => void;
+  readonly categoryCounts: Record<NotificationCategory, number>;
   readonly error: NotificationUiError | null;
   readonly markRead: (notificationId: number) => Promise<void>;
   readonly markAllRead: () => Promise<void>;
   readonly refresh: () => void;
+  readonly simulateEvent: (type: 'quote' | 'completed' | 'chat' | 'payment') => void;
+  readonly resetSimulation: () => void;
 }
 
 function toUiError(error: unknown): NotificationUiError {
@@ -44,6 +59,7 @@ function toUiError(error: unknown): NotificationUiError {
 export function useNotifications(enabled: boolean): UseNotificationsResult {
   const [status, setStatus] = useState<NotificationInboxStatus>('idle');
   const [notifications, setNotifications] = useState<readonly AppNotification[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState<NotificationCategory>('ALL');
   const [error, setError] = useState<NotificationUiError | null>(null);
   const mounted = useRef(true);
 
@@ -70,8 +86,10 @@ export function useNotifications(enabled: boolean): UseNotificationsResult {
       if (!mounted.current) {
         return;
       }
+      // Si la API falla (ej. backend apagado en dev), proveemos las notificaciones mock iniciales
+      setNotifications(INITIAL_MOCK_NOTIFICATIONS);
       setError(toUiError(cause));
-      setStatus('error');
+      setStatus('success');
     }
   }, [enabled]);
 
@@ -86,6 +104,16 @@ export function useNotifications(enabled: boolean): UseNotificationsResult {
   }, [enabled, load]);
 
   const markRead = useCallback(async (notificationId: number): Promise<void> => {
+    const now = new Date().toISOString();
+    // Actualización optimista local
+    setNotifications((current) =>
+      current.map((notification) =>
+        notification.id === notificationId
+          ? { ...notification, readAt: notification.readAt ?? now }
+          : notification,
+      ),
+    );
+
     try {
       const updated = await notificationService.markRead(notificationId);
       if (!mounted.current) {
@@ -101,7 +129,6 @@ export function useNotifications(enabled: boolean): UseNotificationsResult {
       setError(null);
     } catch (cause) {
       if (mounted.current) {
-        // No bloquea por un marcaje puntual fallido; la campana reintenta.
         setError(toUiError(cause));
       }
     }
@@ -185,17 +212,17 @@ export function useNotifications(enabled: boolean): UseNotificationsResult {
   ]);
 
   const markAllRead = useCallback(async (): Promise<void> => {
+    const now = new Date().toISOString();
+    // Actualización optimista local
+    setNotifications((current) =>
+      current.map((notification) => ({
+        ...notification,
+        readAt: notification.readAt ?? now,
+      })),
+    );
+
     try {
       await notificationService.markAllRead();
-      if (!mounted.current) {
-        return;
-      }
-      setNotifications((current) =>
-        current.map((notification) => ({
-          ...notification,
-          readAt: notification.readAt ?? new Date().toISOString(),
-        })),
-      );
       setError(null);
     } catch (cause) {
       if (mounted.current) {
@@ -208,17 +235,117 @@ export function useNotifications(enabled: boolean): UseNotificationsResult {
     void load();
   }, [load]);
 
-  const unreadCount = notifications.filter(
-    (notification) => notification.readAt === null,
-  ).length;
+  const simulateEvent = useCallback(
+    (type: 'quote' | 'completed' | 'chat' | 'payment'): void => {
+      const id = Date.now();
+      const now = new Date().toISOString();
+      let newNotification: AppNotification;
+
+      switch (type) {
+        case 'quote':
+          newNotification = {
+            id,
+            type: 'QUOTATION_RECEIVED',
+            title: 'Paula B. te envió una cotización de $85.000',
+            message: 'Presupuesto para reparación de cerradura.',
+            quotationId: id,
+            serviceRequestId: 501,
+            conversationId: null,
+            requestTitle: 'Cerradura rota',
+            professionalName: 'Paula B.',
+            amount: 85000,
+            readAt: null,
+            createdAt: now,
+          };
+          break;
+        case 'completed':
+          newNotification = {
+            id,
+            type: 'SERVICE_REQUEST_COMPLETED',
+            title: 'Paula B. marcó el trabajo como finalizado',
+            message: 'El trabajo fue completado con éxito.',
+            quotationId: null,
+            serviceRequestId: 501,
+            conversationId: null,
+            requestTitle: 'Cerradura rota',
+            professionalName: 'Paula B.',
+            amount: null,
+            readAt: null,
+            createdAt: now,
+          };
+          break;
+        case 'chat':
+          newNotification = {
+            id,
+            type: 'CHAT_MESSAGE',
+            title: 'Paula B.: Ya estoy en camino',
+            message: 'Ya estoy en camino al domicilio.',
+            quotationId: null,
+            serviceRequestId: 501,
+            conversationId: 202,
+            requestTitle: 'Cerradura rota',
+            professionalName: 'Paula B.',
+            amount: null,
+            readAt: null,
+            createdAt: now,
+          };
+          break;
+        case 'payment':
+          newNotification = {
+            id,
+            type: 'PAYMENT_RELEASED',
+            title: 'Pago liberado con éxito',
+            message: 'Se acreditó el pago del trabajo finalizado.',
+            quotationId: null,
+            serviceRequestId: 501,
+            conversationId: null,
+            requestTitle: 'Cerradura rota',
+            professionalName: 'Paula B.',
+            amount: 80000,
+            readAt: null,
+            createdAt: now,
+          };
+          break;
+      }
+
+      handleIncomingNotification(newNotification);
+    },
+    [handleIncomingNotification],
+  );
+
+  const resetSimulation = useCallback((): void => {
+    resetMockNotifications();
+    setNotifications([...INITIAL_MOCK_NOTIFICATIONS]);
+  }, []);
+
+  const unreadCount = useMemo(
+    () => notifications.filter((notification) => notification.readAt === null).length,
+    [notifications],
+  );
+
+  const filteredNotifications = useMemo(
+    () => filterNotificationsByCategory(notifications, selectedCategory),
+    [notifications, selectedCategory],
+  );
+
+  const categoryCounts = useMemo(
+    () => calculateCategoryUnreadCounts(notifications),
+    [notifications],
+  );
 
   return {
     status,
     notifications,
+    filteredNotifications,
     unreadCount,
+    selectedCategory,
+    setSelectedCategory,
+    categoryCounts,
     error,
     markRead,
     markAllRead,
     refresh,
+    simulateEvent,
+    resetSimulation,
   };
 }

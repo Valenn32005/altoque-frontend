@@ -7,6 +7,8 @@ import { ClientQuotationsSection } from '../components/dashboard/ClientQuotation
 import { ProfessionalQuotationsSection } from '../components/dashboard/ProfessionalQuotationsSection';
 import { DirectOffersSection } from '../components/dashboard/DirectOffersSection';
 import { FavoritesSection } from '../components/dashboard/FavoritesSection';
+import { NotificationDemoBar } from '../components/dashboard/NotificationDemoBar';
+import { useNotifications } from '../hooks/useNotifications';
 
 /**
  * Dashboard del área privada. La estructura sigue la maqueta
@@ -15,6 +17,7 @@ import { FavoritesSection } from '../components/dashboard/FavoritesSection';
  */
 export function DashboardPage() {
   const { user, updateSessionUser } = useAuth();
+  const { simulateEvent, resetSimulation } = useNotifications(true);
   const dashboardRef = useRef<HTMLDivElement>(null);
   const isProfessional = user?.role === 'PROFESSIONAL';
   const onboardingPending = user?.profileCompleted === false;
@@ -56,6 +59,10 @@ export function DashboardPage() {
             <>
               <ClientQuotationsSection />
               <FavoritesSection />
+              <NotificationDemoBar
+                onSimulate={simulateEvent}
+                onReset={resetSimulation}
+              />
             </>
           )}
         </DashboardLayout>

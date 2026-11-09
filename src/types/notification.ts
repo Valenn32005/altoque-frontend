@@ -1,5 +1,5 @@
 /**
- * Tipos y errores de la bandeja de notificaciones in-app (US 9).
+ * Tipos y errores de la bandeja de notificaciones in-app (US 9, US 16, US 26).
  * Contrato fuente: `GET /api/v1/notifications`, `POST /{id}/read`,
  * `POST /read-all`.
  */
@@ -10,7 +10,17 @@ export type NotificationType =
   | 'QUOTATION_ACCEPTED'
   | 'QUOTATION_REJECTED'
   | 'CHAT_MESSAGE'
-  | 'SERVICE_REQUEST_OFFER';
+  | 'SERVICE_REQUEST_OFFER'
+  | 'REQUEST_STATUS_CHANGED'
+  | 'SERVICE_REQUEST_COMPLETED'
+  | 'PAYMENT_RELEASED';
+
+export type NotificationCategory =
+  | 'ALL'
+  | 'MESSAGES'
+  | 'QUOTES'
+  | 'REQUEST_STATUS'
+  | 'PAYMENTS';
 
 export interface AppNotification {
   readonly id: number;
@@ -23,6 +33,10 @@ export interface AppNotification {
   readonly conversationId: number | null;
   readonly readAt: string | null;
   readonly createdAt: string;
+  /** Metadatos contextuales extendidos para US 26 */
+  readonly requestTitle?: string | null;
+  readonly professionalName?: string | null;
+  readonly amount?: number | null;
 }
 
 export type NotificationErrorCode =
@@ -76,7 +90,16 @@ export function isAppNotification(value: unknown): value is AppNotification {
     (candidate.conversationId === null ||
       typeof candidate.conversationId === 'number') &&
     (candidate.readAt === null || typeof candidate.readAt === 'string') &&
-    typeof candidate.createdAt === 'string'
+    typeof candidate.createdAt === 'string' &&
+    (candidate.requestTitle === undefined ||
+      candidate.requestTitle === null ||
+      typeof candidate.requestTitle === 'string') &&
+    (candidate.professionalName === undefined ||
+      candidate.professionalName === null ||
+      typeof candidate.professionalName === 'string') &&
+    (candidate.amount === undefined ||
+      candidate.amount === null ||
+      typeof candidate.amount === 'number')
   );
 }
 

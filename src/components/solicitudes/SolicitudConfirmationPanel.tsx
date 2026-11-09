@@ -1,0 +1,143 @@
+import { Eye, Info, Clock, AlertCircle } from 'lucide-react';
+import { Button } from '../ui/Button';
+import type { ServiceRequestStatus } from '../../types/solicitud';
+
+export interface SolicitudConfirmationPanelProps {
+  readonly status: ServiceRequestStatus;
+  readonly confirmationCode: string | null;
+  readonly claimInitiated: boolean;
+  readonly professionalName: string;
+  readonly onOpenClaimModal: () => void;
+  readonly onViewClaim?: () => void;
+}
+
+export function SolicitudConfirmationPanel({
+  status,
+  confirmationCode,
+  claimInitiated,
+  professionalName,
+  onOpenClaimModal,
+  onViewClaim,
+}: SolicitudConfirmationPanelProps) {
+  const isCompleted = status === 'COMPLETED';
+
+  return (
+    <aside className="space-y-6" aria-label="Confirmación y estado del servicio">
+      {/* Tarjeta superior: Estado y código de confirmación */}
+      <div className="rounded-card border border-brand-line bg-white p-6 shadow-sm">
+        <div className="flex items-center justify-between">
+          <h2 className="font-heading text-base font-bold text-slate-900">Estado del trabajo</h2>
+          {claimInitiated ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 border border-amber-200/60">
+              <AlertCircle className="h-3.5 w-3.5 text-amber-600" />
+              En disputa
+            </span>
+          ) : isCompleted ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200/60">
+              Realizado
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200/60">
+              <Clock className="h-3.5 w-3.5 text-emerald-600" />
+              Pendiente
+            </span>
+          )}
+        </div>
+
+        <hr className="my-5 border-slate-100" />
+
+        {claimInitiated ? (
+          <div>
+            <h3 className="font-heading text-lg font-bold text-slate-900">
+              Confirmación no disponible
+            </h3>
+            <p className="mt-2 text-sm text-slate-600">
+              El trabajo no puede marcarse como realizado mientras la disputa esté abierta.
+            </p>
+
+            <div className="mt-5 rounded-2xl bg-slate-100 p-6 text-center">
+              <p className="text-base font-bold text-slate-700">
+                Código de confirmación no disponible
+              </p>
+              <p className="mt-1 text-xs text-slate-500">
+                No compartas un código mientras el reclamo esté abierto.
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div>
+            <div className="flex items-center justify-between">
+              <h3 className="font-heading text-lg font-bold text-slate-900">
+                Código de confirmación
+              </h3>
+            </div>
+            <div className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+              <Eye className="h-4 w-4 text-emerald-600 shrink-0" />
+              <span>Solo vos podés verlo</span>
+            </div>
+
+            <div className="mt-4 rounded-2xl bg-emerald-50/80 border border-emerald-100/80 p-6 text-center">
+              <p
+                className="font-mono text-3xl sm:text-4xl font-extrabold tracking-[0.25em] text-emerald-900"
+                data-testid="confirmation-code-display"
+              >
+                {confirmationCode ?? '------'}
+              </p>
+              <p className="mt-2 text-xs font-medium text-emerald-700">
+                Código único de este servicio
+              </p>
+            </div>
+
+            <div className="mt-4 flex items-start gap-2.5 text-xs text-slate-600">
+              <Info className="h-4 w-4 text-slate-500 shrink-0 mt-0.5" />
+              <p>Compartilo con el profesional solo cuando el trabajo esté terminado y estés conforme</p>
+            </div>
+
+            <p className="mt-3 text-xs text-slate-500">
+              Al entregárselo, permitís que {professionalName} marque este trabajo como realizado.
+            </p>
+          </div>
+        )}
+      </div>
+
+      {/* Tarjeta inferior: Reclamo o información de disputa */}
+      <div className="rounded-card border border-brand-line bg-white p-6 shadow-sm">
+        {claimInitiated ? (
+          <div>
+            <h3 className="font-heading text-base font-bold text-slate-900">Tu reclamo</h3>
+            <p className="mt-2 text-sm text-slate-600">
+              El reclamo quedó asociado a esta solicitud. Podés consultar el detalle desde acá.
+            </p>
+            <div className="mt-5">
+              <Button
+                variant="brand"
+                className="w-full rounded-xl py-2.5 text-sm font-semibold"
+                onClick={onViewClaim}
+              >
+                Ver reclamo
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div>
+            <h3 className="font-heading text-base font-bold text-slate-900">¿No estás conforme?</h3>
+            <p className="mt-2 text-sm text-slate-600">
+              No compartas el código de confirmación. Si hubo un problema con el trabajo, podés iniciar un reclamo.
+            </p>
+            <div className="mt-5">
+              <Button
+                variant="outline"
+                className="w-full rounded-xl py-2.5 text-sm font-semibold"
+                onClick={onOpenClaimModal}
+                disabled={isCompleted}
+                title={isCompleted ? 'El trabajo ya fue completado' : undefined}
+              >
+                Iniciar reclamo
+              </Button>
+            </div>
+          </div>
+        )}
+      </div>
+    </aside>
+  );
+}

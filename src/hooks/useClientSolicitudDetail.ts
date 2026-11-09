@@ -1,0 +1,163 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { solicitudService } from '../services/solicitudService';
+import { quotationService } from '../services/quotationService';
+import {
+  ServiceRequestApiError,
+  type ServiceRequest,
+  type ServiceRequestUiError,
+} from '../types/solicitud';
+import type { QuotationSummary } from '../types/quotation';
+
+export type ClientSolicitudDetailStatus = 'loading' | 'success' | 'error';
+export type SubmitClaimStatus = 'idle' | 'submitting' | 'success' | 'error';
+
+export interface UseClientSolicitudDetailResult {
+  readonly status: ClientSolicitudDetailStatus;
+  readonly solicitud: ServiceRequest | null;
+  readonly acceptedQuotation: QuotationSummary | null;
+  readonly error: ServiceRequestUiError | null;
+  readonly claimStatus: SubmitClaimStatus;
+  readonly claimError: ServiceRequestUiError | null;
+  readonly claimSuccessMessage: string | null;
+  refetch: () => Promise<void>;
+  submitClaim: (reason?: string) => Promise<boolean>;
+}
+
+function toUiError(error: unknown, fallbackMessage: string): ServiceRequestUiError {
+  if (error instanceof ServiceRequestApiError) {
+    return {
+      code: error.code,
+      message: error.message,
+      statusCode: error.statusCode,
+    };
+  }
+  if (error instanceof Error && error.message) {
+    return {
+      code: 'UNKNOWN',
+      message: error.message,
+    };
+  }
+  return {
+    code: 'UNKNOWN',
+    message: fallbackMessage,
+  };
+}
+
+export function useClientSolicitudDetail(requestId: number): UseClientSolicitudDetailResult {
+  const [status, setStatus] = useState<ClientSolicitudDetailStatus>('loading');
+  const [solicitud, setSolicitud] = useState<ServiceRequest | null>(null);
+  const [acceptedQuotation, setAcceptedQuotation] = useState<QuotationSummary | null>(null);
+  const [error, setError] = useState<ServiceRequestUiError | null>(null);
+
+  const [claimStatus, setClaimStatus] = useState<SubmitClaimStatus>('idle');
+  const [claimError, setClaimError] = useState<ServiceRequestUiError | null>(null);
+  const [claimSuccessMessage, setClaimSuccessMessage] = useState<string | null>(null);
+
+  const isMounted = useRef(true);
+
+  useEffect(() => {
+    isMounted.current = true;
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
+
+  const loadData = useCallback(async () => {
+    if (!Number.isFinite(requestId) || requestId <= 0) {
+      setStatus('error');
+      setError({
+        code: 'VALIDATION_ERROR',
+        message: 'Identificador de solicitud inválido.',
+      });
+      return;
+    }
+
+    setStatus('loading');
+    setError(null);
+
+    try {
+      const requestData = await solicitudService.getMy(requestId);
+      if (!isMounted.current) return;
+      setSolicitud(requestData);
+
+      // Si la solicitud está contratada o finalizada, buscar la cotización aceptada
+      if (requestData.status === 'HIRED' || requestData.status === 'COMPLETED') {
+        try {
+          const quotes = await quotationService.listForRequest(requestId);
+          if (!isMounted.current) return;
+          const accepted = quotes.find((q) => q.status === 'ACCEPTED') ?? null;
+          setAcceptedQuotation(accepted);
+        } catch {
+          // No bloquea la carga de la solicitud si la lista de cotizaciones falla
+          if (isMounted.current) {
+            setAcceptedQuotation(null);
+          }
+        }
+      } else {
+        setAcceptedQuotation(null);
+      }
+
+      setStatus('success');
+    } catch (err: unknown) {
+      if (!isMounted.current) return;
+      setError(toUiError(err, 'Ocurrió un error al cargar la solicitud.'));
+      setStatus('error');
+    }
+  }, [requestId]);
+
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
+
+  const submitClaim = useCallback(
+    async (reason?: string): Promise<boolean> => {
+      if (!solicitud) {
+        return false;
+      }
+      setClaimStatus('submitting');
+      setClaimError(null);
+
+      try {
+        const response = await solicitudService.initiateClaim(solicitud.id, reason);
+        if (!isMounted.current) return false;
+
+        // Actualización optimista del estado de reclamo
+        setSolicitud((prev) =>
+          prev
+            ? {
+                ...prev,
+                claimInitiated: true,
+                claimInitiatedAt: new Date().toISOString(),
+                claimReason: reason?.trim() || null,
+              }
+            : null,
+        );
+
+        setClaimStatus('success');
+        setClaimSuccessMessage(
+          response.message ||
+            'Tu reclamo fue enviado. La solicitud está En disputa. Podés consultar tu reclamo desde el detalle.',
+        );
+        return true;
+      } catch (err: unknown) {
+        if (!isMounted.current) return false;
+        setClaimStatus('error');
+        setClaimError(toUiError(err, 'No se pudo iniciar el reclamo. Intentalo nuevamente.'));
+        return false;
+      }
+    },
+    [solicitud],
+  );
+
+  return {
+    status,
+    solicitud,
+    acceptedQuotation,
+    error,
+    claimStatus,
+    claimError,
+    claimSuccessMessage,
+    refetch: loadData,
+    submitClaim,
+  };
+}

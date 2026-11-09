@@ -289,4 +289,41 @@ describe('solicitudServiceReal.listMy / getMy / update (US 17)', () => {
 
     expect((error as ServiceRequestApiError).code).toBe('NOT_FOUND');
   });
+
+  describe('US 12 - confirmation code and claims', () => {
+    it('getConfirmationCode obtiene el código de confirmación exitosamente', async () => {
+      mockedGet.mockResolvedValueOnce({
+        data: {
+          requestId: 12,
+          confirmationCode: '739124',
+          status: 'HIRED',
+        },
+      });
+
+      const response = await solicitudServiceReal.getConfirmationCode(12);
+
+      expect(mockedGet).toHaveBeenCalledWith('/api/v1/clients/me/service-requests/12/confirmation-code');
+      expect(response.confirmationCode).toBe('739124');
+      expect(response.status).toBe('HIRED');
+    });
+
+    it('initiateClaim despacha la disconformidad con motivo y devuelve respuesta exitosa', async () => {
+      mockedPost.mockResolvedValueOnce({
+        data: {
+          requestId: 12,
+          claimInitiated: true,
+          message: 'Reclamo registrado',
+        },
+      });
+
+      const response = await solicitudServiceReal.initiateClaim(12, 'No estoy conforme con el trabajo');
+
+      expect(mockedPost).toHaveBeenCalledWith(
+        '/api/v1/clients/me/service-requests/12/initiate-claim',
+        { reason: 'No estoy conforme con el trabajo' },
+        { headers: { 'Content-Type': 'application/json' } },
+      );
+      expect(response.claimInitiated).toBe(true);
+    });
+  });
 });

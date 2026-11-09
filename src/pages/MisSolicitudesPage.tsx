@@ -130,9 +130,15 @@ export function MisSolicitudesPage() {
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="truncate text-base font-bold text-slate-900">
-                          {request.title}
-                        </h2>
+                        <Link
+                          to={`/solicitudes/${request.id}`}
+                          className="hover:underline focus:outline-none focus:ring-2 focus:ring-brand-blue"
+                          data-testid={`solicitud-detail-link-${request.id}`}
+                        >
+                          <h2 className="truncate text-base font-bold text-slate-900">
+                            {request.title}
+                          </h2>
+                        </Link>
                         <SolicitudStatusBadge status={request.status} />
                       </div>
                       <p className="mt-1 line-clamp-2 text-sm text-slate-600">
@@ -169,6 +175,12 @@ export function MisSolicitudesPage() {
                       data-testid={`solicitud-actions-${request.id}`}
                       className="flex flex-shrink-0 flex-wrap justify-end gap-2 sm:flex-col sm:items-end"
                     >
+                      <Link
+                        to={`/solicitudes/${request.id}`}
+                        data-testid={`view-detail-${request.id}`}
+                      >
+                        <Button variant="outline">Ver detalle</Button>
+                      </Link>
                       <Link
                         to={clientQuotationListPath(request.id)}
                         data-testid={`view-quotations-${request.id}`}

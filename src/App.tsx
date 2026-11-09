@@ -25,6 +25,7 @@ import { SolicitudDetailRouterPage } from './pages/SolicitudDetailRouterPage';
 import { ProfessionalQuotationsPage } from './pages/ProfessionalQuotationsPage';
 import { ClientQuotationsPage } from './pages/ClientQuotationsPage';
 import { ChatPage } from './pages/ChatPage';
+import { NotificationsPage } from './pages/NotificationsPage';
 import { ClientRegisterPage } from './pages/ClientRegisterPage';
 import { ProfessionalRegisterPage } from './pages/ProfessionalRegisterPage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -41,6 +42,7 @@ import { ProtectedRoute } from './components/routing/ProtectedRoute';
 import { useAuth } from './hooks/useAuth';
 import {
   CHAT_PATH,
+  NOTIFICATIONS_PATH,
   DASHBOARD_PATH,
   DISPONIBILIDAD_PATH,
   FAVORITES_PATH,
@@ -217,6 +219,10 @@ export function AppRoutes() {
         }
       />
       <Route
+        path={NOTIFICATIONS_PATH}
+        element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>}
+      />
+      <Route
         path="/admin"
         element={
           <ProtectedRoute allowedRoles={['ADMIN']}>
@@ -257,7 +263,8 @@ function AppLayout() {
     location.pathname === FAVORITES_PATH ||
     location.pathname === DISPONIBILIDAD_PATH ||
     location.pathname.startsWith(PROFESSIONAL_QUOTATIONS_PATH) ||
-    location.pathname.startsWith(CHAT_PATH);
+    location.pathname.startsWith(CHAT_PATH) ||
+    location.pathname.startsWith(NOTIFICATIONS_PATH);
   const isPortfolio = location.pathname === '/mi-portfolio';
   const isAuthenticatedProfileScreen = Boolean(user) && (
     location.pathname === '/mi-perfil' ||

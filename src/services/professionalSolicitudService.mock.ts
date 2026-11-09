@@ -4,6 +4,7 @@ import type {
   ProfessionalServiceRequestPage,
   ProfessionalServiceRequestPhoto,
   ProfessionalServiceRequestSummary,
+  ServiceCompletionResponse,
 } from '../types/professionalSolicitud';
 import {
   PROFESSIONAL_SOLICITUD_ERROR_MESSAGES,
@@ -22,6 +23,7 @@ export interface IProfessionalSolicitudMockService
 }
 
 const MOCK_MAX_SIZE = 50;
+export const MOCK_CONFIRMATION_CODE = '123456';
 const EXPIRED_SESSION_MESSAGE = 'Tu sesión ha expirado. Iniciá sesión nuevamente.';
 const DETAIL_NOT_FOUND_MESSAGE =
   'La solicitud no existe o no está disponible para tu perfil.';
@@ -647,6 +649,30 @@ export const professionalSolicitudMockService: IProfessionalSolicitudMockService
         default:
           return cloneDetail(findRequest(id));
       }
+    },
+
+    async complete(
+      id: number,
+      confirmationCode: string,
+    ): Promise<ServiceCompletionResponse> {
+      validateRequestId(id);
+
+      const normalizedCode = confirmationCode.trim();
+      if (!/^\d{6}$/.test(normalizedCode)) {
+        throw createValidationError(
+          'El código de confirmación debe tener exactamente 6 dígitos.',
+        );
+      }
+
+      if (normalizedCode !== MOCK_CONFIRMATION_CODE) {
+        throw new ProfessionalSolicitudApiError(
+          PROFESSIONAL_SOLICITUD_ERROR_MESSAGES.INVALID_CONFIRMATION_CODE,
+          'INVALID_CONFIRMATION_CODE',
+          400,
+        );
+      }
+
+      return { serviceRequestId: id, status: 'COMPLETED' };
     },
 
     reset(): void {

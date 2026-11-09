@@ -13,7 +13,8 @@ export type NotificationType =
   | 'SERVICE_REQUEST_OFFER'
   | 'REQUEST_STATUS_CHANGED'
   | 'SERVICE_REQUEST_COMPLETED'
-  | 'PAYMENT_RELEASED';
+  | 'PAYMENT_RELEASED'
+  | 'URGENT_REQUEST_ALERT';
 
 export type NotificationCategory =
   | 'ALL'
@@ -33,10 +34,14 @@ export interface AppNotification {
   readonly conversationId: number | null;
   readonly readAt: string | null;
   readonly createdAt: string;
-  /** Metadatos contextuales extendidos para US 26 */
+  /** Metadatos contextuales extendidos para US 26 y US 27 */
   readonly requestTitle?: string | null;
   readonly professionalName?: string | null;
+  readonly clientName?: string | null;
   readonly amount?: number | null;
+  readonly isUrgent?: boolean;
+  readonly urgencyDistanceKm?: number | null;
+  readonly targetUrl?: string | null;
 }
 
 export type NotificationErrorCode =
@@ -99,7 +104,19 @@ export function isAppNotification(value: unknown): value is AppNotification {
       typeof candidate.professionalName === 'string') &&
     (candidate.amount === undefined ||
       candidate.amount === null ||
-      typeof candidate.amount === 'number')
+      typeof candidate.amount === 'number') &&
+    (candidate.clientName === undefined ||
+      candidate.clientName === null ||
+      typeof candidate.clientName === 'string') &&
+    (candidate.isUrgent === undefined ||
+      candidate.isUrgent === null ||
+      typeof candidate.isUrgent === 'boolean') &&
+    (candidate.urgencyDistanceKm === undefined ||
+      candidate.urgencyDistanceKm === null ||
+      typeof candidate.urgencyDistanceKm === 'number') &&
+    (candidate.targetUrl === undefined ||
+      candidate.targetUrl === null ||
+      typeof candidate.targetUrl === 'string')
   );
 }
 

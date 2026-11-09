@@ -1,20 +1,25 @@
 import type { NotificationCategory } from '../../types/notification';
-import { NOTIFICATION_CATEGORIES } from '../../utils/notificationUtils';
+import {
+  NOTIFICATION_CATEGORIES,
+  type CategoryTabConfig,
+} from '../../utils/notificationUtils';
 
 interface NotificationCategoryPillsProps {
   selectedCategory: NotificationCategory;
   onSelectCategory: (category: NotificationCategory) => void;
   categoryCounts: Record<NotificationCategory, number>;
+  categories?: readonly CategoryTabConfig[];
 }
 
 export function NotificationCategoryPills({
   selectedCategory,
   onSelectCategory,
   categoryCounts,
+  categories = NOTIFICATION_CATEGORIES,
 }: NotificationCategoryPillsProps) {
   return (
     <div className="flex items-center gap-1.5 overflow-x-auto px-4 py-2.5 scrollbar-none border-b border-brand-line">
-      {NOTIFICATION_CATEGORIES.map((cat) => {
+      {categories.map((cat) => {
         const isSelected = selectedCategory === cat.id;
         const unread = categoryCounts[cat.id] ?? 0;
 

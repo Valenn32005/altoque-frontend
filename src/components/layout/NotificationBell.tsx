@@ -6,12 +6,25 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bell } from 'lucide-react';
-import { chatConversationPath, NOTIFICATIONS_PATH } from '../../constants/routes';
+import {
+  chatConversationPath,
+  NOTIFICATIONS_PATH,
+  PROFESSIONAL_QUOTATIONS_PATH,
+  PROFESSIONAL_SOLICITUDES_PATH,
+} from '../../constants/routes';
+import { useAuth } from '../../hooks/useAuth';
 import { useNotifications } from '../../hooks/useNotifications';
 import type { AppNotification } from '../../types/notification';
+import {
+  NOTIFICATION_CATEGORIES,
+  PROFESSIONAL_NOTIFICATION_CATEGORIES,
+} from '../../utils/notificationUtils';
 import { NotificationPopover } from './NotificationPopover';
 
 export function NotificationBell() {
+  const { user } = useAuth();
+  const isProfessional = user?.role === 'PROFESSIONAL';
+
   const {
     status,
     filteredNotifications,
@@ -64,8 +77,24 @@ export function NotificationBell() {
     }
     setIsOpen(false);
 
+    if (notification.targetUrl) {
+      navigate(notification.targetUrl);
+      return;
+    }
+
     if (notification.conversationId !== null) {
       navigate(chatConversationPath(notification.conversationId));
+    } else if (
+      notification.type === 'URGENT_REQUEST_ALERT'
+    ) {
+      navigate(PROFESSIONAL_SOLICITUDES_PATH);
+    } else if (
+      notification.type === 'QUOTATION_ACCEPTED' ||
+      notification.type === 'QUOTATION_REJECTED'
+    ) {
+      navigate(
+        isProfessional ? PROFESSIONAL_QUOTATIONS_PATH : '/solicitudes',
+      );
     } else if (
       notification.type === 'QUOTATION_RECEIVED' ||
       notification.type === 'SERVICE_REQUEST_OFFER'
@@ -73,6 +102,8 @@ export function NotificationBell() {
       navigate('/solicitudes');
     } else if (notification.type === 'SERVICE_REQUEST_COMPLETED') {
       navigate('/solicitudes');
+    } else if (notification.type === 'PAYMENT_RELEASED') {
+      navigate(isProfessional ? PROFESSIONAL_QUOTATIONS_PATH : '/dashboard');
     }
   };
 
@@ -114,6 +145,11 @@ export function NotificationBell() {
           onClickNotification={handleClickNotification}
           onNavigateToHistory={handleNavigateToHistory}
           onRetry={refresh}
+          categories={
+            isProfessional
+              ? PROFESSIONAL_NOTIFICATION_CATEGORIES
+              : NOTIFICATION_CATEGORIES
+          }
         />
       )}
     </div>

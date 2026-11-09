@@ -1,4 +1,5 @@
 import type { AppNotification, NotificationCategory } from '../../types/notification';
+import type { CategoryTabConfig } from '../../utils/notificationUtils';
 import { NotificationCard } from './NotificationCard';
 import { NotificationCategoryPills } from './NotificationCategoryPills';
 
@@ -13,6 +14,7 @@ interface NotificationPopoverProps {
   onClickNotification: (notification: AppNotification) => void;
   onNavigateToHistory: () => void;
   onRetry: () => void;
+  categories?: readonly CategoryTabConfig[];
 }
 
 export function NotificationPopover({
@@ -26,6 +28,7 @@ export function NotificationPopover({
   onClickNotification,
   onNavigateToHistory,
   onRetry,
+  categories,
 }: NotificationPopoverProps) {
   return (
     <div
@@ -52,6 +55,7 @@ export function NotificationPopover({
         selectedCategory={selectedCategory}
         onSelectCategory={onSelectCategory}
         categoryCounts={categoryCounts}
+        categories={categories}
       />
 
       {/* Body List */}

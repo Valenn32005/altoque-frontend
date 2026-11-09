@@ -180,4 +180,89 @@ describe('NotificationBell (US 9 & US 26)', () => {
 
     expect(screen.getByTestId('location')).toHaveTextContent('/notificaciones');
   });
+
+  describe('Flujo para rol Profesional (US 27)', () => {
+    const urgentNotification: AppNotification = {
+      id: 101,
+      type: 'URGENT_REQUEST_ALERT',
+      title: 'Urgencia: persona bloqueada fuera de su casa, a 2 km',
+      message: 'Solicitud urgente en tu zona de cobertura.',
+      quotationId: null,
+      serviceRequestId: 901,
+      conversationId: null,
+      requestTitle: 'Apertura de puerta',
+      isUrgent: true,
+      urgencyDistanceKm: 2,
+      readAt: null,
+      createdAt: '2026-10-30T21:00:00Z',
+    };
+
+    const acceptedQuoteNotification: AppNotification = {
+      id: 102,
+      type: 'QUOTATION_ACCEPTED',
+      title: 'José Carlos S. aceptó tu cotización de $80.000',
+      message: 'Cotización aceptada.',
+      quotationId: 301,
+      serviceRequestId: 902,
+      conversationId: null,
+      requestTitle: 'Cerradura rota',
+      readAt: null,
+      createdAt: '2026-10-30T21:05:00Z',
+    };
+
+    beforeEach(() => {
+      localStorage.setItem(
+        SESSION_STORAGE_KEY,
+        JSON.stringify({
+          id: 55,
+          fullName: 'Profesional de Prueba',
+          email: 'pro@altoque.com',
+          role: 'PROFESSIONAL',
+          token: 'jwt-token-pro',
+          authenticatedAt: Date.now(),
+        }),
+      );
+      mockedService.list.mockResolvedValue([
+        urgentNotification,
+        acceptedQuoteNotification,
+      ]);
+    });
+
+    it('muestra las pestañas de profesional (sin Mensajes) y los badges correspondientes', async () => {
+      renderBell();
+      await userEvent.click(await screen.findByTestId('notification-bell-button'));
+
+      expect(screen.getByTestId('notification-tab-ALL')).toBeInTheDocument();
+      expect(screen.getByTestId('notification-tab-QUOTES')).toBeInTheDocument();
+      expect(screen.getByTestId('notification-tab-REQUEST_STATUS')).toBeInTheDocument();
+      expect(screen.getByTestId('notification-tab-PAYMENTS')).toBeInTheDocument();
+      expect(screen.queryByTestId('notification-tab-MESSAGES')).not.toBeInTheDocument();
+    });
+
+    it('al hacer clic en una urgencia navega a /solicitudes y la marca como leída', async () => {
+      renderBell();
+      await userEvent.click(await screen.findByTestId('notification-bell-button'));
+      await userEvent.click(
+        await screen.findByTestId(`notification-item-${urgentNotification.id}`),
+      );
+
+      await waitFor(() => {
+        expect(mockedService.markRead).toHaveBeenCalledWith(101);
+        expect(screen.getByTestId('location')).toHaveTextContent('/solicitudes');
+      });
+    });
+
+    it('al hacer clic en una cotización aceptada de profesional navega a /mis-cotizaciones', async () => {
+      renderBell();
+      await userEvent.click(await screen.findByTestId('notification-bell-button'));
+      await userEvent.click(
+        await screen.findByTestId(`notification-item-${acceptedQuoteNotification.id}`),
+      );
+
+      await waitFor(() => {
+        expect(mockedService.markRead).toHaveBeenCalledWith(102);
+        expect(screen.getByTestId('location')).toHaveTextContent('/mis-cotizaciones');
+      });
+    });
+  });
 });

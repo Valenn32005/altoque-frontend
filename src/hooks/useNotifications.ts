@@ -21,7 +21,11 @@ import {
   calculateCategoryUnreadCounts,
   filterNotificationsByCategory,
 } from '../utils/notificationUtils';
-import { INITIAL_MOCK_NOTIFICATIONS } from '../services/notificationService.mock';
+import {
+  INITIAL_MOCK_NOTIFICATIONS,
+  INITIAL_PROFESSIONAL_MOCK_NOTIFICATIONS,
+} from '../services/notificationService.mock';
+import { useAuth } from './useAuth';
 
 export type NotificationInboxStatus = 'idle' | 'loading' | 'success' | 'error';
 
@@ -57,6 +61,17 @@ function toUiError(error: unknown): NotificationUiError {
 }
 
 export function useNotifications(enabled: boolean): UseNotificationsResult {
+  const { user } = useAuth();
+  const isProfessional = user?.role === 'PROFESSIONAL';
+
+  const defaultMockItems = useMemo(
+    () =>
+      isProfessional
+        ? INITIAL_PROFESSIONAL_MOCK_NOTIFICATIONS
+        : INITIAL_MOCK_NOTIFICATIONS,
+    [isProfessional],
+  );
+
   const [status, setStatus] = useState<NotificationInboxStatus>('idle');
   const [notifications, setNotifications] = useState<readonly AppNotification[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<NotificationCategory>('ALL');
@@ -87,11 +102,11 @@ export function useNotifications(enabled: boolean): UseNotificationsResult {
         return;
       }
       // Si la API falla (ej. backend apagado en dev), proveemos las notificaciones mock iniciales
-      setNotifications(INITIAL_MOCK_NOTIFICATIONS);
+      setNotifications(defaultMockItems);
       setError(toUiError(cause));
       setStatus('success');
     }
-  }, [enabled]);
+  }, [enabled, defaultMockItems]);
 
   useEffect(() => {
     if (!enabled) {
@@ -314,9 +329,9 @@ export function useNotifications(enabled: boolean): UseNotificationsResult {
   );
 
   const resetSimulation = useCallback((): void => {
-    resetMockNotifications();
-    setNotifications([...INITIAL_MOCK_NOTIFICATIONS]);
-  }, []);
+    resetMockNotifications(defaultMockItems);
+    setNotifications([...defaultMockItems]);
+  }, [defaultMockItems]);
 
   const unreadCount = useMemo(
     () => notifications.filter((notification) => notification.readAt === null).length,

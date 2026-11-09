@@ -314,28 +314,26 @@ export function DashboardLayout({
               <Heart size={19} aria-hidden="true" />
             </Link>
           )}
-          {!isProfessional && (
-            <Link
-              to={NOTIFICATIONS_PATH}
-              aria-label="Notificaciones"
-              title="Notificaciones"
-              className={`relative flex h-10 w-10 items-center justify-center rounded-xl transition ${
-                isNotificationsActive
-                  ? `bg-white shadow-sm ${brandTheme} ${brandHoverTheme}`
-                  : 'bg-white/20 text-white hover:bg-white/30'
-              }`}
-            >
-              <Bell size={19} aria-hidden="true" />
-              {notificationsUnreadCount > 0 && (
-                <span
-                  data-testid="sidebar-notification-unread-badge"
-                  className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white shadow-sm"
-                >
-                  {notificationsUnreadCount > 9 ? '9+' : notificationsUnreadCount}
-                </span>
-              )}
-            </Link>
-          )}
+          <Link
+            to={NOTIFICATIONS_PATH}
+            aria-label="Notificaciones"
+            title="Notificaciones"
+            className={`relative flex h-10 w-10 items-center justify-center rounded-xl transition ${
+              isNotificationsActive
+                ? `bg-white shadow-sm ${brandTheme} ${brandHoverTheme}`
+                : 'bg-white/20 text-white hover:bg-white/30'
+            }`}
+          >
+            <Bell size={19} aria-hidden="true" />
+            {notificationsUnreadCount > 0 && (
+              <span
+                data-testid="sidebar-notification-unread-badge"
+                className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white shadow-sm"
+              >
+                {notificationsUnreadCount > 9 ? '9+' : notificationsUnreadCount}
+              </span>
+            )}
+          </Link>
           {!isProfessional && (
             <Link
               to="/solicitudes/nueva"

@@ -185,16 +185,20 @@ export function ClientSolicitudDetailPage() {
                 )}
               </div>
 
-              {/* Columna derecha: Panel de confirmación y reclamos */}
+              {/* Columna derecha: Panel de confirmación y reclamos.
+                  El código solo aplica a trabajos contratados (pendiente) o
+                  realizados; en otros estados no debe mostrarse. */}
               <div className="space-y-6">
-                <SolicitudConfirmationPanel
-                  status={solicitud.status}
-                  confirmationCode={solicitud.confirmationCode ?? null}
-                  claimInitiated={Boolean(solicitud.claimInitiated)}
-                  professionalName={professionalName}
-                  onOpenClaimModal={handleOpenClaimModal}
-                  onViewClaim={handleViewClaim}
-                />
+                {(solicitud.status === 'HIRED' || solicitud.status === 'COMPLETED') && (
+                  <SolicitudConfirmationPanel
+                    status={solicitud.status}
+                    confirmationCode={solicitud.confirmationCode ?? null}
+                    claimInitiated={Boolean(solicitud.claimInitiated)}
+                    professionalName={professionalName}
+                    onOpenClaimModal={handleOpenClaimModal}
+                    onViewClaim={handleViewClaim}
+                  />
+                )}
               </div>
             </div>
           </div>

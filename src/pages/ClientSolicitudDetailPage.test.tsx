@@ -107,6 +107,28 @@ describe('ClientSolicitudDetailPage (US 12 Integration)', () => {
     expect(screen.getByRole('button', { name: /iniciar reclamo/i })).toBeInTheDocument();
   });
 
+  it('oculta el panel de confirmación cuando la solicitud no está contratada ni realizada', async () => {
+    const openRequest: ServiceRequest = {
+      ...mockHiredRequest,
+      status: 'OPEN',
+      confirmationCode: null,
+    };
+
+    vi.mocked(solicitudService.getMy).mockResolvedValueOnce(openRequest);
+    vi.mocked(quotationService.listForRequest).mockResolvedValueOnce([]);
+
+    renderComponent();
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Detalle de la solicitud' })).toBeInTheDocument();
+    });
+
+    expect(screen.queryByText('Estado del trabajo')).not.toBeInTheDocument();
+    expect(screen.queryByText('Código de confirmación')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('confirmation-code-display')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /iniciar reclamo/i })).not.toBeInTheDocument();
+  });
+
   it('US2: abre el diálogo modal de reclamo, permite enviar la disconformidad y ejecuta la mutación', async () => {
     vi.mocked(solicitudService.getMy).mockResolvedValueOnce(mockHiredRequest);
     vi.mocked(quotationService.listForRequest).mockResolvedValueOnce([mockAcceptedQuotation]);

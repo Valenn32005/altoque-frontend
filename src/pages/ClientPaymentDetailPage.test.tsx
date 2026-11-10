@@ -97,7 +97,7 @@ describe('ClientPaymentDetailPage (US 13)', () => {
     expect(document.body.textContent).not.toContain('13.500,00');
   });
 
-  it('muestra la línea de tiempo con las fechas informadas', async () => {
+  it('no muestra el ciclo del pago al cliente', async () => {
     mockedDetail.mockResolvedValueOnce(
       detail({
         status: 'CREDITED',
@@ -108,9 +108,9 @@ describe('ClientPaymentDetailPage (US 13)', () => {
     );
     renderPage();
 
-    expect(await screen.findByTestId('payment-timeline')).toBeInTheDocument();
-    expect(screen.getByTestId('timeline-step-final')).toHaveAttribute('data-done', 'true');
-    expect(screen.getByTestId('timeline-step-final')).toHaveTextContent('11/11/2026 10:15');
+    expect(await screen.findByTestId('payment-receipt-number')).toBeInTheDocument();
+    expect(screen.queryByTestId('payment-timeline')).not.toBeInTheDocument();
+    expect(screen.queryByText('Ciclo del pago')).not.toBeInTheDocument();
     expect(screen.queryByTestId('release-window-notice')).not.toBeInTheDocument();
   });
 

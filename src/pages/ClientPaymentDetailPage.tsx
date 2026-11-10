@@ -1,12 +1,11 @@
 /**
  * Detalle de un pago propio del cliente (US 13): resumen tipo recibo (solo el monto pagado,
- * sin comisión ni neto), línea de tiempo, ventana de revisión, indicador "En reclamo" y descarga
+ * sin comisión ni neto), ventana de revisión, indicador "En reclamo" y descarga
  * del comprobante PDF. Un pago ajeno o inexistente muestra "no encontrado". Pantalla de cliente.
  */
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Download, RefreshCw } from 'lucide-react';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
-import { ClientPaymentTimeline } from '../components/payments/ClientPaymentTimeline';
 import { PaymentStatusBadge } from '../components/payments/PaymentStatusBadge';
 import { ReleaseWindowNotice } from '../components/payments/ReleaseWindowNotice';
 import { Alert } from '../components/ui/Alert';
@@ -177,13 +176,6 @@ export function ClientPaymentDetailPage() {
               hasOpenDispute={payment.hasOpenDispute}
             />
 
-            <section
-              aria-label="Línea de tiempo del pago"
-              className="rounded-card border border-brand-line bg-white p-6 shadow-sm"
-            >
-              <h2 className="mb-4 font-heading text-base font-bold text-brand-ink">Ciclo del pago</h2>
-              <ClientPaymentTimeline payment={payment} />
-            </section>
           </>
         )}
       </div>

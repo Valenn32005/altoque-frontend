@@ -3,7 +3,6 @@ import apiClient from './apiClient';
 import { quotationMockService } from './quotationService.mock';
 import type { ApiErrorResponse } from '../types/clientProfile';
 import type {
-  AcceptQuotationResponse,
   CreateQuotationRequest,
   PagedProfessionalQuotationSummary,
   ProfessionalQuotationDetail,
@@ -16,7 +15,6 @@ import type {
   ServiceRequestQuotationsResponse,
 } from '../types/quotation';
 import {
-  isAcceptQuotationResponse,
   isPagedProfessionalQuotationSummary,
   isProfessionalQuotationDetail,
   isQuotationResponse,
@@ -88,19 +86,6 @@ export interface IQuotationService {
   getMyQuotationDetail(id: number): Promise<ProfessionalQuotationDetail>;
 
   /**
-   * US 9: acepta una cotización recibida y confirma la contratación.
-   * Transacción atómica del backend: la cotización pasa a ACCEPTED, el resto
-   * a REJECTED y la solicitud a HIRED; habilita el chat interno.
-   * @param requestId entero positivo
-   * @param quotationId entero positivo
-   * @throws QuotationApiError
-   */
-  accept(
-    requestId: number,
-    quotationId: number,
-  ): Promise<AcceptQuotationResponse>;
-
-  /**
    * Obtiene las cotizaciones recientes recibidas por el cliente autenticado.
    * @param limit cantidad máxima opcional
    */
@@ -156,14 +141,6 @@ function isApiErrorResponse(data: unknown): data is ApiErrorResponse {
 
 function isDuplicateMessage(message: string): boolean {
   return /ya existe|ya enviaste|duplicad/i.test(message);
-}
-
-function isAlreadyProcessedMessage(message: string): boolean {
-  return /ya fue procesada|ya aceptada|ya rechazada/i.test(message);
-}
-
-function isRequestNotActiveMessage(message: string): boolean {
-  return /contratada|completada|cancelada/i.test(message);
 }
 
 function mapConflict(
@@ -236,28 +213,6 @@ function assertValidRequestId(id: number): void {
       400,
     );
   }
-}
-
-/**
- * US 9: mapea el conflicto 409 de la aceptación con mayor precisión que el
- * envío: la cotización ya procesada no es lo mismo que la solicitud cerrada.
- */
-function mapAcceptError(error: unknown): QuotationApiError {
-  const mapped = mapError(error);
-  if (
-    mapped.code === 'NOT_QUOTABLE' &&
-    mapped.statusCode === 409 &&
-    !mapped.isNetworkError
-  ) {
-    const message = mapped.message;
-    const code: QuotationErrorCode = isAlreadyProcessedMessage(message)
-      ? 'ALREADY_PROCESSED'
-      : isRequestNotActiveMessage(message)
-        ? 'REQUEST_NOT_ACTIVE'
-        : 'NOT_QUOTABLE';
-    return new QuotationApiError(message, code, mapped.statusCode, false, mapped.apiError);
-  }
-  return mapped;
 }
 
 function assertValidPayload(payload: CreateQuotationRequest): void {
@@ -446,32 +401,6 @@ export const quotationRealService: IQuotationService = {
       return response.data;
     } catch (error: unknown) {
       throw mapError(error);
-    }
-  },
-
-  async accept(
-    requestId: number,
-    quotationId: number,
-  ): Promise<AcceptQuotationResponse> {
-    assertValidRequestId(requestId);
-    assertValidRequestId(quotationId);
-
-    try {
-      const response = await apiClient.post<unknown>(
-        `${CLIENT_QUOTATION_BASE_PATH}/${requestId}/quotations/${quotationId}/accept`,
-      );
-
-      if (!isAcceptQuotationResponse(response.data)) {
-        throw new QuotationApiError(
-          QUOTATION_ERROR_MESSAGES.UNKNOWN,
-          'UNKNOWN',
-          response.status,
-        );
-      }
-
-      return response.data;
-    } catch (error: unknown) {
-      throw mapAcceptError(error);
     }
   },
 

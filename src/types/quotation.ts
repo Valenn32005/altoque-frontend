@@ -111,20 +111,6 @@ export interface RecentClientQuotation {
 }
 
 /**
- * Resultado de la aceptación de una cotización por el Cliente (US 9).
- * Paridad con `AcceptQuotationResponseDTO` del backend. `conversationId`
- * identifica el chat interno habilitado por la contratación.
- */
-export interface AcceptQuotationResponse {
-  readonly quotationId: number;
-  readonly serviceRequestId: number;
-  readonly serviceRequestStatus: string;
-  readonly conversationId: number;
-  readonly amount: number;
-  readonly acceptedAt: string;
-}
-
-/**
  * Resumen de la cotización propia que el backend incluye en el detalle de la
  * solicitud (`hasQuotation` / `myQuotation`) para mostrar el indicador al
  * reabrir la pantalla.
@@ -465,24 +451,6 @@ export function isQuotationResponse(value: unknown): value is QuotationResponse 
     (candidate.distanceKm === null || isFiniteNumber(candidate.distanceKm)) &&
     isQuotationStatus(candidate.status) &&
     typeof candidate.createdAt === 'string'
-  );
-}
-
-export function isAcceptQuotationResponse(
-  value: unknown,
-): value is AcceptQuotationResponse {
-  if (typeof value !== 'object' || value === null) {
-    return false;
-  }
-
-  const candidate = value as Record<string, unknown>;
-  return (
-    isFiniteNumber(candidate.quotationId) &&
-    isFiniteNumber(candidate.serviceRequestId) &&
-    isFiniteNumber(candidate.conversationId) &&
-    typeof candidate.serviceRequestStatus === 'string' &&
-    isFiniteNumber(candidate.amount) &&
-    typeof candidate.acceptedAt === 'string'
   );
 }
 

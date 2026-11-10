@@ -493,8 +493,10 @@ describe('ClientCheckoutPage — página de pago (US 13)', () => {
       expect(screen.getByTestId('wallet-pay-now')).toHaveTextContent('15.000,00');
       expect(screen.queryByLabelText('Número de tarjeta')).not.toBeInTheDocument();
       expect(screen.getByRole('button', { name: '+ $5.000' })).toBeInTheDocument();
-      // El detalle del pago sigue visible.
+      // El detalle del pago sigue visible, con el modo activo y la ubicación de la billetera.
       expect(screen.getByTestId('checkout-amount')).toBeInTheDocument();
+      expect(screen.getByTestId('checkout-wallet-mode')).toHaveTextContent('Modo activo: Saldo de billetera');
+      expect(screen.getByTestId('checkout-breadcrumb')).toHaveTextContent('Juan García › Billetera virtual');
     });
 
     it('deshabilita pagar sin saldo suficiente y habilita tras usar el balance de la recarga', async () => {

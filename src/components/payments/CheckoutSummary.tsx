@@ -78,6 +78,7 @@ export function CheckoutSummary({
           <div className="flex justify-between gap-3"><dt>Saldo disponible</dt><dd>{walletStatus === 'success' && walletBalance !== undefined ? formatCurrency(walletBalance) : walletStatus === 'loading' ? 'Cargando…' : 'No disponible'}</dd></div>
           <div className="mt-2 flex justify-between gap-3"><dt>Costo de visita a pagar</dt><dd>{formatCurrency(walletAmount)}</dd></div>
           {walletStatus === 'success' && walletBalance !== undefined && walletBalance >= walletAmount ? <div className="mt-2 flex justify-between gap-3"><dt>Saldo luego del pago</dt><dd>{formatCurrency(walletBalance - walletAmount)}</dd></div> : null}
+          <div data-testid="checkout-wallet-mode" className="mt-2 border-t border-brand-line pt-2 text-xs text-slate-600">Modo activo: Saldo de billetera</div>
         </dl>
       ) : null}
 

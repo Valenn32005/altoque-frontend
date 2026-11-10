@@ -210,6 +210,6 @@ describe('ClientPaymentDetailPage (US 13)', () => {
     await screen.findByTestId('payment-receipt-number');
 
     expect(document.querySelector('[aria-label="Resumen del pago"]')?.outerHTML).not.toMatch(/brand-blue/);
-    expect(document.querySelector('[aria-label="Línea de tiempo del pago"]')?.outerHTML).not.toMatch(/brand-blue/);
+    expect(document.querySelector('[aria-label="Línea de tiempo del pago"]')).toBeNull();
   });
 });

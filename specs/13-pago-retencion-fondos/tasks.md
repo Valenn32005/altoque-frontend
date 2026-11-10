@@ -334,3 +334,18 @@ npm run build
    - Escenario 3: Ventana de 48 hs en `COMPLETED` y botón de reclamo deshabilitado con "Próximamente".
    - Escenario 4: Vinculación de CBU/Alias y validación CUIT módulo 11.
    - Escenario 5: Consulta de liquidaciones del profesional con desglose de comisión.
+
+---
+
+## Correcciones de revisión (2026-11-10)
+
+Revisión del trabajo hecho con Codex sobre la billetera y los cambios de costo de visita y onboarding. Cada punto tiene su test.
+
+- [x] R001 Validar importes por texto y no con `Math.round(v * 100) === v * 100` (rechazaba importes válidos como `100,10` por aritmética flotante): `src/utils/moneyAmount.ts`, usado por `walletService.topUp`, `WalletCheckout`, `OnboardingWizard` y `ProfessionalProfileEditForm`.
+- [x] R002 Quitar los límites de recarga escritos a mano (mínimo 100 y máximo 50.000.000): el frontend valida solo la forma (positivo, hasta 2 decimales) y los límites los valida el backend, que los lee de `application.yml`; su error se muestra en el modal.
+- [x] R003 Mostrar "Cargando..." solo en el botón de recarga rápida presionado.
+- [x] R004 Saldo en rojo cuando no alcanza, aviso "No te alcanza el saldo para pagar {monto}. Podés recargar o elegir otro medio de pago.", "Modo activo: Saldo de billetera" en el panel lateral y "{profesional} › Billetera virtual" en el encabezado.
+- [x] R005 Reescribir `walletService`, `useWallet` y `WalletCheckout` con formato legible.
+- [x] R006 Actualizar los tests del onboarding para el paso 6 de cuenta bancaria (y agregar el caso sin cuenta vinculada) y los del formulario de perfil para el costo de visita obligatorio.
+- [x] R007 Test "no usa azul" de `ClientPaymentDetailPage`: ya no existe la línea de tiempo, se verifica su ausencia.
+- Decisión: el desglose de la billetera usa "Costo de visita" (importe que se cobra al contratar) y la cotización particular se muestra por separado.

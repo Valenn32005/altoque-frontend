@@ -31,6 +31,17 @@ describe('walletRealService', () => {
     expect(mockedPost.mock.calls[0][1]).toEqual({ amount: 5000 });
   });
 
+  it.each([1.1, 100.1, 0.07, 1234.56])('recarga %s sin rechazarlo por aritmética flotante', async (amount) => {
+    mockedPost.mockResolvedValueOnce({ data: wallet } as never);
+    await expect(walletRealService.topUp(amount)).resolves.toEqual(wallet);
+    expect(mockedPost.mock.calls[0][1]).toEqual({ amount });
+  });
+
+  it.each([0, -5, 0.001, 100.001, Number.NaN])('rechaza %s en el cliente sin llamar al servidor', async (amount) => {
+    await expect(walletRealService.topUp(amount)).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
+    expect(mockedPost).not.toHaveBeenCalled();
+  });
+
   it('mapea el 401 y el error de recarga del backend', async () => {
     mockedGet.mockRejectedValueOnce(Object.assign(new Error('Unauthorized'), {
       isAxiosError: true,

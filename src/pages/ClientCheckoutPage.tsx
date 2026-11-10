@@ -245,7 +245,6 @@ export function ClientCheckoutPage() {
               walletError={wallet.error?.message ?? null}
               onRetryWallet={() => void wallet.reload()}
               isTopUpLoading={wallet.isTopUpLoading}
-              topUpLoadingAmount={null}
               topUpError={wallet.topUpError}
               onCloseTopUpError={wallet.dismissTopUpError}
               onTopUp={wallet.topUp}
@@ -287,7 +286,9 @@ export function ClientCheckoutPage() {
             ← Volver
           </button>
           <p data-testid="checkout-breadcrumb" className="text-sm text-brand-muted">
-            {isAvailable && quotation !== null ? `${quotation.professionalName} › Pago` : 'Pago'}
+            {isAvailable && quotation !== null
+              ? `${quotation.professionalName} › ${view === 'wallet' ? 'Billetera virtual' : 'Pago'}`
+              : 'Pago'}
           </p>
           <h1 className="font-heading text-2xl font-bold text-brand-ink">Contratar y pagar</h1>
         </header>

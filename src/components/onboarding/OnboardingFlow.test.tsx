@@ -1,8 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render as rtlRender, screen, waitFor } from '@testing-library/react';
+import type { ReactElement } from 'react';
+import { MemoryRouter } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
 import { OnboardingFlow } from './OnboardingFlow';
 import { onboardingService } from '../../services/onboardingService';
+
+/** El paso de cuenta bancaria usa `Link`: el wizard siempre vive dentro de un router. */
+function render(ui: ReactElement) {
+  return rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
+}
 
 const mocks = vi.hoisted(() => ({
   geolocation: {
@@ -99,6 +106,25 @@ vi.mock('../../hooks/useTradesCatalog', () => ({
   }),
 }));
 
+vi.mock('../../hooks/useProfessionalBankAccount', () => ({
+  useProfessionalBankAccount: () => ({
+    loadStatus: 'ready',
+    loadError: null,
+    account: {
+      accountType: 'CBU',
+      accountIdentifier: '0170099220000067894512',
+      holderName: 'Mariano Profesional',
+      holderCuit: '20-******45-3',
+      isVerified: false,
+      updatedAt: '2026-11-10T12:00:00Z',
+    },
+    saveStatus: 'idle',
+    saveError: null,
+    save: vi.fn(),
+    reload: vi.fn(),
+  }),
+}));
+
 vi.mock('../../services/onboardingService', () => ({
   onboardingService: {
     completeOnboarding: vi.fn(),
@@ -159,6 +185,7 @@ describe('OnboardingFlow', () => {
     expect(
       screen.getByRole('heading', { name: 'Zona de cobertura' }),
     ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Continuar/i }));
     await user.click(screen.getByRole('button', { name: /Finalizar onboarding/i }));
 
     await waitFor(() =>
@@ -187,6 +214,7 @@ describe('OnboardingFlow', () => {
     expect(mocks.geolocation.requestLocation).toHaveBeenCalledTimes(1);
     expect(screen.getByLabelText('Radio de cobertura (km)')).toHaveValue('10');
 
+    await user.click(screen.getByRole('button', { name: /Continuar/i }));
     await user.click(screen.getByRole('button', { name: /Finalizar onboarding/i }));
 
     await waitFor(() =>

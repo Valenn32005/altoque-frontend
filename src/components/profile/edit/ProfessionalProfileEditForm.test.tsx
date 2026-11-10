@@ -70,6 +70,7 @@ const mockProfile: ProfessionalProfileOwnResponse = {
   fullName: 'Esteban Quito',
   profileImageUrl: 'https://cdn.altoque.com/avatars/esteban.jpg',
   phone: '+54 11 5566-7788',
+  visitCost: 12500,
   active: true,
   trades: [{ id: 'trade-1', name: 'Electricidad', code: 'electricidad' }],
   specialties: [
@@ -229,11 +230,16 @@ describe('ProfessionalProfileEditForm', () => {
       full_name: 'Esteban Julio Quito',
       phone: '+54 11 5566-7788',
       description: '',
+      visit_cost: 12500,
       active: false,
     });
   });
 
-  it('valida y guarda el costo de visita del profesional', async () => {
+  it.each([
+    ['12500.10', 12500.1],
+    ['100.1', 100.1],
+    ['0.07', 0.07],
+  ])('guarda el costo de visita %s sin rechazarlo por aritmética flotante', async (typed, expected) => {
     const user = userEvent.setup();
     const updateProfileMock = vi.fn().mockResolvedValue(true);
     render(
@@ -241,10 +247,31 @@ describe('ProfessionalProfileEditForm', () => {
         <ProfessionalProfileEditForm hook={createMockHook({ updateProfile: updateProfileMock })} />
       </MemoryRouter>,
     );
-    await user.type(screen.getByLabelText('Costo de visita'), '12500');
+    const costField = screen.getByLabelText('Costo de visita');
+    await user.clear(costField);
+    await user.type(costField, typed);
     await user.click(screen.getByRole('button', { name: /Guardar cambios/i }));
-    expect(updateProfileMock).toHaveBeenCalledWith(expect.objectContaining({ visit_cost: 12500 }));
+    expect(updateProfileMock).toHaveBeenCalledWith(expect.objectContaining({ visit_cost: expected }));
   });
+
+  it.each(['', '0', '-5', '10.001'])(
+    'bloquea el guardado si el costo de visita es "%s" (obligatorio, mayor a cero, hasta 2 decimales)',
+    async (typed) => {
+      const user = userEvent.setup();
+      const updateProfileMock = vi.fn().mockResolvedValue(true);
+      render(
+        <MemoryRouter>
+          <ProfessionalProfileEditForm hook={createMockHook({ updateProfile: updateProfileMock })} />
+        </MemoryRouter>,
+      );
+      const costField = screen.getByLabelText('Costo de visita');
+      await user.clear(costField);
+      if (typed) await user.type(costField, typed);
+      await user.click(screen.getByRole('button', { name: /Guardar cambios/i }));
+      expect(updateProfileMock).not.toHaveBeenCalled();
+      expect(screen.getByText(/El costo de visita es obligatorio/)).toBeInTheDocument();
+    },
+  );
 
   it('bloquea el submit y muestra error si el nombre está vacío o con puros espacios', async () => {
     const user = userEvent.setup();
@@ -292,6 +319,7 @@ describe('ProfessionalProfileEditForm', () => {
       full_name: 'Esteban Quito',
       phone: '',
       description: '',
+      visit_cost: 12500,
       active: true,
     });
   });

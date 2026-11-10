@@ -13,6 +13,7 @@ import {
 } from '../../../hooks/useMyProfessionalProfile';
 import { MAX_PORTFOLIO_WORKS } from '../../../utils/portfolioValidation';
 import { toMediaSrc } from '../../../utils/mediaUrl';
+import { isValidMoneyAmount } from '../../../utils/moneyAmount';
 import {
   validatePhone,
   validateProfessionalFullName,
@@ -382,7 +383,7 @@ export function ProfessionalProfileEditForm({
     }
 
     const parsedVisitCost = visitCost.trim() === '' ? null : Number(visitCost);
-    if (parsedVisitCost === null || !Number.isFinite(parsedVisitCost) || parsedVisitCost <= 0 || Math.round(parsedVisitCost * 100) !== parsedVisitCost * 100) {
+    if (parsedVisitCost === null || !isValidMoneyAmount(parsedVisitCost)) {
       const msg = 'El costo de visita es obligatorio, debe ser mayor a cero y admitir hasta dos decimales.';
       setGeneralError(msg);
       return;

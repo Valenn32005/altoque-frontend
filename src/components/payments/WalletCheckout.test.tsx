@@ -20,7 +20,6 @@ function renderWallet(overrides: Partial<React.ComponentProps<typeof WalletCheck
       walletError={null}
       onRetryWallet={vi.fn()}
       isTopUpLoading={false}
-      topUpLoadingAmount={null}
       topUpError={null}
       onCloseTopUpError={vi.fn()}
       isSubmitting={false}
@@ -45,6 +44,12 @@ describe('WalletCheckout', () => {
     expect(screen.getByTestId('wallet-balance')).toHaveClass('text-brand-green-dark');
   });
 
+  it('pone el saldo en rojo cuando no alcanza para el pago', () => {
+    renderWallet({ wallet: { balance: 100, currency: 'ARS' } });
+    expect(screen.getByTestId('wallet-balance')).toHaveClass('text-red-700');
+    expect(screen.getByTestId('wallet-balance')).not.toHaveClass('text-brand-green-dark');
+  });
+
   it('usa "Cuenta de prueba" si falta el correo', () => {
     renderWallet({ customerEmail: null });
     expect(screen.getByText('Cuenta de prueba')).toBeInTheDocument();
@@ -59,7 +64,7 @@ describe('WalletCheckout', () => {
       <WalletCheckout
         customerName="Cliente Prueba" customerEmail={null} amount={45000} wallet={null}
         walletStatus="error" walletError="No pudimos cargar tu saldo." onRetryWallet={onRetryWallet}
-        isTopUpLoading={false} topUpLoadingAmount={null} topUpError={null}
+        isTopUpLoading={false} topUpError={null}
         onCloseTopUpError={vi.fn()} isSubmitting={false} submitLabel="Pagar con billetera virtual"
         onPay={vi.fn()} onBack={vi.fn()} onTopUp={vi.fn()}
       />,
@@ -69,41 +74,76 @@ describe('WalletCheckout', () => {
     expect(onRetryWallet).toHaveBeenCalledTimes(1);
   });
 
-  it('ofrece recargas rápidas y bloquea las tres mientras se procesa una', async () => {
-    const onTopUp = vi.fn().mockResolvedValue(fundedWallet);
+  it('ofrece recargas rápidas: la presionada muestra "Cargando..." y las tres se bloquean mientras se procesa', async () => {
+    let finishTopUp: (value: WalletResponse) => void = () => undefined;
+    const onTopUp = vi.fn().mockReturnValue(
+      new Promise<WalletResponse>((resolve) => {
+        finishTopUp = resolve;
+      }),
+    );
     const user = userEvent.setup();
-    renderWallet({ isTopUpLoading: true, topUpLoadingAmount: 5000, onTopUp });
+    const { rerender } = renderWallet({ onTopUp });
+
+    await user.click(screen.getByRole('button', { name: '+ $5.000' }));
+    expect(onTopUp).toHaveBeenCalledWith(5000);
+
+    // El padre informa la recarga en curso: solo el botón presionado dice "Cargando...".
+    rerender(
+      <WalletCheckout
+        customerName="Cliente Prueba" customerEmail="cliente@altoque.com" amount={45000}
+        wallet={fundedWallet} walletStatus="success" walletError={null} onRetryWallet={vi.fn()}
+        isTopUpLoading topUpError={null} onCloseTopUpError={vi.fn()} isSubmitting={false}
+        submitLabel="Pagar con billetera virtual" onPay={vi.fn()} onBack={vi.fn()} onTopUp={onTopUp}
+      />,
+    );
     expect(screen.getByRole('button', { name: 'Cargando...' })).toBeDisabled();
     expect(screen.getByRole('button', { name: '+ $10.000' })).toBeDisabled();
     expect(screen.getByRole('button', { name: '+ $20.000' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Recargar' })).toBeDisabled();
 
-    const normal = renderWallet();
-    await user.click(screen.getByRole('button', { name: '+ $5.000' }));
-    await waitFor(() => expect(normal.onTopUp).toHaveBeenCalledWith(5000));
+    finishTopUp(fundedWallet);
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Cargando...' })).not.toBeInTheDocument());
   });
 
-  it('valida monto libre y permite recargar un importe válido', async () => {
+  it('valida el monto libre (positivo, hasta 2 decimales) sin imponer límites propios', async () => {
     const user = userEvent.setup();
     const { onTopUp } = renderWallet();
-    const amountField = screen.getByRole('spinbutton', { name: 'Otro monto' });
+    const amountField = screen.getByRole('textbox', { name: 'Otro monto' });
 
-    await user.type(amountField, '99');
-    expect(screen.getByText(/entre \$ 100,00 y \$ 50.000.000,00/i)).toBeInTheDocument();
+    await user.type(amountField, '0');
+    expect(screen.getByText(/monto positivo con hasta dos decimales/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Recargar' })).toBeDisabled();
     await user.clear(amountField);
     await user.type(amountField, '100.001');
-    expect(screen.getByText(/hasta dos decimales/i)).toBeInTheDocument();
+    expect(screen.getByText(/monto positivo con hasta dos decimales/i)).toBeInTheDocument();
     expect(onTopUp).not.toHaveBeenCalled();
 
+    // Los límites (mínimo y máximo) los valida el backend: el cliente no los repite.
     await user.clear(amountField);
-    await user.type(amountField, '1500.25');
+    await user.type(amountField, '99');
+    expect(screen.queryByText(/monto positivo/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Recargar' })).toBeEnabled();
+  });
+
+  it.each([
+    ['1500.25', 1500.25],
+    ['100,10', 100.1],
+    ['100.10', 100.1],
+  ])('recarga el importe libre "%s" como %s', async (typed, expected) => {
+    const user = userEvent.setup();
+    const { onTopUp } = renderWallet();
+
+    await user.type(screen.getByRole('textbox', { name: 'Otro monto' }), typed);
     await user.click(screen.getByRole('button', { name: 'Recargar' }));
-    await waitFor(() => expect(onTopUp).toHaveBeenCalledWith(1500.25));
+
+    await waitFor(() => expect(onTopUp).toHaveBeenCalledWith(expected));
   });
 
   it('muestra el aviso de saldo insuficiente y deshabilita el pago', () => {
     renderWallet({ wallet: { balance: 100, currency: 'ARS' } });
-    expect(screen.getByRole('alert')).toHaveTextContent(/No te alcanza el saldo para pagar/);
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      /No te alcanza el saldo para pagar \$\s?45\.000,00\. Podés recargar o elegir otro medio de pago\./,
+    );
     expect(screen.getByRole('button', { name: 'Pagar con billetera virtual' })).toBeDisabled();
     expect(screen.queryByTestId('wallet-balance-after')).not.toBeInTheDocument();
   });
@@ -114,7 +154,6 @@ describe('WalletCheckout', () => {
     expect(screen.getByTestId('wallet-pay-now')).toHaveTextContent('45.000,00');
     expect(screen.getByTestId('wallet-detail-balance')).toHaveTextContent('75.000,00');
     expect(screen.getByTestId('wallet-balance-after')).toHaveTextContent('30.000,00');
-    expect(screen.getByText('Modo activo')).toBeInTheDocument();
     expect(screen.getByText('Saldo en billetera')).toBeInTheDocument();
   });
 
@@ -140,7 +179,7 @@ describe('WalletCheckout', () => {
     rerender(
       <WalletCheckout
         customerName="Cliente" customerEmail={null} amount={45000} wallet={null} walletStatus="loading"
-        walletError={null} onRetryWallet={vi.fn()} isTopUpLoading={false} topUpLoadingAmount={null}
+        walletError={null} onRetryWallet={vi.fn()} isTopUpLoading={false}
         topUpError={null} onCloseTopUpError={vi.fn()} isSubmitting={false}
         submitLabel="Pagar con billetera virtual" onPay={vi.fn()} onBack={vi.fn()} onTopUp={vi.fn()}
       />,

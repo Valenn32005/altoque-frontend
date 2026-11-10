@@ -39,6 +39,7 @@ import type {
   OnboardingTradesState,
 } from '../../types/onboarding';
 import { validateFullName, validatePhone, validateProfilePhotoFile } from '../../utils/profileValidation';
+import { isValidMoneyAmount } from '../../utils/moneyAmount';
 import { validateTrades } from '../../utils/professionalRegistration';
 import { getClipboardFiles, isImageFile, isTextEntryTarget, normalizePastedFile } from '../../utils/fileUpload';
 
@@ -331,12 +332,7 @@ export function OnboardingWizard({
       }
       if (isProfessional && visitCost.trim() === '') {
         nextErrors.visitCost = 'El costo de visita es obligatorio.';
-      } else if (
-        isProfessional &&
-        (!Number.isFinite(Number(visitCost)) ||
-          Number(visitCost) <= 0 ||
-          Math.round(Number(visitCost) * 100) !== Number(visitCost) * 100)
-      ) {
+      } else if (isProfessional && !isValidMoneyAmount(Number(visitCost))) {
         nextErrors.visitCost = 'Ingresá un costo de visita mayor a cero y con hasta dos decimales.';
       }
     }

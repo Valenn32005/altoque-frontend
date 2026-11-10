@@ -686,6 +686,7 @@ export function ProfessionalProfileEditForm({
           type="number"
           min="0.01"
           step="0.01"
+          required
           value={visitCost}
           onChange={(event) => setVisitCost(event.target.value)}
           placeholder="Ej. 15000"

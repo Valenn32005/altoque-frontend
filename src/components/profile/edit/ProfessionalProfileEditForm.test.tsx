@@ -247,11 +247,22 @@ describe('ProfessionalProfileEditForm', () => {
         <ProfessionalProfileEditForm hook={createMockHook({ updateProfile: updateProfileMock })} />
       </MemoryRouter>,
     );
-    const costField = screen.getByLabelText('Costo de visita');
+    const costField = screen.getByLabelText(/Costo de visita/);
     await user.clear(costField);
     await user.type(costField, typed);
     await user.click(screen.getByRole('button', { name: /Guardar cambios/i }));
     expect(updateProfileMock).toHaveBeenCalledWith(expect.objectContaining({ visit_cost: expected }));
+  });
+
+  it('marca el costo de visita como obligatorio con asterisco', () => {
+    render(
+      <MemoryRouter>
+        <ProfessionalProfileEditForm hook={createMockHook()} />
+      </MemoryRouter>,
+    );
+    const field = screen.getByLabelText(/Costo de visita/);
+    expect(field).toBeRequired();
+    expect(field.closest('div')?.querySelector('label span[aria-hidden="true"]')).toHaveTextContent('*');
   });
 
   it.each(['', '0', '-5', '10.001'])(
@@ -264,7 +275,7 @@ describe('ProfessionalProfileEditForm', () => {
           <ProfessionalProfileEditForm hook={createMockHook({ updateProfile: updateProfileMock })} />
         </MemoryRouter>,
       );
-      const costField = screen.getByLabelText('Costo de visita');
+      const costField = screen.getByLabelText(/Costo de visita/);
       await user.clear(costField);
       if (typed) await user.type(costField, typed);
       await user.click(screen.getByRole('button', { name: /Guardar cambios/i }));

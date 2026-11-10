@@ -417,6 +417,44 @@ describe('OnboardingWizard', () => {
   });
 });
 
+describe('OnboardingWizard - costo de visita obligatorio (profesional)', () => {
+  it('marca el costo de visita con asterisco y no deja continuar si está vacío', async () => {
+    const user = userEvent.setup();
+    render(
+      <OnboardingWizard
+        role="PROFESSIONAL"
+        bankAccount={LINKED_BANK_ACCOUNT}
+        profile={{
+          fullName: 'Mariano Rodríguez',
+          phone: null,
+          photoUrl: null,
+          visitCost: null,
+          tradeNames: [],
+          tradeCodes: [],
+        }}
+        isLoadingProfile={false}
+        loadError={null}
+        onRetryProfile={vi.fn()}
+        tradesState={PROFESSIONAL_TRADES}
+        isSubmitting={false}
+        submitError={null}
+        onSubmit={vi.fn(async () => true)}
+        onFinished={vi.fn()}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: /Acepto y continuar/i }));
+
+    const field = screen.getByLabelText(/Costo de visita/);
+    expect(field).toBeRequired();
+    expect(field.closest('div')?.querySelector('label span[aria-hidden="true"]')).toHaveTextContent('*');
+
+    await user.click(screen.getByRole('button', { name: /Continuar/i }));
+    expect(screen.getByText('El costo de visita es obligatorio.')).toBeInTheDocument();
+    expect(screen.getByText('Paso 2 de 6')).toBeInTheDocument();
+  });
+});
+
 describe('OnboardingWizard - paso de cuenta bancaria (profesional)', () => {
   it('sin cuenta vinculada pide los datos bancarios y los envía al finalizar', async () => {
     const user = userEvent.setup();

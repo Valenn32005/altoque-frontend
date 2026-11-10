@@ -28,6 +28,7 @@ import {
   validateSolicitudFiles,
 } from '../../utils/solicitudValidation';
 import { toMediaSrc } from '../../utils/mediaUrl';
+import { dedupeLocationSegments } from '../../utils/solicitudFormat';
 import {
   getClipboardFiles,
   isImageFile,
@@ -431,9 +432,11 @@ export function SolicitudForm({
         : 'GEOCODED'
       : null;
     const servicePublicLocation = selectedCandidate
-      ? [selectedCandidate.locality, selectedCandidate.province]
-          .filter((value): value is string => Boolean(value && value.trim()))
-          .join(', ') || selectedCandidate.address
+      ? dedupeLocationSegments(
+          [selectedCandidate.locality, selectedCandidate.province]
+            .filter((value): value is string => Boolean(value && value.trim()))
+            .join(', '),
+        ) || selectedCandidate.address
       : null;
 
     await onSubmit({

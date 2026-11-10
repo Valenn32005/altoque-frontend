@@ -10,6 +10,7 @@ import { SolicitudListSkeleton } from '../components/solicitudes/SolicitudListSk
 import { SolicitudOutOfRangeState } from '../components/solicitudes/SolicitudOutOfRangeState';
 import { SolicitudPagination } from '../components/solicitudes/SolicitudPagination';
 import { SolicitudZoneEmptyState } from '../components/solicitudes/SolicitudZoneEmptyState';
+import { useMyQuotationRequestIds } from '../hooks/useMyQuotationRequestIds';
 import { useProfessionalSolicitudes } from '../hooks/useProfessionalSolicitudes';
 import { useMyProfessionalProfile } from '../hooks/useMyProfessionalProfile';
 import { useSubmitQuotation } from '../hooks/useSubmitQuotation';
@@ -50,7 +51,12 @@ export function ProfessionalSolicitudesPage() {
   const [minClientRating, setMinClientRating] = useState('');
   const [quotingRequest, setQuotingRequest] =
     useState<ProfessionalServiceRequestSummary | null>(null);
-  const [quotationFeedback, setQuotationFeedback] = useState<string | null>(null);
+  const quotingRequestRef = useRef<ProfessionalServiceRequestSummary | null>(
+    null
+  );
+  const [quotationFeedback, setQuotationFeedback] = useState<string | null>(
+    null
+  );
   const {
     status: submitStatus,
     error: submitError,
@@ -58,9 +64,10 @@ export function ProfessionalSolicitudesPage() {
     submit: submitQuotation,
     reset: resetQuotationSubmit,
   } = useSubmitQuotation();
+  const { sentRequestIds, markSent } = useMyQuotationRequestIds();
 
   const [scenario, setScenario] = useState<ProfessionalSolicitudMockScenario>(
-    getProfessionalSolicitudMockScenario,
+    getProfessionalSolicitudMockScenario
   );
   const headingRef = useRef<HTMLHeadingElement>(null);
   const lastFocusedPageRef = useRef<number | null>(null);
@@ -84,16 +91,17 @@ export function ProfessionalSolicitudesPage() {
       setScenario(nextScenario);
       refetch();
     },
-    [refetch],
+    [refetch]
   );
 
   const handleOpenQuotation = useCallback(
     (solicitud: ProfessionalServiceRequestSummary): void => {
       resetQuotationSubmit();
       setQuotationFeedback(null);
+      quotingRequestRef.current = solicitud;
       setQuotingRequest(solicitud);
     },
-    [resetQuotationSubmit],
+    [resetQuotationSubmit]
   );
 
   const handleSubmitQuotation = useCallback(
@@ -103,17 +111,19 @@ export function ProfessionalSolicitudesPage() {
       }
       void submitQuotation(quotingRequest.id, payload);
     },
-    [quotingRequest, submitQuotation],
+    [quotingRequest, submitQuotation]
   );
 
   useEffect(() => {
     if (submitStatus !== 'success' || createdQuotation === null) {
       return;
     }
+    markSent(createdQuotation.serviceRequestId);
+    quotingRequestRef.current = null;
     setQuotingRequest(null);
     setQuotationFeedback('Cotización enviada correctamente.');
     refetch();
-  }, [createdQuotation, refetch, submitStatus]);
+  }, [createdQuotation, markSent, refetch, submitStatus]);
 
   useEffect(() => {
     if (submitStatus !== 'error' || submitError === null) {
@@ -121,13 +131,22 @@ export function ProfessionalSolicitudesPage() {
     }
 
     if (submitError.code === 'DUPLICATE') {
+      const duplicatedId = quotingRequestRef.current?.id;
+      if (duplicatedId !== undefined) {
+        markSent(duplicatedId);
+      }
+      quotingRequestRef.current = null;
       setQuotingRequest(null);
       setQuotationFeedback('Ya enviaste una cotización para esta solicitud.');
       refetch();
       return;
     }
 
-    if (submitError.code === 'NOT_QUOTABLE' || submitError.code === 'NOT_FOUND') {
+    if (
+      submitError.code === 'NOT_QUOTABLE' ||
+      submitError.code === 'NOT_FOUND'
+    ) {
+      quotingRequestRef.current = null;
       setQuotingRequest(null);
       setQuotationFeedback(submitError.message);
       refetch();
@@ -182,13 +201,15 @@ export function ProfessionalSolicitudesPage() {
           applyFilters({
             tradeCodes: selectedTradeCodes,
             ...(maxDistanceKm ? { maxDistanceKm: Number(maxDistanceKm) } : {}),
-            ...(minClientRating ? { minClientRating: Number(minClientRating) } : {}),
+            ...(minClientRating
+              ? { minClientRating: Number(minClientRating) }
+              : {}),
           });
         }}
       >
         <TradeFilterDropdown
           trades={(profile?.trades ?? []).flatMap((trade) =>
-            trade.code ? [{ code: trade.code, name: trade.name }] : [],
+            trade.code ? [{ code: trade.code, name: trade.name }] : []
           )}
           selectedCodes={selectedTradeCodes}
           loading={!profile}
@@ -196,7 +217,7 @@ export function ProfessionalSolicitudesPage() {
             setSelectedTradeCodes((current) =>
               current.includes(code)
                 ? current.filter((selected) => selected !== code)
-                : [...current, code],
+                : [...current, code]
             )
           }
           onClear={() => setSelectedTradeCodes([])}
@@ -209,20 +230,46 @@ export function ProfessionalSolicitudesPage() {
             min={0}
             max={100}
             step={5}
-            onChange={(value) => setMaxDistanceKm(value > 0 ? String(value) : '')}
+            onChange={(value) =>
+              setMaxDistanceKm(value > 0 ? String(value) : '')
+            }
             helperText="0 km = sin límite adicional"
           />
         </div>
         <label className="space-y-1 text-sm font-semibold">
           Calificación mínima del cliente
-          <select value={minClientRating} onChange={(event) => setMinClientRating(event.target.value)} className="block w-full rounded border p-2 font-normal">
+          <select
+            value={minClientRating}
+            onChange={(event) => setMinClientRating(event.target.value)}
+            className="block w-full rounded border p-2 font-normal"
+          >
             <option value="">Cualquiera</option>
-            {[1, 2, 3, 4, 5].map((rating) => <option key={rating} value={rating}>{rating} estrellas</option>)}
+            {[1, 2, 3, 4, 5].map((rating) => (
+              <option key={rating} value={rating}>
+                {rating} estrellas
+              </option>
+            ))}
           </select>
         </label>
         <div className="flex items-end gap-2">
-          <button type="submit" className="rounded bg-brand-blue px-4 py-2 text-sm font-semibold text-white">Aplicar</button>
-          <button type="button" onClick={() => { setSelectedTradeCodes([]); setMaxDistanceKm(''); setMinClientRating(''); clearFilters(); }} className="rounded border px-4 py-2 text-sm">Limpiar</button>
+          <button
+            type="submit"
+            className="rounded bg-brand-blue px-4 py-2 text-sm font-semibold text-white"
+          >
+            Aplicar
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedTradeCodes([]);
+              setMaxDistanceKm('');
+              setMinClientRating('');
+              clearFilters();
+            }}
+            className="rounded border px-4 py-2 text-sm"
+          >
+            Limpiar
+          </button>
         </div>
       </form>
 
@@ -258,7 +305,12 @@ export function ProfessionalSolicitudesPage() {
                   <li key={solicitud.id}>
                     <ProfessionalSolicitudCard
                       solicitud={solicitud}
-                      onQuote={handleOpenQuotation}
+                      hasSentQuotation={sentRequestIds.has(solicitud.id)}
+                      onQuote={
+                        sentRequestIds.has(solicitud.id)
+                          ? undefined
+                          : handleOpenQuotation
+                      }
                     />
                   </li>
                 ))}
@@ -290,6 +342,7 @@ export function ProfessionalSolicitudesPage() {
           }
           onCancel={() => {
             resetQuotationSubmit();
+            quotingRequestRef.current = null;
             setQuotingRequest(null);
           }}
           onSubmit={handleSubmitQuotation}

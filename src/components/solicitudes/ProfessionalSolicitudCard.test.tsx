@@ -20,14 +20,14 @@ const baseSolicitud: ProfessionalServiceRequestSummary = {
 };
 
 function renderCard(
-  overrides: Partial<ProfessionalServiceRequestSummary> = {},
+  overrides: Partial<ProfessionalServiceRequestSummary> = {}
 ) {
   return render(
     <MemoryRouter>
       <ProfessionalSolicitudCard
         solicitud={{ ...baseSolicitud, ...overrides }}
       />
-    </MemoryRouter>,
+    </MemoryRouter>
   );
 }
 
@@ -37,20 +37,20 @@ describe('ProfessionalSolicitudCard', () => {
 
     expect(screen.getByText('Plomería')).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'Arreglo de pérdida de agua' }),
+      screen.getByRole('heading', { name: 'Arreglo de pérdida de agua' })
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        'Se rompió una cañería debajo de la pileta de la cocina y pierde agua constantemente.',
-      ),
+        'Se rompió una cañería debajo de la pileta de la cocina y pierde agua constantemente.'
+      )
     ).toBeInTheDocument();
     expect(screen.getByText('Caballito')).toBeInTheDocument();
     expect(screen.getByText('A 2,4 km')).toBeInTheDocument();
     expect(
-      screen.getByText(formatSolicitudDate(baseSolicitud.createdAt)),
+      screen.getByText(formatSolicitudDate(baseSolicitud.createdAt))
     ).toBeInTheDocument();
     expect(screen.getByTestId('solicitud-status-badge')).toHaveTextContent(
-      'Abierta',
+      'Abierta'
     );
   });
 
@@ -77,7 +77,7 @@ describe('ProfessionalSolicitudCard', () => {
     renderCard({ status: 'IN_QUOTATION' });
 
     expect(screen.getByTestId('solicitud-status-badge')).toHaveTextContent(
-      'En cotización',
+      'En cotización'
     );
   });
 
@@ -98,7 +98,7 @@ describe('ProfessionalSolicitudCard', () => {
     expect(screen.getByText('Distancia no disponible')).toBeInTheDocument();
     expect(screen.getByText('Fecha no disponible')).toBeInTheDocument();
     expect(
-      screen.getByRole('link', { name: 'Ver detalle de Sin título' }),
+      screen.getByRole('link', { name: 'Ver detalle de Sin título' })
     ).toBeInTheDocument();
   });
 
@@ -109,7 +109,7 @@ describe('ProfessionalSolicitudCard', () => {
     expect(screen.queryByText(/contacto/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/precio/i)).not.toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: /cotizar/i }),
+      screen.queryByRole('button', { name: /cotizar/i })
     ).not.toBeInTheDocument();
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
   });
@@ -118,14 +118,17 @@ describe('ProfessionalSolicitudCard', () => {
     const onQuote = vi.fn();
     render(
       <MemoryRouter>
-        <ProfessionalSolicitudCard solicitud={baseSolicitud} onQuote={onQuote} />
-      </MemoryRouter>,
+        <ProfessionalSolicitudCard
+          solicitud={baseSolicitud}
+          onQuote={onQuote}
+        />
+      </MemoryRouter>
     );
 
     fireEvent.click(
       screen.getByRole('button', {
         name: 'Enviar cotización para Arreglo de pérdida de agua',
-      }),
+      })
     );
 
     expect(onQuote).toHaveBeenCalledWith(baseSolicitud);
@@ -135,7 +138,7 @@ describe('ProfessionalSolicitudCard', () => {
     renderCard({ isUrgent: true });
 
     expect(screen.getByTestId('solicitud-urgent-badge')).toHaveTextContent(
-      'Urgente',
+      'Urgente'
     );
   });
 
@@ -143,7 +146,37 @@ describe('ProfessionalSolicitudCard', () => {
     renderCard({ isUrgent: false });
 
     expect(
-      screen.queryByTestId('solicitud-urgent-badge'),
+      screen.queryByTestId('solicitud-urgent-badge')
     ).not.toBeInTheDocument();
+  });
+
+  describe('cotización ya enviada (anti-duplicado US-4B)', () => {
+    it('reemplaza el botón Cotizar por el badge Cotización enviada', () => {
+      render(
+        <MemoryRouter>
+          <ProfessionalSolicitudCard
+            solicitud={baseSolicitud}
+            onQuote={vi.fn()}
+            hasSentQuotation
+          />
+        </MemoryRouter>
+      );
+
+      const badge = screen.getByTestId('quotation-sent-badge');
+      expect(badge).toHaveTextContent('Cotización enviada');
+      expect(
+        screen.queryByRole('button', {
+          name: 'Enviar cotización para Arreglo de pérdida de agua',
+        })
+      ).not.toBeInTheDocument();
+    });
+
+    it('no muestra el badge cuando aún no hay cotización enviada', () => {
+      renderCard();
+
+      expect(
+        screen.queryByTestId('quotation-sent-badge')
+      ).not.toBeInTheDocument();
+    });
   });
 });

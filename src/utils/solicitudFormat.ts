@@ -76,8 +76,38 @@ export function getSolicitudTradeName(tradeName: string | null): string {
     : tradeName;
 }
 
+/**
+ * Normaliza una zona compuesta por segmentos separados por coma y elimina
+ * repeticiones (por ejemplo CABA como localidad y provincia a la vez).
+ */
+export function dedupeLocationSegments(value: string): string {
+  const segments: string[] = [];
+  const seen = new Set<string>();
+
+  for (const rawSegment of value.split(',')) {
+    const segment = rawSegment.trim().replace(/\s+/g, ' ');
+    if (segment.length === 0) {
+      continue;
+    }
+
+    const key = segment.toLowerCase();
+    if (seen.has(key)) {
+      continue;
+    }
+
+    seen.add(key);
+    segments.push(segment);
+  }
+
+  return segments.join(', ');
+}
+
 export function getSolicitudLocation(serviceLocation: string): string {
-  return isBlank(serviceLocation) ? 'Zona no especificada' : serviceLocation;
+  if (isBlank(serviceLocation)) {
+    return 'Zona no especificada';
+  }
+
+  return dedupeLocationSegments(serviceLocation) || 'Zona no especificada';
 }
 
 export function getSolicitudAvailability(availability: string): string {

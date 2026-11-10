@@ -31,14 +31,18 @@ vi.mock('../services/professionalSolicitudService', () => ({
 vi.mock('../services/quotationService', () => ({
   quotationService: {
     listMyQuotations: vi.fn(),
+    getMyQuotationForRequest: vi.fn(),
   },
 }));
 
 const mockedGetById = vi.mocked(professionalSolicitudService.getById);
 const mockedListMyQuotations = vi.mocked(quotationService.listMyQuotations);
+const mockedGetMyQuotationForRequest = vi.mocked(
+  quotationService.getMyQuotationForRequest
+);
 
 function quotationPage(
-  content: readonly ProfessionalQuotationSummary[],
+  content: readonly ProfessionalQuotationSummary[]
 ): PagedProfessionalQuotationSummary {
   return {
     content,
@@ -53,7 +57,7 @@ function quotationPage(
 
 function acceptedQuotation(
   serviceRequestId: number,
-  serviceRequestStatus: string,
+  serviceRequestStatus: string
 ): ProfessionalQuotationSummary {
   return {
     id: 900 + serviceRequestId,
@@ -92,7 +96,7 @@ function createDeferred<T>(): Deferred<T> {
 
 function createDetail(
   id: number,
-  overrides: Partial<ProfessionalServiceRequestDetail> = {},
+  overrides: Partial<ProfessionalServiceRequestDetail> = {}
 ): ProfessionalServiceRequestDetail {
   return {
     id,
@@ -122,7 +126,7 @@ function apiError(
     | 'NETWORK_ERROR'
     | 'SERVER_ERROR'
     | 'UNKNOWN',
-  statusCode?: number,
+  statusCode?: number
 ): ProfessionalSolicitudApiError {
   return new ProfessionalSolicitudApiError(message, code, statusCode);
 }
@@ -131,6 +135,7 @@ describe('useProfessionalSolicitudDetail', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockedListMyQuotations.mockResolvedValue(quotationPage([]));
+    mockedGetMyQuotationForRequest.mockResolvedValue(null);
   });
 
   it('carga la solicitud y expone el estado loading', async () => {
@@ -174,7 +179,7 @@ describe('useProfessionalSolicitudDetail', () => {
 
   it('un 404 pasa a not-found con el mensaje fijo y sin reintento', async () => {
     mockedGetById.mockRejectedValueOnce(
-      apiError('No existe', 'NOT_FOUND', 404),
+      apiError('No existe', 'NOT_FOUND', 404)
     );
 
     const { result } = renderHook(() => useProfessionalSolicitudDetail(7));
@@ -197,10 +202,10 @@ describe('useProfessionalSolicitudDetail', () => {
 
   it('un 404 con cotización aceptada de un trabajo HIRED pasa a active-work', async () => {
     mockedGetById.mockRejectedValueOnce(
-      apiError('No disponible', 'NOT_FOUND', 404),
+      apiError('No disponible', 'NOT_FOUND', 404)
     );
     mockedListMyQuotations.mockResolvedValueOnce(
-      quotationPage([acceptedQuotation(7, 'HIRED')]),
+      quotationPage([acceptedQuotation(7, 'HIRED')])
     );
 
     const { result } = renderHook(() => useProfessionalSolicitudDetail(7));
@@ -220,10 +225,10 @@ describe('useProfessionalSolicitudDetail', () => {
 
   it('un 403 con trabajo IN_PROGRESS también pasa a active-work', async () => {
     mockedGetById.mockRejectedValueOnce(
-      apiError('Prohibido', 'FORBIDDEN', 403),
+      apiError('Prohibido', 'FORBIDDEN', 403)
     );
     mockedListMyQuotations.mockResolvedValueOnce(
-      quotationPage([acceptedQuotation(7, 'IN_PROGRESS')]),
+      quotationPage([acceptedQuotation(7, 'IN_PROGRESS')])
     );
 
     const { result } = renderHook(() => useProfessionalSolicitudDetail(7));
@@ -238,10 +243,10 @@ describe('useProfessionalSolicitudDetail', () => {
 
   it('un 404 sin trabajo activo asociado se mantiene en not-found', async () => {
     mockedGetById.mockRejectedValueOnce(
-      apiError('No existe', 'NOT_FOUND', 404),
+      apiError('No existe', 'NOT_FOUND', 404)
     );
     mockedListMyQuotations.mockResolvedValueOnce(
-      quotationPage([acceptedQuotation(99, 'HIRED')]),
+      quotationPage([acceptedQuotation(99, 'HIRED')])
     );
 
     const { result } = renderHook(() => useProfessionalSolicitudDetail(7));
@@ -259,7 +264,7 @@ describe('useProfessionalSolicitudDetail', () => {
 
     const { result, rerender } = renderHook(
       ({ id }: { id: number | null }) => useProfessionalSolicitudDetail(id),
-      { initialProps: { id: 7 } },
+      { initialProps: { id: 7 } }
     );
 
     await act(async () => {
@@ -318,8 +323,8 @@ describe('useProfessionalSolicitudDetail', () => {
           'No se pudo conectar con el servidor.',
           'NETWORK_ERROR',
           undefined,
-          true,
-        ),
+          true
+        )
       )
       .mockResolvedValueOnce(createDetail(7));
 
@@ -343,21 +348,24 @@ describe('useProfessionalSolicitudDetail', () => {
     ['VALIDATION_ERROR', 400],
     ['FORBIDDEN', 403],
     ['COVERAGE_NOT_CONFIGURED', 409],
-  ] as const)('%s (%i) pasa a error con su mensaje', async (code, statusCode) => {
-    mockedGetById.mockRejectedValueOnce(
-      apiError(`Mensaje ${code}`, code, statusCode),
-    );
+  ] as const)(
+    '%s (%i) pasa a error con su mensaje',
+    async (code, statusCode) => {
+      mockedGetById.mockRejectedValueOnce(
+        apiError(`Mensaje ${code}`, code, statusCode)
+      );
 
-    const { result } = renderHook(() => useProfessionalSolicitudDetail(7));
+      const { result } = renderHook(() => useProfessionalSolicitudDetail(7));
 
-    await waitFor(() => {
-      expect(result.current.status).toBe('error');
-    });
+      await waitFor(() => {
+        expect(result.current.status).toBe('error');
+      });
 
-    expect(result.current.error?.code).toBe(code);
-    expect(result.current.error?.message).toBe(`Mensaje ${code}`);
-    expect(result.current.solicitud).toBeNull();
-  });
+      expect(result.current.error?.code).toBe(code);
+      expect(result.current.error?.message).toBe(`Mensaje ${code}`);
+      expect(result.current.solicitud).toBeNull();
+    }
+  );
 
   it('retry no hace nada en success', async () => {
     mockedGetById.mockResolvedValue(createDetail(7));
@@ -384,7 +392,7 @@ describe('useProfessionalSolicitudDetail', () => {
 
     const { result, rerender } = renderHook(
       ({ id }: { id: number | null }) => useProfessionalSolicitudDetail(id),
-      { initialProps: { id: 7 } },
+      { initialProps: { id: 7 } }
     );
 
     rerender({ id: 8 });
@@ -415,7 +423,7 @@ describe('useProfessionalSolicitudDetail', () => {
 
     const { result, rerender } = renderHook(
       ({ id }: { id: number | null }) => useProfessionalSolicitudDetail(id),
-      { initialProps: { id: 7 } as { id: number | null } },
+      { initialProps: { id: 7 } as { id: number | null } }
     );
 
     rerender({ id: null });
@@ -464,5 +472,95 @@ describe('useProfessionalSolicitudDetail', () => {
 
     expect(result.current.solicitud?.id).toBe(7);
     expect(result.current.error).toBeNull();
+  });
+
+  describe('anti-duplicado: cotización propia previa (US-4B)', () => {
+    it('enriquece el detalle con la cotización SENT propia cuando el backend no la informa', async () => {
+      mockedGetById.mockResolvedValue(createDetail(7));
+      mockedGetMyQuotationForRequest.mockResolvedValue({
+        id: 901,
+        amount: 23500,
+        estimatedMinutes: 75,
+        distanceKm: 3.1,
+        status: 'SENT',
+        createdAt: '2026-11-01T12:00:00Z',
+      });
+
+      const { result } = renderHook(() => useProfessionalSolicitudDetail(7));
+
+      await waitFor(() => {
+        expect(result.current.status).toBe('success');
+      });
+
+      expect(mockedGetMyQuotationForRequest).toHaveBeenCalledWith(7);
+      expect(result.current.solicitud?.hasQuotation).toBe(true);
+      expect(result.current.solicitud?.myQuotation?.id).toBe(901);
+      expect(result.current.solicitud?.myQuotation?.amount).toBe(23500);
+    });
+
+    it('mantiene el detalle original cuando no hay cotización SENT propia', async () => {
+      mockedGetById.mockResolvedValue(createDetail(7));
+      mockedGetMyQuotationForRequest.mockResolvedValue(null);
+
+      const { result } = renderHook(() => useProfessionalSolicitudDetail(7));
+
+      await waitFor(() => {
+        expect(result.current.status).toBe('success');
+      });
+
+      expect(result.current.solicitud).toEqual(createDetail(7));
+    });
+
+    it('no consulta el fallback cuando el backend ya informa hasQuotation', async () => {
+      mockedGetById.mockResolvedValue(createDetail(7, { hasQuotation: true }));
+
+      const { result } = renderHook(() => useProfessionalSolicitudDetail(7));
+
+      await waitFor(() => {
+        expect(result.current.status).toBe('success');
+      });
+
+      expect(mockedGetMyQuotationForRequest).not.toHaveBeenCalled();
+      expect(result.current.solicitud?.hasQuotation).toBe(true);
+    });
+
+    it('no consulta el fallback cuando el backend ya informa myQuotation', async () => {
+      mockedGetById.mockResolvedValue(
+        createDetail(7, {
+          myQuotation: {
+            id: 901,
+            amount: 23500,
+            estimatedMinutes: 75,
+            status: 'ACCEPTED',
+            createdAt: '2026-11-01T12:00:00Z',
+          },
+        })
+      );
+
+      const { result } = renderHook(() => useProfessionalSolicitudDetail(7));
+
+      await waitFor(() => {
+        expect(result.current.status).toBe('success');
+      });
+
+      expect(mockedGetMyQuotationForRequest).not.toHaveBeenCalled();
+      expect(result.current.solicitud?.myQuotation?.status).toBe('ACCEPTED');
+    });
+
+    it('tolera errores del fallback anti-duplicado', async () => {
+      mockedGetById.mockResolvedValue(createDetail(7));
+      mockedGetMyQuotationForRequest.mockRejectedValue(
+        new Error('No se pudo conectar con el servidor.')
+      );
+
+      const { result } = renderHook(() => useProfessionalSolicitudDetail(7));
+
+      await waitFor(() => {
+        expect(result.current.status).toBe('success');
+      });
+
+      expect(result.current.solicitud?.hasQuotation).toBeUndefined();
+      expect(result.current.solicitud?.id).toBe(7);
+    });
   });
 });

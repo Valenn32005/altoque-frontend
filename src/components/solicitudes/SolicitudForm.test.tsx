@@ -28,6 +28,16 @@ const MOCKED_CANDIDATE: AddressCandidateDTO = {
   longitude: -57.9529,
 };
 
+const CABA_CANDIDATE: AddressCandidateDTO = {
+  address: 'AV PASEO COLON 100, Ciudad Autónoma de Buenos Aires',
+  street: 'AV PASEO COLON',
+  streetNumber: 100,
+  locality: 'Ciudad Autónoma de Buenos Aires',
+  province: 'Ciudad Autónoma de Buenos Aires',
+  latitude: -34.6177,
+  longitude: -58.3712,
+};
+
 beforeEach(() => {
   mockedSearch.mockResolvedValue([MOCKED_CANDIDATE]);
 });
@@ -93,6 +103,7 @@ function renderForm(onSubmit: (values: SolicitudFormValues) => Promise<void>) {
 /** Escribe en el autocompletado, dispara la búsqueda y elige el candidato. */
 async function fillAddressViaAutocomplete(
   user: ReturnType<typeof userEvent.setup>,
+  candidate: AddressCandidateDTO = MOCKED_CANDIDATE,
 ) {
   const addressInput = screen.getByLabelText(/^Ubicación del servicio/);
   await user.type(addressInput, 'Av Siempreviva 742');
@@ -108,7 +119,7 @@ async function fillAddressViaAutocomplete(
   fireEvent.mouseDown(option);
 
   expect(screen.getByLabelText(/^Ubicación del servicio/)).toHaveValue(
-    MOCKED_CANDIDATE.address,
+    candidate.address,
   );
 }
 
@@ -118,13 +129,16 @@ async function fillPreferredSchedule(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByLabelText('Tarde (12 a 17)'));
 }
 
-async function fillRequiredFields(user: ReturnType<typeof userEvent.setup>) {
+async function fillRequiredFields(
+  user: ReturnType<typeof userEvent.setup>,
+  candidate: AddressCandidateDTO = MOCKED_CANDIDATE,
+) {
   await user.type(screen.getByLabelText(/^Título/), 'Reparación canilla');
   await user.type(
     screen.getByLabelText(/Descripción del problema/),
     'Pérdida de agua continua en la bacha',
   );
-  await fillAddressViaAutocomplete(user);
+  await fillAddressViaAutocomplete(user, candidate);
   await fillPreferredSchedule(user);
 }
 
@@ -163,6 +177,26 @@ describe('SolicitudForm — ubicación estructurada y disponibilidad (US 4B)', (
         preferredTimeSlots: ['AFTERNOON'],
       }),
     );
+  });
+
+  it('no duplica la zona cuando localidad y provincia son iguales', async () => {
+    installGeolocation((_success, error) => error?.(positionError(1)));
+    mockedSearch.mockResolvedValueOnce([CABA_CANDIDATE]);
+    const user = userEvent.setup();
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+
+    renderForm(onSubmit);
+
+    await fillRequiredFields(user, CABA_CANDIDATE);
+    await user.click(screen.getByRole('button', { name: 'Publicar solicitud' }));
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          servicePublicLocation: 'Ciudad Autónoma de Buenos Aires',
+        }),
+      );
+    });
   });
 
   it('no permite publicar con una ubicación escrita a mano sin elegir una sugerencia', async () => {

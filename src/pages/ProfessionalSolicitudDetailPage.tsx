@@ -428,20 +428,6 @@ export function ProfessionalSolicitudDetailPage() {
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-brand-muted">Zona</dt>
-                <dd className="text-brand-ink">
-                  {getSolicitudLocation(solicitud.serviceLocation)}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs font-medium text-brand-muted">
-                  Disponibilidad
-                </dt>
-                <dd className="text-brand-ink">
-                  {formatClientAvailability(solicitud)}
-                </dd>
-              </div>
-              <div>
                 <dt className="text-xs font-medium text-brand-muted">
                   Distancia
                 </dt>
@@ -515,14 +501,14 @@ export function ProfessionalSolicitudDetailPage() {
           </section>
 
           <section
-            aria-labelledby="solicitud-ubicacion"
+            aria-labelledby="solicitud-horarios-zona"
             className="rounded-card border border-brand-line bg-white p-6 shadow-sm"
           >
             <h2
-              id="solicitud-ubicacion"
+              id="solicitud-horarios-zona"
               className="font-heading text-lg font-bold text-brand-ink"
             >
-              Ubicación y disponibilidad
+              Horarios y zona
             </h2>
             <dl className="mt-2 grid gap-2 text-sm sm:grid-cols-2">
               <div>

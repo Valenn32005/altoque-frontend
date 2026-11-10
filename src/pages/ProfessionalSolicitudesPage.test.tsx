@@ -1,10 +1,16 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthProvider } from '../context/AuthContext';
 import { SESSION_STORAGE_KEY } from '../services/apiClient';
 import { useProfessionalSolicitudes } from '../hooks/useProfessionalSolicitudes';
 import type { UseProfessionalSolicitudesResult } from '../hooks/useProfessionalSolicitudes';
+import { quotationService } from '../services/quotationService';
+import { QuotationApiError } from '../types/quotation';
+import type {
+  PagedProfessionalQuotationSummary,
+  ProfessionalQuotationSummary,
+} from '../types/quotation';
 import type {
   ProfessionalServiceRequestSummary,
   ProfessionalSolicitudUiError,
@@ -19,13 +25,68 @@ vi.mock('../hooks/useProfessionalSolicitudes', () => ({
   useProfessionalSolicitudes: vi.fn(),
 }));
 
-const mockedUseProfessionalSolicitudes = vi.mocked(
-  useProfessionalSolicitudes,
-);
+vi.mock('../services/quotationService', () => ({
+  quotationService: {
+    listMyQuotations: vi.fn(() =>
+      Promise.resolve({
+        content: [],
+        page: 0,
+        size: 100,
+        totalElements: 0,
+        totalPages: 0,
+        isLast: true,
+        hasNext: false,
+      })
+    ),
+    submit: vi.fn(),
+  },
+}));
+
+const mockedUseProfessionalSolicitudes = vi.mocked(useProfessionalSolicitudes);
+
+const emptyQuotationPage: PagedProfessionalQuotationSummary = {
+  content: [],
+  page: 0,
+  size: 100,
+  totalElements: 0,
+  totalPages: 0,
+  isLast: true,
+  hasNext: false,
+};
+
+function sentQuotationPage(
+  serviceRequestId: number
+): PagedProfessionalQuotationSummary {
+  const summary: ProfessionalQuotationSummary = {
+    id: 321,
+    amount: 12000,
+    estimatedMinutes: 90,
+    status: 'SENT',
+    createdAt: '2026-11-01T12:00:00Z',
+    serviceRequest: {
+      id: serviceRequestId,
+      title: `Solicitud ${serviceRequestId}`,
+      status: 'OPEN',
+    },
+    client: {
+      id: 12,
+      fullName: 'Cliente',
+    },
+  };
+  return {
+    ...emptyQuotationPage,
+    content: [summary],
+    totalElements: 1,
+    totalPages: 1,
+  };
+}
+
+const mockedListMyQuotations = vi.mocked(quotationService.listMyQuotations);
+const mockedQuotationSubmit = vi.mocked(quotationService.submit);
 
 function createRequest(
   id: number,
-  overrides: Partial<ProfessionalServiceRequestSummary> = {},
+  overrides: Partial<ProfessionalServiceRequestSummary> = {}
 ): ProfessionalServiceRequestSummary {
   return {
     id,
@@ -42,7 +103,7 @@ function createRequest(
 }
 
 function createHookResult(
-  overrides: Partial<UseProfessionalSolicitudesResult> = {},
+  overrides: Partial<UseProfessionalSolicitudesResult> = {}
 ): UseProfessionalSolicitudesResult {
   return {
     status: 'success',
@@ -70,7 +131,7 @@ function renderPage() {
       <AuthProvider>
         <ProfessionalSolicitudesPage />
       </AuthProvider>
-    </MemoryRouter>,
+    </MemoryRouter>
   );
 }
 
@@ -89,27 +150,27 @@ describe('ProfessionalSolicitudesPage', () => {
         role: 'PROFESSIONAL',
         token: 'jwt-token-456',
         authenticatedAt: Date.now(),
-      }),
+      })
     );
   });
 
   it('muestra el título, el subtítulo y el esqueleto en loading', () => {
     mockedUseProfessionalSolicitudes.mockReturnValue(
-      createHookResult({ status: 'loading', isLoading: true }),
+      createHookResult({ status: 'loading', isLoading: true })
     );
 
     renderPage();
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Solicitudes en tu zona' }),
+      screen.getByRole('heading', { level: 1, name: 'Solicitudes en tu zona' })
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        'Solicitudes activas que coinciden con tus oficios y tu radio de cobertura.',
-      ),
+        'Solicitudes activas que coinciden con tus oficios y tu radio de cobertura.'
+      )
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('status', { name: 'Cargando solicitudes' }),
+      screen.getByRole('status', { name: 'Cargando solicitudes' })
     ).toBeInTheDocument();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
@@ -118,30 +179,38 @@ describe('ProfessionalSolicitudesPage', () => {
     const applyFilters = vi.fn();
     const clearFilters = vi.fn();
     mockedUseProfessionalSolicitudes.mockReturnValue(
-      createHookResult({ applyFilters, clearFilters }),
+      createHookResult({ applyFilters, clearFilters })
     );
     renderPage();
-    fireEvent.change(screen.getByLabelText('Cercanía máxima (km)'), { target: { value: '20' } });
-    fireEvent.change(screen.getByLabelText('Calificación mínima del cliente'), { target: { value: '4' } });
+    fireEvent.change(screen.getByLabelText('Cercanía máxima (km)'), {
+      target: { value: '20' },
+    });
+    fireEvent.change(screen.getByLabelText('Calificación mínima del cliente'), {
+      target: { value: '4' },
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Aplicar' }));
-    expect(applyFilters).toHaveBeenCalledWith({ tradeCodes: [], maxDistanceKm: 20, minClientRating: 4 });
+    expect(applyFilters).toHaveBeenCalledWith({
+      tradeCodes: [],
+      maxDistanceKm: 20,
+      minClientRating: 4,
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Limpiar' }));
     expect(clearFilters).toHaveBeenCalledTimes(1);
   });
 
   it('muestra el vacío de zona sin total cuando no hay elementos', () => {
     mockedUseProfessionalSolicitudes.mockReturnValue(
-      createHookResult({ totalElements: 0, totalPages: 0 }),
+      createHookResult({ totalElements: 0, totalPages: 0 })
     );
 
     renderPage();
 
     expect(
-      screen.getByText('Por ahora no hay solicitudes en tu zona'),
+      screen.getByText('Por ahora no hay solicitudes en tu zona')
     ).toBeInTheDocument();
     expect(screen.queryByText(/0 solicitudes/)).not.toBeInTheDocument();
     expect(
-      screen.queryByRole('navigation', { name: 'Paginación de solicitudes' }),
+      screen.queryByRole('navigation', { name: 'Paginación de solicitudes' })
     ).not.toBeInTheDocument();
   });
 
@@ -154,21 +223,21 @@ describe('ProfessionalSolicitudesPage', () => {
         totalPages: 2,
         hasNext: false,
         goToFirstPage,
-      }),
+      })
     );
 
     renderPage();
 
     expect(
-      screen.getByText('No hay resultados en esta página'),
+      screen.getByText('No hay resultados en esta página')
     ).toBeInTheDocument();
     expect(screen.getByText('25 solicitudes')).toBeInTheDocument();
     expect(
-      screen.queryByRole('navigation', { name: 'Paginación de solicitudes' }),
+      screen.queryByRole('navigation', { name: 'Paginación de solicitudes' })
     ).not.toBeInTheDocument();
 
     fireEvent.click(
-      screen.getByRole('button', { name: 'Ir a la primera página' }),
+      screen.getByRole('button', { name: 'Ir a la primera página' })
     );
 
     expect(goToFirstPage).toHaveBeenCalledTimes(1);
@@ -182,13 +251,13 @@ describe('ProfessionalSolicitudesPage', () => {
       statusCode: 500,
     };
     mockedUseProfessionalSolicitudes.mockReturnValue(
-      createHookResult({ status: 'error', error, retry }),
+      createHookResult({ status: 'error', error, retry })
     );
 
     renderPage();
 
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'Ocurrió un error en el servidor.',
+      'Ocurrió un error en el servidor.'
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
@@ -201,21 +270,24 @@ describe('ProfessionalSolicitudesPage', () => {
       createHookResult({
         requests: [
           createRequest(1, { title: 'Pérdida de agua' }),
-          createRequest(2, { title: 'Cambio de térmica', status: 'IN_QUOTATION' }),
+          createRequest(2, {
+            title: 'Cambio de térmica',
+            status: 'IN_QUOTATION',
+          }),
         ],
         totalElements: 2,
         totalPages: 1,
         hasNext: false,
-      }),
+      })
     );
 
     renderPage();
 
     expect(
-      screen.getByRole('heading', { name: 'Pérdida de agua' }),
+      screen.getByRole('heading', { name: 'Pérdida de agua' })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'Cambio de térmica' }),
+      screen.getByRole('heading', { name: 'Cambio de térmica' })
     ).toBeInTheDocument();
     expect(screen.getByText('En cotización')).toBeInTheDocument();
     expect(screen.queryByText(/clientId/i)).not.toBeInTheDocument();
@@ -233,7 +305,7 @@ describe('ProfessionalSolicitudesPage', () => {
         totalPages: 2,
         hasNext: true,
         goToPage,
-      }),
+      })
     );
 
     renderPage();
@@ -245,9 +317,7 @@ describe('ProfessionalSolicitudesPage', () => {
     });
     expect(pagination).toHaveTextContent('Página 1 de 2');
 
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Página siguiente' }),
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Página siguiente' }));
 
     expect(goToPage).toHaveBeenCalledWith(1);
   });
@@ -259,21 +329,25 @@ describe('ProfessionalSolicitudesPage', () => {
         totalElements: 5,
         totalPages: 1,
         hasNext: false,
-      }),
+      })
     );
 
     renderPage();
 
     expect(screen.getByText('5 solicitudes')).toBeInTheDocument();
     expect(
-      screen.queryByRole('navigation', { name: 'Paginación de solicitudes' }),
+      screen.queryByRole('navigation', { name: 'Paginación de solicitudes' })
     ).not.toBeInTheDocument();
   });
 
   it('al cambiar el escenario del mock llama a refetch', () => {
     const refetch = vi.fn();
     mockedUseProfessionalSolicitudes.mockReturnValue(
-      createHookResult({ requests: [createRequest(1)], totalElements: 1, refetch }),
+      createHookResult({
+        requests: [createRequest(1)],
+        totalElements: 1,
+        refetch,
+      })
     );
 
     renderPage();
@@ -288,27 +362,103 @@ describe('ProfessionalSolicitudesPage', () => {
 
   it('no renderiza nada en unauthorized', () => {
     mockedUseProfessionalSolicitudes.mockReturnValue(
-      createHookResult({ status: 'unauthorized' }),
+      createHookResult({ status: 'unauthorized' })
     );
 
     const { container } = renderPage();
 
     expect(container).toBeEmptyDOMElement();
     expect(
-      screen.queryByRole('heading', { name: 'Solicitudes en tu zona' }),
+      screen.queryByRole('heading', { name: 'Solicitudes en tu zona' })
     ).not.toBeInTheDocument();
   });
 
   it('no muestra el selector de escenarios con el mock apagado', () => {
     vi.stubEnv('VITE_ENABLE_MOCK_API', 'false');
     mockedUseProfessionalSolicitudes.mockReturnValue(
-      createHookResult({ requests: [createRequest(1)], totalElements: 1 }),
+      createHookResult({ requests: [createRequest(1)], totalElements: 1 })
     );
 
     renderPage();
 
     expect(
-      screen.queryByLabelText('Escenario de desarrollo'),
+      screen.queryByLabelText('Escenario de desarrollo')
     ).not.toBeInTheDocument();
+  });
+
+  describe('cotización ya enviada (anti-duplicado US-4B)', () => {
+    const requestsOf = (ids: number[]) =>
+      ids.map((id) => createRequest(id, { title: `Solicitud ${id}` }));
+
+    it('reemplaza el botón Cotizar por el badge estático en solicitudes ya cotizadas', async () => {
+      mockedListMyQuotations.mockResolvedValue(sentQuotationPage(1));
+      mockedUseProfessionalSolicitudes.mockReturnValue(
+        createHookResult({
+          requests: [...requestsOf([1, 2])],
+          totalElements: 2,
+          totalPages: 1,
+        })
+      );
+
+      renderPage();
+
+      await waitFor(() => {
+        expect(screen.getAllByTestId('quotation-sent-badge')).toHaveLength(1);
+      });
+      expect(
+        screen.queryByRole('button', {
+          name: 'Enviar cotización para Solicitud 1',
+        })
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getByRole('button', {
+          name: 'Enviar cotización para Solicitud 2',
+        })
+      ).toBeInTheDocument();
+    });
+
+    it('marca la solicitud como cotizada tras un 409 DUPLICATE y muestra el badge', async () => {
+      mockedListMyQuotations.mockResolvedValue(emptyQuotationPage);
+      mockedQuotationSubmit.mockRejectedValue(
+        new QuotationApiError(
+          'Ya existe una cotización tuya para esta solicitud.',
+          'DUPLICATE',
+          409
+        )
+      );
+      const refetch = vi.fn();
+      mockedUseProfessionalSolicitudes.mockReturnValue(
+        createHookResult({
+          requests: requestsOf([1]),
+          totalElements: 1,
+          refetch,
+        })
+      );
+
+      renderPage();
+
+      fireEvent.click(
+        screen.getByRole('button', {
+          name: 'Enviar cotización para Solicitud 1',
+        })
+      );
+      fireEvent.change(screen.getByLabelText(/Costo estimado/), {
+        target: { value: '15000' },
+      });
+      fireEvent.change(screen.getByLabelText(/Tiempo estimado/), {
+        target: { value: '120' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: 'Confirmar envío' }));
+
+      await waitFor(() => {
+        expect(screen.getByTestId('quotation-sent-badge')).toBeInTheDocument();
+      });
+      expect(
+        screen.queryByRole('button', {
+          name: 'Enviar cotización para Solicitud 1',
+        })
+      ).not.toBeInTheDocument();
+      expect(refetch).toHaveBeenCalled();
+    });
   });
 });

@@ -1,50 +1,48 @@
 # AGENTS.md — AlToque Frontend
 
-## Stack
-- **Build**: Vite 8 + `@vitejs/plugin-react`, TS 5 (strict). Entry: `src/main.tsx`, `index.html`.
-- **Runtime**: React 19, React Router 7, Axios 1.x, Tailwind CSS 3, Lucide React.
-- **Tests**: Vitest 5 + jsdom + React Testing Library (`src/test/setup.ts`). Globals enabled.
-- **Lint/Format**: ESLint 9 (flat) + `typescript-eslint` + `eslint-plugin-react`, Prettier 3.
+React SPA (marketplace de servicios) that talks to the sibling `Backend_AlToque` API. Feature work is tracked as Spec Kit specs under `specs/<NN-name>/`; the project rules live in `.specify/memory/constitution.md`. There is no CI — verification is local.
 
-## Dev environment
-- **Node**: >=18 LTS (per README). **Dev server port**: `4173` (Vite `server.port: 4173`). `npm run dev` starts Vite there; README also points to `http://localhost:4173/`.
-- **API base**: Frontend expects backend at `http://localhost:8080` (see `.env.example` / README). 
-- **Vite proxy (dev)**: `/api` and `/media` proxied to `http://localhost:8080` with `changeOrigin: true` (`vite.config.ts`). Docker Nginx proxies `/api/*` to `altoque-backend:8080` in the same network.
-- **Env vars** (see README): `VITE_API_BASE_URL` (default `http://localhost:8080`, required in practice), `VITE_APP_TITLE`, `VITE_ENABLE_MOCK_API`, `VITE_GOOGLE_CLIENT_ID` (no `client_secret` in frontend). Copy `.env.example` → `.env`.
-- **Backend dependency**: Many flows require backend running (see README "Levantar el Backend"). Health check: `curl -i http://localhost:8080/api/v1/health`.
-
-## Commands (exact)
-| Command | What it does |
+## Commands
+| Command | Notes |
 | --- | --- |
-| `npm run dev` | Vite dev server on `http://localhost:4173/` |
-| `npm run build` | `tsc && vite build` → outputs to `dist/` |
-| `npm run preview` | Preview production build on `http://localhost:4173/` |
-| `npm run test` | `vitest run` (single run) |
-| `npm run test:watch` | `vitest` in watch mode |
+| `npm run dev` | Vite on `http://localhost:4173/` (not 5173) |
+| `npm run build` | `tsc && vite build` → `dist/` (typecheck runs first) |
+| `npm run test` | `vitest run` |
+| `npm run test:watch` | Vitest watch mode |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | `eslint . --ext ts,tsx` |
+| `npm run test -- src/utils/dni.test.ts` | Single test file (verified); `npx vitest run <path>` also works |
+| `npx prettier --write <file>` | No `format` script exists |
 
-**Notes:** `build` does a typecheck first (`tsc && vite build`). Prefer `npm run typecheck` for a quick type pass; `npm run lint` uses flat config with `react/react-in-jsx-scope` off and `no-console: warn`.
+Suggested order when finishing work: `lint` → `typecheck` → `test`.
 
-## Path aliases
-`tsconfig.json` `baseUrl: "."` with:
-- `@/components/*` → `src/components/*`
-- `@/services/*` → `src/services/*`
-- `@/types/*` → `src/types/*`
-- `@/hooks/*` → `src/hooks/*`
+## Stack & environment
+- React 19, React Router 7, Axios 1.x, Tailwind 3, Vite 8, Vitest 5 + jsdom + RTL, TS 5 strict (`strictNullChecks`, `noImplicitAny`, `useUnknownInCatchVariables`).
+- Backend expected at `http://localhost:8080`; Vite proxies `/api` and `/media` there. Health: `curl -i http://localhost:8080/api/v1/health`. Many flows fail without it.
+- Env: `VITE_API_BASE_URL`, `VITE_APP_TITLE`, `VITE_ENABLE_MOCK_API`, `VITE_GOOGLE_CLIENT_ID`. Copy `.env.example` → `.env` (`.env` is gitignored). Never add a Google `client_secret`.
+- Node 18+ per README; the Docker build uses `node:20-alpine`.
 
-Vite resolves via `vite-tsconfig-paths`. Use these aliases when importing from those folders.
+## Architecture that is not obvious from filenames
+- Layer contract (enforced by the constitution): `components/pages` → `hooks` → `services` → `apiClient`. Never call `axios`/`fetch` from components.
+- `src/App.tsx` contains both the route table and the layout switch. Dashboard/portfolio/admin/chat/notifications routes render without the public Header/Footer; profile views swap layouts. Add new routes in `App.tsx` and path helpers in `src/constants/routes.ts`.
+- Session: `AuthContext`/`useAuth` persists `al_toque_session` in `localStorage`; `apiClient` injects `Authorization: Bearer` from that session or the legacy `authToken`/`token` keys, and globally handles 403 `ACCOUNT_BANNED`/`ACCOUNT_RESTRICTED` via a `window` event.
+- Roles are `CLIENT`, `PROFESSIONAL`, `ADMIN`; dual-role accounts get a role-selection modal and `authService.switchRole`. `ProtectedRoute` enforces `allowedRoles`, redirects unauthenticated users to `/login`, and sends `ADMIN` users to `/admin`.
+- Mock mode is a per-service singleton switch, not a global interceptor: most services define `xxxServiceReal` + `xxxService.mock.ts` and export `xxxService = VITE_ENABLE_MOCK_API === 'true' ? xxxMockService : xxxServiceReal`. `solicitudService` is the exception (no runtime mock switch).
+- Realtime chat uses SSE (`src/services/chatStream.ts`) plus an in-process event bus (`src/services/realtimeEvents.ts`); there is no polling. Nginx has a dedicated no-buffering rule for `/api/v1/chat/stream`.
+- Render backend media URLs are normalized by `toMediaSrc()` in `src/utils/mediaUrl.ts`, which rewrites only localhost/127.0.0.1 `/media/` URLs to relative paths.
 
-## Architecture notes (repo-specific)
-- **Auth/session**: `src/context/AuthContext.tsx` + `useAuth()`; session persisted in `localStorage` key `al_toque_session`. Authenticated users visiting `/login` are redirected to `/`. Header shows auth state and logout. API calls go `components/UI → AuthContext/useAuth → authService → apiClient` (Axios with `Authorization: Bearer <token>` interceptor). 
-- **Login flow details** (from README): client-side validation < 100ms, generic errors on 401 (no account enumeration), 403 for unverified accounts shows resend via `POST /api/v1/auth/resend-verification`, handles 429/network, Google OAuth via Google Identity Services → `POST /api/v1/login/google`. 
-- **Structure**: `src/components/`, `src/pages/`, `src/services/`, `src/context/`, `src/hooks/`, `src/types/`, `src/utils/`, `src/constants/`, `src/test/`. App entry `src/App.tsx`, `src/main.tsx`. 
-- **Docker**: `docker-compose.yml` + `Dockerfile` present; Nginx config in `nginx.conf*`.
+## Testing quirks
+- Tests are colocated: `Foo.tsx` → `Foo.test.tsx`; there are very many, mostly component/service level.
+- Use `MemoryRouter` in component tests and `vi.mock('../services/...')` rather than hitting `apiClient`.
+- Mounting `AuthProvider` triggers `authService.getStoredSession`, `professionalService.getMyProfessionalProfile`, and `clientProfileService.getMyClientProfile`; mock those modules or tests will fail/hang (see `src/pages/LoginPage.test.tsx`).
+- `src/test/setup.ts` enables jest-dom and stubs `URL.createObjectURL`/`revokeObjectURL`. Vitest globals are enabled, though files often import `describe`/`it` explicitly.
+- No coverage configuration and no CI workflow to mimic.
 
-## Gotchas
-- **Backend must be up** for real API calls; without it UI renders but requests fail. Follow README backend setup (Docker Compose in sibling repo) or ensure `http://localhost:8080` is reachable.
-- **Dev port is 4173** (not default 5173). Preview also uses 4173.
-- **Google OAuth**: `VITE_GOOGLE_CLIENT_ID` empty → button operates in info/simulated mode; never put `client_secret` in frontend.
-- **Strict TS**: `strict`, `noImplicitAny`, `strictNullChecks`, `useUnknownInCatchVariables` enabled.
-- **Tests**: Vitest globals + jsdom; setup in `src/test/setup.ts`. `@testing-library/*` installed.
-- **Proxy**: In dev, `/api` and `/media` go through Vite proxy to backend; in Docker/Nginx different routing applies.
+## Conventions & gotchas
+- Imports use relative paths everywhere (~1000+); `@/components`, `@/services`, `@/types`, `@/hooks` aliases exist but are unused. Match the relative-import style.
+- Prettier: single quotes, semicolons, 2 spaces, `trailingComma: es5`.
+- Default API timeout is intentionally `120000` ms (`src/services/apiClient.ts`) to survive Render free-tier cold starts; upload endpoints set their own ~60 s timeout. Do not shorten casually.
+- Visual reference lives in `docs/ui-reference/AlToque_flujo_completo_v2.html` and `dashboard-layout.html`. The constitution still names a nonexistent `docs/ui-reference/base.html`; use the actual files and the Tailwind `brand-*` tokens.
+- Docker: `docker compose up --build` maps host `4173` → container `80` and requires an existing external network `altoque-network`. `nginx.conf` is used for Compose; `nginx.conf.template` substitutes `${BACKEND_URL}` on Render and proxies SSE without buffering.
+- Spec Kit workflow: `specs/<feature>/spec.md|plan.md|tasks.md`; `.specify/feature.json` points at the current feature, and OpenCode commands are in `.opencode/commands/speckit.*`. Read the active spec before changing a feature.
+- Local checkout integrates on `dev`; recent PRs merge `feature/*` branches into `dev` (not `main`).

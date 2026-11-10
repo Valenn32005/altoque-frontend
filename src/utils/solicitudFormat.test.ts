@@ -113,6 +113,23 @@ describe('fallbacks de texto', () => {
     expect(getSolicitudLocation('Caballito')).toBe('Caballito');
   });
 
+  it('elimina segmentos repetidos de la zona (localidad y provincia iguales)', () => {
+    expect(
+      getSolicitudLocation(
+        'Ciudad Autónoma de Buenos Aires, Ciudad Autónoma de Buenos Aires',
+      ),
+    ).toBe('Ciudad Autónoma de Buenos Aires');
+    expect(
+      getSolicitudLocation('  caba  , CABA ,Buenos Aires '),
+    ).toBe('caba, Buenos Aires');
+    expect(
+      getSolicitudLocation('La Plata, Buenos Aires, La Plata'),
+    ).toBe('La Plata, Buenos Aires');
+    expect(getSolicitudLocation('La Plata, Buenos Aires')).toBe(
+      'La Plata, Buenos Aires',
+    );
+  });
+
   it('usa “Disponibilidad no especificada” cuando la disponibilidad está vacía', () => {
     expect(getSolicitudAvailability('')).toBe(
       'Disponibilidad no especificada',

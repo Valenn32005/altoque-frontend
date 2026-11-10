@@ -3,6 +3,7 @@ import type {
   CreateQuotationRequest,
   PagedProfessionalQuotationSummary,
   ProfessionalQuotationDetail,
+  ProfessionalQuotationPreview,
   QuotationResponse,
   QuotationSortBy,
   QuotationStatus,
@@ -38,7 +39,8 @@ const INITIAL_MOCK_QUOTATIONS: readonly ProfessionalQuotationDetail[] = [
     serviceRequest: {
       id: 201,
       title: 'Reparación de cortocircuito en tablero principal',
-      description: 'Saltó la térmica y no puedo restablecer la luz en la cocina.',
+      description:
+        'Saltó la térmica y no puedo restablecer la luz en la cocina.',
       status: 'IN_QUOTATION',
       serviceLocation: 'Palermo, CABA',
       serviceAddressNormalized: 'Av. Santa Fe 3420, Palermo, CABA',
@@ -92,7 +94,8 @@ const INITIAL_MOCK_QUOTATIONS: readonly ProfessionalQuotationDetail[] = [
     serviceRequest: {
       id: 203,
       title: 'Instalación de grifería monocomando',
-      description: 'Tengo la grifería nueva comprada, necesito que la coloquen.',
+      description:
+        'Tengo la grifería nueva comprada, necesito que la coloquen.',
       status: 'CANCELLED',
       serviceLocation: 'Almagro, CABA',
       serviceAddressNormalized: 'Billinghurst 1100, Almagro, CABA',
@@ -145,7 +148,9 @@ const NOT_FOUND_MESSAGE =
 const VALIDATION_MESSAGE = 'El costo debe ser mayor a cero';
 
 const quotations = new Map<number, QuotationResponse>();
-let myMockQuotations: ProfessionalQuotationDetail[] = [...INITIAL_MOCK_QUOTATIONS];
+let myMockQuotations: ProfessionalQuotationDetail[] = [
+  ...INITIAL_MOCK_QUOTATIONS,
+];
 let nextId = 1;
 
 function createValidationError(message: string): QuotationApiError {
@@ -155,7 +160,7 @@ function createValidationError(message: string): QuotationApiError {
 function validateRequestId(id: number): void {
   if (!Number.isSafeInteger(id) || id <= 0) {
     throw createValidationError(
-      'El identificador de la solicitud debe ser un entero positivo.',
+      'El identificador de la solicitud debe ser un entero positivo.'
     );
   }
 }
@@ -180,11 +185,7 @@ function throwExpiredSession(): never {
     setQuotationMockScenario('success');
   }, 0);
 
-  throw new QuotationApiError(
-    EXPIRED_SESSION_MESSAGE,
-    'UNAUTHORIZED',
-    401,
-  );
+  throw new QuotationApiError(EXPIRED_SESSION_MESSAGE, 'UNAUTHORIZED', 401);
 }
 
 function throwNetworkError(): never {
@@ -192,7 +193,7 @@ function throwNetworkError(): never {
     QUOTATION_ERROR_MESSAGES.NETWORK_ERROR,
     'NETWORK_ERROR',
     undefined,
-    true,
+    true
   );
 }
 
@@ -200,7 +201,7 @@ function throwServerError(): never {
   throw new QuotationApiError(
     QUOTATION_ERROR_MESSAGES.SERVER_ERROR,
     'SERVER_ERROR',
-    500,
+    500
   );
 }
 
@@ -218,7 +219,7 @@ function throwDuplicate(): never {
 
 function createResponse(
   requestId: number,
-  payload: CreateQuotationRequest,
+  payload: CreateQuotationRequest
 ): QuotationResponse {
   const response: QuotationResponse = {
     id: nextId,
@@ -238,10 +239,23 @@ function createResponse(
   return response;
 }
 
+function toQuotationPreviewFromDetail(
+  quotation: ProfessionalQuotationDetail
+): ProfessionalQuotationPreview {
+  return {
+    id: quotation.id,
+    amount: quotation.amount,
+    estimatedMinutes: quotation.estimatedMinutes,
+    distanceKm: quotation.distanceKm,
+    status: quotation.status,
+    createdAt: quotation.createdAt,
+  };
+}
+
 export const quotationMockService: IQuotationMockService = {
   async submit(
     requestId: number,
-    payload: CreateQuotationRequest,
+    payload: CreateQuotationRequest
   ): Promise<QuotationResponse> {
     validateRequestId(requestId);
 
@@ -295,7 +309,7 @@ export const quotationMockService: IQuotationMockService = {
     params?: {
       status?: QuotationStatus;
       sortBy?: QuotationSortBy;
-    },
+    }
   ): Promise<readonly QuotationSummary[]> {
     validateRequestId(requestId);
 
@@ -389,9 +403,7 @@ export const quotationMockService: IQuotationMockService = {
           items.sort((a, b) => b.amount - a.amount);
           break;
         case 'RATING_DESC':
-          items.sort(
-            (a, b) => (b.averageRating ?? 0) - (a.averageRating ?? 0),
-          );
+          items.sort((a, b) => (b.averageRating ?? 0) - (a.averageRating ?? 0));
           break;
         case 'TIME_ASC':
           items.sort((a, b) => a.estimatedMinutes - b.estimatedMinutes);
@@ -400,7 +412,7 @@ export const quotationMockService: IQuotationMockService = {
         default:
           items.sort(
             (a, b) =>
-              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
           );
           break;
       }
@@ -414,7 +426,7 @@ export const quotationMockService: IQuotationMockService = {
     params?: {
       status?: QuotationStatus;
       sortBy?: QuotationSortBy;
-    },
+    }
   ): Promise<ServiceRequestQuotationsResponse> {
     const quotationsList = await this.listForRequest(requestId, params);
 
@@ -457,7 +469,8 @@ export const quotationMockService: IQuotationMockService = {
 
     // Ordenar cronológicamente descendente
     filtered.sort(
-      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+      (a, b) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     );
 
     const page = params?.page ?? 0;
@@ -494,9 +507,7 @@ export const quotationMockService: IQuotationMockService = {
     };
   },
 
-  async getMyQuotationDetail(
-    id: number,
-  ): Promise<ProfessionalQuotationDetail> {
+  async getMyQuotationDetail(id: number): Promise<ProfessionalQuotationDetail> {
     validateRequestId(id);
 
     const scenario = getQuotationMockScenario();
@@ -518,8 +529,35 @@ export const quotationMockService: IQuotationMockService = {
     return { ...found };
   },
 
+  async getMyQuotationForRequest(
+    requestId: number
+  ): Promise<ProfessionalQuotationPreview | null> {
+    validateRequestId(requestId);
+
+    const submitted = quotations.get(requestId);
+    if (submitted && submitted.status === 'SENT') {
+      return {
+        id: submitted.id,
+        amount: submitted.amount,
+        estimatedMinutes: submitted.estimatedMinutes,
+        distanceKm: submitted.distanceKm,
+        status: submitted.status,
+        createdAt: submitted.createdAt,
+      };
+    }
+
+    const seeded = myMockQuotations.find(
+      (item) => item.serviceRequest.id === requestId && item.status === 'SENT'
+    );
+    if (seeded) {
+      return toQuotationPreviewFromDetail(seeded);
+    }
+
+    return null;
+  },
+
   async getRecentClientQuotations(
-    limit: number = 3,
+    limit: number = 3
   ): Promise<readonly RecentClientQuotation[]> {
     const scenario = getQuotationMockScenario();
     if (scenario === 'network-error') {

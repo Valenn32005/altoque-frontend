@@ -8,10 +8,7 @@ import {
   quotationRealService,
 } from './quotationService';
 import type { ApiErrorResponse } from '../types/clientProfile';
-import type {
-  QuotationResponse,
-  QuotationSummary,
-} from '../types/quotation';
+import type { QuotationResponse, QuotationSummary } from '../types/quotation';
 import {
   QUOTATION_ERROR_MESSAGES,
   QuotationApiError,
@@ -87,7 +84,7 @@ function buildApiError(status: number, message: string): ApiErrorResponse {
 }
 
 async function getRejectedError(
-  promise: Promise<unknown>,
+  promise: Promise<unknown>
 ): Promise<QuotationApiError> {
   try {
     await promise;
@@ -108,12 +105,12 @@ describe('quotationRealService (US 4B)', () => {
     mockedPost.mockResolvedValueOnce({ data: response, status: 201 });
 
     await expect(quotationRealService.submit(2003, payload)).resolves.toEqual(
-      response,
+      response
     );
 
     expect(mockedPost).toHaveBeenCalledWith(
       `${QUOTATION_BASE_PATH}/2003/quotations`,
-      payload,
+      payload
     );
   });
 
@@ -126,35 +123,36 @@ describe('quotationRealService (US 4B)', () => {
     'mapea el error %s a %s',
     async (status, message, expectedCode) => {
       mockedPost.mockRejectedValueOnce(
-        createAxiosError(status, buildApiError(status, message)),
+        createAxiosError(status, buildApiError(status, message))
       );
 
-      const error = await getRejectedError(quotationRealService.submit(2003, payload));
+      const error = await getRejectedError(
+        quotationRealService.submit(2003, payload)
+      );
 
       expect(error.code).toBe(expectedCode);
       expect(error.statusCode).toBe(status);
       expect(error.message).toBe(message);
       expect(error.isNetworkError).toBe(false);
       expect(error.apiError?.message).toBe(message);
-    },
+    }
   );
 
   it('distingue el 409 de cotización duplicado por el mensaje del backend', async () => {
     mockedPost.mockRejectedValueOnce(
       createAxiosError(
         409,
-        buildApiError(
-          409,
-          'Ya existe una cotización tuya para esta solicitud.',
-        ),
-      ),
+        buildApiError(409, 'Ya existe una cotización tuya para esta solicitud.')
+      )
     );
 
-    const error = await getRejectedError(quotationRealService.submit(2003, payload));
+    const error = await getRejectedError(
+      quotationRealService.submit(2003, payload)
+    );
 
     expect(error.code).toBe('DUPLICATE');
     expect(error.message).toBe(
-      'Ya existe una cotización tuya para esta solicitud.',
+      'Ya existe una cotización tuya para esta solicitud.'
     );
   });
 
@@ -162,20 +160,26 @@ describe('quotationRealService (US 4B)', () => {
     mockedPost.mockRejectedValueOnce(
       createAxiosError(
         409,
-        buildApiError(409, 'La solicitud ya no acepta nuevas cotizaciones.'),
-      ),
+        buildApiError(409, 'La solicitud ya no acepta nuevas cotizaciones.')
+      )
     );
 
-    const error = await getRejectedError(quotationRealService.submit(2003, payload));
+    const error = await getRejectedError(
+      quotationRealService.submit(2003, payload)
+    );
 
     expect(error.code).toBe('NOT_QUOTABLE');
-    expect(error.message).toBe('La solicitud ya no acepta nuevas cotizaciones.');
+    expect(error.message).toBe(
+      'La solicitud ya no acepta nuevas cotizaciones.'
+    );
   });
 
   it('usa el mensaje de respaldo cuando el 409 no trae mensaje', async () => {
     mockedPost.mockRejectedValueOnce(createAxiosError(409, {}));
 
-    const error = await getRejectedError(quotationRealService.submit(2003, payload));
+    const error = await getRejectedError(
+      quotationRealService.submit(2003, payload)
+    );
 
     expect(error.code).toBe('NOT_QUOTABLE');
     expect(error.message).toBe(QUOTATION_ERROR_MESSAGES.NOT_QUOTABLE);
@@ -184,7 +188,9 @@ describe('quotationRealService (US 4B)', () => {
   it('mapea el 500 a SERVER_ERROR', async () => {
     mockedPost.mockRejectedValueOnce(createAxiosError(500, {}));
 
-    const error = await getRejectedError(quotationRealService.submit(2003, payload));
+    const error = await getRejectedError(
+      quotationRealService.submit(2003, payload)
+    );
 
     expect(error.code).toBe('SERVER_ERROR');
     expect(error.statusCode).toBe(500);
@@ -194,7 +200,9 @@ describe('quotationRealService (US 4B)', () => {
   it('mapea la falla de red a NETWORK_ERROR', async () => {
     mockedPost.mockRejectedValueOnce(createAxiosError());
 
-    const error = await getRejectedError(quotationRealService.submit(2003, payload));
+    const error = await getRejectedError(
+      quotationRealService.submit(2003, payload)
+    );
 
     expect(error.code).toBe('NETWORK_ERROR');
     expect(error.isNetworkError).toBe(true);
@@ -203,7 +211,7 @@ describe('quotationRealService (US 4B)', () => {
 
   it('rechaza un requestId inválido sin llamar al backend', async () => {
     const error = await getRejectedError(
-      quotationRealService.submit(0, payload),
+      quotationRealService.submit(0, payload)
     );
 
     expect(error.code).toBe('VALIDATION_ERROR');
@@ -212,7 +220,7 @@ describe('quotationRealService (US 4B)', () => {
 
   it('rechaza un payload inválido sin llamar al backend', async () => {
     const error = await getRejectedError(
-      quotationRealService.submit(2003, { amount: 0, estimatedMinutes: 120 }),
+      quotationRealService.submit(2003, { amount: 0, estimatedMinutes: 120 })
     );
 
     expect(error.code).toBe('VALIDATION_ERROR');
@@ -223,7 +231,9 @@ describe('quotationRealService (US 4B)', () => {
   it('rechaza una respuesta con formato inesperado', async () => {
     mockedPost.mockResolvedValueOnce({ data: { id: '42' }, status: 201 });
 
-    const error = await getRejectedError(quotationRealService.submit(2003, payload));
+    const error = await getRejectedError(
+      quotationRealService.submit(2003, payload)
+    );
 
     expect(error.code).toBe('UNKNOWN');
   });
@@ -231,9 +241,9 @@ describe('quotationRealService (US 4B)', () => {
   it('lista los cotizaciones del cliente con la distancia congelada (US 19C)', async () => {
     mockedGet.mockResolvedValueOnce({ data: [summary], status: 200 });
 
-    await expect(
-      quotationRealService.listForRequest(2003),
-    ).resolves.toEqual([summary]);
+    await expect(quotationRealService.listForRequest(2003)).resolves.toEqual([
+      summary,
+    ]);
 
     expect(mockedGet).toHaveBeenCalledWith(
       `${CLIENT_QUOTATION_BASE_PATH}/2003/quotations`,
@@ -242,7 +252,7 @@ describe('quotationRealService (US 4B)', () => {
           status: undefined,
           sortBy: undefined,
         },
-      },
+      }
     );
   });
 
@@ -264,12 +274,12 @@ describe('quotationRealService (US 4B)', () => {
     });
 
     const invalidShape = await getRejectedError(
-      quotationRealService.listForRequest(2003),
+      quotationRealService.listForRequest(2003)
     );
     expect(invalidShape.code).toBe('UNKNOWN');
 
     const invalidId = await getRejectedError(
-      quotationRealService.listForRequest(0),
+      quotationRealService.listForRequest(0)
     );
     expect(invalidId.code).toBe('VALIDATION_ERROR');
     expect(mockedGet).toHaveBeenCalledTimes(1);
@@ -277,11 +287,11 @@ describe('quotationRealService (US 4B)', () => {
 
   it('mapea el 404 del listado de cotizaciones', async () => {
     mockedGet.mockRejectedValueOnce(
-      createAxiosError(404, buildApiError(404, 'Solicitud no disponible')),
+      createAxiosError(404, buildApiError(404, 'Solicitud no disponible'))
     );
 
     const error = await getRejectedError(
-      quotationRealService.listForRequest(2003),
+      quotationRealService.listForRequest(2003)
     );
 
     expect(error.code).toBe('NOT_FOUND');
@@ -304,9 +314,12 @@ describe('quotationRealService (US 4B)', () => {
 
       mockedGet.mockResolvedValueOnce({ data: payload, status: 200 });
 
-      const result = await quotationRealService.getServiceRequestQuotations(1042, {
-        sortBy: 'PRICE_ASC',
-      });
+      const result = await quotationRealService.getServiceRequestQuotations(
+        1042,
+        {
+          sortBy: 'PRICE_ASC',
+        }
+      );
 
       expect(result.serviceRequest.id).toBe(1042);
       expect(result.quotations).toHaveLength(1);
@@ -317,7 +330,7 @@ describe('quotationRealService (US 4B)', () => {
             status: undefined,
             sortBy: 'PRICE_ASC',
           },
-        },
+        }
       );
     });
   });
@@ -363,7 +376,7 @@ describe('quotationRealService (US 4B)', () => {
         PROFESSIONAL_QUOTATIONS_BASE_PATH,
         {
           params: { status: 'SENT', page: 0, size: 10 },
-        },
+        }
       );
       expect(result.content).toHaveLength(1);
       expect(result.content[0].id).toBe(101);
@@ -373,7 +386,7 @@ describe('quotationRealService (US 4B)', () => {
       mockedGet.mockResolvedValueOnce({ status: 200, data: { invalid: true } });
 
       await expect(
-        quotationRealService.listMyQuotations(),
+        quotationRealService.listMyQuotations()
       ).rejects.toMatchObject({
         name: 'QuotationApiError',
         code: 'UNKNOWN',
@@ -416,7 +429,7 @@ describe('quotationRealService (US 4B)', () => {
       const result = await quotationRealService.getMyQuotationDetail(101);
 
       expect(mockedGet).toHaveBeenCalledWith(
-        `${PROFESSIONAL_QUOTATIONS_BASE_PATH}/101`,
+        `${PROFESSIONAL_QUOTATIONS_BASE_PATH}/101`
       );
       expect(result.id).toBe(101);
       expect(result.note).toBe('Nota de prueba');
@@ -424,10 +437,126 @@ describe('quotationRealService (US 4B)', () => {
 
     it('falla con VALIDATION_ERROR si el id no es entero positivo', async () => {
       await expect(
-        quotationRealService.getMyQuotationDetail(0),
+        quotationRealService.getMyQuotationDetail(0)
       ).rejects.toMatchObject({
         code: 'VALIDATION_ERROR',
       });
+    });
+  });
+
+  describe('getMyQuotationForRequest (anti-duplicado US-4B)', () => {
+    function pagedSentQuotations(
+      content: readonly unknown[],
+      hasNext: boolean
+    ): unknown {
+      return {
+        content,
+        page: 0,
+        size: 50,
+        totalElements: content.length,
+        totalPages: hasNext ? 2 : 1,
+        isLast: !hasNext,
+        hasNext,
+      };
+    }
+
+    function sentSummary(
+      quotationId: number,
+      serviceRequestId: number
+    ): unknown {
+      return {
+        id: quotationId,
+        amount: 15000,
+        estimatedMinutes: 120,
+        status: 'SENT',
+        createdAt: '2026-10-31T12:00:00Z',
+        serviceRequest: {
+          id: serviceRequestId,
+          title: `Solicitud ${serviceRequestId}`,
+          status: 'OPEN',
+        },
+        client: {
+          id: 12,
+          fullName: 'Juan Pérez',
+        },
+      };
+    }
+
+    it('encuentra la cotización SENT propia en la primera página', async () => {
+      mockedGet.mockResolvedValueOnce({
+        status: 200,
+        data: pagedSentQuotations(
+          [sentSummary(101, 2025), sentSummary(102, 3007)],
+          false
+        ),
+      });
+
+      const result = await quotationRealService.getMyQuotationForRequest(3007);
+
+      expect(mockedGet).toHaveBeenCalledWith(
+        PROFESSIONAL_QUOTATIONS_BASE_PATH,
+        {
+          params: { status: 'SENT', page: 0, size: 50 },
+        }
+      );
+      expect(result).toEqual({
+        id: 102,
+        amount: 15000,
+        estimatedMinutes: 120,
+        status: 'SENT',
+        createdAt: '2026-10-31T12:00:00Z',
+      });
+    });
+
+    it('pagina hasta encontrarla cuando no está en la primera', async () => {
+      mockedGet
+        .mockResolvedValueOnce({
+          status: 200,
+          data: pagedSentQuotations([sentSummary(103, 44)], true),
+        })
+        .mockResolvedValueOnce({
+          status: 200,
+          data: pagedSentQuotations([sentSummary(104, 77)], false),
+        });
+
+      const result = await quotationRealService.getMyQuotationForRequest(77);
+
+      expect(mockedGet).toHaveBeenNthCalledWith(
+        2,
+        PROFESSIONAL_QUOTATIONS_BASE_PATH,
+        { params: { status: 'SENT', page: 1, size: 50 } }
+      );
+      expect(result?.id).toBe(104);
+    });
+
+    it('devuelve null cuando no hay cotización SENT para la solicitud', async () => {
+      mockedGet.mockResolvedValueOnce({
+        status: 200,
+        data: pagedSentQuotations([sentSummary(105, 99)], false),
+      });
+
+      await expect(
+        quotationRealService.getMyQuotationForRequest(42)
+      ).resolves.toBeNull();
+    });
+
+    it('mapea errores de red a NETWORK_ERROR', async () => {
+      mockedGet.mockRejectedValueOnce(createAxiosError());
+
+      const error = await getRejectedError(
+        quotationRealService.getMyQuotationForRequest(7)
+      );
+
+      expect(error.code).toBe('NETWORK_ERROR');
+    });
+
+    it('falla con VALIDATION_ERROR si el id no es entero positivo', async () => {
+      await expect(
+        quotationRealService.getMyQuotationForRequest(-1)
+      ).rejects.toMatchObject({
+        code: 'VALIDATION_ERROR',
+      });
+      expect(mockedGet).not.toHaveBeenCalled();
     });
   });
 });
@@ -510,29 +639,38 @@ describe('getRecentClientQuotations', () => {
   });
 
   it('rechaza respuestas que no son un arreglo', async () => {
-    mockedGet.mockResolvedValueOnce({ data: { unexpected: 'object' }, status: 200 });
+    mockedGet.mockResolvedValueOnce({
+      data: { unexpected: 'object' },
+      status: 200,
+    });
 
-    const error = await getRejectedError(quotationRealService.getRecentClientQuotations(3));
+    const error = await getRejectedError(
+      quotationRealService.getRecentClientQuotations(3)
+    );
 
     expect(error.code).toBe('UNKNOWN');
   });
 
   it('mapea errores 404 al código NOT_FOUND', async () => {
     mockedGet.mockRejectedValueOnce(
-      createAxiosError(404, buildApiError(404, 'Endpoint no encontrado.')),
+      createAxiosError(404, buildApiError(404, 'Endpoint no encontrado.'))
     );
 
-    const error = await getRejectedError(quotationRealService.getRecentClientQuotations(3));
+    const error = await getRejectedError(
+      quotationRealService.getRecentClientQuotations(3)
+    );
 
     expect(error.code).toBe('NOT_FOUND');
   });
 
   it('mapea errores 401 al código UNAUTHORIZED', async () => {
     mockedGet.mockRejectedValueOnce(
-      createAxiosError(401, buildApiError(401, 'No autenticado.')),
+      createAxiosError(401, buildApiError(401, 'No autenticado.'))
     );
 
-    const error = await getRejectedError(quotationRealService.getRecentClientQuotations(3));
+    const error = await getRejectedError(
+      quotationRealService.getRecentClientQuotations(3)
+    );
 
     expect(error.code).toBe('UNAUTHORIZED');
   });

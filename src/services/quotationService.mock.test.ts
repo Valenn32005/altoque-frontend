@@ -16,7 +16,7 @@ const payload = {
 };
 
 async function getRejectedError(
-  promise: Promise<unknown>,
+  promise: Promise<unknown>
 ): Promise<QuotationApiError> {
   try {
     await promise;
@@ -53,7 +53,7 @@ describe('quotationMockService (US 4B)', () => {
     expect(created.createdAt).toMatch(/T.*Z$/);
 
     const duplicate = await getRejectedError(
-      quotationMockService.submit(2003, payload),
+      quotationMockService.submit(2003, payload)
     );
     expect(duplicate.code).toBe('DUPLICATE');
     expect(duplicate.statusCode).toBe(409);
@@ -75,20 +75,20 @@ describe('quotationMockService (US 4B)', () => {
     setQuotationMockScenario('success');
 
     const invalidId = await getRejectedError(
-      quotationMockService.submit(0, payload),
+      quotationMockService.submit(0, payload)
     );
     expect(invalidId.code).toBe('VALIDATION_ERROR');
 
     const invalidAmount = await getRejectedError(
-      quotationMockService.submit(2003, { amount: 0, estimatedMinutes: 30 }),
+      quotationMockService.submit(2003, { amount: 0, estimatedMinutes: 30 })
     );
     expect(invalidAmount.message).toBe('El costo debe ser mayor a cero');
 
     const invalidMinutes = await getRejectedError(
-      quotationMockService.submit(2003, { amount: 100, estimatedMinutes: 0 }),
+      quotationMockService.submit(2003, { amount: 100, estimatedMinutes: 0 })
     );
     expect(invalidMinutes.message).toBe(
-      'El tiempo estimado debe ser mayor a cero',
+      'El tiempo estimado debe ser mayor a cero'
     );
   });
 
@@ -124,20 +124,20 @@ describe('quotationMockService (US 4B)', () => {
       setQuotationMockScenario(scenario);
 
       const error = await getRejectedError(
-        quotationMockService.submit(2003, payload),
+        quotationMockService.submit(2003, payload)
       );
 
       expect(error.code).toBe(code);
       expect(error.statusCode).toBe(statusCode);
       expect(error.message).toBe(message);
-    },
+    }
   );
 
   it('el escenario de red produce NETWORK_ERROR', async () => {
     setQuotationMockScenario('network-error');
 
     const error = await getRejectedError(
-      quotationMockService.submit(2003, payload),
+      quotationMockService.submit(2003, payload)
     );
 
     expect(error.code).toBe('NETWORK_ERROR');
@@ -149,7 +149,7 @@ describe('quotationMockService (US 4B)', () => {
     setQuotationMockScenario('expired-session');
 
     const error = await getRejectedError(
-      quotationMockService.submit(2003, payload),
+      quotationMockService.submit(2003, payload)
     );
 
     expect(error.code).toBe('UNAUTHORIZED');
@@ -177,9 +177,9 @@ describe('quotationMockService (US 4B)', () => {
   });
 
   it('devuelve una lista vacía si la solicitud no tiene cotizaciones', async () => {
-    await expect(
-      quotationMockService.listForRequest(2003),
-    ).resolves.toEqual([]);
+    await expect(quotationMockService.listForRequest(2003)).resolves.toEqual(
+      []
+    );
   });
 
   describe('US 08: listForRequest y getServiceRequestQuotations para Cliente', () => {
@@ -204,9 +204,12 @@ describe('quotationMockService (US 4B)', () => {
     });
 
     it('retorna la solicitud contextual completa en getServiceRequestQuotations', async () => {
-      const result = await quotationMockService.getServiceRequestQuotations(1042);
+      const result =
+        await quotationMockService.getServiceRequestQuotations(1042);
       expect(result.serviceRequest.id).toBe(1042);
-      expect(result.serviceRequest.title).toBe('Instalación de aire acondicionado split');
+      expect(result.serviceRequest.title).toBe(
+        'Instalación de aire acondicionado split'
+      );
       expect(result.quotations).toHaveLength(3);
     });
 
@@ -237,11 +240,15 @@ describe('quotationMockService (US 4B)', () => {
     });
 
     it('filtra cotizaciones mock por estado', async () => {
-      const accepted = await quotationMockService.listMyQuotations({ status: 'ACCEPTED' });
+      const accepted = await quotationMockService.listMyQuotations({
+        status: 'ACCEPTED',
+      });
       expect(accepted.content.every((q) => q.status === 'ACCEPTED')).toBe(true);
       expect(accepted.content.length).toBe(1);
 
-      const sent = await quotationMockService.listMyQuotations({ status: 'SENT' });
+      const sent = await quotationMockService.listMyQuotations({
+        status: 'SENT',
+      });
       expect(sent.content.every((q) => q.status === 'SENT')).toBe(true);
     });
 
@@ -254,10 +261,55 @@ describe('quotationMockService (US 4B)', () => {
 
     it('lanza NOT_FOUND si la cotización no existe', async () => {
       await expect(
-        quotationMockService.getMyQuotationDetail(9999),
+        quotationMockService.getMyQuotationDetail(9999)
       ).rejects.toMatchObject({
         code: 'NOT_FOUND',
       });
+    });
+  });
+
+  describe('getMyQuotationForRequest (anti-duplicado US-4B)', () => {
+    it('encuentra la cotización SENT sembrada para su solicitud', async () => {
+      const preview = await quotationMockService.getMyQuotationForRequest(201);
+
+      expect(preview).toEqual({
+        id: 101,
+        amount: 18500,
+        estimatedMinutes: 90,
+        distanceKm: 3.2,
+        status: 'SENT',
+        createdAt: expect.any(String),
+      });
+    });
+
+    it('encuentra la cotización recién enviada para esa solicitud', async () => {
+      setQuotationMockScenario('success');
+      await quotationMockService.submit(2003, payload);
+
+      const preview = await quotationMockService.getMyQuotationForRequest(2003);
+
+      expect(preview).toMatchObject({
+        amount: 15000,
+        estimatedMinutes: 120,
+        status: 'SENT',
+      });
+      expect(preview?.id).toBeGreaterThan(0);
+    });
+
+    it('devuelve null si no hay cotización SENT para la solicitud', async () => {
+      const preview = await quotationMockService.getMyQuotationForRequest(9999);
+      expect(preview).toBeNull();
+    });
+
+    it('no devuelve cotizaciones REJECTED de la solicitud sembrada', async () => {
+      const preview = await quotationMockService.getMyQuotationForRequest(203);
+      expect(preview).toBeNull();
+    });
+
+    it('lanza VALIDATION_ERROR con id inválido', async () => {
+      await expect(
+        quotationMockService.getMyQuotationForRequest(0)
+      ).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
     });
   });
 });

@@ -129,3 +129,120 @@ export class PaymentApiError extends Error {
     this.fields = fields;
   }
 }
+
+/** Mensajes en español rioplatense para cada código de error de pago. */
+export const PAYMENT_ERROR_MESSAGES: Readonly<Record<PaymentErrorCode, string>> = {
+  VALIDATION_ERROR: 'Revisá los datos del pago e intentá nuevamente.',
+  PAYMENT_INSUFFICIENT_FUNDS:
+    'El medio de pago no tiene fondos suficientes. Elegí otro medio e intentá de nuevo.',
+  PAYMENT_DECLINED_BY_ISSUER:
+    'La entidad emisora rechazó la operación. Elegí otro medio de pago e intentá de nuevo.',
+  PAYMENT_IN_PROGRESS:
+    'Tu pago anterior todavía se está procesando. Esperá unos segundos y reintentá.',
+  PAYMENT_ALREADY_IN_PROGRESS:
+    'Ya hay un pago en curso para esta cotización. Puede demorar hasta unos 5 minutos; intentá más tarde.',
+  IDEMPOTENCY_KEY_PAYLOAD_MISMATCH:
+    'No pudimos procesar el pago. Intentá nuevamente.',
+  PAYMENT_ATTEMPT_EXPIRED:
+    'El intento de pago anterior no se completó. Volvé a intentarlo.',
+  PAYMENT_ATTEMPT_COMPENSATED:
+    'El intento de pago anterior fue revertido y no se te cobró. Volvé a intentarlo.',
+  QUOTATION_CONFLICT:
+    'La cotización o la solicitud ya no están disponibles. Actualizá la pantalla.',
+  PAYMENT_REQUIRED_USE_ACCEPT_AND_PAY:
+    'La contratación requiere pago inmediato. Volvé a intentarlo desde la cotización.',
+  PAYMENT_PERSISTENCE_ERROR:
+    'No se concretó el pago y no se te cobró. Podés volver a intentarlo.',
+  RESOURCE_NOT_FOUND: 'No encontramos el recurso solicitado.',
+  UNAUTHORIZED: 'Tu sesión expiró. Iniciá sesión nuevamente.',
+  FORBIDDEN: 'No tenés permiso para realizar esta operación.',
+  NETWORK_ERROR: 'No pudimos conectar con el servidor. Revisá tu conexión e intentá de nuevo.',
+  SERVER_ERROR: 'Ocurrió un error en el servidor. Intentá nuevamente en unos minutos.',
+  UNKNOWN: 'Ocurrió un error inesperado. Intentá nuevamente.',
+};
+
+const PAYMENT_STATUSES: readonly string[] = ['RETAINED', 'PENDING_RELEASE', 'CREDITED', 'REFUNDED'];
+const PAYMENT_METHODS: readonly string[] = ['APRO', 'FUND', 'OTHE', 'WALLET'];
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function isNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
+function isNullableString(value: unknown): value is string | null {
+  return value === null || typeof value === 'string';
+}
+
+export function isPaymentStatus(value: unknown): value is PaymentStatus {
+  return typeof value === 'string' && PAYMENT_STATUSES.includes(value);
+}
+
+export function isAcceptAndPayResponse(value: unknown): value is AcceptAndPayResponse {
+  return (
+    isRecord(value) &&
+    isNumber(value.paymentId) &&
+    isNumber(value.serviceRequestId) &&
+    isNumber(value.quotationId) &&
+    isPaymentStatus(value.status) &&
+    isNumber(value.grossAmount) &&
+    isNumber(value.commissionAmount) &&
+    isNumber(value.netAmount) &&
+    typeof value.receiptNumber === 'string' &&
+    isNumber(value.conversationId) &&
+    typeof value.retainedAt === 'string'
+  );
+}
+
+export function isClientPaymentSummary(value: unknown): value is ClientPaymentSummary {
+  return (
+    isRecord(value) &&
+    isNumber(value.id) &&
+    isNumber(value.serviceRequestId) &&
+    typeof value.serviceRequestTitle === 'string' &&
+    isNumber(value.professionalId) &&
+    typeof value.professionalName === 'string' &&
+    isNumber(value.grossAmount) &&
+    isPaymentStatus(value.status) &&
+    typeof value.receiptNumber === 'string' &&
+    typeof value.retainedAt === 'string'
+  );
+}
+
+export function isPagedClientPayments(value: unknown): value is PagedClientPaymentsResponse {
+  return (
+    isRecord(value) &&
+    Array.isArray(value.content) &&
+    value.content.every(isClientPaymentSummary) &&
+    isNumber(value.page) &&
+    isNumber(value.size) &&
+    isNumber(value.totalElements) &&
+    isNumber(value.totalPages)
+  );
+}
+
+export function isClientPaymentDetail(value: unknown): value is ClientPaymentDetail {
+  return (
+    isRecord(value) &&
+    isNumber(value.id) &&
+    isNumber(value.serviceRequestId) &&
+    typeof value.serviceRequestTitle === 'string' &&
+    isNumber(value.quotationId) &&
+    isNumber(value.professionalId) &&
+    typeof value.professionalName === 'string' &&
+    isNumber(value.grossAmount) &&
+    isNumber(value.commissionAmount) &&
+    isNumber(value.netAmount) &&
+    isPaymentStatus(value.status) &&
+    typeof value.paymentMethodCode === 'string' &&
+    PAYMENT_METHODS.includes(value.paymentMethodCode) &&
+    typeof value.receiptNumber === 'string' &&
+    typeof value.hasOpenDispute === 'boolean' &&
+    typeof value.retainedAt === 'string' &&
+    isNullableString(value.serviceCompletedAt) &&
+    isNullableString(value.releaseDueAt) &&
+    isNullableString(value.creditedAt)
+  );
+}

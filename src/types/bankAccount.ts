@@ -66,3 +66,39 @@ export class BankAccountApiError extends Error {
     this.fields = fields;
   }
 }
+
+/** Mensajes en español rioplatense para cada código de error de la cuenta bancaria. */
+export const BANK_ACCOUNT_ERROR_MESSAGES: Readonly<Record<BankAccountErrorCode, string>> = {
+  INVALID_CUIT_FORMAT: 'El CUIT ingresado no es válido.',
+  INVALID_BANK_ACCOUNT_FORMAT: 'El CBU o alias ingresado no tiene un formato válido.',
+  VALIDATION_ERROR: 'Revisá los datos ingresados e intentá nuevamente.',
+  PROFESSIONAL_PROFILE_NOT_FOUND:
+    'Necesitás completar tu perfil profesional antes de vincular una cuenta bancaria.',
+  UNAUTHORIZED: 'Tu sesión expiró. Iniciá sesión nuevamente.',
+  FORBIDDEN: 'No tenés permiso para realizar esta operación.',
+  NETWORK_ERROR: 'No pudimos conectar con el servidor. Revisá tu conexión e intentá de nuevo.',
+  SERVER_ERROR: 'Ocurrió un error en el servidor. Intentá nuevamente en unos minutos.',
+  UNKNOWN: 'Ocurrió un error inesperado. Intentá nuevamente.',
+};
+
+export function isProfessionalBankAccount(value: unknown): value is ProfessionalBankAccount {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+  const v = value as Record<string, unknown>;
+  return (
+    (v.accountType === 'CBU' || v.accountType === 'ALIAS') &&
+    typeof v.accountIdentifier === 'string' &&
+    typeof v.holderName === 'string' &&
+    typeof v.holderCuit === 'string' &&
+    typeof v.isVerified === 'boolean' &&
+    typeof v.updatedAt === 'string'
+  );
+}
+
+export function isSaveBankAccountResponse(value: unknown): value is SaveBankAccountResponse {
+  return (
+    isProfessionalBankAccount(value) &&
+    typeof (value as unknown as Record<string, unknown>).transferredPendingCount === 'number'
+  );
+}

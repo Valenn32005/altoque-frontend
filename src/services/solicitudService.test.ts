@@ -282,6 +282,17 @@ describe('solicitudServiceReal.listMy / getMy / update (US 17)', () => {
     expect((error as ServiceRequestApiError).message).toContain('cotización aceptada');
   });
 
+  it('US 13: getMy conserva paymentId del detalle (número o null) y no lo pierde', async () => {
+    mockedGet.mockResolvedValueOnce({ data: { ...createdRequest, status: 'HIRED', paymentId: 101 } });
+    expect((await solicitudServiceReal.getMy(5001)).paymentId).toBe(101);
+
+    mockedGet.mockResolvedValueOnce({ data: { ...createdRequest, paymentId: null } });
+    expect((await solicitudServiceReal.getMy(5001)).paymentId).toBeNull();
+
+    mockedGet.mockResolvedValueOnce({ data: createdRequest });
+    expect((await solicitudServiceReal.getMy(5001)).paymentId).toBeUndefined();
+  });
+
   it('getMy mapea 404 a NOT_FOUND', async () => {
     mockedGet.mockRejectedValueOnce(buildAxiosError(404, {}));
 

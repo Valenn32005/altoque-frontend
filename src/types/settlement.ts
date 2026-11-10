@@ -62,3 +62,63 @@ export class SettlementApiError extends Error {
     this.isNetworkError = isNetworkError;
   }
 }
+
+/** Mensajes en español rioplatense para cada código de error de liquidaciones. */
+export const SETTLEMENT_ERROR_MESSAGES: Readonly<Record<SettlementErrorCode, string>> = {
+  VALIDATION_ERROR: 'Los parámetros de paginación no son válidos.',
+  PROFESSIONAL_PROFILE_NOT_FOUND:
+    'Necesitás completar tu perfil profesional para ver tus liquidaciones.',
+  UNAUTHORIZED: 'Tu sesión expiró. Iniciá sesión nuevamente.',
+  FORBIDDEN: 'No tenés permiso para ver tus liquidaciones.',
+  NETWORK_ERROR: 'No pudimos conectar con el servidor. Revisá tu conexión e intentá de nuevo.',
+  SERVER_ERROR: 'Ocurrió un error en el servidor. Intentá nuevamente en unos minutos.',
+  UNKNOWN: 'Ocurrió un error inesperado. Intentá nuevamente.',
+};
+
+function isNumberValue(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
+function isNullableText(value: unknown): value is string | null {
+  return value === null || typeof value === 'string';
+}
+
+export function isProfessionalSettlementItem(value: unknown): value is ProfessionalSettlementItem {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+  const v = value as Record<string, unknown>;
+  return (
+    isNumberValue(v.id) &&
+    isNumberValue(v.paymentId) &&
+    isNumberValue(v.serviceRequestId) &&
+    typeof v.serviceRequestTitle === 'string' &&
+    isNumberValue(v.grossAmount) &&
+    isNumberValue(v.commissionRate) &&
+    isNumberValue(v.commissionAmount) &&
+    isNumberValue(v.netAmount) &&
+    (v.status === 'TRANSFERRED' || v.status === 'PENDING_TRANSFER') &&
+    isNullableText(v.destinationAccountType) &&
+    isNullableText(v.destinationAccountIdentifier) &&
+    isNullableText(v.transferReference) &&
+    isNullableText(v.transferredAt) &&
+    typeof v.createdAt === 'string'
+  );
+}
+
+export function isPagedProfessionalSettlements(
+  value: unknown,
+): value is PagedProfessionalSettlementsResponse {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+  const v = value as Record<string, unknown>;
+  return (
+    Array.isArray(v.content) &&
+    v.content.every(isProfessionalSettlementItem) &&
+    isNumberValue(v.page) &&
+    isNumberValue(v.size) &&
+    isNumberValue(v.totalElements) &&
+    isNumberValue(v.totalPages)
+  );
+}

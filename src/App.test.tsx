@@ -923,6 +923,27 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
   });
 
+  it.each([
+    ['CLIENT', '/mis-pagos', 'Mis pagos'],
+    ['CLIENT', '/mis-pagos/101', 'Comprobante'],
+    ['PROFESSIONAL', '/mis-liquidaciones', 'Mis liquidaciones'],
+    ['PROFESSIONAL', '/mi-cuenta-bancaria', 'Mi cuenta bancaria'],
+  ] as const)(
+    'US 13: %s en %s usa el layout del dashboard, sin el encabezado público y con un solo pie de página',
+    async (role, path, expectedText) => {
+      setSession(role);
+      window.history.pushState({}, '', path);
+
+      render(<App />);
+
+      expect(await screen.findByText(expectedText)).toBeInTheDocument();
+      // El encabezado público (con su subtítulo) no debe aparecer dentro del dashboard.
+      expect(screen.queryByText('Marketplace de Servicios')).not.toBeInTheDocument();
+      // El pie lo aporta el layout del dashboard: no debe duplicarse con el global.
+      expect(screen.getAllByText(/Del boca a boca a encontrar/)).toHaveLength(1);
+    },
+  );
+
   it('US 13: redirige a /login al acceder a /mis-pagos sin sesión activa', async () => {
     localStorage.clear();
 

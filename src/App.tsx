@@ -303,7 +303,11 @@ function AppLayout() {
     location.pathname === DISPONIBILIDAD_PATH ||
     location.pathname.startsWith(PROFESSIONAL_QUOTATIONS_PATH) ||
     location.pathname.startsWith(CHAT_PATH) ||
-    location.pathname.startsWith(NOTIFICATIONS_PATH);
+    location.pathname.startsWith(NOTIFICATIONS_PATH) ||
+    // US 13: pagos del cliente y liquidaciones y cuenta bancaria del profesional.
+    location.pathname.startsWith(CLIENT_PAYMENTS_PATH) ||
+    location.pathname.startsWith(PROFESSIONAL_SETTLEMENTS_PATH) ||
+    location.pathname.startsWith(PROFESSIONAL_BANK_ACCOUNT_PATH);
   const isPortfolio = location.pathname === '/mi-portfolio';
   const isAuthenticatedProfileScreen = Boolean(user) && (
     location.pathname === '/mi-perfil' ||

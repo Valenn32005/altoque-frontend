@@ -48,3 +48,7 @@ export const PROFESSIONAL_SETTLEMENTS_PATH = '/mis-liquidaciones';
 
 /** US 13: cuenta bancaria vinculada del profesional. */
 export const PROFESSIONAL_BANK_ACCOUNT_PATH = '/mi-cuenta-bancaria';
+
+/** US 13: página de pago (checkout) de la contratación de una cotización. Solo rol CLIENT. */
+export const clientCheckoutPath = (requestId: number, quotationId: number): string =>
+  `/solicitudes/${requestId}/presupuestos/${quotationId}/pago`;

@@ -1,6 +1,7 @@
 /**
  * Cotizaciones recibidos por el Cliente para una solicitud (US 19C, US 9, US 08).
- * US 13: "Contratar" abre el paso de pago (aceptar y pagar en un solo paso).
+ * US 13: "Contratar" navega a la página de pago (`ClientCheckoutPage`); al volver con el
+ * pago aprobado se muestra el banner con el comprobante, el chat y el detalle del pago.
  *
  * <p>Alineado fielmente con las referencias visuales docs/ui-reference/:
  * - 8.0: Resumen de solicitud con badge de cotizaciones y listado de propuestas recibidas.
@@ -8,21 +9,19 @@
  * - 8.3: Estado vacío con icono Hourglass cuando no hay cotizaciones.</p>
  */
 import { useCallback, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, MessageCircle, MessageSquareOff } from 'lucide-react';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
-import { AcceptAndPayDialog } from '../components/solicitudes/AcceptAndPayDialog';
 import { ClientQuotationCard } from '../components/solicitudes/ClientQuotationCard';
 import { ClientQuotationsEmptyState } from '../components/solicitudes/ClientQuotationsEmptyState';
 import { ClientQuotationSortFilter } from '../components/solicitudes/ClientQuotationSortFilter';
 import { SolicitudSummaryHeader } from '../components/solicitudes/SolicitudSummaryHeader';
-import { useAcceptAndPay } from '../hooks/useAcceptAndPay';
 import { useClientQuotations } from '../hooks/useClientQuotations';
 import { useSolicitudDetail } from '../hooks/useSolicitudDetail';
-import type { AcceptAndPayResponse, PaymentMethodCode } from '../types/payment';
+import { isAcceptAndPayResponse, type AcceptAndPayResponse } from '../types/payment';
 import type { QuotationSummary } from '../types/quotation';
 import { parseSolicitudRouteId } from '../utils/solicitudFormat';
-import { CHAT_PATH, clientPaymentDetailPath } from '../constants/routes';
+import { CHAT_PATH, clientCheckoutPath, clientPaymentDetailPath } from '../constants/routes';
 import { MIS_SOLICITUDES_PATH } from './MisSolicitudesPage';
 
 /** La contratación solo se permite con la solicitud aún activa. */
@@ -46,13 +45,17 @@ export function ClientQuotationsPage() {
   } = useClientQuotations(requestId);
 
   const { solicitud: detailSolicitud } = useSolicitudDetail(requestId ?? 0);
-  const { status: payStatus, pay, reset, error: payError } = useAcceptAndPay();
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  /** Cotización con la confirmación final abierta. */
-  const [pendingQuotation, setPendingQuotation] =
-    useState<QuotationSummary | null>(null);
-  /** Pago aprobado por la última contratación confirmada (comprobante y chat habilitado). */
-  const [hiredPayment, setHiredPayment] = useState<AcceptAndPayResponse | null>(null);
+  /**
+   * Pago aprobado por la página de pago, recibido en el estado de navegación (nunca en la
+   * URL): habilita el banner con comprobante y chat. Se valida su forma antes de usarlo.
+   */
+  const [hiredPayment] = useState<AcceptAndPayResponse | null>(() => {
+    const state = location.state as { hiredPayment?: unknown } | null;
+    return isAcceptAndPayResponse(state?.hiredPayment) ? state.hiredPayment : null;
+  });
 
   const requestStatus =
     headerFromQuotations?.status ?? detailSolicitud?.status ?? null;
@@ -97,45 +100,16 @@ export function ClientQuotationsPage() {
     return null;
   }, [headerFromQuotations, detailSolicitud, requestId]);
 
-  const handleOpenConfirmation = useCallback(
+  /** "Contratar" lleva a la página de pago de la cotización elegida. */
+  const handleHire = useCallback(
     (quotation: QuotationSummary) => {
-      setPendingQuotation(quotation);
-    },
-    [],
-  );
-
-  const handleCancelConfirmation = useCallback(() => {
-    setPendingQuotation(null);
-    reset();
-  }, [reset]);
-
-  const handleConfirm = useCallback(
-    async (paymentMethodCode: PaymentMethodCode) => {
-      if (requestId === null || pendingQuotation === null) {
+      if (requestId === null) {
         return;
       }
-      const result = await pay(requestId, pendingQuotation.id, paymentMethodCode);
-      if (result !== null) {
-        setHiredPayment(result);
-        setPendingQuotation(null);
-        reset();
-        reload();
-      }
+      navigate(clientCheckoutPath(requestId, quotation.id));
     },
-    [pay, pendingQuotation, requestId, reload, reset],
+    [navigate, requestId],
   );
-
-  /** Tras un conflicto de cotización: cierra el paso de pago y recarga el listado. */
-  const handleRefreshAfterConflict = useCallback(() => {
-    setPendingQuotation(null);
-    reset();
-    reload();
-  }, [reload, reset]);
-
-  const remainingQuotations =
-    pendingQuotation !== null
-      ? rawQuotations.filter((q) => q.id !== pendingQuotation.id).length
-      : 0;
 
   const hasAcceptedChat = rawQuotations.some(
     (quotation) =>
@@ -285,12 +259,7 @@ export function ClientQuotationsPage() {
                       <li key={quotation.id}>
                         <ClientQuotationCard
                           quotation={quotation}
-                          onAccept={
-                            canHire && payStatus !== 'paying'
-                              ? handleOpenConfirmation
-                              : undefined
-                          }
-                          isAccepting={payStatus === 'paying'}
+                          onAccept={canHire ? handleHire : undefined}
                         />
                       </li>
                     ))}
@@ -310,21 +279,6 @@ export function ClientQuotationsPage() {
               </div>
             )}
         </>
-
-        {/* Paso de pago de la contratación (US 13) */}
-        {pendingQuotation !== null && (
-          <AcceptAndPayDialog
-            serviceTitle={consolidatedSolicitud?.title ?? null}
-            professionalName={pendingQuotation.professionalName}
-            amount={pendingQuotation.amount}
-            remainingQuotations={remainingQuotations}
-            isSubmitting={payStatus === 'paying'}
-            error={payError !== null && payStatus === 'error' ? payError : null}
-            onCancel={handleCancelConfirmation}
-            onConfirm={(method) => void handleConfirm(method)}
-            onRefresh={handleRefreshAfterConflict}
-          />
-        )}
       </div>
     </DashboardLayout>
   );

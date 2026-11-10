@@ -23,6 +23,7 @@ import { EditSolicitudPage } from './pages/EditSolicitudPage';
 import { SolicitudesIndexPage } from './pages/SolicitudesIndexPage';
 import { SolicitudDetailRouterPage } from './pages/SolicitudDetailRouterPage';
 import { ProfessionalQuotationsPage } from './pages/ProfessionalQuotationsPage';
+import { ClientCheckoutPage } from './pages/ClientCheckoutPage';
 import { ClientQuotationsPage } from './pages/ClientQuotationsPage';
 import { ClientPaymentsPage } from './pages/ClientPaymentsPage';
 import { ClientPaymentDetailPage } from './pages/ClientPaymentDetailPage';
@@ -173,6 +174,14 @@ export function AppRoutes() {
         element={
           <ProtectedRoute allowedRoles={['CLIENT']}>
             <ClientQuotationsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/solicitudes/:id/presupuestos/:quotationId/pago"
+        element={
+          <ProtectedRoute allowedRoles={['CLIENT']}>
+            <ClientCheckoutPage />
           </ProtectedRoute>
         }
       />

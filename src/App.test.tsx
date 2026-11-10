@@ -280,6 +280,20 @@ vi.mock('./hooks/useTradesCatalog', () => ({
   useTradesCatalog: vi.fn(),
 }));
 
+vi.mock('./hooks/useClientQuotations', () => ({
+  useClientQuotations: vi.fn(() => ({
+    status: 'loading',
+    quotations: [],
+    rawQuotations: [],
+    serviceRequest: null,
+    error: null,
+    reload: vi.fn(),
+    sortBy: 'DATE_DESC',
+    setSortBy: vi.fn(),
+    statusFilter: 'ALL',
+    setStatusFilter: vi.fn(),
+  })),
+}));
 vi.mock('./hooks/useSolicitudDetail', () => ({
   useSolicitudDetail: vi.fn(),
 }));
@@ -787,6 +801,33 @@ describe('App', () => {
     ).not.toBeInTheDocument();
     expect(mockedUseClientSolicitudDetail).toHaveBeenCalled();
     expect(mockedUseProfessionalSolicitudDetail).not.toHaveBeenCalled();
+  });
+
+  it('la página de pago /solicitudes/:id/presupuestos/:quotationId/pago está disponible para un cliente', async () => {
+    setSession('CLIENT');
+
+    renderRoutes('/solicitudes/7/presupuestos/9/pago');
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Contratar y pagar' }),
+    ).toBeInTheDocument();
+  });
+
+  it('la página de pago no está disponible para un profesional', async () => {
+    setSession('PROFESSIONAL');
+
+    renderRoutes('/solicitudes/7/presupuestos/9/pago');
+
+    expect(
+      await screen.findByRole('heading', { name: 'No tenés permiso para ver esta página' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Contratar y pagar' })).not.toBeInTheDocument();
+  });
+
+  it('la página de pago redirige a /login sin sesión activa', async () => {
+    renderRoutes('/solicitudes/7/presupuestos/9/pago');
+
+    expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
   });
 
   it('redirige a /login al acceder a /solicitudes/:id sin sesión activa', async () => {

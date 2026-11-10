@@ -230,30 +230,30 @@ description: "Task list for US 13 - Pago y retención de fondos"
 **Reglas de seguridad (no negociables)**: al backend solo viajan `paymentMethodCode` e `idempotencyKey`; el número, el titular, el vencimiento y el CVV nunca se envían, guardan (ni `localStorage` ni `sessionStorage`), registran en logs ni van en la URL. En los tests, solo valores obviamente falsos.
 
 ### Pruebas para Fase 10 (TDD: se escriben primero y se muestra el primer fallo)
-- [ ] T100 [P] [US1] Crear pruebas unitarias para `cardValidation` (cada mensaje: "Requerido", "16 dígitos", "Formato MM/AA", "Mes inválido", "Tarjeta vencida", "Nombre muy corto", "3 dígitos"; formateo del número de a 4 dígitos y del vencimiento) en `src/utils/cardValidation.test.ts` (NUEVO)
-- [ ] T101 [P] [US1] Crear pruebas unitarias para `CardVisual` (marcador `•••• •••• •••• ••••` atenuado cuando está vacío, número agrupado, titular y vencimiento, gradiente verde sin azul) en `src/components/payments/CardVisual.test.tsx` (NUEVO)
-- [ ] T102 [P] [US1] Crear pruebas unitarias para `CardPaymentForm` (la tarjeta visual refleja lo escrito, cada validación al salir del campo y al intentar pagar, `APRO` elegido por defecto, cada chip emite su código, `FUND`/`OTHE`, `aria-describedby`, `autoComplete="off"`, no se envía con errores y solo se emite el `paymentMethodCode`) en `src/components/payments/CardPaymentForm.test.tsx` (NUEVO)
-- [ ] T103 [P] [US1] Crear pruebas unitarias para `WalletCheckout` (nombre del cliente, "Cuenta de prueba", resumen, "Pagar con billetera virtual", enlace "← Volver a los medios de pago", leyenda de simulación, sin saldo ni recarga) en `src/components/payments/WalletCheckout.test.tsx` (NUEVO)
-- [ ] T104 [P] [US1] Crear pruebas unitarias para `PaymentErrorModal` (título y mensaje, foco inicial y atrapado, Escape, acción "Volver y actualizar" ante `QUOTATION_CONFLICT`) en `src/components/payments/PaymentErrorModal.test.tsx` (NUEVO)
-- [ ] T105 [US1] Crear pruebas de integración para `ClientCheckoutPage` (resumen con el monto del servidor y leyenda de retención, aviso de entorno de pruebas, dos medios, cada chip envía su código y `FUND`/`OTHE` muestran el error correcto, billetera envía `WALLET`, spy sobre `paymentService.acceptAndPay` sin datos de tarjeta, sin `localStorage` ni `sessionStorage`, reintento con la misma clave y con clave nueva, anti-doble-envío, `QUOTATION_CONFLICT`, cotización no disponible, "← Volver", navegación al aprobarse y sin clases azules) en `src/pages/ClientCheckoutPage.test.tsx` (NUEVO)
-- [ ] T106 [US1] Reescribir `src/pages/ClientQuotationsAcceptance.test.tsx`: "Contratar" navega a la página de pago (ya no abre diálogo) y el banner de éxito con comprobante, chat y detalle aparece al volver con el pago aprobado
-- [ ] T107 [US1] Extender `src/App.test.tsx` con la ruta de pago: accesible para `CLIENT` y no para `PROFESSIONAL`
-- [ ] T108 **PRIMER FALLO**: Ejecutar los tests nuevos antes de implementar y mostrar a Mailen el primer fallo (salida literal)
+- [x] T100 [P] [US1] Crear pruebas unitarias para `cardValidation` (cada mensaje: "Requerido", "16 dígitos", "Formato MM/AA", "Mes inválido", "Tarjeta vencida", "Nombre muy corto", "3 dígitos"; formateo del número de a 4 dígitos y del vencimiento) en `src/utils/cardValidation.test.ts` (NUEVO)
+- [x] T101 [P] [US1] Crear pruebas unitarias para `CardVisual` (marcador `•••• •••• •••• ••••` atenuado cuando está vacío, número agrupado, titular y vencimiento, gradiente verde sin azul) en `src/components/payments/CardVisual.test.tsx` (NUEVO)
+- [x] T102 [P] [US1] Crear pruebas unitarias para `CardPaymentForm` (la tarjeta visual refleja lo escrito, cada validación al salir del campo y al intentar pagar, `APRO` elegido por defecto, cada chip emite su código, `FUND`/`OTHE`, `aria-describedby`, `autoComplete="off"`, no se envía con errores y solo se emite el `paymentMethodCode`) en `src/components/payments/CardPaymentForm.test.tsx` (NUEVO)
+- [x] T103 [P] [US1] Crear pruebas unitarias para `WalletCheckout` (nombre del cliente, "Cuenta de prueba", resumen, "Pagar con billetera virtual", enlace "← Volver a los medios de pago", leyenda de simulación, sin saldo ni recarga) en `src/components/payments/WalletCheckout.test.tsx` (NUEVO)
+- [x] T104 [P] [US1] Crear pruebas unitarias para `PaymentErrorModal` (título y mensaje, foco inicial y atrapado, Escape, acción "Volver y actualizar" ante `QUOTATION_CONFLICT`) en `src/components/payments/PaymentErrorModal.test.tsx` (NUEVO)
+- [x] T105 [US1] Crear pruebas de integración para `ClientCheckoutPage` (resumen con el monto del servidor y leyenda de retención, aviso de entorno de pruebas, dos medios, cada chip envía su código y `FUND`/`OTHE` muestran el error correcto, billetera envía `WALLET`, spy sobre `paymentService.acceptAndPay` sin datos de tarjeta, sin `localStorage` ni `sessionStorage`, reintento con la misma clave y con clave nueva, anti-doble-envío, `QUOTATION_CONFLICT`, cotización no disponible, "← Volver", navegación al aprobarse y sin clases azules) en `src/pages/ClientCheckoutPage.test.tsx` (NUEVO)
+- [x] T106 [US1] Reescribir `src/pages/ClientQuotationsAcceptance.test.tsx`: "Contratar" navega a la página de pago (ya no abre diálogo) y el banner de éxito con comprobante, chat y detalle aparece al volver con el pago aprobado
+- [x] T107 [US1] Extender `src/App.test.tsx` con la ruta de pago: accesible para `CLIENT` y no para `PROFESSIONAL`
+- [x] T108 **PRIMER FALLO**: Ejecutar los tests nuevos antes de implementar y mostrar a Mailen el primer fallo (salida literal)
 
 ### Implementación para Fase 10
-- [ ] T109 [P] [US1] Portar `strategies/cardValidation.ts` de turnos a `src/utils/cardValidation.ts` (con los formateadores del número y del vencimiento) (NUEVO)
-- [ ] T110 [US1] Definir `clientCheckoutPath(requestId, quotationId)` en `src/constants/routes.ts`
-- [ ] T111 [P] [US1] Implementar `CardVisual` en `src/components/payments/CardVisual.tsx` (NUEVO)
-- [ ] T112 [US1] Implementar `CardPaymentForm` en `src/components/payments/CardPaymentForm.tsx` (NUEVO)
-- [ ] T113 [P] [US1] Implementar `WalletCheckout` en `src/components/payments/WalletCheckout.tsx` (NUEVO)
-- [ ] T114 [P] [US1] Implementar `CheckoutSummary` en `src/components/payments/CheckoutSummary.tsx` (NUEVO) y `PaymentErrorModal` en `src/components/payments/PaymentErrorModal.tsx` (NUEVO)
-- [ ] T115 [US1] Implementar `ClientCheckoutPage` en `src/pages/ClientCheckoutPage.tsx` (NUEVO): dos columnas, `DashboardLayout`, `useAcceptAndPay` alojado en la página y paso interno de billetera
-- [ ] T116 [US1] Registrar la ruta `/solicitudes/:id/presupuestos/:quotationId/pago` bajo `ProtectedRoute allowedRoles={['CLIENT']}` en `src/App.tsx`
-- [ ] T117 [US1] Cambiar `ClientQuotationsPage` para que "Contratar" navegue a la página de pago y para que el banner de éxito se inicialice desde el estado de navegación
+- [x] T109 [P] [US1] Portar `strategies/cardValidation.ts` de turnos a `src/utils/cardValidation.ts` (con los formateadores del número y del vencimiento) (NUEVO)
+- [x] T110 [US1] Definir `clientCheckoutPath(requestId, quotationId)` en `src/constants/routes.ts`
+- [x] T111 [P] [US1] Implementar `CardVisual` en `src/components/payments/CardVisual.tsx` (NUEVO)
+- [x] T112 [US1] Implementar `CardPaymentForm` en `src/components/payments/CardPaymentForm.tsx` (NUEVO)
+- [x] T113 [P] [US1] Implementar `WalletCheckout` en `src/components/payments/WalletCheckout.tsx` (NUEVO)
+- [x] T114 [P] [US1] Implementar `CheckoutSummary` en `src/components/payments/CheckoutSummary.tsx` (NUEVO) y `PaymentErrorModal` en `src/components/payments/PaymentErrorModal.tsx` (NUEVO)
+- [x] T115 [US1] Implementar `ClientCheckoutPage` en `src/pages/ClientCheckoutPage.tsx` (NUEVO): dos columnas, `DashboardLayout`, `useAcceptAndPay` alojado en la página y paso interno de billetera
+- [x] T116 [US1] Registrar la ruta `/solicitudes/:id/presupuestos/:quotationId/pago` bajo `ProtectedRoute allowedRoles={['CLIENT']}` en `src/App.tsx`
+- [x] T117 [US1] Cambiar `ClientQuotationsPage` para que "Contratar" navegue a la página de pago y para que el banner de éxito se inicialice desde el estado de navegación
 
 ### Cierre de Fase 10
-- [ ] T118 🛑 **DETENERSE y pedir confirmación expresa de Mailen antes de borrar** `src/components/solicitudes/AcceptAndPayDialog.tsx` y `src/components/solicitudes/AcceptAndPayDialog.test.tsx` (quedan sin uso). Verificar antes con `grep -rn "AcceptAndPayDialog" src` y, tras borrar, que no queden referencias. La confirmación se pide junto con la compuerta de commit.
-- [ ] T119 **VERIFICACIÓN FASE 10**: Ejecutar `npm run typecheck`, `npm run lint`, `npm test -- --run` y `npm run build`. Criterio de aceptación: sin errores nuevos frente a la línea base (237 archivos, 2335 tests); el recuento final se comprueba con la salida literal de `npm test -- --run`.
+- [x] T118 🛑 **DETENERSE y pedir confirmación expresa de Mailen antes de borrar** `src/components/solicitudes/AcceptAndPayDialog.tsx` y `src/components/solicitudes/AcceptAndPayDialog.test.tsx` (quedan sin uso). Verificar antes con `grep -rn "AcceptAndPayDialog" src` y, tras borrar, que no queden referencias. La confirmación se pide junto con la compuerta de commit.
+- [x] T119 **VERIFICACIÓN FASE 10**: Ejecutar `npm run typecheck`, `npm run lint`, `npm test -- --run` y `npm run build`. Criterio de aceptación: sin errores nuevos frente a la línea base (237 archivos, 2335 tests); el recuento final se comprueba con la salida literal de `npm test -- --run`.
 - [ ] T120 **Informe Fase 10**: Emitir informe con `git status`, `git diff --stat`, salida literal de tests y recuento de archivos y tests frente a la línea base.
 
 ---

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from './useAuth';
 import { professionalSolicitudService } from '../services/professionalSolicitudService';
+import { quotationService } from '../services/quotationService';
 import type {
   ProfessionalServiceRequestDetail,
   ProfessionalSolicitudUiError,
@@ -15,11 +16,34 @@ export type ProfessionalSolicitudDetailStatus =
   | 'loading'
   | 'success'
   | 'not-found'
+  | 'active-work'
   | 'error'
   | 'unauthorized';
 
 export const SOLICITUD_NOT_AVAILABLE_MESSAGE =
   'La solicitud ya no está disponible';
+
+/**
+ * Defensa para deep links: si el detalle ya no está disponible, verifica si
+ * existe una cotización aceptada del profesional para un trabajo activo.
+ */
+async function hasAcceptedActiveWork(requestId: number): Promise<boolean> {
+  try {
+    const page = await quotationService.listMyQuotations({
+      status: 'ACCEPTED',
+      page: 0,
+      size: 100,
+    });
+    return page.content.some(
+      (quotation) =>
+        quotation.serviceRequest.id === requestId &&
+        (quotation.serviceRequest.status === 'HIRED' ||
+          quotation.serviceRequest.status === 'IN_PROGRESS'),
+    );
+  } catch {
+    return false;
+  }
+}
 
 export interface UseProfessionalSolicitudDetailResult {
   readonly status: ProfessionalSolicitudDetailStatus;
@@ -116,15 +140,29 @@ export function useProfessionalSolicitudDetail(
           return;
         }
 
-        if (apiError?.code === 'NOT_FOUND') {
-          setSolicitud(null);
-          setError({
-            code: 'NOT_FOUND',
-            message: SOLICITUD_NOT_AVAILABLE_MESSAGE,
-            statusCode: apiError.statusCode ?? 404,
-          });
-          applyStatus('not-found');
-          return;
+        if (apiError?.code === 'NOT_FOUND' || apiError?.code === 'FORBIDDEN') {
+          const isActiveWork = await hasAcceptedActiveWork(idToFetch);
+          if (!isMountedRef.current || requestIdRef.current !== requestId) {
+            return;
+          }
+
+          if (isActiveWork) {
+            setSolicitud(null);
+            setError(null);
+            applyStatus('active-work');
+            return;
+          }
+
+          if (apiError.code === 'NOT_FOUND') {
+            setSolicitud(null);
+            setError({
+              code: 'NOT_FOUND',
+              message: SOLICITUD_NOT_AVAILABLE_MESSAGE,
+              statusCode: apiError.statusCode ?? 404,
+            });
+            applyStatus('not-found');
+            return;
+          }
         }
 
         setSolicitud(null);

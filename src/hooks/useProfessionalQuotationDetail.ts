@@ -1,11 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { quotationService } from '../services/quotationService';
-import type { ProfessionalQuotationDetail } from '../types/quotation';
+import {
+  QuotationApiError,
+  type ProfessionalQuotationDetail,
+  type QuotationErrorCode,
+} from '../types/quotation';
 
 export interface UseProfessionalQuotationDetailResult {
   readonly quotation: ProfessionalQuotationDetail | null;
   readonly isLoading: boolean;
   readonly error: string | null;
+  readonly errorCode: QuotationErrorCode | null;
+  readonly errorStatusCode: number | null;
   readonly refetch: () => Promise<void>;
 }
 
@@ -17,18 +23,30 @@ export function useProfessionalQuotationDetail(
   );
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [errorCode, setErrorCode] = useState<QuotationErrorCode | null>(null);
+  const [errorStatusCode, setErrorStatusCode] = useState<number | null>(null);
 
   const fetchDetail = useCallback(async (id: number) => {
     setIsLoading(true);
     setError(null);
+    setErrorCode(null);
+    setErrorStatusCode(null);
     try {
       const data = await quotationService.getMyQuotationDetail(id);
       setQuotation(data);
     } catch (err: unknown) {
-      if (err instanceof Error) {
+      if (err instanceof QuotationApiError) {
         setError(err.message);
+        setErrorCode(err.code);
+        setErrorStatusCode(err.statusCode ?? null);
+      } else if (err instanceof Error) {
+        setError(err.message);
+        setErrorCode('UNKNOWN');
+        setErrorStatusCode(null);
       } else {
         setError('Ocurrió un error al cargar el detalle.');
+        setErrorCode('UNKNOWN');
+        setErrorStatusCode(null);
       }
     } finally {
       setIsLoading(false);
@@ -41,6 +59,8 @@ export function useProfessionalQuotationDetail(
     } else {
       setQuotation(null);
       setError(null);
+      setErrorCode(null);
+      setErrorStatusCode(null);
       setIsLoading(false);
     }
   }, [fetchDetail, quotationId]);
@@ -55,6 +75,8 @@ export function useProfessionalQuotationDetail(
     quotation,
     isLoading,
     error,
+    errorCode,
+    errorStatusCode,
     refetch,
   };
 }

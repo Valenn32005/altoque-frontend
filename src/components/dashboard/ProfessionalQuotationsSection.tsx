@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useProfessionalQuotations } from '../../hooks/useProfessionalQuotations';
 import { QuotationStatusBadge } from '../quotations/QuotationStatusBadge';
+import { VerCotizacionButton } from '../quotations/VerCotizacionButton';
 import { UserAvatar } from '../ui/UserAvatar';
 import { PROFESSIONAL_QUOTATIONS_PATH } from '../../constants/routes';
 
@@ -100,13 +101,16 @@ export function ProfessionalQuotationsSection() {
                   {formatCurrency(quotation.amount)}
                 </span>
 
-                <Link
-                  to={`/solicitudes/${quotation.serviceRequest.id}`}
-                  aria-label={`Ver cotización de ${quotation.serviceRequest.title}`}
+                <VerCotizacionButton
+                  serviceRequestId={quotation.serviceRequest.id}
+                  serviceRequestStatus={quotation.serviceRequest.status}
+                  quotationStatus={quotation.status}
+                  workTitle={quotation.serviceRequest.title}
+                  ariaLabel={`Ver cotización de ${quotation.serviceRequest.title}`}
                   className="inline-flex items-center justify-center rounded-full border border-brand-blue px-3.5 py-1.5 text-xs font-medium text-brand-blue transition hover:bg-brand-blue-tint"
                 >
                   Ver cotización
-                </Link>
+                </VerCotizacionButton>
               </div>
             </div>
           ))}

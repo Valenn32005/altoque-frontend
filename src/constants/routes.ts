@@ -35,3 +35,10 @@ export const NOTIFICATIONS_PATH = '/notificaciones';
 
 export const chatConversationPath = (conversationId: number): string =>
   `${CHAT_PATH}?conversation=${conversationId}`;
+
+/** US 13: historial de pagos del cliente. */
+export const CLIENT_PAYMENTS_PATH = '/mis-pagos';
+
+/** US 13: detalle de un pago propio del cliente (incluye el comprobante). */
+export const clientPaymentDetailPath = (paymentId: number): string =>
+  `${CLIENT_PAYMENTS_PATH}/${paymentId}`;

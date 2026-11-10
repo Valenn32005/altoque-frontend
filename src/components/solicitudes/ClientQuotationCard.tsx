@@ -3,7 +3,7 @@
  *
  * <p>Muestra la cotización con formato de la referencia visual 8.0:
  * avatar, nombre, reputación con estrellas y trabajos, precio destacado, plazo,
- * mensaje explicativo y botones "Ver perfil completo" y "Aceptar cotización".</p>
+ * mensaje explicativo y botones "Ver perfil completo" y "Contratar" (US 13: abre el paso de pago).</p>
  */
 import { Check, Lock, MapPin, Star, User } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -222,7 +222,7 @@ export function ClientQuotationCard({
             disabled={isAccepting}
             onClick={() => onAccept?.(quotation)}
           >
-            {isAccepting ? 'Confirmando...' : 'Aceptar cotización'}
+            {isAccepting ? 'Procesando...' : 'Contratar'}
           </button>
         )}
 

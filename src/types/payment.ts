@@ -246,3 +246,54 @@ export function isClientPaymentDetail(value: unknown): value is ClientPaymentDet
     isNullableString(value.creditedAt)
   );
 }
+
+/** Error de pago listo para mostrar en la interfaz. */
+export interface PaymentUiError {
+  readonly code: PaymentErrorCode;
+  readonly message: string;
+  readonly isNetworkError: boolean;
+  readonly fields: readonly PaymentFieldError[];
+}
+
+export function toPaymentUiError(error: unknown): PaymentUiError {
+  if (error instanceof PaymentApiError) {
+    return {
+      code: error.code,
+      message: error.message,
+      isNetworkError: error.isNetworkError,
+      fields: error.fields,
+    };
+  }
+  if (error instanceof Error && error.message.trim().length > 0) {
+    return { code: 'UNKNOWN', message: error.message, isNetworkError: false, fields: [] };
+  }
+  return { code: 'UNKNOWN', message: PAYMENT_ERROR_MESSAGES.UNKNOWN, isNetworkError: false, fields: [] };
+}
+
+/** Medios de la pasarela simulada con su descripción para el selector. */
+export const PAYMENT_METHOD_OPTIONS: readonly {
+  readonly code: PaymentMethodCode;
+  readonly label: string;
+  readonly description: string;
+}[] = [
+  { code: 'APRO', label: 'Tarjeta aprobada', description: 'Simula una tarjeta de crédito o débito con pago aprobado.' },
+  { code: 'FUND', label: 'Tarjeta sin fondos', description: 'Simula un rechazo por fondos insuficientes.' },
+  { code: 'OTHE', label: 'Tarjeta rechazada por el emisor', description: 'Simula un rechazo de la entidad emisora.' },
+  { code: 'WALLET', label: 'Billetera virtual', description: 'Simula un pago aprobado con billetera virtual.' },
+];
+
+/** Errores tras los que el resultado del intento es incierto: se reintenta con la MISMA clave. */
+const KEEP_IDEMPOTENCY_KEY_CODES: ReadonlySet<PaymentErrorCode> = new Set<PaymentErrorCode>([
+  'NETWORK_ERROR',
+  'PAYMENT_IN_PROGRESS',
+  'SERVER_ERROR',
+  'UNKNOWN',
+]);
+
+/**
+ * true si el siguiente intento debe usar la misma clave de idempotencia (así un
+ * reintento nunca cobra dos veces); false si debe usar una clave nueva.
+ */
+export function shouldReuseIdempotencyKey(error: Pick<PaymentUiError, 'code' | 'isNetworkError'>): boolean {
+  return error.isNetworkError || KEEP_IDEMPOTENCY_KEY_CODES.has(error.code);
+}

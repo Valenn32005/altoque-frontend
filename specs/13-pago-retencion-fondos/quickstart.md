@@ -44,8 +44,10 @@ Guía de verificación funcional y escenarios ejecutables de extremo a extremo p
    - El botón se bloquea ("Procesando pago...").
    - Responde 402: se abre el modal de error con el mensaje de fondos insuficientes (o de rechazo del emisor) y se regenera la clave de idempotencia.
 7. **Billetera virtual**:
-   - Elegir "Billetera virtual": se muestra el "Checkout de billetera virtual" con "Tu billetera", "Cuenta de prueba", el resumen y la leyenda "Simulación de billetera virtual. No se descuenta ningún saldo.". No hay saldo ni botones de recarga.
-   - "← Volver a los medios de pago" regresa al paso anterior; "Pagar con billetera virtual" envía `WALLET`.
+   - Elegir "Billetera virtual": se carga `GET /api/v1/clients/me/wallet` y se muestra el saldo de la cuenta del cliente autenticado, el correo del cliente y el resumen del pago.
+   - Usar una recarga rápida (`+$5.000`, `+$10.000` o `+$20.000`) o ingresar otro monto válido. El balance visible debe coincidir con el que devuelve `POST /api/v1/clients/me/wallet/topups`.
+   - Si el saldo no alcanza, verificar el aviso de saldo insuficiente y que el pago esté deshabilitado. Tras recargar, el saldo debe provenir de la respuesta del backend.
+   - "← Volver a los medios de pago" regresa al paso anterior; con saldo suficiente, "Pagar con billetera virtual" envía solo `WALLET` e `idempotencyKey`.
 8. **Prueba de Aprobación**:
    - Elegir el chip `APRO` y pulsar "Pagar con tarjeta de prueba →".
    - Responde 200: se vuelve a la lista de cotizaciones, la solicitud pasa a estado `HIRED` ("Con cotización aceptada") y aparece el banner de éxito con número de comprobante `AT-AAAA-NNNNNN`.

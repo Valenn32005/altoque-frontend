@@ -138,7 +138,7 @@ Fuente de verdad: `DISENO-CHECKOUT-ALTOQUE.md` (en la carpeta `pagos-turnos-para
 - `src/utils/cardValidation.ts` *(NUEVO)*: `validateCardNumber`, `validateCardName`, `validateExpiry`, `validateCvv` (portados de `strategies/cardValidation.ts` de turnos) y los formateadores del número (de a 4 dígitos) y del vencimiento (`MM/AA`).
 - `src/components/payments/CardVisual.tsx` *(NUEVO)*: tarjeta visual con gradiente `brand-green` → `brand-green-dark`.
 - `src/components/payments/CardPaymentForm.tsx` *(NUEVO)*: tarjeta visual, campos, validación y chips `APRO`/`OTHE`/`FUND`. Es el ÚNICO dueño de los datos de tarjeta (estado local): hacia afuera solo emite el `paymentMethodCode` elegido, y el estado se descarta al desmontarse.
-- `src/components/payments/WalletCheckout.tsx` *(NUEVO)*: "Checkout de billetera virtual" sin saldo ni recarga.
+- `src/components/payments/WalletCheckout.tsx` *(NUEVO)*: "Checkout de billetera virtual" con saldo consultado al backend y recarga simulada.
 - `src/components/payments/CheckoutSummary.tsx` *(NUEVO)*: panel "Detalle del pago".
 - `src/components/payments/PaymentErrorModal.tsx` *(NUEVO)*: modal de error con título y mensaje, foco atrapado y cierre con Escape.
 - `src/pages/ClientCheckoutPage.tsx` *(NUEVO)*: obtiene la cotización con `useClientQuotations`, aloja `useAcceptAndPay` (la clave de idempotencia vive en la página, no en los componentes de método) y alterna internamente entre los medios y la pantalla de billetera.
@@ -462,7 +462,15 @@ Las fases están ordenadas de forma secuencial y modular, permitiendo verificaci
 ### Fase 10: Rediseño del checkout (página completa)
 - **Objetivo**: Reemplazar el modal `AcceptAndPayDialog` por la página de pago de dos columnas de `DISENO-CHECKOUT-ALTOQUE.md`.
 - **Tareas**: TDD (tests primero, mostrando el primer fallo): `cardValidation`, `CardVisual`, `CardPaymentForm`, `WalletCheckout`, `PaymentErrorModal`, `ClientCheckoutPage`, reescritura de `ClientQuotationsAcceptance.test.tsx` y rutas; luego implementación y, con confirmación de Mailen, retiro de `AcceptAndPayDialog` y su test. Detalle en la fase 10 de `tasks.md`.
-- **Criterio de Aceptación**: criterios de la sección 9 del diseño (resumen con monto del servidor, tarjeta visual, validaciones, chips, billetera sin saldo, llamada al backend solo con `paymentMethodCode` e `idempotencyKey`, sin `localStorage`/`sessionStorage`, ruta solo para `CLIENT`, sin clases azules); `typecheck`, `lint`, `test` y `build` sin errores nuevos frente a la línea base (237 archivos, 2335 tests).
+- **Criterio de Aceptación**: criterios de la sección 9 del diseño (resumen con monto del servidor, tarjeta visual, validaciones, chips, billetera con saldo remoto y recarga, llamada de pago solo con `paymentMethodCode` e `idempotencyKey`, sin `localStorage`/`sessionStorage`, ruta solo para `CLIENT`, sin clases azules); `typecheck`, `lint`, `test` y `build` sin errores nuevos frente a la línea base.
+
+## Fase adicional: Billetera virtual con saldo y recarga
+
+1. Implementar `walletService.getWallet()` y `walletService.topUp(amount)` para los endpoints autenticados del backend, validando la estructura de las respuestas y enviando únicamente el monto de la recarga.
+2. Implementar `useWallet` para carga, reintento, recarga anti doble envío, cierre de sesión ante 401 y protección de actualizaciones tras desmontar.
+3. Extender `WalletCheckout` con saldo disponible, carga/error, recargas rápidas y libres, validación de límites, panel lateral y estados de saldo insuficiente.
+4. Integrar el hook en `ClientCheckoutPage`; el pago `WALLET` solo se habilita con saldo cargado suficiente y conserva el flujo de idempotencia existente.
+5. Añadir tests primero para servicio, hook, componente y flujo integrado; validar con typecheck, tests, lint y build.
 
 ---
 

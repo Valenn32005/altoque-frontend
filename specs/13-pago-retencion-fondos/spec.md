@@ -29,7 +29,7 @@ para que los fondos queden retenidos en custodia por AlToque, el profesional que
    - Aviso visual destacado indicando: *"Entorno de pruebas — No se requieren datos reales de tarjeta ni cobro monetario efectivo"*.  
    - Dos medios de pago seleccionables: "Tarjeta de crédito/débito" y "Billetera virtual".  
    - Con tarjeta: una tarjeta visual que refleja lo escrito, el formulario (número, vencimiento, titular y CVV, con validación en cliente) y los chips "Simulá el resultado": `APRO` (aprobado, elegido por defecto), `OTHE` (rechazado por la entidad emisora) y `FUND` (sin fondos). Los datos escritos son decorativos: solo el chip define el `paymentMethodCode`.  
-   - Con billetera virtual: una pantalla propia "Checkout de billetera virtual" (cuenta de prueba, sin saldo ni recarga) con el botón "Pagar con billetera virtual", que envía `WALLET`.  
+   - Con billetera virtual: una pantalla propia "Checkout de billetera virtual" que muestra y permite recargar el saldo de la cuenta autenticada, con el botón "Pagar con billetera virtual", que envía `WALLET`.
    - Panel lateral "Detalle del pago" con servicio, profesional, monto, "Total a pagar ahora", la leyenda de retención de fondos y el aviso de las cotizaciones restantes que pasarán a rechazadas.  
    - Botón "← Volver" que regresa a la lista de cotizaciones sin efectos.
 
@@ -301,7 +301,7 @@ Para garantizar el cumplimiento estricto del Principio VI de la Constitución y 
 ### Functional Requirements
 
 - **FR-001**: El sistema DEBE proveer un flujo atómico de contratación y pago ("Aceptar y pagar") que sustituya la confirmación simple de cotizaciones para clientes.
-- **FR-002**: El sistema DEBE integrar una pasarela de pagos simulada en la página de pago (`ClientCheckoutPage`) con aviso explícito y visible de "Entorno de pruebas", ofreciendo los medios simulados `APRO` (aprobado), `OTHE` (rechazo emisor) y `FUND` (fondos insuficientes) mediante chips junto al formulario de tarjeta, y `WALLET` (billetera virtual simulada, sin saldo ni recarga). Los datos de tarjeta escritos (número, titular, vencimiento y CVV) son decorativos: se validan en el cliente, pero NUNCA se envían, guardan (ni en `localStorage` ni en `sessionStorage`), registran en logs ni van en la URL; al backend solo viajan `paymentMethodCode` e `idempotencyKey`.
+- **FR-002**: El sistema DEBE integrar una pasarela de pagos simulada en la página de pago (`ClientCheckoutPage`) con aviso explícito y visible de "Entorno de pruebas", ofreciendo los medios simulados `APRO` (aprobado), `OTHE` (rechazo emisor) y `FUND` (fondos insuficientes) mediante chips junto al formulario de tarjeta, y `WALLET` (billetera virtual con saldo persistente y recarga simulada). Los datos de tarjeta escritos (número, titular, vencimiento y CVV) son decorativos: se validan en el cliente, pero NUNCA se envían, guardan (ni en `localStorage` ni en `sessionStorage`), registran en logs ni van en la URL; al backend solo viajan `paymentMethodCode` e `idempotencyKey`.
 - **FR-003**: El sistema DEBE obtener el monto de pago exclusivamente desde la información del servidor provista por la cotización, absteniéndose terminantemente de enviar montos calculados o ingresados por el cliente en el cuerpo de la petición.
 - **FR-004**: El sistema DEBE generar una clave de idempotencia única (formato UUID v4, máx 100 caracteres) por cada intento de pago, reutilizándola ante reintentos de error de red o ante respuestas 409 `PAYMENT_IN_PROGRESS`, y regenerándola ante rechazos 402, errores 409 de expiración/compensación, errores 500 de persistencia o cambio del medio de pago.
 - **FR-005**: El sistema DEBE deshabilitar el botón de confirmación de pago y prevenir clics adicionales mientras una solicitud de pago se encuentre en curso (protección anti-doble-envío).
@@ -407,7 +407,7 @@ Para garantizar el cumplimiento de los principios de calidad de la constitución
   - Página completa de dos columnas, solo para el rol `CLIENT`, dentro de `DashboardLayout`: a la izquierda "Medio de pago" (dos tarjetas seleccionables: tarjeta y billetera virtual) y a la derecha "Detalle del pago" (fija en escritorio; una sola columna con el resumen arriba en 991 px o menos).
   - Obtiene la cotización del servidor (el monto nunca se edita ni se envía) y muestra el aviso de entorno de pruebas, la leyenda de retención y las cotizaciones restantes que pasarán a rechazadas.
   - Método tarjeta: tarjeta visual en verde de marca que se actualiza al escribir, formulario validado ("Requerido", "16 dígitos", "Formato MM/AA", "Mes inválido", "Tarjeta vencida", "Nombre muy corto", "3 dígitos") y chips `APRO`/`OTHE`/`FUND`.
-  - Billetera virtual: pantalla propia sin saldo ni recarga, con el botón "Pagar con billetera virtual" y el enlace "← Volver a los medios de pago".
+  - Billetera virtual: pantalla propia con saldo remoto, recargas validadas y botón "Pagar con billetera virtual", además del enlace "← Volver a los medios de pago".
   - Botón principal deshabilitado mientras envía ("Procesando pago...") y "Reintentar" ante un resultado incierto.
   - Modal de error con título y mensaje específico ante cada código (402 saldo, 402 emisor, 409 en progreso, `QUOTATION_CONFLICT` con acción para volver y actualizar, etc.).
   - Accesibilidad de teclado y foco en toda la página; sin clases azules.
@@ -569,7 +569,7 @@ A continuación se registran las 10 decisiones de producto, arquitectura y dise�
 1. **Navegación**: Rutas propias dedicadas `/mis-pagos` y `/mis-pagos/:id` (cliente) y `/mis-liquidaciones` (profesional), con ítem en el menú de `DashboardLayout` según el rol activo.  
    *Justificación: Otorga acceso directo y estructurado a los módulos financieros respetando la segmentación por rol sin sobrecargar otras pantallas.*
 
-2. **Pasarela simulada**: Página de pago completa de dos columnas (`ClientCheckoutPage`, ruta `/solicitudes/:id/presupuestos/:quotationId/pago`), con tarjeta visual, formulario validado, chips `APRO`/`OTHE`/`FUND` y pantalla propia de billetera virtual sin saldo ni recarga. Reemplaza al diálogo modal `AcceptAndPayDialog` de la versión inicial.  
+2. **Pasarela simulada**: Página de pago completa de dos columnas (`ClientCheckoutPage`, ruta `/solicitudes/:id/presupuestos/:quotationId/pago`), con tarjeta visual, formulario validado, chips `APRO`/`OTHE`/`FUND` y pantalla propia de billetera virtual con saldo consultado al backend y recarga simulada. Reemplaza al diálogo modal `AcceptAndPayDialog` de la versión inicial.
    *Justificación: Es la experiencia de pago del sistema de turnos (página completa con métodos como tarjetas seleccionables y resumen lateral), que el equipo y los clientes ya conocen; una página con ruta propia da espacio para el formulario, la tarjeta visual y el resumen sin comprimirlos en un modal, y mantiene estable la clave de idempotencia durante todo el intento. Los datos de tarjeta son decorativos y nunca salen del navegador (ver FR-002). Decidido por Mailen; diseño en `DISENO-CHECKOUT-ALTOQUE.md`.*
 
 3. **Visualización de comprobante**: Resumen en pantalla en el detalle del pago (`/mis-pagos/:id`) más botón de descarga del archivo PDF autenticado.  

@@ -76,7 +76,11 @@ Todas las decisiones previas quedaron formalizadas y cerradas en la especificaci
 - Reescritura de `ClientQuotationsAcceptance.test.tsx` sobre la página de pago (antes, el diálogo modal).
 
 ### 2.3. Página de pago completa y datos de tarjeta decorativos (rediseño del checkout)
-- **Decisión**: el checkout es una página completa de dos columnas (`ClientCheckoutPage`), como el checkout de turnos, no un modal. Método tarjeta con tarjeta visual, formulario validado y chips `APRO`/`OTHE`/`FUND`; billetera virtual en pantalla propia sin saldo ni recarga. Detalle en `DISENO-CHECKOUT-ALTOQUE.md`.
+- **Decisión**: el checkout es una página completa de dos columnas (`ClientCheckoutPage`), como el checkout de turnos, no un modal. Método tarjeta con tarjeta visual, formulario validado y chips `APRO`/`OTHE`/`FUND`; billetera virtual en pantalla propia con saldo persistente y recarga simulada. Detalles en `DISENO-CHECKOUT-ALTOQUE.md` y `DISENO-BILLETERA-ALTOQUE.md`.
+
+## Billetera virtual con saldo
+
+La spec anterior de frontend suponía que `WALLET` no tenía saldo. Se sustituye por la pantalla definida en `DISENO-BILLETERA-ALTOQUE.md`: `GET /api/v1/clients/me/wallet` entrega el saldo y `POST /api/v1/clients/me/wallet/topups` devuelve el saldo actualizado. La UI nunca calcula el nuevo balance localmente ni acepta identidad de billetera en parámetros. La recarga se bloquea durante la petición; ante 401 se invoca `logout()`; las respuestas tardías no actualizan estado después del desmontaje. El pago sigue enviando únicamente `paymentMethodCode` e `idempotencyKey`.
 - **Seguridad**: los datos de tarjeta son decorativos y viven solo en el estado local de `CardPaymentForm`. Al backend solo viajan `paymentMethodCode` e `idempotencyKey`; nada se guarda (ni `localStorage` ni `sessionStorage`), se registra en logs ni va en la URL; el estado se descarta al salir de la página.
 - **Idempotencia**: `useAcceptAndPay` se aloja en la página (no en el formulario ni en la pantalla de billetera), de modo que la clave se mantiene durante todo el intento aunque el cliente alterne entre medios.
 - **Navegación tras el pago**: se vuelve a la lista de cotizaciones con el pago aprobado en el estado de navegación del router (no en la URL).

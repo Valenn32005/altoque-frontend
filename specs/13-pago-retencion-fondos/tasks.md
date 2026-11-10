@@ -225,7 +225,7 @@ description: "Task list for US 13 - Pago y retención de fondos"
 
 ## Phase 10: Rediseño del checkout (página completa)
 
-**Goal**: Reemplazar el diálogo modal `AcceptAndPayDialog` por una página de pago completa de dos columnas (`ClientCheckoutPage`), con tarjeta visual, formulario validado, chips `APRO`/`OTHE`/`FUND` y pantalla propia de billetera virtual sin saldo ni recarga. Fuente de verdad: `DISENO-CHECKOUT-ALTOQUE.md`. El backend y los contratos no cambian.
+**Goal**: Reemplazar el diálogo modal `AcceptAndPayDialog` por una página de pago completa de dos columnas (`ClientCheckoutPage`), con tarjeta visual, formulario validado, chips `APRO`/`OTHE`/`FUND` y pantalla propia de billetera virtual (el saldo y la recarga se incorporan en Phase 11). Fuente de verdad: `DISENO-CHECKOUT-ALTOQUE.md` y `DISENO-BILLETERA-ALTOQUE.md`.
 
 **Reglas de seguridad (no negociables)**: al backend solo viajan `paymentMethodCode` e `idempotencyKey`; el número, el titular, el vencimiento y el CVV nunca se envían, guardan (ni `localStorage` ni `sessionStorage`), registran en logs ni van en la URL. En los tests, solo valores obviamente falsos.
 
@@ -233,7 +233,7 @@ description: "Task list for US 13 - Pago y retención de fondos"
 - [x] T100 [P] [US1] Crear pruebas unitarias para `cardValidation` (cada mensaje: "Requerido", "16 dígitos", "Formato MM/AA", "Mes inválido", "Tarjeta vencida", "Nombre muy corto", "3 dígitos"; formateo del número de a 4 dígitos y del vencimiento) en `src/utils/cardValidation.test.ts` (NUEVO)
 - [x] T101 [P] [US1] Crear pruebas unitarias para `CardVisual` (marcador `•••• •••• •••• ••••` atenuado cuando está vacío, número agrupado, titular y vencimiento, gradiente verde sin azul) en `src/components/payments/CardVisual.test.tsx` (NUEVO)
 - [x] T102 [P] [US1] Crear pruebas unitarias para `CardPaymentForm` (la tarjeta visual refleja lo escrito, cada validación al salir del campo y al intentar pagar, `APRO` elegido por defecto, cada chip emite su código, `FUND`/`OTHE`, `aria-describedby`, `autoComplete="off"`, no se envía con errores y solo se emite el `paymentMethodCode`) en `src/components/payments/CardPaymentForm.test.tsx` (NUEVO)
-- [x] T103 [P] [US1] Crear pruebas unitarias para `WalletCheckout` (nombre del cliente, "Cuenta de prueba", resumen, "Pagar con billetera virtual", enlace "← Volver a los medios de pago", leyenda de simulación, sin saldo ni recarga) en `src/components/payments/WalletCheckout.test.tsx` (NUEVO)
+- [x] T103 [P] [US1] Crear pruebas unitarias para la implementación inicial de `WalletCheckout` (nombre del cliente, "Cuenta de prueba", resumen, "Pagar con billetera virtual", enlace "← Volver a los medios de pago", leyenda de simulación; sin integración de saldo en esa fase) en `src/components/payments/WalletCheckout.test.tsx` (NUEVO)
 - [x] T104 [P] [US1] Crear pruebas unitarias para `PaymentErrorModal` (título y mensaje, foco inicial y atrapado, Escape, acción "Volver y actualizar" ante `QUOTATION_CONFLICT`) en `src/components/payments/PaymentErrorModal.test.tsx` (NUEVO)
 - [x] T105 [US1] Crear pruebas de integración para `ClientCheckoutPage` (resumen con el monto del servidor y leyenda de retención, aviso de entorno de pruebas, dos medios, cada chip envía su código y `FUND`/`OTHE` muestran el error correcto, billetera envía `WALLET`, spy sobre `paymentService.acceptAndPay` sin datos de tarjeta, sin `localStorage` ni `sessionStorage`, reintento con la misma clave y con clave nueva, anti-doble-envío, `QUOTATION_CONFLICT`, cotización no disponible, "← Volver", navegación al aprobarse y sin clases azules) en `src/pages/ClientCheckoutPage.test.tsx` (NUEVO)
 - [x] T106 [US1] Reescribir `src/pages/ClientQuotationsAcceptance.test.tsx`: "Contratar" navega a la página de pago (ya no abre diálogo) y el banner de éxito con comprobante, chat y detalle aparece al volver con el pago aprobado
@@ -255,6 +255,33 @@ description: "Task list for US 13 - Pago y retención de fondos"
 - [x] T118 🛑 **DETENERSE y pedir confirmación expresa de Mailen antes de borrar** `src/components/solicitudes/AcceptAndPayDialog.tsx` y `src/components/solicitudes/AcceptAndPayDialog.test.tsx` (quedan sin uso). Verificar antes con `grep -rn "AcceptAndPayDialog" src` y, tras borrar, que no queden referencias. La confirmación se pide junto con la compuerta de commit.
 - [x] T119 **VERIFICACIÓN FASE 10**: Ejecutar `npm run typecheck`, `npm run lint`, `npm test -- --run` y `npm run build`. Criterio de aceptación: sin errores nuevos frente a la línea base (237 archivos, 2335 tests); el recuento final se comprueba con la salida literal de `npm test -- --run`.
 - [ ] T120 **Informe Fase 10**: Emitir informe con `git status`, `git diff --stat`, salida literal de tests y recuento de archivos y tests frente a la línea base.
+
+---
+
+## Phase 11: Billetera virtual con saldo y recarga
+
+Fuente de verdad: sección 4 de `DISENO-BILLETERA-ALTOQUE.md`. El backend provee `GET /api/v1/clients/me/wallet` y `POST /api/v1/clients/me/wallet/topups`; el saldo lo resuelve el servidor por el JWT.
+
+### Pruebas para Phase 11 (TDD: escribir primero y mostrar el primer fallo)
+
+- [ ] T121 [P] Crear tests de `walletService` para GET y POST, validación de respuesta, cuerpo de recarga solo con `amount`, y mapeo de errores/401.
+- [ ] T122 [P] Crear tests de `useWallet`: carga inicial, loading, error con reintento, 401 invoca `logout`, no actualiza estado al desmontar, usa el saldo devuelto por POST y evita recargas simultáneas/doble clic.
+- [ ] T123 [P] Reescribir tests de `WalletCheckout`: saldo verde/rojo, email o fallback, botones rápidos, monto libre (positivo, máximo dos decimales y máximo por recarga), estados de carga/error, modal, saldo insuficiente, resumen y botón de pago deshabilitado cuando corresponda.
+- [ ] T124 Crear tests de `ClientCheckoutPage`: carga del saldo y reintento, recarga con saldo actualizado desde servidor, pago deshabilitado durante carga/sin fondos, `WALLET` y solo `paymentMethodCode`/`idempotencyKey` hacia el endpoint, 402 si el saldo cambia, y sin clases azules.
+- [ ] T125 Ejecutar los tests nuevos antes de implementar y registrar literalmente el primer fallo TDD.
+
+### Implementación de Phase 11
+
+- [ ] T126 Crear `walletService` con `getWallet` y `topUp`; las llamadas usan el `apiClient` autenticado y no aceptan email/userId como parámetro.
+- [ ] T127 Implementar `useWallet` con protección de desmontaje, cierre de sesión ante 401, reintento y anti doble envío; el balance visible siempre viene del backend.
+- [ ] T128 Actualizar `WalletCheckout` con saldo disponible, recargas rápidas `5000`/`10000`/`20000`, monto libre, validación, alertas y estados requeridos.
+- [ ] T129 Integrar `useWallet` en `ClientCheckoutPage`; pago solo habilitado con saldo cargado suficiente. Actualizar el saldo únicamente con la respuesta del servidor.
+- [ ] T130 Verificar que la petición de pago solo envíe `paymentMethodCode` e `idempotencyKey`, que no se envíen datos de tarjeta y que no haya balances de ejemplo hardcodeados.
+
+### Cierre de Phase 11
+
+- [ ] T131 Ejecutar `npm run typecheck`, `npm run test`, `npm run lint` y `npm run build`; comparar con línea base real y reportar salida literal de test.
+- [ ] T132 Informe de fase con `git status`, `git diff --stat`, primer fallo TDD y resultados reales de las cuatro verificaciones.
 
 ---
 

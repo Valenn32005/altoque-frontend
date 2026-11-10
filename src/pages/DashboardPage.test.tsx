@@ -512,6 +512,69 @@ describe('DashboardPage', () => {
     expect(allQuotesLink).toHaveClass('text-brand-blue');
   });
 
+  it('muestra un modal en lugar de navegar al ver una cotización aceptada', async () => {
+    const user = userEvent.setup();
+    localStorage.setItem(
+      SESSION_STORAGE_KEY,
+      JSON.stringify({
+        id: 202,
+        fullName: 'Mariano Profesional',
+        email: 'mariano@altoque.com',
+        role: 'PROFESSIONAL',
+        profileCompleted: true,
+        token: 'jwt-token-professional',
+        authenticatedAt: Date.now(),
+      }),
+    );
+
+    mockListMyQuotations.mockResolvedValue({
+      content: [
+        {
+          id: 45,
+          amount: 32000,
+          estimatedMinutes: 90,
+          status: 'ACCEPTED',
+          createdAt: '2026-11-04T10:00:00Z',
+          serviceRequest: {
+            id: 88,
+            title: 'Reparación de filtración de gas',
+            status: 'HIRED',
+          },
+          client: {
+            id: 301,
+            fullName: 'Ana Martínez',
+          },
+        },
+      ],
+      page: 0,
+      size: 3,
+      totalElements: 1,
+      totalPages: 1,
+      isLast: true,
+      hasNext: false,
+    });
+
+    renderDashboard();
+
+    const quoteButton = await screen.findByRole('button', {
+      name: 'Ver cotización de Reparación de filtración de gas',
+    });
+    expect(
+      screen.queryByRole('link', {
+        name: 'Ver cotización de Reparación de filtración de gas',
+      }),
+    ).not.toBeInTheDocument();
+
+    await user.click(quoteButton);
+
+    expect(screen.getByText('Este servicio ya está activo')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(
+      screen.queryByText('Este servicio ya está activo'),
+    ).not.toBeInTheDocument();
+  });
+
   it('permite reintentar si falla la carga de cotizaciones recientes sin romper favoritos', async () => {
     const user = userEvent.setup();
     mockGetRecentClientQuotations

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Calendar,
   Clock,
@@ -8,14 +8,19 @@ import {
   Navigation,
   X,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import { professionalSolicitudDetailPath } from '../../constants/routes';
 import { useProfessionalQuotationDetail } from '../../hooks/useProfessionalQuotationDetail';
 import { UserAvatar } from '../ui/UserAvatar';
+import { ActiveWorkDialog } from './ActiveWorkDialog';
 import { QuotationStatusBadge } from './QuotationStatusBadge';
+import { VerCotizacionButton } from './VerCotizacionButton';
 
 export interface ProfessionalQuotationDetailModalProps {
   readonly quotationId: number | null;
+  /** Solicitud asociada, usada si el detalle deja de estar disponible. */
+  readonly serviceRequestId?: number | null;
+  /** Título del trabajo para el fallback de trabajo activo. */
+  readonly workTitle?: string | null;
   readonly onClose: () => void;
 }
 
@@ -44,12 +49,19 @@ function formatDate(isoDate: string): string {
 
 export function ProfessionalQuotationDetailModal({
   quotationId,
+  serviceRequestId,
+  workTitle,
   onClose,
 }: ProfessionalQuotationDetailModalProps) {
-  const { quotation, isLoading, error, refetch } =
+  const { quotation, isLoading, error, errorCode, refetch } =
     useProfessionalQuotationDetail(quotationId);
   const modalRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const [isFallbackOpen, setIsFallbackOpen] = useState(false);
+
+  const isActiveWorkError =
+    (errorCode === 'NOT_FOUND' || errorCode === 'FORBIDDEN') &&
+    serviceRequestId != null;
 
   useEffect(() => {
     if (!quotationId) {
@@ -138,15 +150,41 @@ export function ProfessionalQuotationDetailModal({
           )}
 
           {!isLoading && error && (
-            <div className="rounded-xl border border-rose-200 bg-rose-50 p-5 text-center">
-              <p className="text-sm font-semibold text-rose-700">{error}</p>
-              <button
-                type="button"
-                onClick={refetch}
-                className="mt-3 rounded-full bg-rose-600 px-4 py-1.5 text-xs font-bold text-white transition hover:bg-rose-700"
-              >
-                Reintentar
-              </button>
+            <div
+              className={
+                isActiveWorkError
+                  ? 'rounded-xl border border-brand-green/30 bg-brand-green-tint p-5 text-center'
+                  : 'rounded-xl border border-rose-200 bg-rose-50 p-5 text-center'
+              }
+            >
+              {isActiveWorkError ? (
+                <>
+                  <p className="text-sm font-semibold text-brand-green-dark">
+                    Este servicio ya está activo
+                  </p>
+                  <p className="mt-1 text-sm text-slate-600">
+                    La cotización fue aceptada y el trabajo está en curso.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setIsFallbackOpen(true)}
+                    className="mt-3 rounded-full bg-brand-blue px-4 py-1.5 text-xs font-bold text-white transition hover:bg-brand-blue-dark"
+                  >
+                    Ver estado del trabajo
+                  </button>
+                </>
+              ) : (
+                <>
+                  <p className="text-sm font-semibold text-rose-700">{error}</p>
+                  <button
+                    type="button"
+                    onClick={refetch}
+                    className="mt-3 rounded-full bg-rose-600 px-4 py-1.5 text-xs font-bold text-white transition hover:bg-rose-700"
+                  >
+                    Reintentar
+                  </button>
+                </>
+              )}
             </div>
           )}
 
@@ -260,15 +298,17 @@ export function ProfessionalQuotationDetailModal({
                       {quotation.serviceRequest.description}
                     </p>
                   </div>
-                  <Link
-                    to={professionalSolicitudDetailPath(
-                      quotation.serviceRequest.id,
-                    )}
+                  <VerCotizacionButton
+                    serviceRequestId={quotation.serviceRequest.id}
+                    serviceRequestStatus={quotation.serviceRequest.status}
+                    quotationStatus={quotation.status}
+                    workTitle={quotation.serviceRequest.title}
+                    to={professionalSolicitudDetailPath(quotation.serviceRequest.id)}
                     className="inline-flex items-center gap-1 rounded-full bg-brand-blue px-3 py-1.5 text-xs font-bold text-white transition hover:bg-brand-blue-dark"
                   >
                     <span>Ver solicitud</span>
                     <ExternalLink size={13} aria-hidden="true" />
-                  </Link>
+                  </VerCotizacionButton>
                 </div>
               </div>
 
@@ -295,6 +335,15 @@ export function ProfessionalQuotationDetailModal({
           </button>
         </div>
       </div>
+
+      {serviceRequestId != null && (
+        <ActiveWorkDialog
+          isOpen={isFallbackOpen}
+          serviceRequestId={serviceRequestId}
+          workTitle={workTitle}
+          onClose={() => setIsFallbackOpen(false)}
+        />
+      )}
     </div>
   );
 }

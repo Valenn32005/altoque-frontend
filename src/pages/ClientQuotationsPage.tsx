@@ -6,10 +6,11 @@
  * - 8.2: Vista de detalle ampliada en 2 columnas con antecedentes/reseñas y cotización.
  * - 8.3: Estado vacío con icono Hourglass cuando no hay cotizaciones.</p>
  */
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, MessageCircle, MessageSquareOff } from 'lucide-react';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
+import { ActiveWorkDialog } from '../components/quotations/ActiveWorkDialog';
 import { AcceptQuotationDialog } from '../components/solicitudes/AcceptQuotationDialog';
 import { ClientQuotationCard } from '../components/solicitudes/ClientQuotationCard';
 import { ClientQuotationsEmptyState } from '../components/solicitudes/ClientQuotationsEmptyState';
@@ -57,6 +58,18 @@ export function ClientQuotationsPage() {
   const requestStatus =
     headerFromQuotations?.status ?? detailSolicitud?.status ?? null;
   const canHire = requestStatus === null || HIRABLE_STATUSES.has(requestStatus);
+
+  const isActiveWorkError =
+    status === 'error' &&
+    (error?.code === 'NOT_FOUND' || error?.code === 'FORBIDDEN') &&
+    (requestStatus === null ||
+      requestStatus === 'HIRED' ||
+      requestStatus === 'COMPLETED');
+  const [isActiveFallbackOpen, setIsActiveFallbackOpen] = useState(false);
+
+  useEffect(() => {
+    setIsActiveFallbackOpen(isActiveWorkError);
+  }, [isActiveWorkError]);
 
   // Solicitud consolidada para la cabecera
   const consolidatedSolicitud = useMemo(() => {
@@ -187,19 +200,38 @@ export function ClientQuotationsPage() {
             )}
 
             {status === 'error' && error !== null && (
-              <div
-                role="alert"
-                className="mt-6 rounded-mark border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-800"
-              >
-                {error.message}
-                <button
-                  type="button"
-                  onClick={reload}
-                  className="ml-3 font-semibold text-blue-700 hover:underline"
+              isActiveWorkError ? (
+                <div
+                  role="status"
+                  className="mt-6 rounded-mark border border-brand-green/30 bg-brand-green-tint p-4 text-sm font-medium text-brand-green-dark"
                 >
-                  Reintentar
-                </button>
-              </div>
+                  <p className="font-semibold">Este servicio ya está activo</p>
+                  <p className="mt-1">
+                    La cotización fue aceptada y el trabajo está en curso.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setIsActiveFallbackOpen(true)}
+                    className="mt-3 font-semibold text-brand-blue hover:underline"
+                  >
+                    Ver estado del trabajo
+                  </button>
+                </div>
+              ) : (
+                <div
+                  role="alert"
+                  className="mt-6 rounded-mark border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-800"
+                >
+                  {error.message}
+                  <button
+                    type="button"
+                    onClick={reload}
+                    className="ml-3 font-semibold text-blue-700 hover:underline"
+                  >
+                    Reintentar
+                  </button>
+                </div>
+              )
             )}
 
             {status === 'success' && rawQuotations.length === 0 && (
@@ -285,6 +317,15 @@ export function ClientQuotationsPage() {
               </div>
             )}
         </>
+
+        {/* Fallback para solicitudes cuyo trabajo ya avanzó */}
+        {requestId !== null && isActiveWorkError && (
+          <ActiveWorkDialog
+            isOpen={isActiveFallbackOpen}
+            serviceRequestId={requestId}
+            onClose={() => setIsActiveFallbackOpen(false)}
+          />
+        )}
 
         {/* Modal de confirmación de contratación (US 9) */}
         {pendingQuotation !== null && (

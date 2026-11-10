@@ -152,6 +152,22 @@ describe('DashboardLayout — navegación de solicitudes por rol (US 4A)', () =>
     );
   });
 
+  it('el pie de página va dentro del área que scrollea, después del contenido (no queda fijo sobre el formulario)', () => {
+    renderLayout();
+
+    const scrollArea = screen.getByTestId('dashboard-scroll-area');
+    const main = screen.getByRole('main');
+    const footer = screen.getByRole('contentinfo');
+
+    expect(scrollArea.className).toMatch(/overflow-y-auto/);
+    expect(scrollArea).toContainElement(main);
+    expect(scrollArea).toContainElement(footer);
+    expect(main.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // El contenido ocupa el espacio disponible: el pie queda abajo y no scrollea por separado.
+    expect(main.className).toMatch(/flex-1/);
+    expect(main.className).not.toMatch(/overflow/);
+  });
+
   it('muestra la foto correspondiente al rol activo', () => {
     mockAuthService.getStoredSession.mockReturnValue({
       id: 202,

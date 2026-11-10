@@ -599,12 +599,17 @@ export function DashboardLayout({
             {children}
           </main>
         ) : (
-          <>
-            <main className="min-h-0 flex-1 space-y-6 overflow-y-auto bg-brand-ice p-4 sm:p-6">
+          // El pie va DENTRO del área que scrollea, después del contenido: solo se ve al
+          // llegar al final (o al fondo de la ventana si el contenido es corto).
+          <div
+            data-testid="dashboard-scroll-area"
+            className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-brand-ice"
+          >
+            <main className="flex-1 space-y-6 p-4 sm:p-6">
               {children}
             </main>
             <Footer />
-          </>
+          </div>
         )}
       </div>
     </div>

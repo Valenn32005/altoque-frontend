@@ -9,7 +9,6 @@ import { ReviewsList } from '../components/profile/ReviewsList';
 import { PortfolioGallery } from '../components/profile/PortfolioGallery';
 import { ProfileSkeleton } from '../components/profile/ProfileSkeleton';
 import { ProfileErrorView } from '../components/profile/ProfileErrorView';
-import { Button } from '../components/ui/Button';
 
 export function ProfessionalProfilePage() {
   const { id } = useParams<{ id: string }>();
@@ -69,8 +68,11 @@ export function ProfessionalProfilePage() {
         onBackClick={handleBack}
       />
       {user?.role === 'CLIENT' && profile.id && (
-        <Link to={`/solicitudes/nueva?profesional=${encodeURIComponent(profile.id)}`}>
-          <Button variant="brand">Enviar oferta de trabajo</Button>
+        <Link
+          to={`/solicitudes/nueva?profesional=${encodeURIComponent(profile.id)}`}
+          className="inline-flex w-fit items-center justify-center gap-2 rounded-md bg-brand-green px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-green-dark focus:outline-none focus:ring-2 focus:ring-brand-green focus:ring-offset-2"
+        >
+          Enviar oferta de trabajo
         </Link>
       )}
 

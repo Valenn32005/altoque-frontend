@@ -69,6 +69,7 @@ vi.mock('../../hooks/useMyProfessionalProfile', () => ({
       id: 'prof-1',
       fullName: 'Mariano Profesional',
       profileImageUrl: '/uploads/foto-mariano.jpg',
+      visitCost: 15000,
       phone: null,
       active: true,
       trades: [{ id: 'trade-1', name: 'Electricidad', code: 'electricidad' }],
@@ -164,6 +165,7 @@ describe('OnboardingFlow', () => {
       expect(flowMocks.updateProfile).toHaveBeenCalledWith({
         full_name: 'Mariano Profesional',
         phone: null,
+        visit_cost: 15000,
       }),
     );
     expect(flowMocks.uploadPhoto).not.toHaveBeenCalled();
@@ -191,6 +193,7 @@ describe('OnboardingFlow', () => {
       expect(flowMocks.updateProfile).toHaveBeenCalledWith({
         full_name: 'Mariano Profesional',
         phone: null,
+        visit_cost: 15000,
         coverage_latitude: -34.6037,
         coverage_longitude: -58.3816,
         coverage_radius_km: 10,

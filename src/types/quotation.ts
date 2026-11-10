@@ -103,6 +103,7 @@ export interface RecentClientQuotation {
   readonly professionalName: string;
   readonly professionalImageUrl?: string | null;
   readonly amount: number;
+  readonly visitCost?: number | null;
   readonly status: 'SENT' | 'ACCEPTED';
   readonly createdAt: string;
   readonly averageRating?: number | null;
@@ -406,6 +407,9 @@ export function normalizeRecentClientQuotation(
     Number.isFinite(Number(item.conversationId))
       ? Number(item.conversationId)
       : null;
+  const visitCost = item.visitCost !== undefined && item.visitCost !== null && Number.isFinite(Number(item.visitCost))
+    ? Number(item.visitCost)
+    : null;
 
   return {
     id,
@@ -416,6 +420,7 @@ export function normalizeRecentClientQuotation(
     professionalName,
     professionalImageUrl,
     amount,
+    visitCost,
     status,
     createdAt,
     averageRating,

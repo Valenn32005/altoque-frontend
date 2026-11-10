@@ -326,8 +326,10 @@ export function OnboardingWizard({
       if (!phoneResult.valid && phoneResult.message) {
         nextErrors.phone = phoneResult.message;
       }
-      if (isProfessional && visitCost.trim() !== '' && (!Number.isFinite(Number(visitCost)) || Number(visitCost) < 0)) {
-        nextErrors.visitCost = 'El costo de visita debe ser un número mayor o igual a 0.';
+      if (isProfessional && visitCost.trim() === '') {
+        nextErrors.visitCost = 'El costo de visita es obligatorio.';
+      } else if (isProfessional && (!Number.isFinite(Number(visitCost)) || Number(visitCost) <= 0 || Math.round(Number(visitCost) * 100) !== Number(visitCost) * 100)) {
+        nextErrors.visitCost = 'Ingresá un costo de visita mayor a cero y con hasta dos decimales.';
       }
     }
 
@@ -683,12 +685,12 @@ export function OnboardingWizard({
             id="onboarding-visit-cost"
             label="Costo de visita"
             type="number"
-            min="0"
+            min="0.01"
             step="0.01"
             value={visitCost}
             onChange={(event) => setVisitCost(event.target.value)}
             error={errors.visitCost}
-            helperText="Opcional. El cliente lo verá en tu perfil."
+            helperText="Obligatorio. Es el importe que el cliente paga para contratarte."
           />
         )}
       </div>

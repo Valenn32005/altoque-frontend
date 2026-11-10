@@ -9,6 +9,7 @@ export interface CheckoutSummaryProps {
   readonly serviceTitle?: string | null;
   readonly professionalName: string;
   readonly amount: number;
+  readonly quotationAmount?: number;
   /** Cantidad de cotizaciones restantes que pasarán a rechazadas. */
   readonly remainingQuotations: number;
   readonly walletBalance?: number;
@@ -20,6 +21,7 @@ export function CheckoutSummary({
   serviceTitle,
   professionalName,
   amount,
+  quotationAmount,
   remainingQuotations,
   walletBalance,
   walletAmount,
@@ -50,11 +52,19 @@ export function CheckoutSummary({
           </dd>
         </div>
         <div className="mt-2 flex justify-between gap-4">
-          <dt className="font-medium text-slate-600">Monto</dt>
+          <dt className="font-medium text-slate-600">Costo de visita</dt>
           <dd data-testid="checkout-amount" className="font-semibold text-slate-900">
             {formatCurrency(amount)}
           </dd>
         </div>
+        {quotationAmount !== undefined ? (
+          <div className="mt-2 flex justify-between gap-4">
+            <dt className="font-medium text-slate-600">Cotización particular</dt>
+            <dd data-testid="checkout-quotation-amount" className="font-semibold text-slate-900">
+              {formatCurrency(quotationAmount)}
+            </dd>
+          </div>
+        ) : null}
         <div className="mt-3 flex justify-between gap-4 border-t border-brand-line pt-3">
           <dt className="font-semibold text-slate-900">Total a pagar ahora</dt>
           <dd data-testid="checkout-total" className="text-lg font-bold text-brand-green-dark">
@@ -66,7 +76,7 @@ export function CheckoutSummary({
       {walletAmount !== undefined ? (
         <dl className="mt-3 rounded-mark border border-brand-line bg-brand-ice/50 p-3 text-sm">
           <div className="flex justify-between gap-3"><dt>Saldo disponible</dt><dd>{walletStatus === 'success' && walletBalance !== undefined ? formatCurrency(walletBalance) : walletStatus === 'loading' ? 'Cargando…' : 'No disponible'}</dd></div>
-          <div className="mt-2 flex justify-between gap-3"><dt>A pagar ahora</dt><dd>{formatCurrency(walletAmount)}</dd></div>
+          <div className="mt-2 flex justify-between gap-3"><dt>Costo de visita a pagar</dt><dd>{formatCurrency(walletAmount)}</dd></div>
           {walletStatus === 'success' && walletBalance !== undefined && walletBalance >= walletAmount ? <div className="mt-2 flex justify-between gap-3"><dt>Saldo luego del pago</dt><dd>{formatCurrency(walletBalance - walletAmount)}</dd></div> : null}
         </dl>
       ) : null}

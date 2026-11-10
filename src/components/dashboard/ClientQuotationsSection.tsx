@@ -161,8 +161,13 @@ export function ClientQuotationsSection() {
                     </div>
                   )}
 
-                  <span className="font-bold text-slate-900">
-                    {formatCurrency(quotation.amount)}
+                  <span className="text-right">
+                    <span className="block text-xs text-slate-500">Cotización</span>
+                    <span className="block font-semibold text-slate-800">{formatCurrency(quotation.amount)}</span>
+                    <span className="mt-1 block text-xs text-slate-500">Visita a pagar</span>
+                    <span className="block font-bold text-brand-green-dark">
+                      {quotation.visitCost != null ? formatCurrency(quotation.visitCost) : 'No informada'}
+                    </span>
                   </span>
 
                   <Link

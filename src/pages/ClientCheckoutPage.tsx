@@ -101,6 +101,7 @@ export function ClientCheckoutPage() {
 
   const remainingQuotations =
     quotation !== null ? rawQuotations.filter((item) => item.id !== quotation.id).length : 0;
+  const visitCost = quotation?.visitCost ?? null;
 
   const renderBody = () => {
     if (!hasInvalidRoute && (status === 'loading' || status === 'idle')) {
@@ -149,6 +150,14 @@ export function ClientCheckoutPage() {
           >
             Volver y actualizar
           </button>
+        </div>
+      );
+    }
+
+    if (visitCost === null || visitCost <= 0) {
+      return (
+        <div role="alert" className="rounded-mark border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          Esta cotización no tiene un costo de visita válido. Pedile al profesional que actualice su perfil y envíe una nueva cotización.
         </div>
       );
     }
@@ -221,7 +230,7 @@ export function ClientCheckoutPage() {
               <CardPaymentForm
                 isSubmitting={isPaying}
                 submitLabel={payLabel(CARD_PAY_LABEL)}
-                submitDisabled={hasConflict}
+                submitDisabled={hasConflict || visitCost === null || visitCost <= 0}
                 onSubmit={(code) => void handlePay(code)}
               />
             </section>
@@ -229,7 +238,8 @@ export function ClientCheckoutPage() {
             <WalletCheckout
               customerName={user?.fullName ?? 'Cliente'}
               customerEmail={user?.email ?? null}
-              amount={quotation.amount}
+              amount={visitCost}
+              quotationAmount={quotation.amount}
               wallet={wallet.wallet}
               walletStatus={wallet.status}
               walletError={wallet.error?.message ?? null}
@@ -241,7 +251,7 @@ export function ClientCheckoutPage() {
               onTopUp={wallet.topUp}
               isSubmitting={isPaying}
               submitLabel={payLabel(WALLET_PAY_LABEL)}
-              submitDisabled={hasConflict || wallet.status !== 'success' || wallet.wallet === null || wallet.wallet.balance < quotation.amount}
+              submitDisabled={hasConflict || wallet.status !== 'success' || wallet.wallet === null || wallet.wallet.balance < visitCost}
               onPay={() => void handlePay('WALLET')}
               onBack={() => setView('methods')}
             />
@@ -252,10 +262,11 @@ export function ClientCheckoutPage() {
           <CheckoutSummary
             serviceTitle={serviceRequest?.title ?? null}
             professionalName={quotation.professionalName}
-            amount={quotation.amount}
+            amount={visitCost}
+            quotationAmount={quotation.amount}
             remainingQuotations={remainingQuotations}
             walletBalance={view === 'wallet' ? wallet.wallet?.balance : undefined}
-            walletAmount={view === 'wallet' ? quotation.amount : undefined}
+            walletAmount={view === 'wallet' ? visitCost : undefined}
             walletStatus={view === 'wallet' ? wallet.status : undefined}
           />
         </div>

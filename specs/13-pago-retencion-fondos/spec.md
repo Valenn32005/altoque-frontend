@@ -25,7 +25,7 @@ para que los fondos queden retenidos en custodia por AlToque, el profesional que
    **When** hace clic en "Contratar",  
    **Then** se navega a la página de pago (`ClientCheckoutPage`, de dos columnas) que muestra:  
    - Título del servicio y nombre del profesional.  
-   - Monto bruto a pagar formateado en moneda local (`$ 15.000,00` en formato `es-AR`), obtenido estrictamente del servidor (monto de la cotización).  
+   - Costo de visita a pagar formateado en moneda local (`$ 15.000,00` en formato `es-AR`), obtenido estrictamente del servidor desde `quotation.visitCost`; el monto particular de la cotización se muestra por separado y no se cobra en este paso.
    - Aviso visual destacado indicando: *"Entorno de pruebas — No se requieren datos reales de tarjeta ni cobro monetario efectivo"*.  
    - Dos medios de pago seleccionables: "Tarjeta de crédito/débito" y "Billetera virtual".  
    - Con tarjeta: una tarjeta visual que refleja lo escrito, el formulario (número, vencimiento, titular y CVV, con validación en cliente) y los chips "Simulá el resultado": `APRO` (aprobado, elegido por defecto), `OTHE` (rechazado por la entidad emisora) y `FUND` (sin fondos). Los datos escritos son decorativos: solo el chip define el `paymentMethodCode`.  
@@ -302,7 +302,7 @@ Para garantizar el cumplimiento estricto del Principio VI de la Constitución y 
 
 - **FR-001**: El sistema DEBE proveer un flujo atómico de contratación y pago ("Aceptar y pagar") que sustituya la confirmación simple de cotizaciones para clientes.
 - **FR-002**: El sistema DEBE integrar una pasarela de pagos simulada en la página de pago (`ClientCheckoutPage`) con aviso explícito y visible de "Entorno de pruebas", ofreciendo los medios simulados `APRO` (aprobado), `OTHE` (rechazo emisor) y `FUND` (fondos insuficientes) mediante chips junto al formulario de tarjeta, y `WALLET` (billetera virtual con saldo persistente y recarga simulada). Los datos de tarjeta escritos (número, titular, vencimiento y CVV) son decorativos: se validan en el cliente, pero NUNCA se envían, guardan (ni en `localStorage` ni en `sessionStorage`), registran en logs ni van en la URL; al backend solo viajan `paymentMethodCode` e `idempotencyKey`.
-- **FR-003**: El sistema DEBE obtener el monto de pago exclusivamente desde la información del servidor provista por la cotización, absteniéndose terminantemente de enviar montos calculados o ingresados por el cliente en el cuerpo de la petición.
+- **FR-003**: El sistema DEBE obtener el monto de pago exclusivamente desde el costo de visita (`quotation.visitCost`) provisto por el servidor; la cotización particular (`quotation.amount`) se muestra por separado y no se cobra durante la contratación. No se envían montos calculados o ingresados por el cliente en el cuerpo de la petición.
 - **FR-004**: El sistema DEBE generar una clave de idempotencia única (formato UUID v4, máx 100 caracteres) por cada intento de pago, reutilizándola ante reintentos de error de red o ante respuestas 409 `PAYMENT_IN_PROGRESS`, y regenerándola ante rechazos 402, errores 409 de expiración/compensación, errores 500 de persistencia o cambio del medio de pago.
 - **FR-005**: El sistema DEBE deshabilitar el botón de confirmación de pago y prevenir clics adicionales mientras una solicitud de pago se encuentre en curso (protección anti-doble-envío).
 - **FR-006**: Al confirmarse el pago exitosamente (200 OK con estado `RETAINED`), el sistema DEBE exhibir un banner superior con el número de comprobante emitido (`AT-AAAA-NNNNNN`), reflejar la solicitud en estado `HIRED` (etiqueta actual: "Con cotización aceptada"), marcar las cotizaciones restantes como rechazadas tras refrescar y ofrecer dos acciones claras: "Ir al chat" y "Ver comprobante" (`/mis-pagos/:id`).
@@ -405,7 +405,7 @@ Para garantizar el cumplimiento de los principios de calidad de la constitución
 ### 3. Pantallas y Componentes Visuales
 - **Página de Pago (`ClientCheckoutPage` / `/solicitudes/:id/presupuestos/:quotationId/pago`)** (rediseño; diseño completo en `DISENO-CHECKOUT-ALTOQUE.md`, que manda ante cualquier contradicción):
   - Página completa de dos columnas, solo para el rol `CLIENT`, dentro de `DashboardLayout`: a la izquierda "Medio de pago" (dos tarjetas seleccionables: tarjeta y billetera virtual) y a la derecha "Detalle del pago" (fija en escritorio; una sola columna con el resumen arriba en 991 px o menos).
-  - Obtiene la cotización del servidor (el monto nunca se edita ni se envía) y muestra el aviso de entorno de pruebas, la leyenda de retención y las cotizaciones restantes que pasarán a rechazadas.
+  - Obtiene del servidor el costo de visita a cobrar y la cotización particular a mostrar; ninguno se edita ni se envía en el request de pago. La pantalla también muestra el aviso de entorno de pruebas, la leyenda de retención y las cotizaciones restantes que pasarán a rechazadas.
   - Método tarjeta: tarjeta visual en verde de marca que se actualiza al escribir, formulario validado ("Requerido", "16 dígitos", "Formato MM/AA", "Mes inválido", "Tarjeta vencida", "Nombre muy corto", "3 dígitos") y chips `APRO`/`OTHE`/`FUND`.
   - Billetera virtual: pantalla propia con saldo remoto, recargas validadas y botón "Pagar con billetera virtual", además del enlace "← Volver a los medios de pago".
   - Botón principal deshabilitado mientras envía ("Procesando pago...") y "Reintentar" ante un resultado incierto.
@@ -584,7 +584,7 @@ A continuación se registran las 10 decisiones de producto, arquitectura y dise�
 6. **Reclamo durante la ventana (solicitud `COMPLETED`, pago `PENDING_RELEASE`)**: Se exhibe la cuenta regresiva de la ventana de 48 hs y el botón "Iniciar reclamo" permanece DESHABILITADO con el texto "Próximamente" (sin invocar ningún endpoint ni inventar canales o diálogos de soporte alternativos).  
    *Justificación: El endpoint de US 12 requiere estado `HIRED` y la resolución formal de disputas post-servicio será provista por la US 15.*
 
-7. **Visibilidad de montos para el cliente**: El cliente visualiza únicamente `grossAmount` (monto pagado coincidente con la cotización). Los campos `commissionRate`, `commissionAmount` y `netAmount` se exhiben exclusivamente al profesional en sus liquidaciones.  
+7. **Visibilidad de montos para el cliente**: El cliente visualiza el costo de visita pagado (`grossAmount`) y, en la propuesta, el presupuesto particular de trabajo (`quotation.amount`) por separado. Los campos `commissionRate`, `commissionAmount` y `netAmount` se exhiben exclusivamente al profesional en sus liquidaciones.
    *Justificación: La comisión de AlToque es una deducción interna sobre los honorarios del profesional y no concierne al desglose del cliente.*
 
 8. **Destino de métodos legados de aceptación (US 9)**: Se QUITA `quotationService.accept`, su mock en `quotationService.mock.ts`, el hook `useAcceptQuotation` y los tests de la US 9 que dependen de ellos; las pruebas de `ClientQuotationsAcceptance` se reescriben para el nuevo flujo atómico de pago.  

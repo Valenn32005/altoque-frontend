@@ -51,6 +51,7 @@ const quotation: QuotationSummary = {
   professionalName: 'Juan García',
   professionalImageUrl: null,
   amount: 45000,
+  visitCost: 15000,
   estimatedMinutes: 180,
   note: null,
   distanceKm: 3.2,
@@ -65,9 +66,9 @@ const approved: AcceptAndPayResponse = {
   serviceRequestId: 2003,
   quotationId: 101,
   status: 'RETAINED',
-  grossAmount: 45000,
-  commissionAmount: 4500,
-  netAmount: 40500,
+  grossAmount: 15000,
+  commissionAmount: 1500,
+  netAmount: 13500,
   receiptNumber: 'AT-2026-000042',
   conversationId: 15,
   retainedAt: '2026-11-10T13:00:00Z',
@@ -168,8 +169,9 @@ describe('ClientCheckoutPage — página de pago (US 13)', () => {
       expect(screen.getByTestId('test-environment-notice')).toHaveTextContent('Entorno de pruebas');
       expect(screen.getByTestId('checkout-service')).toHaveTextContent('Instalación de aire acondicionado');
       expect(screen.getByTestId('checkout-professional')).toHaveTextContent('Juan García');
-      expect(screen.getByTestId('checkout-amount')).toHaveTextContent('45.000,00');
-      expect(screen.getByTestId('checkout-total')).toHaveTextContent('45.000,00');
+      expect(screen.getByTestId('checkout-amount')).toHaveTextContent('15.000,00');
+      expect(screen.getByTestId('checkout-quotation-amount')).toHaveTextContent('45.000,00');
+      expect(screen.getByTestId('checkout-total')).toHaveTextContent('15.000,00');
       expect(screen.getByText('Total a pagar ahora')).toBeInTheDocument();
     });
 
@@ -488,7 +490,7 @@ describe('ClientCheckoutPage — página de pago (US 13)', () => {
       expect(screen.getByTestId('wallet-customer-name')).toHaveTextContent('Cliente Prueba');
       expect(screen.getByText('cliente@altoque.com')).toBeInTheDocument();
       expect(screen.getByTestId('wallet-balance')).toHaveTextContent('100.000,00');
-      expect(screen.getByTestId('wallet-pay-now')).toHaveTextContent('45.000,00');
+      expect(screen.getByTestId('wallet-pay-now')).toHaveTextContent('15.000,00');
       expect(screen.queryByLabelText('Número de tarjeta')).not.toBeInTheDocument();
       expect(screen.getByRole('button', { name: '+ $5.000' })).toBeInTheDocument();
       // El detalle del pago sigue visible.

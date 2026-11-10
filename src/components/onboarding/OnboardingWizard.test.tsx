@@ -38,6 +38,7 @@ const CLIENT_PROFILE: OnboardingProfileSummary = {
   photoUrl: null,
   tradeNames: [],
   tradeCodes: [],
+  visitCost: 15000,
 };
 
 const EMPTY_TRADES: OnboardingTradesState & { reload: () => void } = {
@@ -269,6 +270,7 @@ describe('OnboardingWizard', () => {
           fullName: 'Mariano Rodríguez',
           phone: null,
           photoUrl: '/uploads/foto-mariano.jpg',
+          visitCost: 15000,
           tradeNames: ['Electricidad'],
           tradeCodes: ['electricidad'],
         }}
@@ -430,6 +432,7 @@ describe('OnboardingWizard - paso de zona de cobertura (profesional)', () => {
           fullName: 'Mariano Rodríguez',
           phone: null,
           photoUrl: '/uploads/foto-mariano.jpg',
+          visitCost: 15000,
           tradeNames: ['Electricidad'],
           tradeCodes: ['electricidad'],
         }}

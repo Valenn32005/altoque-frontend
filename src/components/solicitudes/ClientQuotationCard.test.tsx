@@ -10,6 +10,7 @@ const baseQuotation: QuotationSummary = {
   professionalName: 'Juan García',
   professionalImageUrl: null,
   amount: 45000,
+  visitCost: 15000,
   estimatedMinutes: 2880,
   note: 'Incluye mano de obra y materiales básicos.',
   distanceKm: 3.2,

@@ -382,8 +382,8 @@ export function ProfessionalProfileEditForm({
     }
 
     const parsedVisitCost = visitCost.trim() === '' ? null : Number(visitCost);
-    if (parsedVisitCost !== null && (!Number.isFinite(parsedVisitCost) || parsedVisitCost < 0)) {
-      const msg = 'El costo de visita debe ser un número mayor o igual a 0.';
+    if (parsedVisitCost === null || !Number.isFinite(parsedVisitCost) || parsedVisitCost <= 0 || Math.round(parsedVisitCost * 100) !== parsedVisitCost * 100) {
+      const msg = 'El costo de visita es obligatorio, debe ser mayor a cero y admitir hasta dos decimales.';
       setGeneralError(msg);
       return;
     }
@@ -683,14 +683,12 @@ export function ProfessionalProfileEditForm({
           id="pro-visit-cost"
           label="Costo de visita"
           type="number"
-          min="0"
+          min="0.01"
           step="0.01"
           value={visitCost}
           onChange={(event) => setVisitCost(event.target.value)}
           placeholder="Ej. 15000"
-          error={visitCost.trim() !== '' && Number(visitCost) < 0
-            ? 'El costo de visita no puede ser negativo.'
-            : undefined}
+          helperText="Es el importe que el cliente paga para contratarte."
         />
 
         {/* US 19A refactor: toggle de zona de cobertura + slider de radio.

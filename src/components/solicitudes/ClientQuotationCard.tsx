@@ -157,19 +157,17 @@ export function ClientQuotationCard({
           </div>
         </div>
 
-        {/* Importe y Plazo */}
+        {/* Costo de visita a pagar y cotización particular */}
         <div className="text-left sm:text-right">
-          <p className="text-xl font-bold text-slate-900">
-            {currencyFormatter.format(quotation.amount)}
+          <p className="text-xs font-medium text-slate-500">Cotización del trabajo</p>
+          <p className="text-lg font-bold text-slate-900">{currencyFormatter.format(quotation.amount)}</p>
+          <p className="mt-1 text-xs font-medium text-slate-500">Costo de visita a pagar</p>
+          <p className="text-xl font-bold text-brand-green-dark">
+            {quotation.visitCost != null ? currencyFormatter.format(quotation.visitCost) : 'No informado'}
           </p>
           <p className="mt-0.5 text-xs text-slate-500">
             {formatPlazo(quotation.estimatedMinutes)}
           </p>
-          {quotation.visitCost != null && (
-            <p className="mt-1 text-xs text-slate-500">
-              Visita: {currencyFormatter.format(quotation.visitCost)}
-            </p>
-          )}
           <span
             data-testid={`quotation-status-${quotation.status.toLowerCase()}`}
             aria-label={`Estado: ${STATUS_LABELS[quotation.status]}`}

@@ -155,6 +155,7 @@ function ProfessionalOnboardingFlow({ onFinished }: Pick<OnboardingFlowProps, 'o
         const profileUpdated = await updateProfile({
           full_name: values.fullName,
           phone: values.phone.length > 0 ? values.phone : null,
+          ...(values.visitCost !== null ? { visit_cost: values.visitCost } : {}),
           // Si el usuario no tocó la selección, se omite `trades` y el backend
           // conserva los oficios definidos durante el registro.
           ...(values.tradeCodes !== null ? { trades: values.tradeCodes } : {}),

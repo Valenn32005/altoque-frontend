@@ -9,6 +9,7 @@ export interface WalletCheckoutProps {
   readonly customerName: string;
   readonly customerEmail: string | null;
   readonly amount: number;
+  readonly quotationAmount?: number;
   readonly wallet: WalletResponse | null;
   readonly walletStatus: 'loading' | 'success' | 'error';
   readonly walletError: string | null;
@@ -64,8 +65,9 @@ export function WalletCheckout(props: WalletCheckoutProps) {
         </section>
         {props.wallet.balance < props.amount ? <p role="alert" className="rounded-mark bg-amber-50 p-3 text-sm text-amber-900">No te alcanza el saldo para pagar este servicio. Recargá tu billetera para continuar.</p> : null}
         <dl className="rounded-mark border border-brand-line bg-brand-ice/50 p-4 text-sm">
-          <div className="flex justify-between gap-4"><dt className="font-medium text-slate-600">Total del servicio</dt><dd data-testid="wallet-service-total" className="font-semibold">{formatCurrency(props.amount)}</dd></div>
-          <div className="mt-2 flex justify-between gap-4 border-t border-brand-line pt-2"><dt className="font-semibold">Total a pagar ahora</dt><dd data-testid="wallet-pay-now" className="font-bold text-brand-green-dark">{formatCurrency(props.amount)}</dd></div>
+          <div className="flex justify-between gap-4"><dt className="font-medium text-slate-600">Costo de visita</dt><dd data-testid="wallet-service-total" className="font-semibold">{formatCurrency(props.amount)}</dd></div>
+          {props.quotationAmount !== undefined ? <div className="mt-2 flex justify-between gap-4"><dt className="font-medium text-slate-600">Cotización particular</dt><dd data-testid="wallet-quotation-amount" className="font-semibold">{formatCurrency(props.quotationAmount)}</dd></div> : null}
+          <div className="mt-2 flex justify-between gap-4 border-t border-brand-line pt-2"><dt className="font-semibold">Costo de visita a pagar ahora</dt><dd data-testid="wallet-pay-now" className="font-bold text-brand-green-dark">{formatCurrency(props.amount)}</dd></div>
           {enough ? <><div className="mt-2 flex justify-between gap-4"><dt>Saldo en billetera</dt><dd data-testid="wallet-detail-balance">{formatCurrency(props.wallet!.balance)}</dd></div><div className="mt-2 flex justify-between gap-4"><dt>Saldo luego del pago</dt><dd data-testid="wallet-balance-after">{formatCurrency(props.wallet!.balance - props.amount)}</dd></div></> : null}
         </dl>
       </> : null}

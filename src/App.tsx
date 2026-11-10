@@ -24,6 +24,8 @@ import { SolicitudesIndexPage } from './pages/SolicitudesIndexPage';
 import { SolicitudDetailRouterPage } from './pages/SolicitudDetailRouterPage';
 import { ProfessionalQuotationsPage } from './pages/ProfessionalQuotationsPage';
 import { ClientQuotationsPage } from './pages/ClientQuotationsPage';
+import { ClientPaymentsPage } from './pages/ClientPaymentsPage';
+import { ClientPaymentDetailPage } from './pages/ClientPaymentDetailPage';
 import { ChatPage } from './pages/ChatPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { ClientRegisterPage } from './pages/ClientRegisterPage';
@@ -42,6 +44,7 @@ import { ProtectedRoute } from './components/routing/ProtectedRoute';
 import { useAuth } from './hooks/useAuth';
 import {
   CHAT_PATH,
+  CLIENT_PAYMENTS_PATH,
   NOTIFICATIONS_PATH,
   DASHBOARD_PATH,
   DISPONIBILIDAD_PATH,
@@ -166,6 +169,22 @@ export function AppRoutes() {
         element={
           <ProtectedRoute allowedRoles={['CLIENT']}>
             <ClientQuotationsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path={CLIENT_PAYMENTS_PATH}
+        element={
+          <ProtectedRoute allowedRoles={['CLIENT']}>
+            <ClientPaymentsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path={`${CLIENT_PAYMENTS_PATH}/:id`}
+        element={
+          <ProtectedRoute allowedRoles={['CLIENT']}>
+            <ClientPaymentDetailPage />
           </ProtectedRoute>
         }
       />

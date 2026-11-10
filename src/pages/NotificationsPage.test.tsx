@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { NotificationsPage } from './NotificationsPage';
@@ -99,6 +99,31 @@ describe('NotificationsPage', () => {
       fireEvent.click(screen.getByText('Cuenta bancaria requerida'));
 
       await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/mi-cuenta-bancaria'));
+    });
+  });
+
+  describe('colores por rol de las no leídas', () => {
+    afterEach(() => {
+      mockRole = 'CLIENT';
+    });
+
+    it('el profesional ve las no leídas en azul de marca y sin verde', () => {
+      mockRole = 'PROFESSIONAL';
+      const { container } = render(<MemoryRouter><NotificationsPage /></MemoryRouter>);
+
+      const row = screen.getByText('Nuevo mensaje').closest('li') as HTMLElement;
+      expect(row.className).toMatch(/bg-brand-blue-tint/);
+      expect(screen.getByText('No leída').className).toMatch(/text-brand-blue-dark/);
+      expect(container.innerHTML).not.toMatch(/emerald/);
+    });
+
+    it('el cliente conserva el verde de siempre', () => {
+      mockRole = 'CLIENT';
+      render(<MemoryRouter><NotificationsPage /></MemoryRouter>);
+
+      const row = screen.getByText('Nuevo mensaje').closest('li') as HTMLElement;
+      expect(row.className).toMatch(/bg-emerald-50/);
+      expect(screen.getByText('No leída').className).toMatch(/text-emerald-900/);
     });
   });
 });

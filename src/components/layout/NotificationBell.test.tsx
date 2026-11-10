@@ -192,6 +192,45 @@ describe('NotificationBell (US 9)', () => {
     });
   });
 
+  it('el profesional ve las no leídas en azul de marca (fila, título e ícono) y sin verde', async () => {
+    mockedService.list.mockResolvedValue([
+      { ...notification, id: 41, type: 'QUOTATION_RECEIVED', title: 'Recibiste una cotización', readAt: null },
+    ]);
+
+    renderBell();
+    await userEvent.click(await screen.findByTestId('notification-bell-button'));
+    const row = await screen.findByTestId('notification-item-41');
+
+    expect(row.className).toMatch(/bg-brand-blue-tint/);
+    expect(screen.getByText('Recibiste una cotización').className).toMatch(/text-brand-blue-dark/);
+    expect(row.innerHTML).toMatch(/text-brand-blue/);
+    expect(row.outerHTML).not.toMatch(/emerald|brand-green/);
+  });
+
+  it('el cliente conserva el verde en las no leídas', async () => {
+    localStorage.setItem(
+      SESSION_STORAGE_KEY,
+      JSON.stringify({
+        id: 11,
+        fullName: 'Cliente',
+        email: 'cliente@altoque.com',
+        role: 'CLIENT',
+        token: 'jwt-token-456',
+        authenticatedAt: Date.now(),
+      }),
+    );
+    mockedService.list.mockResolvedValue([
+      { ...notification, id: 42, type: 'QUOTATION_RECEIVED', title: 'Recibiste una cotización', readAt: null },
+    ]);
+
+    renderBell();
+    await userEvent.click(await screen.findByTestId('notification-bell-button'));
+    const row = await screen.findByTestId('notification-item-42');
+
+    expect(row.className).toMatch(/bg-emerald-50/);
+    expect(row.outerHTML).not.toMatch(/brand-blue-tint/);
+  });
+
   it('al hacer clic en una notificación de chat navega a la conversación', async () => {
     const chatNotification: AppNotification = {
       ...notification,

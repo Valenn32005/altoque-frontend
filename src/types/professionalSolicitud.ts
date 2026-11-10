@@ -6,7 +6,13 @@
 import type { ApiErrorResponse } from './clientProfile';
 import type { ProfessionalQuotationPreview } from './quotation';
 
-export type ProfessionalServiceRequestStatus = 'OPEN' | 'IN_QUOTATION' | 'HIRED' | 'COMPLETED' | 'CANCELLED';
+export type ProfessionalServiceRequestStatus =
+  | 'OPEN'
+  | 'IN_QUOTATION'
+  | 'HIRED'
+  | 'COMPLETED'
+  | 'CANCELLED'
+  | 'CLOSED';
 
 export interface ProfessionalServiceRequestPhoto {
   readonly id: string;

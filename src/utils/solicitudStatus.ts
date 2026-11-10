@@ -1,7 +1,7 @@
 /**
  * Regla compartida de estados de la solicitud sobre solicitudes del cliente
  * (US 17 y US 18). Espeja el backend: solo OPEN e IN_QUOTATION admiten editar
- * o cancelar.
+ * o cancelar (US 13: CLOSED tampoco).
  */
 import type { ServiceRequestStatus } from '../types/solicitud';
 
@@ -9,9 +9,15 @@ export const NON_EDITABLE_STATUSES: readonly ServiceRequestStatus[] = [
   'HIRED',
   'COMPLETED',
   'CANCELLED',
+  'CLOSED',
 ];
 
-export const NON_CANCELABLE_STATUSES: readonly ServiceRequestStatus[] = ['HIRED', 'COMPLETED', 'CANCELLED'];
+export const NON_CANCELABLE_STATUSES: readonly ServiceRequestStatus[] = [
+  'HIRED',
+  'COMPLETED',
+  'CANCELLED',
+  'CLOSED',
+];
 
 export function isEditableStatus(status: ServiceRequestStatus): boolean {
   return !NON_EDITABLE_STATUSES.includes(status);
@@ -26,6 +32,8 @@ export function nonEditableReason(status: ServiceRequestStatus): string {
   switch (status) {
     case 'CANCELLED':
       return 'Esta solicitud está cancelada y no puede editarse.';
+    case 'CLOSED':
+      return 'Esta solicitud está cerrada y no puede editarse.';
     case 'COMPLETED':
       return 'Esta solicitud ya fue completada y no puede editarse.';
     case 'HIRED':
@@ -39,6 +47,8 @@ export function nonCancelableReason(status: ServiceRequestStatus): string {
   switch (status) {
     case 'CANCELLED':
       return 'No puede cancelarse: la solicitud ya está cancelada.';
+    case 'CLOSED':
+      return 'No puede cancelarse: la solicitud ya fue completada y cerrada.';
     case 'COMPLETED':
       return 'No puede cancelarse: la solicitud ya fue completada.';
     case 'HIRED':
@@ -53,6 +63,7 @@ export const STATUS_LABELS: Record<ServiceRequestStatus, string> = {
   HIRED: 'Con cotización aceptada',
   COMPLETED: 'Completada',
   CANCELLED: 'Cancelada',
+  CLOSED: 'Cerrado',
 };
 
 export const STATUS_BADGE_STYLES: Record<ServiceRequestStatus, string> = {
@@ -61,4 +72,5 @@ export const STATUS_BADGE_STYLES: Record<ServiceRequestStatus, string> = {
   HIRED: 'bg-blue-100 text-blue-800',
   COMPLETED: 'bg-slate-200 text-slate-700',
   CANCELLED: 'bg-red-100 text-red-700',
+  CLOSED: 'bg-slate-200 text-slate-700',
 };

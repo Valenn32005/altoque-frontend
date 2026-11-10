@@ -215,6 +215,20 @@ describe('EditSolicitudPage (US 17)', () => {
     expect(screen.getByTestId('back-to-requests')).toBeInTheDocument();
   });
 
+  it('US 13: bloquea la edición de una solicitud CLOSED con su motivo', async () => {
+    mockedGetMy.mockResolvedValueOnce({
+      ...solicitud,
+      status: 'CLOSED',
+    });
+    renderPage();
+
+    expect(
+      await screen.findByText('La solicitud ya no puede editarse'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Esta solicitud está cerrada y no puede editarse.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Guardar cambios' })).not.toBeInTheDocument();
+  });
+
   it('muestra el mensaje de conflicto del backend al guardar', async () => {
     mockedGetMy.mockResolvedValueOnce(solicitud);
     mockedUpdate.mockRejectedValueOnce(

@@ -27,6 +27,9 @@ function formatStatus(status: string): string {
   if (status === 'CANCELLED') {
     return 'Cancelada';
   }
+  if (status === 'CLOSED') {
+    return 'Cerrado';
+  }
   return status;
 }
 

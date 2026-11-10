@@ -34,9 +34,9 @@ Implementar en el frontend de AlToque el circuito integral de contratación y pa
 
 | Principio Constitucional | Estado | Evidencia y Justificación en este Plan |
 |---|---|---|
-| **I. Component & Service Separation** | **PASS** | Componentes de UI (`AcceptAndPayDialog`, páginas) consumen exclusivamente hooks (`useAcceptAndPay`, `useClientPayments`, etc.), los cuales delegan en servicios (`paymentService`, `bankAccountService`, `settlementService`). Cero llamadas Axios directas desde componentes. |
+| **I. Component & Service Separation** | **PASS** | Componentes de UI (`ClientCheckoutPage` y sus componentes, páginas) consumen exclusivamente hooks (`useAcceptAndPay`, `useClientPayments`, etc.), los cuales delegan en servicios (`paymentService`, `bankAccountService`, `settlementService`). Cero llamadas Axios directas desde componentes. |
 | **II. Strict Type Safety & Backend DTO Parity** | **PASS** | Todas las interfaces (`AcceptAndPayResponse`, `ClientPaymentSummary`, `ClientPaymentDetail`, `ProfessionalBankAccount`, `ProfessionalSettlementItem`) se tipan en `src/types/` replicando exactamente los contratos `client-payment-api.md` y `professional-settlement-api.md`. Cero uso de `any`. |
-| **III. Client-Side Form & State Validation** | **PASS** | Módulo `src/utils/bankAccountValidation.ts` valida formato de CBU (22 dígitos), Alias (6-20 chars) y algoritmo módulo 11 de AFIP para CUIT antes de despachar `PUT /bank-account`. Diálogo de pago bloquea envíos simultáneos. |
+| **III. Client-Side Form & State Validation** | **PASS** | Módulo `src/utils/bankAccountValidation.ts` valida formato de CBU (22 dígitos), Alias (6-20 chars) y algoritmo módulo 11 de AFIP para CUIT antes de despachar `PUT /bank-account`. Módulo `src/utils/cardValidation.ts` valida en cliente el formulario de tarjeta decorativo (número, vencimiento, titular y CVV); la página de pago bloquea envíos simultáneos. |
 | **IV. Environment-Driven Configuration** | **PASS** | URL base de API provista por `apiClient` (`VITE_API_BASE_URL`). Conmutación a mocks mediante `import.meta.env.VITE_ENABLE_MOCK_API === 'true'`. |
 | **V. Developer Experience & Local Readiness** | **PASS** | Se proveen servicios mock completos (`paymentService.mock.ts`, `bankAccountService.mock.ts`, `settlementService.mock.ts`, y actualización de `solicitudService.mock.ts`) para operar 100% desconectado del backend. |
 | **VI. Visual Fidelity & UI Reference Compliance** | **PASS** | Uso exclusivo de tokens Tailwind existentes: paleta verde para el cliente, azul para el profesional, slate para solicitudes `CLOSED`. Tipografía Poppins/Figtree y componentes base de `src/components/ui/`. |
@@ -113,8 +113,7 @@ Implementar en el frontend de AlToque el circuito integral de contratación y pa
   - Listado paginado de liquidaciones y conteo de transferencias pendientes.
 
 ### 1.5. Componentes (`src/components/`)
-- `src/components/solicitudes/AcceptAndPayDialog.tsx` *(NUEVO)*:
-  - Modal interactivo de contratación y pago atómico con selector de medio simulado (`APRO`, `FUND`, `OTHE`, `WALLET`), aviso de entorno de pruebas y accesibilidad (Escape, foco, teclado).
+- `src/components/solicitudes/AcceptAndPayDialog.tsx` *(RETIRADO por el rediseño del checkout; ver 1.7)*: la versión inicial era un modal con selector de medio simulado; lo reemplaza la página de pago.
 - `src/components/solicitudes/SolicitudConfirmationPanel.tsx` *(MODIFICADO)*:
   - Recibe `paymentId?: number | null`.
   - Cuando la solicitud está en `COMPLETED` y el pago en `PENDING_RELEASE`: renderiza la cuenta regresiva de la ventana de 48 hs.
@@ -130,8 +129,24 @@ Implementar en el frontend de AlToque el circuito integral de contratación y pa
 - `src/pages/ClientPaymentDetailPage.tsx` *(NUEVO)*: Vista `/mis-pagos/:id` para el cliente.
 - `src/pages/ProfessionalBankAccountPage.tsx` *(NUEVO)*: Vista `/mi-cuenta-bancaria` para el profesional.
 - `src/pages/ProfessionalSettlementsPage.tsx` *(NUEVO)*: Vista `/mis-liquidaciones` para el profesional.
-- `src/pages/ClientQuotationsPage.tsx` *(MODIFICADO)*: Integra `AcceptAndPayDialog` y `useAcceptAndPay`, mostrando banner de éxito con enlaces a chat y `/mis-pagos/:id`.
+- `src/pages/ClientCheckoutPage.tsx` *(NUEVO, rediseño)*: Vista `/solicitudes/:id/presupuestos/:quotationId/pago` para el cliente (ver 1.7).
+- `src/pages/ClientQuotationsPage.tsx` *(MODIFICADO)*: el botón "Contratar" navega a la página de pago y, al volver con el pago aprobado (estado de navegación), muestra el banner de éxito con enlaces a chat y `/mis-pagos/:id`.
 - `src/pages/ClientSolicitudDetailPage.tsx` *(MODIFICADO)*: Pasa `paymentId` a `SolicitudConfirmationPanel`.
+
+### 1.7. Rediseño del checkout: página de pago completa (Fase 10)
+Fuente de verdad: `DISENO-CHECKOUT-ALTOQUE.md` (en la carpeta `pagos-turnos-para-altoque` del workspace). Reemplaza al modal `AcceptAndPayDialog`; el backend y los contratos no cambian.
+- `src/utils/cardValidation.ts` *(NUEVO)*: `validateCardNumber`, `validateCardName`, `validateExpiry`, `validateCvv` (portados de `strategies/cardValidation.ts` de turnos) y los formateadores del número (de a 4 dígitos) y del vencimiento (`MM/AA`).
+- `src/components/payments/CardVisual.tsx` *(NUEVO)*: tarjeta visual con gradiente `brand-green` → `brand-green-dark`.
+- `src/components/payments/CardPaymentForm.tsx` *(NUEVO)*: tarjeta visual, campos, validación y chips `APRO`/`OTHE`/`FUND`. Es el ÚNICO dueño de los datos de tarjeta (estado local): hacia afuera solo emite el `paymentMethodCode` elegido, y el estado se descarta al desmontarse.
+- `src/components/payments/WalletCheckout.tsx` *(NUEVO)*: "Checkout de billetera virtual" sin saldo ni recarga.
+- `src/components/payments/CheckoutSummary.tsx` *(NUEVO)*: panel "Detalle del pago".
+- `src/components/payments/PaymentErrorModal.tsx` *(NUEVO)*: modal de error con título y mensaje, foco atrapado y cierre con Escape.
+- `src/pages/ClientCheckoutPage.tsx` *(NUEVO)*: obtiene la cotización con `useClientQuotations`, aloja `useAcceptAndPay` (la clave de idempotencia vive en la página, no en los componentes de método) y alterna internamente entre los medios y la pantalla de billetera.
+- `src/constants/routes.ts` *(MODIFICADO)*: `clientCheckoutPath(requestId, quotationId)` → `/solicitudes/:id/presupuestos/:quotationId/pago`.
+- `src/App.tsx` *(MODIFICADO)*: ruta registrada bajo `ProtectedRoute allowedRoles={['CLIENT']}`.
+- `AcceptAndPayDialog.tsx` y `AcceptAndPayDialog.test.tsx`: quedan sin uso; se borran solo con confirmación expresa de Mailen (ver T118).
+
+Decisión de navegación: al aprobarse el pago, la página navega a la lista de cotizaciones con `state: { hiredPayment }` (la respuesta del pago: comprobante, `paymentId` y `conversationId`; nunca datos de tarjeta ni nada en la URL). La lista inicializa el banner desde ese estado y, al montarse, recarga las cotizaciones.
 
 ---
 
@@ -143,6 +158,9 @@ export const CLIENT_PAYMENTS_PATH = '/mis-pagos';
 export const clientPaymentDetailPath = (id: number): string => `/mis-pagos/${id}`;
 export const PROFESSIONAL_SETTLEMENTS_PATH = '/mis-liquidaciones';
 export const PROFESSIONAL_BANK_ACCOUNT_PATH = '/mi-cuenta-bancaria';
+// Rediseño del checkout (Fase 10):
+export const clientCheckoutPath = (requestId: number, quotationId: number): string =>
+  `/solicitudes/${requestId}/presupuestos/${quotationId}/pago`;
 ```
 
 ### 2.2. Registro en `src/App.tsx`
@@ -194,11 +212,11 @@ Configuración bajo `ProtectedRoute` con restricción estricta de roles:
 
 ---
 
-## 3. Flujo de Pago Atómico (`AcceptAndPayDialog` + `useAcceptAndPay`)
+## 3. Flujo de Pago Atómico (`ClientCheckoutPage` + `useAcceptAndPay`)
 
 ### 3.1. Máquina de Estados
 ```text
-[idle] ──(Click "Aceptar y pagar")──> [paying] ──(200 OK)──> [success]
+[idle] ──(Click "Pagar con tarjeta de prueba →" / "Pagar con billetera virtual")──> [paying] ──(200 OK)──> [success]
                                          │
                                          ├──(402, 409, 500, Red)──> [error]
                                          │                              │
@@ -206,27 +224,27 @@ Configuración bajo `ProtectedRoute` con restricción estricta de roles:
 ```
 
 ### 3.2. Ciclo de Vida de `idempotencyKey`
-1. Al abrir el diálogo, se genera una clave inicial `key = crypto.randomUUID()`.
+1. Al enviar el primer intento de pago desde la página, el hook genera la clave inicial (UUID v4). El hook vive en `ClientCheckoutPage`, por lo que la clave se mantiene estable aunque el cliente pase de los medios de pago a la pantalla de billetera y vuelva.
 2. Se envía `POST .../accept-and-pay` con `idempotencyKey: key` y `paymentMethodCode`.
 3. **Manejo de Reintentos**:
    - **Error de Red (sin respuesta HTTP)** o **409 `PAYMENT_IN_PROGRESS`**: Se conserva exactamente la **MISMA** `key` para que el reintento sea idempotente y el backend devuelva el resultado original sin cobrar dos veces.
    - **402 `PAYMENT_INSUFFICIENT_FUNDS` / `PAYMENT_DECLINED_BY_ISSUER`**: Se genera una **NUEVA** `key` automáticamente para permitir reintentar con otro medio.
    - **409 `PAYMENT_ATTEMPT_EXPIRED` / `PAYMENT_ATTEMPT_COMPENSATED`**: Se genera una **NUEVA** `key`.
    - **500 `PAYMENT_PERSISTENCE_ERROR`**: Se genera una **NUEVA** `key` (el cobro previo fue compensado/reembolsado automáticamente).
-   - **Cambio de medio de pago en el diálogo**: Se genera una **NUEVA** `key`.
+   - **Cambio de medio de pago (otro chip `APRO`/`OTHE`/`FUND` o billetera virtual)**: Se genera una **NUEVA** `key`.
 
 ### 3.3. Tabla de Acciones por Código de Respuesta
 | Código HTTP | Código API | Mensaje al Usuario | Acción en Frontend |
 |---|---|---|---|
-| `200 OK` | - | ¡Contratación y pago confirmados! | Cierra diálogo, banner de éxito con comprobante, refresca cotizaciones. |
+| `200 OK` | - | ¡Contratación y pago confirmados! | Vuelve a la lista de cotizaciones con el banner de éxito y el comprobante (la lista se recarga al montarse). |
 | `400 Bad Request` | `VALIDATION_ERROR` | Error en los datos del medio de pago. | Muestra error por campo devuelto en `fields`. |
-| `402 Payment Required` | `PAYMENT_INSUFFICIENT_FUNDS` | El medio de pago no posee fondos suficientes. | Mantiene modal abierto, regenera clave de idempotencia, permite elegir otro medio. |
-| `402 Payment Required` | `PAYMENT_DECLINED_BY_ISSUER` | La operación fue rechazada por la entidad emisora. | Mantiene modal abierto, regenera clave de idempotencia. |
+| `402 Payment Required` | `PAYMENT_INSUFFICIENT_FUNDS` | El medio de pago no posee fondos suficientes. | Modal de error; la página queda abierta, regenera clave de idempotencia, permite elegir otro medio. |
+| `402 Payment Required` | `PAYMENT_DECLINED_BY_ISSUER` | La operación fue rechazada por la entidad emisora. | Modal de error; la página queda abierta, regenera clave de idempotencia. |
 | `409 Conflict` | `PAYMENT_IN_PROGRESS` | El pago aún se encuentra en procesamiento. | Permite reintentar en unos segundos con la MISMA clave. |
 | `409 Conflict` | `PAYMENT_ALREADY_IN_PROGRESS` | Existe otro cobro en curso o en conciliación para esta cotización. | Informa espera de hasta 5 minutos, sugiere reintentar más tarde. |
 | `409 Conflict` | `PAYMENT_ATTEMPT_EXPIRED` | El intento de pago anterior expiró. | Regenera clave nueva y permite reintentar. |
 | `409 Conflict` | `PAYMENT_ATTEMPT_COMPENSATED` | El intento previo fue cancelado. | Regenera clave nueva y permite reintentar. |
-| `409 Conflict` | `QUOTATION_CONFLICT` | La solicitud o cotización ya no está disponible. | Muestra botón para recargar la página. |
+| `409 Conflict` | `QUOTATION_CONFLICT` | La solicitud o cotización ya no está disponible. | Modal de error y aviso en la página con la acción "Volver y actualizar" (regresa a la lista de cotizaciones). |
 | `500 Internal Error` | `PAYMENT_PERSISTENCE_ERROR` | No se pudo registrar el pago localmente y fue revertido. No se realizó ningún cobro. | Informa seguridad, regenera clave nueva y permite reintentar. |
 | `Network Error` | `NETWORK_ERROR` | No se pudo conectar con el servidor. | Permite reintentar con la MISMA clave de idempotencia. |
 
@@ -257,7 +275,7 @@ Configuración bajo `ProtectedRoute` con restricción estricta de roles:
 
 ### Archivos de Test a Reescribir:
 1. `src/pages/ClientQuotationsAcceptance.test.tsx`:
-   - Se reescribe para probar la integración de `ClientQuotationsPage` con `AcceptAndPayDialog` y `useAcceptAndPay` (aprobación, fondos insuficientes 402, reintentos con misma clave ante red, banner con número de comprobante y redirección a chat y comprobante).
+   - Se reescribió para probar la integración de `ClientQuotationsPage` con `useAcceptAndPay`. Con el rediseño del checkout se reescribe otra vez: la lista navega a la página de pago y vuelve con el banner; los escenarios de pago (aprobación, 402, reintentos con misma clave, `QUOTATION_CONFLICT`) pasan a `ClientCheckoutPage.test.tsx`.
 
 ---
 
@@ -337,13 +355,13 @@ Lugares exactos verificados en el código que deben actualizarse:
 | **Hooks** | `src/hooks/useDownloadReceipt.test.ts` | Estado `isDownloading`, llamada al servicio, trigger en DOM y `revokeObjectURL`. |
 | **Hooks** | `src/hooks/useProfessionalBankAccount.test.ts` | 200 cuenta cargada, 204 sin cuenta, guardado exitoso y errores de campo. |
 | **Hooks** | `src/hooks/useProfessionalSettlements.test.ts` | Paginación y cálculo de pendientes. |
-| **Componentes** | `src/components/solicitudes/AcceptAndPayDialog.test.tsx` | Renderizado resumen, selector de medio, botón cargando, mensajes de error 402/409, foco y Escape. |
+| **Componentes** | `src/components/solicitudes/AcceptAndPayDialog.test.tsx` | *(retirado con el rediseño; sus casos pasan a `ClientCheckoutPage.test.tsx`)* |
 | **Componentes** | `src/components/solicitudes/SolicitudConfirmationPanel.test.tsx` | Ventana de 48 hs con cuenta regresiva, botón "Iniciar reclamo" deshabilitado con "Próximamente" en COMPLETED, omisión de pago cuando paymentId es null. |
 | **Páginas** | `src/pages/ClientPaymentsPage.test.tsx` | Lista de pagos paginada, carga, vacío, error con reintento. |
 | **Páginas** | `src/pages/ClientPaymentDetailPage.test.tsx` | Detalle del pago, línea de tiempo, solo grossAmount (sin comisiones), descarga PDF. |
 | **Páginas** | `src/pages/ProfessionalBankAccountPage.test.tsx` | Formulario de cuenta, validación en cliente, errores de API, guardado con CUIT enmascarado. |
 | **Páginas** | `src/pages/ProfessionalSettlementsPage.test.tsx` | Lista de liquidaciones, colores de rol profesional, banner PENDING_TRANSFER. |
-| **Páginas (US 9)** | `src/pages/ClientQuotationsAcceptance.test.tsx` | Reescribe la prueba de integración de aceptación con el nuevo diálogo `AcceptAndPayDialog`. |
+| **Páginas (US 9)** | `src/pages/ClientQuotationsAcceptance.test.tsx` | Reescribe la prueba de integración: "Contratar" navega a la página de pago y el banner de éxito aparece al volver. |
 
 ### 8.2. Proyección de la Línea Base de Tests
 - **Línea base actual**: 205 archivos de test, 1999 pruebas en verde.
@@ -383,11 +401,11 @@ Las fases están ordenadas de forma secuencial y modular, permitiendo verificaci
   - Tests unitarios completos en `paymentFormat.test.ts` y `bankAccountValidation.test.ts`.
 - **Criterio de Aceptación**: 100% de tests de utilidades en verde comprobando moneda `es-AR` con dos decimales, zona `America/Argentina/Buenos_Aires` y algoritmo módulo 11 de AFIP.
 
-### Fase 4: Flujo de Contratación y Pago Atómico (`AcceptAndPayDialog` + `useAcceptAndPay`)
+### Fase 4: Flujo de Contratación y Pago Atómico (`useAcceptAndPay`; checkout rediseñado en la Fase 10)
 - **Objetivo**: Proveer la experiencia de checkout del cliente en la comparación de cotizaciones.
 - **Tareas**:
   - Implementar hook `useAcceptAndPay.ts` con manejo de idempotencia UUID v4 y anti-doble-envío.
-  - Crear componente `AcceptAndPayDialog.tsx` con selector de medio simulado y estados de carga/error.
+  - Crear el diálogo inicial `AcceptAndPayDialog.tsx` (versión inicial; reemplazado en la Fase 10 por la página de pago).
   - Integrar en `ClientQuotationsPage.tsx`: reemplazar diálogo anterior, mostrar banner superior post-pago con enlaces a chat y `/mis-pagos/:id`, y refrescar listado.
   - Reescribir `src/pages/ClientQuotationsAcceptance.test.tsx` en esta misma fase (aprobación, rechazos 402, reintento con la misma clave ante error de red, banner con comprobante, enlaces a chat y comprobante), porque la página deja de usar `AcceptQuotationDialog` y `useAcceptQuotation`.
   - Definir en `constants/routes.ts` las constantes de `/mis-pagos` y `/mis-pagos/:id` para que el banner no use rutas escritas a mano.
@@ -440,6 +458,11 @@ Las fases están ordenadas de forma secuencial y modular, permitiendo verificaci
   - Eliminar método `accept()` y `mapAcceptError` en `quotationService.ts`, `accept()` en `quotationService.mock.ts`, y los tipos `AcceptQuotationResponse` e `isAcceptQuotationResponse` en `types/quotation.ts`.
   - En `quotationService.test.ts`: subir `getRecentClientQuotations` (líneas 514-613) a un `describe` de nivel superior y luego eliminar los 6 tests de `accept`.
 - **Criterio de Aceptación**: Suite completa en verde con `npm test -- --run`; el bloque `getRecentClientQuotations` conserva exactamente sus tests; `grep -rn "useAcceptQuotation\|AcceptQuotationDialog\|AcceptQuotationResponse\|isAcceptQuotationResponse\|mapAcceptError" src` no devuelve resultados; `npm run typecheck`, `npm run lint` y `npm run build` sin errores.
+
+### Fase 10: Rediseño del checkout (página completa)
+- **Objetivo**: Reemplazar el modal `AcceptAndPayDialog` por la página de pago de dos columnas de `DISENO-CHECKOUT-ALTOQUE.md`.
+- **Tareas**: TDD (tests primero, mostrando el primer fallo): `cardValidation`, `CardVisual`, `CardPaymentForm`, `WalletCheckout`, `PaymentErrorModal`, `ClientCheckoutPage`, reescritura de `ClientQuotationsAcceptance.test.tsx` y rutas; luego implementación y, con confirmación de Mailen, retiro de `AcceptAndPayDialog` y su test. Detalle en la fase 10 de `tasks.md`.
+- **Criterio de Aceptación**: criterios de la sección 9 del diseño (resumen con monto del servidor, tarjeta visual, validaciones, chips, billetera sin saldo, llamada al backend solo con `paymentMethodCode` e `idempotencyKey`, sin `localStorage`/`sessionStorage`, ruta solo para `CLIENT`, sin clases azules); `typecheck`, `lint`, `test` y `build` sin errores nuevos frente a la línea base (237 archivos, 2335 tests).
 
 ---
 

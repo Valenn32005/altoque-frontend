@@ -24,22 +24,31 @@ Guía de verificación funcional y escenarios ejecutables de extremo a extremo p
 
 ## 2. Escenarios de Validación Funcional
 
-### Escenario 1: Flujo de Contratación y Pago Atómico del Cliente
+### Escenario 1: Flujo de Contratación y Pago Atómico del Cliente (página de pago)
 1. Iniciar sesión como Cliente (`cliente@altoque.com`).
 2. Navegar a una solicitud propia con cotizaciones recibidas (`/solicitudes/:id/presupuestos`).
-3. Hacer clic en "Contratar" en una cotización.
-4. **Verificación visual del diálogo**:
-   - Título "Confirmar contratación y pago".
+3. Hacer clic en "Contratar" en una cotización: se navega a la página de pago (`/solicitudes/:id/presupuestos/:quotationId/pago`), no se abre un modal.
+4. **Verificación visual de la página** (dos columnas; en 991 px o menos, una sola columna con el resumen arriba):
+   - Encabezado con "← Volver", "{profesional} › Pago" y el título "Contratar y pagar".
    - Aviso destacado "Entorno de pruebas".
-   - Opciones: `APRO` (aprobado), `FUND` (sin fondos), `OTHE` (rechazo emisor), `WALLET` (billetera virtual).
-   - Monto formateado en moneda local (ej. `$ 15.000,00`).
-5. **Prueba de Rechazo**:
-   - Elegir `FUND` y presionar "Aceptar y pagar".
-   - El botón se bloquea durante el envío.
-   - Responde 402: se muestra mensaje de fondos insuficientes y se regenera la clave de idempotencia.
-6. **Prueba de Aprobación**:
-   - Elegir `APRO` y presionar "Aceptar y pagar".
-   - Responde 200: se cierra el modal, la solicitud pasa a estado `HIRED` ("Con cotización aceptada") y aparece el banner de éxito con número de comprobante `AT-AAAA-NNNNNN`.
+   - Columna izquierda "Medio de pago": tarjetas seleccionables "Tarjeta de crédito/débito" y "Billetera virtual" (borde y fondo verdes al elegir).
+   - Columna derecha "Detalle del pago": servicio, profesional, monto formateado (ej. `$ 15.000,00`), "Total a pagar ahora", la leyenda de retención y el aviso de cotizaciones que pasarán a "Rechazadas".
+   - Ningún elemento azul.
+5. **Formulario de tarjeta**:
+   - Escribir número, vencimiento, titular y CVV: la tarjeta visual se actualiza y agrupa el número de a 4 dígitos.
+   - Salir de un campo vacío o inválido muestra el error debajo ("Requerido", "16 dígitos", "Formato MM/AA", "Mes inválido", "Tarjeta vencida", "Nombre muy corto", "3 dígitos").
+   - Pulsar "Pagar con tarjeta de prueba →" con errores marca todos los campos y no envía nada.
+   - En la pestaña Red de las herramientas del navegador, el POST a `accept-and-pay` lleva solo `paymentMethodCode` e `idempotencyKey`; en Almacenamiento no aparece ningún dato de tarjeta (ni en la URL).
+6. **Prueba de Rechazo**:
+   - Elegir el chip `FUND` (o `OTHE`) con el formulario válido y pulsar "Pagar con tarjeta de prueba →".
+   - El botón se bloquea ("Procesando pago...").
+   - Responde 402: se abre el modal de error con el mensaje de fondos insuficientes (o de rechazo del emisor) y se regenera la clave de idempotencia.
+7. **Billetera virtual**:
+   - Elegir "Billetera virtual": se muestra el "Checkout de billetera virtual" con "Tu billetera", "Cuenta de prueba", el resumen y la leyenda "Simulación de billetera virtual. No se descuenta ningún saldo.". No hay saldo ni botones de recarga.
+   - "← Volver a los medios de pago" regresa al paso anterior; "Pagar con billetera virtual" envía `WALLET`.
+8. **Prueba de Aprobación**:
+   - Elegir el chip `APRO` y pulsar "Pagar con tarjeta de prueba →".
+   - Responde 200: se vuelve a la lista de cotizaciones, la solicitud pasa a estado `HIRED` ("Con cotización aceptada") y aparece el banner de éxito con número de comprobante `AT-AAAA-NNNNNN`.
    - Botón "Ir al chat" conduce a `/chat?conversation=:id`.
    - Botón "Ver comprobante" conduce a `/mis-pagos/:id`.
 

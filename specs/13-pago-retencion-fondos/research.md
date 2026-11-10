@@ -17,7 +17,7 @@ El objetivo principal de esta investigación técnica es consolidar las decision
 - **Decisión**: Generar la clave `idempotencyKey` en el hook `useAcceptAndPay` utilizando el helper nativo `crypto.randomUUID()` del navegador (con fallback en regex/aleatorio si el entorno carece de él) formateado como UUID v4 estándar.
 - **Ciclo de Vida de la Clave**:
   - *Reutilizar la MISMA clave*: Cuando el envío falle por error de red/timeout (sin respuesta HTTP) o cuando el backend responda HTTP 409 con código `PAYMENT_IN_PROGRESS`. Esto garantiza que un reintento no cobre dos veces si la primera petición llegó al servidor.
-  - *Generar NUEVA clave*: Cuando el pago sea rechazado por la pasarela con HTTP 402 (`PAYMENT_INSUFFICIENT_FUNDS`, `PAYMENT_DECLINED_BY_ISSUER`), cuando el backend devuelva HTTP 409 `PAYMENT_ATTEMPT_EXPIRED` o `PAYMENT_ATTEMPT_COMPENSATED`, cuando devuelva HTTP 500 `PAYMENT_PERSISTENCE_ERROR`, o cuando el usuario cambie el medio de pago simulado en el diálogo.
+  - *Generar NUEVA clave*: Cuando el pago sea rechazado por la pasarela con HTTP 402 (`PAYMENT_INSUFFICIENT_FUNDS`, `PAYMENT_DECLINED_BY_ISSUER`), cuando el backend devuelva HTTP 409 `PAYMENT_ATTEMPT_EXPIRED` o `PAYMENT_ATTEMPT_COMPENSATED`, cuando devuelva HTTP 500 `PAYMENT_PERSISTENCE_ERROR`, o cuando el usuario cambie el medio de pago simulado (otro chip de la tarjeta o la billetera virtual) en la página de pago.
 - **Justificación**: Cumple con el criterio de idempotencia del backend documentado en `client-payment-api.md` y asegura cero transacciones duplicadas.
 
 ### 2.2. Descarga Autenticada de Comprobantes PDF
@@ -73,5 +73,12 @@ El objetivo principal de esta investigación técnica es consolidar las decision
 Todas las decisiones previas quedaron formalizadas y cerradas en la especificación (`spec.md` - Sección "Decisiones Tomadas"):
 - Rutas propias para pagos y liquidaciones con `ProtectedRoute`.
 - Eliminación controlada de `quotationService.accept` y sus tests.
-- Reescritura de `ClientQuotationsAcceptance.test.tsx` sobre el diálogo modal de pago.
+- Reescritura de `ClientQuotationsAcceptance.test.tsx` sobre la página de pago (antes, el diálogo modal).
+
+### 2.3. Página de pago completa y datos de tarjeta decorativos (rediseño del checkout)
+- **Decisión**: el checkout es una página completa de dos columnas (`ClientCheckoutPage`), como el checkout de turnos, no un modal. Método tarjeta con tarjeta visual, formulario validado y chips `APRO`/`OTHE`/`FUND`; billetera virtual en pantalla propia sin saldo ni recarga. Detalle en `DISENO-CHECKOUT-ALTOQUE.md`.
+- **Seguridad**: los datos de tarjeta son decorativos y viven solo en el estado local de `CardPaymentForm`. Al backend solo viajan `paymentMethodCode` e `idempotencyKey`; nada se guarda (ni `localStorage` ni `sessionStorage`), se registra en logs ni va en la URL; el estado se descarta al salir de la página.
+- **Idempotencia**: `useAcceptAndPay` se aloja en la página (no en el formulario ni en la pantalla de billetera), de modo que la clave se mantiene durante todo el intento aunque el cliente alterne entre medios.
+- **Navegación tras el pago**: se vuelve a la lista de cotizaciones con el pago aprobado en el estado de navegación del router (no en la URL).
+- **Qué no se porta de turnos**: cuenta regresiva de reserva, seña, pago en el local, transferencia, saldo y recarga de la billetera, tarjetas guardadas, `localStorage`, clases `pt-*` y colores teal/navy.
 - No hay más dudas ni marcadores `[NEEDS CLARIFICATION]`.

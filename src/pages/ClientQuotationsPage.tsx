@@ -140,7 +140,7 @@ export function ClientQuotationsPage() {
             className="rounded-mark border border-green-200 bg-green-50 p-4"
           >
             <p className="text-sm font-semibold text-green-800">
-              ¡Contratación confirmada! El pago quedó retenido, la cotización quedó aceptada y las
+              ¡Contratación confirmada! El pago se realizó, la cotización quedó aceptada y las
               demás pasaron a rechazadas.
             </p>
             <p className="mt-1 text-sm text-green-800">

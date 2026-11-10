@@ -208,7 +208,7 @@ describe('ClientSolicitudDetailPage (US 12 Integration)', () => {
     expect(screen.getByRole('button', { name: /ver reclamo/i })).toBeInTheDocument();
   });
 
-  describe('US 13: pago y ventana de 48 hs', () => {
+  describe('US 13: pago y reclamo', () => {
     const paymentDetail: ClientPaymentDetail = {
       id: 101,
       serviceRequestId: 12,
@@ -229,7 +229,7 @@ describe('ClientSolicitudDetailPage (US 12 Integration)', () => {
       creditedAt: null,
     };
 
-    it('COMPLETED con paymentId pasa el id al panel, pide el pago y muestra la ventana y el reclamo "Próximamente"', async () => {
+    it('COMPLETED con paymentId pasa el id al panel, pide el pago y muestra el reclamo "Próximamente"', async () => {
       vi.mocked(solicitudService.getMy).mockResolvedValueOnce({
         ...mockHiredRequest,
         status: 'COMPLETED',
@@ -240,7 +240,8 @@ describe('ClientSolicitudDetailPage (US 12 Integration)', () => {
 
       renderComponent();
 
-      expect(await screen.findByTestId('release-window-remaining')).toHaveTextContent(/Quedan 30 horas|Quedan 29 horas/);
+      expect(await screen.findByTestId('payment-status-badge')).toHaveTextContent('Pagado');
+      expect(screen.queryByTestId('release-window-remaining')).not.toBeInTheDocument();
       expect(paymentService.getClientPaymentDetail).toHaveBeenCalledWith(101);
       expect(screen.getByRole('button', { name: /iniciar reclamo/i })).toBeDisabled();
       expect(screen.getByTestId('claim-coming-soon')).toBeInTheDocument();
@@ -272,7 +273,7 @@ describe('ClientSolicitudDetailPage (US 12 Integration)', () => {
 
       renderComponent();
 
-      expect(await screen.findByTestId('payment-status-badge')).toHaveTextContent('Acreditado');
+      expect(await screen.findByTestId('payment-status-badge')).toHaveTextContent('Pagado');
       expect(screen.queryByTestId('confirmation-code-display')).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: /iniciar reclamo/i })).not.toBeInTheDocument();
       expect(screen.queryByTestId('release-window-notice')).not.toBeInTheDocument();

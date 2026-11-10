@@ -89,7 +89,7 @@ describe('ClientPaymentDetailPage (US 13)', () => {
     expect(screen.getByTestId('payment-method')).toHaveTextContent('Tarjeta aprobada');
     expect(screen.getByText('Carlos Electricista')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Instalación de luminarias LED' })).toHaveAttribute('href', '/solicitudes/45');
-    expect(screen.getByTestId('payment-status-badge')).toHaveTextContent('Retenido');
+    expect(screen.getByTestId('payment-status-badge')).toHaveTextContent('Pagado');
     expect(mockedDetail).toHaveBeenCalledWith(101);
 
     expect(document.body.textContent).not.toMatch(/comisi[oó]n/i);
@@ -114,15 +114,16 @@ describe('ClientPaymentDetailPage (US 13)', () => {
     expect(screen.queryByTestId('release-window-notice')).not.toBeInTheDocument();
   });
 
-  it('en PENDING_RELEASE muestra la ventana de revisión con el tiempo restante', async () => {
+  it('en PENDING_RELEASE no muestra la ventana de revisión ni ningún plazo de liberación', async () => {
     const dueAt = new Date(Date.now() + 36 * 60 * 60 * 1000 + 5 * 60 * 1000).toISOString();
     mockedDetail.mockResolvedValueOnce(
       detail({ status: 'PENDING_RELEASE', serviceCompletedAt: '2026-11-09T13:00:00Z', releaseDueAt: dueAt }),
     );
     renderPage();
 
-    expect(await screen.findByTestId('release-window-notice')).toBeInTheDocument();
-    expect(screen.getByTestId('release-window-remaining')).toHaveTextContent(/Quedan 36 horas/);
+    expect(await screen.findByTestId('payment-receipt-number')).toBeInTheDocument();
+    expect(screen.queryByTestId('release-window-notice')).not.toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/retenid|liberaci|ventana de revisi/i);
   });
 
   it('con hasOpenDispute muestra "En reclamo" y no cambia el estado del pago', async () => {
@@ -137,7 +138,7 @@ describe('ClientPaymentDetailPage (US 13)', () => {
     renderPage();
 
     expect(await screen.findByTestId('dispute-banner')).toHaveTextContent('En reclamo');
-    expect(screen.getByTestId('payment-status-badge')).toHaveTextContent('Pendiente de liberación');
+    expect(screen.getByTestId('payment-status-badge')).toHaveTextContent('Pagado');
   });
 
   it('un pago ajeno o inexistente muestra "Pago no encontrado" sin revelar nada más', async () => {

@@ -99,12 +99,12 @@ describe('ClientPaymentsPage (US 13)', () => {
     expect(within(first).getByText('Instalación de luminarias LED')).toBeInTheDocument();
     expect(first).toHaveTextContent('Carlos Electricista');
     expect(within(first).getByTestId('payment-amount')).toHaveTextContent('$ 15.000,00');
-    expect(within(first).getByTestId('payment-status-badge')).toHaveTextContent('Retenido');
+    expect(within(first).getByTestId('payment-status-badge')).toHaveTextContent('Pagado');
     expect(first).toHaveTextContent('08/11/2026 10:00');
 
     const second = screen.getByTestId('payment-item-102');
     expect(within(second).getByTestId('payment-amount')).toHaveTextContent('$ 12.500,50');
-    expect(within(second).getByTestId('payment-status-badge')).toHaveTextContent('Pendiente de liberación');
+    expect(within(second).getByTestId('payment-status-badge')).toHaveTextContent('Pagado');
     expect(second).toHaveTextContent('08/11/2026 23:30');
     expect(mockedList).toHaveBeenCalledWith({ page: 0, size: 10 });
   });

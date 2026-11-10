@@ -1,6 +1,6 @@
 /**
  * Detalle de un pago propio del cliente (US 13): resumen tipo recibo (solo el monto pagado,
- * sin comisión ni neto), ventana de revisión, indicador "En reclamo" y descarga
+ * sin comisión ni neto), indicador "En reclamo" y descarga
  * del comprobante PDF. Un pago ajeno o inexistente muestra "no encontrado". Pantalla de cliente.
  */
 import { Link, useParams } from 'react-router-dom';
@@ -172,7 +172,6 @@ export function ClientPaymentDetailPage() {
 
             <ReleaseWindowNotice
               status={payment.status}
-              releaseDueAt={payment.releaseDueAt}
               hasOpenDispute={payment.hasOpenDispute}
             />
 

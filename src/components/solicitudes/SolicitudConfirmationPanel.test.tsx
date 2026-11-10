@@ -98,7 +98,7 @@ describe('SolicitudConfirmationPanel (US 12)', () => {
     expect(handleViewClaim).toHaveBeenCalledTimes(1);
   });
 
-  describe('US 13: ventana de 48 hs y reclamo', () => {
+  describe('US 13: estado del pago y reclamo', () => {
     beforeEach(() => {
       vi.clearAllMocks();
       vi.useFakeTimers({ shouldAdvanceTime: true });
@@ -126,13 +126,13 @@ describe('SolicitudConfirmationPanel (US 12)', () => {
       return { onOpenClaimModal };
     }
 
-    it('COMPLETED con pago PENDING_RELEASE consulta el pago y muestra la cuenta regresiva de la ventana', async () => {
+    it('COMPLETED con pago PENDING_RELEASE consulta el pago y lo muestra como pagado, sin cuenta regresiva', async () => {
       mockedPaymentDetail.mockResolvedValueOnce(paymentDetail());
       renderPanel({ paymentId: 101 });
 
-      expect(await screen.findByTestId('release-window-remaining')).toHaveTextContent('Quedan 36 horas');
+      expect(await screen.findByTestId('payment-status-badge')).toHaveTextContent('Pagado');
       expect(mockedPaymentDetail).toHaveBeenCalledWith(101);
-      expect(screen.getByTestId('payment-status-badge')).toHaveTextContent('Pendiente de liberación');
+      expect(screen.queryByTestId('release-window-remaining')).not.toBeInTheDocument();
     });
 
     it('en COMPLETED "Iniciar reclamo" queda deshabilitado con "Próximamente" y no abre el diálogo ni llama a la API', async () => {
@@ -163,13 +163,13 @@ describe('SolicitudConfirmationPanel (US 12)', () => {
       expect(screen.getByText('Estado del trabajo')).toBeInTheDocument();
     });
 
-    it('en HIRED con el pago RETAINED muestra el estado sin ventana', async () => {
+    it('en HIRED con el pago RETAINED lo muestra como pagado', async () => {
       mockedPaymentDetail.mockResolvedValueOnce(
         paymentDetail({ status: 'RETAINED', serviceCompletedAt: null, releaseDueAt: null }),
       );
       renderPanel({ status: 'HIRED', paymentId: 101 });
 
-      expect(await screen.findByTestId('payment-status-badge')).toHaveTextContent('Retenido');
+      expect(await screen.findByTestId('payment-status-badge')).toHaveTextContent('Pagado');
       expect(screen.queryByTestId('release-window-notice')).not.toBeInTheDocument();
     });
 

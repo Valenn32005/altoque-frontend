@@ -175,12 +175,11 @@ describe('ClientCheckoutPage — página de pago (US 13)', () => {
       expect(screen.getByText('Total a pagar ahora')).toBeInTheDocument();
     });
 
-    it('muestra la leyenda de retención, las cotizaciones restantes que pasarán a Rechazadas y el chat', () => {
+    it('muestra las cotizaciones restantes que pasarán a Rechazadas y el chat, sin hablar de retención de fondos', () => {
       renderPage();
 
-      expect(screen.getByTestId('checkout-retention-notice')).toHaveTextContent(
-        /fondos quedan retenidos por AlToque hasta que se realice el servicio/i,
-      );
+      expect(screen.queryByTestId('checkout-retention-notice')).not.toBeInTheDocument();
+      expect(screen.getByTestId('client-checkout-page')).not.toHaveTextContent(/retenid/i);
       const rejected = screen.getByTestId('checkout-rejected-notice');
       expect(rejected).toHaveTextContent('(2)');
       expect(rejected).toHaveTextContent('Rechazadas');

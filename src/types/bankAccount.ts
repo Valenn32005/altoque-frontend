@@ -102,3 +102,31 @@ export function isSaveBankAccountResponse(value: unknown): value is SaveBankAcco
     typeof (value as unknown as Record<string, unknown>).transferredPendingCount === 'number'
   );
 }
+
+/** Error de cuenta bancaria listo para mostrar en la interfaz. */
+export interface BankAccountUiError {
+  readonly code: BankAccountErrorCode;
+  readonly message: string;
+  readonly isNetworkError: boolean;
+  readonly fields: readonly BankAccountFieldError[];
+}
+
+export function toBankAccountUiError(error: unknown): BankAccountUiError {
+  if (error instanceof BankAccountApiError) {
+    return {
+      code: error.code,
+      message: error.message,
+      isNetworkError: error.isNetworkError,
+      fields: error.fields,
+    };
+  }
+  return {
+    code: 'UNKNOWN',
+    message:
+      error instanceof Error && error.message.trim().length > 0
+        ? error.message
+        : BANK_ACCOUNT_ERROR_MESSAGES.UNKNOWN,
+    isNetworkError: false,
+    fields: [],
+  };
+}

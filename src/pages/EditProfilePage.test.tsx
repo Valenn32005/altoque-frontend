@@ -349,6 +349,44 @@ describe('EditProfilePage', () => {
     expect(portfolioLink).toHaveAttribute('href', '/mi-portfolio');
   });
 
+  it('US 13: el profesional ve el enlace a /mi-cuenta-bancaria y el cliente no', () => {
+    mockAuthUser = {
+      id: 201,
+      fullName: 'Esteban Quito',
+      email: 'esteban@altoque.com',
+      role: 'PROFESSIONAL',
+      token: 'jwt-pro',
+    };
+
+    const professional = render(
+      <MemoryRouter>
+        <EditProfilePage />
+      </MemoryRouter>,
+    );
+
+    const link = screen.getByTestId('edit-profile-bank-account-link');
+    expect(link).toHaveAttribute('href', '/mi-cuenta-bancaria');
+    expect(link).toHaveTextContent('Gestionar cuenta bancaria');
+    expect(link.className).toMatch(/brand-blue/);
+    expect(link.className).not.toMatch(/brand-green/);
+    professional.unmount();
+
+    mockAuthUser = {
+      id: 101,
+      fullName: 'Valentina Rossi',
+      email: 'valen@altoque.com',
+      role: 'CLIENT',
+      token: 'jwt-123',
+    };
+    render(
+      <MemoryRouter>
+        <EditProfilePage />
+      </MemoryRouter>,
+    );
+
+    expect(screen.queryByTestId('edit-profile-bank-account-link')).not.toBeInTheDocument();
+  });
+
   it('muestra aviso de re-login cuando user.role es undefined', () => {
     mockAuthUser = {
       id: 401,

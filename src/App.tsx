@@ -26,6 +26,8 @@ import { ProfessionalQuotationsPage } from './pages/ProfessionalQuotationsPage';
 import { ClientQuotationsPage } from './pages/ClientQuotationsPage';
 import { ClientPaymentsPage } from './pages/ClientPaymentsPage';
 import { ClientPaymentDetailPage } from './pages/ClientPaymentDetailPage';
+import { ProfessionalBankAccountPage } from './pages/ProfessionalBankAccountPage';
+import { ProfessionalSettlementsPage } from './pages/ProfessionalSettlementsPage';
 import { ChatPage } from './pages/ChatPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { ClientRegisterPage } from './pages/ClientRegisterPage';
@@ -49,7 +51,9 @@ import {
   DASHBOARD_PATH,
   DISPONIBILIDAD_PATH,
   FAVORITES_PATH,
+  PROFESSIONAL_BANK_ACCOUNT_PATH,
   PROFESSIONAL_QUOTATIONS_PATH,
+  PROFESSIONAL_SETTLEMENTS_PATH,
   TERMS_AND_CONDITIONS_PATH,
 } from './constants/routes';
 
@@ -177,6 +181,22 @@ export function AppRoutes() {
         element={
           <ProtectedRoute allowedRoles={['CLIENT']}>
             <ClientPaymentsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path={PROFESSIONAL_SETTLEMENTS_PATH}
+        element={
+          <ProtectedRoute allowedRoles={['PROFESSIONAL']}>
+            <ProfessionalSettlementsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path={PROFESSIONAL_BANK_ACCOUNT_PATH}
+        element={
+          <ProtectedRoute allowedRoles={['PROFESSIONAL']}>
+            <ProfessionalBankAccountPage />
           </ProtectedRoute>
         }
       />

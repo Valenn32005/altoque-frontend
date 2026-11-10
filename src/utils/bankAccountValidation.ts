@@ -85,3 +85,11 @@ export function validateBankAccount(values: BankAccountFormValues): BankAccountF
 
   return errors;
 }
+
+/**
+ * Garantiza que el CUIT que se muestre esté siempre enmascarado: si el valor ya viene
+ * enmascarado (contiene `*`) se respeta; si llegara completo, se enmascara.
+ */
+export function ensureMaskedCuit(value: string): string {
+  return value.includes('*') ? value : maskCuit(value);
+}

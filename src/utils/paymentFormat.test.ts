@@ -3,6 +3,7 @@ import {
   EMPTY_VALUE,
   formatCurrency,
   formatDateTime,
+  formatPercent,
   formatRemainingReleaseTime,
   getRemainingRelease,
 } from './paymentFormat';
@@ -93,3 +94,17 @@ describe('getRemainingRelease / formatRemainingReleaseTime', () => {
     expect(formatRemainingReleaseTime(null, at(due))).toBe('');
   });
 });
+
+describe('formatPercent', () => {
+  it('convierte la fracción decimal de la comisión en porcentaje es-AR', () => {
+    expect(formatPercent(0.1)).toBe('10 %');
+    expect(formatPercent(0.1)).not.toBe('10%');
+    expect(formatPercent(0.125)).toBe('12,5 %');
+    expect(formatPercent(0)).toBe('0 %');
+  });
+
+  it('devuelve el valor vacío para números no finitos', () => {
+    expect(formatPercent(Number.NaN)).toBe(EMPTY_VALUE);
+  });
+});
+

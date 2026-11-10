@@ -81,6 +81,25 @@ vi.mock('./services/paymentService', () => ({
   },
 }));
 
+vi.mock('./services/bankAccountService', () => ({
+  bankAccountService: {
+    getBankAccount: vi.fn().mockResolvedValue(null),
+    updateBankAccount: vi.fn(),
+  },
+}));
+
+vi.mock('./services/settlementService', () => ({
+  settlementService: {
+    listSettlements: vi.fn().mockResolvedValue({
+      content: [],
+      page: 0,
+      size: 10,
+      totalElements: 0,
+      totalPages: 0,
+    }),
+  },
+}));
+
 vi.mock('./services/adminService', () => ({
   adminService: {
     getSummary: vi.fn().mockResolvedValue({
@@ -865,6 +884,43 @@ describe('App', () => {
     expect(
       await screen.findByRole('heading', { name: 'No tenés permiso para ver esta página' }),
     ).toBeInTheDocument();
+  });
+
+  it('US 13: permite a un profesional acceder a /mis-liquidaciones y /mi-cuenta-bancaria', async () => {
+    setSession('PROFESSIONAL');
+    const first = renderRoutes('/mis-liquidaciones');
+
+    expect(await screen.findByRole('heading', { name: 'Mis liquidaciones' })).toBeInTheDocument();
+    first.unmount();
+
+    renderRoutes('/mi-cuenta-bancaria');
+    expect(await screen.findByRole('heading', { name: 'Mi cuenta bancaria' })).toBeInTheDocument();
+  });
+
+  it('US 13: niega el acceso de un cliente a /mis-liquidaciones y /mi-cuenta-bancaria', async () => {
+    setSession('CLIENT');
+    const first = renderRoutes('/mis-liquidaciones');
+
+    expect(
+      await screen.findByRole('heading', { name: 'No tenés permiso para ver esta página' }),
+    ).toBeInTheDocument();
+    first.unmount();
+
+    renderRoutes('/mi-cuenta-bancaria');
+    expect(
+      await screen.findByRole('heading', { name: 'No tenés permiso para ver esta página' }),
+    ).toBeInTheDocument();
+  });
+
+  it('US 13: redirige a /login al acceder a /mis-liquidaciones y /mi-cuenta-bancaria sin sesión', async () => {
+    localStorage.clear();
+    const first = renderRoutes('/mis-liquidaciones');
+
+    expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
+    first.unmount();
+
+    renderRoutes('/mi-cuenta-bancaria');
+    expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
   });
 
   it('US 13: redirige a /login al acceder a /mis-pagos sin sesión activa', async () => {

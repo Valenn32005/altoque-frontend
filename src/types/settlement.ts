@@ -122,3 +122,24 @@ export function isPagedProfessionalSettlements(
     isNumberValue(v.totalPages)
   );
 }
+
+/** Error de liquidaciones listo para mostrar en la interfaz. */
+export interface SettlementUiError {
+  readonly code: SettlementErrorCode;
+  readonly message: string;
+  readonly isNetworkError: boolean;
+}
+
+export function toSettlementUiError(error: unknown): SettlementUiError {
+  if (error instanceof SettlementApiError) {
+    return { code: error.code, message: error.message, isNetworkError: error.isNetworkError };
+  }
+  return {
+    code: 'UNKNOWN',
+    message:
+      error instanceof Error && error.message.trim().length > 0
+        ? error.message
+        : SETTLEMENT_ERROR_MESSAGES.UNKNOWN,
+    isNetworkError: false,
+  };
+}

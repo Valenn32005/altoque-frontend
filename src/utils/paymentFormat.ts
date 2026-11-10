@@ -116,3 +116,12 @@ export function formatRemainingReleaseTime(
     ? `${verb} ${hours}`
     : `${verb} ${hours} y ${plural(remaining.minutes, 'minuto', 'minutos')}`;
 }
+
+/** Fracción decimal → porcentaje es-AR: `0.1` → `10 %`, `0.125` → `12,5 %`. */
+export function formatPercent(fraction: number): string {
+  if (!Number.isFinite(fraction)) {
+    return EMPTY_VALUE;
+  }
+  const percent = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 }).format(fraction * 100);
+  return `${percent} %`;
+}

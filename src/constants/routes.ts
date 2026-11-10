@@ -42,3 +42,9 @@ export const CLIENT_PAYMENTS_PATH = '/mis-pagos';
 /** US 13: detalle de un pago propio del cliente (incluye el comprobante). */
 export const clientPaymentDetailPath = (paymentId: number): string =>
   `${CLIENT_PAYMENTS_PATH}/${paymentId}`;
+
+/** US 13: liquidaciones del profesional (bruto, comisión, neto y estado de la transferencia). */
+export const PROFESSIONAL_SETTLEMENTS_PATH = '/mis-liquidaciones';
+
+/** US 13: cuenta bancaria vinculada del profesional. */
+export const PROFESSIONAL_BANK_ACCOUNT_PATH = '/mi-cuenta-bancaria';

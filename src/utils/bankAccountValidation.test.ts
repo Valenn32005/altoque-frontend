@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ensureMaskedCuit,
   maskCuit,
   sanitizeCuit,
   validateAlias,
@@ -143,3 +144,15 @@ describe('validateBankAccount', () => {
     expect(validateBankAccount({ ...valid, holderCuit: '' }).holderCuit).toBe('Ingresá el CUIT del titular.');
   });
 });
+
+describe('ensureMaskedCuit', () => {
+  it('respeta un CUIT que ya viene enmascarado', () => {
+    expect(ensureMaskedCuit('20-******45-3')).toBe('20-******45-3');
+  });
+
+  it('enmascara un CUIT completo que llegara por error, con o sin guiones', () => {
+    expect(ensureMaskedCuit('20245678453')).toBe('20-******45-3');
+    expect(ensureMaskedCuit('20-24567845-3')).toBe('20-******45-3');
+  });
+});
+

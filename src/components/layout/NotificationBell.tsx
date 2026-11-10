@@ -4,7 +4,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bell, Briefcase, FileText, MessageCircle } from 'lucide-react';
+import { Bell, Briefcase, FileText, Landmark, MessageCircle } from 'lucide-react';
 import { notificationDestination } from '../../utils/notifications';
 import { useAuth } from '../../hooks/useAuth';
 import { useNotifications } from '../../hooks/useNotifications';
@@ -158,6 +158,14 @@ export function NotificationBell() {
                       {notification.type === 'CHAT_MESSAGE' && (
                         <MessageCircle
                           className="mt-0.5 h-4 w-4 flex-shrink-0 text-brand-green"
+                          aria-hidden="true"
+                        />
+                      )}
+                      {(notification.type === 'PAYMENT_SETTLED' ||
+                        notification.type === 'PAYMENT_BANK_ACCOUNT_REQUIRED') && (
+                        <Landmark
+                          data-testid={`notification-icon-payment-${notification.id}`}
+                          className="mt-0.5 h-4 w-4 flex-shrink-0 text-brand-blue"
                           aria-hidden="true"
                         />
                       )}

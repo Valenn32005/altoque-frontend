@@ -137,6 +137,61 @@ describe('NotificationBell (US 9)', () => {
     expect(mockedService.markRead).toHaveBeenCalledWith(29);
   });
 
+  it('US 13: PAYMENT_SETTLED se muestra con su título e ícono y navega a /mis-liquidaciones aunque traiga serviceRequestId', async () => {
+    const settled: AppNotification = {
+      ...notification,
+      id: 31,
+      type: 'PAYMENT_SETTLED',
+      title: 'Liquidación transferida',
+      message: 'Se transfirieron $ 13.500,00 a tu cuenta. Ref. SIM-TRF-000001.',
+      quotationId: 5,
+      serviceRequestId: 11,
+      conversationId: null,
+    };
+    mockedService.list.mockResolvedValue([settled]);
+    mockedService.markRead.mockResolvedValue({ ...settled, readAt: '2026-10-30T21:10:00Z' });
+
+    renderBell();
+    await userEvent.click(await screen.findByTestId('notification-bell-button'));
+
+    expect(await screen.findByText('Liquidación transferida')).toBeInTheDocument();
+    expect(screen.getByText(/Se transfirieron \$ 13\.500,00/)).toBeInTheDocument();
+    expect(screen.getByTestId('notification-icon-payment-31')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByTestId('notification-item-31'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('location')).toHaveTextContent('/mis-liquidaciones');
+    });
+    expect(mockedService.markRead).toHaveBeenCalledWith(31);
+  });
+
+  it('US 13: PAYMENT_BANK_ACCOUNT_REQUIRED navega a /mi-cuenta-bancaria', async () => {
+    const required: AppNotification = {
+      ...notification,
+      id: 32,
+      type: 'PAYMENT_BANK_ACCOUNT_REQUIRED',
+      title: 'Cuenta bancaria requerida',
+      message: 'Vinculá tu CBU o alias para recibir tus fondos.',
+      quotationId: 5,
+      serviceRequestId: null,
+      conversationId: null,
+    };
+    mockedService.list.mockResolvedValue([required]);
+    mockedService.markRead.mockResolvedValue({ ...required, readAt: '2026-10-30T21:10:00Z' });
+
+    renderBell();
+    await userEvent.click(await screen.findByTestId('notification-bell-button'));
+    expect(await screen.findByText('Cuenta bancaria requerida')).toBeInTheDocument();
+    expect(screen.getByTestId('notification-icon-payment-32')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByTestId('notification-item-32'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('location')).toHaveTextContent('/mi-cuenta-bancaria');
+    });
+  });
+
   it('al hacer clic en una notificación de chat navega a la conversación', async () => {
     const chatNotification: AppNotification = {
       ...notification,

@@ -10,7 +10,11 @@ export type NotificationType =
   | 'QUOTATION_ACCEPTED'
   | 'QUOTATION_REJECTED'
   | 'CHAT_MESSAGE'
-  | 'SERVICE_REQUEST_OFFER';
+  | 'SERVICE_REQUEST_OFFER'
+  /** US 13: liquidación transferida a la cuenta del profesional. */
+  | 'PAYMENT_SETTLED'
+  /** US 13: se acreditó un pago pero falta vincular la cuenta bancaria. */
+  | 'PAYMENT_BANK_ACCOUNT_REQUIRED';
 
 export interface AppNotification {
   readonly id: number;

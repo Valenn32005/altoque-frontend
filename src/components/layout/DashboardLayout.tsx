@@ -9,18 +9,24 @@ import {
   Heart,
   ClipboardList,
   House,
+  Landmark,
   MessageCircle,
   Bell,
   Plus,
+  Receipt,
   Search,
+  Wallet,
   Zap,
 } from 'lucide-react';
 import {
   CHAT_PATH,
+  CLIENT_PAYMENTS_PATH,
   DASHBOARD_PATH,
   DISPONIBILIDAD_PATH,
   FAVORITES_PATH,
+  PROFESSIONAL_BANK_ACCOUNT_PATH,
   PROFESSIONAL_QUOTATIONS_PATH,
+  PROFESSIONAL_SETTLEMENTS_PATH,
   PROFESSIONAL_SOLICITUDES_PATH,
   NOTIFICATIONS_PATH,
 } from '../../constants/routes';
@@ -137,6 +143,9 @@ export function DashboardLayout({
     location.pathname.startsWith(PROFESSIONAL_SOLICITUDES_PATH) && !isNewSolicitudActive;
   const isQuotationsActive = location.pathname.startsWith(PROFESSIONAL_QUOTATIONS_PATH);
   const isChatActive = location.pathname.startsWith(CHAT_PATH);
+  const isPaymentsActive = location.pathname.startsWith(CLIENT_PAYMENTS_PATH);
+  const isSettlementsActive = location.pathname.startsWith(PROFESSIONAL_SETTLEMENTS_PATH);
+  const isBankAccountActive = location.pathname.startsWith(PROFESSIONAL_BANK_ACCOUNT_PATH);
   const isNotificationsActive = location.pathname.startsWith(NOTIFICATIONS_PATH);
   const isProfessional =
     variant === 'professional' ||
@@ -343,6 +352,48 @@ export function DashboardLayout({
               <ClipboardList size={19} aria-hidden="true" />
             </Link>
           )}
+          {!isProfessional && (
+            <Link
+              to={CLIENT_PAYMENTS_PATH}
+              aria-label="Mis pagos"
+              title="Mis pagos"
+              className={`flex h-10 w-10 items-center justify-center rounded-xl transition ${
+                isPaymentsActive
+                  ? `bg-white shadow-sm ${brandTheme} ${brandHoverTheme}`
+                  : 'bg-white/20 text-white hover:bg-white/30'
+              }`}
+            >
+              <Receipt size={19} aria-hidden="true" />
+            </Link>
+          )}
+          {isProfessional && (
+            <Link
+              to={PROFESSIONAL_SETTLEMENTS_PATH}
+              aria-label="Mis liquidaciones"
+              title="Mis liquidaciones"
+              className={`flex h-10 w-10 items-center justify-center rounded-xl transition ${
+                isSettlementsActive
+                  ? `bg-white shadow-sm ${brandTheme} ${brandHoverTheme}`
+                  : 'bg-white/20 text-white hover:bg-white/30'
+              }`}
+            >
+              <Wallet size={19} aria-hidden="true" />
+            </Link>
+          )}
+          {isProfessional && (
+            <Link
+              to={PROFESSIONAL_BANK_ACCOUNT_PATH}
+              aria-label="Mi cuenta bancaria"
+              title="Mi cuenta bancaria"
+              className={`flex h-10 w-10 items-center justify-center rounded-xl transition ${
+                isBankAccountActive
+                  ? `bg-white shadow-sm ${brandTheme} ${brandHoverTheme}`
+                  : 'bg-white/20 text-white hover:bg-white/30'
+              }`}
+            >
+              <Landmark size={19} aria-hidden="true" />
+            </Link>
+          )}
           {isProfessional && (
             <Link
               to={DISPONIBILIDAD_PATH}
@@ -438,6 +489,36 @@ export function DashboardLayout({
                   className="block rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-brand-soft"
                 >
                   Solicitudes
+                </Link>
+              )}
+              {!isProfessional && (
+                <Link
+                  to={CLIENT_PAYMENTS_PATH}
+                  role="menuitem"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="block rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-brand-soft"
+                >
+                  Mis pagos
+                </Link>
+              )}
+              {isProfessional && (
+                <Link
+                  to={PROFESSIONAL_SETTLEMENTS_PATH}
+                  role="menuitem"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="block rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-brand-soft"
+                >
+                  Mis liquidaciones
+                </Link>
+              )}
+              {isProfessional && (
+                <Link
+                  to={PROFESSIONAL_BANK_ACCOUNT_PATH}
+                  role="menuitem"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="block rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-brand-soft"
+                >
+                  Mi cuenta bancaria
                 </Link>
               )}
               {isProfessional && (

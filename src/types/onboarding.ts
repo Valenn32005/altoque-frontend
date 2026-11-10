@@ -1,4 +1,5 @@
 import type { Trade, UserRole } from './auth';
+import type { SaveBankAccountRequest } from './bankAccount';
 
 /** Resultado de `PATCH /api/v1/onboarding/complete`. */
 export interface ProfileCompletionResponse {
@@ -30,6 +31,7 @@ export interface OnboardingSubmission {
    */
   readonly coverage: OnboardingCoverage | null;
   readonly visitCost: number | null;
+  readonly bankAccount: SaveBankAccountRequest | null;
 }
 
 /** Cobertura capturada en el paso "Zona de cobertura" del onboarding. */

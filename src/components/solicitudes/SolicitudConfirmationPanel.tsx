@@ -1,6 +1,7 @@
 import { Eye, Info, Clock, AlertCircle } from 'lucide-react';
 import { Button } from '../ui/Button';
 import type { ServiceRequestStatus } from '../../types/solicitud';
+import { SolicitudPaymentCard } from './SolicitudPaymentCard';
 
 export interface SolicitudConfirmationPanelProps {
   readonly status: ServiceRequestStatus;
@@ -9,6 +10,8 @@ export interface SolicitudConfirmationPanelProps {
   readonly professionalName: string;
   readonly onOpenClaimModal: () => void;
   readonly onViewClaim?: () => void;
+  /** US 13: pago asociado (null/ausente si la solicitud no tiene pago). */
+  readonly paymentId?: number | null;
 }
 
 export function SolicitudConfirmationPanel({
@@ -18,6 +21,7 @@ export function SolicitudConfirmationPanel({
   professionalName,
   onOpenClaimModal,
   onViewClaim,
+  paymentId = null,
 }: SolicitudConfirmationPanelProps) {
   const isCompleted = status === 'COMPLETED';
 
@@ -100,6 +104,9 @@ export function SolicitudConfirmationPanel({
         )}
       </div>
 
+      {/* US 13: estado del pago y ventana de revisión de 48 hs */}
+      <SolicitudPaymentCard paymentId={paymentId} />
+
       {/* Tarjeta inferior: Reclamo o información de disputa */}
       <div className="rounded-card border border-brand-line bg-white p-6 shadow-sm">
         {claimInitiated ? (
@@ -130,10 +137,19 @@ export function SolicitudConfirmationPanel({
                 className="w-full rounded-xl py-2.5 text-sm font-semibold"
                 onClick={onOpenClaimModal}
                 disabled={isCompleted}
-                title={isCompleted ? 'El trabajo ya fue completado' : undefined}
+                aria-describedby={isCompleted ? 'claim-coming-soon' : undefined}
               >
                 Iniciar reclamo
               </Button>
+              {isCompleted && (
+                <p
+                  id="claim-coming-soon"
+                  data-testid="claim-coming-soon"
+                  className="mt-2 text-center text-xs font-semibold text-amber-800"
+                >
+                  Próximamente: el reclamo durante la ventana de revisión estará disponible pronto.
+                </p>
+              )}
             </div>
           </div>
         )}

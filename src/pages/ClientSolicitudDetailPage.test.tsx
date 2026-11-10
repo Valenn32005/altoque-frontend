@@ -5,11 +5,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ClientSolicitudDetailPage } from './ClientSolicitudDetailPage';
 import { solicitudService } from '../services/solicitudService';
 import { quotationService } from '../services/quotationService';
+import { paymentService } from '../services/paymentService';
+import type { ClientPaymentDetail } from '../types/payment';
 import type { ServiceRequest } from '../types/solicitud';
 import type { QuotationSummary } from '../types/quotation';
 
 vi.mock('../services/solicitudService');
 vi.mock('../services/quotationService');
+vi.mock('../services/paymentService');
 vi.mock('../hooks/useAuth', () => ({
   useAuth: () => ({
     user: {
@@ -204,4 +207,77 @@ describe('ClientSolicitudDetailPage (US 12 Integration)', () => {
     expect(screen.getByText('Tu reclamo')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /ver reclamo/i })).toBeInTheDocument();
   });
+
+  describe('US 13: pago y ventana de 48 hs', () => {
+    const paymentDetail: ClientPaymentDetail = {
+      id: 101,
+      serviceRequestId: 12,
+      serviceRequestTitle: 'Instalación de aire acondicionado split',
+      quotationId: 101,
+      professionalId: 3,
+      professionalName: 'Martín Sosa',
+      grossAmount: 185000,
+      commissionAmount: 18500,
+      netAmount: 166500,
+      status: 'PENDING_RELEASE',
+      paymentMethodCode: 'APRO',
+      receiptNumber: 'AT-2026-000001',
+      hasOpenDispute: false,
+      retainedAt: '2026-11-08T13:00:00Z',
+      serviceCompletedAt: '2026-11-09T13:00:00Z',
+      releaseDueAt: new Date(Date.now() + 30 * 60 * 60 * 1000).toISOString(),
+      creditedAt: null,
+    };
+
+    it('COMPLETED con paymentId pasa el id al panel, pide el pago y muestra la ventana y el reclamo "Próximamente"', async () => {
+      vi.mocked(solicitudService.getMy).mockResolvedValueOnce({
+        ...mockHiredRequest,
+        status: 'COMPLETED',
+        paymentId: 101,
+      });
+      vi.mocked(quotationService.listForRequest).mockResolvedValueOnce([mockAcceptedQuotation]);
+      vi.mocked(paymentService.getClientPaymentDetail).mockResolvedValueOnce(paymentDetail);
+
+      renderComponent();
+
+      expect(await screen.findByTestId('release-window-remaining')).toHaveTextContent(/Quedan 30 horas|Quedan 29 horas/);
+      expect(paymentService.getClientPaymentDetail).toHaveBeenCalledWith(101);
+      expect(screen.getByRole('button', { name: /iniciar reclamo/i })).toBeDisabled();
+      expect(screen.getByTestId('claim-coming-soon')).toBeInTheDocument();
+    });
+
+    it('sin paymentId (solicitud anterior a la US 13) opera como siempre y no consulta pagos', async () => {
+      vi.mocked(solicitudService.getMy).mockResolvedValueOnce({ ...mockHiredRequest, paymentId: null });
+      vi.mocked(quotationService.listForRequest).mockResolvedValueOnce([mockAcceptedQuotation]);
+
+      renderComponent();
+
+      expect(await screen.findByTestId('confirmation-code-display')).toHaveTextContent('739124');
+      expect(screen.queryByTestId('solicitud-payment-card')).not.toBeInTheDocument();
+      expect(paymentService.getClientPaymentDetail).not.toHaveBeenCalled();
+    });
+
+    it('una solicitud CLOSED no muestra el panel de confirmación pero sí el pago acreditado y su cotización aceptada', async () => {
+      vi.mocked(solicitudService.getMy).mockResolvedValueOnce({
+        ...mockHiredRequest,
+        status: 'CLOSED',
+        paymentId: 101,
+      });
+      vi.mocked(quotationService.listForRequest).mockResolvedValueOnce([mockAcceptedQuotation]);
+      vi.mocked(paymentService.getClientPaymentDetail).mockResolvedValueOnce({
+        ...paymentDetail,
+        status: 'CREDITED',
+        creditedAt: '2026-11-11T13:15:00Z',
+      });
+
+      renderComponent();
+
+      expect(await screen.findByTestId('payment-status-badge')).toHaveTextContent('Acreditado');
+      expect(screen.queryByTestId('confirmation-code-display')).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /iniciar reclamo/i })).not.toBeInTheDocument();
+      expect(screen.queryByTestId('release-window-notice')).not.toBeInTheDocument();
+      expect(quotationService.listForRequest).toHaveBeenCalledWith(12);
+    });
+  });
 });
+

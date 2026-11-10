@@ -81,7 +81,11 @@ export function useClientSolicitudDetail(requestId: number): UseClientSolicitudD
       setSolicitud(requestData);
 
       // Si la solicitud está contratada o finalizada, buscar la cotización aceptada
-      if (requestData.status === 'HIRED' || requestData.status === 'COMPLETED') {
+      if (
+        requestData.status === 'HIRED' ||
+        requestData.status === 'COMPLETED' ||
+        requestData.status === 'CLOSED'
+      ) {
         try {
           const quotes = await quotationService.listForRequest(requestId);
           if (!isMounted.current) return;

@@ -13,6 +13,13 @@ export const NOTIFICATION_CATEGORIES: readonly CategoryTabConfig[] = [
   { id: 'PAYMENTS', label: 'Pagos' },
 ] as const;
 
+export const PROFESSIONAL_NOTIFICATION_CATEGORIES: readonly CategoryTabConfig[] = [
+  { id: 'ALL', label: 'Todas' },
+  { id: 'QUOTES', label: 'Cotizaciones' },
+  { id: 'REQUEST_STATUS', label: 'Estado de solicitudes' },
+  { id: 'PAYMENTS', label: 'Pagos' },
+] as const;
+
 export function getNotificationCategory(notification: AppNotification): NotificationCategory {
   switch (notification.type) {
     case 'CHAT_MESSAGE':
@@ -24,6 +31,7 @@ export function getNotificationCategory(notification: AppNotification): Notifica
       return 'QUOTES';
     case 'REQUEST_STATUS_CHANGED':
     case 'SERVICE_REQUEST_COMPLETED':
+    case 'URGENT_REQUEST_ALERT':
       return 'REQUEST_STATUS';
     case 'PAYMENT_RELEASED':
       return 'PAYMENTS';

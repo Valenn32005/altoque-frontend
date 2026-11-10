@@ -1,4 +1,4 @@
-import { CheckCircle2, CreditCard, FileText, MessageCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, CircleDollarSign, CreditCard, FileText, MessageCircle } from 'lucide-react';
 import type { AppNotification } from '../../types/notification';
 import { formatRelativeTime, getNotificationCategory } from '../../utils/notificationUtils';
 
@@ -9,6 +9,10 @@ interface NotificationCardProps {
 
 export function NotificationCard({ notification, onClick }: NotificationCardProps) {
   const isUnread = notification.readAt === null;
+  const isUrgent =
+    Boolean(notification.isUrgent) || notification.type === 'URGENT_REQUEST_ALERT';
+  const isQuotationAccepted = notification.type === 'QUOTATION_ACCEPTED';
+  const isPayment = notification.type === 'PAYMENT_RELEASED';
   const category = getNotificationCategory(notification);
 
   const getCategoryLabel = () => {
@@ -27,6 +31,28 @@ export function NotificationCard({ notification, onClick }: NotificationCardProp
   };
 
   const renderIcon = () => {
+    if (isUrgent) {
+      return (
+        <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600">
+          <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+        </div>
+      );
+    }
+    if (isQuotationAccepted) {
+      return (
+        <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-600">
+          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+        </div>
+      );
+    }
+    if (isPayment) {
+      return (
+        <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-700">
+          <CircleDollarSign className="h-4 w-4" aria-hidden="true" />
+        </div>
+      );
+    }
+
     switch (category) {
       case 'MESSAGES':
         return (
@@ -61,24 +87,62 @@ export function NotificationCard({ notification, onClick }: NotificationCardProp
     }
   };
 
+  const getBackgroundColor = () => {
+    if (!isUnread) {
+      return 'bg-white';
+    }
+    if (isUrgent) {
+      return 'bg-red-50/75';
+    }
+    if (isQuotationAccepted) {
+      return 'bg-blue-50/75';
+    }
+    return 'bg-emerald-50/70';
+  };
+
+  const getDotColor = () => {
+    if (isUrgent) {
+      return 'bg-red-500';
+    }
+    if (isQuotationAccepted) {
+      return 'bg-blue-600';
+    }
+    return 'bg-brand-green';
+  };
+
+  const getRequestTitleColor = () => {
+    if (isUrgent) {
+      return 'text-blue-600';
+    }
+    if (isQuotationAccepted || isPayment) {
+      return 'text-blue-600';
+    }
+    return 'text-emerald-800';
+  };
+
   return (
     <button
       type="button"
       data-testid={`notification-item-${notification.id}`}
       onClick={() => onClick(notification)}
-      className={`group relative flex w-full items-start gap-3 border-b border-slate-100 p-3.5 text-left transition last:border-b-0 hover:bg-slate-50 ${
-        isUnread ? 'bg-emerald-50/70' : 'bg-white'
-      }`}
+      className={`group relative flex w-full items-start gap-3 border-b border-slate-100 p-3.5 text-left transition last:border-b-0 hover:bg-slate-50 ${getBackgroundColor()}`}
     >
       {renderIcon()}
 
       <div className="min-w-0 flex-1 pr-4">
-        <p className="text-xs font-bold leading-snug text-slate-800 line-clamp-2">
-          {notification.title}
-        </p>
+        <div className="flex items-center gap-1.5 flex-wrap">
+          {isUrgent && (
+            <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-rose-600">
+              Urgente
+            </span>
+          )}
+          <p className="text-xs font-bold leading-snug text-slate-800 line-clamp-2">
+            {notification.title}
+          </p>
+        </div>
 
         {notification.requestTitle && (
-          <p className="mt-0.5 text-[11px] font-semibold text-emerald-800">
+          <p className={`mt-0.5 text-[11px] font-semibold ${getRequestTitleColor()}`}>
             Solicitud: {notification.requestTitle}
           </p>
         )}
@@ -95,7 +159,7 @@ export function NotificationCard({ notification, onClick }: NotificationCardProp
       {isUnread && (
         <span
           data-testid={`notification-unread-dot-${notification.id}`}
-          className="absolute right-3.5 top-1/2 -translate-y-1/2 h-2 w-2 rounded-full bg-brand-green"
+          className={`absolute right-3.5 top-1/2 -translate-y-1/2 h-2 w-2 rounded-full ${getDotColor()}`}
           aria-hidden="true"
         />
       )}

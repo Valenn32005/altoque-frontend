@@ -1,0 +1,120 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import type { AppNotification } from '../../types/notification';
+import { NotificationCard } from './NotificationCard';
+
+describe('NotificationCard (US 27 Variantes visuales)', () => {
+  it('renderiza la variante de aviso urgente con fondo de alerta, badge URGENTE y punto rojo', () => {
+    const urgentNotification: AppNotification = {
+      id: 1,
+      type: 'URGENT_REQUEST_ALERT',
+      title: 'Urgencia: persona bloqueada fuera de su casa, a 2 km',
+      message: 'Urgencia cerrajería',
+      quotationId: null,
+      serviceRequestId: 10,
+      conversationId: null,
+      requestTitle: 'Apertura de puerta',
+      isUrgent: true,
+      urgencyDistanceKm: 2,
+      readAt: null,
+      createdAt: '2026-11-09T03:00:00Z',
+    };
+
+    const handleClick = vi.fn();
+
+    render(<NotificationCard notification={urgentNotification} onClick={handleClick} />);
+
+    expect(screen.getByText('Urgente')).toBeInTheDocument();
+    expect(
+      screen.getByText('Urgencia: persona bloqueada fuera de su casa, a 2 km'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Solicitud: Apertura de puerta')).toBeInTheDocument();
+    expect(screen.getByText(/Estado de solicitudes/)).toBeInTheDocument();
+    expect(screen.getByText(/No leída/)).toBeInTheDocument();
+
+    const dot = screen.getByTestId(`notification-unread-dot-${urgentNotification.id}`);
+    expect(dot).toBeInTheDocument();
+    expect(dot).toHaveClass('bg-red-500');
+
+    const button = screen.getByTestId(`notification-item-${urgentNotification.id}`);
+    expect(button).toHaveClass('bg-red-50/75');
+  });
+
+  it('renderiza la cotización aceptada con fondo azul y punto azul de no leída', () => {
+    const quoteNotification: AppNotification = {
+      id: 2,
+      type: 'QUOTATION_ACCEPTED',
+      title: 'José Carlos S. aceptó tu cotización de $80.000',
+      message: 'Cotización aceptada',
+      quotationId: 301,
+      serviceRequestId: 12,
+      conversationId: null,
+      requestTitle: 'Cerradura rota',
+      readAt: null,
+      createdAt: '2026-11-09T02:00:00Z',
+    };
+
+    render(<NotificationCard notification={quoteNotification} onClick={vi.fn()} />);
+
+    expect(
+      screen.getByText('José Carlos S. aceptó tu cotización de $80.000'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Solicitud: Cerradura rota')).toBeInTheDocument();
+
+    const dot = screen.getByTestId(`notification-unread-dot-${quoteNotification.id}`);
+    expect(dot).toHaveClass('bg-blue-600');
+
+    const button = screen.getByTestId(`notification-item-${quoteNotification.id}`);
+    expect(button).toHaveClass('bg-blue-50/75');
+  });
+
+  it('renderiza pago liberado con fondo blanco y sin punto de no leída cuando está leída', () => {
+    const paymentNotification: AppNotification = {
+      id: 3,
+      type: 'PAYMENT_RELEASED',
+      title: 'Se liberó tu pago de $45.000',
+      message: 'Pago acreditado',
+      quotationId: 299,
+      serviceRequestId: 15,
+      conversationId: null,
+      requestTitle: 'Cambio de cerradura',
+      readAt: '2026-11-08T03:00:00Z',
+      createdAt: '2026-11-08T03:00:00Z',
+    };
+
+    render(<NotificationCard notification={paymentNotification} onClick={vi.fn()} />);
+
+    expect(screen.getByText('Se liberó tu pago de $45.000')).toBeInTheDocument();
+    expect(screen.getByText('Solicitud: Cambio de cerradura')).toBeInTheDocument();
+    expect(screen.getByText(/Pagos/)).toBeInTheDocument();
+    expect(screen.getByText(/Leída/)).toBeInTheDocument();
+
+    expect(
+      screen.queryByTestId(`notification-unread-dot-${paymentNotification.id}`),
+    ).not.toBeInTheDocument();
+
+    const button = screen.getByTestId(`notification-item-${paymentNotification.id}`);
+    expect(button).toHaveClass('bg-white');
+  });
+
+  it('ejecuta onClick al hacer click en la tarjeta', async () => {
+    const notification: AppNotification = {
+      id: 4,
+      type: 'PAYMENT_RELEASED',
+      title: 'Se liberó tu pago de $45.000',
+      message: 'Pago acreditado',
+      quotationId: null,
+      serviceRequestId: null,
+      conversationId: null,
+      readAt: null,
+      createdAt: '2026-11-08T03:00:00Z',
+    };
+
+    const handleClick = vi.fn();
+    render(<NotificationCard notification={notification} onClick={handleClick} />);
+
+    await userEvent.click(screen.getByTestId(`notification-item-${notification.id}`));
+    expect(handleClick).toHaveBeenCalledWith(notification);
+  });
+});

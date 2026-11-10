@@ -11,9 +11,16 @@ import { notificationTheme } from '../../utils/notificationTheme';
 import { useAuth } from '../../hooks/useAuth';
 import { useNotifications } from '../../hooks/useNotifications';
 import type { AppNotification } from '../../types/notification';
+import {
+  NOTIFICATION_CATEGORIES,
+  PROFESSIONAL_NOTIFICATION_CATEGORIES,
+} from '../../utils/notificationUtils';
 import { NotificationPopover } from './NotificationPopover';
 
 export function NotificationBell() {
+  const { user } = useAuth();
+  const isProfessional = user?.role === 'PROFESSIONAL';
+
   const {
     status,
     filteredNotifications,

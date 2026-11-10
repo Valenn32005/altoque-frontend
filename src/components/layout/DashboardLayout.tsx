@@ -40,17 +40,11 @@ import {
 } from '../../services/chatStream';
 import { RealtimeToasts } from '../ui/RealtimeToasts';
 import { Footer } from './Footer';
-import { TradeSearchBox } from './TradeSearchBox';
 import { NotificationBell } from './NotificationBell';
 import { toMediaSrc } from '../../utils/mediaUrl';
 
 interface DashboardLayoutProps {
   children: ReactNode;
-  /**
-   * Texto del buscador de la topbar. Si se omite se conserva el comportamiento
-   * del Dashboard (visible solo para clientes). `null` lo oculta siempre.
-   */
-  searchPlaceholder?: string | null;
   /**
    * Fuerza la identidad visual de la barra lateral. Por defecto se deduce del
    * rol de la sesión.
@@ -129,7 +123,6 @@ function RealtimeStatusBanner() {
  */
 export function DashboardLayout({
   children,
-  searchPlaceholder,
   variant = 'auto',
   fullBleed = false,
 }: DashboardLayoutProps) {
@@ -153,10 +146,6 @@ export function DashboardLayout({
   const isProfessional =
     variant === 'professional' ||
     (variant === 'auto' && user?.role === 'PROFESSIONAL');
-  const shouldShowSearch =
-    searchPlaceholder === undefined ? !isProfessional : searchPlaceholder !== null;
-  const resolvedSearchPlaceholder =
-    searchPlaceholder ?? 'Buscar profesionales por oficio';
   const sidebarTheme = isProfessional ? 'bg-brand-blue' : 'bg-brand-green';
   const brandTheme = isProfessional ? 'text-brand-blue' : 'text-brand-green';
   const brandHoverTheme = isProfessional
@@ -582,11 +571,7 @@ export function DashboardLayout({
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <RealtimeStatusBanner />
         <header className="flex h-16 flex-shrink-0 items-center justify-between border-b border-brand-line bg-white px-4 sm:px-6">
-          <div
-            className={`flex flex-1 items-center gap-3 sm:gap-4 ${
-              searchPlaceholder === undefined ? 'max-w-md' : 'max-w-[36rem]'
-            }`}
-          >
+          <div className="flex flex-1 items-center gap-3 sm:gap-4">
             <button
               type="button"
               onClick={() => navigate(-1)}
@@ -595,7 +580,6 @@ export function DashboardLayout({
             >
               <ArrowLeft size={17} aria-hidden="true" />
             </button>
-            {shouldShowSearch && <TradeSearchBox placeholder={resolvedSearchPlaceholder} />}
           </div>
 
           <NotificationBell />

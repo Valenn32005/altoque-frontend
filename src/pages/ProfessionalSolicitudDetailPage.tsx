@@ -283,7 +283,7 @@ export function ProfessionalSolicitudDetailPage() {
     !quotationNotFound;
 
   return (
-    <DashboardLayout variant="professional" searchPlaceholder={null}>
+    <DashboardLayout variant="professional">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to={PROFESSIONAL_SOLICITUDES_PATH}

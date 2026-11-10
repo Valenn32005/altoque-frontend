@@ -286,5 +286,9 @@ describe('SearchPage', () => {
       expect.objectContaining({ q: 'Juan' }),
     );
     expect(screen.getByText(/Resultados para el nombre/)).toBeInTheDocument();
+    // El buscador del header aparece en esta pantalla (y solo en esta).
+    expect(
+      screen.getByPlaceholderText('Buscar por oficio o nombre del profesional'),
+    ).toBeInTheDocument();
   });
 });

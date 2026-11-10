@@ -145,7 +145,7 @@ export function ProfessionalSolicitudesPage() {
   }
 
   return (
-    <DashboardLayout variant="professional" searchPlaceholder={null}>
+    <DashboardLayout variant="professional">
       {isMockEnabled && (
         <MockScenarioSelector
           value={scenario}

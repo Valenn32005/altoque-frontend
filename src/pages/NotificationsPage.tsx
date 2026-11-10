@@ -28,7 +28,7 @@ export function NotificationsPage() {
   };
 
   return (
-    <DashboardLayout searchPlaceholder={null}>
+    <DashboardLayout>
       <section className="mx-auto w-full max-w-4xl" aria-labelledby="notifications-heading">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div>

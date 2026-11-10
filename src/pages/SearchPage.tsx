@@ -4,6 +4,7 @@ import { useSearchFilters } from '../hooks/useSearchFilters';
 import { useProfessionalSearch } from '../hooks/useProfessionalSearch';
 import { SearchFiltersPanel } from '../components/search/SearchFiltersPanel';
 import { SearchResultsList } from '../components/search/SearchResultsList';
+import { TradeSearchBox } from '../components/layout/TradeSearchBox';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 
 export function SearchPage() {
@@ -51,6 +52,9 @@ export function SearchPage() {
           <p className="mt-1 text-sm text-brand-muted">
             Encontrá especialistas calificados para resolver tus tareas del hogar o comercio.
           </p>
+          <div className="mt-4 max-w-2xl">
+            <TradeSearchBox placeholder="Buscar por oficio o nombre del profesional" />
+          </div>
           {nameFromUrl && (
             <p className="mt-2 text-sm font-medium text-brand-ink">
               Resultados para el nombre “{nameFromUrl}”

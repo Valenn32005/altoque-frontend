@@ -257,10 +257,7 @@ export function MyPortfolioPage() {
   };
 
   return (
-    <DashboardLayout
-      searchPlaceholder={null}
-      variant="professional"
-    >
+    <DashboardLayout variant="professional">
       <div className="mx-auto w-full max-w-[1440px] space-y-4">
         <header className="pt-1">
           <h1 className="font-heading text-[30px] font-bold leading-tight text-slate-900">

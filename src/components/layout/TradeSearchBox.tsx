@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { Search, X } from 'lucide-react';
+import { Search, User, Wrench, X } from 'lucide-react';
 import { authService } from '../../services/authService';
 import { searchService } from '../../services/searchService';
 import type { Trade } from '../../types/auth';
@@ -222,11 +222,16 @@ export function TradeSearchBox({ placeholder }: TradeSearchBoxProps) {
   };
 
   const renderOption = (option: SuggestionOption) => {
+    const iconClass =
+      'flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500';
     if (option.kind === 'trade') {
       return (
         <>
-          <span>{option.trade.name}</span>
-          <span className="ml-2 text-xs text-slate-400">Oficio</span>
+          <span className={iconClass}>
+            <Wrench size={15} aria-hidden="true" />
+          </span>
+          <span className="min-w-0 flex-1 truncate font-medium">{option.trade.name}</span>
+          <span className="text-xs text-slate-400">Oficio</span>
         </>
       );
     }
@@ -234,12 +239,26 @@ export function TradeSearchBox({ placeholder }: TradeSearchBoxProps) {
       const tradeNames = option.professional.trades.map((trade) => trade.name).join(', ');
       return (
         <>
-          <span>{option.professional.fullName}</span>
-          {tradeNames && <span className="ml-2 text-xs text-slate-400">{tradeNames}</span>}
+          <span className={iconClass}>
+            <User size={15} aria-hidden="true" />
+          </span>
+          <span className="min-w-0 flex-1 truncate font-medium">
+            {option.professional.fullName}
+          </span>
+          {tradeNames && <span className="truncate text-xs text-slate-400">{tradeNames}</span>}
         </>
       );
     }
-    return <span>Buscar profesionales llamados “{option.term}”</span>;
+    return (
+      <>
+        <span className={iconClass}>
+          <Search size={15} aria-hidden="true" />
+        </span>
+        <span className="min-w-0 flex-1 truncate text-slate-600">
+          Buscar profesionales llamados “{option.term}”
+        </span>
+      </>
+    );
   };
 
   return (
@@ -275,7 +294,7 @@ export function TradeSearchBox({ placeholder }: TradeSearchBoxProps) {
             setActiveIndex(-1);
           }}
           onKeyDown={handleKeyDown}
-          className="w-full rounded-full border border-transparent bg-slate-100 py-2.5 pl-10 pr-9 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-slate-300"
+          className="h-10 w-full rounded-full border border-brand-line bg-slate-50 pl-10 pr-9 text-sm text-brand-ink outline-none transition placeholder:text-slate-400 hover:bg-white focus:border-brand-green focus:bg-white focus:ring-2 focus:ring-brand-green/20"
         />
         {hasTerm && (
           <button
@@ -295,7 +314,7 @@ export function TradeSearchBox({ placeholder }: TradeSearchBoxProps) {
           role="listbox"
           aria-label="Sugerencias de búsqueda"
           aria-busy={isSearchingNames}
-          className="absolute left-0 right-0 top-full z-30 mt-1 max-h-80 overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg"
+          className="absolute left-0 right-0 top-full z-30 mt-2 max-h-80 overflow-y-auto rounded-2xl border border-brand-line bg-white p-1.5 shadow-lg"
         >
           {options.map((option, index) => (
             <li
@@ -309,9 +328,9 @@ export function TradeSearchBox({ placeholder }: TradeSearchBoxProps) {
                 choose(option);
               }}
               onMouseEnter={() => setActiveIndex(index)}
-              className={`cursor-pointer px-4 py-2 text-sm text-slate-700 ${
-                index === activeIndex ? 'bg-slate-100' : ''
-              } ${option.kind === 'name' ? 'border-t border-slate-100 text-slate-500' : ''}`}
+              className={`flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-sm text-brand-ink ${
+                index === activeIndex ? 'bg-brand-green-tint' : ''
+              }`}
             >
               {renderOption(option)}
             </li>

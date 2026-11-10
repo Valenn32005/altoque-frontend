@@ -344,7 +344,7 @@ function AppLayout() {
 
   if (isAuthenticatedProfileScreen) {
     return (
-      <DashboardLayout searchPlaceholder={null}>
+      <DashboardLayout>
         <AppRoutes />
       </DashboardLayout>
     );

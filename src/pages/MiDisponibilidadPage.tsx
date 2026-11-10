@@ -20,10 +20,7 @@ export function MiDisponibilidadPage() {
   };
 
   return (
-    <DashboardLayout
-      searchPlaceholder={null}
-      variant="professional"
-    >
+    <DashboardLayout variant="professional">
       <div className="mx-auto max-w-4xl space-y-6">
         {/* Encabezado de página */}
         <div>

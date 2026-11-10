@@ -2,7 +2,7 @@
  * Página de pago de la contratación (US 13): reemplaza al diálogo modal `AcceptAndPayDialog`.
  * Página completa de dos columnas (referencia: checkout del sistema de turnos): a la izquierda
  * el medio de pago (tarjeta con tarjeta visual y chips APRO/OTHE/FUND, o billetera virtual
- * en pantalla propia, sin saldo ni recarga) y a la derecha el detalle del pago.
+ * con saldo remoto y recargas) y a la derecha el detalle del pago.
  *
  * - El monto sale siempre de la cotización del servidor: no se edita ni se envía.
  * - Al backend solo viajan `paymentMethodCode` e `idempotencyKey` (los datos de tarjeta son
@@ -11,7 +11,7 @@
  *   durante todo el intento aunque el cliente alterne entre los medios de pago.
  * Pantalla de cliente: verde de marca, sin azul.
  */
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { CardPaymentForm } from '../components/payments/CardPaymentForm';
@@ -23,6 +23,7 @@ import { clientQuotationListPath } from '../constants/routes';
 import { useAcceptAndPay } from '../hooks/useAcceptAndPay';
 import { useAuth } from '../hooks/useAuth';
 import { useClientQuotations } from '../hooks/useClientQuotations';
+import { useWallet } from '../hooks/useWallet';
 import {
   PAYMENT_ERROR_MESSAGES,
   shouldReuseIdempotencyKey,
@@ -48,10 +49,12 @@ export function ClientCheckoutPage() {
 
   const { status, rawQuotations, serviceRequest, error, reload } = useClientQuotations(requestId);
   const { status: payStatus, pay, error: payError } = useAcceptAndPay();
+  const wallet = useWallet();
 
   const [view, setView] = useState<CheckoutView>('methods');
   /** Error ya cerrado por el cliente (el modal no reaparece hasta un error nuevo). */
   const [dismissedError, setDismissedError] = useState<PaymentUiError | null>(null);
+  const refreshedForPaymentError = useRef<PaymentUiError | null>(null);
 
   const listPath = requestId !== null ? clientQuotationListPath(requestId) : '/solicitudes';
   const goBackToList = useCallback(() => navigate(listPath), [navigate, listPath]);
@@ -72,6 +75,14 @@ export function ClientCheckoutPage() {
   const hasConflict = currentError?.code === 'QUOTATION_CONFLICT';
   const retriesWithSameKey = currentError !== null && shouldReuseIdempotencyKey(currentError);
   const showErrorModal = currentError !== null && dismissedError !== currentError;
+
+  // Si el servidor rechaza el pago por fondos insuficientes, refrescamos el saldo canónico.
+  useEffect(() => {
+    if (currentError?.code === 'PAYMENT_INSUFFICIENT_FUNDS' && refreshedForPaymentError.current !== currentError) {
+      refreshedForPaymentError.current = currentError;
+      void wallet.reload();
+    }
+  }, [currentError, wallet.reload]);
 
   const handlePay = useCallback(
     async (paymentMethodCode: PaymentMethodCode) => {
@@ -201,7 +212,7 @@ export function ClientCheckoutPage() {
                   <span>
                     <span className="block font-semibold text-slate-900">Billetera virtual</span>
                     <span className="block text-xs text-slate-600">
-                      Cuenta de prueba, sin saldo ni recarga.
+                      Consultá tu saldo y recargá cuando lo necesites.
                     </span>
                   </span>
                 </label>
@@ -217,10 +228,20 @@ export function ClientCheckoutPage() {
           ) : (
             <WalletCheckout
               customerName={user?.fullName ?? 'Cliente'}
+              customerEmail={user?.email ?? null}
               amount={quotation.amount}
+              wallet={wallet.wallet}
+              walletStatus={wallet.status}
+              walletError={wallet.error?.message ?? null}
+              onRetryWallet={() => void wallet.reload()}
+              isTopUpLoading={wallet.isTopUpLoading}
+              topUpLoadingAmount={null}
+              topUpError={wallet.topUpError}
+              onCloseTopUpError={wallet.dismissTopUpError}
+              onTopUp={wallet.topUp}
               isSubmitting={isPaying}
               submitLabel={payLabel(WALLET_PAY_LABEL)}
-              submitDisabled={hasConflict}
+              submitDisabled={hasConflict || wallet.status !== 'success' || wallet.wallet === null || wallet.wallet.balance < quotation.amount}
               onPay={() => void handlePay('WALLET')}
               onBack={() => setView('methods')}
             />
@@ -233,6 +254,9 @@ export function ClientCheckoutPage() {
             professionalName={quotation.professionalName}
             amount={quotation.amount}
             remainingQuotations={remainingQuotations}
+            walletBalance={view === 'wallet' ? wallet.wallet?.balance : undefined}
+            walletAmount={view === 'wallet' ? quotation.amount : undefined}
+            walletStatus={view === 'wallet' ? wallet.status : undefined}
           />
         </div>
       </div>

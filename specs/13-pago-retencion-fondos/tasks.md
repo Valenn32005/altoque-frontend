@@ -264,24 +264,24 @@ Fuente de verdad: sección 4 de `DISENO-BILLETERA-ALTOQUE.md`. El backend provee
 
 ### Pruebas para Phase 11 (TDD: escribir primero y mostrar el primer fallo)
 
-- [ ] T121 [P] Crear tests de `walletService` para GET y POST, validación de respuesta, cuerpo de recarga solo con `amount`, y mapeo de errores/401.
-- [ ] T122 [P] Crear tests de `useWallet`: carga inicial, loading, error con reintento, 401 invoca `logout`, no actualiza estado al desmontar, usa el saldo devuelto por POST y evita recargas simultáneas/doble clic.
-- [ ] T123 [P] Reescribir tests de `WalletCheckout`: saldo verde/rojo, email o fallback, botones rápidos, monto libre (positivo, máximo dos decimales y máximo por recarga), estados de carga/error, modal, saldo insuficiente, resumen y botón de pago deshabilitado cuando corresponda.
-- [ ] T124 Crear tests de `ClientCheckoutPage`: carga del saldo y reintento, recarga con saldo actualizado desde servidor, pago deshabilitado durante carga/sin fondos, `WALLET` y solo `paymentMethodCode`/`idempotencyKey` hacia el endpoint, 402 si el saldo cambia, y sin clases azules.
-- [ ] T125 Ejecutar los tests nuevos antes de implementar y registrar literalmente el primer fallo TDD.
+- [x] T121 [P] Crear tests de `walletService` para GET y POST, validación de respuesta, cuerpo de recarga solo con `amount`, y mapeo de errores/401.
+- [x] T122 [P] Crear tests de `useWallet`: carga inicial, loading, error con reintento, 401 invoca `logout`, no actualiza estado al desmontar, usa el saldo devuelto por POST y evita recargas simultáneas/doble clic.
+- [x] T123 [P] Reescribir tests de `WalletCheckout`: saldo verde/rojo, email o fallback, botones rápidos, monto libre (positivo, máximo dos decimales y máximo por recarga), estados de carga/error, modal, saldo insuficiente, resumen y botón de pago deshabilitado cuando corresponda.
+- [x] T124 Crear tests de `ClientCheckoutPage`: carga del saldo y reintento, recarga con saldo actualizado desde servidor, pago deshabilitado durante carga/sin fondos, `WALLET` y solo `paymentMethodCode`/`idempotencyKey` hacia el endpoint, 402 si el saldo cambia, y sin clases azules.
+- [x] T125 Ejecutar los tests nuevos antes de implementar y registrar literalmente el primer fallo TDD. El test inicial de `WalletCheckout` falló en 8 de 11 casos: no mostraba el correo ni el saldo, carecía de estado de carga/reintento y recargas, no validaba montos ni bloqueaba el pago sin fondos.
 
 ### Implementación de Phase 11
 
-- [ ] T126 Crear `walletService` con `getWallet` y `topUp`; las llamadas usan el `apiClient` autenticado y no aceptan email/userId como parámetro.
-- [ ] T127 Implementar `useWallet` con protección de desmontaje, cierre de sesión ante 401, reintento y anti doble envío; el balance visible siempre viene del backend.
-- [ ] T128 Actualizar `WalletCheckout` con saldo disponible, recargas rápidas `5000`/`10000`/`20000`, monto libre, validación, alertas y estados requeridos.
-- [ ] T129 Integrar `useWallet` en `ClientCheckoutPage`; pago solo habilitado con saldo cargado suficiente. Actualizar el saldo únicamente con la respuesta del servidor.
-- [ ] T130 Verificar que la petición de pago solo envíe `paymentMethodCode` e `idempotencyKey`, que no se envíen datos de tarjeta y que no haya balances de ejemplo hardcodeados.
+- [x] T126 Crear `walletService` con `getWallet` y `topUp`; las llamadas usan el `apiClient` autenticado y no aceptan email/userId como parámetro.
+- [x] T127 Implementar `useWallet` con protección de desmontaje, cierre de sesión ante 401, reintento y anti doble envío; el balance visible siempre viene del backend.
+- [x] T128 Actualizar `WalletCheckout` con saldo disponible, recargas rápidas `5000`/`10000`/`20000`, monto libre, validación, alertas y estados requeridos.
+- [x] T129 Integrar `useWallet` en `ClientCheckoutPage`; pago solo habilitado con saldo cargado suficiente. Actualizar el saldo únicamente con la respuesta del servidor.
+- [x] T130 Verificar que la petición de pago solo envíe `paymentMethodCode` e `idempotencyKey`, que no se envíen datos de tarjeta y que no haya balances de ejemplo hardcodeados.
 
 ### Cierre de Phase 11
 
-- [ ] T131 Ejecutar `npm run typecheck`, `npm run test`, `npm run lint` y `npm run build`; comparar con línea base real y reportar salida literal de test.
-- [ ] T132 Informe de fase con `git status`, `git diff --stat`, primer fallo TDD y resultados reales de las cuatro verificaciones.
+- [x] T131 Ejecutar `npm run typecheck`, `npm run test`, `npm run lint` y `npm run build`; comparar con línea base real y reportar salida literal de test.
+- [x] T132 Informe de fase con `git status`, `git diff --stat`, primer fallo TDD y resultados reales de las cuatro verificaciones.
 
 ---
 

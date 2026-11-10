@@ -11,6 +11,9 @@ export interface CheckoutSummaryProps {
   readonly amount: number;
   /** Cantidad de cotizaciones restantes que pasarán a rechazadas. */
   readonly remainingQuotations: number;
+  readonly walletBalance?: number;
+  readonly walletAmount?: number;
+  readonly walletStatus?: 'loading' | 'success' | 'error';
 }
 
 export function CheckoutSummary({
@@ -18,6 +21,9 @@ export function CheckoutSummary({
   professionalName,
   amount,
   remainingQuotations,
+  walletBalance,
+  walletAmount,
+  walletStatus,
 }: CheckoutSummaryProps) {
   return (
     <aside
@@ -56,6 +62,14 @@ export function CheckoutSummary({
           </dd>
         </div>
       </dl>
+
+      {walletAmount !== undefined ? (
+        <dl className="mt-3 rounded-mark border border-brand-line bg-brand-ice/50 p-3 text-sm">
+          <div className="flex justify-between gap-3"><dt>Saldo disponible</dt><dd>{walletStatus === 'success' && walletBalance !== undefined ? formatCurrency(walletBalance) : walletStatus === 'loading' ? 'Cargando…' : 'No disponible'}</dd></div>
+          <div className="mt-2 flex justify-between gap-3"><dt>A pagar ahora</dt><dd>{formatCurrency(walletAmount)}</dd></div>
+          {walletStatus === 'success' && walletBalance !== undefined && walletBalance >= walletAmount ? <div className="mt-2 flex justify-between gap-3"><dt>Saldo luego del pago</dt><dd>{formatCurrency(walletBalance - walletAmount)}</dd></div> : null}
+        </dl>
+      ) : null}
 
       <div className="mt-4 space-y-3 text-sm text-slate-600">
         <p

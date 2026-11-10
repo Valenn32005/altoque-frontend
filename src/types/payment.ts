@@ -95,6 +95,8 @@ export type PaymentErrorCode =
   | 'QUOTATION_CONFLICT'
   | 'PAYMENT_REQUIRED_USE_ACCEPT_AND_PAY'
   | 'PAYMENT_PERSISTENCE_ERROR'
+  | 'WALLET_BALANCE_LIMIT_EXCEEDED'
+  | 'WALLET_TOPUP_DISABLED'
   | 'RESOURCE_NOT_FOUND'
   | 'UNAUTHORIZED'
   | 'FORBIDDEN'
@@ -153,6 +155,8 @@ export const PAYMENT_ERROR_MESSAGES: Readonly<Record<PaymentErrorCode, string>> 
     'La contratación requiere pago inmediato. Volvé a intentarlo desde la cotización.',
   PAYMENT_PERSISTENCE_ERROR:
     'No se concretó el pago y no se te cobró. Podés volver a intentarlo.',
+  WALLET_BALANCE_LIMIT_EXCEEDED: 'La recarga superaría el saldo máximo permitido.',
+  WALLET_TOPUP_DISABLED: 'Las recargas están temporalmente deshabilitadas.',
   RESOURCE_NOT_FOUND: 'No encontramos el recurso solicitado.',
   UNAUTHORIZED: 'Tu sesión expiró. Iniciá sesión nuevamente.',
   FORBIDDEN: 'No tenés permiso para realizar esta operación.',

@@ -1,6 +1,6 @@
 /**
  * Tests de la página de pago de la contratación (US 13): resumen con el monto del
- * servidor, tarjeta visual con chips APRO/OTHE/FUND, billetera virtual sin saldo,
+ * servidor, tarjeta visual con chips APRO/OTHE/FUND, saldo y recarga de billetera,
  * errores, idempotencia y seguridad de datos de tarjeta (solo valores falsos).
  */
 import { render, screen, waitFor, within } from '@testing-library/react';
@@ -10,6 +10,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthProvider } from '../context/AuthContext';
 import { SESSION_STORAGE_KEY } from '../services/apiClient';
 import { paymentService } from '../services/paymentService';
+import { walletService } from '../services/walletService';
 import { useClientQuotations } from '../hooks/useClientQuotations';
 import type { UseClientQuotationsResult } from '../hooks/useClientQuotations';
 import {
@@ -27,9 +28,14 @@ vi.mock('../hooks/useClientQuotations', () => ({
 vi.mock('../services/paymentService', () => ({
   paymentService: { acceptAndPay: vi.fn() },
 }));
+vi.mock('../services/walletService', () => ({
+  walletService: { getWallet: vi.fn(), topUp: vi.fn() },
+}));
 
 const mockedUseClientQuotations = vi.mocked(useClientQuotations);
 const mockedAcceptAndPay = vi.mocked(paymentService.acceptAndPay);
+const mockedGetWallet = vi.mocked(walletService.getWallet);
+const mockedTopUp = vi.mocked(walletService.topUp);
 
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const FAKE_NUMBER = '1111222233334444';
@@ -148,6 +154,8 @@ describe('ClientCheckoutPage — página de pago (US 13)', () => {
       }),
     );
     mockedUseClientQuotations.mockReturnValue(quotationsResult());
+    mockedGetWallet.mockResolvedValue({ balance: 100000, currency: 'ARS' });
+    mockedTopUp.mockResolvedValue({ balance: 110000, currency: 'ARS' });
   });
 
   describe('estructura y resumen', () => {
@@ -471,19 +479,48 @@ describe('ClientCheckoutPage — página de pago (US 13)', () => {
   });
 
   describe('billetera virtual', () => {
-    it('elegir la billetera lleva a su pantalla, sin saldo ni recarga', async () => {
+    it('elegir la billetera muestra el saldo recibido del backend y las opciones de recarga', async () => {
       renderPage();
 
       await userEvent.click(screen.getByRole('radio', { name: /Billetera virtual/ }));
 
       expect(screen.getByRole('heading', { name: 'Checkout de billetera virtual' })).toBeInTheDocument();
       expect(screen.getByTestId('wallet-customer-name')).toHaveTextContent('Cliente Prueba');
-      expect(screen.getByText('Cuenta de prueba')).toBeInTheDocument();
+      expect(screen.getByText('cliente@altoque.com')).toBeInTheDocument();
+      expect(screen.getByTestId('wallet-balance')).toHaveTextContent('100.000,00');
       expect(screen.getByTestId('wallet-pay-now')).toHaveTextContent('45.000,00');
       expect(screen.queryByLabelText('Número de tarjeta')).not.toBeInTheDocument();
-      expect(screen.queryByText(/recarg/i)).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: '+ $5.000' })).toBeInTheDocument();
       // El detalle del pago sigue visible.
       expect(screen.getByTestId('checkout-amount')).toBeInTheDocument();
+    });
+
+    it('deshabilita pagar sin saldo suficiente y habilita tras usar el balance de la recarga', async () => {
+      mockedGetWallet.mockResolvedValueOnce({ balance: 1000, currency: 'ARS' });
+      mockedTopUp.mockResolvedValueOnce({ balance: 50000, currency: 'ARS' });
+      renderPage();
+
+      await userEvent.click(screen.getByRole('radio', { name: /Billetera virtual/ }));
+      expect(screen.getByRole('button', { name: 'Pagar con billetera virtual' })).toBeDisabled();
+      expect(screen.getByRole('alert')).toHaveTextContent(/No te alcanza el saldo/);
+
+      await userEvent.click(screen.getByRole('button', { name: '+ $5.000' }));
+      await waitFor(() => expect(screen.getByTestId('wallet-balance')).toHaveTextContent('50.000,00'));
+      expect(screen.getByRole('button', { name: 'Pagar con billetera virtual' })).toBeEnabled();
+      expect(mockedTopUp).toHaveBeenCalledWith(5000);
+    });
+
+    it('reintenta la carga de saldo y mantiene pagar deshabilitado hasta que responde', async () => {
+      mockedGetWallet
+        .mockRejectedValueOnce(new PaymentApiError('Falló la carga', 'SERVER_ERROR', 500))
+        .mockResolvedValueOnce({ balance: 100000, currency: 'ARS' });
+      renderPage();
+      await userEvent.click(screen.getByRole('radio', { name: /Billetera virtual/ }));
+
+      expect(await screen.findByRole('alert')).toHaveTextContent('Falló la carga');
+      expect(screen.getByRole('button', { name: 'Pagar con billetera virtual' })).toBeDisabled();
+      await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+      await waitFor(() => expect(screen.getByTestId('wallet-balance')).toHaveTextContent('100.000,00'));
     });
 
     it('"Pagar con billetera virtual" envía WALLET con idempotencyKey y vuelve a la lista', async () => {
@@ -527,6 +564,19 @@ describe('ClientCheckoutPage — página de pago (US 13)', () => {
       expect(mockedAcceptAndPay.mock.calls[1][2].idempotencyKey).toBe(
         mockedAcceptAndPay.mock.calls[0][2].idempotencyKey,
       );
+    });
+
+    it('muestra el 402 si el saldo dejó de alcanzar en el servidor y actualiza el saldo', async () => {
+      mockedAcceptAndPay.mockRejectedValueOnce(apiError('PAYMENT_INSUFFICIENT_FUNDS', 402));
+      mockedGetWallet.mockResolvedValueOnce({ balance: 100000, currency: 'ARS' })
+        .mockResolvedValueOnce({ balance: 50000, currency: 'ARS' });
+      renderPage();
+
+      await userEvent.click(screen.getByRole('radio', { name: /Billetera virtual/ }));
+      await userEvent.click(screen.getByRole('button', { name: 'Pagar con billetera virtual' }));
+      expect(await screen.findByRole('alertdialog')).toBeInTheDocument();
+      expect(mockedAcceptAndPay.mock.calls[0][2].paymentMethodCode).toBe('WALLET');
+      expect(await screen.findByTestId('wallet-balance')).toHaveTextContent('50.000,00');
     });
   });
 

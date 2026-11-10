@@ -323,8 +323,8 @@ describe('ProfessionalSolicitudDetailPage', () => {
     ).toBeInTheDocument();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByText('Plomería')).toBeInTheDocument();
-    expect(screen.getAllByText('Caballito')).toHaveLength(2);
-    expect(screen.getAllByText('Mañanas de 8 a 12')).toHaveLength(2);
+    expect(screen.getByText('Caballito')).toBeInTheDocument();
+    expect(screen.getByText('Mañanas de 8 a 12')).toBeInTheDocument();
     expect(screen.getByText('2,4 km')).toBeInTheDocument();
     expect(screen.getByTestId('solicitud-status-badge')).toHaveTextContent(
       'Abierta',
@@ -339,9 +339,11 @@ describe('ProfessionalSolicitudDetailPage', () => {
     expect(
       screen.getByRole('heading', {
         level: 2,
-        name: 'Ubicación y disponibilidad',
+        name: 'Horarios y zona',
       }),
     ).toBeInTheDocument();
+    expect(screen.getAllByText('Caballito')).toHaveLength(1);
+    expect(screen.getAllByText('Mañanas de 8 a 12')).toHaveLength(1);
     expect(
       screen.getByRole('img', {
         name: 'Foto 1 de la solicitud: Pérdida de agua en la cocina',

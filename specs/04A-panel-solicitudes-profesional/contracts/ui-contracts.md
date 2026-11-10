@@ -676,9 +676,9 @@ DashboardLayout (variant="professional", searchPlaceholder={null})
 ├── estado unauthorized   → null (ProtectedRoute redirige a /login)
 └── estado success
     ├── h1 = title
-    ├── metadatos: oficio, zona, disponibilidad, distancia, fecha, estado
+    ├── metadatos: oficio, distancia, fecha, estado
     ├── sección "Descripción del problema"
-    ├── sección "Ubicación y disponibilidad"
+    ├── sección "Horarios y zona" (zona y disponibilidad, sin duplicar en la cabecera)
     └── SolicitudPhotoGallery
 ```
 
@@ -695,7 +695,7 @@ DashboardLayout (variant="professional", searchPlaceholder={null})
 | Elemento | Requisito |
 |---|---|
 | Página de listado | Un `h1` “Solicitudes en tu zona”; secciones con `h2` si aplica |
-| Página de detalle | Un `h1` con el título; `h2` para “Descripción del problema” y “Ubicación y disponibilidad” |
+| Página de detalle | Un `h1` con el título; `h2` para “Descripción del problema” y “Horarios y zona” |
 | Carga de listado | `role="status"`, `aria-busy="true"`, `aria-label="Cargando solicitudes"` |
 | Carga de detalle | `role="status"`, `aria-busy="true"`, `aria-label="Cargando solicitud"` |
 | Error | `role="alert"` en el contenedor del mensaje |

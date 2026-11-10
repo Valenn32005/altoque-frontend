@@ -1,8 +1,8 @@
 import { Clock, DollarSign, ExternalLink, User } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import { professionalSolicitudDetailPath } from '../../constants/routes';
 import type { ProfessionalQuotationSummary } from '../../types/quotation';
 import { QuotationStatusBadge } from './QuotationStatusBadge';
+import { VerCotizacionButton } from './VerCotizacionButton';
 
 export interface ProfessionalQuotationCardProps {
   readonly quotation: ProfessionalQuotationSummary;
@@ -82,13 +82,17 @@ export function ProfessionalQuotationCard({
       </div>
 
       <div className="mt-5 flex items-center justify-between gap-2 border-t border-brand-line/60 pt-3">
-        <Link
+        <VerCotizacionButton
+          serviceRequestId={quotation.serviceRequest.id}
+          serviceRequestStatus={quotation.serviceRequest.status}
+          quotationStatus={quotation.status}
+          workTitle={quotation.serviceRequest.title}
           to={professionalSolicitudDetailPath(quotation.serviceRequest.id)}
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-blue hover:underline"
         >
           <span>Ver solicitud</span>
           <ExternalLink size={13} aria-hidden="true" />
-        </Link>
+        </VerCotizacionButton>
         <button
           type="button"
           onClick={() => onOpenDetail(quotation.id)}

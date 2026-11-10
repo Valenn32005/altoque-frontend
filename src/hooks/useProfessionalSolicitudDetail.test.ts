@@ -2,8 +2,13 @@ import { StrictMode } from 'react';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { professionalSolicitudService } from '../services/professionalSolicitudService';
+import { quotationService } from '../services/quotationService';
 import type { ProfessionalServiceRequestDetail } from '../types/professionalSolicitud';
 import { ProfessionalSolicitudApiError } from '../types/professionalSolicitud';
+import type {
+  PagedProfessionalQuotationSummary,
+  ProfessionalQuotationSummary,
+} from '../types/quotation';
 import {
   SOLICITUD_NOT_AVAILABLE_MESSAGE,
   useProfessionalSolicitudDetail,
@@ -23,7 +28,51 @@ vi.mock('../services/professionalSolicitudService', () => ({
   },
 }));
 
+vi.mock('../services/quotationService', () => ({
+  quotationService: {
+    listMyQuotations: vi.fn(),
+  },
+}));
+
 const mockedGetById = vi.mocked(professionalSolicitudService.getById);
+const mockedListMyQuotations = vi.mocked(quotationService.listMyQuotations);
+
+function quotationPage(
+  content: readonly ProfessionalQuotationSummary[],
+): PagedProfessionalQuotationSummary {
+  return {
+    content,
+    page: 0,
+    size: 100,
+    totalElements: content.length,
+    totalPages: content.length > 0 ? 1 : 0,
+    isLast: true,
+    hasNext: false,
+  };
+}
+
+function acceptedQuotation(
+  serviceRequestId: number,
+  serviceRequestStatus: string,
+): ProfessionalQuotationSummary {
+  return {
+    id: 900 + serviceRequestId,
+    amount: 22000,
+    estimatedMinutes: 90,
+    status: 'ACCEPTED',
+    createdAt: '2026-10-24T12:00:00Z',
+    serviceRequest: {
+      id: serviceRequestId,
+      title: `Solicitud ${serviceRequestId}`,
+      status: serviceRequestStatus,
+    },
+    client: {
+      id: 99,
+      fullName: 'Cliente',
+      profilePhotoUrl: null,
+    },
+  };
+}
 
 interface Deferred<T> {
   readonly promise: Promise<T>;
@@ -81,6 +130,7 @@ function apiError(
 describe('useProfessionalSolicitudDetail', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockedListMyQuotations.mockResolvedValue(quotationPage([]));
   });
 
   it('carga la solicitud y expone el estado loading', async () => {
@@ -143,6 +193,64 @@ describe('useProfessionalSolicitudDetail', () => {
 
     expect(mockedGetById).toHaveBeenCalledTimes(1);
     expect(result.current.status).toBe('not-found');
+  });
+
+  it('un 404 con cotización aceptada de un trabajo HIRED pasa a active-work', async () => {
+    mockedGetById.mockRejectedValueOnce(
+      apiError('No disponible', 'NOT_FOUND', 404),
+    );
+    mockedListMyQuotations.mockResolvedValueOnce(
+      quotationPage([acceptedQuotation(7, 'HIRED')]),
+    );
+
+    const { result } = renderHook(() => useProfessionalSolicitudDetail(7));
+
+    await waitFor(() => {
+      expect(result.current.status).toBe('active-work');
+    });
+
+    expect(mockedListMyQuotations).toHaveBeenCalledWith({
+      status: 'ACCEPTED',
+      page: 0,
+      size: 100,
+    });
+    expect(result.current.solicitud).toBeNull();
+    expect(result.current.error).toBeNull();
+  });
+
+  it('un 403 con trabajo IN_PROGRESS también pasa a active-work', async () => {
+    mockedGetById.mockRejectedValueOnce(
+      apiError('Prohibido', 'FORBIDDEN', 403),
+    );
+    mockedListMyQuotations.mockResolvedValueOnce(
+      quotationPage([acceptedQuotation(7, 'IN_PROGRESS')]),
+    );
+
+    const { result } = renderHook(() => useProfessionalSolicitudDetail(7));
+
+    await waitFor(() => {
+      expect(result.current.status).toBe('active-work');
+    });
+
+    expect(result.current.solicitud).toBeNull();
+    expect(result.current.error).toBeNull();
+  });
+
+  it('un 404 sin trabajo activo asociado se mantiene en not-found', async () => {
+    mockedGetById.mockRejectedValueOnce(
+      apiError('No existe', 'NOT_FOUND', 404),
+    );
+    mockedListMyQuotations.mockResolvedValueOnce(
+      quotationPage([acceptedQuotation(99, 'HIRED')]),
+    );
+
+    const { result } = renderHook(() => useProfessionalSolicitudDetail(7));
+
+    await waitFor(() => {
+      expect(result.current.status).toBe('not-found');
+    });
+
+    expect(result.current.error?.code).toBe('NOT_FOUND');
   });
 
   it('un 401 cierra sesión una sola vez y queda terminal', async () => {

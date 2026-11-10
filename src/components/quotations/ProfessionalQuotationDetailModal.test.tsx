@@ -48,6 +48,8 @@ describe('ProfessionalQuotationDetailModal (US 23)', () => {
       quotation: null,
       isLoading: false,
       error: null,
+      errorCode: null,
+      errorStatusCode: null,
       refetch: vi.fn(),
     });
 
@@ -63,6 +65,8 @@ describe('ProfessionalQuotationDetailModal (US 23)', () => {
       quotation: null,
       isLoading: true,
       error: null,
+      errorCode: null,
+      errorStatusCode: null,
       refetch: vi.fn(),
     });
 
@@ -79,6 +83,8 @@ describe('ProfessionalQuotationDetailModal (US 23)', () => {
       quotation: sampleQuotation,
       isLoading: false,
       error: null,
+      errorCode: null,
+      errorStatusCode: null,
       refetch: vi.fn(),
     });
 
@@ -104,6 +110,8 @@ describe('ProfessionalQuotationDetailModal (US 23)', () => {
       quotation: { ...sampleQuotation, status: 'ACCEPTED' },
       isLoading: false,
       error: null,
+      errorCode: null,
+      errorStatusCode: null,
       refetch: vi.fn(),
     });
     render(
@@ -119,6 +127,8 @@ describe('ProfessionalQuotationDetailModal (US 23)', () => {
       quotation: sampleQuotation,
       isLoading: false,
       error: null,
+      errorCode: null,
+      errorStatusCode: null,
       refetch: vi.fn(),
     });
 
@@ -130,5 +140,76 @@ describe('ProfessionalQuotationDetailModal (US 23)', () => {
 
     fireEvent.click(screen.getByLabelText('Cerrar detalle'));
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('muestra el fallback de trabajo activo ante un 404 y abre el modal', () => {
+    mockUseDetail.mockReturnValue({
+      quotation: null,
+      isLoading: false,
+      error: 'No disponible',
+      errorCode: 'NOT_FOUND',
+      errorStatusCode: 404,
+      refetch: vi.fn(),
+    });
+
+    render(
+      <BrowserRouter>
+        <ProfessionalQuotationDetailModal
+          quotationId={101}
+          serviceRequestId={45}
+          workTitle="Reparación de cocina"
+          onClose={onClose}
+        />
+      </BrowserRouter>,
+    );
+
+    expect(screen.getByText('Este servicio ya está activo')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Reintentar' }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Ver estado del trabajo' }),
+    );
+
+    expect(
+      screen.getByText(/fue aceptada y el trabajo ya se encuentra en curso/i),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+
+    expect(
+      screen.queryByText(/fue aceptada y el trabajo ya se encuentra en curso/i),
+    ).not.toBeInTheDocument();
+  });
+
+  it('mantiene el error genérico con reintento cuando no es un trabajo activo', () => {
+    const refetch = vi.fn();
+    mockUseDetail.mockReturnValue({
+      quotation: null,
+      isLoading: false,
+      error: 'Falla interna',
+      errorCode: 'SERVER_ERROR',
+      errorStatusCode: 500,
+      refetch,
+    });
+
+    render(
+      <BrowserRouter>
+        <ProfessionalQuotationDetailModal
+          quotationId={101}
+          serviceRequestId={45}
+          onClose={onClose}
+        />
+      </BrowserRouter>,
+    );
+
+    expect(screen.getByText('Falla interna')).toBeInTheDocument();
+    expect(
+      screen.queryByText('Este servicio ya está activo'),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+    expect(refetch).toHaveBeenCalledTimes(1);
   });
 });

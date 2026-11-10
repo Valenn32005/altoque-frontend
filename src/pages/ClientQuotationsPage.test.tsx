@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -185,5 +185,57 @@ describe('ClientQuotationsPage (US 19C, US 08)', () => {
 
     expect(screen.getByText('Solicitud no válida')).toBeInTheDocument();
     expect(mockedUseClientQuotations).toHaveBeenCalledWith(null);
+  });
+
+  it('muestra el fallback de trabajo activo ante un 404 de una solicitud contratada', async () => {
+    mockedUseClientQuotations.mockReturnValue(
+      createHookResult({
+        status: 'error',
+        error: { code: 'NOT_FOUND', message: 'La solicitud ya no está disponible' },
+        serviceRequest: {
+          id: 2003,
+          title: 'Instalación de aire split',
+          description: 'Colocación en dormitorio',
+          status: 'HIRED',
+          serviceLocation: 'Palermo, CABA',
+          createdAt: '2026-11-01T10:00:00Z',
+        },
+      }),
+    );
+
+    renderPage();
+
+    const dialog = screen.getByRole('dialog');
+    expect(
+      within(dialog).getByText('Este servicio ya está activo'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('mantiene el error con reintento cuando el 404 no corresponde a un trabajo activo', () => {
+    mockedUseClientQuotations.mockReturnValue(
+      createHookResult({
+        status: 'error',
+        error: { code: 'NOT_FOUND', message: 'La solicitud ya no está disponible' },
+        serviceRequest: {
+          id: 2003,
+          title: 'Instalación de aire split',
+          description: 'Colocación en dormitorio',
+          status: 'OPEN',
+          serviceLocation: 'Palermo, CABA',
+          createdAt: '2026-11-01T10:00:00Z',
+        },
+      }),
+    );
+
+    renderPage();
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'La solicitud ya no está disponible',
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

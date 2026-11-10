@@ -8,6 +8,7 @@ import { User } from 'lucide-react';
 import { Alert } from '../components/ui/Alert';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { ClientProfileModal } from '../components/profile/ClientProfileModal';
+import { ActiveWorkDialog } from '../components/quotations/ActiveWorkDialog';
 import { MockScenarioSelector } from '../components/solicitudes/MockScenarioSelector';
 import { QuotationFormDialog } from '../components/solicitudes/QuotationFormDialog';
 import { QuotationMockScenarioSelector } from '../components/solicitudes/QuotationMockScenarioSelector';
@@ -16,7 +17,7 @@ import { SolicitudDetailSkeleton } from '../components/solicitudes/SolicitudDeta
 import { SolicitudPhotoGallery } from '../components/solicitudes/SolicitudPhotoGallery';
 import { SolicitudStatusBadge } from '../components/solicitudes/SolicitudStatusBadge';
 import { Button } from '../components/ui/Button';
-import { PROFESSIONAL_SOLICITUDES_PATH } from '../constants/routes';
+import { PROFESSIONAL_SOLICITUDES_PATH, DASHBOARD_PATH } from '../constants/routes';
 import { useAuth } from '../hooks/useAuth';
 import { useProfessionalSolicitudDetail } from '../hooks/useProfessionalSolicitudDetail';
 import { SOLICITUD_NOT_AVAILABLE_MESSAGE } from '../hooks/useProfessionalSolicitudDetail';
@@ -119,6 +120,11 @@ export function ProfessionalSolicitudDetailPage() {
   const [dialogError, setDialogError] = useState<string | null>(null);
   const [dialogErrorCode, setDialogErrorCode] =
     useState<QuotationErrorCode | null>(null);
+  const [isActiveWorkDialogOpen, setIsActiveWorkDialogOpen] = useState(false);
+
+  useEffect(() => {
+    setIsActiveWorkDialogOpen(status === 'active-work');
+  }, [status]);
 
   const ignoreResultRef = useRef(false);
   const hasHandledUnauthorizedRef = useRef(false);
@@ -310,6 +316,32 @@ export function ProfessionalSolicitudDetailPage() {
           <p className="mt-2 text-sm text-brand-muted">
             El enlace no corresponde a una solicitud válida.
           </p>
+        </section>
+      )}
+
+      {status === 'active-work' && (
+        <section className="rounded-card border border-brand-green/30 bg-brand-green-tint p-8 text-center shadow-sm">
+          <h1 className="font-heading text-2xl font-bold text-brand-ink">
+            Este servicio ya está activo
+          </h1>
+          <p className="mx-auto mt-2 max-w-lg text-sm text-slate-600">
+            La cotización fue aceptada y el trabajo está en curso. Consultá su
+            estado desde el panel de trabajos activos.
+          </p>
+          <div className="mt-5 flex flex-col-reverse items-center justify-center gap-3 sm:flex-row">
+            <Link
+              to={PROFESSIONAL_SOLICITUDES_PATH}
+              className="text-sm font-semibold text-brand-blue hover:underline"
+            >
+              Volver al listado
+            </Link>
+            <Button
+              variant="brand-blue"
+              onClick={() => setIsActiveWorkDialogOpen(true)}
+            >
+              Ver estado del trabajo
+            </Button>
+          </div>
         </section>
       )}
 
@@ -530,6 +562,15 @@ export function ProfessionalSolicitudDetailPage() {
           isRetryable={isRetryableQuotationError(dialogErrorCode)}
           onCancel={closeDialog}
           onSubmit={handleSubmitQuotation}
+        />
+      )}
+
+      {solicitudId !== null && status === 'active-work' && (
+        <ActiveWorkDialog
+          isOpen={isActiveWorkDialogOpen}
+          serviceRequestId={solicitudId}
+          workPath={DASHBOARD_PATH}
+          onClose={() => setIsActiveWorkDialogOpen(false)}
         />
       )}
 

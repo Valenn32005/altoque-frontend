@@ -2,11 +2,14 @@ import { useState } from 'react';
 import { Briefcase, ChevronLeft, ChevronRight, Inbox, RefreshCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
+import { ActiveWorkDialog } from '../components/quotations/ActiveWorkDialog';
 import { ProfessionalQuotationCard } from '../components/quotations/ProfessionalQuotationCard';
 import { ProfessionalQuotationDetailModal } from '../components/quotations/ProfessionalQuotationDetailModal';
 import { QuotationStatusTabs } from '../components/quotations/QuotationStatusTabs';
 import { PROFESSIONAL_SOLICITUDES_PATH } from '../constants/routes';
 import { useProfessionalQuotations } from '../hooks/useProfessionalQuotations';
+import type { ProfessionalQuotationSummary } from '../types/quotation';
+import { isActiveWorkQuotation } from '../utils/quotationWorkState';
 
 export function ProfessionalQuotationsPage() {
   const {
@@ -23,6 +26,28 @@ export function ProfessionalQuotationsPage() {
   const [selectedQuotationId, setSelectedQuotationId] = useState<number | null>(
     null,
   );
+  const [activeWorkQuotation, setActiveWorkQuotation] =
+    useState<ProfessionalQuotationSummary | null>(null);
+
+  const handleOpenDetail = (quotationId: number): void => {
+    const quotation = quotations.find((item) => item.id === quotationId);
+    if (
+      quotation &&
+      isActiveWorkQuotation({
+        quotationStatus: quotation.status,
+        serviceRequestStatus: quotation.serviceRequest.status,
+      })
+    ) {
+      setActiveWorkQuotation(quotation);
+      return;
+    }
+    setSelectedQuotationId(quotationId);
+  };
+
+  const selectedQuotation =
+    selectedQuotationId === null
+      ? null
+      : quotations.find((item) => item.id === selectedQuotationId) ?? null;
 
   return (
     <DashboardLayout variant="professional">
@@ -146,7 +171,7 @@ export function ProfessionalQuotationsPage() {
                 <ProfessionalQuotationCard
                   key={quotation.id}
                   quotation={quotation}
-                  onOpenDetail={(id) => setSelectedQuotationId(id)}
+                  onOpenDetail={handleOpenDetail}
                 />
               ))}
             </div>
@@ -186,8 +211,19 @@ export function ProfessionalQuotationsPage() {
       {/* Modal de Detalle */}
       <ProfessionalQuotationDetailModal
         quotationId={selectedQuotationId}
+        serviceRequestId={selectedQuotation?.serviceRequest.id ?? null}
+        workTitle={selectedQuotation?.serviceRequest.title ?? null}
         onClose={() => setSelectedQuotationId(null)}
       />
+
+      {activeWorkQuotation !== null && (
+        <ActiveWorkDialog
+          isOpen
+          serviceRequestId={activeWorkQuotation.serviceRequest.id}
+          workTitle={activeWorkQuotation.serviceRequest.title}
+          onClose={() => setActiveWorkQuotation(null)}
+        />
+      )}
     </DashboardLayout>
   );
 }

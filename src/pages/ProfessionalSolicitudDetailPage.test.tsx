@@ -221,6 +221,29 @@ describe('ProfessionalSolicitudDetailPage', () => {
     ).toBeInTheDocument();
   });
 
+  it('muestra el fallback de trabajo activo sin pantalla de error', async () => {
+    mockedUseProfessionalSolicitudDetail.mockReturnValue(
+      createHookResult({ status: 'active-work' }),
+    );
+
+    renderPage();
+
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: 'Este servicio ya está activo',
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Reintentar' }),
+    ).not.toBeInTheDocument();
+
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('no renderiza nada en unauthorized', () => {
     mockedUseProfessionalSolicitudDetail.mockReturnValue(
       createHookResult({ status: 'unauthorized' }),

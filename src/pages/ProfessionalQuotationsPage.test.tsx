@@ -12,6 +12,8 @@ vi.mock('../hooks/useProfessionalQuotationDetail', () => ({
     quotation: null,
     isLoading: false,
     error: null,
+    errorCode: null,
+    errorStatusCode: null,
     refetch: vi.fn(),
   }),
 }));
@@ -203,8 +205,40 @@ describe('ProfessionalQuotationsPage (US 23)', () => {
     );
 
     const links = screen.getAllByRole('link', { name: /ver solicitud/i });
-    expect(links).toHaveLength(2);
+    expect(links).toHaveLength(1);
     expect(links[0]).toHaveAttribute('href', '/solicitudes/201');
-    expect(links[1]).toHaveAttribute('href', '/solicitudes/202');
+    expect(
+      screen.getByRole('button', { name: /ver solicitud/i }),
+    ).toBeInTheDocument();
+  });
+
+  it('abre el modal de trabajo activo al ver el detalle de una cotización aceptada', () => {
+    mockUseProfessionalQuotations.mockReturnValue({
+      quotations: sampleQuotations,
+      pagination: null,
+      filter: 'ALL',
+      setFilter,
+      setPage,
+      isLoading: false,
+      error: null,
+      refetch,
+    });
+
+    render(
+      <BrowserRouter>
+        <ProfessionalQuotationsPage />
+      </BrowserRouter>,
+    );
+
+    const detailButtons = screen.getAllByRole('button', {
+      name: /ver detalle/i,
+    });
+    fireEvent.click(detailButtons[1]);
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByText('Este servicio ya está activo')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

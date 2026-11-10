@@ -16,6 +16,8 @@ import { useTradesCatalog } from './hooks/useTradesCatalog';
 import type { UseTradesCatalogResult } from './hooks/useTradesCatalog';
 import { useSolicitudDetail } from './hooks/useSolicitudDetail';
 import type { UseSolicitudDetailResult } from './hooks/useSolicitudDetail';
+import { useClientSolicitudDetail } from './hooks/useClientSolicitudDetail';
+import type { UseClientSolicitudDetailResult } from './hooks/useClientSolicitudDetail';
 import type { ProfessionalServiceRequestDetail } from './types/professionalSolicitud';
 
 vi.mock('./services/health', () => ({
@@ -230,6 +232,10 @@ vi.mock('./hooks/useSolicitudDetail', () => ({
   useSolicitudDetail: vi.fn(),
 }));
 
+vi.mock('./hooks/useClientSolicitudDetail', () => ({
+  useClientSolicitudDetail: vi.fn(),
+}));
+
 const mockedUseProfessionalSolicitudes = vi.mocked(useProfessionalSolicitudes);
 const mockedUseProfessionalSolicitudDetail = vi.mocked(
   useProfessionalSolicitudDetail,
@@ -238,6 +244,7 @@ const mockedUseMisSolicitudes = vi.mocked(useMisSolicitudes);
 const mockedUseCancelSolicitud = vi.mocked(useCancelSolicitud);
 const mockedUseTradesCatalog = vi.mocked(useTradesCatalog);
 const mockedUseSolicitudDetail = vi.mocked(useSolicitudDetail);
+const mockedUseClientSolicitudDetail = vi.mocked(useClientSolicitudDetail);
 
 const professionalRequest: ProfessionalServiceRequestDetail = {
   id: 7,
@@ -361,6 +368,19 @@ describe('App', () => {
       error: { code: 'UNKNOWN', message: 'No pudimos cargar la solicitud.' },
     };
     mockedUseSolicitudDetail.mockReturnValue(solicitudDetailResult);
+
+    const clientDetailIdleResult: UseClientSolicitudDetailResult = {
+      status: 'loading',
+      solicitud: null,
+      acceptedQuotation: null,
+      error: null,
+      claimStatus: 'idle',
+      claimError: null,
+      claimSuccessMessage: null,
+      refetch: vi.fn().mockResolvedValue(undefined),
+      submitClaim: vi.fn().mockResolvedValue(false),
+    };
+    mockedUseClientSolicitudDetail.mockReturnValue(clientDetailIdleResult);
   });
 
   it('renderiza el header con el branding AlToque', async () => {
@@ -701,16 +721,19 @@ describe('App', () => {
     ).toHaveAttribute('href', '/solicitudes');
   });
 
-  it('niega el acceso de un cliente a /solicitudes/:id', async () => {
+  it('permite el acceso de un cliente a /solicitudes/:id y muestra su detalle', async () => {
     setSession('CLIENT');
 
     renderRoutes('/solicitudes/7');
 
+    // ClientSolicitudDetailPage renders a "Detalle de la solicitud" heading (or loading state)
+    // The hook returns loading state by default, so we just verify it was called and no access-denied heading appears
     expect(
-      await screen.findByRole('heading', {
+      screen.queryByRole('heading', {
         name: 'No tenés permiso para ver esta página',
       }),
-    ).toBeInTheDocument();
+    ).not.toBeInTheDocument();
+    expect(mockedUseClientSolicitudDetail).toHaveBeenCalled();
     expect(mockedUseProfessionalSolicitudDetail).not.toHaveBeenCalled();
   });
 

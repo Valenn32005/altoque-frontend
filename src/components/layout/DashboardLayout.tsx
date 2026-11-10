@@ -8,8 +8,9 @@ import {
   FileText,
   Heart,
   ClipboardList,
-  LayoutDashboard,
+  House,
   MessageCircle,
+  Bell,
   Plus,
   Search,
   Zap,
@@ -21,6 +22,7 @@ import {
   FAVORITES_PATH,
   PROFESSIONAL_QUOTATIONS_PATH,
   PROFESSIONAL_SOLICITUDES_PATH,
+  NOTIFICATIONS_PATH,
 } from '../../constants/routes';
 import { useAuth } from '../../hooks/useAuth';
 import { useChatStreamStatus } from '../../hooks/useChatStreamStatus';
@@ -130,9 +132,12 @@ export function DashboardLayout({
   const isSearchActive = location.pathname.startsWith('/buscar');
   const isFavoritesActive = location.pathname.startsWith(FAVORITES_PATH);
   const isDisponibilidadActive = location.pathname.startsWith(DISPONIBILIDAD_PATH);
-  const isSolicitudesActive = location.pathname.startsWith(PROFESSIONAL_SOLICITUDES_PATH);
+  const isNewSolicitudActive = location.pathname === '/solicitudes/nueva';
+  const isSolicitudesActive =
+    location.pathname.startsWith(PROFESSIONAL_SOLICITUDES_PATH) && !isNewSolicitudActive;
   const isQuotationsActive = location.pathname.startsWith(PROFESSIONAL_QUOTATIONS_PATH);
   const isChatActive = location.pathname.startsWith(CHAT_PATH);
+  const isNotificationsActive = location.pathname.startsWith(NOTIFICATIONS_PATH);
   const isProfessional =
     variant === 'professional' ||
     (variant === 'auto' && user?.role === 'PROFESSIONAL');
@@ -222,14 +227,14 @@ export function DashboardLayout({
         className={`z-10 flex w-16 flex-shrink-0 flex-col items-center justify-between py-4 ${sidebarTheme}`}
       >
         <div className="flex w-full flex-col items-center gap-3">
-          <Link
-            to={DASHBOARD_PATH}
-            aria-label="Ir al Dashboard"
-            title="AlToque Dashboard"
-            className={`mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-white shadow-sm transition ${brandTheme} ${brandHoverTheme}`}
+          <div
+            role="img"
+            aria-label="AlToque"
+            title="AlToque"
+            className={`mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-white shadow-sm ${brandTheme}`}
           >
             <Zap size={22} fill="currentColor" aria-hidden="true" />
-          </Link>
+          </div>
 
           <Link
             to={DASHBOARD_PATH}
@@ -237,7 +242,7 @@ export function DashboardLayout({
             title="Dashboard"
             className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 text-white transition hover:bg-white/30"
           >
-            <LayoutDashboard size={19} aria-hidden="true" />
+            <House size={19} aria-hidden="true" />
           </Link>
           <Link
             to={CHAT_PATH}
@@ -250,6 +255,9 @@ export function DashboardLayout({
             }`}
           >
             <MessageCircle size={19} aria-hidden="true" />
+          </Link>
+          <Link to={NOTIFICATIONS_PATH} aria-label="Notificaciones" title="Notificaciones" className={`flex h-10 w-10 items-center justify-center rounded-xl transition ${isNotificationsActive ? `bg-white shadow-sm ${brandTheme}` : 'bg-white/20 text-white hover:bg-white/30'}`}>
+            <Bell size={19} aria-hidden="true" />
           </Link>
           {isProfessional && (
             <Link
@@ -313,7 +321,7 @@ export function DashboardLayout({
               aria-label="Nueva solicitud"
               title="Nueva solicitud"
               className={`flex h-10 w-10 items-center justify-center rounded-xl transition ${
-                isSolicitudesActive
+                isNewSolicitudActive
                   ? `bg-white shadow-sm ${brandTheme} ${brandHoverTheme}`
                   : 'bg-white/20 text-white hover:bg-white/30'
               }`}
@@ -401,6 +409,7 @@ export function DashboardLayout({
               >
                 Editar perfil
               </Link>
+              <Link to={NOTIFICATIONS_PATH} role="menuitem" onClick={() => setIsMenuOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-brand-soft">Notificaciones</Link>
               {!isProfessional && (
                 <Link
                   to={FAVORITES_PATH}

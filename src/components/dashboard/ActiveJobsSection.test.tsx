@@ -1,9 +1,11 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ActiveJobsSection } from './ActiveJobsSection';
 import { useMisSolicitudes } from '../../hooks/useMisSolicitudes';
 import { useProfessionalQuotations } from '../../hooks/useProfessionalQuotations';
+import { useCompleteServiceRequest } from '../../hooks/useCompleteServiceRequest';
 
 vi.mock('../../hooks/useMisSolicitudes', () => ({
   useMisSolicitudes: vi.fn(),
@@ -13,8 +15,13 @@ vi.mock('../../hooks/useProfessionalQuotations', () => ({
   useProfessionalQuotations: vi.fn(),
 }));
 
+vi.mock('../../hooks/useCompleteServiceRequest', () => ({
+  useCompleteServiceRequest: vi.fn(),
+}));
+
 const mockedUseMisSolicitudes = vi.mocked(useMisSolicitudes);
 const mockedUseProfessionalQuotations = vi.mocked(useProfessionalQuotations);
+const mockedUseCompleteServiceRequest = vi.mocked(useCompleteServiceRequest);
 
 function renderSection(isProfessional: boolean) {
   return render(
@@ -42,6 +49,13 @@ describe('ActiveJobsSection', () => {
       isLoading: false,
       error: null,
       refetch: vi.fn(),
+    });
+    mockedUseCompleteServiceRequest.mockReturnValue({
+      status: 'idle',
+      error: null,
+      completion: null,
+      complete: vi.fn().mockResolvedValue(null),
+      reset: vi.fn(),
     });
   });
 
@@ -130,5 +144,100 @@ describe('ActiveJobsSection', () => {
     expect(
       screen.getByText('Todavía no tenés trabajos activos'),
     ).toBeInTheDocument();
+  });
+
+  it('no lista como activo un trabajo cuya solicitud ya se completó', () => {
+    mockedUseProfessionalQuotations.mockReturnValue({
+      quotations: [
+        {
+          id: 5,
+          amount: 25000,
+          estimatedMinutes: 60,
+          status: 'ACCEPTED',
+          createdAt: '2026-11-04T10:00:00Z',
+          serviceRequest: {
+            id: 9,
+            title: 'Trabajo completado',
+            status: 'COMPLETED',
+          },
+          client: { id: 3, fullName: 'Ana Martínez' },
+        },
+      ],
+      pagination: null,
+      filter: 'ACCEPTED',
+      setFilter: vi.fn(),
+      setPage: vi.fn(),
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+    });
+
+    renderSection(true);
+
+    expect(screen.queryByText('Trabajo completado')).not.toBeInTheDocument();
+    expect(
+      screen.getByText('Todavía no tenés trabajos activos'),
+    ).toBeInTheDocument();
+  });
+
+  it('abre el formulario de código y quita el trabajo al finalizarlo', async () => {
+    const refetch = vi.fn().mockResolvedValue(undefined);
+    const complete = vi.fn().mockResolvedValue({
+      serviceRequestId: 9,
+      status: 'COMPLETED',
+    });
+    mockedUseProfessionalQuotations.mockReturnValue({
+      quotations: [
+        {
+          id: 5,
+          amount: 25000,
+          estimatedMinutes: 60,
+          status: 'ACCEPTED',
+          createdAt: '2026-11-04T10:00:00Z',
+          serviceRequest: {
+            id: 9,
+            title: 'Trabajo aceptado',
+            status: 'HIRED',
+          },
+          client: { id: 3, fullName: 'Ana Martínez' },
+        },
+      ],
+      pagination: null,
+      filter: 'ACCEPTED',
+      setFilter: vi.fn(),
+      setPage: vi.fn(),
+      isLoading: false,
+      error: null,
+      refetch,
+    });
+    mockedUseCompleteServiceRequest.mockReturnValue({
+      status: 'idle',
+      error: null,
+      completion: null,
+      complete,
+      reset: vi.fn(),
+    });
+
+    renderSection(true);
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Marcar como finalizado' }),
+    );
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    const dialog = screen.getByRole('dialog');
+    await userEvent.type(
+      within(dialog).getByLabelText(/Código de confirmación/),
+      '482913',
+    );
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Marcar como finalizado' }),
+    );
+
+    expect(complete).toHaveBeenCalledWith(9, '482913');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByText('Trabajo finalizado')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Ver trabajo' })).not.toBeInTheDocument();
+    expect(refetch).toHaveBeenCalled();
   });
 });

@@ -171,7 +171,7 @@ describe('DashboardPage', () => {
     const sidebar = screen.getByRole('complementary');
     expect(sidebar).toHaveClass('bg-brand-blue');
     expect(sidebar).not.toHaveClass('bg-brand-green');
-    expect(screen.getByRole('link', { name: 'Ir al Dashboard' })).toHaveClass(
+    expect(screen.getByRole('img', { name: 'AlToque' })).toHaveClass(
       'text-brand-blue',
     );
     expect(

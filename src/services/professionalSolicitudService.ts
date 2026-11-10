@@ -6,8 +6,13 @@ import type {
   ProfessionalServiceRequestDetail,
   ProfessionalServiceRequestPage,
   ProfessionalSolicitudErrorCode,
+  ServiceCompletionResponse,
 } from '../types/professionalSolicitud';
-import { PROFESSIONAL_SOLICITUD_ERROR_MESSAGES, ProfessionalSolicitudApiError } from '../types/professionalSolicitud';
+import {
+  isServiceCompletionResponse,
+  PROFESSIONAL_SOLICITUD_ERROR_MESSAGES,
+  ProfessionalSolicitudApiError,
+} from '../types/professionalSolicitud';
 
 export const PROFESSIONAL_REQUESTS_PAGE_SIZE = 20;
 
@@ -38,6 +43,18 @@ export interface IProfessionalSolicitudService {
    * @throws ProfessionalSolicitudApiError
    */
   getById(id: number): Promise<ProfessionalServiceRequestDetail>;
+
+  /**
+   * US 11: marca un trabajo asignado como finalizado validando el código de
+   * confirmación que entregó el cliente.
+   * @param id entero positivo
+   * @param confirmationCode exactamente 6 dígitos
+   * @throws ProfessionalSolicitudApiError
+   */
+  complete(
+    id: number,
+    confirmationCode: string,
+  ): Promise<ServiceCompletionResponse>;
 }
 
 function mapStatusToCode(statusCode: number): ProfessionalSolicitudErrorCode {
@@ -128,6 +145,48 @@ function mapError(error: unknown): ProfessionalSolicitudApiError {
   );
 }
 
+/**
+ * US 11: en la finalización, un 400 siempre es un código inválido y un 409
+ * siempre indica que el trabajo ya no es finalizable. No se reutiliza el
+ * mapeo del listado, donde 409 significa cobertura sin configurar.
+ */
+function mapCompleteError(error: unknown): ProfessionalSolicitudApiError {
+  if (error instanceof ProfessionalSolicitudApiError) {
+    return error;
+  }
+
+  if (axios.isAxiosError(error) && error.response) {
+    const statusCode = error.response.status;
+    const apiError = isApiErrorResponse(error.response.data)
+      ? error.response.data
+      : undefined;
+    const message = getResponseMessage(error.response.data);
+
+    if (statusCode === 400) {
+      return new ProfessionalSolicitudApiError(
+        message ??
+          PROFESSIONAL_SOLICITUD_ERROR_MESSAGES.INVALID_CONFIRMATION_CODE,
+        'INVALID_CONFIRMATION_CODE',
+        statusCode,
+        false,
+        apiError,
+      );
+    }
+
+    if (statusCode === 409) {
+      return new ProfessionalSolicitudApiError(
+        message ?? PROFESSIONAL_SOLICITUD_ERROR_MESSAGES.SERVICE_NOT_COMPLETABLE,
+        'SERVICE_NOT_COMPLETABLE',
+        statusCode,
+        false,
+        apiError,
+      );
+    }
+  }
+
+  return mapError(error);
+}
+
 function assertValidRequestId(id: number): void {
   if (!Number.isSafeInteger(id) || id <= 0) {
     throw new ProfessionalSolicitudApiError(
@@ -191,6 +250,41 @@ export const professionalSolicitudRealService: IProfessionalSolicitudService =
         return response.data;
       } catch (error: unknown) {
         throw mapError(error);
+      }
+    },
+
+    async complete(
+      id: number,
+      confirmationCode: string,
+    ): Promise<ServiceCompletionResponse> {
+      assertValidRequestId(id);
+
+      const normalizedCode = confirmationCode.trim();
+      if (!/^\d{6}$/.test(normalizedCode)) {
+        throw new ProfessionalSolicitudApiError(
+          'El código de confirmación debe tener exactamente 6 dígitos.',
+          'VALIDATION_ERROR',
+          400,
+        );
+      }
+
+      try {
+        const response = await apiClient.post<unknown>(
+          `${PROFESSIONAL_REQUESTS_BASE_PATH}/${id}/complete`,
+          { confirmationCode: normalizedCode },
+        );
+
+        if (!isServiceCompletionResponse(response.data)) {
+          throw new ProfessionalSolicitudApiError(
+            PROFESSIONAL_SOLICITUD_ERROR_MESSAGES.UNKNOWN,
+            'UNKNOWN',
+            response.status,
+          );
+        }
+
+        return response.data;
+      } catch (error: unknown) {
+        throw mapCompleteError(error);
       }
     },
   };

@@ -49,9 +49,12 @@ const mockAuthService = authService as unknown as {
 
 type SessionRole = 'CLIENT' | 'PROFESSIONAL';
 
-function renderLayout(children = <p>Contenido</p>) {
+function renderLayout(
+  children = <p>Contenido</p>,
+  path = PROFESSIONAL_SOLICITUDES_PATH,
+) {
   return render(
-    <MemoryRouter initialEntries={[PROFESSIONAL_SOLICITUDES_PATH]}>
+    <MemoryRouter initialEntries={[path]}>
       <AuthProvider>
         <DashboardLayout>{children}</DashboardLayout>
       </AuthProvider>
@@ -184,6 +187,56 @@ describe('DashboardLayout — navegación de solicitudes por rol (US 4A)', () =>
       'src',
       'https://cdn.altoque.com/foto-cliente.jpg',
     );
+  });
+});
+
+describe('DashboardLayout — estado activo de solicitudes y logo (cliente)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockAuthService.getStoredSession.mockReturnValue({
+      id: 101,
+      fullName: 'Carlos Gómez',
+      email: 'carlos@altoque.com',
+      role: 'CLIENT' as SessionRole,
+      token: 'jwt-token-client',
+      profilePhotoUrl: null,
+      authenticatedAt: Date.now(),
+    });
+  });
+
+  it('marca solo "Nueva solicitud" como activa en /solicitudes/nueva', () => {
+    renderLayout(<p>Contenido</p>, '/solicitudes/nueva');
+
+    expect(screen.getByRole('link', { name: 'Nueva solicitud' })).toHaveClass('bg-white');
+    expect(screen.getByRole('link', { name: 'Ver solicitudes' })).not.toHaveClass('bg-white');
+  });
+
+  it('marca solo "Ver solicitudes" como activa en /solicitudes', () => {
+    renderLayout(<p>Contenido</p>, '/solicitudes');
+
+    expect(screen.getByRole('link', { name: 'Ver solicitudes' })).toHaveClass('bg-white');
+    expect(screen.getByRole('link', { name: 'Nueva solicitud' })).not.toHaveClass('bg-white');
+  });
+
+  it('marca "Ver solicitudes" como activa en el detalle de una solicitud', () => {
+    renderLayout(<p>Contenido</p>, '/solicitudes/7/editar');
+
+    expect(screen.getByRole('link', { name: 'Ver solicitudes' })).toHaveClass('bg-white');
+    expect(screen.getByRole('link', { name: 'Nueva solicitud' })).not.toHaveClass('bg-white');
+  });
+
+  it('muestra el logo del rayo como imagen estática sin enlace', () => {
+    renderLayout();
+
+    expect(screen.queryByRole('link', { name: 'Ir al Dashboard' })).not.toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'AlToque' })).toBeInTheDocument();
+  });
+
+  it('usa el ícono de casita en el botón que lleva al Dashboard', () => {
+    renderLayout();
+
+    const dashboardLink = screen.getByRole('link', { name: 'Dashboard' });
+    expect(dashboardLink.querySelector('.lucide-house')).not.toBeNull();
   });
 });
 

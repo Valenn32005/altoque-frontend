@@ -1,5 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Alert } from '../ui/Alert';
+import { CompleteServiceDialog } from '../solicitudes/CompleteServiceDialog';
+import { useCompleteServiceRequest } from '../../hooks/useCompleteServiceRequest';
 import { useMisSolicitudes } from '../../hooks/useMisSolicitudes';
 import { useProfessionalQuotations } from '../../hooks/useProfessionalQuotations';
 import {
@@ -123,9 +126,59 @@ function ProfessionalActiveJobs() {
     initialFilter: 'ACCEPTED',
     pageSize: 6,
   });
-  const activeJobs = quotations.filter(
-    (quotation) => quotation.status === 'ACCEPTED',
+  const {
+    status: completeStatus,
+    error: completeError,
+    complete,
+    reset: resetComplete,
+  } = useCompleteServiceRequest();
+  const [selectedJob, setSelectedJob] = useState<{
+    readonly id: number;
+    readonly title: string;
+  } | null>(null);
+  const [completedJobIds, setCompletedJobIds] = useState<ReadonlySet<number>>(
+    () => new Set<number>(),
   );
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  const activeJobs = quotations.filter(
+    (quotation) =>
+      quotation.status === 'ACCEPTED' &&
+      quotation.serviceRequest.status === 'HIRED' &&
+      !completedJobIds.has(quotation.serviceRequest.id),
+  );
+
+  const openDialog = (jobId: number, title: string): void => {
+    resetComplete();
+    setSelectedJob({ id: jobId, title });
+  };
+
+  const closeDialog = (): void => {
+    setSelectedJob(null);
+    resetComplete();
+  };
+
+  const handleComplete = async (confirmationCode: string): Promise<void> => {
+    if (selectedJob === null) {
+      return;
+    }
+
+    const result = await complete(selectedJob.id, confirmationCode);
+    if (result === null) {
+      return;
+    }
+
+    setCompletedJobIds((current) => {
+      const next = new Set(current);
+      next.add(result.serviceRequestId);
+      return next;
+    });
+    setSuccessMessage(
+      `El trabajo "${selectedJob.title}" quedó marcado como realizado.`,
+    );
+    setSelectedJob(null);
+    void refetch();
+  };
 
   return (
     <>
@@ -134,6 +187,25 @@ function ProfessionalActiveJobs() {
           void refetch();
         }}
       />
+      {successMessage !== null && (
+        <div className="mb-3">
+          <Alert
+            variant="success"
+            title="Trabajo finalizado"
+            action={
+              <button
+                type="button"
+                onClick={() => setSuccessMessage(null)}
+                className="text-xs font-semibold underline"
+              >
+                Cerrar aviso
+              </button>
+            }
+          >
+            {successMessage}
+          </Alert>
+        </div>
+      )}
       {isLoading && <LoadingState />}
       {!isLoading && error !== null && (
         <div role="alert" className="py-6 text-center text-sm text-rose-600">
@@ -169,15 +241,41 @@ function ProfessionalActiveJobs() {
                   {formatSolicitudDate(job.createdAt)}
                 </p>
               </div>
-              <Link
-                to={`/solicitudes/${job.serviceRequest.id}`}
-                className="inline-flex items-center justify-center self-start rounded-full border border-brand-blue px-3.5 py-1.5 text-xs font-bold text-brand-blue transition hover:bg-brand-blue-tint"
-              >
-                Ver trabajo
-              </Link>
+              <div className="flex flex-wrap items-center gap-2 self-start">
+                <button
+                  type="button"
+                  onClick={() =>
+                    openDialog(
+                      job.serviceRequest.id,
+                      getSolicitudTitle(job.serviceRequest.title),
+                    )
+                  }
+                  className="inline-flex items-center justify-center rounded-full bg-brand-green px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-brand-green-dark"
+                >
+                  Marcar como finalizado
+                </button>
+                <Link
+                  to={`/solicitudes/${job.serviceRequest.id}`}
+                  className="inline-flex items-center justify-center rounded-full border border-brand-blue px-3.5 py-1.5 text-xs font-bold text-brand-blue transition hover:bg-brand-blue-tint"
+                >
+                  Ver trabajo
+                </Link>
+              </div>
             </li>
           ))}
         </ul>
+      )}
+
+      {selectedJob !== null && (
+        <CompleteServiceDialog
+          jobTitle={selectedJob.title}
+          isSubmitting={completeStatus === 'submitting'}
+          apiError={completeError?.message ?? null}
+          onCancel={closeDialog}
+          onSubmit={(code) => {
+            void handleComplete(code);
+          }}
+        />
       )}
     </>
   );

@@ -111,6 +111,7 @@ export function useProfessionalSearch(
     void fetchPage(0, false);
   }, [
     appliedFilters.tradeCode,
+    appliedFilters.q,
     appliedFilters.minVisitCost,
     appliedFilters.maxVisitCost,
     appliedFilters.hasDocument,

@@ -120,6 +120,17 @@ describe('searchService', () => {
     await expect(searchService.searchProfessionals(filters)).rejects.toEqual(error401);
   });
 
+  it('envía el nombre como q (recortado) y omite q si está en blanco', async () => {
+    vi.mocked(apiClient.get).mockResolvedValue({ data: mockResponse });
+
+    await searchService.searchProfessionals({ tradeCode: '', q: '  Juan  ' });
+    await searchService.searchProfessionals({ tradeCode: '', q: '   ' });
+
+    const calls = vi.mocked(apiClient.get).mock.calls;
+    expect(calls[calls.length - 2][1]?.params).toEqual({ q: 'Juan' });
+    expect(calls[calls.length - 1][1]?.params).toEqual({});
+  });
+
   it('serializa coordenadas y radio para búsquedas por proximidad (US 19B)', async () => {
     vi.mocked(apiClient.get).mockResolvedValueOnce({ data: mockResponse });
 

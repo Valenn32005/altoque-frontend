@@ -40,6 +40,7 @@ import {
 } from '../../services/chatStream';
 import { RealtimeToasts } from '../ui/RealtimeToasts';
 import { Footer } from './Footer';
+import { TradeSearchBox } from './TradeSearchBox';
 import { NotificationBell } from './NotificationBell';
 import { toMediaSrc } from '../../utils/mediaUrl';
 
@@ -594,21 +595,7 @@ export function DashboardLayout({
             >
               <ArrowLeft size={17} aria-hidden="true" />
             </button>
-            {shouldShowSearch && (
-              <div className="relative flex-1">
-                <Search
-                  size={16}
-                  aria-hidden="true"
-                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
-                />
-                <input
-                  type="search"
-                  placeholder={resolvedSearchPlaceholder}
-                  aria-label={resolvedSearchPlaceholder}
-                  className="w-full rounded-full border border-transparent bg-slate-100 py-2.5 pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-slate-300"
-                />
-              </div>
-            )}
+            {shouldShowSearch && <TradeSearchBox placeholder={resolvedSearchPlaceholder} />}
           </div>
 
           <NotificationBell />

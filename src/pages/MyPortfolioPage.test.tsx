@@ -129,7 +129,9 @@ describe('MyPortfolioPage', () => {
     expect(
       screen.queryByText('Todavía no cargaste trabajos con fotos'),
     ).not.toBeInTheDocument();
-    expect(screen.getByPlaceholderText('Buscar solicitudes por oficio')).toBeInTheDocument();
+    expect(
+      screen.queryByPlaceholderText('Buscar solicitudes por oficio'),
+    ).not.toBeInTheDocument();
   });
 
   it('muestra el mensaje de sesión no válida ante un 401 sin redirigir', () => {

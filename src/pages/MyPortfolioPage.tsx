@@ -258,7 +258,7 @@ export function MyPortfolioPage() {
 
   return (
     <DashboardLayout
-      searchPlaceholder="Buscar solicitudes por oficio"
+      searchPlaceholder={null}
       variant="professional"
     >
       <div className="mx-auto w-full max-w-[1440px] space-y-4">

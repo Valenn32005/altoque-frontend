@@ -21,7 +21,7 @@ export function MiDisponibilidadPage() {
 
   return (
     <DashboardLayout
-      searchPlaceholder="Buscar solicitudes por oficio"
+      searchPlaceholder={null}
       variant="professional"
     >
       <div className="mx-auto max-w-4xl space-y-6">

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useSearchFilters } from '../hooks/useSearchFilters';
 import { useProfessionalSearch } from '../hooks/useProfessionalSearch';
 import { SearchFiltersPanel } from '../components/search/SearchFiltersPanel';
@@ -6,6 +7,9 @@ import { SearchResultsList } from '../components/search/SearchResultsList';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 
 export function SearchPage() {
+  const [searchParams] = useSearchParams();
+  const tradeFromUrl = searchParams.get('oficio') ?? '';
+  const nameFromUrl = searchParams.get('q')?.trim() ?? '';
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
 
   const {
@@ -17,7 +21,14 @@ export function SearchPage() {
     applyFilters,
     resetFilters,
     setTradeCode,
-  } = useSearchFilters();
+  } = useSearchFilters({ tradeCode: tradeFromUrl });
+
+  // El header navega a /buscar?oficio=<código>: al cambiar el parámetro se actualiza el filtro.
+  useEffect(() => {
+    if (tradeFromUrl !== appliedFilters.tradeCode) {
+      setTradeCode(tradeFromUrl);
+    }
+  }, [tradeFromUrl, appliedFilters.tradeCode, setTradeCode]);
 
   const {
     professionals,
@@ -27,7 +38,7 @@ export function SearchPage() {
     totalElements,
     hasNext,
     loadMore,
-  } = useProfessionalSearch(appliedFilters);
+  } = useProfessionalSearch({ ...appliedFilters, q: nameFromUrl || undefined });
 
   return (
     <DashboardLayout>
@@ -40,6 +51,11 @@ export function SearchPage() {
           <p className="mt-1 text-sm text-brand-muted">
             Encontrá especialistas calificados para resolver tus tareas del hogar o comercio.
           </p>
+          {nameFromUrl && (
+            <p className="mt-2 text-sm font-medium text-brand-ink">
+              Resultados para el nombre “{nameFromUrl}”
+            </p>
+          )}
         </div>
 
         {/* Botón de acordeón colapsable para mobile (< lg) */}

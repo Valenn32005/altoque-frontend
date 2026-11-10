@@ -349,3 +349,8 @@ Revisión del trabajo hecho con Codex sobre la billetera y los cambios de costo 
 - [x] R006 Actualizar los tests del onboarding para el paso 6 de cuenta bancaria (y agregar el caso sin cuenta vinculada) y los del formulario de perfil para el costo de visita obligatorio.
 - [x] R007 Test "no usa azul" de `ClientPaymentDetailPage`: ya no existe la línea de tiempo, se verifica su ausencia.
 - Decisión: el desglose de la billetera usa "Costo de visita" (importe que se cobra al contratar) y la cotización particular se muestra por separado.
+
+## Corrección: CUIT que no corresponde al DNI (2026-11-10)
+
+- [x] D001 Códigos `CUIT_DNI_MISMATCH` y `PROFESSIONAL_DNI_REQUIRED` en `types/bankAccount.ts`. El backend es quien valida (el DNI no se expone al frontend): el mensaje "El CUIT ingresado no corresponde al DNI del titular de la cuenta" se muestra bajo el campo CUIT.
+- [x] D002 Tests: mapeo de ambos códigos en `bankAccountService`, error bajo el campo CUIT en `ProfessionalBankAccountPage` y en el paso 6 del onboarding, y 409 sin DNI.

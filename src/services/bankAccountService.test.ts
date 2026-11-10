@@ -139,6 +139,36 @@ describe('bankAccountRealService.updateBankAccount', () => {
     expect(error.fields).toEqual([{ field: 'holderCuit', message: 'El CUIT ingresado no es válido.' }]);
   });
 
+  it('mapea 400 CUIT_DNI_MISMATCH con el mensaje del campo holderCuit', async () => {
+    mockedPut.mockRejectedValueOnce(
+      axiosError(400, {
+        code: 'CUIT_DNI_MISMATCH',
+        message: 'El CUIT ingresado no corresponde al DNI del titular de la cuenta',
+        fields: [{ field: 'holderCuit', message: 'El CUIT ingresado no corresponde al DNI del titular de la cuenta' }],
+      }),
+    );
+
+    const error = await rejection(bankAccountRealService.updateBankAccount(request));
+
+    expect(error.code).toBe('CUIT_DNI_MISMATCH');
+    expect(error.fields).toEqual([{ field: 'holderCuit', message: 'El CUIT ingresado no corresponde al DNI del titular de la cuenta' }]);
+  });
+
+  it('mapea 409 PROFESSIONAL_DNI_REQUIRED', async () => {
+    mockedPut.mockRejectedValueOnce(
+      axiosError(409, {
+        code: 'PROFESSIONAL_DNI_REQUIRED',
+        message: 'Registrá tu DNI en tu perfil antes de vincular una cuenta bancaria.',
+        fields: [],
+      }),
+    );
+
+    const error = await rejection(bankAccountRealService.updateBankAccount(request));
+
+    expect(error.code).toBe('PROFESSIONAL_DNI_REQUIRED');
+    expect(error.statusCode).toBe(409);
+  });
+
   it('mapea 400 INVALID_BANK_ACCOUNT_FORMAT con el campo accountIdentifier', async () => {
     mockedPut.mockRejectedValueOnce(
       axiosError(400, {

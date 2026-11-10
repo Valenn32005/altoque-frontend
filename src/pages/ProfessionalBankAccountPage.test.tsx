@@ -177,6 +177,48 @@ describe('ProfessionalBankAccountPage (US 13)', () => {
     expect(screen.queryByTestId('bank-account-saved')).not.toBeInTheDocument();
   });
 
+  it('marca el campo CUIT con "el CUIT no corresponde al DNI" cuando el backend lo rechaza', async () => {
+    const user = userEvent.setup();
+    mockedGet.mockResolvedValueOnce(null);
+    mockedUpdate.mockRejectedValueOnce(
+      new BankAccountApiError('El CUIT ingresado no corresponde al DNI del titular de la cuenta', 'CUIT_DNI_MISMATCH', 400, false, [
+        { field: 'holderCuit', message: 'El CUIT ingresado no corresponde al DNI del titular de la cuenta' },
+      ]),
+    );
+    renderPage();
+    await screen.findByTestId('bank-account-form');
+
+    await fillAndSubmit(user, '20-12345678-6'); // CUIT válido, pero de otro DNI
+
+    const cuitField = screen.getByLabelText(/CUIT del titular/);
+    // El mensaje aparece en la alerta y también bajo el campo CUIT.
+    expect(await screen.findAllByText('El CUIT ingresado no corresponde al DNI del titular de la cuenta')).toHaveLength(2);
+    expect(cuitField).toHaveAttribute('aria-invalid', 'true');
+    expect(cuitField).toHaveAccessibleDescription('El CUIT ingresado no corresponde al DNI del titular de la cuenta');
+    expect(screen.queryByTestId('bank-account-saved')).not.toBeInTheDocument();
+  });
+
+  it('sin DNI registrado informa que hay que cargarlo en el perfil y conserva el formulario', async () => {
+    const user = userEvent.setup();
+    mockedGet.mockResolvedValueOnce(null);
+    mockedUpdate.mockRejectedValueOnce(
+      new BankAccountApiError(
+        'Registrá tu DNI en tu perfil antes de vincular una cuenta bancaria.',
+        'PROFESSIONAL_DNI_REQUIRED',
+        409,
+      ),
+    );
+    renderPage();
+    await screen.findByTestId('bank-account-form');
+
+    await fillAndSubmit(user);
+
+    expect(await screen.findByTestId('bank-account-save-error')).toHaveTextContent(
+      'Registrá tu DNI en tu perfil antes de vincular una cuenta bancaria.',
+    );
+    expect(screen.getByTestId('bank-account-form')).toBeInTheDocument();
+  });
+
   it('un error sin campos (red o servidor) se muestra como alerta y conserva el formulario', async () => {
     const user = userEvent.setup();
     mockedGet.mockResolvedValueOnce(null);

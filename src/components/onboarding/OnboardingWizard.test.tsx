@@ -516,6 +516,48 @@ describe('OnboardingWizard - paso de cuenta bancaria (profesional)', () => {
   });
 });
 
+describe('OnboardingWizard - CUIT que no corresponde al DNI (profesional)', () => {
+  it('muestra el error del backend bajo el campo CUIT del paso de cuenta bancaria', async () => {
+    const user = userEvent.setup();
+    render(
+      <OnboardingWizard
+        role="PROFESSIONAL"
+        bankAccount={null}
+        bankAccountSaveErrorFields={[
+          { field: 'holderCuit', message: 'El CUIT ingresado no corresponde al DNI del titular de la cuenta' },
+        ]}
+        profile={{
+          fullName: 'Mariano Rodríguez',
+          phone: null,
+          photoUrl: '/uploads/foto-mariano.jpg',
+          visitCost: 15000,
+          tradeNames: ['Electricidad'],
+          tradeCodes: ['electricidad'],
+        }}
+        isLoadingProfile={false}
+        loadError={null}
+        onRetryProfile={vi.fn()}
+        tradesState={PROFESSIONAL_TRADES}
+        isSubmitting={false}
+        submitError={null}
+        onSubmit={vi.fn(async () => false)}
+        onFinished={vi.fn()}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: /Acepto y continuar/i }));
+    for (let i = 0; i < 4; i += 1) {
+      await user.click(screen.getByRole('button', { name: /Continuar/i }));
+    }
+
+    const cuitField = screen.getByLabelText(/CUIT del titular/);
+    expect(cuitField).toHaveAccessibleDescription(
+      'El CUIT ingresado no corresponde al DNI del titular de la cuenta',
+    );
+    expect(cuitField).toHaveAttribute('aria-invalid', 'true');
+  });
+});
+
 describe('OnboardingWizard - paso de zona de cobertura (profesional)', () => {
   beforeEach(() => {
     Object.defineProperty(URL, 'createObjectURL', {

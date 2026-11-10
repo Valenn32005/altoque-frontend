@@ -30,6 +30,8 @@ export interface SaveBankAccountResponse extends ProfessionalBankAccount {
 
 export type BankAccountErrorCode =
   | 'INVALID_CUIT_FORMAT'
+  | 'CUIT_DNI_MISMATCH'
+  | 'PROFESSIONAL_DNI_REQUIRED'
   | 'INVALID_BANK_ACCOUNT_FORMAT'
   | 'VALIDATION_ERROR'
   | 'PROFESSIONAL_PROFILE_NOT_FOUND'
@@ -70,6 +72,8 @@ export class BankAccountApiError extends Error {
 /** Mensajes en español rioplatense para cada código de error de la cuenta bancaria. */
 export const BANK_ACCOUNT_ERROR_MESSAGES: Readonly<Record<BankAccountErrorCode, string>> = {
   INVALID_CUIT_FORMAT: 'El CUIT ingresado no es válido.',
+  CUIT_DNI_MISMATCH: 'El CUIT ingresado no corresponde al DNI del titular de la cuenta',
+  PROFESSIONAL_DNI_REQUIRED: 'Registrá tu DNI en tu perfil antes de vincular una cuenta bancaria.',
   INVALID_BANK_ACCOUNT_FORMAT: 'El CBU o alias ingresado no tiene un formato válido.',
   VALIDATION_ERROR: 'Revisá los datos ingresados e intentá nuevamente.',
   PROFESSIONAL_PROFILE_NOT_FOUND:

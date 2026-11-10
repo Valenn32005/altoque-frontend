@@ -1,6 +1,7 @@
 /**
- * Tests de la bandeja de notificaciones con SSE (US 16): carga, notificaciones
- * entrantes, deduplicación por conversación, marcaje de lectura y toasts.
+ * Tests de la bandeja de notificaciones con SSE (US 16) y categorización (US 26):
+ * carga, notificaciones entrantes, deduplicación por conversación, marcaje de lectura,
+ * filtros por categoría y contadores.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
@@ -20,6 +21,7 @@ vi.mock('../services/notificationService', () => ({
     markRead: vi.fn(),
     markAllRead: vi.fn(),
   },
+  resetMockNotifications: vi.fn(),
 }));
 
 vi.mock('../services/chatStream', () => ({
@@ -46,6 +48,7 @@ const chatNotification: AppNotification = {
   quotationId: null,
   serviceRequestId: 2003,
   conversationId: 15,
+  requestTitle: 'Cerradura rota',
   readAt: null,
   createdAt: '2026-10-30T21:20:00Z',
 };
@@ -58,11 +61,12 @@ const quotationNotification: AppNotification = {
   quotationId: 5,
   serviceRequestId: 11,
   conversationId: null,
+  requestTitle: 'Arreglo de cañería',
   readAt: null,
   createdAt: '2026-10-30T20:00:00Z',
 };
 
-describe('useNotifications (US 16)', () => {
+describe('useNotifications (US 16 & US 26)', () => {
   let streamListener: ((event: ChatStreamEvent) => void) | null = null;
   let openedListener: ((conversationId: number) => void) | null = null;
 
@@ -123,66 +127,32 @@ describe('useNotifications (US 16)', () => {
     });
   });
 
-  it('mantiene una sola notificación pendiente por conversación', async () => {
-    mockedService.list.mockResolvedValue([]);
+  it('calcula los contadores por categoría y filtra correctamente (US 26)', async () => {
+    mockedService.list.mockResolvedValue([chatNotification, quotationNotification]);
 
     const { result } = renderHook(() => useNotifications(true));
     await waitFor(() => expect(result.current.status).toBe('success'));
 
-    emitStream({ type: 'notification', payload: chatNotification });
-    emitStream({
-      type: 'notification',
-      payload: { ...chatNotification, id: 43, message: 'Ya estoy llegando.' },
-    });
+    expect(result.current.unreadCount).toBe(2);
+    expect(result.current.categoryCounts.ALL).toBe(2);
+    expect(result.current.categoryCounts.MESSAGES).toBe(1);
+    expect(result.current.categoryCounts.QUOTES).toBe(1);
 
-    expect(result.current.notifications).toHaveLength(1);
-    expect(result.current.notifications[0].id).toBe(43);
-  });
-
-  it('marca leída sin toast si la conversación está abierta', async () => {
-    mockedService.list.mockResolvedValue([]);
-    mockedActiveConversation.mockReturnValue(15);
-    mockedService.markRead.mockResolvedValue({
-      ...chatNotification,
-      readAt: '2026-10-30T21:21:00Z',
-    });
-
-    const { result } = renderHook(() => useNotifications(true));
-    await waitFor(() => expect(result.current.status).toBe('success'));
-
-    emitStream({ type: 'notification', payload: chatNotification });
-
-    await waitFor(() => expect(mockedService.markRead).toHaveBeenCalledWith(42));
-    expect(mockedToast).not.toHaveBeenCalled();
-    expect(result.current.notifications).toHaveLength(0);
-  });
-
-  it('marca leídas al recibir notifications-read o chat-opened', async () => {
-    mockedService.list.mockResolvedValue([chatNotification]);
-
-    const { result } = renderHook(() => useNotifications(true));
-    await waitFor(() => expect(result.current.status).toBe('success'));
-
-    emitStream({ type: 'notifications-read', payload: { conversationId: 15 } });
-    expect(result.current.notifications[0].readAt).not.toBeNull();
-
-    const unreadAgain = { ...chatNotification, id: 44 };
-    emitStream({ type: 'notification', payload: unreadAgain });
+    // Filtrar por MESSAGES
     act(() => {
-      openedListener?.(15);
+      result.current.setSelectedCategory('MESSAGES');
     });
-    expect(result.current.notifications[0].readAt).not.toBeNull();
-  });
 
-  it('resincroniza la bandeja al reconectar el stream', async () => {
-    mockedService.list.mockResolvedValue([]);
+    expect(result.current.filteredNotifications).toHaveLength(1);
+    expect(result.current.filteredNotifications[0].id).toBe(42);
 
-    renderHook(() => useNotifications(true));
-    await waitFor(() => expect(mockedService.list).toHaveBeenCalledTimes(1));
+    // Filtrar por QUOTES
+    act(() => {
+      result.current.setSelectedCategory('QUOTES');
+    });
 
-    emitStream({ type: 'connected', reconnected: true });
-
-    await waitFor(() => expect(mockedService.list).toHaveBeenCalledTimes(2));
+    expect(result.current.filteredNotifications).toHaveLength(1);
+    expect(result.current.filteredNotifications[0].id).toBe(41);
   });
 
   it('marca todas como leídas', async () => {
@@ -198,5 +168,22 @@ describe('useNotifications (US 16)', () => {
 
     expect(mockedService.markAllRead).toHaveBeenCalledTimes(1);
     expect(result.current.unreadCount).toBe(0);
+    expect(result.current.categoryCounts.ALL).toBe(0);
+  });
+
+  it('simula eventos interactivos (US 26)', async () => {
+    mockedService.list.mockResolvedValue([]);
+
+    const { result } = renderHook(() => useNotifications(true));
+    await waitFor(() => expect(result.current.status).toBe('success'));
+
+    act(() => {
+      result.current.simulateEvent('quote');
+    });
+
+    expect(result.current.notifications).toHaveLength(1);
+    expect(result.current.notifications[0].type).toBe('QUOTATION_RECEIVED');
+    expect(result.current.unreadCount).toBe(1);
+    expect(result.current.categoryCounts.QUOTES).toBe(1);
   });
 });

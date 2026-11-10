@@ -1,6 +1,7 @@
 /**
- * Campana de notificaciones in-app (US 9): badge de no leídas, dropdown con
- * la bandeja reciente y marcaje de lectura (individual o total).
+ * Campana de notificaciones in-app (US 9, US 16, US 26): badge de no leídas,
+ * panel flotante tipo popover con diseño fiel a docs/ui-reference/Us-26.png,
+ * filtrado por categorías, marcaje de lectura y acceso a historial.
  */
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -10,18 +11,16 @@ import { notificationTheme } from '../../utils/notificationTheme';
 import { useAuth } from '../../hooks/useAuth';
 import { useNotifications } from '../../hooks/useNotifications';
 import type { AppNotification } from '../../types/notification';
-
-const dateFormatter = new Intl.DateTimeFormat('es-AR', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-});
+import { NotificationPopover } from './NotificationPopover';
 
 export function NotificationBell() {
   const {
     status,
-    notifications,
+    filteredNotifications,
     unreadCount,
-    error,
+    selectedCategory,
+    setSelectedCategory,
+    categoryCounts,
     markRead,
     markAllRead,
     refresh,
@@ -71,6 +70,11 @@ export function NotificationBell() {
     if (destination) {
       navigate(destination);
     }
+  };
+
+  const handleNavigateToHistory = () => {
+    setIsOpen(false);
+    navigate(NOTIFICATIONS_PATH);
   };
 
   return (

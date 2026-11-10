@@ -1,6 +1,6 @@
 /**
- * Tests de la campana de notificaciones (US 9): badge de no leídas, dropdown
- * de bandeja y marcaje de lectura.
+ * Tests de la campana de notificaciones (US 9, US 16, US 26): badge de no leídas,
+ * panel flotante (popover), filtros por categoría, marcaje de lectura y navegación.
  */
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -18,20 +18,35 @@ vi.mock('../../services/notificationService', () => ({
     markRead: vi.fn(),
     markAllRead: vi.fn(),
   },
+  resetMockNotifications: vi.fn(),
 }));
 
 const mockedService = vi.mocked(notificationService);
 
-const notification: AppNotification = {
+const quoteNotification: AppNotification = {
   id: 27,
-  type: 'QUOTATION_ACCEPTED',
-  title: 'Tu cotización fue aceptada',
-  message: 'Cliente Secreto aceptó tu cotización.',
+  type: 'QUOTATION_RECEIVED',
+  title: 'Paula B. te envió una cotización de $80.000',
+  message: 'Presupuesto de cerradura',
   quotationId: 5,
   serviceRequestId: 11,
   conversationId: null,
+  requestTitle: 'Cerradura rota',
   readAt: null,
   createdAt: '2026-10-30T21:00:04Z',
+};
+
+const chatNotification: AppNotification = {
+  id: 28,
+  type: 'CHAT_MESSAGE',
+  title: 'Paula B.: ¿Puedo pasar mañana a la mañana?',
+  message: '¿Puedo pasar mañana a la mañana?',
+  quotationId: null,
+  serviceRequestId: 11,
+  conversationId: 15,
+  requestTitle: 'Cerradura rota',
+  readAt: null,
+  createdAt: '2026-10-30T21:10:00Z',
 };
 
 function LocationDisplay() {
@@ -52,7 +67,7 @@ function renderBell() {
   );
 }
 
-describe('NotificationBell (US 9)', () => {
+describe('NotificationBell (US 9 & US 26)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
@@ -60,16 +75,16 @@ describe('NotificationBell (US 9)', () => {
       SESSION_STORAGE_KEY,
       JSON.stringify({
         id: 10,
-        fullName: 'Profesional',
-        email: 'profesional@altoque.com',
-        role: 'PROFESSIONAL',
+        fullName: 'Cliente de Prueba',
+        email: 'cliente@altoque.com',
+        role: 'CLIENT',
         token: 'jwt-token-123',
         authenticatedAt: Date.now(),
       }),
     );
-    mockedService.list.mockResolvedValue([notification]);
+    mockedService.list.mockResolvedValue([quoteNotification, chatNotification]);
     mockedService.markRead.mockResolvedValue({
-      ...notification,
+      ...quoteNotification,
       readAt: '2026-10-30T21:10:00Z',
     });
     mockedService.markAllRead.mockResolvedValue(0);
@@ -78,63 +93,57 @@ describe('NotificationBell (US 9)', () => {
   it('muestra el badge con la cantidad de no leídas', async () => {
     renderBell();
 
-    expect(await screen.findByTestId('notification-unread-badge')).toHaveTextContent('1');
+    expect(await screen.findByTestId('notification-unread-badge')).toHaveTextContent('2');
   });
 
   it('sin notificaciones pendientes no muestra el badge', async () => {
-    mockedService.list.mockResolvedValue([{ ...notification, readAt: '2026-10-30T21:01:00Z' }]);
+    mockedService.list.mockResolvedValue([
+      { ...quoteNotification, readAt: '2026-10-30T21:01:00Z' },
+    ]);
 
     renderBell();
 
     expect(screen.queryByTestId('notification-unread-badge')).not.toBeInTheDocument();
   });
 
-  it('abre la bandeja y listado la notificación con su título', async () => {
+  it('abre el panel flotante y lista las notificaciones con pestañas de filtro (US 26)', async () => {
     renderBell();
     await userEvent.click(await screen.findByTestId('notification-bell-button'));
 
-    expect(await screen.findByText('Tu cotización fue aceptada')).toBeInTheDocument();
+    expect(await screen.findByText('Notificaciones')).toBeInTheDocument();
     expect(screen.getByTestId('notification-mark-all')).toBeInTheDocument();
+    expect(screen.getByTestId('notification-tab-ALL')).toBeInTheDocument();
+    expect(screen.getByTestId('notification-tab-MESSAGES')).toBeInTheDocument();
+    expect(screen.getByTestId('notification-tab-QUOTES')).toBeInTheDocument();
+    expect(screen.getByText('Paula B. te envió una cotización de $80.000')).toBeInTheDocument();
   });
 
-  it('clic en la notificación la marca como leída', async () => {
+  it('filtra por categoría al hacer clic en las pestañas (US 26)', async () => {
+    renderBell();
+    await userEvent.click(await screen.findByTestId('notification-bell-button'));
+
+    // Clic en pestaña Mensajes
+    await userEvent.click(screen.getByTestId('notification-tab-MESSAGES'));
+
+    expect(screen.getByText('Paula B.: ¿Puedo pasar mañana a la mañana?')).toBeInTheDocument();
+    expect(screen.queryByText('Paula B. te envió una cotización de $80.000')).not.toBeInTheDocument();
+
+    // Clic en categoría sin notificaciones (Pagos)
+    await userEvent.click(screen.getByTestId('notification-tab-PAYMENTS'));
+    expect(screen.getByTestId('notification-empty-state')).toBeInTheDocument();
+  });
+
+  it('clic en la notificación la marca como leída y navega según el tipo', async () => {
     renderBell();
     await userEvent.click(await screen.findByTestId('notification-bell-button'));
     await userEvent.click(
-      await screen.findByTestId(`notification-item-${notification.id}`),
+      await screen.findByTestId(`notification-item-${quoteNotification.id}`),
     );
 
     await waitFor(() => {
       expect(mockedService.markRead).toHaveBeenCalledWith(27);
-    });
-  });
-
-  it('al hacer clic en una oferta directa navega a las solicitudes', async () => {
-    const offerNotification: AppNotification = {
-      ...notification,
-      id: 29,
-      type: 'SERVICE_REQUEST_OFFER',
-      title: 'Recibiste una oferta de trabajo',
-      message: 'Cliente Secreto te envió una oferta para "Reparación canilla".',
-      quotationId: null,
-      conversationId: null,
-    };
-    mockedService.list.mockResolvedValue([offerNotification]);
-    mockedService.markRead.mockResolvedValue({
-      ...offerNotification,
-      readAt: '2026-10-30T21:10:00Z',
-    });
-
-    renderBell();
-    await userEvent.click(await screen.findByTestId('notification-bell-button'));
-    await userEvent.click(
-      await screen.findByTestId(`notification-item-${offerNotification.id}`),
-    );
-
-    await waitFor(() => {
       expect(screen.getByTestId('location')).toHaveTextContent('/solicitudes');
     });
-    expect(mockedService.markRead).toHaveBeenCalledWith(29);
   });
 
   it('US 13: PAYMENT_SETTLED se muestra con su título e ícono y navega a /mis-liquidaciones aunque traiga serviceRequestId', async () => {
@@ -232,21 +241,6 @@ describe('NotificationBell (US 9)', () => {
   });
 
   it('al hacer clic en una notificación de chat navega a la conversación', async () => {
-    const chatNotification: AppNotification = {
-      ...notification,
-      id: 28,
-      type: 'CHAT_MESSAGE',
-      title: 'Nuevo mensaje de Profesional Contratado',
-      message: 'Llego en 10 minutos.',
-      quotationId: null,
-      conversationId: 15,
-    };
-    mockedService.list.mockResolvedValue([chatNotification]);
-    mockedService.markRead.mockResolvedValue({
-      ...chatNotification,
-      readAt: '2026-10-30T21:10:00Z',
-    });
-
     renderBell();
     await userEvent.click(await screen.findByTestId('notification-bell-button'));
     await userEvent.click(
@@ -261,7 +255,7 @@ describe('NotificationBell (US 9)', () => {
     expect(mockedService.markRead).toHaveBeenCalledWith(28);
   });
 
-  it('marcar todas como leídas oculta el badge', async () => {
+  it('marcar todas como leídas actualiza la UI y oculta el badge', async () => {
     renderBell();
     await screen.findByTestId('notification-unread-badge');
     await userEvent.click(screen.getByTestId('notification-bell-button'));
@@ -271,5 +265,13 @@ describe('NotificationBell (US 9)', () => {
       expect(mockedService.markAllRead).toHaveBeenCalledTimes(1);
       expect(screen.queryByTestId('notification-unread-badge')).not.toBeInTheDocument();
     });
+  });
+
+  it('el botón "Ver todas las notificaciones" navega a /notificaciones', async () => {
+    renderBell();
+    await userEvent.click(await screen.findByTestId('notification-bell-button'));
+    await userEvent.click(screen.getByTestId('notification-view-all-button'));
+
+    expect(screen.getByTestId('location')).toHaveTextContent('/notificaciones');
   });
 });

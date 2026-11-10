@@ -11,6 +11,9 @@ import {
 } from '../../services/chatStream';
 import { useChatStreamStatus } from '../../hooks/useChatStreamStatus';
 import {
+  CLIENT_PAYMENTS_PATH,
+  PROFESSIONAL_BANK_ACCOUNT_PATH,
+  PROFESSIONAL_SETTLEMENTS_PATH,
   PROFESSIONAL_SOLICITUDES_PATH,
   TERMS_AND_CONDITIONS_PATH,
 } from '../../constants/routes';
@@ -147,6 +150,22 @@ describe('DashboardLayout — navegación de solicitudes por rol (US 4A)', () =>
       'href',
       TERMS_AND_CONDITIONS_PATH,
     );
+  });
+
+  it('el pie de página va dentro del área que scrollea, después del contenido (no queda fijo sobre el formulario)', () => {
+    renderLayout();
+
+    const scrollArea = screen.getByTestId('dashboard-scroll-area');
+    const main = screen.getByRole('main');
+    const footer = screen.getByRole('contentinfo');
+
+    expect(scrollArea.className).toMatch(/overflow-y-auto/);
+    expect(scrollArea).toContainElement(main);
+    expect(scrollArea).toContainElement(footer);
+    expect(main.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // El contenido ocupa el espacio disponible: el pie queda abajo y no scrollea por separado.
+    expect(main.className).toMatch(/flex-1/);
+    expect(main.className).not.toMatch(/overflow/);
   });
 
   it('muestra la foto correspondiente al rol activo', () => {
@@ -456,3 +475,88 @@ describe('DashboardLayout — chat interno (US 16)', () => {
     expect(screen.getByTestId('chat-stream-status')).toBeInTheDocument();
   });
 });
+
+describe('DashboardLayout — accesos de pagos por rol activo (US 13)', () => {
+  function setSession(role: SessionRole, roles?: readonly SessionRole[]) {
+    mockAuthService.getStoredSession.mockReturnValue({
+      id: role === 'CLIENT' ? 101 : 202,
+      fullName: role === 'CLIENT' ? 'Carlos Gómez' : 'Mariano Profesional',
+      email: 'usuario@altoque.com',
+      role,
+      roles,
+      token: 'jwt-token',
+      profilePhotoUrl: null,
+      authenticatedAt: Date.now(),
+    });
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('el cliente ve "Mis pagos" en la sidebar y en el menú de usuario, y no ve los accesos del profesional', async () => {
+    setSession('CLIENT');
+    renderLayout();
+
+    expect(screen.getByRole('link', { name: 'Mis pagos' })).toHaveAttribute('href', CLIENT_PAYMENTS_PATH);
+    expect(screen.queryByRole('link', { name: 'Mis liquidaciones' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Mi cuenta bancaria' })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Menú de Carlos Gómez' }));
+
+    expect(screen.getByRole('menuitem', { name: 'Mis pagos' })).toHaveAttribute('href', CLIENT_PAYMENTS_PATH);
+    expect(screen.queryByRole('menuitem', { name: 'Mis liquidaciones' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: 'Mi cuenta bancaria' })).not.toBeInTheDocument();
+  });
+
+  it('el profesional ve "Mis liquidaciones" y "Mi cuenta bancaria" en la sidebar y en el menú, y no ve "Mis pagos"', async () => {
+    setSession('PROFESSIONAL');
+    renderLayout();
+
+    expect(screen.getByRole('link', { name: 'Mis liquidaciones' })).toHaveAttribute('href', PROFESSIONAL_SETTLEMENTS_PATH);
+    expect(screen.getByRole('link', { name: 'Mi cuenta bancaria' })).toHaveAttribute('href', PROFESSIONAL_BANK_ACCOUNT_PATH);
+    expect(screen.queryByRole('link', { name: 'Mis pagos' })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Menú de Mariano Profesional' }));
+
+    expect(screen.getByRole('menuitem', { name: 'Mis liquidaciones' })).toHaveAttribute('href', PROFESSIONAL_SETTLEMENTS_PATH);
+    expect(screen.getByRole('menuitem', { name: 'Mi cuenta bancaria' })).toHaveAttribute('href', PROFESSIONAL_BANK_ACCOUNT_PATH);
+    expect(screen.queryByRole('menuitem', { name: 'Mis pagos' })).not.toBeInTheDocument();
+  });
+
+  it('un usuario con doble rol ve los accesos del rol que tiene activo', () => {
+    setSession('CLIENT', ['CLIENT', 'PROFESSIONAL']);
+    const client = renderLayout();
+    expect(screen.getByRole('link', { name: 'Mis pagos' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Mis liquidaciones' })).not.toBeInTheDocument();
+    client.unmount();
+
+    setSession('PROFESSIONAL', ['CLIENT', 'PROFESSIONAL']);
+    renderLayout();
+    expect(screen.getByRole('link', { name: 'Mis liquidaciones' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Mis pagos' })).not.toBeInTheDocument();
+  });
+
+  it('marca como activo el acceso de la ruta actual con el color de su rol (verde cliente, azul profesional)', () => {
+    setSession('CLIENT');
+    const client = renderLayout(<p>Contenido</p>, '/mis-pagos/101');
+    const paymentsLink = screen.getByRole('link', { name: 'Mis pagos' });
+    expect(paymentsLink.className).toMatch(/bg-white/);
+    expect(paymentsLink.className).toMatch(/text-brand-green/);
+    expect(paymentsLink.className).not.toMatch(/text-brand-blue/);
+    client.unmount();
+
+    setSession('PROFESSIONAL');
+    const professional = renderLayout(<p>Contenido</p>, PROFESSIONAL_SETTLEMENTS_PATH);
+    const settlementsLink = screen.getByRole('link', { name: 'Mis liquidaciones' });
+    expect(settlementsLink.className).toMatch(/text-brand-blue/);
+    expect(settlementsLink.className).not.toMatch(/text-brand-green/);
+    expect(screen.getByRole('link', { name: 'Mi cuenta bancaria' }).className).not.toMatch(/bg-white shadow-sm/);
+    professional.unmount();
+
+    renderLayout(<p>Contenido</p>, PROFESSIONAL_BANK_ACCOUNT_PATH);
+    expect(screen.getByRole('link', { name: 'Mi cuenta bancaria' }).className).toMatch(/text-brand-blue/);
+    expect(screen.getByRole('link', { name: 'Mis liquidaciones' }).className).not.toMatch(/bg-white shadow-sm/);
+  });
+});
+

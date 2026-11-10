@@ -2,12 +2,9 @@ import { useCallback, useMemo, useState } from 'react';
 import { useMyClientProfile } from '../../hooks/useMyClientProfile';
 import { useMyProfessionalProfile } from '../../hooks/useMyProfessionalProfile';
 import { useTradesCatalog } from '../../hooks/useTradesCatalog';
+import { useProfessionalBankAccount } from '../../hooks/useProfessionalBankAccount';
 import { onboardingService } from '../../services/onboardingService';
-import type {
-  OnboardingProfileSummary,
-  OnboardingRole,
-  OnboardingSubmission,
-} from '../../types/onboarding';
+import type { OnboardingProfileSummary, OnboardingRole, OnboardingSubmission } from '../../types/onboarding';
 import { OnboardingWizard } from './OnboardingWizard';
 
 export interface OnboardingFlowProps {
@@ -24,7 +21,7 @@ function getErrorMessage(error: unknown): string {
 }
 
 function buildClientSummary(
-  profile: ReturnType<typeof useMyClientProfile>['profile'],
+  profile: ReturnType<typeof useMyClientProfile>['profile']
 ): OnboardingProfileSummary | null {
   if (!profile) {
     return null;
@@ -39,7 +36,7 @@ function buildClientSummary(
 }
 
 function buildProfessionalSummary(
-  profile: ReturnType<typeof useMyProfessionalProfile>['profile'],
+  profile: ReturnType<typeof useMyProfessionalProfile>['profile']
 ): OnboardingProfileSummary | null {
   if (!profile) {
     return null;
@@ -57,14 +54,7 @@ function buildProfessionalSummary(
 }
 
 function ClientOnboardingFlow({ onFinished }: Pick<OnboardingFlowProps, 'onFinished'>) {
-  const {
-    profile,
-    isFetching,
-    errorMessage,
-    updateProfile,
-    uploadPhoto,
-    refetch,
-  } = useMyClientProfile();
+  const { profile, isFetching, errorMessage, updateProfile, uploadPhoto, refetch } = useMyClientProfile();
   const [isFinalizing, setIsFinalizing] = useState(false);
   const [finalizeError, setFinalizeError] = useState<string | null>(null);
 
@@ -104,7 +94,7 @@ function ClientOnboardingFlow({ onFinished }: Pick<OnboardingFlowProps, 'onFinis
         setIsFinalizing(false);
       }
     },
-    [isFinalizing, updateProfile, uploadPhoto],
+    [isFinalizing, updateProfile, uploadPhoto]
   );
 
   return (
@@ -114,7 +104,12 @@ function ClientOnboardingFlow({ onFinished }: Pick<OnboardingFlowProps, 'onFinis
       isLoadingProfile={isFetching && !profile}
       loadError={!profile ? errorMessage : null}
       onRetryProfile={() => void refetch()}
-      tradesState={{ trades: [], status: 'success', error: null, reload: () => undefined }}
+      tradesState={{
+        trades: [],
+        status: 'success',
+        error: null,
+        reload: () => undefined,
+      }}
       isSubmitting={isFinalizing}
       submitError={summary ? (finalizeError ?? errorMessage) : finalizeError}
       onSubmit={handleSubmit}
@@ -124,20 +119,9 @@ function ClientOnboardingFlow({ onFinished }: Pick<OnboardingFlowProps, 'onFinis
 }
 
 function ProfessionalOnboardingFlow({ onFinished }: Pick<OnboardingFlowProps, 'onFinished'>) {
-  const {
-    profile,
-    isFetching,
-    errorMessage,
-    updateProfile,
-    uploadPhoto,
-    refetch,
-  } = useMyProfessionalProfile();
-  const {
-    trades,
-    status: tradesStatus,
-    error: tradesError,
-    reload: reloadTrades,
-  } = useTradesCatalog();
+  const { profile, isFetching, errorMessage, updateProfile, uploadPhoto, refetch } = useMyProfessionalProfile();
+  const { trades, status: tradesStatus, error: tradesError, reload: reloadTrades } = useTradesCatalog();
+  const bankAccountState = useProfessionalBankAccount();
   const [isFinalizing, setIsFinalizing] = useState(false);
   const [finalizeError, setFinalizeError] = useState<string | null>(null);
 
@@ -155,6 +139,7 @@ function ProfessionalOnboardingFlow({ onFinished }: Pick<OnboardingFlowProps, 'o
         const profileUpdated = await updateProfile({
           full_name: values.fullName,
           phone: values.phone.length > 0 ? values.phone : null,
+          ...(values.visitCost !== null ? { visit_cost: values.visitCost } : {}),
           // Si el usuario no tocó la selección, se omite `trades` y el backend
           // conserva los oficios definidos durante el registro.
           ...(values.tradeCodes !== null ? { trades: values.tradeCodes } : {}),
@@ -178,6 +163,17 @@ function ProfessionalOnboardingFlow({ onFinished }: Pick<OnboardingFlowProps, 'o
           }
         }
 
+        if (values.bankAccount !== null) {
+          const bankAccountSaved = await bankAccountState.save(values.bankAccount);
+          if (bankAccountSaved === null) {
+            setFinalizeError(
+              bankAccountState.saveError?.message ??
+                'No pudimos guardar tu cuenta bancaria. Revisá los datos e intentá nuevamente.'
+            );
+            return false;
+          }
+        }
+
         await onboardingService.completeOnboarding();
         return true;
       } catch (error) {
@@ -187,7 +183,7 @@ function ProfessionalOnboardingFlow({ onFinished }: Pick<OnboardingFlowProps, 'o
         setIsFinalizing(false);
       }
     },
-    [isFinalizing, updateProfile, uploadPhoto],
+    [isFinalizing, updateProfile, uploadPhoto, bankAccountState.save, bankAccountState.saveError]
   );
 
   return (
@@ -207,6 +203,11 @@ function ProfessionalOnboardingFlow({ onFinished }: Pick<OnboardingFlowProps, 'o
       submitError={summary ? (finalizeError ?? errorMessage) : finalizeError}
       onSubmit={handleSubmit}
       onFinished={onFinished}
+      bankAccount={bankAccountState.account}
+      bankAccountLoadStatus={bankAccountState.loadStatus}
+      bankAccountLoadError={bankAccountState.loadError?.message ?? null}
+      bankAccountSaveErrorFields={bankAccountState.saveError?.fields}
+      onRetryBankAccount={bankAccountState.reload}
     />
   );
 }

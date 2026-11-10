@@ -10,7 +10,9 @@ export type ServiceRequestStatus =
   | 'IN_QUOTATION'
   | 'HIRED'
   | 'COMPLETED'
-  | 'CANCELLED';
+  | 'CANCELLED'
+  /** US 13: servicio finalizado y liquidado; no admite editar ni cancelar. */
+  | 'CLOSED';
 
 export interface ServiceRequestPhoto {
   readonly id: string;
@@ -64,6 +66,11 @@ export interface ServiceRequest {
   readonly claimInitiatedAt?: string | null;
   /** US 12: motivo u observaciones preliminares del reclamo tentativo. */
   readonly claimReason?: string | null;
+  /**
+   * US 13: identificador del pago asociado (solo en el detalle del cliente).
+   * null/ausente si la solicitud no tiene pago (anterior a la US 13 o sin contratar).
+   */
+  readonly paymentId?: number | null;
 }
 
 /** US 4B: franjas horarias predefinidas (paridad con el backend). */

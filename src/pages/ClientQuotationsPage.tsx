@@ -1,5 +1,7 @@
 /**
  * Cotizaciones recibidos por el Cliente para una solicitud (US 19C, US 9, US 08).
+ * US 13: "Contratar" navega a la página de pago (`ClientCheckoutPage`); al volver con el
+ * pago aprobado se muestra el banner con el comprobante, el chat y el detalle del pago.
  *
  * <p>Alineado fielmente con las referencias visuales docs/ui-reference/:
  * - 8.0: Resumen de solicitud con badge de cotizaciones y listado de propuestas recibidas.
@@ -7,21 +9,20 @@
  * - 8.3: Estado vacío con icono Hourglass cuando no hay cotizaciones.</p>
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, MessageCircle, MessageSquareOff } from 'lucide-react';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { ActiveWorkDialog } from '../components/quotations/ActiveWorkDialog';
-import { AcceptQuotationDialog } from '../components/solicitudes/AcceptQuotationDialog';
 import { ClientQuotationCard } from '../components/solicitudes/ClientQuotationCard';
 import { ClientQuotationsEmptyState } from '../components/solicitudes/ClientQuotationsEmptyState';
 import { ClientQuotationSortFilter } from '../components/solicitudes/ClientQuotationSortFilter';
 import { SolicitudSummaryHeader } from '../components/solicitudes/SolicitudSummaryHeader';
-import { useAcceptQuotation } from '../hooks/useAcceptQuotation';
 import { useClientQuotations } from '../hooks/useClientQuotations';
 import { useSolicitudDetail } from '../hooks/useSolicitudDetail';
+import { isAcceptAndPayResponse, type AcceptAndPayResponse } from '../types/payment';
 import type { QuotationSummary } from '../types/quotation';
 import { parseSolicitudRouteId } from '../utils/solicitudFormat';
-import { CHAT_PATH } from '../constants/routes';
+import { CHAT_PATH, clientCheckoutPath, clientPaymentDetailPath } from '../constants/routes';
 import { MIS_SOLICITUDES_PATH } from './MisSolicitudesPage';
 
 /** La contratación solo se permite con la solicitud aún activa. */
@@ -45,15 +46,17 @@ export function ClientQuotationsPage() {
   } = useClientQuotations(requestId);
 
   const { solicitud: detailSolicitud } = useSolicitudDetail(requestId ?? 0);
-  const { status: acceptStatus, accept, reset, error: acceptError } = useAcceptQuotation();
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  /** Cotización con la confirmación final abierta. */
-  const [pendingQuotation, setPendingQuotation] =
-    useState<QuotationSummary | null>(null);
-  /** Conversación habilitada por la última contratación confirmada. */
-  const [hiredConversationId, setHiredConversationId] = useState<number | null>(
-    null,
-  );
+  /**
+   * Pago aprobado por la página de pago, recibido en el estado de navegación (nunca en la
+   * URL): habilita el banner con comprobante y chat. Se valida su forma antes de usarlo.
+   */
+  const [hiredPayment] = useState<AcceptAndPayResponse | null>(() => {
+    const state = location.state as { hiredPayment?: unknown } | null;
+    return isAcceptAndPayResponse(state?.hiredPayment) ? state.hiredPayment : null;
+  });
 
   const requestStatus =
     headerFromQuotations?.status ?? detailSolicitud?.status ?? null;
@@ -110,35 +113,16 @@ export function ClientQuotationsPage() {
     return null;
   }, [headerFromQuotations, detailSolicitud, requestId]);
 
-  const handleOpenConfirmation = useCallback(
+  /** "Contratar" lleva a la página de pago de la cotización elegida. */
+  const handleHire = useCallback(
     (quotation: QuotationSummary) => {
-      setPendingQuotation(quotation);
+      if (requestId === null) {
+        return;
+      }
+      navigate(clientCheckoutPath(requestId, quotation.id));
     },
-    [],
+    [navigate, requestId],
   );
-
-  const handleCancelConfirmation = useCallback(() => {
-    setPendingQuotation(null);
-    reset();
-  }, [reset]);
-
-  const handleConfirm = useCallback(async () => {
-    if (requestId === null || pendingQuotation === null) {
-      return;
-    }
-    const result = await accept(requestId, pendingQuotation.id);
-    if (result !== null) {
-      setHiredConversationId(result.conversationId);
-      setPendingQuotation(null);
-      reset();
-      reload();
-    }
-  }, [accept, pendingQuotation, requestId, reload, reset]);
-
-  const remainingQuotations =
-    pendingQuotation !== null
-      ? rawQuotations.filter((q) => q.id !== pendingQuotation.id).length
-      : 0;
 
   const hasAcceptedChat = rawQuotations.some(
     (quotation) =>
@@ -148,25 +132,40 @@ export function ClientQuotationsPage() {
   return (
     <DashboardLayout>
       <div className="mx-auto max-w-4xl space-y-6">
-        {/* Banner de éxito al contratar */}
-        {hiredConversationId !== null && (
+        {/* Banner de éxito al contratar y pagar */}
+        {hiredPayment !== null && (
           <div
             role="status"
             data-testid="hire-success-banner"
             className="rounded-mark border border-green-200 bg-green-50 p-4"
           >
             <p className="text-sm font-semibold text-green-800">
-              ¡Contratación confirmada! La cotización quedó aceptada y las demás pasaron a
-              rechazadas.
+              ¡Contratación confirmada! El pago quedó retenido, la cotización quedó aceptada y las
+              demás pasaron a rechazadas.
             </p>
-            <Link
-              to={`${CHAT_PATH}?conversation=${hiredConversationId}`}
-              data-testid="hire-chat-link"
-              className="mt-2 inline-flex items-center gap-2 rounded-md bg-brand-green px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-green-dark"
-            >
-              <MessageCircle className="h-4 w-4" aria-hidden="true" />
-              Ir al chat
-            </Link>
+            <p className="mt-1 text-sm text-green-800">
+              Comprobante{' '}
+              <span data-testid="hire-receipt-number" className="font-semibold">
+                {hiredPayment.receiptNumber}
+              </span>
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Link
+                to={`${CHAT_PATH}?conversation=${hiredPayment.conversationId}`}
+                data-testid="hire-chat-link"
+                className="inline-flex items-center gap-2 rounded-md bg-brand-green px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-green-dark"
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                Ir al chat
+              </Link>
+              <Link
+                to={clientPaymentDetailPath(hiredPayment.paymentId)}
+                data-testid="hire-receipt-link"
+                className="inline-flex items-center gap-2 rounded-md border border-brand-green px-3 py-1.5 text-sm font-semibold text-brand-green-dark hover:bg-brand-green-tint"
+              >
+                Ver comprobante
+              </Link>
+            </div>
           </div>
         )}
 
@@ -292,12 +291,7 @@ export function ClientQuotationsPage() {
                       <li key={quotation.id}>
                         <ClientQuotationCard
                           quotation={quotation}
-                          onAccept={
-                            canHire && acceptStatus !== 'accepting'
-                              ? handleOpenConfirmation
-                              : undefined
-                          }
-                          isAccepting={acceptStatus === 'accepting'}
+                          onAccept={canHire ? handleHire : undefined}
                         />
                       </li>
                     ))}
@@ -324,23 +318,6 @@ export function ClientQuotationsPage() {
             isOpen={isActiveFallbackOpen}
             serviceRequestId={requestId}
             onClose={() => setIsActiveFallbackOpen(false)}
-          />
-        )}
-
-        {/* Modal de confirmación de contratación (US 9) */}
-        {pendingQuotation !== null && (
-          <AcceptQuotationDialog
-            professionalName={pendingQuotation.professionalName}
-            amount={pendingQuotation.amount}
-            remainingQuotations={remainingQuotations}
-            isSubmitting={acceptStatus === 'accepting'}
-            apiError={
-              acceptError !== null && acceptStatus === 'error'
-                ? acceptError.message
-                : null
-            }
-            onCancel={handleCancelConfirmation}
-            onConfirm={() => void handleConfirm()}
           />
         )}
       </div>

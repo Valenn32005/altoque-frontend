@@ -1,0 +1,50 @@
+/**
+ * Tarjeta visual decorativa del checkout (US 13). Refleja lo que el cliente escribe en
+ * el formulario; no es un dato real ni se envía a ningún lado. Gradiente en verde de
+ * marca (pantalla de cliente, sin azul ni teal).
+ */
+import { formatCardNumber } from '../../utils/cardValidation';
+
+export interface CardVisualProps {
+  /** Solo dígitos del número de tarjeta. */
+  readonly number: string;
+  readonly name: string;
+  /** Vencimiento ya formateado (`MM/AA`). */
+  readonly expiry: string;
+}
+
+const EMPTY_NUMBER = '•••• •••• •••• ••••';
+
+export function CardVisual({ number, name, expiry }: CardVisualProps) {
+  const isEmpty = number.length === 0;
+  return (
+    <div
+      aria-hidden="true"
+      className="flex min-h-[150px] flex-col justify-between rounded-mark bg-gradient-to-br from-brand-green to-brand-green-dark p-5 text-white shadow-sm"
+    >
+      <div className="text-[10px] font-medium uppercase tracking-[0.15em] opacity-75">
+        Tarjeta de crédito/débito
+      </div>
+      <div
+        data-testid="card-visual-number"
+        className={`font-mono text-[22px] font-semibold tracking-[3px] ${isEmpty ? 'opacity-40' : ''}`}
+      >
+        {isEmpty ? EMPTY_NUMBER : formatCardNumber(number)}
+      </div>
+      <div className="flex items-end justify-between">
+        <div>
+          <div className="text-[9px] uppercase tracking-wider opacity-70">Titular</div>
+          <div data-testid="card-visual-name" className="text-[13px] font-bold">
+            {name || 'NOMBRE APELLIDO'}
+          </div>
+        </div>
+        <div className="text-right">
+          <div className="text-[9px] uppercase tracking-wider opacity-70">Vence</div>
+          <div data-testid="card-visual-expiry" className="text-[13px] font-bold">
+            {expiry || 'MM/AA'}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

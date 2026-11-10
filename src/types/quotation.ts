@@ -103,25 +103,12 @@ export interface RecentClientQuotation {
   readonly professionalName: string;
   readonly professionalImageUrl?: string | null;
   readonly amount: number;
+  readonly visitCost?: number | null;
   readonly status: 'SENT' | 'ACCEPTED';
   readonly createdAt: string;
   readonly averageRating?: number | null;
   readonly totalReviews?: number;
   readonly conversationId?: number | null;
-}
-
-/**
- * Resultado de la aceptación de una cotización por el Cliente (US 9).
- * Paridad con `AcceptQuotationResponseDTO` del backend. `conversationId`
- * identifica el chat interno habilitado por la contratación.
- */
-export interface AcceptQuotationResponse {
-  readonly quotationId: number;
-  readonly serviceRequestId: number;
-  readonly serviceRequestStatus: string;
-  readonly conversationId: number;
-  readonly amount: number;
-  readonly acceptedAt: string;
 }
 
 /**
@@ -420,6 +407,9 @@ export function normalizeRecentClientQuotation(
     Number.isFinite(Number(item.conversationId))
       ? Number(item.conversationId)
       : null;
+  const visitCost = item.visitCost !== undefined && item.visitCost !== null && Number.isFinite(Number(item.visitCost))
+    ? Number(item.visitCost)
+    : null;
 
   return {
     id,
@@ -430,6 +420,7 @@ export function normalizeRecentClientQuotation(
     professionalName,
     professionalImageUrl,
     amount,
+    visitCost,
     status,
     createdAt,
     averageRating,
@@ -465,24 +456,6 @@ export function isQuotationResponse(value: unknown): value is QuotationResponse 
     (candidate.distanceKm === null || isFiniteNumber(candidate.distanceKm)) &&
     isQuotationStatus(candidate.status) &&
     typeof candidate.createdAt === 'string'
-  );
-}
-
-export function isAcceptQuotationResponse(
-  value: unknown,
-): value is AcceptQuotationResponse {
-  if (typeof value !== 'object' || value === null) {
-    return false;
-  }
-
-  const candidate = value as Record<string, unknown>;
-  return (
-    isFiniteNumber(candidate.quotationId) &&
-    isFiniteNumber(candidate.serviceRequestId) &&
-    isFiniteNumber(candidate.conversationId) &&
-    typeof candidate.serviceRequestStatus === 'string' &&
-    isFiniteNumber(candidate.amount) &&
-    typeof candidate.acceptedAt === 'string'
   );
 }
 

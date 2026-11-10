@@ -48,6 +48,58 @@ vi.mock('./services/favoritesService', () => ({
   },
 }));
 
+vi.mock('./services/paymentService', () => ({
+  paymentService: {
+    listClientPayments: vi.fn().mockResolvedValue({
+      content: [],
+      page: 0,
+      size: 10,
+      totalElements: 0,
+      totalPages: 0,
+    }),
+    getClientPaymentDetail: vi.fn().mockResolvedValue({
+      id: 101,
+      serviceRequestId: 45,
+      serviceRequestTitle: 'Arreglo eléctrico',
+      quotationId: 12,
+      professionalId: 3,
+      professionalName: 'Carlos',
+      grossAmount: 15000,
+      commissionAmount: 1500,
+      netAmount: 13500,
+      status: 'RETAINED',
+      paymentMethodCode: 'APRO',
+      receiptNumber: 'AT-2026-000101',
+      hasOpenDispute: false,
+      retainedAt: '2026-11-08T13:00:00Z',
+      serviceCompletedAt: null,
+      releaseDueAt: null,
+      creditedAt: null,
+    }),
+    downloadReceiptPdf: vi.fn(),
+    acceptAndPay: vi.fn(),
+  },
+}));
+
+vi.mock('./services/bankAccountService', () => ({
+  bankAccountService: {
+    getBankAccount: vi.fn().mockResolvedValue(null),
+    updateBankAccount: vi.fn(),
+  },
+}));
+
+vi.mock('./services/settlementService', () => ({
+  settlementService: {
+    listSettlements: vi.fn().mockResolvedValue({
+      content: [],
+      page: 0,
+      size: 10,
+      totalElements: 0,
+      totalPages: 0,
+    }),
+  },
+}));
+
 vi.mock('./services/adminService', () => ({
   adminService: {
     getSummary: vi.fn().mockResolvedValue({
@@ -228,6 +280,20 @@ vi.mock('./hooks/useTradesCatalog', () => ({
   useTradesCatalog: vi.fn(),
 }));
 
+vi.mock('./hooks/useClientQuotations', () => ({
+  useClientQuotations: vi.fn(() => ({
+    status: 'loading',
+    quotations: [],
+    rawQuotations: [],
+    serviceRequest: null,
+    error: null,
+    reload: vi.fn(),
+    sortBy: 'DATE_DESC',
+    setSortBy: vi.fn(),
+    statusFilter: 'ALL',
+    setStatusFilter: vi.fn(),
+  })),
+}));
 vi.mock('./hooks/useSolicitudDetail', () => ({
   useSolicitudDetail: vi.fn(),
 }));
@@ -737,6 +803,33 @@ describe('App', () => {
     expect(mockedUseProfessionalSolicitudDetail).not.toHaveBeenCalled();
   });
 
+  it('la página de pago /solicitudes/:id/presupuestos/:quotationId/pago está disponible para un cliente', async () => {
+    setSession('CLIENT');
+
+    renderRoutes('/solicitudes/7/presupuestos/9/pago');
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Contratar y pagar' }),
+    ).toBeInTheDocument();
+  });
+
+  it('la página de pago no está disponible para un profesional', async () => {
+    setSession('PROFESSIONAL');
+
+    renderRoutes('/solicitudes/7/presupuestos/9/pago');
+
+    expect(
+      await screen.findByRole('heading', { name: 'No tenés permiso para ver esta página' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Contratar y pagar' })).not.toBeInTheDocument();
+  });
+
+  it('la página de pago redirige a /login sin sesión activa', async () => {
+    renderRoutes('/solicitudes/7/presupuestos/9/pago');
+
+    expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
+  });
+
   it('redirige a /login al acceder a /solicitudes/:id sin sesión activa', async () => {
     localStorage.clear();
 
@@ -806,6 +899,98 @@ describe('App', () => {
     expect(
       await screen.findByRole('heading', { name: 'Iniciar sesión' }),
     ).toBeInTheDocument();
+  });
+
+  it('US 13: permite a un cliente acceder a /mis-pagos y a /mis-pagos/:id', async () => {
+    setSession('CLIENT');
+    const first = renderRoutes('/mis-pagos');
+
+    expect(await screen.findByRole('heading', { name: 'Mis pagos' })).toBeInTheDocument();
+    first.unmount();
+
+    renderRoutes('/mis-pagos/101');
+    expect(await screen.findByTestId('payment-receipt-number')).toHaveTextContent('AT-2026-000101');
+  });
+
+  it('US 13: niega el acceso de un profesional a /mis-pagos y /mis-pagos/:id', async () => {
+    setSession('PROFESSIONAL');
+    const first = renderRoutes('/mis-pagos');
+
+    expect(
+      await screen.findByRole('heading', { name: 'No tenés permiso para ver esta página' }),
+    ).toBeInTheDocument();
+    first.unmount();
+
+    renderRoutes('/mis-pagos/101');
+    expect(
+      await screen.findByRole('heading', { name: 'No tenés permiso para ver esta página' }),
+    ).toBeInTheDocument();
+  });
+
+  it('US 13: permite a un profesional acceder a /mis-liquidaciones y /mi-cuenta-bancaria', async () => {
+    setSession('PROFESSIONAL');
+    const first = renderRoutes('/mis-liquidaciones');
+
+    expect(await screen.findByRole('heading', { name: 'Mis liquidaciones' })).toBeInTheDocument();
+    first.unmount();
+
+    renderRoutes('/mi-cuenta-bancaria');
+    expect(await screen.findByRole('heading', { name: 'Mi cuenta bancaria' })).toBeInTheDocument();
+  });
+
+  it('US 13: niega el acceso de un cliente a /mis-liquidaciones y /mi-cuenta-bancaria', async () => {
+    setSession('CLIENT');
+    const first = renderRoutes('/mis-liquidaciones');
+
+    expect(
+      await screen.findByRole('heading', { name: 'No tenés permiso para ver esta página' }),
+    ).toBeInTheDocument();
+    first.unmount();
+
+    renderRoutes('/mi-cuenta-bancaria');
+    expect(
+      await screen.findByRole('heading', { name: 'No tenés permiso para ver esta página' }),
+    ).toBeInTheDocument();
+  });
+
+  it('US 13: redirige a /login al acceder a /mis-liquidaciones y /mi-cuenta-bancaria sin sesión', async () => {
+    localStorage.clear();
+    const first = renderRoutes('/mis-liquidaciones');
+
+    expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
+    first.unmount();
+
+    renderRoutes('/mi-cuenta-bancaria');
+    expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
+  });
+
+  it.each([
+    ['CLIENT', '/mis-pagos', 'Mis pagos'],
+    ['CLIENT', '/mis-pagos/101', 'Comprobante'],
+    ['PROFESSIONAL', '/mis-liquidaciones', 'Mis liquidaciones'],
+    ['PROFESSIONAL', '/mi-cuenta-bancaria', 'Mi cuenta bancaria'],
+  ] as const)(
+    'US 13: %s en %s usa el layout del dashboard, sin el encabezado público y con un solo pie de página',
+    async (role, path, expectedText) => {
+      setSession(role);
+      window.history.pushState({}, '', path);
+
+      render(<App />);
+
+      expect(await screen.findByText(expectedText)).toBeInTheDocument();
+      // El encabezado público (con su subtítulo) no debe aparecer dentro del dashboard.
+      expect(screen.queryByText('Marketplace de Servicios')).not.toBeInTheDocument();
+      // El pie lo aporta el layout del dashboard: no debe duplicarse con el global.
+      expect(screen.getAllByText(/Del boca a boca a encontrar/)).toHaveLength(1);
+    },
+  );
+
+  it('US 13: redirige a /login al acceder a /mis-pagos sin sesión activa', async () => {
+    localStorage.clear();
+
+    renderRoutes('/mis-pagos');
+
+    expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
   });
 
   it('RootRoute redirige a /admin cuando el usuario autenticado tiene rol ADMIN', async () => {

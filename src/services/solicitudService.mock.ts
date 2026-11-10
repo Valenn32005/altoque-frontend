@@ -37,6 +37,8 @@ export const INITIAL_MOCK_SOLICITUDES: readonly ServiceRequest[] = [
     claimInitiated: false,
     claimInitiatedAt: null,
     claimReason: null,
+    /** US 13: pago simulado asociado (ver paymentService.mock). */
+    paymentId: 9001,
   },
   {
     id: 13,
@@ -56,6 +58,8 @@ export const INITIAL_MOCK_SOLICITUDES: readonly ServiceRequest[] = [
     claimInitiated: false,
     claimInitiatedAt: null,
     claimReason: null,
+  
+    paymentId: null,
   },
 ];
 

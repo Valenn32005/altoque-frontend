@@ -4,8 +4,9 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bell, Briefcase, FileText, MessageCircle } from 'lucide-react';
+import { Bell, Briefcase, FileText, Landmark, MessageCircle } from 'lucide-react';
 import { notificationDestination } from '../../utils/notifications';
+import { notificationTheme } from '../../utils/notificationTheme';
 import { useAuth } from '../../hooks/useAuth';
 import { useNotifications } from '../../hooks/useNotifications';
 import type { AppNotification } from '../../types/notification';
@@ -26,6 +27,7 @@ export function NotificationBell() {
     refresh,
   } = useNotifications(true);
   const { user } = useAuth();
+  const theme = notificationTheme(user?.role);
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const navigate = useNavigate();
@@ -145,25 +147,33 @@ export function NotificationBell() {
                     data-testid={`notification-item-${notification.id}`}
                     onClick={() => handleClickNotification(notification)}
                     className={`block w-full border-b border-slate-100 px-4 py-3 text-left transition last:border-b-0 hover:bg-slate-50 ${
-                      notification.readAt === null ? 'bg-emerald-50/70' : ''
+                      notification.readAt === null ? theme.unreadRow : ''
                     }`}
                   >
                     <div className="flex items-start gap-2.5">
                       {notification.type === 'QUOTATION_RECEIVED' && (
                         <FileText
-                          className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-700"
+                          className={`mt-0.5 h-4 w-4 flex-shrink-0 ${theme.accentIcon}`}
                           aria-hidden="true"
                         />
                       )}
                       {notification.type === 'CHAT_MESSAGE' && (
                         <MessageCircle
-                          className="mt-0.5 h-4 w-4 flex-shrink-0 text-brand-green"
+                          className={`mt-0.5 h-4 w-4 flex-shrink-0 ${theme.chatIcon}`}
+                          aria-hidden="true"
+                        />
+                      )}
+                      {(notification.type === 'PAYMENT_SETTLED' ||
+                        notification.type === 'PAYMENT_BANK_ACCOUNT_REQUIRED') && (
+                        <Landmark
+                          data-testid={`notification-icon-payment-${notification.id}`}
+                          className="mt-0.5 h-4 w-4 flex-shrink-0 text-brand-blue"
                           aria-hidden="true"
                         />
                       )}
                       {notification.type === 'SERVICE_REQUEST_OFFER' && (
                         <Briefcase
-                          className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-700"
+                          className={`mt-0.5 h-4 w-4 flex-shrink-0 ${theme.accentIcon}`}
                           aria-hidden="true"
                         />
                       )}
@@ -171,7 +181,7 @@ export function NotificationBell() {
                         <p
                           className={`text-sm font-semibold ${
                             notification.readAt === null
-                              ? 'text-emerald-900'
+                              ? theme.unreadTitle
                               : 'text-slate-800'
                           }`}
                         >

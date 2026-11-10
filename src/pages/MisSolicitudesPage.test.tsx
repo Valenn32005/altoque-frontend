@@ -217,6 +217,22 @@ describe('MisSolicitudesPage (US 17)', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it('US 13: una solicitud CLOSED muestra "Cerrado" y no ofrece editar ni cancelar', async () => {
+    mockedListMy.mockResolvedValueOnce([
+      solicitudOf({ id: 3, title: 'Plomería', status: 'CLOSED' }),
+    ]);
+    renderPage();
+
+    expect(await screen.findByText('Plomería')).toBeInTheDocument();
+    expect(screen.getByTestId('solicitud-status-badge')).toHaveTextContent('Cerrado');
+    expect(screen.getByRole('button', { name: 'Cancelar solicitud Plomería' })).toBeDisabled();
+    expect(screen.getByTestId('not-editable-hint')).toHaveTextContent(
+      'Esta solicitud está cerrada y no puede editarse.',
+    );
+    expect(screen.getByTitle(/ya fue completada y cerrada/i)).toBeInTheDocument();
+    expect(mockedCancel).not.toHaveBeenCalled();
+  });
+
   it('cancela la operación de baja al volver del diálogo', async () => {
     const user = userEvent.setup();
     mockedListMy.mockResolvedValueOnce([

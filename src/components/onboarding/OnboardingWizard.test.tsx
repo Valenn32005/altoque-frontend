@@ -1,8 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render as rtlRender, screen, waitFor } from '@testing-library/react';
+import type { ReactElement } from 'react';
+import { MemoryRouter } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
 import { OnboardingWizard } from './OnboardingWizard';
+import type { ProfessionalBankAccount } from '../../types/bankAccount';
 import type { OnboardingProfileSummary, OnboardingTradesState } from '../../types/onboarding';
+
+/** El paso de cuenta bancaria usa `Link`: el wizard siempre vive dentro de un router. */
+function render(ui: ReactElement) {
+  return rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
+}
 
 const mocks = vi.hoisted(() => ({
   geolocation: {
@@ -32,12 +40,23 @@ vi.mock('../../hooks/useProfessionalLocationSync', () => ({
 }));
 
 
+/** Cuenta ya vinculada: el paso 6 solo la muestra y el profesional finaliza sin cargarla de nuevo. */
+const LINKED_BANK_ACCOUNT: ProfessionalBankAccount = {
+  accountType: 'CBU',
+  accountIdentifier: '0170099220000067894512',
+  holderName: 'Mariano Rodríguez',
+  holderCuit: '20-******45-3',
+  isVerified: false,
+  updatedAt: '2026-11-10T12:00:00Z',
+};
+
 const CLIENT_PROFILE: OnboardingProfileSummary = {
   fullName: 'Carlos Gómez',
   phone: '+541155554444',
   photoUrl: null,
   tradeNames: [],
   tradeCodes: [],
+  visitCost: 15000,
 };
 
 const EMPTY_TRADES: OnboardingTradesState & { reload: () => void } = {
@@ -188,6 +207,7 @@ describe('OnboardingWizard', () => {
     render(
       <OnboardingWizard
         role="PROFESSIONAL"
+        bankAccount={LINKED_BANK_ACCOUNT}
         profile={{
           ...CLIENT_PROFILE,
           fullName: 'Mariano Rodríguez',
@@ -232,7 +252,7 @@ describe('OnboardingWizard', () => {
     expect(
       screen.getByRole('heading', { name: 'Zona de cobertura' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Paso 5 de 5')).toBeInTheDocument();
+    expect(screen.getByText('Paso 5 de 6')).toBeInTheDocument();
     const toggle = screen.getByLabelText(/Zona de cobertura activa/i);
     expect(toggle).not.toBeChecked();
     expect(screen.getByLabelText('Radio de cobertura (km)')).toBeDisabled();
@@ -242,6 +262,8 @@ describe('OnboardingWizard', () => {
     expect(screen.queryByText('Longitud')).not.toBeInTheDocument();
 
     // Sin activar la zona, el submit no lleva cobertura.
+    await user.click(screen.getByRole('button', { name: /Continuar/i }));
+    expect(screen.getByRole('heading', { name: 'Cuenta bancaria vinculada' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Finalizar onboarding/i }));
 
     await waitFor(() => {
@@ -265,10 +287,12 @@ describe('OnboardingWizard', () => {
     render(
       <OnboardingWizard
         role="PROFESSIONAL"
+        bankAccount={LINKED_BANK_ACCOUNT}
         profile={{
           fullName: 'Mariano Rodríguez',
           phone: null,
           photoUrl: '/uploads/foto-mariano.jpg',
+          visitCost: 15000,
           tradeNames: ['Electricidad'],
           tradeCodes: ['electricidad'],
         }}
@@ -297,6 +321,8 @@ describe('OnboardingWizard', () => {
       screen.getByRole('heading', { name: 'Zona de cobertura' }),
     ).toBeInTheDocument();
 
+    await user.click(screen.getByRole('button', { name: /Continuar/i }));
+    expect(screen.getByRole('heading', { name: 'Cuenta bancaria vinculada' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Finalizar onboarding/i }));
 
     await waitFor(() => {
@@ -391,6 +417,147 @@ describe('OnboardingWizard', () => {
   });
 });
 
+describe('OnboardingWizard - costo de visita obligatorio (profesional)', () => {
+  it('marca el costo de visita con asterisco y no deja continuar si está vacío', async () => {
+    const user = userEvent.setup();
+    render(
+      <OnboardingWizard
+        role="PROFESSIONAL"
+        bankAccount={LINKED_BANK_ACCOUNT}
+        profile={{
+          fullName: 'Mariano Rodríguez',
+          phone: null,
+          photoUrl: null,
+          visitCost: null,
+          tradeNames: [],
+          tradeCodes: [],
+        }}
+        isLoadingProfile={false}
+        loadError={null}
+        onRetryProfile={vi.fn()}
+        tradesState={PROFESSIONAL_TRADES}
+        isSubmitting={false}
+        submitError={null}
+        onSubmit={vi.fn(async () => true)}
+        onFinished={vi.fn()}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: /Acepto y continuar/i }));
+
+    const field = screen.getByLabelText(/Costo de visita/);
+    expect(field).toBeRequired();
+    expect(field.closest('div')?.querySelector('label span[aria-hidden="true"]')).toHaveTextContent('*');
+
+    await user.click(screen.getByRole('button', { name: /Continuar/i }));
+    expect(screen.getByText('El costo de visita es obligatorio.')).toBeInTheDocument();
+    expect(screen.getByText('Paso 2 de 6')).toBeInTheDocument();
+  });
+});
+
+describe('OnboardingWizard - paso de cuenta bancaria (profesional)', () => {
+  it('sin cuenta vinculada pide los datos bancarios y los envía al finalizar', async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn(async () => true);
+    const onFinished = vi.fn();
+
+    render(
+      <OnboardingWizard
+        role="PROFESSIONAL"
+        bankAccount={null}
+        profile={{
+          fullName: 'Mariano Rodríguez',
+          phone: null,
+          photoUrl: '/uploads/foto-mariano.jpg',
+          visitCost: 15000,
+          tradeNames: ['Electricidad'],
+          tradeCodes: ['electricidad'],
+        }}
+        isLoadingProfile={false}
+        loadError={null}
+        onRetryProfile={vi.fn()}
+        tradesState={PROFESSIONAL_TRADES}
+        isSubmitting={false}
+        submitError={null}
+        onSubmit={onSubmit}
+        onFinished={onFinished}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: /Acepto y continuar/i }));
+    for (let i = 0; i < 4; i += 1) {
+      await user.click(screen.getByRole('button', { name: /Continuar/i }));
+    }
+
+    expect(screen.getByText('Paso 6 de 6')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '¿Dónde vas a recibir tus pagos?' })).toBeInTheDocument();
+
+    // Con el formulario vacío no se finaliza.
+    await user.click(screen.getByRole('button', { name: /Finalizar onboarding/i }));
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    await user.type(screen.getByRole('textbox', { name: /^CBU/ }), '0170099220000067894512');
+    await user.type(screen.getByLabelText(/Titular de la cuenta/), 'Mariano Rodriguez');
+    await user.type(screen.getByLabelText(/CUIT del titular/), '20-24567845-3');
+    await user.click(screen.getByRole('button', { name: /Finalizar onboarding/i }));
+
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          bankAccount: expect.objectContaining({
+            accountType: 'CBU',
+            accountIdentifier: '0170099220000067894512',
+            holderName: 'Mariano Rodriguez',
+          }),
+        }),
+      ),
+    );
+    await waitFor(() => expect(onFinished).toHaveBeenCalledTimes(1));
+  });
+});
+
+describe('OnboardingWizard - CUIT que no corresponde al DNI (profesional)', () => {
+  it('muestra el error del backend bajo el campo CUIT del paso de cuenta bancaria', async () => {
+    const user = userEvent.setup();
+    render(
+      <OnboardingWizard
+        role="PROFESSIONAL"
+        bankAccount={null}
+        bankAccountSaveErrorFields={[
+          { field: 'holderCuit', message: 'El CUIT ingresado no corresponde al DNI del titular de la cuenta' },
+        ]}
+        profile={{
+          fullName: 'Mariano Rodríguez',
+          phone: null,
+          photoUrl: '/uploads/foto-mariano.jpg',
+          visitCost: 15000,
+          tradeNames: ['Electricidad'],
+          tradeCodes: ['electricidad'],
+        }}
+        isLoadingProfile={false}
+        loadError={null}
+        onRetryProfile={vi.fn()}
+        tradesState={PROFESSIONAL_TRADES}
+        isSubmitting={false}
+        submitError={null}
+        onSubmit={vi.fn(async () => false)}
+        onFinished={vi.fn()}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: /Acepto y continuar/i }));
+    for (let i = 0; i < 4; i += 1) {
+      await user.click(screen.getByRole('button', { name: /Continuar/i }));
+    }
+
+    const cuitField = screen.getByLabelText(/CUIT del titular/);
+    expect(cuitField).toHaveAccessibleDescription(
+      'El CUIT ingresado no corresponde al DNI del titular de la cuenta',
+    );
+    expect(cuitField).toHaveAttribute('aria-invalid', 'true');
+  });
+});
+
 describe('OnboardingWizard - paso de zona de cobertura (profesional)', () => {
   beforeEach(() => {
     Object.defineProperty(URL, 'createObjectURL', {
@@ -426,10 +593,12 @@ describe('OnboardingWizard - paso de zona de cobertura (profesional)', () => {
     render(
       <OnboardingWizard
         role="PROFESSIONAL"
+        bankAccount={LINKED_BANK_ACCOUNT}
         profile={{
           fullName: 'Mariano Rodríguez',
           phone: null,
           photoUrl: '/uploads/foto-mariano.jpg',
+          visitCost: 15000,
           tradeNames: ['Electricidad'],
           tradeCodes: ['electricidad'],
         }}
@@ -473,6 +642,8 @@ describe('OnboardingWizard - paso de zona de cobertura (profesional)', () => {
     expect(slider).toHaveValue('10');
     expect(screen.getByText('10 km')).toBeInTheDocument();
 
+    await user.click(screen.getByRole('button', { name: /Continuar/i }));
+    expect(screen.getByRole('heading', { name: 'Cuenta bancaria vinculada' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Finalizar onboarding/i }));
 
     await waitFor(() => {
@@ -497,6 +668,8 @@ describe('OnboardingWizard - paso de zona de cobertura (profesional)', () => {
     });
     expect(screen.getByText('45 km')).toBeInTheDocument();
 
+    await user.click(screen.getByRole('button', { name: /Continuar/i }));
+    expect(screen.getByRole('heading', { name: 'Cuenta bancaria vinculada' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Finalizar onboarding/i }));
 
     await waitFor(() => {
@@ -524,6 +697,8 @@ describe('OnboardingWizard - paso de zona de cobertura (profesional)', () => {
     expect(slider).toHaveValue('0');
     expect(screen.getByText('0 km')).toBeInTheDocument();
 
+    await user.click(screen.getByRole('button', { name: /Continuar/i }));
+    expect(screen.getByRole('heading', { name: 'Cuenta bancaria vinculada' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Finalizar onboarding/i }));
 
     await waitFor(() => {
@@ -580,6 +755,7 @@ describe('OnboardingWizard - paso de zona de cobertura (profesional)', () => {
       render(
         <OnboardingWizard
           role="PROFESSIONAL"
+        bankAccount={LINKED_BANK_ACCOUNT}
           profile={{
             ...CLIENT_PROFILE,
             fullName: 'Mariano Rodríguez',
@@ -656,6 +832,7 @@ describe('OnboardingWizard - paso de zona de cobertura (profesional)', () => {
       const { unmount } = render(
         <OnboardingWizard
           role="PROFESSIONAL"
+        bankAccount={LINKED_BANK_ACCOUNT}
           profile={null}
           isLoadingProfile={true}
           loadError={null}

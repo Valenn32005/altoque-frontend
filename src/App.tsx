@@ -23,7 +23,12 @@ import { EditSolicitudPage } from './pages/EditSolicitudPage';
 import { SolicitudesIndexPage } from './pages/SolicitudesIndexPage';
 import { SolicitudDetailRouterPage } from './pages/SolicitudDetailRouterPage';
 import { ProfessionalQuotationsPage } from './pages/ProfessionalQuotationsPage';
+import { ClientCheckoutPage } from './pages/ClientCheckoutPage';
 import { ClientQuotationsPage } from './pages/ClientQuotationsPage';
+import { ClientPaymentsPage } from './pages/ClientPaymentsPage';
+import { ClientPaymentDetailPage } from './pages/ClientPaymentDetailPage';
+import { ProfessionalBankAccountPage } from './pages/ProfessionalBankAccountPage';
+import { ProfessionalSettlementsPage } from './pages/ProfessionalSettlementsPage';
 import { ChatPage } from './pages/ChatPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { ClientRegisterPage } from './pages/ClientRegisterPage';
@@ -42,11 +47,14 @@ import { ProtectedRoute } from './components/routing/ProtectedRoute';
 import { useAuth } from './hooks/useAuth';
 import {
   CHAT_PATH,
+  CLIENT_PAYMENTS_PATH,
   NOTIFICATIONS_PATH,
   DASHBOARD_PATH,
   DISPONIBILIDAD_PATH,
   FAVORITES_PATH,
+  PROFESSIONAL_BANK_ACCOUNT_PATH,
   PROFESSIONAL_QUOTATIONS_PATH,
+  PROFESSIONAL_SETTLEMENTS_PATH,
   TERMS_AND_CONDITIONS_PATH,
 } from './constants/routes';
 
@@ -170,6 +178,46 @@ export function AppRoutes() {
         }
       />
       <Route
+        path="/solicitudes/:id/presupuestos/:quotationId/pago"
+        element={
+          <ProtectedRoute allowedRoles={['CLIENT']}>
+            <ClientCheckoutPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path={CLIENT_PAYMENTS_PATH}
+        element={
+          <ProtectedRoute allowedRoles={['CLIENT']}>
+            <ClientPaymentsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path={PROFESSIONAL_SETTLEMENTS_PATH}
+        element={
+          <ProtectedRoute allowedRoles={['PROFESSIONAL']}>
+            <ProfessionalSettlementsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path={PROFESSIONAL_BANK_ACCOUNT_PATH}
+        element={
+          <ProtectedRoute allowedRoles={['PROFESSIONAL']}>
+            <ProfessionalBankAccountPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path={`${CLIENT_PAYMENTS_PATH}/:id`}
+        element={
+          <ProtectedRoute allowedRoles={['CLIENT']}>
+            <ClientPaymentDetailPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path="/solicitudes/:id"
         element={
           <ProtectedRoute allowedRoles={['CLIENT', 'PROFESSIONAL']}>
@@ -264,7 +312,11 @@ function AppLayout() {
     location.pathname === DISPONIBILIDAD_PATH ||
     location.pathname.startsWith(PROFESSIONAL_QUOTATIONS_PATH) ||
     location.pathname.startsWith(CHAT_PATH) ||
-    location.pathname.startsWith(NOTIFICATIONS_PATH);
+    location.pathname.startsWith(NOTIFICATIONS_PATH) ||
+    // US 13: pagos del cliente y liquidaciones y cuenta bancaria del profesional.
+    location.pathname.startsWith(CLIENT_PAYMENTS_PATH) ||
+    location.pathname.startsWith(PROFESSIONAL_SETTLEMENTS_PATH) ||
+    location.pathname.startsWith(PROFESSIONAL_BANK_ACCOUNT_PATH);
   const isPortfolio = location.pathname === '/mi-portfolio';
   const isAuthenticatedProfileScreen = Boolean(user) && (
     location.pathname === '/mi-perfil' ||

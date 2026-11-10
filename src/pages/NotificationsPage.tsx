@@ -1,9 +1,10 @@
 import { useNavigate } from 'react-router-dom';
-import { Bell, FileText, MessageCircle, Check } from 'lucide-react';
+import { Bell, FileText, Landmark, MessageCircle, Check } from 'lucide-react';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { useNotifications } from '../hooks/useNotifications';
 import { notificationService } from '../services/notificationService';
 import { notificationDestination } from '../utils/notifications';
+import { notificationTheme } from '../utils/notificationTheme';
 import { useAuth } from '../hooks/useAuth';
 import type { AppNotification } from '../types/notification';
 
@@ -13,6 +14,7 @@ export function NotificationsPage() {
   const inbox = useNotifications(true);
   const navigate = useNavigate();
   const { user } = useAuth();
+  const theme = notificationTheme(user?.role);
 
   const openNotification = async (notification: AppNotification) => {
     try {
@@ -20,7 +22,6 @@ export function NotificationsPage() {
       await inbox.markRead(opened.id);
       const destination = notificationDestination(opened, user?.role);
       if (destination) navigate(destination);
-      // TODO: definir destino de pagos cuando exista una pantalla/ruta de pagos.
     } catch {
       // El hook conserva el estado y la pantalla permite reintentar la carga.
     }
@@ -43,10 +44,10 @@ export function NotificationsPage() {
           <ul className="divide-y divide-brand-line overflow-hidden rounded-card border border-brand-line bg-white">
             {inbox.notifications.map((notification) => {
               const unread = notification.readAt === null;
-              return <li key={notification.id} className={`flex items-start gap-3 p-4 sm:p-5 ${unread ? 'bg-emerald-50/70' : ''}`}>
-                <span className="mt-1 text-brand-blue" aria-hidden="true">{notification.type.startsWith('CHAT') ? <MessageCircle size={19} /> : notification.type.startsWith('QUOTATION') ? <FileText size={19} /> : <Bell size={19} />}</span>
+              return <li key={notification.id} className={`flex items-start gap-3 p-4 sm:p-5 ${unread ? theme.unreadRow : ''}`}>
+                <span className="mt-1 text-brand-blue" aria-hidden="true">{notification.type.startsWith('CHAT') ? <MessageCircle size={19} /> : notification.type.startsWith('QUOTATION') ? <FileText size={19} /> : notification.type.startsWith('PAYMENT') ? <Landmark size={19} /> : <Bell size={19} />}</span>
                 <button type="button" onClick={() => void openNotification(notification)} className="min-w-0 flex-1 text-left">
-                  <span className="flex items-center gap-2"><span className={`text-sm ${unread ? 'font-bold text-brand-ink' : 'font-semibold text-slate-700'}`}>{notification.title}</span>{unread && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-900">No leída</span>}</span>
+                  <span className="flex items-center gap-2"><span className={`text-sm ${unread ? 'font-bold text-brand-ink' : 'font-semibold text-slate-700'}`}>{notification.title}</span>{unread && <span className={`rounded-full ${theme.unreadBadge} px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide`}>No leída</span>}</span>
                   <span className="mt-1 block text-sm text-slate-600">{notification.message}</span>
                   <time className="mt-2 block text-xs text-slate-500" dateTime={notification.createdAt}>{dateFormatter.format(new Date(notification.createdAt))}</time>
                 </button>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useMyProfessionalProfile } from '../hooks/useMyProfessionalProfile';
 import { useCredentialDocument } from '../hooks/useCredentialDocument';
@@ -12,6 +12,7 @@ import { CredentialDeleteDialog } from '../components/profile/edit/CredentialDel
 import { DeleteAccountSection } from '../components/profile/edit/DeleteAccountSection';
 import { DocumentUploadModal } from '../components/profile/edit/DocumentUploadModal';
 import { DocumentViewerModal } from '../components/profile/DocumentViewerModal';
+import { PROFESSIONAL_BANK_ACCOUNT_PATH } from '../constants/routes';
 import type {
   CreateCredentialRequest,
   Credential,
@@ -99,6 +100,26 @@ function EditProfessionalProfileView() {
         hook={proHook}
         onCancel={() => navigate('/mi-perfil')}
       />
+
+      {/* US 13: acceso a la cuenta bancaria donde se transfieren las liquidaciones */}
+      <section
+        aria-label="Cuenta bancaria"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-brand-line bg-white p-5 shadow-sm"
+      >
+        <div>
+          <h2 className="font-heading text-base font-bold text-slate-900">Cuenta bancaria</h2>
+          <p className="mt-1 text-sm text-slate-600">
+            Vinculá tu CBU o alias para recibir las liquidaciones de tus servicios.
+          </p>
+        </div>
+        <Link
+          to={PROFESSIONAL_BANK_ACCOUNT_PATH}
+          data-testid="edit-profile-bank-account-link"
+          className="inline-flex items-center justify-center rounded-md bg-brand-blue px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-blue-dark"
+        >
+          Gestionar cuenta bancaria
+        </Link>
+      </section>
 
       {/* Agenda semanal para alertas de solicitudes urgentes (US 19A) */}
       <ProfessionalScheduleSection />

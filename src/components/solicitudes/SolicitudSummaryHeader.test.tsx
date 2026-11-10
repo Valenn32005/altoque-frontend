@@ -59,4 +59,16 @@ describe('SolicitudSummaryHeader (US 08 - Referencia 8.0 / 8.3)', () => {
 
     expect(screen.getByText('1 cotización')).toBeInTheDocument();
   });
+
+  it('US 13: muestra "Cerrado" para una solicitud en estado CLOSED', () => {
+    render(
+      <SolicitudSummaryHeader
+        solicitud={{ ...mockSolicitud, status: 'CLOSED' }}
+        quotationsCount={1}
+      />,
+    );
+
+    expect(screen.getByText(/Solicitud #1042 · Cerrado/i)).toBeInTheDocument();
+    expect(screen.queryByText(/CLOSED/)).not.toBeInTheDocument();
+  });
 });

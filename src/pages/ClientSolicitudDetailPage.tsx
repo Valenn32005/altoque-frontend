@@ -4,6 +4,7 @@ import { CheckCircle2 } from 'lucide-react';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { SolicitudAcceptedQuotationCard } from '../components/solicitudes/SolicitudAcceptedQuotationCard';
 import { SolicitudConfirmationPanel } from '../components/solicitudes/SolicitudConfirmationPanel';
+import { SolicitudPaymentCard } from '../components/solicitudes/SolicitudPaymentCard';
 import { InitiateClaimDialog } from '../components/solicitudes/InitiateClaimDialog';
 import { useClientSolicitudDetail } from '../hooks/useClientSolicitudDetail';
 import { useAuth } from '../hooks/useAuth';
@@ -197,7 +198,12 @@ export function ClientSolicitudDetailPage() {
                     professionalName={professionalName}
                     onOpenClaimModal={handleOpenClaimModal}
                     onViewClaim={handleViewClaim}
+                    paymentId={solicitud.paymentId ?? null}
                   />
+                )}
+                {/* US 13: una solicitud cerrada muestra el pago acreditado sin el panel de confirmación. */}
+                {solicitud.status === 'CLOSED' && (
+                  <SolicitudPaymentCard paymentId={solicitud.paymentId ?? null} />
                 )}
               </div>
             </div>

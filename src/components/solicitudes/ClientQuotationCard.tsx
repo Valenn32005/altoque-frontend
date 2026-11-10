@@ -3,7 +3,7 @@
  *
  * <p>Muestra la cotización con formato de la referencia visual 8.0:
  * avatar, nombre, reputación con estrellas y trabajos, precio destacado, plazo,
- * mensaje explicativo y botones "Ver perfil completo" y "Aceptar cotización".</p>
+ * mensaje explicativo y botones "Ver perfil completo" y "Contratar" (US 13: abre el paso de pago).</p>
  */
 import { Check, Lock, MapPin, Star, User } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -157,19 +157,17 @@ export function ClientQuotationCard({
           </div>
         </div>
 
-        {/* Importe y Plazo */}
+        {/* Costo de visita a pagar y cotización particular */}
         <div className="text-left sm:text-right">
-          <p className="text-xl font-bold text-slate-900">
-            {currencyFormatter.format(quotation.amount)}
+          <p className="text-xs font-medium text-slate-500">Cotización del trabajo</p>
+          <p className="text-lg font-bold text-slate-900">{currencyFormatter.format(quotation.amount)}</p>
+          <p className="mt-1 text-xs font-medium text-slate-500">Costo de visita a pagar</p>
+          <p className="text-xl font-bold text-brand-green-dark">
+            {quotation.visitCost != null ? currencyFormatter.format(quotation.visitCost) : 'No informado'}
           </p>
           <p className="mt-0.5 text-xs text-slate-500">
             {formatPlazo(quotation.estimatedMinutes)}
           </p>
-          {quotation.visitCost != null && (
-            <p className="mt-1 text-xs text-slate-500">
-              Visita: {currencyFormatter.format(quotation.visitCost)}
-            </p>
-          )}
           <span
             data-testid={`quotation-status-${quotation.status.toLowerCase()}`}
             aria-label={`Estado: ${STATUS_LABELS[quotation.status]}`}
@@ -222,7 +220,7 @@ export function ClientQuotationCard({
             disabled={isAccepting}
             onClick={() => onAccept?.(quotation)}
           >
-            {isAccepting ? 'Confirmando...' : 'Aceptar cotización'}
+            {isAccepting ? 'Procesando...' : 'Contratar'}
           </button>
         )}
 

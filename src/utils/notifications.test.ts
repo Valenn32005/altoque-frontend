@@ -1,0 +1,64 @@
+import { describe, expect, it } from 'vitest';
+import type { AppNotification } from '../types/notification';
+import { notificationDestination } from './notifications';
+
+function notification(overrides: Partial<AppNotification> = {}): AppNotification {
+  return {
+    id: 1,
+    type: 'CHAT_MESSAGE',
+    title: 'Título',
+    message: 'Mensaje',
+    quotationId: null,
+    serviceRequestId: null,
+    conversationId: null,
+    readAt: null,
+    createdAt: '2026-11-10T13:00:00Z',
+    ...overrides,
+  };
+}
+
+describe('notificationDestination — destinos existentes', () => {
+  it('chat: lleva a la conversación', () => {
+    expect(notificationDestination(notification({ conversationId: 23 }))).toBe('/chat?conversation=23');
+  });
+
+  it('solicitud: detalle para el profesional y presupuestos para el cliente', () => {
+    const withRequest = notification({ type: 'QUOTATION_ACCEPTED', serviceRequestId: 9 });
+
+    expect(notificationDestination(withRequest, 'PROFESSIONAL')).toBe('/solicitudes/9');
+    expect(notificationDestination(withRequest, 'CLIENT')).toBe('/solicitudes/9/presupuestos');
+  });
+
+  it('sin recurso asociado no navega', () => {
+    expect(notificationDestination(notification({ type: 'OTRO_TIPO' }))).toBeNull();
+  });
+});
+
+describe('notificationDestination — pagos (US 13)', () => {
+  it('PAYMENT_SETTLED lleva a las liquidaciones del profesional', () => {
+    expect(notificationDestination(notification({ type: 'PAYMENT_SETTLED' }), 'PROFESSIONAL')).toBe('/mis-liquidaciones');
+  });
+
+  it('PAYMENT_BANK_ACCOUNT_REQUIRED lleva a la cuenta bancaria del profesional', () => {
+    expect(
+      notificationDestination(notification({ type: 'PAYMENT_BANK_ACCOUNT_REQUIRED' }), 'PROFESSIONAL'),
+    ).toBe('/mi-cuenta-bancaria');
+  });
+
+  it('el tipo manda sobre quotationId y serviceRequestId: no cae en el detalle de la solicitud', () => {
+    const settled = notification({ type: 'PAYMENT_SETTLED', quotationId: 5, serviceRequestId: 11 });
+    const required = notification({ type: 'PAYMENT_BANK_ACCOUNT_REQUIRED', quotationId: 5, serviceRequestId: 11 });
+
+    expect(notificationDestination(settled, 'PROFESSIONAL')).toBe('/mis-liquidaciones');
+    expect(notificationDestination(required, 'PROFESSIONAL')).toBe('/mi-cuenta-bancaria');
+  });
+
+  it('sin rol informado (llamadas sin sesión) resuelve el destino igual', () => {
+    expect(notificationDestination(notification({ type: 'PAYMENT_SETTLED' }))).toBe('/mis-liquidaciones');
+  });
+
+  it('con el rol activo de cliente no navega a pantallas que solo existen para el profesional', () => {
+    expect(notificationDestination(notification({ type: 'PAYMENT_SETTLED' }), 'CLIENT')).toBeNull();
+    expect(notificationDestination(notification({ type: 'PAYMENT_BANK_ACCOUNT_REQUIRED', serviceRequestId: 11 }), 'CLIENT')).toBeNull();
+  });
+});

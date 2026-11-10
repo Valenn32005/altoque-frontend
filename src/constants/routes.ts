@@ -35,3 +35,20 @@ export const NOTIFICATIONS_PATH = '/notificaciones';
 
 export const chatConversationPath = (conversationId: number): string =>
   `${CHAT_PATH}?conversation=${conversationId}`;
+
+/** US 13: historial de pagos del cliente. */
+export const CLIENT_PAYMENTS_PATH = '/mis-pagos';
+
+/** US 13: detalle de un pago propio del cliente (incluye el comprobante). */
+export const clientPaymentDetailPath = (paymentId: number): string =>
+  `${CLIENT_PAYMENTS_PATH}/${paymentId}`;
+
+/** US 13: liquidaciones del profesional (bruto, comisión, neto y estado de la transferencia). */
+export const PROFESSIONAL_SETTLEMENTS_PATH = '/mis-liquidaciones';
+
+/** US 13: cuenta bancaria vinculada del profesional. */
+export const PROFESSIONAL_BANK_ACCOUNT_PATH = '/mi-cuenta-bancaria';
+
+/** US 13: página de pago (checkout) de la contratación de una cotización. Solo rol CLIENT. */
+export const clientCheckoutPath = (requestId: number, quotationId: number): string =>
+  `/solicitudes/${requestId}/presupuestos/${quotationId}/pago`;

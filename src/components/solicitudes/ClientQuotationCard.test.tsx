@@ -10,6 +10,7 @@ const baseQuotation: QuotationSummary = {
   professionalName: 'Juan García',
   professionalImageUrl: null,
   amount: 45000,
+  visitCost: 15000,
   estimatedMinutes: 2880,
   note: 'Incluye mano de obra y materiales básicos.',
   distanceKm: 3.2,
@@ -85,12 +86,12 @@ describe('ClientQuotationCard (US 19C, US 9, US 08)', () => {
     );
   });
 
-  it('dispara onAccept al hacer clic en Aceptar cotización', () => {
+  it('dispara onAccept al hacer clic en Contratar', () => {
     const handleAccept = vi.fn();
     renderCard({}, { onAccept: handleAccept });
 
     const btn = screen.getByTestId('accept-quotation-button');
-    expect(btn).toHaveTextContent('Aceptar cotización');
+    expect(btn).toHaveTextContent('Contratar');
     fireEvent.click(btn);
 
     expect(handleAccept).toHaveBeenCalledTimes(1);

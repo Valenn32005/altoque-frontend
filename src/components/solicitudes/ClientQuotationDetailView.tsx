@@ -116,9 +116,14 @@ export function ClientQuotationDetailView({
         >
           <h2 className="text-base font-bold text-slate-900">Su cotización</h2>
 
-          <p className="mt-3 text-3xl font-bold text-slate-900">
-            {currencyFormatter.format(quotation.amount)}
-          </p>
+          <div className="mt-3 space-y-1">
+            <p className="text-xs font-medium text-slate-500">Cotización particular del trabajo</p>
+            <p className="text-lg font-bold text-slate-900">{currencyFormatter.format(quotation.amount)}</p>
+            <p className="pt-2 text-xs font-medium text-slate-500">Costo de visita a pagar para contratar</p>
+            <p className="text-3xl font-bold text-brand-green-dark">
+              {quotation.visitCost != null ? currencyFormatter.format(quotation.visitCost) : 'No informado'}
+            </p>
+          </div>
           <p className="mt-1 text-xs text-slate-500">
             {formatPlazo(quotation.estimatedMinutes)}
           </p>

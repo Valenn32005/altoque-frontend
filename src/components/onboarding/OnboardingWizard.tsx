@@ -22,6 +22,11 @@ import {
 } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
+import { BankAccountForm, type BankAccountFieldName } from '../bankAccount/BankAccountForm';
+import type { ProfessionalBankAccount, SaveBankAccountRequest } from '../../types/bankAccount';
+import type { BankAccountLoadStatus } from '../../hooks/useProfessionalBankAccount';
+import { ensureMaskedCuit } from '../../utils/bankAccountValidation';
+import { Link } from 'react-router-dom';
 import {
   CoverageRadiusSection,
   DEFAULT_COVERAGE_RADIUS_KM,
@@ -33,18 +38,10 @@ import type {
   OnboardingSubmission,
   OnboardingTradesState,
 } from '../../types/onboarding';
-import {
-  validateFullName,
-  validatePhone,
-  validateProfilePhotoFile,
-} from '../../utils/profileValidation';
+import { validateFullName, validatePhone, validateProfilePhotoFile } from '../../utils/profileValidation';
+import { isValidMoneyAmount } from '../../utils/moneyAmount';
 import { validateTrades } from '../../utils/professionalRegistration';
-import {
-  getClipboardFiles,
-  isImageFile,
-  isTextEntryTarget,
-  normalizePastedFile,
-} from '../../utils/fileUpload';
+import { getClipboardFiles, isImageFile, isTextEntryTarget, normalizePastedFile } from '../../utils/fileUpload';
 
 const CLOSE_ANIMATION_MS = 220;
 
@@ -67,11 +64,21 @@ export interface OnboardingWizardProps {
   submitError: string | null;
   onSubmit: (values: OnboardingSubmission) => Promise<boolean>;
   onFinished: () => void;
+  bankAccount?: ProfessionalBankAccount | null;
+  bankAccountLoadStatus?: BankAccountLoadStatus;
+  bankAccountLoadError?: string | null;
+  bankAccountSaveErrorFields?: readonly { field: string; message: string }[];
+  onRetryBankAccount?: () => void;
 }
 
 function getInitials(fullName: string): string {
   const parts = fullName.trim().split(/\s+/).filter(Boolean);
-  return parts.slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join('') || 'A';
+  return (
+    parts
+      .slice(0, 2)
+      .map((part) => part.charAt(0).toUpperCase())
+      .join('') || 'A'
+  );
 }
 
 function getSteps(role: OnboardingRole) {
@@ -83,6 +90,7 @@ function getSteps(role: OnboardingRole) {
   if (role === 'PROFESSIONAL') {
     steps.push({ number: 4, label: 'Oficios' });
     steps.push({ number: 5, label: 'Cobertura' });
+    steps.push({ number: 6, label: 'Cuenta bancaria' });
   }
   return steps;
 }
@@ -146,6 +154,11 @@ export function OnboardingWizard({
   submitError,
   onSubmit,
   onFinished,
+  bankAccount = null,
+  bankAccountLoadStatus = 'ready',
+  bankAccountLoadError = null,
+  bankAccountSaveErrorFields = [],
+  onRetryBankAccount,
 }: OnboardingWizardProps) {
   const steps = getSteps(role);
   const totalSteps = steps.length;
@@ -181,18 +194,10 @@ export function OnboardingWizard({
   const busy = isSubmitting || isFinalizing;
   const submittedErrorMessage = localSubmitError ?? submitError;
   const hasExistingTrades = Boolean(
-    isProfessional
-      && profile
-      && ((profile.tradeCodes?.length ?? 0) > 0 || profile.tradeNames.length > 0),
+    isProfessional && profile && ((profile.tradeCodes?.length ?? 0) > 0 || profile.tradeNames.length > 0)
   );
 
-  const profileKey = profile
-    ? [
-        profile.fullName,
-        profile.phone ?? '',
-        profile.tradeNames.join('|'),
-      ].join('~')
-    : null;
+  const profileKey = profile ? [profile.fullName, profile.phone ?? '', profile.tradeNames.join('|')].join('~') : null;
 
   useEffect(() => {
     if (!profile || profileKey === null || initializedProfileRef.current === profileKey) {
@@ -213,16 +218,15 @@ export function OnboardingWizard({
     // exacta. El fallback por nombre mantiene compatibilidad con respuestas
     // anteriores que solo incluían `tradeNames`.
     const declaredCodes = profile.tradeCodes ?? [];
-    const codes = declaredCodes.length > 0
-      ? [...declaredCodes]
-      : profile.tradeNames
-          .map((name) => {
-            const normalizedName = normalizeTradeName(name);
-            return tradesState.trades.find(
-              (trade) => normalizeTradeName(trade.name) === normalizedName,
-            )?.code;
-          })
-          .filter((code): code is string => Boolean(code));
+    const codes =
+      declaredCodes.length > 0
+        ? [...declaredCodes]
+        : profile.tradeNames
+            .map((name) => {
+              const normalizedName = normalizeTradeName(name);
+              return tradesState.trades.find((trade) => normalizeTradeName(trade.name) === normalizedName)?.code;
+            })
+            .filter((code): code is string => Boolean(code));
 
     setSelectedTradeCodes(codes);
     tradesInitializedRef.current = true;
@@ -271,8 +275,8 @@ export function OnboardingWizard({
 
       const focusable = Array.from(
         node.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), input:not([disabled]), [href], select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        ),
+          'button:not([disabled]), input:not([disabled]), [href], select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
       );
       if (focusable.length === 0) {
         return;
@@ -326,8 +330,10 @@ export function OnboardingWizard({
       if (!phoneResult.valid && phoneResult.message) {
         nextErrors.phone = phoneResult.message;
       }
-      if (isProfessional && visitCost.trim() !== '' && (!Number.isFinite(Number(visitCost)) || Number(visitCost) < 0)) {
-        nextErrors.visitCost = 'El costo de visita debe ser un número mayor o igual a 0.';
+      if (isProfessional && visitCost.trim() === '') {
+        nextErrors.visitCost = 'El costo de visita es obligatorio.';
+      } else if (isProfessional && !isValidMoneyAmount(Number(visitCost))) {
+        nextErrors.visitCost = 'Ingresá un costo de visita mayor a cero y con hasta dos decimales.';
       }
     }
 
@@ -391,8 +397,7 @@ export function OnboardingWizard({
 
     setIsFinalizing(true);
     try {
-      const hasCoverageCoordinates =
-        coverageEnabled && coverageLatitude !== null && coverageLongitude !== null;
+      const hasCoverageCoordinates = coverageEnabled && coverageLatitude !== null && coverageLongitude !== null;
       const completed = await onSubmit({
         fullName: fullName.trim(),
         phone: phone.trim(),
@@ -409,6 +414,7 @@ export function OnboardingWizard({
               radiusKm: coverageRadiusKm,
             }
           : null,
+        bankAccount: null,
       });
       if (completed) {
         closeWithAnimation();
@@ -416,11 +422,84 @@ export function OnboardingWizard({
         setIsFinalizing(false);
       }
     } catch {
-      setLocalSubmitError(
-        'No pudimos guardar tus datos. Revisá tu conexión e intentá nuevamente.',
-      );
+      setLocalSubmitError('No pudimos guardar tus datos. Revisá tu conexión e intentá nuevamente.');
       setIsFinalizing(false);
     }
+  };
+
+  const handleBankAccountSubmit = async (request: SaveBankAccountRequest) => {
+    if (busy) return;
+    setLocalSubmitError(null);
+    setIsFinalizing(true);
+    try {
+      const hasCoverageCoordinates = coverageEnabled && coverageLatitude !== null && coverageLongitude !== null;
+      const completed = await onSubmit({
+        fullName: fullName.trim(),
+        phone: phone.trim(),
+        visitCost: visitCost.trim() ? Number(visitCost) : null,
+        photoFile,
+        tradeCodes: isTradeSelectionDirty ? selectedTradeCodes : null,
+        coverage: hasCoverageCoordinates
+          ? {
+              latitude: coverageLatitude!,
+              longitude: coverageLongitude!,
+              radiusKm: coverageRadiusKm,
+            }
+          : null,
+        bankAccount: request,
+      });
+      if (completed) closeWithAnimation();
+      else setIsFinalizing(false);
+    } catch {
+      setLocalSubmitError('No pudimos guardar tus datos. Revisá tu conexión e intentá nuevamente.');
+      setIsFinalizing(false);
+    }
+  };
+
+  const bankAccountFieldErrors: Partial<Record<BankAccountFieldName, string>> = {};
+  for (const issue of bankAccountSaveErrorFields) {
+    if (['accountType', 'accountIdentifier', 'holderName', 'holderCuit'].includes(issue.field)) {
+      bankAccountFieldErrors[issue.field as BankAccountFieldName] = issue.message;
+    }
+  }
+
+  const renderBankAccount = () => {
+    if (bankAccountLoadStatus === 'loading') return <p role="status">Cargando tu cuenta bancaria…</p>;
+    if (bankAccountLoadStatus === 'error')
+      return (
+        <div role="alert" className="space-y-3">
+          <p>{bankAccountLoadError ?? 'No pudimos cargar tu cuenta bancaria.'}</p>
+          <Button type="button" variant="outline" onClick={onRetryBankAccount}>
+            Reintentar
+          </Button>
+        </div>
+      );
+    if (bankAccount)
+      return (
+        <section className="rounded-xl border border-brand-line bg-brand-ice p-5">
+          <h2 className="font-heading text-xl font-bold">Cuenta bancaria vinculada</h2>
+          <p className="mt-3">
+            {bankAccount.accountType}: {bankAccount.accountIdentifier}
+          </p>
+          <p>Titular: {bankAccount.holderName}</p>
+          <p>CUIT: {ensureMaskedCuit(bankAccount.holderCuit)}</p>
+          <Link className="mt-3 inline-block font-semibold text-brand-blue underline" to="/mi-cuenta-bancaria">
+            Modificar datos bancarios
+          </Link>
+        </section>
+      );
+    return (
+      <div>
+        <h2 className="font-heading text-xl font-bold">¿Dónde vas a recibir tus pagos?</h2>
+        <p className="my-2 text-sm text-brand-muted">Completá tu cuenta bancaria para poder cobrar tus servicios.</p>
+        <BankAccountForm
+          isSubmitting={busy}
+          serverFieldErrors={bankAccountFieldErrors}
+          submitLabel="Finalizar onboarding"
+          onSubmit={(request) => void handleBankAccountSubmit(request)}
+        />
+      </div>
+    );
   };
 
   // Paso 5: la sección captura la ubicación al activar el toggle y también
@@ -429,9 +508,7 @@ export function OnboardingWizard({
     setCoverageLatitude(latitude);
     setCoverageLongitude(longitude);
     setCoverageEnabled(true);
-    setCoverageRadiusKm((current) =>
-      current > MIN_COVERAGE_RADIUS_KM ? current : DEFAULT_COVERAGE_RADIUS_KM,
-    );
+    setCoverageRadiusKm((current) => (current > MIN_COVERAGE_RADIUS_KM ? current : DEFAULT_COVERAGE_RADIUS_KM));
     setCoverageError(null);
   };
 
@@ -565,7 +642,9 @@ export function OnboardingWizard({
   const renderWelcome = () => (
     <div className="space-y-6">
       <div>
-        <span className={`inline-flex items-center gap-2 rounded-full ${theme.tintBg} px-3 py-1 text-xs font-bold ${theme.textDark}`}>
+        <span
+          className={`inline-flex items-center gap-2 rounded-full ${theme.tintBg} px-3 py-1 text-xs font-bold ${theme.textDark}`}
+        >
           <HeartHandshake size={14} aria-hidden="true" />
           Comunidad AlToque
         </span>
@@ -578,8 +657,7 @@ export function OnboardingWizard({
           Te damos la bienvenida a AlToque
         </h2>
         <p className="mt-2 text-sm leading-6 text-brand-muted">
-          Antes de empezar, queremos contarte cómo cuidamos a clientes y profesionales
-          en cada trabajo.
+          Antes de empezar, queremos contarte cómo cuidamos a clientes y profesionales en cada trabajo.
         </p>
       </div>
 
@@ -634,7 +712,9 @@ export function OnboardingWizard({
   const renderPersonalData = () => (
     <div className="space-y-6">
       <div>
-        <span className={`inline-flex items-center gap-2 rounded-full ${theme.tintBg} px-3 py-1 text-xs font-bold ${theme.textDark}`}>
+        <span
+          className={`inline-flex items-center gap-2 rounded-full ${theme.tintBg} px-3 py-1 text-xs font-bold ${theme.textDark}`}
+        >
           <UserRound size={14} aria-hidden="true" />
           Tus datos
         </span>
@@ -683,12 +763,13 @@ export function OnboardingWizard({
             id="onboarding-visit-cost"
             label="Costo de visita"
             type="number"
-            min="0"
+            min="0.01"
             step="0.01"
+            required
             value={visitCost}
             onChange={(event) => setVisitCost(event.target.value)}
             error={errors.visitCost}
-            helperText="Opcional. El cliente lo verá en tu perfil."
+            helperText="Obligatorio. Es el importe que el cliente paga para contratarte."
           />
         )}
       </div>
@@ -698,7 +779,9 @@ export function OnboardingWizard({
   const renderPhoto = () => (
     <div className="space-y-6">
       <div>
-        <span className={`inline-flex items-center gap-2 rounded-full ${theme.tintBg} px-3 py-1 text-xs font-bold ${theme.textDark}`}>
+        <span
+          className={`inline-flex items-center gap-2 rounded-full ${theme.tintBg} px-3 py-1 text-xs font-bold ${theme.textDark}`}
+        >
           <Camera size={14} aria-hidden="true" />
           Presentate
         </span>
@@ -723,9 +806,7 @@ export function OnboardingWizard({
         onDragLeave={handlePhotoDragLeave}
         onDrop={handlePhotoDrop}
         className={`flex flex-col items-center gap-5 rounded-2xl border-2 border-dashed p-6 transition-colors sm:flex-row sm:items-center sm:justify-start ${
-          isDraggingPhoto
-            ? `${theme.border} ${theme.tintBg}`
-            : 'border-brand-line bg-brand-ice'
+          isDraggingPhoto ? `${theme.border} ${theme.tintBg}` : 'border-brand-line bg-brand-ice'
         }`}
       >
         {photoUrl ? (
@@ -774,20 +855,16 @@ export function OnboardingWizard({
           </div>
 
           <p id="onboarding-photo-helper" className="mt-2 text-xs leading-5 text-brand-muted">
-            Una sola imagen en formato JPG, JPEG, PNG o WEBP, de hasta 5 MB. Podés elegirla,
-            arrastrarla a esta zona o pegarla con Ctrl+V.
+            Una sola imagen en formato JPG, JPEG, PNG o WEBP, de hasta 5 MB. Podés elegirla, arrastrarla a esta zona o
+            pegarla con Ctrl+V.
             {isProfessional && !isPhotoReady && (
               <span className="mt-1 block font-semibold text-brand-red">
                 La foto es obligatoria para profesionales.
               </span>
             )}
-            {!isProfessional && (
-              <span className="mt-1 block">Podés continuar sin foto y agregarla más adelante.</span>
-            )}
+            {!isProfessional && <span className="mt-1 block">Podés continuar sin foto y agregarla más adelante.</span>}
           </p>
-          {photoFile && (
-            <p className="mt-2 truncate text-xs font-medium text-brand-ink">{photoFile.name}</p>
-          )}
+          {photoFile && <p className="mt-2 truncate text-xs font-medium text-brand-ink">{photoFile.name}</p>}
         </div>
       </div>
 
@@ -802,7 +879,9 @@ export function OnboardingWizard({
   const renderProfessionalData = () => (
     <div className="space-y-6">
       <div>
-        <span className={`inline-flex items-center gap-2 rounded-full ${theme.tintBg} px-3 py-1 text-xs font-bold ${theme.textDark}`}>
+        <span
+          className={`inline-flex items-center gap-2 rounded-full ${theme.tintBg} px-3 py-1 text-xs font-bold ${theme.textDark}`}
+        >
           <BriefcaseBusiness size={14} aria-hidden="true" />
           Tu trabajo
         </span>
@@ -883,9 +962,7 @@ export function OnboardingWizard({
                   <span
                     aria-hidden="true"
                     className={`flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md border ${
-                      isSelected
-                        ? `${theme.border} ${theme.bg} text-white`
-                        : 'border-slate-300 bg-white'
+                      isSelected ? `${theme.border} ${theme.bg} text-white` : 'border-slate-300 bg-white'
                     }`}
                   >
                     {isSelected && <Check size={13} strokeWidth={3} />}
@@ -908,7 +985,9 @@ export function OnboardingWizard({
   const renderCoverage = () => (
     <div className="space-y-6">
       <div>
-        <span className={`inline-flex items-center gap-2 rounded-full ${theme.tintBg} px-3 py-1 text-xs font-bold ${theme.textDark}`}>
+        <span
+          className={`inline-flex items-center gap-2 rounded-full ${theme.tintBg} px-3 py-1 text-xs font-bold ${theme.textDark}`}
+        >
           <MapPin size={14} aria-hidden="true" />
           Tu zona de trabajo
         </span>
@@ -921,8 +1000,8 @@ export function OnboardingWizard({
           Zona de cobertura
         </h2>
         <p className="mt-2 text-sm leading-6 text-brand-muted">
-          Activá tu zona para aparecer en las búsquedas de clientes cercanos. Podés
-          configurarla más adelante desde tu perfil.
+          Activá tu zona para aparecer en las búsquedas de clientes cercanos. Podés configurarla más adelante desde tu
+          perfil.
         </p>
       </div>
 
@@ -949,12 +1028,7 @@ export function OnboardingWizard({
           aria-label="Preparando tu perfil"
           className="flex min-h-[280px] flex-col items-center justify-center gap-3 text-center"
         >
-          <h2
-            ref={headingRef}
-            id="onboarding-step-title"
-            tabIndex={-1}
-            className="sr-only"
-          >
+          <h2 ref={headingRef} id="onboarding-step-title" tabIndex={-1} className="sr-only">
             Preparando tu perfil
           </h2>
           <Loader2 size={30} className={`animate-spin ${theme.text}`} aria-hidden="true" />
@@ -996,9 +1070,7 @@ export function OnboardingWizard({
           >
             No encontramos tu perfil
           </h2>
-          <p className="text-sm text-brand-muted">
-            No encontramos los datos de tu perfil. Reintentá para continuar.
-          </p>
+          <p className="text-sm text-brand-muted">No encontramos los datos de tu perfil. Reintentá para continuar.</p>
           <Button type="button" variant="outline" onClick={onRetryProfile}>
             Reintentar
           </Button>
@@ -1017,19 +1089,22 @@ export function OnboardingWizard({
         return renderProfessionalData();
       case 5:
         return renderCoverage();
+      case 6:
+        return renderBankAccount();
       default:
         return null;
     }
   };
 
   const currentStepLabel = steps[step - 1]?.label ?? '';
-  const primaryLabel = step === 1
-    ? 'Acepto y continuar'
-    : isFinalStep
-      ? isProfessional
-        ? 'Finalizar onboarding'
-        : 'Finalizar'
-      : 'Continuar';
+  const primaryLabel =
+    step === 1
+      ? 'Acepto y continuar'
+      : isFinalStep
+        ? isProfessional
+          ? 'Finalizar onboarding'
+          : 'Finalizar'
+        : 'Continuar';
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6">
@@ -1062,9 +1137,7 @@ export function OnboardingWizard({
             </div>
             <p className="text-right text-xs font-semibold text-brand-muted">
               Paso {step} de {totalSteps}
-              <span className="mt-0.5 block text-[11px] font-normal text-slate-400">
-                {currentStepLabel}
-              </span>
+              <span className="mt-0.5 block text-[11px] font-normal text-slate-400">{currentStepLabel}</span>
             </p>
           </div>
 
@@ -1116,21 +1189,28 @@ export function OnboardingWizard({
           </div>
 
           <div className="flex justify-end">
-            <Button
-              type="button"
-              variant={theme.buttonVariant}
-              size="lg"
-              onClick={() => void handleContinue()}
-              isLoading={busy}
-              disabled={isLoadingProfile || Boolean(loadError && !profile)}
-            >
-              {busy ? 'Guardando...' : primaryLabel}
-              {!busy && (isFinalStep ? (
-                <Check size={18} aria-hidden="true" className="ml-2" />
-              ) : (
-                <ArrowRight size={18} aria-hidden="true" className="ml-2" />
-              ))}
-            </Button>
+            {!(step === 6 && bankAccount === null && bankAccountLoadStatus === 'ready') && (
+              <Button
+                type="button"
+                variant={theme.buttonVariant}
+                size="lg"
+                onClick={() => void handleContinue()}
+                isLoading={busy}
+                disabled={
+                  isLoadingProfile ||
+                  Boolean(loadError && !profile) ||
+                  (step === 6 && bankAccountLoadStatus !== 'ready')
+                }
+              >
+                {busy ? 'Guardando...' : primaryLabel}
+                {!busy &&
+                  (isFinalStep ? (
+                    <Check size={18} aria-hidden="true" className="ml-2" />
+                  ) : (
+                    <ArrowRight size={18} aria-hidden="true" className="ml-2" />
+                  ))}
+              </Button>
+            )}
           </div>
         </footer>
       </div>

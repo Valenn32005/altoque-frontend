@@ -1,19 +1,18 @@
 /**
- * Tests del flujo de aceptación de cotización (US 9) en la página de
- * cotizaciones del cliente: botón, modal de confirmación final, resultado
- * (reload + banner de éxito con chat) y errores.
+ * Tests del flujo de contratación y pago (US 13) en la página de cotizaciones del
+ * cliente: "Contratar" navega a la página de pago (ya no abre un diálogo) y, al volver
+ * con el pago aprobado, se muestra el banner con comprobante, chat y detalle del pago.
  */
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthProvider } from '../context/AuthContext';
 import { SESSION_STORAGE_KEY } from '../services/apiClient';
-import { useAcceptQuotation } from '../hooks/useAcceptQuotation';
 import { useClientQuotations } from '../hooks/useClientQuotations';
 import { useSolicitudDetail } from '../hooks/useSolicitudDetail';
-import type { UseAcceptQuotationResult } from '../hooks/useAcceptQuotation';
 import type { UseClientQuotationsResult } from '../hooks/useClientQuotations';
+import type { AcceptAndPayResponse } from '../types/payment';
 import type { QuotationSummary } from '../types/quotation';
 import { ClientQuotationsPage } from './ClientQuotationsPage';
 
@@ -23,13 +22,9 @@ vi.mock('../hooks/useClientQuotations', () => ({
 vi.mock('../hooks/useSolicitudDetail', () => ({
   useSolicitudDetail: vi.fn(),
 }));
-vi.mock('../hooks/useAcceptQuotation', () => ({
-  useAcceptQuotation: vi.fn(),
-}));
 
 const mockedUseClientQuotations = vi.mocked(useClientQuotations);
 const mockedUseSolicitudDetail = vi.mocked(useSolicitudDetail);
-const mockedUseAcceptQuotation = vi.mocked(useAcceptQuotation);
 
 const quotation: QuotationSummary = {
   id: 101,
@@ -51,6 +46,19 @@ const rejectedQuotation: QuotationSummary = {
   status: 'REJECTED',
 };
 
+const approved: AcceptAndPayResponse = {
+  paymentId: 777,
+  serviceRequestId: 2003,
+  quotationId: 101,
+  status: 'RETAINED',
+  grossAmount: 45000,
+  commissionAmount: 4500,
+  netAmount: 40500,
+  receiptNumber: 'AT-2026-000042',
+  conversationId: 15,
+  retainedAt: '2026-11-10T13:00:00Z',
+};
+
 function createQuotationsResult(
   overrides: Partial<UseClientQuotationsResult> = {},
 ): UseClientQuotationsResult {
@@ -70,45 +78,34 @@ function createQuotationsResult(
   };
 }
 
-function createAcceptResult(
-  overrides: Partial<UseAcceptQuotationResult> = {},
-): UseAcceptQuotationResult {
-  return {
-    status: 'idle',
-    accepted: null,
-    error: null,
-    accept: vi.fn(async () => ({
-      quotationId: 101,
-      serviceRequestId: 2003,
-      serviceRequestStatus: 'HIRED',
-      conversationId: 15,
-      amount: 45000,
-      acceptedAt: '2026-10-30T21:00:00Z',
-    })),
-    reset: vi.fn(),
-    ...overrides,
-  };
-}
-
 function createDetailResult(status: 'success' | 'error', responseStatus: string) {
   return {
     status,
     solicitud: {
       id: 2003,
+      title: 'Instalación de aire acondicionado',
       status: responseStatus,
     },
     error: null,
   } as unknown as ReturnType<typeof useSolicitudDetail>;
 }
 
-function renderPage(path = '/solicitudes/2003/presupuestos') {
+function CheckoutStub() {
+  const location = useLocation();
+  return <div data-testid="checkout-stub">{location.pathname}</div>;
+}
+
+function renderPage(
+  entry: string | { pathname: string; state: unknown } = '/solicitudes/2003/presupuestos',
+) {
   return render(
-    <MemoryRouter initialEntries={[path]}>
+    <MemoryRouter initialEntries={[entry]}>
       <AuthProvider>
         <Routes>
+          <Route path="/solicitudes/:id/presupuestos" element={<ClientQuotationsPage />} />
           <Route
-            path="/solicitudes/:id/presupuestos"
-            element={<ClientQuotationsPage />}
+            path="/solicitudes/:id/presupuestos/:quotationId/pago"
+            element={<CheckoutStub />}
           />
         </Routes>
       </AuthProvider>
@@ -116,7 +113,7 @@ function renderPage(path = '/solicitudes/2003/presupuestos') {
   );
 }
 
-describe('ClientQuotationsPage — aceptación de cotización (US 9)', () => {
+describe('ClientQuotationsPage — contratar y pagar (US 13)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
@@ -132,104 +129,55 @@ describe('ClientQuotationsPage — aceptación de cotización (US 9)', () => {
       }),
     );
     mockedUseClientQuotations.mockReturnValue(createQuotationsResult());
-    mockedUseSolicitudDetail.mockReturnValue(
-      createDetailResult('success', 'IN_QUOTATION'),
-    );
-    mockedUseAcceptQuotation.mockReturnValue(createAcceptResult());
+    mockedUseSolicitudDetail.mockReturnValue(createDetailResult('success', 'IN_QUOTATION'));
   });
 
-  it('habilita "Aceptar cotización" para una cotización SENT con solicitud activa', () => {
+  it('ofrece "Contratar" para una cotización SENT con solicitud activa', () => {
     renderPage();
-    expect(screen.getByTestId('accept-quotation-button')).toBeInTheDocument();
-    expect(screen.queryByTestId('quotation-status-rejected')).toHaveTextContent(
-      'Rechazado',
-    );
+
+    expect(screen.getByTestId('accept-quotation-button')).toHaveTextContent('Contratar');
+    expect(screen.queryByTestId('quotation-status-rejected')).toHaveTextContent('Rechazado');
   });
 
   it('no ofrece el botón si la solicitud ya está contratada', () => {
     mockedUseSolicitudDetail.mockReturnValue(createDetailResult('success', 'HIRED'));
     renderPage();
-    expect(
-      screen.queryByTestId('accept-quotation-button'),
-    ).not.toBeInTheDocument();
+
+    expect(screen.queryByTestId('accept-quotation-button')).not.toBeInTheDocument();
   });
 
-  it('criterio 1: el botón abre el modal de confirmación final con resumen y aviso', async () => {
+  it('"Contratar" navega a la página de pago de esa cotización y no abre ningún diálogo', async () => {
     renderPage();
+
     await userEvent.click(screen.getByTestId('accept-quotation-button'));
 
-    expect(screen.getByTestId('accept-quotation-dialog')).toBeInTheDocument();
-    expect(screen.getByTestId('accept-quotation-professional')).toHaveTextContent(
-      'Juan García',
+    expect(await screen.findByTestId('checkout-stub')).toHaveTextContent(
+      '/solicitudes/2003/presupuestos/101/pago',
     );
-    expect(screen.getByTestId('accept-quotation-amount')).toHaveTextContent(
-      '$ 45.000,00',
-    );
-    const dialog = screen.getByTestId('accept-quotation-dialog');
-    expect(dialog).toHaveTextContent('Rechazadas');
-    expect(dialog).toHaveTextContent('no es posible deshacer');
-    expect(screen.getByRole('button', { name: 'Confirmar contratación' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Cancelar' })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('accept-and-pay-dialog')).not.toBeInTheDocument();
   });
 
-  it('criterio 2, 3 y 4: al confirmar llama al service, recarga y muestra el banner con chat', async () => {
-    const accept = vi.fn(createAcceptResult().accept);
-    const reload = vi.fn();
-    const reset = vi.fn();
-    mockedUseAcceptQuotation.mockReturnValue(
-      createAcceptResult({ accept, reset }),
-    );
-    mockedUseClientQuotations.mockReturnValue(
-      createQuotationsResult({ reload }),
-    );
+  it('al volver con el pago aprobado muestra el banner con comprobante, chat y detalle', () => {
+    renderPage({ pathname: '/solicitudes/2003/presupuestos', state: { hiredPayment: approved } });
 
+    expect(screen.getByTestId('hire-success-banner')).toBeInTheDocument();
+    expect(screen.getByTestId('hire-receipt-number')).toHaveTextContent('AT-2026-000042');
+    expect(screen.getByTestId('hire-chat-link')).toHaveAttribute('href', '/chat?conversation=15');
+    expect(screen.getByTestId('hire-receipt-link')).toHaveAttribute('href', '/mis-pagos/777');
+  });
+
+  it('sin pago en el estado de navegación no muestra el banner', () => {
     renderPage();
-    await userEvent.click(screen.getByTestId('accept-quotation-button'));
-    await userEvent.click(screen.getByRole('button', { name: 'Confirmar contratación' }));
+    expect(screen.queryByTestId('hire-success-banner')).not.toBeInTheDocument();
+  });
 
-    expect(accept).toHaveBeenCalledWith(2003, 101);
-    await waitFor(() => {
-      expect(screen.getByTestId('hire-success-banner')).toBeInTheDocument();
-      expect(screen.getByTestId('hire-chat-link')).toHaveAttribute(
-        'href',
-        '/chat?conversation=15',
-      );
-      expect(reload).toHaveBeenCalledTimes(1);
-      expect(screen.queryByTestId('accept-quotation-dialog')).not.toBeInTheDocument();
+  it('ignora un estado de navegación que no es un pago aprobado válido', () => {
+    renderPage({
+      pathname: '/solicitudes/2003/presupuestos',
+      state: { hiredPayment: { receiptNumber: 'AT-FALSO' } },
     });
-  });
 
-  it('criterio 1: Cancelar cierra el modal sin llamar al service', async () => {
-    const accept = vi.fn(createAcceptResult().accept);
-    mockedUseAcceptQuotation.mockReturnValue(createAcceptResult({ accept }));
-
-    renderPage();
-    await userEvent.click(screen.getByTestId('accept-quotation-button'));
-    await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
-
-    expect(screen.queryByTestId('accept-quotation-dialog')).not.toBeInTheDocument();
-    expect(accept).not.toHaveBeenCalled();
-  });
-
-  it('muestra el error de la API dentro del modal si la aceptación falla', async () => {
-    const accept = vi.fn(async () => null);
-    mockedUseAcceptQuotation.mockReturnValue(
-      createAcceptResult({
-        status: 'error',
-        accept,
-        error: {
-          code: 'REQUEST_NOT_ACTIVE',
-          message: 'La solicitud ya está contratada, completada o cancelada.',
-        },
-      }),
-    );
-
-    renderPage();
-    await userEvent.click(screen.getByTestId('accept-quotation-button'));
-    await userEvent.click(screen.getByRole('button', { name: 'Confirmar contratación' }));
-
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'La solicitud ya está contratada, completada o cancelada.',
-    );
+    expect(screen.queryByTestId('hire-success-banner')).not.toBeInTheDocument();
   });
 });

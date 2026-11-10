@@ -11,6 +11,7 @@ describe('ClientQuotationDetailView (US 08 - Referencia 8.2)', () => {
     professionalImageUrl: null,
     professionalDescription: 'Técnica en refrigeración con 9 años de experiencia.',
     amount: 178000,
+    visitCost: 15000,
     estimatedMinutes: 2880,
     note: 'Incluye soporte, 3 m de cañería y puesta en marcha. Garantía de 6 meses.',
     distanceKm: 2.4,

@@ -432,183 +432,108 @@ describe('quotationRealService (US 4B)', () => {
   });
 });
 
-describe('quotationService — accept (US 9)', () => {
-  const acceptanceResponse = {
-    quotationId: 42,
-    serviceRequestId: 2003,
-    serviceRequestStatus: 'HIRED',
-    conversationId: 9,
-    amount: 15000,
-    acceptedAt: '2026-10-30T21:00:00Z',
-  };
-
+describe('getRecentClientQuotations', () => {
   beforeEach(() => {
     mockedPost.mockReset();
     mockedGet.mockReset();
   });
 
-  it('envía el POST de aceptación y valida la respuesta', async () => {
-    mockedPost.mockResolvedValueOnce({ data: acceptanceResponse, status: 200 });
+  it('obtiene las cotizaciones recientes con limit por query param', async () => {
+    const mockRaw = [
+      {
+        id: 10,
+        serviceRequestId: 50,
+        serviceRequestTitle: 'Reparación de caño',
+        serviceRequestTradeName: 'Plomería',
+        professionalId: 'prof-uuid-1',
+        professionalName: 'Carlos Font',
+        professionalImageUrl: '/media/prof1.jpg',
+        amount: 18000,
+        status: 'SENT',
+        createdAt: '2026-11-04T12:00:00Z',
+        averageRating: 4.5,
+        totalReviews: 8,
+        conversationId: null,
+      },
+    ];
+    mockedGet.mockResolvedValueOnce({ data: mockRaw, status: 200 });
 
-    const result = await quotationRealService.accept(2003, 42);
+    const result = await quotationRealService.getRecentClientQuotations(3);
 
-    expect(mockedPost).toHaveBeenCalledWith(
-      `${CLIENT_QUOTATION_BASE_PATH}/2003/quotations/42/accept`,
-    );
-    expect(result.serviceRequestStatus).toBe('HIRED');
-    expect(result.conversationId).toBe(9);
-  });
-
-  it('rechaza ids inválidos sin llamar al backend', async () => {
-    await expect(quotationRealService.accept(0, 42)).rejects.toMatchObject({
-      code: 'VALIDATION_ERROR',
+    expect(mockedGet).toHaveBeenCalledWith(CLIENT_RECENT_QUOTATIONS_PATH, {
+      params: { limit: 3 },
     });
-    await expect(quotationRealService.accept(2003, -1)).rejects.toMatchObject({
-      code: 'VALIDATION_ERROR',
+    expect(result).toHaveLength(1);
+    expect(result[0].id).toBe(10);
+    expect(result[0].professionalName).toBe('Carlos Font');
+    expect(result[0].amount).toBe(18000);
+    expect(result[0].status).toBe('SENT');
+  });
+
+  it('llama sin params si no se provee limit', async () => {
+    mockedGet.mockResolvedValueOnce({ data: [], status: 200 });
+
+    const result = await quotationRealService.getRecentClientQuotations();
+
+    expect(mockedGet).toHaveBeenCalledWith(CLIENT_RECENT_QUOTATIONS_PATH, {
+      params: undefined,
     });
-    expect(mockedPost).not.toHaveBeenCalled();
+    expect(result).toEqual([]);
   });
 
-  it('mapea 409 de cotización ya procesada al código ALREADY_PROCESSED', async () => {
-    mockedPost.mockRejectedValueOnce(
-      createAxiosError(409, buildApiError(409, 'Esta cotización ya fue procesada.')),
-    );
+  it('normaliza defensivamente elementos omitiendo o rellenando datos inválidos', async () => {
+    const mockRaw = [
+      {
+        id: 1,
+        serviceRequestId: 10,
+        serviceRequestTitle: '',
+        professionalId: 'uuid-1',
+        professionalName: '',
+        amount: 5000,
+        status: 'accepted',
+        createdAt: '2026-11-04T10:00:00Z',
+      },
+      {
+        id: 'invalido',
+        serviceRequestId: 10,
+      },
+    ];
+    mockedGet.mockResolvedValueOnce({ data: mockRaw, status: 200 });
 
-    const error = await getRejectedError(quotationRealService.accept(2003, 42));
+    const result = await quotationRealService.getRecentClientQuotations(5);
 
-    expect(error.code).toBe('ALREADY_PROCESSED');
-    expect(error.statusCode).toBe(409);
+    expect(result).toHaveLength(1);
+    expect(result[0].id).toBe(1);
+    expect(result[0].professionalName).toBe('Profesional');
+    expect(result[0].serviceRequestTitle).toBe('Solicitud');
+    expect(result[0].status).toBe('ACCEPTED');
   });
 
-  it('mapea 409 de solicitud contratada al código REQUEST_NOT_ACTIVE', async () => {
-    mockedPost.mockRejectedValueOnce(
-      createAxiosError(
-        409,
-        buildApiError(409, 'La solicitud ya está contratada, completada o cancelada.'),
-      ),
-    );
+  it('rechaza respuestas que no son un arreglo', async () => {
+    mockedGet.mockResolvedValueOnce({ data: { unexpected: 'object' }, status: 200 });
 
-    const error = await getRejectedError(quotationRealService.accept(2003, 42));
-
-    expect(error.code).toBe('REQUEST_NOT_ACTIVE');
-  });
-
-  it('mapea 404 de solicitud ajena', async () => {
-    mockedPost.mockRejectedValueOnce(
-      createAxiosError(404, buildApiError(404, 'La cotización no existe.')),
-    );
-
-    const error = await getRejectedError(quotationRealService.accept(2003, 42));
-
-    expect(error.code).toBe('NOT_FOUND');
-  });
-
-  it('rechaza respuestas con forma inválida', async () => {
-    mockedPost.mockResolvedValueOnce({ data: { foo: 'bar' }, status: 200 });
-
-    const error = await getRejectedError(quotationRealService.accept(2003, 42));
+    const error = await getRejectedError(quotationRealService.getRecentClientQuotations(3));
 
     expect(error.code).toBe('UNKNOWN');
   });
 
-  describe('getRecentClientQuotations', () => {
-    it('obtiene las cotizaciones recientes con limit por query param', async () => {
-      const mockRaw = [
-        {
-          id: 10,
-          serviceRequestId: 50,
-          serviceRequestTitle: 'Reparación de caño',
-          serviceRequestTradeName: 'Plomería',
-          professionalId: 'prof-uuid-1',
-          professionalName: 'Carlos Font',
-          professionalImageUrl: '/media/prof1.jpg',
-          amount: 18000,
-          status: 'SENT',
-          createdAt: '2026-11-04T12:00:00Z',
-          averageRating: 4.5,
-          totalReviews: 8,
-          conversationId: null,
-        },
-      ];
-      mockedGet.mockResolvedValueOnce({ data: mockRaw, status: 200 });
+  it('mapea errores 404 al código NOT_FOUND', async () => {
+    mockedGet.mockRejectedValueOnce(
+      createAxiosError(404, buildApiError(404, 'Endpoint no encontrado.')),
+    );
 
-      const result = await quotationRealService.getRecentClientQuotations(3);
+    const error = await getRejectedError(quotationRealService.getRecentClientQuotations(3));
 
-      expect(mockedGet).toHaveBeenCalledWith(CLIENT_RECENT_QUOTATIONS_PATH, {
-        params: { limit: 3 },
-      });
-      expect(result).toHaveLength(1);
-      expect(result[0].id).toBe(10);
-      expect(result[0].professionalName).toBe('Carlos Font');
-      expect(result[0].amount).toBe(18000);
-      expect(result[0].status).toBe('SENT');
-    });
+    expect(error.code).toBe('NOT_FOUND');
+  });
 
-    it('llama sin params si no se provee limit', async () => {
-      mockedGet.mockResolvedValueOnce({ data: [], status: 200 });
+  it('mapea errores 401 al código UNAUTHORIZED', async () => {
+    mockedGet.mockRejectedValueOnce(
+      createAxiosError(401, buildApiError(401, 'No autenticado.')),
+    );
 
-      const result = await quotationRealService.getRecentClientQuotations();
+    const error = await getRejectedError(quotationRealService.getRecentClientQuotations(3));
 
-      expect(mockedGet).toHaveBeenCalledWith(CLIENT_RECENT_QUOTATIONS_PATH, {
-        params: undefined,
-      });
-      expect(result).toEqual([]);
-    });
-
-    it('normaliza defensivamente elementos omitiendo o rellenando datos inválidos', async () => {
-      const mockRaw = [
-        {
-          id: 1,
-          serviceRequestId: 10,
-          serviceRequestTitle: '',
-          professionalId: 'uuid-1',
-          professionalName: '',
-          amount: 5000,
-          status: 'accepted',
-          createdAt: '2026-11-04T10:00:00Z',
-        },
-        {
-          id: 'invalido',
-          serviceRequestId: 10,
-        },
-      ];
-      mockedGet.mockResolvedValueOnce({ data: mockRaw, status: 200 });
-
-      const result = await quotationRealService.getRecentClientQuotations(5);
-
-      expect(result).toHaveLength(1);
-      expect(result[0].id).toBe(1);
-      expect(result[0].professionalName).toBe('Profesional');
-      expect(result[0].serviceRequestTitle).toBe('Solicitud');
-      expect(result[0].status).toBe('ACCEPTED');
-    });
-
-    it('rechaza respuestas que no son un arreglo', async () => {
-      mockedGet.mockResolvedValueOnce({ data: { unexpected: 'object' }, status: 200 });
-
-      const error = await getRejectedError(quotationRealService.getRecentClientQuotations(3));
-
-      expect(error.code).toBe('UNKNOWN');
-    });
-
-    it('mapea errores 404 al código NOT_FOUND', async () => {
-      mockedGet.mockRejectedValueOnce(
-        createAxiosError(404, buildApiError(404, 'Endpoint no encontrado.')),
-      );
-
-      const error = await getRejectedError(quotationRealService.getRecentClientQuotations(3));
-
-      expect(error.code).toBe('NOT_FOUND');
-    });
-
-    it('mapea errores 401 al código UNAUTHORIZED', async () => {
-      mockedGet.mockRejectedValueOnce(
-        createAxiosError(401, buildApiError(401, 'No autenticado.')),
-      );
-
-      const error = await getRejectedError(quotationRealService.getRecentClientQuotations(3));
-
-      expect(error.code).toBe('UNAUTHORIZED');
-    });
+    expect(error.code).toBe('UNAUTHORIZED');
   });
 });

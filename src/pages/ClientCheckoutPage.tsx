@@ -182,79 +182,91 @@ export function ClientCheckoutPage() {
             </div>
           ) : null}
 
-          {view === 'methods' ? (
-            <section aria-labelledby="payment-method-title" className="space-y-4">
-              <h2 id="payment-method-title" className="font-heading text-lg font-bold text-brand-ink">
-                Medio de pago
-              </h2>
+          <section aria-labelledby="payment-method-title" className="space-y-4">
+            <h2 id="payment-method-title" className="font-heading text-lg font-bold text-brand-ink">
+              Medio de pago
+            </h2>
 
-              <div role="radiogroup" aria-labelledby="payment-method-title" className="space-y-2">
-                <label className="flex cursor-pointer items-start gap-3 rounded-mark border border-brand-green bg-brand-green-tint p-3 text-sm">
-                  <input
-                    type="radio"
-                    name="payment-method"
-                    value="CARD"
-                    checked
-                    readOnly
-                    disabled={isPaying}
-                    className="mt-0.5 h-4 w-4 accent-brand-green"
-                  />
-                  <span>
-                    <span className="block font-semibold text-slate-900">
-                      Tarjeta de crédito/débito
-                    </span>
-                    <span className="block text-xs text-slate-600">
-                      Pagás con una tarjeta de prueba y elegís el resultado de la simulación.
-                    </span>
+            {/* El selector queda siempre visible: se puede cambiar de medio hasta confirmar el pago. */}
+            <div role="radiogroup" aria-labelledby="payment-method-title" className="space-y-2">
+              <label
+                className={`flex cursor-pointer items-start gap-3 rounded-mark border p-3 text-sm transition ${
+                  view === 'methods'
+                    ? 'border-brand-green bg-brand-green-tint'
+                    : 'border-brand-line bg-white hover:bg-brand-ice'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="payment-method"
+                  value="CARD"
+                  checked={view === 'methods'}
+                  onChange={() => setView('methods')}
+                  disabled={isPaying}
+                  className="mt-0.5 h-4 w-4 accent-brand-green"
+                />
+                <span>
+                  <span className="block font-semibold text-slate-900">
+                    Tarjeta de crédito/débito
                   </span>
-                </label>
-                <label className="flex cursor-pointer items-start gap-3 rounded-mark border border-brand-line bg-white p-3 text-sm transition hover:bg-brand-ice">
-                  <input
-                    type="radio"
-                    name="payment-method"
-                    value="WALLET"
-                    checked={false}
-                    onChange={() => setView('wallet')}
-                    disabled={isPaying}
-                    className="mt-0.5 h-4 w-4 accent-brand-green"
-                  />
-                  <span>
-                    <span className="block font-semibold text-slate-900">Billetera virtual</span>
-                    <span className="block text-xs text-slate-600">
-                      Consultá tu saldo y recargá cuando lo necesites.
-                    </span>
+                  <span className="block text-xs text-slate-600">
+                    Pagás con una tarjeta de prueba y elegís el resultado de la simulación.
                   </span>
-                </label>
-              </div>
+                </span>
+              </label>
+              <label
+                className={`flex cursor-pointer items-start gap-3 rounded-mark border p-3 text-sm transition ${
+                  view === 'wallet'
+                    ? 'border-brand-green bg-brand-green-tint'
+                    : 'border-brand-line bg-white hover:bg-brand-ice'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="payment-method"
+                  value="WALLET"
+                  checked={view === 'wallet'}
+                  onChange={() => setView('wallet')}
+                  disabled={isPaying}
+                  className="mt-0.5 h-4 w-4 accent-brand-green"
+                />
+                <span>
+                  <span className="block font-semibold text-slate-900">Billetera virtual</span>
+                  <span className="block text-xs text-slate-600">
+                    Consultá tu saldo y recargá cuando lo necesites.
+                  </span>
+                </span>
+              </label>
+            </div>
 
+            {view === 'methods' ? (
               <CardPaymentForm
                 isSubmitting={isPaying}
                 submitLabel={payLabel(CARD_PAY_LABEL)}
                 submitDisabled={hasConflict || visitCost === null || visitCost <= 0}
                 onSubmit={(code) => void handlePay(code)}
               />
-            </section>
-          ) : (
-            <WalletCheckout
-              customerName={user?.fullName ?? 'Cliente'}
-              customerEmail={user?.email ?? null}
-              amount={visitCost}
-              quotationAmount={quotation.amount}
-              wallet={wallet.wallet}
-              walletStatus={wallet.status}
-              walletError={wallet.error?.message ?? null}
-              onRetryWallet={() => void wallet.reload()}
-              isTopUpLoading={wallet.isTopUpLoading}
-              topUpError={wallet.topUpError}
-              onCloseTopUpError={wallet.dismissTopUpError}
-              onTopUp={wallet.topUp}
-              isSubmitting={isPaying}
-              submitLabel={payLabel(WALLET_PAY_LABEL)}
-              submitDisabled={hasConflict || wallet.status !== 'success' || wallet.wallet === null || wallet.wallet.balance < visitCost}
-              onPay={() => void handlePay('WALLET')}
-              onBack={() => setView('methods')}
-            />
-          )}
+            ) : (
+              <WalletCheckout
+                customerName={user?.fullName ?? 'Cliente'}
+                customerEmail={user?.email ?? null}
+                amount={visitCost}
+                quotationAmount={quotation.amount}
+                wallet={wallet.wallet}
+                walletStatus={wallet.status}
+                walletError={wallet.error?.message ?? null}
+                onRetryWallet={() => void wallet.reload()}
+                isTopUpLoading={wallet.isTopUpLoading}
+                topUpError={wallet.topUpError}
+                onCloseTopUpError={wallet.dismissTopUpError}
+                onTopUp={wallet.topUp}
+                isSubmitting={isPaying}
+                submitLabel={payLabel(WALLET_PAY_LABEL)}
+                submitDisabled={hasConflict || wallet.status !== 'success' || wallet.wallet === null || wallet.wallet.balance < visitCost}
+                onPay={() => void handlePay('WALLET')}
+              />
+            )}
+          </section>
         </div>
 
         <div className="order-first min-[992px]:order-none">

@@ -148,7 +148,7 @@ describe('NotificationBell (US 9 & US 26)', () => {
 
   it('US 13: PAYMENT_SETTLED se muestra con su título e ícono y navega a /mis-liquidaciones aunque traiga serviceRequestId', async () => {
     const settled: AppNotification = {
-      ...notification,
+      ...quoteNotification,
       id: 31,
       type: 'PAYMENT_SETTLED',
       title: 'Liquidación transferida',
@@ -177,7 +177,7 @@ describe('NotificationBell (US 9 & US 26)', () => {
 
   it('US 13: PAYMENT_BANK_ACCOUNT_REQUIRED navega a /mi-cuenta-bancaria', async () => {
     const required: AppNotification = {
-      ...notification,
+      ...quoteNotification,
       id: 32,
       type: 'PAYMENT_BANK_ACCOUNT_REQUIRED',
       title: 'Cuenta bancaria requerida',
@@ -203,7 +203,7 @@ describe('NotificationBell (US 9 & US 26)', () => {
 
   it('el profesional ve las no leídas en azul de marca (fila, título e ícono) y sin verde', async () => {
     mockedService.list.mockResolvedValue([
-      { ...notification, id: 41, type: 'QUOTATION_RECEIVED', title: 'Recibiste una cotización', readAt: null },
+      { ...quoteNotification, id: 41, type: 'QUOTATION_RECEIVED', title: 'Recibiste una cotización', readAt: null },
     ]);
 
     renderBell();
@@ -229,7 +229,7 @@ describe('NotificationBell (US 9 & US 26)', () => {
       }),
     );
     mockedService.list.mockResolvedValue([
-      { ...notification, id: 42, type: 'QUOTATION_RECEIVED', title: 'Recibiste una cotización', readAt: null },
+      { ...quoteNotification, id: 42, type: 'QUOTATION_RECEIVED', title: 'Recibiste una cotización', readAt: null },
     ]);
 
     renderBell();

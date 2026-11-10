@@ -100,6 +100,13 @@ export const notificationMockService: INotificationService = {
   async list(): Promise<readonly AppNotification[]> {
     return [...mockState];
   },
+  async get(notificationId: number): Promise<AppNotification> {
+    const target = mockState.find((item) => item.id === notificationId);
+    if (!target) {
+      throw new NotificationApiError('Notificación no encontrada', 'UNKNOWN', 404);
+    }
+    return target;
+  },
   async markRead(notificationId: number): Promise<AppNotification> {
     const target = mockState.find((item) => item.id === notificationId);
     if (!target) {

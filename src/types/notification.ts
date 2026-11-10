@@ -16,6 +16,17 @@ export type NotificationType =
   /** US 13: se acreditó un pago pero falta vincular la cuenta bancaria. */
   | 'PAYMENT_BANK_ACCOUNT_REQUIRED';
 
+/**
+ * Categorías de filtrado de la bandeja de notificaciones (US 26).
+ * Agrupa los `NotificationType` en secciones presentables al usuario.
+ */
+export type NotificationCategory =
+  | 'ALL'
+  | 'MESSAGES'
+  | 'QUOTES'
+  | 'REQUEST_STATUS'
+  | 'PAYMENTS';
+
 export interface AppNotification {
   readonly id: number;
   readonly type: NotificationType | string;

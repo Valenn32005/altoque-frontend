@@ -3,16 +3,15 @@ import type { ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
+  Bell,
   Briefcase,
   Clock,
+  ClipboardList,
   FileText,
   Heart,
-  Bell,
-  ClipboardList,
   House,
   Landmark,
   MessageCircle,
-  Bell,
   Plus,
   Receipt,
   Search,
@@ -134,6 +133,7 @@ export function DashboardLayout({
   fullBleed = false,
 }: DashboardLayoutProps) {
   const { user, logout, switchRole } = useAuth();
+  const { unreadCount } = useNotifications(true);
   const navigate = useNavigate();
   const location = useLocation();
   const [isSwitchingRole, setIsSwitchingRole] = useState(false);
@@ -267,9 +267,6 @@ export function DashboardLayout({
           >
             <MessageCircle size={19} aria-hidden="true" />
           </Link>
-          <Link to={NOTIFICATIONS_PATH} aria-label="Notificaciones" title="Notificaciones" className={`flex h-10 w-10 items-center justify-center rounded-xl transition ${isNotificationsActive ? `bg-white shadow-sm ${brandTheme}` : 'bg-white/20 text-white hover:bg-white/30'}`}>
-            <Bell size={19} aria-hidden="true" />
-          </Link>
           {isProfessional && (
             <Link
               to={PROFESSIONAL_SOLICITUDES_PATH}
@@ -337,12 +334,12 @@ export function DashboardLayout({
             }`}
           >
             <Bell size={19} aria-hidden="true" />
-            {notificationsUnreadCount > 0 && (
+            {unreadCount > 0 && (
               <span
                 data-testid="sidebar-notification-unread-badge"
                 className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white shadow-sm"
               >
-                {notificationsUnreadCount > 9 ? '9+' : notificationsUnreadCount}
+                {unreadCount > 9 ? '9+' : unreadCount}
               </span>
             )}
           </Link>

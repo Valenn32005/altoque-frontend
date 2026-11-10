@@ -39,7 +39,6 @@ import { LoginPage } from './pages/LoginPage';
 import { MiDisponibilidadPage } from './pages/MiDisponibilidadPage';
 import { MyFavoritesPage } from './pages/MyFavoritesPage';
 import { TermsAndConditionsPage } from './pages/TermsAndConditionsPage';
-import { NotificationsPage } from './pages/NotificationsPage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 import { AdminReportDetailPage } from './pages/admin/AdminReportDetailPage';
 import { AdminUserReportsPage } from './pages/admin/AdminUserReportsPage';
@@ -274,10 +273,6 @@ export function AppRoutes() {
             <ChatPage />
           </ProtectedRoute>
         }
-      />
-      <Route
-        path={NOTIFICATIONS_PATH}
-        element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>}
       />
       <Route
         path="/admin"

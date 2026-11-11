@@ -42,6 +42,8 @@ const transferred: ProfessionalSettlementItem = {
   commissionRate: 0.1,
   commissionAmount: 1500,
   netAmount: 13500,
+  directChargeAmount: null,
+  totalCollectedAmount: 13500,
   status: 'TRANSFERRED',
   destinationAccountType: 'CBU',
   destinationAccountIdentifier: '0170099220000067894512',
@@ -168,6 +170,35 @@ describe('ProfessionalSettlementsPage (US 13)', () => {
     expect(title.closest('.max-w-4xl')).toBeNull();
     expect(item.closest('.max-w-4xl')).not.toBeNull();
     expect(item.closest('.max-w-4xl')).toHaveClass('mx-auto');
+  });
+
+  it('cada trabajo muestra lo cobrado por la plataforma, por fuera y la suma total, con el botón para registrarlo', async () => {
+    mockedList.mockResolvedValueOnce(
+      pageOf([{ ...transferred, directChargeAmount: 4500, totalCollectedAmount: 18000 }]),
+    );
+    renderPage();
+
+    const item = await screen.findByTestId('settlement-item-1');
+    const section = within(item).getByTestId('direct-charge-section');
+
+    expect(within(section).getByTestId('direct-charge-platform')).toHaveTextContent('$ 13.500,00');
+    expect(within(section).getByTestId('direct-charge-amount')).toHaveTextContent('$ 4.500,00');
+    expect(within(section).getByTestId('direct-charge-total')).toHaveTextContent('$ 18.000,00');
+    expect(within(section).getByRole('button', { name: 'Editar monto cobrado' })).toBeInTheDocument();
+  });
+
+  it('con un listado sin los campos de cobro por fuera muestra "Sin registrar" y el neto como total, sin "undefined"', async () => {
+    const { directChargeAmount, totalCollectedAmount, ...legacy } = transferred;
+    expect(directChargeAmount).toBeNull();
+    expect(totalCollectedAmount).toBe(13500);
+    mockedList.mockResolvedValueOnce(pageOf([legacy as unknown as ProfessionalSettlementItem]));
+    renderPage();
+
+    const item = await screen.findByTestId('settlement-item-1');
+
+    expect(within(item).getByTestId('direct-charge-amount')).toHaveTextContent('Sin registrar');
+    expect(within(item).getByTestId('direct-charge-total')).toHaveTextContent('$ 13.500,00');
+    expect(item.textContent).not.toMatch(/undefined|NaN/);
   });
 
   it('muestra lo que informa el backend: no recalcula la comisión', async () => {

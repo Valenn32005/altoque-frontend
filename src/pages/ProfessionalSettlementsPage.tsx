@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { Landmark, RefreshCw } from 'lucide-react';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { PagePagination } from '../components/payments/PagePagination';
+import { DirectChargeSection } from '../components/settlements/DirectChargeSection';
 import { SettlementStatusBadge } from '../components/settlements/SettlementStatusBadge';
 import { Alert } from '../components/ui/Alert';
 import { Button } from '../components/ui/Button';
@@ -185,6 +186,14 @@ export function ProfessionalSettlementsPage() {
                       </Link>
                     </div>
                   )}
+
+                  <DirectChargeSection
+                    serviceRequestId={item.serviceRequestId}
+                    netAmount={item.netAmount}
+                    directChargeAmount={item.directChargeAmount ?? null}
+                    totalCollectedAmount={item.totalCollectedAmount ?? item.netAmount}
+                    onSaved={reload}
+                  />
                 </li>
               ))}
             </ul>

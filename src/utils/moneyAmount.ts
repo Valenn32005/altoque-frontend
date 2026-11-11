@@ -16,6 +16,31 @@ export function parseMoneyAmount(raw: string): number | null {
   return amount > 0 ? amount : null;
 }
 
+/**
+ * Como `parseMoneyAmount`, pero admite cero (por ejemplo, el monto cobrado por fuera de la
+ * plataforma puede ser 0). Devuelve `null` si no es un importe válido de hasta 2 decimales.
+ */
+export function parseNonNegativeMoneyAmount(raw: string): number | null {
+  const text = raw.trim().replace(',', '.');
+  if (!MONEY_PATTERN.test(text)) return null;
+  return Number(text);
+}
+
+/**
+ * Deja pasar solo lo que sirve para un importe mientras se escribe: dígitos y un único separador
+ * decimal (la coma; el punto se convierte en coma), con hasta 2 decimales. Todo lo demás se descarta.
+ */
+export function sanitizeMoneyInput(raw: string): string {
+  const cleaned = raw.replace(/[^\d.,]/g, '').replace(/\./g, ',');
+  const separatorIndex = cleaned.indexOf(',');
+  if (separatorIndex === -1) {
+    return cleaned.slice(0, 10);
+  }
+  const integerPart = cleaned.slice(0, separatorIndex).slice(0, 10);
+  const decimalPart = cleaned.slice(separatorIndex + 1).replace(/,/g, '').slice(0, 2);
+  return `${integerPart},${decimalPart}`;
+}
+
 /** true si el número es positivo y tiene como máximo 2 decimales. */
 export function isValidMoneyAmount(amount: number): boolean {
   return Number.isFinite(amount) && amount > 0 && MONEY_PATTERN.test(String(amount));

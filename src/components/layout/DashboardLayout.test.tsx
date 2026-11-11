@@ -225,22 +225,22 @@ describe('DashboardLayout — estado activo de solicitudes y logo (cliente)', ()
   it('marca solo "Nueva solicitud" como activa en /solicitudes/nueva', () => {
     renderLayout(<p>Contenido</p>, '/solicitudes/nueva');
 
-    expect(screen.getByRole('link', { name: 'Nueva solicitud' })).toHaveClass('bg-white');
-    expect(screen.getByRole('link', { name: 'Ver solicitudes' })).not.toHaveClass('bg-white');
+    expect(screen.getByRole('link', { name: 'Nueva solicitud' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Ver solicitudes' })).not.toHaveAttribute('aria-current');
   });
 
   it('marca solo "Ver solicitudes" como activa en /solicitudes', () => {
     renderLayout(<p>Contenido</p>, '/solicitudes');
 
-    expect(screen.getByRole('link', { name: 'Ver solicitudes' })).toHaveClass('bg-white');
-    expect(screen.getByRole('link', { name: 'Nueva solicitud' })).not.toHaveClass('bg-white');
+    expect(screen.getByRole('link', { name: 'Ver solicitudes' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Nueva solicitud' })).not.toHaveAttribute('aria-current');
   });
 
   it('marca "Ver solicitudes" como activa en el detalle de una solicitud', () => {
     renderLayout(<p>Contenido</p>, '/solicitudes/7/editar');
 
-    expect(screen.getByRole('link', { name: 'Ver solicitudes' })).toHaveClass('bg-white');
-    expect(screen.getByRole('link', { name: 'Nueva solicitud' })).not.toHaveClass('bg-white');
+    expect(screen.getByRole('link', { name: 'Ver solicitudes' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Nueva solicitud' })).not.toHaveAttribute('aria-current');
   });
 
   it('muestra el logo del rayo como imagen estática sin enlace', () => {
@@ -543,7 +543,7 @@ describe('DashboardLayout — accesos de pagos por rol activo (US 13)', () => {
     setSession('CLIENT');
     const client = renderLayout(<p>Contenido</p>, '/mis-pagos/101');
     const paymentsLink = screen.getByRole('link', { name: 'Mis pagos' });
-    expect(paymentsLink.className).toMatch(/bg-white/);
+    expect(paymentsLink).toHaveAttribute('aria-current', 'page');
     expect(paymentsLink.className).toMatch(/text-brand-green/);
     expect(paymentsLink.className).not.toMatch(/text-brand-blue/);
     client.unmount();
@@ -557,3 +557,65 @@ describe('DashboardLayout — accesos de pagos por rol activo (US 13)', () => {
   });
 });
 
+
+describe('DashboardLayout — barra lateral flotante', () => {
+  beforeEach(() => {
+    localStorage.removeItem('al_toque_sidebar_expanded');
+    localStorage.removeItem('al_toque_theme');
+    document.documentElement.classList.remove('dark');
+  });
+
+  it('arranca colapsada y se expande y colapsa con el botón de la cabecera', async () => {
+    renderLayout();
+    const sidebar = screen.getByTestId('floating-sidebar');
+    expect(sidebar).toHaveAttribute('data-expanded', 'false');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Expandir barra lateral' }));
+    expect(sidebar).toHaveAttribute('data-expanded', 'true');
+    expect(localStorage.getItem('al_toque_sidebar_expanded')).toBe('true');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Colapsar barra lateral' }));
+    expect(sidebar).toHaveAttribute('data-expanded', 'false');
+  });
+
+  it('recuerda el estado expandido al volver a montarse', () => {
+    localStorage.setItem('al_toque_sidebar_expanded', 'true');
+    renderLayout();
+
+    expect(screen.getByTestId('floating-sidebar')).toHaveAttribute('data-expanded', 'true');
+  });
+
+  it('alterna el tema de toda la web con el interruptor y lo persiste', async () => {
+    renderLayout();
+    const sidebar = screen.getByTestId('floating-sidebar');
+    const toggle = screen.getByRole('switch', { name: 'Tema oscuro' });
+
+    expect(sidebar).toHaveAttribute('data-theme', 'light');
+    expect(toggle).toHaveAttribute('aria-checked', 'false');
+
+    await userEvent.click(toggle);
+    expect(sidebar).toHaveAttribute('data-theme', 'dark');
+    expect(toggle).toHaveAttribute('aria-checked', 'true');
+    expect(document.documentElement).toHaveClass('dark');
+    expect(localStorage.getItem('al_toque_theme')).toBe('dark');
+
+    await userEvent.click(toggle);
+    expect(document.documentElement).not.toHaveClass('dark');
+  });
+
+  it('marca la página actual con aria-current y conserva los nombres accesibles al colapsar', () => {
+    mockAuthService.getStoredSession.mockReturnValue({
+      id: 101,
+      fullName: 'Carlos Gómez',
+      email: 'carlos@altoque.com',
+      role: 'CLIENT' as SessionRole,
+      token: 'jwt-token-client',
+      profilePhotoUrl: null,
+      authenticatedAt: Date.now(),
+    });
+    renderLayout(<p>Contenido</p>, '/mis-pagos');
+
+    expect(screen.getByRole('link', { name: 'Mis pagos' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Chats' })).not.toHaveAttribute('aria-current');
+  });
+});

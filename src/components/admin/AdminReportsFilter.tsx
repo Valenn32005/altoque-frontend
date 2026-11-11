@@ -49,7 +49,7 @@ export function AdminReportsFilter({
               aria-pressed={isSelected}
               className={`rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-brand-ink disabled:opacity-50 disabled:cursor-not-allowed ${
                 isSelected
-                  ? 'bg-brand-ink text-white shadow-sm'
+                  ? 'bg-brand-night text-white shadow-sm'
                   : 'text-brand-muted hover:bg-brand-ice hover:text-brand-ink'
               }`}
             >

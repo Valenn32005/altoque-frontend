@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
+  darkMode: 'class',
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -13,23 +14,29 @@ module.exports = {
         poppins: ['Poppins', 'system-ui', 'sans-serif'],
       },
       colors: {
+        // Los colores de marca leen variables CSS (ver index.css) para que el
+        // tema oscuro cambie toda la web sin tocar cada componente.
         brand: {
-          blue: '#035C97',
-          'blue-dark': '#024A7A',
-          cyan: '#0481AC',
-          cyan2: '#0498BA',
-          ice: '#F1F6FB',
-          ink: '#2B3137',
-          muted: '#5C6670',
-          line: '#E2E9F0',
-          green: '#178052',
-          'green-dark': '#11663F',
-          'green-tint': '#E6F4EC',
-          red: '#D92D20',
-          'red-tint': '#FDE9E7',
-          'blue-tint': '#E4EEF8',
-          page: '#F7F2F1',
-          soft: '#F3EEED',
+          blue: 'rgb(var(--c-blue) / <alpha-value>)',
+          'blue-dark': 'rgb(var(--c-blue-dark) / <alpha-value>)',
+          cyan: 'rgb(var(--c-cyan) / <alpha-value>)',
+          cyan2: 'rgb(var(--c-cyan2) / <alpha-value>)',
+          ice: 'rgb(var(--c-ice) / <alpha-value>)',
+          ink: 'rgb(var(--c-ink) / <alpha-value>)',
+          muted: 'rgb(var(--c-muted) / <alpha-value>)',
+          line: 'rgb(var(--c-line) / <alpha-value>)',
+          green: 'rgb(var(--c-green) / <alpha-value>)',
+          'green-dark': 'rgb(var(--c-green-dark) / <alpha-value>)',
+          'green-tint': 'rgb(var(--c-green-tint) / <alpha-value>)',
+          red: 'rgb(var(--c-red) / <alpha-value>)',
+          'red-tint': 'rgb(var(--c-red-tint) / <alpha-value>)',
+          'blue-tint': 'rgb(var(--c-blue-tint) / <alpha-value>)',
+          page: 'rgb(var(--c-page) / <alpha-value>)',
+          soft: 'rgb(var(--c-soft) / <alpha-value>)',
+          // Superficie oscura fija (barras, fondos de overlay): no cambia con el tema.
+          night: '#2B3137',
+          // Blanco fijo para botones sobre fondos de color: no cambia con el tema.
+          paper: '#FFFFFF',
         },
       },
       borderRadius: {

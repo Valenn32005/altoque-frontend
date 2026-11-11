@@ -171,7 +171,7 @@ export function AdminEvidenceGallery({
                   />
                 )}
                 <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 transition-opacity group-hover:opacity-100">
-                  <span className="inline-flex items-center gap-1 rounded-md bg-white/90 px-2.5 py-1 text-xs font-semibold text-brand-ink shadow">
+                  <span className="inline-flex items-center gap-1 rounded-md bg-brand-ice/90 px-2.5 py-1 text-xs font-semibold text-brand-ink shadow">
                     <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
                     Ampliar
                   </span>
@@ -202,9 +202,9 @@ export function AdminEvidenceGallery({
           aria-labelledby="evidence-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
         >
-          <div className="flex max-h-[92vh] w-full max-w-4xl flex-col rounded-2xl bg-white shadow-2xl overflow-hidden border border-brand-ink">
+          <div className="flex max-h-[92vh] w-full max-w-4xl flex-col rounded-2xl bg-white shadow-2xl overflow-hidden border border-brand-night">
             {/* Cabecera del visor */}
-            <div className="flex items-center justify-between border-b border-brand-line bg-brand-ink px-6 py-4 text-white">
+            <div className="flex items-center justify-between border-b border-brand-line bg-brand-night px-6 py-4 text-white">
               <div className="min-w-0 pr-4">
                 <h4
                   id="evidence-modal-title"
@@ -223,7 +223,7 @@ export function AdminEvidenceGallery({
                   <a
                     href={selectedItem.blobUrl}
                     download={selectedItem.evidence.originalFilename}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-brand-ink bg-brand-ink px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-brand-ink/80 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-muted"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-brand-night bg-brand-night px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-brand-night/80 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-muted"
                   >
                     <Download className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Descargar</span>
@@ -234,7 +234,7 @@ export function AdminEvidenceGallery({
                   type="button"
                   onClick={closeModal}
                   aria-label="Cerrar visor ampliado"
-                  className="rounded-lg p-1.5 text-brand-muted hover:bg-brand-ink hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-brand-muted"
+                  className="rounded-lg p-1.5 text-brand-muted hover:bg-brand-night hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-brand-muted"
                 >
                   <X className="h-5 w-5" aria-hidden="true" />
                 </button>
@@ -242,7 +242,7 @@ export function AdminEvidenceGallery({
             </div>
 
             {/* Contenedor de la imagen */}
-            <div className="flex flex-1 items-center justify-center bg-brand-ink p-4 sm:p-8 overflow-auto max-h-[75vh]">
+            <div className="flex flex-1 items-center justify-center bg-brand-night p-4 sm:p-8 overflow-auto max-h-[75vh]">
               {selectedItem.blobUrl && (
                 <img loading="lazy"
                   src={selectedItem.blobUrl}

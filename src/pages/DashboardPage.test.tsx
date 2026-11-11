@@ -132,7 +132,7 @@ describe('DashboardPage', () => {
       'href',
       '/buscar',
     );
-    expect(screen.getByRole('complementary')).toHaveClass('bg-brand-green');
+    expect(screen.getByRole('img', { name: 'AlToque' })).toHaveClass('bg-brand-green');
     expect(
       screen.getByRole('button', { name: 'Menú de Carlos Gómez' }),
     ).toBeInTheDocument();
@@ -168,14 +168,11 @@ describe('DashboardPage', () => {
     ).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Notificaciones' })).toBeInTheDocument();
 
-    const sidebar = screen.getByRole('complementary');
-    expect(sidebar).toHaveClass('bg-brand-blue');
-    expect(sidebar).not.toHaveClass('bg-brand-green');
-    expect(screen.getByRole('img', { name: 'AlToque' })).toHaveClass(
-      'text-brand-blue',
-    );
+    const logo = screen.getByRole('img', { name: 'AlToque' });
+    expect(logo).toHaveClass('bg-brand-blue');
+    expect(logo).not.toHaveClass('bg-brand-green');
     expect(
-      screen.getByRole('button', { name: 'Menú de Mariano Profesional' }),
+      screen.getByRole('button', { name: 'Menú de Mariano Profesional' }).querySelector('span'),
     ).toHaveClass('text-brand-blue');
   });
 

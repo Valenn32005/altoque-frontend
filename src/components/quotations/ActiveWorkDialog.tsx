@@ -115,7 +115,7 @@ export function ActiveWorkDialog({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-brand-ink/50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-brand-night/50 p-4 backdrop-blur-sm"
       onClick={(event) => {
         if (event.target === event.currentTarget) {
           onClose();

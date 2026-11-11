@@ -1,0 +1,495 @@
+import { useEffect, useRef, useState } from 'react';
+import type { ComponentType } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import {
+  Bell,
+  Briefcase,
+  ChevronLeft,
+  ChevronRight,
+  ClipboardList,
+  FileText,
+  Heart,
+  House,
+  MessageCircle,
+  Moon,
+  Plus,
+  Receipt,
+  Search,
+  Sun,
+  Wallet,
+  Zap,
+} from 'lucide-react';
+import {
+  CHAT_PATH,
+  CLIENT_PAYMENTS_PATH,
+  DASHBOARD_PATH,
+  FAVORITES_PATH,
+  NOTIFICATIONS_PATH,
+  PROFESSIONAL_QUOTATIONS_PATH,
+  PROFESSIONAL_SETTLEMENTS_PATH,
+  PROFESSIONAL_SOLICITUDES_PATH,
+} from '../../constants/routes';
+import { useTheme } from '../../hooks/useTheme';
+import { toMediaSrc } from '../../utils/mediaUrl';
+
+const EXPANDED_STORAGE_KEY = 'al_toque_sidebar_expanded';
+
+interface NavItem {
+  key: string;
+  to: string;
+  label: string;
+  icon: ComponentType<{
+    size?: number;
+    'aria-hidden'?: boolean | 'true' | 'false';
+  }>;
+  isActive: boolean;
+  badge?: number;
+}
+
+export interface FloatingSidebarProps {
+  isProfessional: boolean;
+  fullName: string;
+  initials: string;
+  email?: string | null;
+  avatarUrl?: string | null;
+  unreadCount: number;
+  canSwitchRole: boolean;
+  isSwitchingRole: boolean;
+  /** Rol activo, para rotular el cambio de rol. */
+  currentRole?: 'CLIENT' | 'PROFESSIONAL' | 'ADMIN';
+  onSwitchRole: () => void | Promise<void>;
+  onLogout: () => void;
+}
+
+function readStored(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStored(key: string, value: string) {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Sin almacenamiento disponible: la preferencia solo dura la sesión de la pestaña.
+  }
+}
+
+/**
+ * Barra lateral flotante con dos estados: colapsada (solo íconos) y expandida
+ * (íconos y rótulos). Tiene tema claro y oscuro propios, ambos persistidos.
+ * Conserva la identidad por rol: verde para clientes y azul para profesionales.
+ */
+export function FloatingSidebar({
+  isProfessional,
+  fullName,
+  initials,
+  email,
+  avatarUrl,
+  unreadCount,
+  canSwitchRole,
+  isSwitchingRole,
+  currentRole,
+  onSwitchRole,
+  onLogout,
+}: FloatingSidebarProps) {
+  const location = useLocation();
+  const path = location.pathname;
+  const [isExpanded, setIsExpanded] = useState(
+    () => readStored(EXPANDED_STORAGE_KEY) === 'true'
+  );
+  const { isDarkMode, toggleTheme } = useTheme();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!isMenuOpen) {
+      return;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setIsMenuOpen(false);
+        buttonRef.current?.focus();
+      }
+    };
+
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        menuRef.current &&
+        !menuRef.current.contains(event.target as Node) &&
+        buttonRef.current &&
+        !buttonRef.current.contains(event.target as Node)
+      ) {
+        setIsMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isMenuOpen]);
+
+  const toggleExpanded = () => {
+    setIsExpanded((current) => {
+      writeStored(EXPANDED_STORAGE_KEY, String(!current));
+      return !current;
+    });
+  };
+
+  const isNewSolicitud = path === '/solicitudes/nueva';
+  const common: NavItem[] = [
+    {
+      key: 'dashboard',
+      to: DASHBOARD_PATH,
+      label: 'Dashboard',
+      icon: House,
+      isActive: path === DASHBOARD_PATH,
+    },
+    {
+      key: 'chat',
+      to: CHAT_PATH,
+      label: 'Chats',
+      icon: MessageCircle,
+      isActive: path.startsWith(CHAT_PATH),
+    },
+  ];
+  const notifications: NavItem = {
+    key: 'notifications',
+    to: NOTIFICATIONS_PATH,
+    label: 'Notificaciones',
+    icon: Bell,
+    isActive: path.startsWith(NOTIFICATIONS_PATH),
+    badge: unreadCount,
+  };
+  const solicitudesActive =
+    path.startsWith(PROFESSIONAL_SOLICITUDES_PATH) && !isNewSolicitud;
+
+  const items: NavItem[] = isProfessional
+    ? [
+        ...common,
+        {
+          key: 'solicitudes',
+          to: PROFESSIONAL_SOLICITUDES_PATH,
+          label: 'Solicitudes',
+          icon: Briefcase,
+          isActive: solicitudesActive,
+        },
+        {
+          key: 'quotations',
+          to: PROFESSIONAL_QUOTATIONS_PATH,
+          label: 'Mis cotizaciones',
+          icon: FileText,
+          isActive: path.startsWith(PROFESSIONAL_QUOTATIONS_PATH),
+        },
+        notifications,
+        {
+          key: 'settlements',
+          to: PROFESSIONAL_SETTLEMENTS_PATH,
+          label: 'Mis liquidaciones',
+          icon: Wallet,
+          isActive: path.startsWith(PROFESSIONAL_SETTLEMENTS_PATH),
+        },
+      ]
+    : [
+        ...common,
+        {
+          key: 'search',
+          to: '/buscar',
+          label: 'Buscar profesionales',
+          icon: Search,
+          isActive: path.startsWith('/buscar'),
+        },
+        {
+          key: 'favorites',
+          to: FAVORITES_PATH,
+          label: 'Favoritos',
+          icon: Heart,
+          isActive: path.startsWith(FAVORITES_PATH),
+        },
+        notifications,
+        {
+          key: 'new',
+          to: '/solicitudes/nueva',
+          label: 'Nueva solicitud',
+          icon: Plus,
+          isActive: isNewSolicitud,
+        },
+        {
+          key: 'list',
+          to: PROFESSIONAL_SOLICITUDES_PATH,
+          label: 'Ver solicitudes',
+          icon: ClipboardList,
+          isActive: solicitudesActive,
+        },
+        {
+          key: 'payments',
+          to: CLIENT_PAYMENTS_PATH,
+          label: 'Mis pagos',
+          icon: Receipt,
+          isActive: path.startsWith(CLIENT_PAYMENTS_PATH),
+        },
+      ];
+
+  // Los colores de marca siguen el tema global (ver index.css), así que la barra
+  // se adapta sola al claro y al oscuro. El acento (verde o azul) marca la opción activa.
+  const accentText = isProfessional ? 'text-brand-blue' : 'text-brand-green';
+  const accentTint = isProfessional
+    ? 'bg-brand-blue-tint'
+    : 'bg-brand-green-tint';
+  const shell =
+    'bg-white text-brand-ink shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.45)]';
+  const divider = 'border-brand-line';
+  const activeItem = `${accentTint} ${accentText} shadow-[0_4px_12px_rgba(0,0,0,0.1)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.4)]`;
+  const idleItem = 'text-brand-muted hover:bg-brand-ice hover:text-brand-ink';
+  const focusRing = 'focus-visible:ring-brand-blue';
+  const itemBase = `relative flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 ${focusRing}`;
+  const labelClass = 'overflow-hidden whitespace-nowrap';
+
+  return (
+    <div className="flex-shrink-0 py-4 pl-4">
+      <aside
+        data-testid="floating-sidebar"
+        data-expanded={isExpanded}
+        data-theme={isDarkMode ? 'dark' : 'light'}
+        className={`relative z-10 flex h-full flex-col justify-between rounded-[20px] p-3 transition-[width] duration-300 ease-in-out ${shell} ${
+          isExpanded ? 'w-[232px]' : 'w-[68px]'
+        }`}
+      >
+        <div className="flex min-h-0 flex-col gap-2">
+          {/* Cabecera: logo y botón de colapsar/expandir */}
+          <div
+            className={`flex items-center ${isExpanded ? 'justify-between' : 'flex-col gap-2'}`}
+          >
+            <div className="flex items-center gap-2.5 overflow-hidden">
+              <div
+                role="img"
+                aria-label="AlToque"
+                title="AlToque"
+                className={`flex h-11 w-11 flex-none items-center justify-center rounded-xl ${
+                  isProfessional ? 'bg-brand-blue' : 'bg-brand-green'
+                } text-white`}
+              >
+                <Zap size={22} fill="currentColor" aria-hidden="true" />
+              </div>
+              {isExpanded && (
+                <span
+                  className="font-heading text-xl font-bold tracking-tight"
+                  aria-hidden="true"
+                >
+                  AlToque
+                </span>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={toggleExpanded}
+              aria-label={
+                isExpanded ? 'Colapsar barra lateral' : 'Expandir barra lateral'
+              }
+              aria-expanded={isExpanded}
+              className={`flex h-9 w-9 flex-none items-center justify-center rounded-lg transition focus:outline-none focus-visible:ring-2 ${focusRing} ${idleItem}`}
+            >
+              {isExpanded ? (
+                <ChevronLeft size={18} aria-hidden="true" />
+              ) : (
+                <ChevronRight size={18} aria-hidden="true" />
+              )}
+            </button>
+          </div>
+
+          <nav
+            aria-label="Navegación principal"
+            className={`mt-1 flex min-h-0 flex-col gap-1.5 overflow-y-auto border-t pt-3 ${divider}`}
+          >
+            {items.map(({ key, to, label, icon: Icon, isActive, badge }) => (
+              <Link
+                key={key}
+                to={to}
+                aria-label={label}
+                aria-current={isActive ? 'page' : undefined}
+                title={isExpanded ? undefined : label}
+                className={`${itemBase} ${isActive ? activeItem : idleItem}`}
+              >
+                <span className="relative flex h-5 w-5 flex-none items-center justify-center">
+                  <Icon size={20} aria-hidden="true" />
+                  {badge !== undefined && badge > 0 && (
+                    <span
+                      data-testid="sidebar-notification-unread-badge"
+                      className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-red px-1 text-xs font-bold leading-none text-white shadow-sm"
+                    >
+                      {badge > 9 ? '9+' : badge}
+                    </span>
+                  )}
+                </span>
+                {isExpanded && (
+                  <span className={labelClass} aria-hidden="true">
+                    {label}
+                  </span>
+                )}
+              </Link>
+            ))}
+          </nav>
+        </div>
+
+        {/* Pie: tema y perfil */}
+        <div className={`mt-3 flex flex-col gap-2 border-t pt-3 ${divider}`}>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={isDarkMode}
+            aria-label="Tema oscuro"
+            title={
+              isExpanded ? undefined : isDarkMode ? 'Tema oscuro' : 'Tema claro'
+            }
+            onClick={toggleTheme}
+            className={`${itemBase} ${idleItem}`}
+          >
+            <span className="flex h-5 w-5 flex-none items-center justify-center">
+              {isDarkMode ? (
+                <Moon size={20} aria-hidden="true" />
+              ) : (
+                <Sun size={20} aria-hidden="true" />
+              )}
+            </span>
+            {isExpanded && (
+              <span
+                className={`${labelClass} flex-1 text-left`}
+                aria-hidden="true"
+              >
+                {isDarkMode ? 'Tema oscuro' : 'Tema claro'}
+              </span>
+            )}
+            {isExpanded && (
+              <span
+                aria-hidden="true"
+                className={`relative h-5 w-9 flex-none rounded-full transition-colors ${
+                  isDarkMode
+                    ? isProfessional
+                      ? 'bg-brand-blue'
+                      : 'bg-brand-green'
+                    : 'bg-brand-line'
+                }`}
+              >
+                <span
+                  className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${
+                    isDarkMode ? 'translate-x-[18px]' : 'translate-x-0.5'
+                  }`}
+                />
+              </span>
+            )}
+          </button>
+
+          <div className="relative">
+            <button
+              ref={buttonRef}
+              type="button"
+              onClick={() => setIsMenuOpen((open) => !open)}
+              aria-haspopup="menu"
+              aria-expanded={isMenuOpen}
+              aria-label={`Menú de ${fullName}`}
+              className={`flex w-full items-center gap-3 rounded-xl p-1 text-left transition focus:outline-none focus-visible:ring-2 ${focusRing} ${idleItem}`}
+            >
+              <span
+                className={`flex h-9 w-9 flex-none items-center justify-center overflow-hidden rounded-full text-sm font-bold ${accentTint} ${accentText}`}
+              >
+                {avatarUrl ? (
+                  <img
+                    src={toMediaSrc(avatarUrl)}
+                    alt=""
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  initials
+                )}
+              </span>
+              {isExpanded && (
+                <span
+                  className={`${labelClass} min-w-0 flex-1`}
+                  aria-hidden="true"
+                >
+                  <span className="block truncate text-sm font-semibold">
+                    {fullName}
+                  </span>
+                  {email && (
+                    <span className="block truncate text-xs font-normal opacity-70">
+                      {email}
+                    </span>
+                  )}
+                </span>
+              )}
+            </button>
+
+            {isMenuOpen && (
+              <div
+                ref={menuRef}
+                role="menu"
+                aria-label="Menú de usuario"
+                className="absolute bottom-0 left-full z-50 ml-4 w-56 rounded-card border border-brand-line bg-white p-1.5 text-brand-ink shadow-lg"
+              >
+                <div className="border-b border-brand-line px-3 py-2">
+                  <p className="truncate text-sm font-semibold">{fullName}</p>
+                  {email && (
+                    <p className="truncate text-xs text-brand-muted">{email}</p>
+                  )}
+                </div>
+                <Link
+                  to="/mi-perfil"
+                  role="menuitem"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="mt-1 block rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-brand-soft"
+                >
+                  Mi perfil
+                </Link>
+                <Link
+                  to="/mi-perfil/editar"
+                  role="menuitem"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="block rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-brand-soft"
+                >
+                  Editar perfil
+                </Link>
+                {canSwitchRole && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={async () => {
+                      await onSwitchRole();
+                      setIsMenuOpen(false);
+                    }}
+                    disabled={isSwitchingRole}
+                    className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium transition hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {isSwitchingRole
+                      ? 'Cambiando rol...'
+                      : currentRole === 'CLIENT'
+                        ? 'Cambiar a Profesional'
+                        : 'Cambiar a Cliente'}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setIsMenuOpen(false);
+                    onLogout();
+                  }}
+                  className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-brand-red transition hover:bg-brand-red-tint"
+                >
+                  Cerrar sesión
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </aside>
+    </div>
+  );
+}

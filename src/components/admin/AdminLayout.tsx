@@ -17,12 +17,12 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   return (
     <div className="min-h-screen flex flex-col bg-brand-ice text-brand-ink">
       {/* Barra superior de administración en slate oscuro */}
-      <div className="bg-brand-ink border-b border-brand-ink text-white shadow-md">
+      <div className="bg-brand-night border-b border-brand-night text-white shadow-md">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 gap-3">
             {/* Identidad de marca y título */}
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-ink text-amber-400 border border-brand-ink">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-night text-amber-400 border border-brand-night">
                 <ShieldAlert className="h-6 w-6" aria-hidden="true" />
               </div>
               <div className="flex flex-col">
@@ -49,8 +49,8 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                   aria-current={isPanelActive ? 'page' : undefined}
                   className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
                     isPanelActive
-                      ? 'bg-brand-ink text-white border border-brand-ink shadow-sm'
-                      : 'text-slate-300 hover:bg-brand-ink/60 hover:text-white'
+                      ? 'bg-brand-night text-white border border-brand-night shadow-sm'
+                      : 'text-slate-300 hover:bg-brand-night/60 hover:text-white'
                   }`}
                 >
                   <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
@@ -58,7 +58,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                 </Link>
               </nav>
 
-              <div className="flex items-center gap-3 border-l border-brand-ink pl-3 sm:pl-6">
+              <div className="flex items-center gap-3 border-l border-brand-night pl-3 sm:pl-6">
                 <div className="flex flex-col text-right">
                   <span className="text-sm font-semibold text-white">
                     {user?.fullName || 'Administrador'}
@@ -71,7 +71,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                 <button
                   type="button"
                   onClick={() => logout()}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-brand-ink bg-brand-ink px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-brand-red/40 hover:text-brand-red hover:border-brand-red transition-colors focus:outline-none focus:ring-2 focus:ring-brand-red"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-brand-night bg-brand-night px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-brand-red/40 hover:text-brand-red hover:border-brand-red transition-colors focus:outline-none focus:ring-2 focus:ring-brand-red"
                 >
                   <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Cerrar sesión</span>

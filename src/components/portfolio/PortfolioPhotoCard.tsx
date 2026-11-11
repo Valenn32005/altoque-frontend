@@ -39,7 +39,7 @@ export function PortfolioPhotoCard({
       className="overflow-hidden rounded-[14px] border border-brand-line bg-white"
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-brand-ice">
-        <span className="absolute left-2 top-2 z-10 rounded-full bg-brand-ink/65 px-2 py-0.5 text-xs font-semibold text-white">
+        <span className="absolute left-2 top-2 z-10 rounded-full bg-brand-night/65 px-2 py-0.5 text-xs font-semibold text-white">
           Foto {position}
         </span>
         {hasImageError ? (

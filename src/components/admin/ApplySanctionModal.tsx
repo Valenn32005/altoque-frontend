@@ -264,7 +264,7 @@ export function ApplySanctionModal({
                     step="1"
                     value={durationYears}
                     onChange={(e) => setDurationYears(Math.max(0, parseInt(e.target.value, 10) || 0))}
-                    className="w-full rounded-lg border border-brand-line px-3 py-1.5 text-xs text-brand-ink focus:border-brand-ink focus:outline-none focus:ring-1 focus:ring-brand-ink"
+                    className="w-full rounded-lg border border-brand-line px-3 py-1.5 text-xs text-brand-ink focus:border-brand-night focus:outline-none focus:ring-1 focus:ring-brand-ink"
                   />
                 </div>
                 <div>
@@ -279,7 +279,7 @@ export function ApplySanctionModal({
                     step="1"
                     value={durationMonths}
                     onChange={(e) => setDurationMonths(Math.max(0, parseInt(e.target.value, 10) || 0))}
-                    className="w-full rounded-lg border border-brand-line px-3 py-1.5 text-xs text-brand-ink focus:border-brand-ink focus:outline-none focus:ring-1 focus:ring-brand-ink"
+                    className="w-full rounded-lg border border-brand-line px-3 py-1.5 text-xs text-brand-ink focus:border-brand-night focus:outline-none focus:ring-1 focus:ring-brand-ink"
                   />
                 </div>
                 <div>
@@ -294,7 +294,7 @@ export function ApplySanctionModal({
                     step="1"
                     value={durationDays}
                     onChange={(e) => setDurationDays(Math.max(0, parseInt(e.target.value, 10) || 0))}
-                    className="w-full rounded-lg border border-brand-line px-3 py-1.5 text-xs text-brand-ink focus:border-brand-ink focus:outline-none focus:ring-1 focus:ring-brand-ink"
+                    className="w-full rounded-lg border border-brand-line px-3 py-1.5 text-xs text-brand-ink focus:border-brand-night focus:outline-none focus:ring-1 focus:ring-brand-ink"
                   />
                 </div>
               </div>
@@ -361,7 +361,7 @@ export function ApplySanctionModal({
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="Describí los motivos fundados de la medida..."
-              className="w-full rounded-xl border border-brand-line px-3 py-2 text-xs text-brand-ink placeholder:text-brand-muted focus:border-brand-ink focus:outline-none focus:ring-1 focus:ring-brand-ink resize-none"
+              className="w-full rounded-xl border border-brand-line px-3 py-2 text-xs text-brand-ink placeholder:text-brand-muted focus:border-brand-night focus:outline-none focus:ring-1 focus:ring-brand-ink resize-none"
             />
             {reason.trim().length > 0 && reason.trim().length < 5 && (
               <p className="mt-1 text-xs text-amber-700">

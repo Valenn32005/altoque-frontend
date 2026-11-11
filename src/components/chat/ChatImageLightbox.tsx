@@ -53,7 +53,7 @@ export function ChatImageLightbox({
       aria-modal="true"
       aria-label="Imagen del chat"
       data-testid="chat-image-dialog"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-brand-ink/80 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-brand-night/80 p-4"
       onClick={onClose}
     >
       <div

@@ -72,7 +72,7 @@ export function ClientProfileModal({
       <div
         data-testid="client-profile-modal-backdrop"
         onClick={onClose}
-        className="fixed inset-0 bg-brand-ink/60 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-brand-night/60 backdrop-blur-sm transition-opacity"
         aria-hidden="true"
       />
 

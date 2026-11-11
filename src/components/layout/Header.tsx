@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Moon, Sun } from 'lucide-react';
+import { useTheme } from '../../hooks/useTheme';
 import { useAuth } from '../../hooks/useAuth';
 import { toMediaSrc } from '../../utils/mediaUrl';
 
@@ -27,6 +29,7 @@ export function Header({ variant = 'public' }: HeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSwitchingRole, setIsSwitchingRole] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const { isDarkMode, toggleTheme } = useTheme();
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   const toggleMenu = () => {
@@ -98,29 +101,40 @@ export function Header({ variant = 'public' }: HeaderProps) {
 
   return (
     <header className={`${headerTheme} text-white shadow-md`}>
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4">
-        <Link to="/" className="flex items-center gap-2 transition-opacity hover:opacity-95">
-          <span className="font-heading text-2xl font-bold tracking-tight">AlToque</span>
+      <div className="flex w-full items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+        <Link to="/" className="flex flex-none items-center gap-2 transition-opacity hover:opacity-95">
+          <span className="font-heading text-[1.7rem] font-bold leading-none tracking-tight sm:text-3xl">AlToque</span>
           <span className={`hidden text-sm sm:inline ${softTextTheme}`}>
             Marketplace de Servicios
           </span>
         </Link>
-        <nav className="flex items-center gap-4 text-sm">
-          <Link to="/" className={`transition-colors ${linkHoverTheme}`}>
+        <nav className="flex items-center gap-2 text-sm sm:gap-4">
+          <Link to="/" className={`hidden transition-colors sm:inline ${linkHoverTheme}`}>
             Inicio
           </Link>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={isDarkMode}
+            aria-label="Tema oscuro"
+            title={isDarkMode ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
+            onClick={toggleTheme}
+            className="flex h-9 w-9 items-center justify-center rounded-full text-white transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+          >
+            {isDarkMode ? <Moon size={18} aria-hidden="true" /> : <Sun size={18} aria-hidden="true" />}
+          </button>
           {!isInitializing && !isAuthenticated && (
             <>
               <Link
                 to="/registro"
-                className={`rounded-full px-4 py-2 font-bold text-white transition-colors ${primaryCtaTheme}`}
+                className={`whitespace-nowrap rounded-full px-3 py-2 font-bold text-white transition-colors sm:px-4 ${primaryCtaTheme}`}
               >
                 Crear cuenta
               </Link>
               <button
                 type="button"
                 onClick={() => navigate('/login')}
-                className="rounded-full border border-white/70 px-4 py-2 font-bold text-white transition-colors hover:bg-white/10"
+                className="whitespace-nowrap rounded-full border border-white/70 px-3 py-2 font-bold text-white transition-colors hover:bg-white/10 sm:px-4"
               >
                 Iniciar Sesión
               </button>

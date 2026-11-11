@@ -343,7 +343,7 @@ export function MyPortfolioPage() {
                       type="button"
                       aria-label="Agregar foto"
                       onClick={handleUploadClick}
-                      className="flex h-full min-h-[220px] flex-col items-center justify-center gap-1 rounded-[18px] border-2 border-dashed border-brand-line bg-white/40 text-brand-muted transition-colors hover:border-brand-cyan hover:bg-brand-ice hover:text-brand-blue"
+                      className="flex h-full min-h-[220px] flex-col items-center justify-center gap-1 rounded-[18px] border-2 border-dashed border-brand-line bg-brand-ice/40 text-brand-muted transition-colors hover:border-brand-cyan hover:bg-brand-ice hover:text-brand-blue"
                     >
                       <Plus className="h-6 w-6" aria-hidden="true" />
                       <span className="text-xs font-medium">Agregar foto</span>

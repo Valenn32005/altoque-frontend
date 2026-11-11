@@ -144,7 +144,7 @@ export function MyFavoritesPage() {
               type="button"
               onClick={() => setLastRemovedName(null)}
               aria-label="Cerrar aviso"
-              className="inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-brand-muted transition hover:bg-white/70 hover:text-brand-ink focus:outline-none focus:ring-2 focus:ring-brand-green"
+              className="inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-brand-muted transition hover:bg-brand-ice/70 hover:text-brand-ink focus:outline-none focus:ring-2 focus:ring-brand-green"
             >
               <X size={17} aria-hidden="true" />
             </button>

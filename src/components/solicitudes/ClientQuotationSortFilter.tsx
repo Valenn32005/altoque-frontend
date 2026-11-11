@@ -42,7 +42,7 @@ export function ClientQuotationSortFilter({
               onClick={() => onStatusChange(filter.value)}
               className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-brand-blue ${
                 isActive
-                  ? 'bg-brand-ink text-white'
+                  ? 'bg-brand-night text-white'
                   : 'bg-brand-ice text-brand-muted hover:bg-brand-line'
               }`}
             >

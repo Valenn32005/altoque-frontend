@@ -7,7 +7,7 @@ export function NotificationDemoBar({ onSimulate, onReset }: NotificationDemoBar
   return (
     <div
       data-testid="notification-demo-bar"
-      className="mt-6 rounded-2xl border border-dashed border-brand-line bg-white/70 p-4 shadow-sm"
+      className="mt-6 rounded-2xl border border-dashed border-brand-line bg-brand-ice/70 p-4 shadow-sm"
     >
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <div>

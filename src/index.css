@@ -36,9 +36,68 @@
   --soft: #F3EEED;
 }
 
+/* Tokens de marca como canales RGB para poder usar opacidad (bg-brand-ink/60). */
+:root {
+  --c-blue: 3 92 151;
+  --c-blue-dark: 2 74 122;
+  --c-cyan: 4 129 172;
+  --c-cyan2: 4 152 186;
+  --c-ice: 241 246 251;
+  --c-ink: 43 49 55;
+  --c-muted: 92 102 112;
+  --c-line: 226 233 240;
+  --c-green: 23 128 82;
+  --c-green-dark: 17 102 63;
+  --c-green-tint: 230 244 236;
+  --c-red: 217 45 32;
+  --c-red-tint: 253 233 231;
+  --c-blue-tint: 228 238 248;
+  --c-page: 247 242 241;
+  --c-soft: 243 238 237;
+  --c-surface: 255 255 255;
+}
+
+/* Tema oscuro: se activa con la clase `dark` en <html> (ver hooks/useTheme.ts). */
+.dark {
+  color-scheme: dark;
+  --c-blue: 52 133 200;
+  --c-blue-dark: 41 107 168;
+  --c-cyan: 76 176 214;
+  --c-cyan2: 94 190 224;
+  --c-ice: 15 20 24;
+  --c-ink: 231 235 239;
+  --c-muted: 154 165 177;
+  --c-line: 43 52 61;
+  --c-green: 35 146 95;
+  --c-green-dark: 26 120 77;
+  --c-green-tint: 18 41 31;
+  --c-red: 242 103 92;
+  --c-red-tint: 58 27 25;
+  --c-blue-tint: 20 40 58;
+  --c-page: 15 20 24;
+  --c-soft: 30 37 44;
+  --c-surface: 23 29 35;
+
+  /* Variables de las vistas de registro y verificación */
+  --ice: #0F1418;
+  --bg: #171D23;
+  --card: #171D23;
+  --ink: #E7EBEF;
+  --muted: #9AA5B1;
+  --line: #2B343D;
+  --link: #7DB9EA;
+  --tint-b: #14283A;
+  --tint-r: #3A1B19;
+  --ctint: #12291F;
+  --field: #171D23;
+  --page: #0F1418;
+  --soft: #1E252C;
+}
+
 @layer base {
   body {
     @apply font-sans text-brand-ink bg-white;
+    background-color: rgb(var(--c-surface));
     line-height: 1.5;
   }
 
@@ -1172,4 +1231,71 @@
   .animate-in {
     animation: none;
   }
+}
+
+
+/* ==========================================================================
+   Tema oscuro: ajustes sobre clases de utilidad que no pasan por los tokens.
+   ========================================================================== */
+.dark .bg-white {
+  background-color: rgb(var(--c-surface));
+}
+
+.dark .bg-white\/95 {
+  background-color: rgb(var(--c-surface) / 0.95);
+}
+
+/* Texto de acento sobre fondos tintados: más claro para conservar contraste. */
+.dark .text-brand-blue-dark {
+  color: rgb(125 185 234);
+}
+
+.dark .text-brand-green-dark {
+  color: rgb(108 203 156);
+}
+
+.dark input,
+.dark textarea,
+.dark select {
+  background-color: rgb(var(--c-surface));
+  color: rgb(var(--c-ink));
+  border-color: rgb(var(--c-line));
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: rgb(var(--c-muted));
+}
+
+.dark .border-gray-300,
+.dark .border-slate-200,
+.dark .border-slate-300 {
+  border-color: rgb(var(--c-line));
+}
+
+/* Avisos ámbar y rojos que quedaron con colores crudos. */
+.dark .bg-amber-50,
+.dark .bg-amber-100 {
+  background-color: rgb(51 40 14);
+}
+
+.dark .border-amber-200,
+.dark .border-amber-300 {
+  border-color: rgb(110 84 24);
+}
+
+.dark .text-amber-700,
+.dark .text-amber-800,
+.dark .text-amber-900 {
+  color: rgb(245 196 107);
+}
+
+.dark .bg-red-50 {
+  background-color: rgb(var(--c-red-tint));
+}
+
+.dark .text-red-700,
+.dark .text-red-800,
+.dark .text-red-900 {
+  color: rgb(var(--c-red));
 }

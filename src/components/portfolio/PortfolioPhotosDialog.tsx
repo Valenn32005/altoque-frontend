@@ -290,7 +290,7 @@ export function PortfolioPhotosDialog({
                         className="h-full w-full object-cover"
                       />
                     )}
-                    <span className="absolute bottom-2 left-2 right-2 truncate rounded bg-brand-ink/70 px-2 py-1 text-xs text-white">
+                    <span className="absolute bottom-2 left-2 right-2 truncate rounded bg-brand-night/70 px-2 py-1 text-xs text-white">
                       {file.name}
                     </span>
                   </div>

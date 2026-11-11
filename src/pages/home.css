@@ -1,0 +1,23 @@
+/* Página de presentación: aparición suave de secciones al hacer scroll.
+   Solo anima transform y opacity; con movimiento reducido todo queda visible. */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 650ms cubic-bezier(0.22, 1, 0.36, 1) var(--rd, 0ms),
+    transform 650ms cubic-bezier(0.22, 1, 0.36, 1) var(--rd, 0ms);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

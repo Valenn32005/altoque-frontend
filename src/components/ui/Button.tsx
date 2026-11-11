@@ -10,7 +10,7 @@ const variantClasses: Record<NonNullable<ButtonProps['variant']>, string> = {
   primary: 'bg-brand-blue text-white hover:bg-brand-blue-dark focus:ring-brand-blue',
   brand: 'bg-brand-green text-white hover:bg-brand-green-dark focus:ring-brand-green',
   'brand-blue': 'bg-brand-blue text-white hover:bg-brand-blue-dark focus:ring-brand-blue',
-  secondary: 'bg-brand-ink text-white hover:bg-brand-ink/90 focus:ring-brand-ink',
+  secondary: 'bg-brand-night text-white hover:bg-brand-night/90 focus:ring-brand-ink',
   outline: 'border border-brand-line text-brand-ink hover:bg-brand-ice focus:ring-brand-line',
   danger: 'bg-brand-red text-white hover:bg-brand-red/90 focus:ring-brand-red',
 };

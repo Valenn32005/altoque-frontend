@@ -59,7 +59,7 @@ export function InitiateClaimDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby="claim-dialog-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-ink/40 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-night/40 backdrop-blur-sm"
     >
       <div className="relative w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl border border-brand-line animate-in fade-in zoom-in-95 duration-150">
         <div className="flex items-center justify-between pb-3">

@@ -514,7 +514,7 @@ export function PortfolioUploadForm({
                   onClick={() => handleRemoveFile(index)}
                   disabled={isBusy}
                   aria-label={`Quitar ${file.name}`}
-                  className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-brand-ink/70 text-white transition hover:bg-brand-ink disabled:cursor-not-allowed disabled:opacity-60"
+                  className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-brand-night/70 text-white transition hover:bg-brand-night disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>

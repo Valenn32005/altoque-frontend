@@ -210,7 +210,7 @@ export function PortfolioWorkCard({
         )}
 
         {photos.length > 0 && (
-          <span className="absolute bottom-2 right-2 rounded-full bg-brand-ink/65 px-2 py-0.5 text-xs font-semibold text-white">
+          <span className="absolute bottom-2 right-2 rounded-full bg-brand-night/65 px-2 py-0.5 text-xs font-semibold text-white">
             {photos.length === 1 ? '1 foto' : `${photos.length} fotos`}
           </span>
         )}

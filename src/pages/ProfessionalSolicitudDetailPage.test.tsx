@@ -165,7 +165,7 @@ describe('ProfessionalSolicitudDetailPage', () => {
       ).toBeInTheDocument();
       expect(
         screen.getByRole('link', { name: '← Volver al listado' }),
-      ).toHaveAttribute('href', '/solicitudes');
+      ).toHaveAttribute('href', '/mis-cotizaciones');
       expect(
         screen.queryByRole('button', { name: 'Reintentar' }),
       ).not.toBeInTheDocument();
@@ -180,6 +180,55 @@ describe('ProfessionalSolicitudDetailPage', () => {
     renderPage('7');
 
     expect(mockedUseProfessionalSolicitudDetail).toHaveBeenCalledWith(7);
+  });
+
+  describe('navegación hacia atrás (contexto de origen)', () => {
+    function renderFrom(entries: string[], index: number) {
+      mockedUseProfessionalSolicitudDetail.mockReturnValue(
+        createHookResult({ status: 'loading' }),
+      );
+      return render(
+        <MemoryRouter initialEntries={entries} initialIndex={index}>
+          <AuthProvider>
+            <Routes>
+              <Route path="/solicitudes/:id" element={<ProfessionalSolicitudDetailPage />} />
+              <Route path="/mis-cotizaciones" element={<p>Pantalla Mis cotizaciones</p>} />
+              <Route path="/dashboard" element={<p>Pantalla Dashboard</p>} />
+              <Route path="/solicitudes" element={<p>Pantalla Solicitudes en tu zona</p>} />
+            </Routes>
+          </AuthProvider>
+        </MemoryRouter>,
+      );
+    }
+
+    it('"Volver al listado" devuelve a la pantalla desde la que se entró, no a Solicitudes en tu zona', () => {
+      renderFrom(['/dashboard', '/solicitudes/7'], 1);
+
+      fireEvent.click(screen.getByRole('link', { name: '← Volver al listado' }));
+
+      expect(screen.getByText('Pantalla Dashboard')).toBeInTheDocument();
+      expect(screen.queryByText('Pantalla Solicitudes en tu zona')).not.toBeInTheDocument();
+    });
+
+    it('sin historial (acceso directo por URL) "Volver al listado" lleva a Mis cotizaciones', () => {
+      renderFrom(['/solicitudes/7'], 0);
+
+      fireEvent.click(screen.getByRole('link', { name: '← Volver al listado' }));
+
+      expect(screen.getByText('Pantalla Mis cotizaciones')).toBeInTheDocument();
+      expect(screen.queryByText('Pantalla Solicitudes en tu zona')).not.toBeInTheDocument();
+    });
+
+    it('la flecha del header vuelve al origen y, sin historial, cae en Mis cotizaciones', () => {
+      const first = renderFrom(['/dashboard', '/solicitudes/7'], 1);
+      fireEvent.click(screen.getByRole('button', { name: 'Volver' }));
+      expect(screen.getByText('Pantalla Dashboard')).toBeInTheDocument();
+      first.unmount();
+
+      renderFrom(['/solicitudes/7'], 0);
+      fireEvent.click(screen.getByRole('button', { name: 'Volver' }));
+      expect(screen.getByText('Pantalla Mis cotizaciones')).toBeInTheDocument();
+    });
   });
 
   it('muestra el esqueleto durante la carga y mantiene Volver al listado', () => {
@@ -349,7 +398,7 @@ describe('ProfessionalSolicitudDetailPage', () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: '← Volver al listado' }),
-    ).toHaveAttribute('href', '/solicitudes');
+    ).toHaveAttribute('href', '/mis-cotizaciones');
   });
 
   it('no expone datos privados ni acciones prohibidas', () => {

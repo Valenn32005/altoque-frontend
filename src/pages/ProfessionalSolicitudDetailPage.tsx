@@ -17,7 +17,8 @@ import { SolicitudDetailSkeleton } from '../components/solicitudes/SolicitudDeta
 import { SolicitudPhotoGallery } from '../components/solicitudes/SolicitudPhotoGallery';
 import { SolicitudStatusBadge } from '../components/solicitudes/SolicitudStatusBadge';
 import { Button } from '../components/ui/Button';
-import { PROFESSIONAL_SOLICITUDES_PATH, DASHBOARD_PATH } from '../constants/routes';
+import { PROFESSIONAL_QUOTATIONS_PATH, DASHBOARD_PATH } from '../constants/routes';
+import { useBackNavigation } from '../hooks/useBackNavigation';
 import { useAuth } from '../hooks/useAuth';
 import { useProfessionalSolicitudDetail } from '../hooks/useProfessionalSolicitudDetail';
 import { SOLICITUD_NOT_AVAILABLE_MESSAGE } from '../hooks/useProfessionalSolicitudDetail';
@@ -101,6 +102,7 @@ export function ProfessionalSolicitudDetailPage() {
   const { status, solicitud, error, retry } =
     useProfessionalSolicitudDetail(solicitudId);
   const { user, logout } = useAuth();
+  const { onBackLinkClick } = useBackNavigation(PROFESSIONAL_QUOTATIONS_PATH);
 
   const [scenario, setScenario] = useState<ProfessionalSolicitudMockScenario>(
     getProfessionalSolicitudMockScenario,
@@ -283,10 +285,11 @@ export function ProfessionalSolicitudDetailPage() {
     !quotationNotFound;
 
   return (
-    <DashboardLayout variant="professional">
+    <DashboardLayout variant="professional" backFallbackPath={PROFESSIONAL_QUOTATIONS_PATH}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
-          to={PROFESSIONAL_SOLICITUDES_PATH}
+          to={PROFESSIONAL_QUOTATIONS_PATH}
+          onClick={onBackLinkClick}
           className="text-sm font-semibold text-brand-blue hover:underline"
         >
           ← Volver al listado
@@ -330,7 +333,8 @@ export function ProfessionalSolicitudDetailPage() {
           </p>
           <div className="mt-5 flex flex-col-reverse items-center justify-center gap-3 sm:flex-row">
             <Link
-              to={PROFESSIONAL_SOLICITUDES_PATH}
+              to={PROFESSIONAL_QUOTATIONS_PATH}
+          onClick={onBackLinkClick}
               className="text-sm font-semibold text-brand-blue hover:underline"
             >
               Volver al listado
@@ -384,7 +388,8 @@ export function ProfessionalSolicitudDetailPage() {
               <p>{dialogError ?? 'No pudimos encontrar la solicitud para cotizar.'}</p>
               <p className="mt-2">
                 <Link
-                  to={PROFESSIONAL_SOLICITUDES_PATH}
+                  to={PROFESSIONAL_QUOTATIONS_PATH}
+          onClick={onBackLinkClick}
                   className="font-semibold underline"
                 >
                   Volver al listado

@@ -31,6 +31,7 @@ import {
   NOTIFICATIONS_PATH,
 } from '../../constants/routes';
 import { useAuth } from '../../hooks/useAuth';
+import { useBackNavigation } from '../../hooks/useBackNavigation';
 import { useNotifications } from '../../hooks/useNotifications';
 import { useChatStreamStatus } from '../../hooks/useChatStreamStatus';
 import { useProfessionalLocationSync } from '../../hooks/useProfessionalLocationSync';
@@ -55,6 +56,11 @@ interface DashboardLayoutProps {
    * todo el alto disponible (por ejemplo el chat).
    */
   fullBleed?: boolean;
+  /**
+   * Destino de la flecha "Volver" cuando no hay historial al que regresar (por ejemplo,
+   * un acceso directo por URL). Por defecto, el Dashboard.
+   */
+  backFallbackPath?: string;
 }
 
 function getInitials(fullName: string) {
@@ -125,11 +131,13 @@ export function DashboardLayout({
   children,
   variant = 'auto',
   fullBleed = false,
+  backFallbackPath = DASHBOARD_PATH,
 }: DashboardLayoutProps) {
   const { user, logout, switchRole } = useAuth();
   const { unreadCount } = useNotifications(true);
   const navigate = useNavigate();
   const location = useLocation();
+  const { goBack } = useBackNavigation(backFallbackPath);
   const [isSwitchingRole, setIsSwitchingRole] = useState(false);
   const isSearchActive = location.pathname.startsWith('/buscar');
   const isFavoritesActive = location.pathname.startsWith(FAVORITES_PATH);
@@ -574,7 +582,7 @@ export function DashboardLayout({
           <div className="flex flex-1 items-center gap-3 sm:gap-4">
             <button
               type="button"
-              onClick={() => navigate(-1)}
+              onClick={goBack}
               aria-label="Volver"
               className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200"
             >

@@ -463,7 +463,20 @@ export function isQuotationResponse(value: unknown): value is QuotationResponse 
 // US 23: Mis Cotizaciones (Profesional)
 // -------------------------------------------------------------
 
-export type ProfessionalQuotationStatusFilter = 'ALL' | QuotationStatus;
+/**
+ * Estado de una cotización tal como lo ve el profesional: además de los estados de la
+ * cotización, `COMPLETED` indica que fue aceptada y su trabajo ya se finalizó. Lo deriva
+ * el backend a partir del estado de la solicitud.
+ */
+export type ProfessionalQuotationStatus = QuotationStatus | 'COMPLETED';
+
+export type ProfessionalQuotationStatusFilter = 'ALL' | ProfessionalQuotationStatus;
+
+export function isProfessionalQuotationStatus(
+  value: unknown,
+): value is ProfessionalQuotationStatus {
+  return value === 'COMPLETED' || isQuotationStatus(value);
+}
 
 export interface ProfessionalQuotationSummaryServiceRequest {
   readonly id: number;
@@ -481,7 +494,7 @@ export interface ProfessionalQuotationSummary {
   readonly id: number;
   readonly amount: number;
   readonly estimatedMinutes: number;
-  readonly status: QuotationStatus;
+  readonly status: ProfessionalQuotationStatus;
   readonly createdAt: string;
   readonly serviceRequest: ProfessionalQuotationSummaryServiceRequest;
   readonly client: ProfessionalQuotationSummaryClient;
@@ -522,7 +535,7 @@ export interface ProfessionalQuotationDetail {
   readonly estimatedMinutes: number;
   readonly note: string | null;
   readonly distanceKm: number | null;
-  readonly status: QuotationStatus;
+  readonly status: ProfessionalQuotationStatus;
   readonly createdAt: string;
   readonly updatedAt: string;
   readonly serviceRequest: ProfessionalQuotationDetailServiceRequest;
@@ -541,7 +554,7 @@ export function isProfessionalQuotationSummary(
     !isFiniteNumber(c.id) ||
     !isFiniteNumber(c.amount) ||
     !isPositiveInteger(c.estimatedMinutes) ||
-    !isQuotationStatus(c.status) ||
+    !isProfessionalQuotationStatus(c.status) ||
     typeof c.createdAt !== 'string'
   ) {
     return false;
@@ -599,7 +612,7 @@ export function isProfessionalQuotationDetail(
     !isPositiveInteger(c.estimatedMinutes) ||
     (c.note !== null && typeof c.note !== 'string') ||
     (c.distanceKm !== null && !isFiniteNumber(c.distanceKm)) ||
-    !isQuotationStatus(c.status) ||
+    !isProfessionalQuotationStatus(c.status) ||
     typeof c.createdAt !== 'string' ||
     typeof c.updatedAt !== 'string'
   ) {

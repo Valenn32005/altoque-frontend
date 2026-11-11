@@ -5,6 +5,7 @@ import type {
   ProfessionalQuotationDetail,
   QuotationResponse,
   QuotationSortBy,
+  ProfessionalQuotationStatus,
   QuotationStatus,
   QuotationSummary,
   RecentClientQuotation,
@@ -435,7 +436,7 @@ export const quotationMockService: IQuotationMockService = {
   },
 
   async listMyQuotations(params?: {
-    status?: QuotationStatus;
+    status?: ProfessionalQuotationStatus;
     page?: number;
     size?: number;
   }): Promise<PagedProfessionalQuotationSummary> {

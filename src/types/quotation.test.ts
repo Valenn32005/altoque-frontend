@@ -100,6 +100,9 @@ describe('tipos de cotización (US 4B)', () => {
       expect(isProfessionalQuotationSummary(summary)).toBe(true);
       expect(isProfessionalQuotationSummary({ ...summary, amount: '15000' })).toBe(false);
       expect(isProfessionalQuotationSummary({ ...summary, serviceRequest: null })).toBe(false);
+      // El backend informa COMPLETED para una cotización aceptada cuyo trabajo ya terminó.
+      expect(isProfessionalQuotationSummary({ ...summary, status: 'COMPLETED' })).toBe(true);
+      expect(isProfessionalQuotationSummary({ ...summary, status: 'FINALIZADA' })).toBe(false);
     });
 
     it('valida una lista paginada PagedProfessionalQuotationSummary', () => {

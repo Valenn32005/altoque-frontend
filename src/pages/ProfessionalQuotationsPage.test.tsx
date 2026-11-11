@@ -241,4 +241,63 @@ describe('ProfessionalQuotationsPage (US 23)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
+
+  describe('cotizaciones con el trabajo finalizado', () => {
+    const completedQuotation = {
+      id: 103,
+      amount: 45000,
+      estimatedMinutes: 120,
+      status: 'COMPLETED' as const,
+      createdAt: '2026-10-20T10:00:00Z',
+      serviceRequest: {
+        id: 203,
+        title: 'Instalación de termotanque',
+        status: 'COMPLETED',
+      },
+      client: { id: 503, fullName: 'Lucía Fernández' },
+    };
+
+    function renderWithCompleted() {
+      mockUseProfessionalQuotations.mockReturnValue({
+        quotations: [...sampleQuotations, completedQuotation],
+        pagination: null,
+        filter: 'ALL',
+        setFilter,
+        setPage,
+        isLoading: false,
+        error: null,
+        refetch,
+      });
+      render(
+        <BrowserRouter>
+          <ProfessionalQuotationsPage />
+        </BrowserRouter>,
+      );
+    }
+
+    it('muestra el badge "Finalizada" y distingue en ejecución, enviadas y finalizadas', () => {
+      renderWithCompleted();
+
+      const completedCard = screen.getByTestId('quotation-card-103');
+      expect(completedCard).toHaveTextContent('Finalizada');
+      expect(completedCard).not.toHaveTextContent('Aceptada');
+      expect(screen.getByTestId('quotation-card-102')).toHaveTextContent('Aceptada');
+      expect(screen.getByTestId('quotation-card-101')).toHaveTextContent('Enviada');
+    });
+
+    it('ofrece el tab "Finalizadas" y lo filtra por COMPLETED', () => {
+      renderWithCompleted();
+
+      fireEvent.click(screen.getByRole('tab', { name: 'Finalizadas' }));
+      expect(setFilter).toHaveBeenCalledWith('COMPLETED');
+    });
+
+    it('una cotización finalizada ya no se trata como trabajo activo al ver su detalle', () => {
+      renderWithCompleted();
+
+      fireEvent.click(screen.getAllByRole('button', { name: /ver detalle/i })[2]);
+
+      expect(screen.queryByText('Este servicio ya está activo')).not.toBeInTheDocument();
+    });
+  });
 });

@@ -13,6 +13,7 @@ const TABS: readonly {
   { key: 'ALL', label: 'Todas' },
   { key: 'SENT', label: 'Enviadas' },
   { key: 'ACCEPTED', label: 'Aceptadas' },
+  { key: 'COMPLETED', label: 'Finalizadas' },
   { key: 'REJECTED', label: 'Rechazadas' },
   { key: 'CANCELLED', label: 'Canceladas' },
 ];

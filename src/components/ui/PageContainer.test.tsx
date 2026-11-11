@@ -22,6 +22,16 @@ describe('PageContainer', () => {
     expect(screen.getByTestId('box')).toHaveClass('mx-auto', 'w-full', 'max-w-4xl');
   });
 
+  it('la variante "wide" mide 1075 px (20 % más que "reading") y centra', () => {
+    render(
+      <PageContainer variant="wide" data-testid="box">
+        contenido
+      </PageContainer>,
+    );
+
+    expect(screen.getByTestId('box')).toHaveClass('mx-auto', 'w-full', 'max-w-[1075px]');
+  });
+
   it('"padded" agrega el relleno lateral responsivo', () => {
     render(
       <PageContainer padded data-testid="box">

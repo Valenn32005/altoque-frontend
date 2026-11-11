@@ -41,6 +41,9 @@ export function ClientPaymentDetailPage() {
       <PageContainer className="space-y-6">
         <BackLink />
 
+        {/* La flecha queda a todo el ancho; el pago va en el ancho de lectura, centrado. */}
+        <PageContainer variant="reading" className="space-y-6">
+
         {status === 'loading' && (
           <div
             role="status"
@@ -178,6 +181,7 @@ export function ClientPaymentDetailPage() {
 
           </>
         )}
+        </PageContainer>
       </PageContainer>
     </DashboardLayout>
   );

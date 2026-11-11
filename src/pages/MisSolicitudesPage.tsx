@@ -82,6 +82,8 @@ export function MisSolicitudesPage() {
           </Link>
         </div>
 
+        {/* La cabecera ocupa todo el ancho; las solicitudes van en el ancho de lectura, centradas. */}
+        <PageContainer variant="reading">
         {status === 'loading' && (
           <div className="mt-8 rounded-card border border-brand-line bg-white p-8 text-center text-sm text-brand-muted shadow-sm">
             Cargando tus solicitudes...
@@ -95,7 +97,7 @@ export function MisSolicitudesPage() {
               <button
                 type="button"
                 onClick={reload}
-                className="ml-3 font-semibold text-blue-700 hover:underline"
+                className="ml-3 font-semibold text-brand-green-dark hover:underline"
               >
                 Reintentar
               </button>
@@ -133,7 +135,7 @@ export function MisSolicitudesPage() {
                       <div className="flex flex-wrap items-center gap-2">
                         <Link
                           to={`/solicitudes/${request.id}`}
-                          className="hover:underline focus:outline-none focus:ring-2 focus:ring-brand-blue"
+                          className="hover:underline focus:outline-none focus:ring-2 focus:ring-brand-green"
                           data-testid={`solicitud-detail-link-${request.id}`}
                         >
                           <h2 className="truncate text-base font-bold text-slate-900">
@@ -235,6 +237,7 @@ export function MisSolicitudesPage() {
             onConfirm={confirmCancel}
           />
         )}
+        </PageContainer>
       </PageContainer>
     </DashboardLayout>
   );

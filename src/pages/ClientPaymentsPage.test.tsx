@@ -70,6 +70,18 @@ beforeEach(() => {
 });
 
 describe('ClientPaymentsPage (US 13)', () => {
+  it('el título ocupa todo el ancho y los pagos van en el ancho de lectura, centrados', async () => {
+    mockedList.mockResolvedValueOnce(pageOf([payment()]));
+    renderPage();
+
+    const title = await screen.findByRole('heading', { name: 'Mis pagos' });
+    const list = await screen.findByRole('list');
+
+    expect(title.closest('.max-w-4xl')).toBeNull();
+    expect(list.closest('.max-w-4xl')).not.toBeNull();
+    expect(list.closest('.max-w-4xl')).toHaveClass('mx-auto');
+  });
+
   it('muestra el estado de carga con esqueleto accesible', () => {
     mockedList.mockReturnValue(new Promise(() => undefined));
     renderPage();

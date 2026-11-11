@@ -227,8 +227,10 @@ export function DashboardLayout({
       ? user.professionalProfileImageUrl
       : user?.profilePhotoUrl;
 
+  // `relative`: los elementos absolutos (p. ej. los `sr-only` de radios y checkboxes) quedan
+  // contenidos y recortados por `overflow-hidden`; sin esto estiran el scroll de toda la página.
   return (
-    <div className="flex h-screen overflow-hidden bg-brand-ice text-brand-ink">
+    <div className="relative flex h-screen overflow-hidden bg-brand-ice text-brand-ink">
       {isProfessional && <ProfessionalLocationSync />}
       <RealtimeChatBridge />
       <RealtimeToasts />

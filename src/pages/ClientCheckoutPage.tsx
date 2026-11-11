@@ -306,14 +306,17 @@ export function ClientCheckoutPage() {
           <h1 className="font-heading text-2xl font-bold text-brand-ink">Contratar y pagar</h1>
         </header>
 
-        <Alert variant="warning" title="Entorno de pruebas">
-          <span data-testid="test-environment-notice">
-            Entorno de pruebas — No se requieren datos reales de tarjeta ni se realiza ningún
-            cobro monetario efectivo.
-          </span>
-        </Alert>
+        {/* El aviso y el cuerpo del pago comparten ancho: centrados y un 20 % más anchos que Nueva solicitud. */}
+        <PageContainer variant="wide" className="space-y-6">
+          <Alert variant="warning" title="Entorno de pruebas">
+            <span data-testid="test-environment-notice">
+              Entorno de pruebas — No se requieren datos reales de tarjeta ni se realiza ningún
+              cobro monetario efectivo.
+            </span>
+          </Alert>
 
-        {renderBody()}
+          {renderBody()}
+        </PageContainer>
 
         {showErrorModal && currentError !== null ? (
           <PaymentErrorModal

@@ -69,6 +69,8 @@ export function ClientPaymentsPage() {
           </p>
         </div>
 
+        {/* El título y la descripción ocupan todo el ancho; los pagos van en el ancho de lectura, centrados. */}
+        <PageContainer variant="reading" className="space-y-6">
         {downloadError !== null && (
           <div role="alert" data-testid="receipt-download-error">
             <Alert
@@ -185,6 +187,7 @@ export function ClientPaymentsPage() {
             Cargando página {page + 1}
           </p>
         )}
+        </PageContainer>
       </PageContainer>
     </DashboardLayout>
   );

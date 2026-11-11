@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -95,6 +95,19 @@ describe('ClientPaymentDetailPage (US 13)', () => {
     expect(document.body.textContent).not.toMatch(/comisi[oó]n/i);
     expect(document.body.textContent).not.toContain('1.500,00');
     expect(document.body.textContent).not.toContain('13.500,00');
+  });
+
+  it('el contenido del pago va en el ancho de lectura, centrado, y la flecha de volver queda a todo el ancho', async () => {
+    mockedDetail.mockResolvedValueOnce(detail());
+    renderPage();
+
+    const receipt = await screen.findByTestId('payment-receipt-number');
+    // Enlace de la página (no el de la barra lateral): el único con el texto exacto "Mis pagos" dentro de <main>.
+    const back = within(screen.getByTestId('dashboard-scroll-area')).getByRole('link', { name: 'Mis pagos' });
+
+    expect(receipt.closest('.max-w-4xl')).not.toBeNull();
+    expect(receipt.closest('.max-w-4xl')).toHaveClass('mx-auto');
+    expect(back.closest('.max-w-4xl')).toBeNull();
   });
 
   it('no muestra el ciclo del pago al cliente', async () => {

@@ -4,8 +4,10 @@ import type { HTMLAttributes, ReactNode } from 'react';
  * Ancho de la página:
  * - `full`: ocupa todo el ancho disponible (listados, detalles, dashboards, encabezado y pie).
  * - `reading`: ancho de lectura de 896 px, centrado, para formularios y texto corrido.
+ * - `wide`: 1075 px (un 20 % más que `reading`), centrado, para formularios de dos columnas
+ *   como el pago.
  */
-export type PageContainerVariant = 'full' | 'reading';
+export type PageContainerVariant = 'full' | 'reading' | 'wide';
 
 export interface PageContainerProps extends HTMLAttributes<HTMLElement> {
   readonly children?: ReactNode;
@@ -22,6 +24,7 @@ export interface PageContainerProps extends HTMLAttributes<HTMLElement> {
 const VARIANT_CLASSES: Readonly<Record<PageContainerVariant, string>> = {
   full: 'w-full',
   reading: 'mx-auto w-full max-w-4xl',
+  wide: 'mx-auto w-full max-w-[1075px]',
 };
 
 const PADDING_CLASSES = 'px-4 sm:px-6 lg:px-8';

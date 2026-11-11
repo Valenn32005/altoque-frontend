@@ -133,6 +133,19 @@ export function ClientQuotationsPage() {
   return (
     <DashboardLayout>
       <PageContainer className="space-y-6">
+        {/* Volver: a todo el ancho, en el costado izquierdo y por encima del cartel de contratación */}
+        <div>
+          <Link
+            to={MIS_SOLICITUDES_PATH}
+            className="inline-flex items-center gap-1 text-sm font-semibold text-brand-green-dark hover:underline"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Mis solicitudes
+          </Link>
+        </div>
+
+        {/* El resto de la pantalla va en el ancho de lectura, centrado. */}
+        <PageContainer variant="reading" className="space-y-6">
         {/* Banner de éxito al contratar y pagar */}
         {hiredPayment !== null && (
           <div
@@ -172,16 +185,6 @@ export function ClientQuotationsPage() {
 
         {/* Vista principal: Listado de cotizaciones y cabecera (8.0 / 8.3) */}
         <>
-            <div>
-              <Link
-                to={MIS_SOLICITUDES_PATH}
-                className="inline-flex items-center gap-1 text-sm font-semibold text-brand-blue hover:underline"
-              >
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                Mis solicitudes
-              </Link>
-            </div>
-
             {consolidatedSolicitud !== null && (
               <SolicitudSummaryHeader
                 solicitud={consolidatedSolicitud}
@@ -212,7 +215,7 @@ export function ClientQuotationsPage() {
                   <button
                     type="button"
                     onClick={() => setIsActiveFallbackOpen(true)}
-                    className="mt-3 font-semibold text-brand-blue hover:underline"
+                    className="mt-3 font-semibold text-brand-green-dark hover:underline"
                   >
                     Ver estado del trabajo
                   </button>
@@ -226,7 +229,7 @@ export function ClientQuotationsPage() {
                   <button
                     type="button"
                     onClick={reload}
-                    className="ml-3 font-semibold text-blue-700 hover:underline"
+                    className="ml-3 font-semibold text-brand-green-dark hover:underline"
                   >
                     Reintentar
                   </button>
@@ -321,6 +324,7 @@ export function ClientQuotationsPage() {
             onClose={() => setIsActiveFallbackOpen(false)}
           />
         )}
+        </PageContainer>
       </PageContainer>
     </DashboardLayout>
   );

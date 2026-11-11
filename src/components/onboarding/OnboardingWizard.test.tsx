@@ -12,6 +12,14 @@ function render(ui: ReactElement) {
   return rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
 }
 
+vi.mock('../../services/platformConfigService', () => ({
+  platformConfigService: {
+    getCommissionRate: vi.fn(async () => 0.1),
+    updateCommissionRate: vi.fn(),
+  },
+  PLATFORM_CONFIG_ERROR_MESSAGES: { LOAD: 'No pudimos obtener la comisión de la plataforma.' },
+}));
+
 const mocks = vi.hoisted(() => ({
   geolocation: {
     latitude: null as number | null,
@@ -519,6 +527,48 @@ describe('OnboardingWizard - costo de visita obligatorio (profesional)', () => {
     await user.click(screen.getByRole('button', { name: /Continuar/i }));
     expect(screen.getByText('El costo de visita es obligatorio.')).toBeInTheDocument();
     expect(screen.getByText('Paso 2 de 6')).toBeInTheDocument();
+  });
+
+  it('informa la comisión del 10% junto al costo de visita y muestra el neto estimado al ingresar un importe', async () => {
+    const user = userEvent.setup();
+    render(
+      <OnboardingWizard
+        role="PROFESSIONAL"
+        bankAccount={LINKED_BANK_ACCOUNT}
+        profile={{
+          fullName: 'Mariano Rodríguez',
+          phone: null,
+          photoUrl: null,
+          visitCost: null,
+          tradeNames: [],
+          tradeCodes: [],
+        }}
+        isLoadingProfile={false}
+        loadError={null}
+        onRetryProfile={vi.fn()}
+        tradesState={PROFESSIONAL_TRADES}
+        isSubmitting={false}
+        submitError={null}
+        onSubmit={vi.fn(async () => true)}
+        onFinished={vi.fn()}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: /Acepto y continuar/i }));
+
+    const field = screen.getByLabelText(/Costo de visita/);
+    await waitFor(() =>
+      expect(field).toHaveAccessibleDescription(
+        /Se aplicará una comisión del 10% sobre el valor de la visita técnica\./
+      )
+    );
+    expect(field).not.toHaveAccessibleDescription(/recibís/);
+
+    await user.type(field, '10000');
+
+    expect(field).toHaveAccessibleDescription(
+      /Si cobrás \$ 10\.000,00, la plataforma retiene \$ 1\.000,00 \(10%\) y recibís \$ 9\.000,00\./
+    );
   });
 });
 

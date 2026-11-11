@@ -64,3 +64,6 @@ export const PROFESSIONAL_BANK_ACCOUNT_PATH = editProfileTabPath('cuenta-bancari
 /** US 13: página de pago (checkout) de la contratación de una cotización. Solo rol CLIENT. */
 export const clientCheckoutPath = (requestId: number, quotationId: number): string =>
   `/solicitudes/${requestId}/presupuestos/${quotationId}/pago`;
+
+/** Panel de administración: configuración global de la plataforma (comisión). */
+export const ADMIN_SETTINGS_PATH = '/admin/configuracion';

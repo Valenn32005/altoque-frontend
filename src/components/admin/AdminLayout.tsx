@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
-import { LogOut, ShieldAlert, LayoutDashboard } from 'lucide-react';
+import { LogOut, ShieldAlert, LayoutDashboard, Settings } from 'lucide-react';
+import { ADMIN_SETTINGS_PATH } from '../../constants/routes';
 
 export interface AdminLayoutProps {
   children: ReactNode;
@@ -13,6 +14,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
 
   const isPanelActive =
     location.pathname === '/admin' || location.pathname.startsWith('/admin/reportes');
+  const isSettingsActive = location.pathname === ADMIN_SETTINGS_PATH;
 
   return (
     <div className="min-h-screen flex flex-col bg-brand-ice text-brand-ink">
@@ -55,6 +57,18 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                 >
                   <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
                   <span>Panel</span>
+                </Link>
+                <Link
+                  to={ADMIN_SETTINGS_PATH}
+                  aria-current={isSettingsActive ? 'page' : undefined}
+                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                    isSettingsActive
+                      ? 'bg-brand-night text-white border border-brand-night shadow-sm'
+                      : 'text-slate-300 hover:bg-brand-night/60 hover:text-white'
+                  }`}
+                >
+                  <Settings className="h-4 w-4" aria-hidden="true" />
+                  <span>Configuración</span>
                 </Link>
               </nav>
 

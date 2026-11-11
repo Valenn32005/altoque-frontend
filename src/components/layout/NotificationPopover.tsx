@@ -1,35 +1,30 @@
-import type { AppNotification, NotificationCategory } from '../../types/notification';
-import type { CategoryTabConfig } from '../../utils/notificationUtils';
+import type { AppNotification } from '../../types/notification';
 import { NotificationCard } from './NotificationCard';
-import { NotificationCategoryPills } from './NotificationCategoryPills';
 
 interface NotificationPopoverProps {
+  /** Notificaciones a listar, ya ordenadas de la más nueva a la más vieja. */
   notifications: readonly AppNotification[];
   unreadCount: number;
   status: 'idle' | 'loading' | 'success' | 'error';
-  selectedCategory: NotificationCategory;
-  onSelectCategory: (category: NotificationCategory) => void;
-  categoryCounts: Record<NotificationCategory, number>;
   onMarkAllRead: () => Promise<void>;
   onClickNotification: (notification: AppNotification) => void;
   onNavigateToHistory: () => void;
   onRetry: () => void;
-  categories?: readonly CategoryTabConfig[];
   role?: string;
 }
 
+/**
+ * Panel desplegable de la campana: acceso rápido puramente cronológico, sin filtros. Los filtros
+ * por categoría viven solo en la página completa de notificaciones (`/notificaciones`).
+ */
 export function NotificationPopover({
   notifications,
   unreadCount,
   status,
-  selectedCategory,
-  onSelectCategory,
-  categoryCounts,
   onMarkAllRead,
   onClickNotification,
   onNavigateToHistory,
   onRetry,
-  categories,
   role,
 }: NotificationPopoverProps) {
   return (
@@ -51,14 +46,6 @@ export function NotificationPopover({
           </button>
         )}
       </div>
-
-      {/* Tabs / Pills */}
-      <NotificationCategoryPills
-        selectedCategory={selectedCategory}
-        onSelectCategory={onSelectCategory}
-        categoryCounts={categoryCounts}
-        categories={categories}
-      />
 
       {/* Body List */}
       <div className="max-h-[360px] overflow-y-auto divide-y divide-brand-line">
@@ -86,7 +73,7 @@ export function NotificationPopover({
             data-testid="notification-empty-state"
             className="px-4 py-10 text-center text-xs text-brand-muted"
           >
-            No tenés notificaciones en esta categoría.
+            No tenés notificaciones.
           </div>
         )}
 

@@ -9,10 +9,14 @@ interface NotificationCardProps {
   role?: string;
 }
 
-/** Notificaciones de liquidación y cuenta bancaria (US 13): muestran su mensaje y un ícono propio. */
+/**
+ * Notificaciones de liquidación y cuenta bancaria (US 13) y de cambio de la comisión de la
+ * plataforma: muestran su mensaje y un ícono propio.
+ */
 const PAYMENT_EVENT_TYPES: ReadonlySet<string> = new Set([
   'PAYMENT_SETTLED',
   'PAYMENT_BANK_ACCOUNT_REQUIRED',
+  'PLATFORM_COMMISSION_UPDATED',
 ]);
 
 export function NotificationCard({ notification, onClick, role }: NotificationCardProps) {

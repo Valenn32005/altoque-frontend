@@ -106,31 +106,41 @@ describe('NotificationBell (US 9 & US 26)', () => {
     expect(screen.queryByTestId('notification-unread-badge')).not.toBeInTheDocument();
   });
 
-  it('abre el panel flotante y lista las notificaciones con pestañas de filtro (US 26)', async () => {
+  it('abre el panel flotante y lista las notificaciones sin ningún filtro', async () => {
     renderBell();
     await userEvent.click(await screen.findByTestId('notification-bell-button'));
 
     expect(await screen.findByText('Notificaciones')).toBeInTheDocument();
     expect(screen.getByTestId('notification-mark-all')).toBeInTheDocument();
-    expect(screen.getByTestId('notification-tab-ALL')).toBeInTheDocument();
-    expect(screen.getByTestId('notification-tab-MESSAGES')).toBeInTheDocument();
-    expect(screen.getByTestId('notification-tab-QUOTES')).toBeInTheDocument();
     expect(screen.getByText('Paula B. te envió una cotización de $80.000')).toBeInTheDocument();
+    expect(screen.getByText('Paula B.: ¿Puedo pasar mañana a la mañana?')).toBeInTheDocument();
+    // Los filtros por categoría viven solo en la página /notificaciones.
+    expect(screen.queryByTestId(/^notification-tab-/)).not.toBeInTheDocument();
+    expect(screen.getByTestId('notification-view-all-button')).toBeInTheDocument();
   });
 
-  it('filtra por categoría al hacer clic en las pestañas (US 26)', async () => {
+  it('lista las notificaciones de la más nueva a la más vieja aunque lleguen desordenadas', async () => {
+    const base = {
+      type: 'QUOTATION_RECEIVED',
+      message: 'Mensaje',
+      quotationId: null,
+      serviceRequestId: null,
+      conversationId: null,
+      readAt: null,
+    };
+    mockedService.list.mockResolvedValue([
+      { ...base, id: 301, title: 'Intermedia', createdAt: '2026-11-10T12:00:00Z' },
+      { ...base, id: 302, title: 'Más vieja', createdAt: '2026-11-09T12:00:00Z' },
+      { ...base, id: 303, title: 'Más nueva', createdAt: '2026-11-11T12:00:00Z' },
+    ]);
     renderBell();
     await userEvent.click(await screen.findByTestId('notification-bell-button'));
 
-    // Clic en pestaña Mensajes
-    await userEvent.click(screen.getByTestId('notification-tab-MESSAGES'));
-
-    expect(screen.getByText('Paula B.: ¿Puedo pasar mañana a la mañana?')).toBeInTheDocument();
-    expect(screen.queryByText('Paula B. te envió una cotización de $80.000')).not.toBeInTheDocument();
-
-    // Clic en categoría sin notificaciones (Pagos)
-    await userEvent.click(screen.getByTestId('notification-tab-PAYMENTS'));
-    expect(screen.getByTestId('notification-empty-state')).toBeInTheDocument();
+    await screen.findByText('Más nueva');
+    const order = screen
+      .getAllByTestId(/^notification-item-/)
+      .map((element) => element.getAttribute('data-testid'));
+    expect(order).toEqual(['notification-item-303', 'notification-item-301', 'notification-item-302']);
   });
 
   it('clic en la notificación la marca como leída y navega según el tipo', async () => {
@@ -355,15 +365,12 @@ describe('NotificationBell (US 9 & US 26)', () => {
       ]);
     });
 
-    it('muestra las pestañas de profesional (sin Mensajes) y los badges correspondientes', async () => {
+    it('tampoco muestra pestañas de filtro para el profesional', async () => {
       renderBell();
       await userEvent.click(await screen.findByTestId('notification-bell-button'));
 
-      expect(screen.getByTestId('notification-tab-ALL')).toBeInTheDocument();
-      expect(screen.getByTestId('notification-tab-QUOTES')).toBeInTheDocument();
-      expect(screen.getByTestId('notification-tab-REQUEST_STATUS')).toBeInTheDocument();
-      expect(screen.getByTestId('notification-tab-PAYMENTS')).toBeInTheDocument();
-      expect(screen.queryByTestId('notification-tab-MESSAGES')).not.toBeInTheDocument();
+      await screen.findByTestId('notification-panel');
+      expect(screen.queryByTestId(/^notification-tab-/)).not.toBeInTheDocument();
     });
 
     it('al hacer clic en una urgencia navega a /solicitudes y la marca como leída', async () => {

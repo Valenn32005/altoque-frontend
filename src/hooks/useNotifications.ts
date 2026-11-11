@@ -40,6 +40,8 @@ export interface UseNotificationsResult {
   readonly error: NotificationUiError | null;
   readonly markRead: (notificationId: number) => Promise<void>;
   readonly markAllRead: () => Promise<void>;
+  /** Elimina todas las notificaciones de la bandeja. Resuelve `false` si el backend lo rechazó. */
+  readonly deleteAll: () => Promise<boolean>;
   readonly refresh: () => void;
   readonly simulateEvent: (type: 'quote' | 'completed' | 'chat' | 'payment') => void;
   readonly resetSimulation: () => void;
@@ -236,6 +238,24 @@ export function useNotifications(enabled: boolean): UseNotificationsResult {
     }
   }, [notifications]);
 
+  const deleteAll = useCallback(async (): Promise<boolean> => {
+    const before = notifications;
+    setNotifications([]);
+    try {
+      await notificationService.deleteAll();
+      if (mounted.current) {
+        setError(null);
+      }
+      return true;
+    } catch (cause) {
+      if (mounted.current) {
+        setNotifications(before);
+        setError(toUiError(cause));
+      }
+      return false;
+    }
+  }, [notifications]);
+
   const refresh = useCallback((): void => {
     void load();
   }, [load]);
@@ -349,6 +369,7 @@ export function useNotifications(enabled: boolean): UseNotificationsResult {
     error,
     markRead,
     markAllRead,
+    deleteAll,
     refresh,
     simulateEvent,
     resetSimulation,

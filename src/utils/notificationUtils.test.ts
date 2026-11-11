@@ -45,3 +45,12 @@ describe('getNotificationCategory — solicitud modificada (US 17)', () => {
     expect(counts.ALL).toBe(1);
   });
 });
+
+describe('getNotificationCategory — cambio de la comisión de la plataforma', () => {
+  it('PLATFORM_COMMISSION_UPDATED se agrupa en Pagos', () => {
+    const item = notification({ type: 'PLATFORM_COMMISSION_UPDATED' });
+
+    expect(getNotificationCategory(item)).toBe('PAYMENTS');
+    expect(filterNotificationsByCategory([item], 'PAYMENTS')).toEqual([item]);
+  });
+});

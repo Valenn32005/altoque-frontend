@@ -1,15 +1,25 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bell, FileText, Landmark, MessageCircle, Check } from 'lucide-react';
+import { Bell, FileText, Landmark, MessageCircle, Check, Trash2 } from 'lucide-react';
 import { DASHBOARD_PATH } from '../constants/routes';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { useNotifications } from '../hooks/useNotifications';
 import { notificationService } from '../services/notificationService';
 import { notificationDestination } from '../utils/notifications';
 import { notificationTheme } from '../utils/notificationTheme';
+import {
+  NOTIFICATION_CATEGORIES,
+  PROFESSIONAL_NOTIFICATION_CATEGORIES,
+} from '../utils/notificationUtils';
+import { NotificationCategoryPills } from '../components/layout/NotificationCategoryPills';
+import { FilterChip } from '../components/ui/FilterChip';
 import { useAuth } from '../hooks/useAuth';
 import type { AppNotification } from '../types/notification';
 import { EmptyState } from '../components/ui/EmptyState';
 import { PageContainer } from '../components/ui/PageContainer';
+
+/** Filtro por estado de lectura: `null` muestra leídas y no leídas. */
+type ReadFilter = 'UNREAD' | 'READ' | null;
 
 const dateFormatter = new Intl.DateTimeFormat('es-AR', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -18,6 +28,29 @@ export function NotificationsPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const theme = notificationTheme(user?.role);
+  const [isConfirmingDeleteAll, setIsConfirmingDeleteAll] = useState(false);
+  const [isDeletingAll, setIsDeletingAll] = useState(false);
+  const [deleteAllError, setDeleteAllError] = useState<string | null>(null);
+  const hasNotifications = inbox.status === 'success' && inbox.notifications.length > 0;
+  const [readFilter, setReadFilter] = useState<ReadFilter>(null);
+  // Cada botón se activa y desactiva con un clic; activar uno desactiva el otro.
+  const toggleReadFilter = (filter: Exclude<ReadFilter, null>) =>
+    setReadFilter((current) => (current === filter ? null : filter));
+  const visibleNotifications = inbox.filteredNotifications.filter((notification) =>
+    readFilter === null ? true : readFilter === 'UNREAD' ? notification.readAt === null : notification.readAt !== null
+  );
+  const chipTone = user?.role === 'PROFESSIONAL' ? 'blue' : 'green';
+
+  const confirmDeleteAll = async () => {
+    setIsDeletingAll(true);
+    setDeleteAllError(null);
+    const deleted = await inbox.deleteAll();
+    setIsDeletingAll(false);
+    setIsConfirmingDeleteAll(false);
+    if (!deleted) {
+      setDeleteAllError('No se pudieron eliminar las notificaciones. Intentá nuevamente.');
+    }
+  };
 
   const openNotification = async (notification: AppNotification) => {
     try {
@@ -38,8 +71,40 @@ export function NotificationsPage() {
             <h1 id="notifications-heading" className="font-heading text-2xl font-bold text-brand-ink">Notificaciones</h1>
             <p className="mt-1 text-sm text-brand-muted">Historial de tus notificaciones recibidas.</p>
           </div>
-          <button type="button" onClick={() => void inbox.markAllRead()} disabled={inbox.unreadCount === 0 || inbox.status === 'loading'} className="rounded-full border border-brand-line bg-white px-4 py-2 text-sm font-semibold text-brand-blue disabled:cursor-not-allowed disabled:opacity-50">Marcar todas como leídas</button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" onClick={() => void inbox.markAllRead()} disabled={inbox.unreadCount === 0 || inbox.status === 'loading'} className="rounded-full border border-brand-line bg-white px-4 py-2 text-sm font-semibold text-brand-blue disabled:cursor-not-allowed disabled:opacity-50">Marcar todas como leídas</button>
+            <button
+              type="button"
+              onClick={() => {
+                setDeleteAllError(null);
+                setIsConfirmingDeleteAll(true);
+              }}
+              disabled={!hasNotifications || isConfirmingDeleteAll || isDeletingAll}
+              className="inline-flex items-center gap-1.5 rounded-full border border-brand-line bg-white px-4 py-2 text-sm font-semibold text-brand-red disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Trash2 size={16} aria-hidden="true" />
+              Eliminar todas
+            </button>
+          </div>
         </div>
+        {isConfirmingDeleteAll && (
+          <div
+            role="alertdialog"
+            aria-labelledby="delete-all-title"
+            aria-describedby="delete-all-description"
+            className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-card border border-brand-red bg-white p-4"
+          >
+            <div>
+              <p id="delete-all-title" className="text-sm font-bold text-brand-ink">¿Eliminar todas las notificaciones?</p>
+              <p id="delete-all-description" className="mt-0.5 text-sm text-brand-muted">Se van a borrar de tu bandeja, leídas y no leídas. Esta acción no se puede deshacer.</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button type="button" onClick={() => setIsConfirmingDeleteAll(false)} disabled={isDeletingAll} className="rounded-full border border-brand-line bg-white px-4 py-2 text-sm font-semibold text-brand-ink disabled:cursor-not-allowed disabled:opacity-50">Cancelar</button>
+              <button type="button" onClick={() => void confirmDeleteAll()} disabled={isDeletingAll} className="rounded-full bg-brand-red px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">{isDeletingAll ? 'Eliminando…' : 'Sí, eliminar todas'}</button>
+            </div>
+          </div>
+        )}
+        {deleteAllError && <p role="alert" className="mb-4 rounded-card bg-white p-4 text-sm font-medium text-brand-red">{deleteAllError}</p>}
         {inbox.status === 'loading' && <p role="status" className="mx-auto max-w-[800px] rounded-card bg-white p-5 text-center text-sm text-brand-muted">Cargando notificaciones...</p>}
         {inbox.status === 'error' && <div role="alert" className="mx-auto max-w-[800px] rounded-card bg-white p-5 text-center text-sm text-brand-muted">No se pudieron cargar las notificaciones. <button type="button" onClick={inbox.refresh} className="font-semibold text-brand-blue underline">Reintentar</button></div>}
         {inbox.status === 'success' && inbox.notifications.length === 0 && (
@@ -51,9 +116,27 @@ export function NotificationsPage() {
             actions={[{ label: 'Ir al dashboard', to: DASHBOARD_PATH }]}
           />
         )}
-        {inbox.status === 'success' && inbox.notifications.length > 0 && (
+        {/* Filtros por categoría: solo en esta página, la campana del header no los muestra. */}
+        {hasNotifications && (
+          <div className="mb-4 overflow-hidden rounded-card border border-brand-line bg-white">
+            <NotificationCategoryPills
+              selectedCategory={inbox.selectedCategory}
+              onSelectCategory={inbox.setSelectedCategory}
+              categoryCounts={inbox.categoryCounts}
+              categories={user?.role === 'PROFESSIONAL' ? PROFESSIONAL_NOTIFICATION_CATEGORIES : NOTIFICATION_CATEGORIES}
+            />
+            <div role="group" aria-label="Filtrar por estado de lectura" className="flex items-center gap-1.5 border-t border-brand-line px-4 py-2.5">
+              <FilterChip data-testid="notification-read-filter-UNREAD" tone={chipTone} active={readFilter === 'UNREAD'} aria-pressed={readFilter === 'UNREAD'} onClick={() => toggleReadFilter('UNREAD')}>No leídas</FilterChip>
+              <FilterChip data-testid="notification-read-filter-READ" tone={chipTone} active={readFilter === 'READ'} aria-pressed={readFilter === 'READ'} onClick={() => toggleReadFilter('READ')}>Leídas</FilterChip>
+            </div>
+          </div>
+        )}
+        {hasNotifications && visibleNotifications.length === 0 && (
+          <p data-testid="notification-empty-category" className="rounded-card border border-brand-line bg-white p-5 text-center text-sm text-brand-muted">No tenés notificaciones con estos filtros.</p>
+        )}
+        {hasNotifications && visibleNotifications.length > 0 && (
           <ul className="divide-y divide-brand-line overflow-hidden rounded-card border border-brand-line bg-white">
-            {inbox.notifications.map((notification) => {
+            {visibleNotifications.map((notification) => {
               const unread = notification.readAt === null;
               return <li key={notification.id} className={`flex items-start gap-3 p-4 sm:p-5 ${unread ? theme.unreadRow : ''}`}>
                 <span className="mt-1 text-brand-blue" aria-hidden="true">{notification.type.startsWith('CHAT') ? <MessageCircle size={19} /> : notification.type.startsWith('QUOTATION') ? <FileText size={19} /> : notification.type.startsWith('PAYMENT') ? <Landmark size={19} /> : <Bell size={19} />}</span>

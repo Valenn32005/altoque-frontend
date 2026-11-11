@@ -35,6 +35,7 @@ export function getNotificationCategory(notification: AppNotification): Notifica
     case 'URGENT_REQUEST_ALERT':
       return 'REQUEST_STATUS';
     case 'PAYMENT_RELEASED':
+    case 'PLATFORM_COMMISSION_UPDATED':
       return 'PAYMENTS';
     default:
       return 'ALL';

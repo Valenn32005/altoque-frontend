@@ -16,7 +16,9 @@ export type NotificationType =
   /** US 13: liquidación transferida a la cuenta del profesional. */
   | 'PAYMENT_SETTLED'
   /** US 13: se acreditó un pago pero falta vincular la cuenta bancaria. */
-  | 'PAYMENT_BANK_ACCOUNT_REQUIRED';
+  | 'PAYMENT_BANK_ACCOUNT_REQUIRED'
+  /** Un administrador cambió la comisión de la plataforma: aviso a todos los profesionales. */
+  | 'PLATFORM_COMMISSION_UPDATED';
 
 /**
  * Categorías de filtrado de la bandeja de notificaciones (US 26).

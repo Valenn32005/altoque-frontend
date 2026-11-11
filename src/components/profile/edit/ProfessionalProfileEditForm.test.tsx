@@ -6,6 +6,14 @@ import { ProfessionalProfileEditForm } from './ProfessionalProfileEditForm';
 import type { UseMyProfessionalProfileResult } from '../../../hooks/useMyProfessionalProfile';
 import type { ProfessionalProfileOwnResponse } from '../../../types/professional';
 
+vi.mock('../../../services/platformConfigService', () => ({
+  platformConfigService: {
+    getCommissionRate: vi.fn(async () => 0.1),
+    updateCommissionRate: vi.fn(),
+  },
+  PLATFORM_CONFIG_ERROR_MESSAGES: { LOAD: 'No pudimos obtener la comisión de la plataforma.' },
+}));
+
 const mocks = vi.hoisted(() => ({
   /** Mock del hook de geolocalización que consume CoverageRadiusSection. */
   geolocation: {
@@ -263,6 +271,25 @@ describe('ProfessionalProfileEditForm', () => {
     const field = screen.getByLabelText(/Costo de visita/);
     expect(field).toBeRequired();
     expect(field.closest('div')?.querySelector('label span[aria-hidden="true"]')).toHaveTextContent('*');
+  });
+
+  it('informa la comisión de la plataforma y el neto estimado según el costo de visita', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <ProfessionalProfileEditForm hook={createMockHook()} />
+      </MemoryRouter>,
+    );
+    const field = screen.getByLabelText(/Costo de visita/);
+    await waitFor(() =>
+      expect(field).toHaveAccessibleDescription(
+        /Se aplicará una comisión del 10% sobre el valor de la visita técnica\. Si cobrás \$ 12\.500,00, la plataforma retiene \$ 1\.250,00 \(10%\) y recibís \$ 11\.250,00\./
+      )
+    );
+
+    await user.clear(field);
+    await user.type(field, '20000');
+    expect(field).toHaveAccessibleDescription(/recibís \$ 18\.000,00\./);
   });
 
   it.each(['', '0', '-5', '10.001'])(

@@ -19,7 +19,7 @@ const mockUseNotifications = vi.mocked(useNotifications);
 describe('NotificationsPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockUseNotifications.mockReturnValue({ status: 'success', notifications: [item], filteredNotifications: [item], unreadCount: 1, error: null, selectedCategory: 'ALL', setSelectedCategory: vi.fn(), categoryCounts: { ALL: 1, MESSAGES: 1, QUOTES: 0, REQUEST_STATUS: 0, PAYMENTS: 0 }, markRead: vi.fn().mockResolvedValue(undefined), markAllRead: vi.fn().mockResolvedValue(undefined), refresh: vi.fn(), simulateEvent: vi.fn(), resetSimulation: vi.fn() });
+    mockUseNotifications.mockReturnValue({ status: 'success', notifications: [item], filteredNotifications: [item], unreadCount: 1, error: null, selectedCategory: 'ALL', setSelectedCategory: vi.fn(), categoryCounts: { ALL: 1, MESSAGES: 1, QUOTES: 0, REQUEST_STATUS: 0, PAYMENTS: 0 }, markRead: vi.fn().mockResolvedValue(undefined), markAllRead: vi.fn().mockResolvedValue(undefined), deleteAll: vi.fn().mockResolvedValue(true), refresh: vi.fn(), simulateEvent: vi.fn(), resetSimulation: vi.fn() });
   });
 
   it('muestra el historial y permite marcar todas', () => {
@@ -30,6 +30,118 @@ describe('NotificationsPage', () => {
     expect(mockUseNotifications.mock.results[0]?.value.markAllRead).toHaveBeenCalled();
   });
 
+  it('Eliminar todas pide confirmación y recién entonces elimina', async () => {
+    render(<MemoryRouter><NotificationsPage /></MemoryRouter>);
+    const deleteAll = mockUseNotifications.mock.results[0]?.value.deleteAll;
+
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar todas' }));
+    expect(screen.getByRole('alertdialog')).toHaveTextContent('¿Eliminar todas las notificaciones?');
+    expect(deleteAll).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sí, eliminar todas' }));
+    await waitFor(() => expect(deleteAll).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+  });
+
+  it('Eliminar todas se puede cancelar sin borrar nada', () => {
+    render(<MemoryRouter><NotificationsPage /></MemoryRouter>);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar todas' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(mockUseNotifications.mock.results[0]?.value.deleteAll).not.toHaveBeenCalled();
+  });
+
+  it('avisa si no se pudieron eliminar las notificaciones', async () => {
+    mockUseNotifications.mockReturnValue({ status: 'success', notifications: [item], filteredNotifications: [item], unreadCount: 1, error: null, selectedCategory: 'ALL', setSelectedCategory: vi.fn(), categoryCounts: { ALL: 1, MESSAGES: 1, QUOTES: 0, REQUEST_STATUS: 0, PAYMENTS: 0 }, markRead: vi.fn(), markAllRead: vi.fn(), deleteAll: vi.fn().mockResolvedValue(false), refresh: vi.fn(), simulateEvent: vi.fn(), resetSimulation: vi.fn() });
+    render(<MemoryRouter><NotificationsPage /></MemoryRouter>);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar todas' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sí, eliminar todas' }));
+
+    expect(await screen.findByText('No se pudieron eliminar las notificaciones. Intentá nuevamente.')).toBeInTheDocument();
+  });
+
+  it('con la bandeja vacía el botón Eliminar todas queda deshabilitado', () => {
+    mockUseNotifications.mockReturnValueOnce({ status: 'success', notifications: [], filteredNotifications: [], unreadCount: 0, error: null, selectedCategory: 'ALL', setSelectedCategory: vi.fn(), categoryCounts: { ALL: 0, MESSAGES: 0, QUOTES: 0, REQUEST_STATUS: 0, PAYMENTS: 0 }, markRead: vi.fn(), markAllRead: vi.fn(), deleteAll: vi.fn(), refresh: vi.fn(), simulateEvent: vi.fn(), resetSimulation: vi.fn() });
+    render(<MemoryRouter><NotificationsPage /></MemoryRouter>);
+
+    expect(screen.getByRole('button', { name: 'Eliminar todas' })).toBeDisabled();
+  });
+
+  it('muestra los filtros por categoría y lista solo las notificaciones filtradas', () => {
+    const quote: AppNotification = { ...item, id: 2, type: 'QUOTATION_RECEIVED', title: 'Nueva cotización', conversationId: null };
+    const setSelectedCategory = vi.fn();
+    mockUseNotifications.mockReturnValue({ status: 'success', notifications: [item, quote], filteredNotifications: [quote], unreadCount: 2, error: null, selectedCategory: 'QUOTES', setSelectedCategory, categoryCounts: { ALL: 2, MESSAGES: 1, QUOTES: 1, REQUEST_STATUS: 0, PAYMENTS: 0 }, markRead: vi.fn(), markAllRead: vi.fn(), deleteAll: vi.fn(), refresh: vi.fn(), simulateEvent: vi.fn(), resetSimulation: vi.fn() });
+    render(<MemoryRouter><NotificationsPage /></MemoryRouter>);
+
+    expect(screen.getByTestId('notification-tab-ALL')).toBeInTheDocument();
+    expect(screen.getByTestId('notification-tab-MESSAGES')).toBeInTheDocument();
+    expect(screen.getByText('Nueva cotización')).toBeInTheDocument();
+    expect(screen.queryByText('Nuevo mensaje')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('notification-tab-MESSAGES'));
+    expect(setSelectedCategory).toHaveBeenCalledWith('MESSAGES');
+  });
+
+  it('si la categoría elegida no tiene notificaciones lo indica y conserva los filtros', () => {
+    mockUseNotifications.mockReturnValue({ status: 'success', notifications: [item], filteredNotifications: [], unreadCount: 1, error: null, selectedCategory: 'PAYMENTS', setSelectedCategory: vi.fn(), categoryCounts: { ALL: 1, MESSAGES: 1, QUOTES: 0, REQUEST_STATUS: 0, PAYMENTS: 0 }, markRead: vi.fn(), markAllRead: vi.fn(), deleteAll: vi.fn(), refresh: vi.fn(), simulateEvent: vi.fn(), resetSimulation: vi.fn() });
+    render(<MemoryRouter><NotificationsPage /></MemoryRouter>);
+
+    expect(screen.getByTestId('notification-empty-category')).toBeInTheDocument();
+    expect(screen.getByTestId('notification-tab-PAYMENTS')).toBeInTheDocument();
+  });
+
+  it('el profesional ve los filtros sin la categoría Mensajes', () => {
+    mockRole = 'PROFESSIONAL';
+    render(<MemoryRouter><NotificationsPage /></MemoryRouter>);
+
+    expect(screen.getByTestId('notification-tab-QUOTES')).toBeInTheDocument();
+    expect(screen.queryByTestId('notification-tab-MESSAGES')).not.toBeInTheDocument();
+    mockRole = 'CLIENT';
+  });
+
+  it('los botones No leídas y Leídas filtran por estado de lectura y se desactivan con otro clic', () => {
+    const read: AppNotification = { ...item, id: 3, title: 'Mensaje viejo', readAt: '2026-10-31T10:00:00Z' };
+    mockUseNotifications.mockReturnValue({ status: 'success', notifications: [item, read], filteredNotifications: [item, read], unreadCount: 1, error: null, selectedCategory: 'ALL', setSelectedCategory: vi.fn(), categoryCounts: { ALL: 1, MESSAGES: 1, QUOTES: 0, REQUEST_STATUS: 0, PAYMENTS: 0 }, markRead: vi.fn(), markAllRead: vi.fn(), deleteAll: vi.fn(), refresh: vi.fn(), simulateEvent: vi.fn(), resetSimulation: vi.fn() });
+    render(<MemoryRouter><NotificationsPage /></MemoryRouter>);
+    const unreadChip = screen.getByRole('button', { name: 'No leídas' });
+    const readChip = screen.getByRole('button', { name: 'Leídas' });
+
+    // Sin filtro activo se ven todas.
+    expect(unreadChip).toHaveAttribute('aria-pressed', 'false');
+    expect(readChip).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByText('Nuevo mensaje')).toBeInTheDocument();
+    expect(screen.getByText('Mensaje viejo')).toBeInTheDocument();
+
+    fireEvent.click(unreadChip);
+    expect(unreadChip).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('Nuevo mensaje')).toBeInTheDocument();
+    expect(screen.queryByText('Mensaje viejo')).not.toBeInTheDocument();
+
+    // Activar Leídas desactiva No leídas.
+    fireEvent.click(readChip);
+    expect(unreadChip).toHaveAttribute('aria-pressed', 'false');
+    expect(readChip).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByText('Nuevo mensaje')).not.toBeInTheDocument();
+    expect(screen.getByText('Mensaje viejo')).toBeInTheDocument();
+
+    // Otro clic lo desactiva y vuelven a verse todas.
+    fireEvent.click(readChip);
+    expect(readChip).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByText('Nuevo mensaje')).toBeInTheDocument();
+    expect(screen.getByText('Mensaje viejo')).toBeInTheDocument();
+  });
+
+  it('si el filtro de lectura no deja notificaciones lo indica', () => {
+    render(<MemoryRouter><NotificationsPage /></MemoryRouter>);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Leídas' }));
+
+    expect(screen.getByTestId('notification-empty-category')).toHaveTextContent('No tenés notificaciones con estos filtros.');
+  });
+
   it('resuelve destinos disponibles para chat y solicitudes', () => {
     expect(notificationDestination(item)).toBe('/chat?conversation=23');
     expect(notificationDestination({ ...item, conversationId: null, serviceRequestId: 9 }, 'CLIENT')).toBe('/solicitudes/9/presupuestos');
@@ -37,10 +149,10 @@ describe('NotificationsPage', () => {
   });
 
   it('muestra vacío y error recuperable', () => {
-    mockUseNotifications.mockReturnValueOnce({ status: 'success', notifications: [], filteredNotifications: [], unreadCount: 0, error: null, selectedCategory: 'ALL', setSelectedCategory: vi.fn(), categoryCounts: { ALL: 0, MESSAGES: 0, QUOTES: 0, REQUEST_STATUS: 0, PAYMENTS: 0 }, markRead: vi.fn(), markAllRead: vi.fn(), refresh: vi.fn(), simulateEvent: vi.fn(), resetSimulation: vi.fn() });
+    mockUseNotifications.mockReturnValueOnce({ status: 'success', notifications: [], filteredNotifications: [], unreadCount: 0, error: null, selectedCategory: 'ALL', setSelectedCategory: vi.fn(), categoryCounts: { ALL: 0, MESSAGES: 0, QUOTES: 0, REQUEST_STATUS: 0, PAYMENTS: 0 }, markRead: vi.fn(), markAllRead: vi.fn(), deleteAll: vi.fn().mockResolvedValue(true), refresh: vi.fn(), simulateEvent: vi.fn(), resetSimulation: vi.fn() });
     const { rerender } = render(<MemoryRouter><NotificationsPage /></MemoryRouter>);
     expect(screen.getByText('No tenés notificaciones')).toBeInTheDocument();
-    mockUseNotifications.mockReturnValueOnce({ status: 'error', notifications: [], filteredNotifications: [], unreadCount: 0, error: { code: 'UNKNOWN', message: 'error' }, selectedCategory: 'ALL', setSelectedCategory: vi.fn(), categoryCounts: { ALL: 0, MESSAGES: 0, QUOTES: 0, REQUEST_STATUS: 0, PAYMENTS: 0 }, markRead: vi.fn(), markAllRead: vi.fn(), refresh: vi.fn(), simulateEvent: vi.fn(), resetSimulation: vi.fn() });
+    mockUseNotifications.mockReturnValueOnce({ status: 'error', notifications: [], filteredNotifications: [], unreadCount: 0, error: { code: 'UNKNOWN', message: 'error' }, selectedCategory: 'ALL', setSelectedCategory: vi.fn(), categoryCounts: { ALL: 0, MESSAGES: 0, QUOTES: 0, REQUEST_STATUS: 0, PAYMENTS: 0 }, markRead: vi.fn(), markAllRead: vi.fn(), deleteAll: vi.fn().mockResolvedValue(true), refresh: vi.fn(), simulateEvent: vi.fn(), resetSimulation: vi.fn() });
     rerender(<MemoryRouter><NotificationsPage /></MemoryRouter>);
     expect(screen.getByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
   });
@@ -71,7 +183,7 @@ describe('NotificationsPage', () => {
 
     beforeEach(() => {
       mockRole = 'PROFESSIONAL';
-      mockUseNotifications.mockReturnValue({ status: 'success', notifications: [settled, required], filteredNotifications: [settled, required], unreadCount: 2, error: null, selectedCategory: 'ALL', setSelectedCategory: vi.fn(), categoryCounts: { ALL: 2, MESSAGES: 0, QUOTES: 0, REQUEST_STATUS: 0, PAYMENTS: 2 }, markRead: vi.fn().mockResolvedValue(undefined), markAllRead: vi.fn(), refresh: vi.fn(), simulateEvent: vi.fn(), resetSimulation: vi.fn() });
+      mockUseNotifications.mockReturnValue({ status: 'success', notifications: [settled, required], filteredNotifications: [settled, required], unreadCount: 2, error: null, selectedCategory: 'ALL', setSelectedCategory: vi.fn(), categoryCounts: { ALL: 2, MESSAGES: 0, QUOTES: 0, REQUEST_STATUS: 0, PAYMENTS: 2 }, markRead: vi.fn().mockResolvedValue(undefined), markAllRead: vi.fn(), deleteAll: vi.fn().mockResolvedValue(true), refresh: vi.fn(), simulateEvent: vi.fn(), resetSimulation: vi.fn() });
       vi.mocked(notificationService.get).mockImplementation(async (id: number) => (id === 5 ? settled : required));
     });
 

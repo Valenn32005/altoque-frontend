@@ -14,6 +14,8 @@ import {
 import { MAX_PORTFOLIO_WORKS } from '../../../utils/portfolioValidation';
 import { toMediaSrc } from '../../../utils/mediaUrl';
 import { isValidMoneyAmount, MAX_VISIT_COST } from '../../../utils/moneyAmount';
+import { buildVisitCostCommissionHelperText } from '../../../utils/visitCostCommission';
+import { useCommissionRate } from '../../../hooks/useCommissionRate';
 import {
   validatePhone,
   validateProfessionalFullName,
@@ -113,6 +115,7 @@ export function ProfessionalProfileEditForm({
   const [description, setDescription] = useState('');
   const [phone, setPhone] = useState('');
   const [visitCost, setVisitCost] = useState('');
+  const { commissionRate } = useCommissionRate();
   const [active, setActive] = useState(true);
 
   // US 19A refactor: cobertura geográfica con radio en km (0 a 100), gobernada
@@ -714,7 +717,7 @@ export function ProfessionalProfileEditForm({
           value={visitCost}
           onChange={(event) => setVisitCost(event.target.value)}
           placeholder="Ej. 15000"
-          helperText="Es el importe que el cliente paga para contratarte."
+          helperText={`Es el importe que el cliente paga para contratarte. ${buildVisitCostCommissionHelperText(visitCost, commissionRate)}`.trim()}
         />
 
         {/* US 19A refactor: toggle de zona de cobertura + slider de radio.

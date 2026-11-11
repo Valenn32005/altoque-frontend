@@ -118,3 +118,29 @@ describe('NotificationCard (US 27 Variantes visuales)', () => {
     expect(handleClick).toHaveBeenCalledWith(notification);
   });
 });
+
+describe('NotificationCard — cambio de la comisión de la plataforma', () => {
+  it('muestra el título y el mensaje completo con la aclaración del administrador', () => {
+    const commissionNotification: AppNotification = {
+      id: 9,
+      type: 'PLATFORM_COMMISSION_UPDATED',
+      title: 'Cambió la comisión de la plataforma',
+      message:
+        'La comisión que AlToque retiene de tus cobros pasó del 10% al 12,5%. Aplica a los pagos que se confirmen de ahora en adelante. Mensaje de AlToque: Ajuste por mejoras.',
+      quotationId: null,
+      serviceRequestId: null,
+      conversationId: null,
+      readAt: null,
+      createdAt: '2026-11-11T12:00:00Z',
+    };
+
+    render(
+      <NotificationCard notification={commissionNotification} onClick={vi.fn()} role="PROFESSIONAL" />
+    );
+
+    expect(screen.getByText('Cambió la comisión de la plataforma')).toBeInTheDocument();
+    expect(screen.getByText(/pasó del 10% al 12,5%.*Mensaje de AlToque: Ajuste por mejoras\./)).toBeInTheDocument();
+    expect(screen.getByTestId('notification-icon-payment-9')).toBeInTheDocument();
+    expect(screen.getByText(/Pagos/)).toBeInTheDocument();
+  });
+});

@@ -40,6 +40,8 @@ import type {
 } from '../../types/onboarding';
 import { validateFullName, validatePhone } from '../../utils/profileValidation';
 import { isValidMoneyAmount, MAX_VISIT_COST } from '../../utils/moneyAmount';
+import { buildVisitCostCommissionHelperText } from '../../utils/visitCostCommission';
+import { useCommissionRate } from '../../hooks/useCommissionRate';
 import {
   buildDeclarationText,
   getSelectedTrades,
@@ -96,6 +98,7 @@ export function OnboardingWizard({
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [visitCost, setVisitCost] = useState('');
+  const { commissionRate } = useCommissionRate();
   const [selectedTradeCodes, setSelectedTradeCodes] = useState<string[]>([]);
   const [isTradeSelectionDirty, setIsTradeSelectionDirty] = useState(false);
   const [tradeDeclarationAccepted, setTradeDeclarationAccepted] = useState(false);
@@ -635,7 +638,7 @@ export function OnboardingWizard({
             value={visitCost}
             onChange={(event) => setVisitCost(event.target.value)}
             error={errors.visitCost}
-            helperText="Obligatorio. Es el importe que el cliente paga para contratarte."
+            helperText={`Obligatorio. Es el importe que el cliente paga para contratarte. ${buildVisitCostCommissionHelperText(visitCost, commissionRate)}`.trim()}
           />
         )}
       </div>

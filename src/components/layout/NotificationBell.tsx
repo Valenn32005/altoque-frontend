@@ -1,33 +1,25 @@
 /**
  * Campana de notificaciones in-app (US 9, US 16, US 26): badge de no leídas,
- * panel flotante tipo popover con diseño fiel a docs/ui-reference/Us-26.png,
- * filtrado por categorías, marcaje de lectura y acceso a historial.
+ * panel flotante tipo popover con las notificaciones más recientes en orden cronológico
+ * (sin filtros: esos están solo en la página /notificaciones), marcaje de lectura y acceso
+ * al historial.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bell } from 'lucide-react';
 import { notificationDestination } from '../../utils/notifications';
 import { useAuth } from '../../hooks/useAuth';
 import { useNotifications } from '../../hooks/useNotifications';
 import type { AppNotification } from '../../types/notification';
-import {
-  NOTIFICATION_CATEGORIES,
-  PROFESSIONAL_NOTIFICATION_CATEGORIES,
-} from '../../utils/notificationUtils';
 import { NotificationPopover } from './NotificationPopover';
 import { NOTIFICATIONS_PATH } from '../../constants/routes';
 
 export function NotificationBell() {
   const { user } = useAuth();
-  const isProfessional = user?.role === 'PROFESSIONAL';
-
   const {
     status,
-    filteredNotifications,
+    notifications,
     unreadCount,
-    selectedCategory,
-    setSelectedCategory,
-    categoryCounts,
     markRead,
     markAllRead,
     refresh,
@@ -82,9 +74,15 @@ export function NotificationBell() {
     navigate(NOTIFICATIONS_PATH);
   };
 
-  const categories = isProfessional
-    ? PROFESSIONAL_NOTIFICATION_CATEGORIES
-    : NOTIFICATION_CATEGORIES;
+  // Estricto orden cronológico descendente: las más nuevas primero (a igual fecha, mayor id).
+  const chronologicalNotifications = useMemo(
+    () =>
+      [...notifications].sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime() || b.id - a.id
+      ),
+    [notifications]
+  );
 
   return (
     <div ref={containerRef} className="relative">
@@ -109,18 +107,14 @@ export function NotificationBell() {
 
       {isOpen && (
         <NotificationPopover
-          notifications={filteredNotifications}
+          notifications={chronologicalNotifications}
           unreadCount={unreadCount}
           status={status}
-          selectedCategory={selectedCategory}
-          onSelectCategory={setSelectedCategory}
-          categoryCounts={categoryCounts}
           onMarkAllRead={markAllRead}
           onClickNotification={handleClickNotification}
           role={user?.role}
           onNavigateToHistory={handleNavigateToHistory}
           onRetry={refresh}
-          categories={categories}
         />
       )}
     </div>

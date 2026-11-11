@@ -20,6 +20,7 @@ vi.mock('../services/notificationService', () => ({
     list: vi.fn(),
     markRead: vi.fn(),
     markAllRead: vi.fn(),
+    deleteAll: vi.fn(),
   },
   resetMockNotifications: vi.fn(),
 }));
@@ -151,6 +152,41 @@ describe('useNotifications (US 16 & US 26)', () => {
 
     expect(result.current.filteredNotifications).toHaveLength(1);
     expect(result.current.filteredNotifications[0].id).toBe(41);
+  });
+
+  it('elimina todas las notificaciones de la bandeja', async () => {
+    mockedService.list.mockResolvedValue([quotationNotification]);
+    mockedService.deleteAll.mockResolvedValue(undefined);
+
+    const { result } = renderHook(() => useNotifications(true));
+    await waitFor(() => expect(result.current.notifications).toHaveLength(1));
+
+    let deleted = false;
+    await act(async () => {
+      deleted = await result.current.deleteAll();
+    });
+
+    expect(deleted).toBe(true);
+    expect(mockedService.deleteAll).toHaveBeenCalledTimes(1);
+    expect(result.current.notifications).toHaveLength(0);
+    expect(result.current.unreadCount).toBe(0);
+  });
+
+  it('si falla eliminar todas restaura la bandeja e informa el error', async () => {
+    mockedService.list.mockResolvedValue([quotationNotification]);
+    mockedService.deleteAll.mockRejectedValue(new Error('No se pudo eliminar.'));
+
+    const { result } = renderHook(() => useNotifications(true));
+    await waitFor(() => expect(result.current.notifications).toHaveLength(1));
+
+    let deleted = true;
+    await act(async () => {
+      deleted = await result.current.deleteAll();
+    });
+
+    expect(deleted).toBe(false);
+    expect(result.current.notifications).toHaveLength(1);
+    expect(result.current.error?.message).toBe('No se pudo eliminar.');
   });
 
   it('marca todas como leídas', async () => {

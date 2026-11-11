@@ -91,6 +91,8 @@ export interface INotificationService {
   markRead(notificationId: number): Promise<AppNotification>;
   /** Marca todas las propias como leídas; devuelve el nuevo contador. */
   markAllRead(): Promise<number>;
+  /** Elimina todas las notificaciones propias de la bandeja. */
+  deleteAll(): Promise<void>;
 }
 
 // Implementación mock en memoria para cuando VITE_ENABLE_MOCK_API esté activo o fallback
@@ -126,6 +128,9 @@ export const notificationMockService: INotificationService = {
       readAt: n.readAt ?? now,
     }));
     return 0;
+  },
+  async deleteAll(): Promise<void> {
+    mockState = [];
   },
 };
 
@@ -183,6 +188,14 @@ export const notificationRealService: INotificationService = {
       }>(`${NOTIFICATIONS_BASE_PATH}/leidas`);
       const unreadCount = response.data.unreadCount;
       return typeof unreadCount === 'number' ? unreadCount : 0;
+    } catch (error: unknown) {
+      throw mapError(error);
+    }
+  },
+
+  async deleteAll(): Promise<void> {
+    try {
+      await apiClient.delete(NOTIFICATIONS_BASE_PATH);
     } catch (error: unknown) {
       throw mapError(error);
     }

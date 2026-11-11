@@ -16,6 +16,7 @@ import { useDownloadReceipt } from '../hooks/useDownloadReceipt';
 import { PAYMENT_METHOD_OPTIONS } from '../types/payment';
 import { formatCurrency, formatDateTime } from '../utils/paymentFormat';
 import { parseSolicitudRouteId } from '../utils/solicitudFormat';
+import { PageContainer } from '../components/ui/PageContainer';
 
 function BackLink() {
   return (
@@ -37,7 +38,7 @@ export function ClientPaymentDetailPage() {
 
   return (
     <DashboardLayout variant="client">
-      <div className="mx-auto max-w-3xl space-y-6">
+      <PageContainer className="space-y-6">
         <BackLink />
 
         {status === 'loading' && (
@@ -177,7 +178,7 @@ export function ClientPaymentDetailPage() {
 
           </>
         )}
-      </div>
+      </PageContainer>
     </DashboardLayout>
   );
 }

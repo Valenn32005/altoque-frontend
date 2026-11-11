@@ -20,6 +20,7 @@ import {
   nonEditableReason,
 } from '../utils/solicitudStatus';
 import { CANCEL_REASON_OPTIONS, type ServiceRequest, type ServiceRequestCancelReason } from '../types/solicitud';
+import { PageContainer } from '../components/ui/PageContainer';
 
 export const MIS_SOLICITUDES_PATH = '/solicitudes';
 
@@ -68,7 +69,7 @@ export function MisSolicitudesPage() {
 
   return (
     <DashboardLayout>
-      <div className="mx-auto max-w-4xl">
+      <PageContainer>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="font-heading text-2xl font-bold text-brand-ink">Mis solicitudes</h1>
@@ -234,7 +235,7 @@ export function MisSolicitudesPage() {
             onConfirm={confirmCancel}
           />
         )}
-      </div>
+      </PageContainer>
     </DashboardLayout>
   );
 }

@@ -13,6 +13,7 @@ import { Button } from '../components/ui/Button';
 import { PROFESSIONAL_BANK_ACCOUNT_PATH } from '../constants/routes';
 import { useProfessionalSettlements } from '../hooks/useProfessionalSettlements';
 import { formatCurrency, formatDateTime, formatPercent } from '../utils/paymentFormat';
+import { PageContainer } from '../components/ui/PageContainer';
 
 function LoadingState() {
   return (
@@ -44,7 +45,7 @@ export function ProfessionalSettlementsPage() {
 
   return (
     <DashboardLayout variant="professional">
-      <div className="mx-auto max-w-4xl space-y-6">
+      <PageContainer className="space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="font-heading text-2xl font-bold text-brand-ink">Mis liquidaciones</h1>
@@ -184,7 +185,7 @@ export function ProfessionalSettlementsPage() {
             />
           </>
         )}
-      </div>
+      </PageContainer>
     </DashboardLayout>
   );
 }

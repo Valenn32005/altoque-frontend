@@ -124,7 +124,7 @@ export function ProfessionalScheduleSection({
   return (
     <section
       aria-labelledby="professional-schedule-title"
-      className="mx-auto max-w-2xl rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8"
+      className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8"
     >
       <div className="border-b border-gray-100 pb-4">
         <h2

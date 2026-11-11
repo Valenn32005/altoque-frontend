@@ -471,7 +471,7 @@ export function ProfessionalProfileEditForm({
       <div
         role="status"
         aria-label="Cargando perfil..."
-        className="mx-auto max-w-2xl rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8 animate-pulse space-y-6"
+        className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8 animate-pulse space-y-6"
       >
         <div className="h-6 w-48 bg-gray-200 rounded" />
         <div className="flex items-center gap-4">
@@ -501,7 +501,7 @@ export function ProfessionalProfileEditForm({
   const portfolioCount = profile?.portfolio?.length ?? 0;
 
   return (
-    <div className="mx-auto max-w-2xl rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+    <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
       <div className="border-b border-gray-100 pb-4">
         <h2 className="text-xl font-bold tracking-tight text-gray-900 sm:text-2xl">
           Editar perfil profesional

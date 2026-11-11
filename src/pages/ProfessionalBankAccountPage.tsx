@@ -14,6 +14,7 @@ import { PROFESSIONAL_SETTLEMENTS_PATH } from '../constants/routes';
 import { useProfessionalBankAccount } from '../hooks/useProfessionalBankAccount';
 import type { SaveBankAccountRequest } from '../types/bankAccount';
 import { ensureMaskedCuit } from '../utils/bankAccountValidation';
+import { PageContainer } from '../components/ui/PageContainer';
 
 const EDIT_PROFILE_PATH = '/mi-perfil/editar';
 
@@ -68,7 +69,7 @@ export function ProfessionalBankAccountPage() {
 
   return (
     <DashboardLayout variant="professional">
-      <div className="mx-auto max-w-2xl space-y-6">
+      <PageContainer variant="reading" className="space-y-6">
         <div>
           <h1 className="font-heading text-2xl font-bold text-brand-ink">Mi cuenta bancaria</h1>
           <p className="mt-1 text-sm text-brand-muted">
@@ -229,7 +230,7 @@ export function ProfessionalBankAccountPage() {
             </div>
           </section>
         )}
-      </div>
+      </PageContainer>
     </DashboardLayout>
   );
 }

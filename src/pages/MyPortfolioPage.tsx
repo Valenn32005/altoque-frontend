@@ -18,6 +18,7 @@ import type {
   UpdatePortfolioWorkRequest,
 } from '../types/portfolio';
 import { MAX_PORTFOLIO_WORKS } from '../utils/portfolioValidation';
+import { PageContainer } from '../components/ui/PageContainer';
 
 const FALLBACK_MESSAGES: Record<PortfolioErrorCode, string> = {
   VALIDATION_ERROR: 'Revisá los datos ingresados e intentá nuevamente.',
@@ -258,7 +259,7 @@ export function MyPortfolioPage() {
 
   return (
     <DashboardLayout variant="professional">
-      <div className="mx-auto w-full max-w-[1440px] space-y-4">
+      <PageContainer className="space-y-4">
         <header className="pt-1">
           <h1 className="font-heading text-[30px] font-bold leading-tight text-slate-900">
             Mi portfolio
@@ -381,7 +382,7 @@ export function MyPortfolioPage() {
             }}
           />
         )}
-      </div>
+      </PageContainer>
     </DashboardLayout>
   );
 }

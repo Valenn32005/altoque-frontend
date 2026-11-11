@@ -6,6 +6,7 @@ import { SearchFiltersPanel } from '../components/search/SearchFiltersPanel';
 import { SearchResultsList } from '../components/search/SearchResultsList';
 import { TradeSearchBox } from '../components/layout/TradeSearchBox';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
+import { PageContainer } from '../components/ui/PageContainer';
 
 export function SearchPage() {
   const [searchParams] = useSearchParams();
@@ -43,7 +44,7 @@ export function SearchPage() {
 
   return (
     <DashboardLayout>
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-6">
+      <PageContainer className="space-y-6">
         {/* Encabezado de la página */}
         <div>
           <h1 className="font-heading text-2xl font-bold tracking-tight text-brand-ink sm:text-3xl">
@@ -161,7 +162,7 @@ export function SearchPage() {
             />
           )}
         </main>
-      </div>
+      </PageContainer>
     </DashboardLayout>
   );
 }

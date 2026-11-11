@@ -24,6 +24,7 @@ import type { QuotationSummary } from '../types/quotation';
 import { parseSolicitudRouteId } from '../utils/solicitudFormat';
 import { CHAT_PATH, clientCheckoutPath, clientPaymentDetailPath } from '../constants/routes';
 import { MIS_SOLICITUDES_PATH } from './MisSolicitudesPage';
+import { PageContainer } from '../components/ui/PageContainer';
 
 /** La contratación solo se permite con la solicitud aún activa. */
 const HIRABLE_STATUSES = new Set(['OPEN', 'IN_QUOTATION']);
@@ -131,7 +132,7 @@ export function ClientQuotationsPage() {
 
   return (
     <DashboardLayout>
-      <div className="mx-auto max-w-4xl space-y-6">
+      <PageContainer className="space-y-6">
         {/* Banner de éxito al contratar y pagar */}
         {hiredPayment !== null && (
           <div
@@ -320,7 +321,7 @@ export function ClientQuotationsPage() {
             onClose={() => setIsActiveFallbackOpen(false)}
           />
         )}
-      </div>
+      </PageContainer>
     </DashboardLayout>
   );
 }

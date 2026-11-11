@@ -31,6 +31,7 @@ import {
   type PaymentUiError,
 } from '../types/payment';
 import { parseSolicitudRouteId } from '../utils/solicitudFormat';
+import { PageContainer } from '../components/ui/PageContainer';
 
 /** La contratación solo se permite con la solicitud aún activa. */
 const HIRABLE_STATUSES = new Set(['OPEN', 'IN_QUOTATION']);
@@ -287,7 +288,7 @@ export function ClientCheckoutPage() {
 
   return (
     <DashboardLayout>
-      <div data-testid="client-checkout-page" className="mx-auto max-w-5xl space-y-6">
+      <PageContainer data-testid="client-checkout-page" className="space-y-6">
         <header className="space-y-2">
           <button
             type="button"
@@ -321,7 +322,7 @@ export function ClientCheckoutPage() {
             onRefresh={goBackToList}
           />
         ) : null}
-      </div>
+      </PageContainer>
     </DashboardLayout>
   );
 }

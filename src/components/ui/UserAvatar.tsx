@@ -2,6 +2,7 @@
  * Avatar circular reutilizable: muestra la foto de perfil cuando existe y
  * cae a las iniciales del nombre cuando no hay imagen.
  */
+import { useEffect, useState } from 'react';
 import { toMediaSrc } from '../../utils/mediaUrl';
 
 export type UserAvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
@@ -42,13 +43,19 @@ export function UserAvatar({
 }: UserAvatarProps) {
   const sizeClasses = SIZE_CLASSES[size];
   const normalizedImageUrl = imageUrl?.trim();
+  const [failed, setFailed] = useState(false);
 
-  if (normalizedImageUrl) {
+  useEffect(() => {
+    setFailed(false);
+  }, [normalizedImageUrl]);
+
+  if (normalizedImageUrl && !failed) {
     return (
-      <img loading="lazy"
+      <img loading="eager"
         src={toMediaSrc(normalizedImageUrl)}
         alt=""
         data-testid={testId}
+        onError={() => setFailed(true)}
         className={`flex-shrink-0 rounded-full object-cover ${sizeClasses} ${className}`}
       />
     );

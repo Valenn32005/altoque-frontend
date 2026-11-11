@@ -383,6 +383,26 @@ describe('useProfessionalSolicitudDetail', () => {
     expect(mockedGetById).toHaveBeenCalledTimes(1);
   });
 
+  it('refresh vuelve a pedir el detalle sin pasar por loading aunque esté en success', async () => {
+    mockedGetById.mockResolvedValue(createDetail(7, { hasQuotation: true }));
+
+    const { result } = renderHook(() => useProfessionalSolicitudDetail(7));
+
+    await waitFor(() => {
+      expect(result.current.status).toBe('success');
+    });
+
+    act(() => {
+      result.current.refresh();
+    });
+
+    expect(result.current.status).toBe('success');
+    await waitFor(() => {
+      expect(mockedGetById).toHaveBeenCalledTimes(2);
+    });
+    expect(result.current.solicitud?.hasQuotation).toBe(true);
+  });
+
   it('al cambiar de id gana la última respuesta y descarta la anterior', async () => {
     const first = createDeferred<ProfessionalServiceRequestDetail>();
     const second = createDeferred<ProfessionalServiceRequestDetail>();

@@ -27,4 +27,22 @@ describe('SolicitudAcceptedQuotationCard (US 12)', () => {
     expect(chatButton).toBeInTheDocument();
     expect(chatButton).toHaveAttribute('href', expect.stringContaining('/chat'));
   });
+
+  it('normaliza la URL local de la foto del profesional contratado', () => {
+    render(
+      <BrowserRouter>
+        <SolicitudAcceptedQuotationCard
+          amount={185000}
+          estimatedMinutes={2880}
+          professionalName="Martín Sosa"
+          professionalImageUrl="http://localhost:8080/media/profesional.jpg"
+          conversationId={42}
+        />
+      </BrowserRouter>,
+    );
+
+    expect(
+      screen.getByRole('img', { name: 'Martín Sosa' }),
+    ).toHaveAttribute('src', '/media/profesional.jpg');
+  });
 });

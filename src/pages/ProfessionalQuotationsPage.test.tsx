@@ -148,6 +148,55 @@ describe('ProfessionalQuotationsPage (US 23)', () => {
     expect(screen.getByText('Cliente: Carlos Benítez')).toBeInTheDocument();
   });
 
+  it('muestra la foto del cliente en una cotización cancelada', () => {
+    const cancelledQuotation = {
+      id: 199,
+      amount: 9000,
+      estimatedMinutes: 60,
+      status: 'CANCELLED' as const,
+      createdAt: '2026-10-29T09:00:00Z',
+      serviceRequest: {
+        id: 299,
+        title: 'Pintura de rejas',
+        status: 'IN_QUOTATION',
+      },
+      client: {
+        id: 599,
+        fullName: 'Lucía Ramírez',
+        profilePhotoUrl: 'https://cdn.altoque.com/lucia.jpg',
+      },
+    };
+    mockUseProfessionalQuotations.mockReturnValue({
+      quotations: [cancelledQuotation],
+      pagination: {
+        page: 0,
+        size: 10,
+        totalElements: 1,
+        totalPages: 1,
+        isLast: true,
+        hasNext: false,
+      },
+      filter: 'CANCELLED',
+      setFilter,
+      setPage,
+      isLoading: false,
+      error: null,
+      refetch,
+    });
+
+    render(
+      <BrowserRouter>
+        <ProfessionalQuotationsPage />
+      </BrowserRouter>,
+    );
+
+    expect(screen.getByText('Cliente: Lucía Ramírez')).toBeInTheDocument();
+    expect(screen.getByTestId('user-avatar')).toHaveAttribute(
+      'src',
+      'https://cdn.altoque.com/lucia.jpg',
+    );
+  });
+
   it('muestra el estado vacío cuando no hay cotizaciones', () => {
     mockUseProfessionalQuotations.mockReturnValue({
       quotations: [],

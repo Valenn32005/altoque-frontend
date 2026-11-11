@@ -102,7 +102,7 @@ function quotationConversationId(quotation: SubmittedQuotation | null): number |
 export function ProfessionalSolicitudDetailPage() {
   const { id } = useParams<{ id: string }>();
   const solicitudId = parseSolicitudRouteId(id);
-  const { status, solicitud, error, retry } =
+  const { status, solicitud, error, retry, refresh } =
     useProfessionalSolicitudDetail(solicitudId);
   const { user, logout } = useAuth();
   const { onBackLinkClick } = useBackNavigation(PROFESSIONAL_QUOTATIONS_PATH);
@@ -150,6 +150,9 @@ export function ProfessionalSolicitudDetailPage() {
       setAlreadyQuoted(false);
       setShowSuccessMessage(false);
       setIsCancelDialogOpen(false);
+      // Refresca el detalle para que la solicitud deje de mostrar "En cotización"
+      // cuando esta era la última cotización enviada.
+      refresh();
     } catch (cause: unknown) {
       setCancelError(toQuotationUiError(cause).message);
     } finally {

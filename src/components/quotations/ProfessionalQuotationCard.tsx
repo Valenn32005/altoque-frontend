@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom';
-import { Clock, DollarSign, ExternalLink, User } from 'lucide-react';
+import { Clock, DollarSign, ExternalLink } from 'lucide-react';
 import { professionalSolicitudDetailPath } from '../../constants/routes';
 import type { ProfessionalQuotationSummary } from '../../types/quotation';
 import { QuotationStatusBadge } from './QuotationStatusBadge';
+import { UserAvatar } from '../ui/UserAvatar';
 import { isActiveWorkQuotation } from '../../utils/quotationWorkState';
 
 export interface ProfessionalQuotationCardProps {
@@ -78,8 +79,12 @@ export function ProfessionalQuotationCard({
             <Clock size={16} className="text-brand-muted" aria-hidden="true" />
             <span>{timeFormatted} est.</span>
           </div>
-          <div className="flex items-center gap-2 text-brand-muted col-span-2">
-            <User size={16} className="text-brand-muted" aria-hidden="true" />
+          <div className="col-span-2 flex min-w-0 items-center gap-2 text-brand-muted">
+            <UserAvatar
+              name={quotation.client.fullName}
+              imageUrl={quotation.client.profilePhotoUrl}
+              size="xs"
+            />
             <span className="truncate">Cliente: {quotation.client.fullName}</span>
           </div>
         </div>

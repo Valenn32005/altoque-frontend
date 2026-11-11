@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Alert } from '../ui/Alert';
+import { UserAvatar } from '../ui/UserAvatar';
 import { ProfessionalQuotationDetailModal } from '../quotations/ProfessionalQuotationDetailModal';
 import { CompleteServiceDialog } from '../solicitudes/CompleteServiceDialog';
 import { useCompleteServiceRequest } from '../../hooks/useCompleteServiceRequest';
@@ -236,9 +237,16 @@ function ProfessionalActiveJobs() {
               className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-wide text-brand-muted">
-                  Cliente: {job.client.fullName}
-                </p>
+                <div className="flex items-center gap-2">
+                  <UserAvatar
+                    name={job.client.fullName}
+                    imageUrl={job.client.profilePhotoUrl}
+                    size="xs"
+                  />
+                  <p className="text-xs font-semibold uppercase tracking-wide text-brand-muted">
+                    Cliente: {job.client.fullName}
+                  </p>
+                </div>
                 <h3 className="truncate text-sm font-semibold text-brand-ink">
                   {getSolicitudTitle(job.serviceRequest.title)}
                 </h3>

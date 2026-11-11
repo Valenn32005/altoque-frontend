@@ -350,6 +350,7 @@ const professionalDetailIdleResult: UseProfessionalSolicitudDetailResult = {
   solicitud: null,
   error: null,
   retry: vi.fn(),
+  refresh: vi.fn(),
 };
 
 function setSession(role: 'CLIENT' | 'PROFESSIONAL' | 'ADMIN') {
@@ -774,6 +775,7 @@ describe('App', () => {
       solicitud: professionalRequest,
       error: null,
       retry: vi.fn(),
+      refresh: vi.fn(),
     });
 
     renderRoutes('/solicitudes/7');

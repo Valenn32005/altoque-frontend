@@ -15,7 +15,10 @@ import type {
   ProfessionalSolicitudErrorCode,
   ProfessionalSolicitudUiError,
 } from '../types/professionalSolicitud';
-import type { QuotationResponse } from '../types/quotation';
+import type {
+  ProfessionalQuotationDetail,
+  QuotationResponse,
+} from '../types/quotation';
 import { QuotationApiError } from '../types/quotation';
 import {
   clearProfessionalSolicitudMockScenario,
@@ -31,6 +34,7 @@ vi.mock('../hooks/useProfessionalSolicitudDetail', () => ({
 vi.mock('../services/quotationService', () => ({
   quotationService: {
     submit: vi.fn(),
+    cancelMyQuotation: vi.fn(),
   },
 }));
 
@@ -62,6 +66,7 @@ const mockedUseProfessionalSolicitudDetail = vi.mocked(
 );
 
 const mockedQuotationSubmit = vi.mocked(quotationService.submit);
+const mockedCancelQuotation = vi.mocked(quotationService.cancelMyQuotation);
 
 const detail: ProfessionalServiceRequestDetail = {
   id: 7,
@@ -98,6 +103,7 @@ function createHookResult(
     solicitud: null,
     error: null,
     retry: vi.fn(),
+    refresh: vi.fn(),
     ...overrides,
   };
 }
@@ -514,6 +520,70 @@ describe('ProfessionalSolicitudDetailPage', () => {
     expect(
       screen.queryByRole('button', { name: 'Enviar cotización' }),
     ).not.toBeInTheDocument();
+  });
+
+  it('al cancelar la cotización refresca el detalle para actualizar el estado de la solicitud', async () => {
+    const refresh = vi.fn();
+    const cancelledQuotation: ProfessionalQuotationDetail = {
+      id: 42,
+      amount: 15000,
+      estimatedMinutes: 120,
+      note: null,
+      distanceKm: 2.4,
+      status: 'CANCELLED',
+      createdAt: '2026-10-26T18:00:00Z',
+      updatedAt: '2026-10-26T18:05:00Z',
+      serviceRequest: {
+        id: 7,
+        title: detail.title,
+        description: detail.description,
+        status: 'OPEN',
+        serviceLocation: detail.serviceLocation,
+        serviceAddressNormalized: null,
+        createdAt: detail.createdAt,
+      },
+      client: {
+        id: 987654,
+        fullName: 'Cliente Solicitante',
+        email: 'cliente@altoque.com',
+        locationZone: null,
+      },
+    };
+    mockedCancelQuotation.mockResolvedValueOnce(cancelledQuotation);
+    mockedUseProfessionalSolicitudDetail.mockReturnValue(
+      createHookResult({
+        status: 'success',
+        refresh,
+        solicitud: {
+          ...detail,
+          status: 'IN_QUOTATION',
+          hasQuotation: true,
+          myQuotation: {
+            id: 42,
+            amount: 15000,
+            estimatedMinutes: 120,
+            distanceKm: 2.4,
+            status: 'SENT',
+            createdAt: '2026-10-26T18:00:00Z',
+          },
+        },
+      }),
+    );
+
+    renderPage();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Cancelar cotización' }),
+    );
+    fireEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Cancelar cotización',
+      }),
+    );
+
+    await waitFor(() => {
+      expect(mockedCancelQuotation).toHaveBeenCalledWith(42);
+    });
+    expect(refresh).toHaveBeenCalledTimes(1);
   });
 
   it('no muestra el botón con una sesión de cliente', () => {

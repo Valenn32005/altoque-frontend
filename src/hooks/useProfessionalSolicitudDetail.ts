@@ -51,6 +51,8 @@ export interface UseProfessionalSolicitudDetailResult {
   readonly error: ProfessionalSolicitudUiError | null;
   /** Reintenta solo cuando el estado vigente es `error`. */
   readonly retry: () => void;
+  /** Vuelve a pedir el detalle sin mostrar el skeleton (p. ej. tras cancelar una cotización). */
+  readonly refresh: () => void;
 }
 
 function toUiError(error: unknown): ProfessionalSolicitudUiError {
@@ -100,14 +102,16 @@ export function useProfessionalSolicitudDetail(
   );
 
   const fetchDetail = useCallback(
-    async (idToFetch: number): Promise<void> => {
+    async (idToFetch: number, silent = false): Promise<void> => {
       if (hasHandledUnauthorizedRef.current) {
         return;
       }
 
       const requestId = ++requestIdRef.current;
       setError(null);
-      applyStatus('loading');
+      if (!silent) {
+        applyStatus('loading');
+      }
 
       try {
         let detail = await professionalSolicitudService.getById(idToFetch);
@@ -223,5 +227,13 @@ export function useProfessionalSolicitudDetail(
     void fetchDetail(id);
   }, [fetchDetail, id]);
 
-  return { status, solicitud, error, retry };
+  const refresh = useCallback((): void => {
+    if (id === null || hasHandledUnauthorizedRef.current) {
+      return;
+    }
+
+    void fetchDetail(id, true);
+  }, [fetchDetail, id]);
+
+  return { status, solicitud, error, retry, refresh };
 }

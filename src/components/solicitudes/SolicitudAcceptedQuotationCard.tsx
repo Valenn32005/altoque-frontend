@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Button } from '../ui/Button';
 import { CHAT_PATH } from '../../constants/routes';
+import { toMediaSrc } from '../../utils/mediaUrl';
 
 export interface SolicitudAcceptedQuotationCardProps {
   readonly amount: number;
@@ -74,7 +75,7 @@ export function SolicitudAcceptedQuotationCard({
           <div className="flex items-center gap-3">
             {professionalImageUrl ? (
               <img loading="lazy"
-                src={professionalImageUrl}
+                src={toMediaSrc(professionalImageUrl)}
                 alt={professionalName}
                 className="h-10 w-10 rounded-full object-cover"
               />

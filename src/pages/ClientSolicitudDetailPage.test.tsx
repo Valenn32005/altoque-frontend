@@ -20,6 +20,7 @@ vi.mock('../hooks/useAuth', () => ({
       fullName: 'Lucía Fernández',
       email: 'lucia@ejemplo.com',
       role: 'CLIENT',
+      profilePhotoUrl: 'https://cdn.altoque.com/lucia.jpg',
     },
     isAuthenticated: true,
   }),
@@ -92,6 +93,9 @@ describe('ClientSolicitudDetailPage (US 12 Integration)', () => {
     expect(screen.getByText('Palermo, CABA')).toBeInTheDocument();
     expect(screen.getByText(/Instalación de un equipo split de 3\.000 frigorías/)).toBeInTheDocument();
     expect(screen.getByText(/Lucía Fernández \(vos\)/)).toBeInTheDocument();
+    expect(
+      document.querySelector('img[src="https://cdn.altoque.com/lucia.jpg"]'),
+    ).not.toBeNull();
 
     // Cotización aceptada
     expect(screen.getByText('Cotización aceptada')).toBeInTheDocument();

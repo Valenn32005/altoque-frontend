@@ -9,6 +9,7 @@ import { InitiateClaimDialog } from '../components/solicitudes/InitiateClaimDial
 import { useClientSolicitudDetail } from '../hooks/useClientSolicitudDetail';
 import { useAuth } from '../hooks/useAuth';
 import { PageContainer } from '../components/ui/PageContainer';
+import { toMediaSrc } from '../utils/mediaUrl';
 
 function getInitials(name: string): string {
   return name
@@ -163,9 +164,18 @@ export function ClientSolicitudDetailPage() {
                   </p>
 
                   <div className="mt-6 flex items-center gap-3 pt-4 border-t border-brand-line">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-green-tint text-xs font-bold text-brand-green-dark">
-                      {getInitials(user?.fullName ?? 'Vos')}
-                    </div>
+                    {user?.profilePhotoUrl ? (
+                      <img
+                        loading="lazy"
+                        src={toMediaSrc(user.profilePhotoUrl)}
+                        alt=""
+                        className="h-9 w-9 flex-shrink-0 rounded-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-green-tint text-xs font-bold text-brand-green-dark">
+                        {getInitials(user?.fullName ?? 'Vos')}
+                      </div>
+                    )}
                     <div>
                       <p className="text-xs text-brand-muted">Publicada por vos</p>
                       <p className="text-xs font-semibold text-brand-ink">

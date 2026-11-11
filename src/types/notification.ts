@@ -11,6 +11,8 @@ export type NotificationType =
   | 'QUOTATION_REJECTED'
   | 'CHAT_MESSAGE'
   | 'SERVICE_REQUEST_OFFER'
+  /** US 17: el cliente modificó una solicitud con cotizaciones enviadas. */
+  | 'SERVICE_REQUEST_UPDATED'
   /** US 13: liquidación transferida a la cuenta del profesional. */
   | 'PAYMENT_SETTLED'
   /** US 13: se acreditó un pago pero falta vincular la cuenta bancaria. */

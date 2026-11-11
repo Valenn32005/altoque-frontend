@@ -27,7 +27,7 @@ const ROLE_INFO: Record<RegistrationRole, RoleInfo> = {
     benefits: [
       'Publicá lo que necesitás arreglar, con fotos',
       'Compará cotizaciones de profesionales de tu zona',
-      'Pagá por la plataforma, con el dinero resguardado',
+      'Pagá y seguí cada trabajo desde la plataforma',
     ],
     icon: ROLE_ICONS.CLIENT,
   },

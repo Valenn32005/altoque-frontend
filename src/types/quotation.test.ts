@@ -127,6 +127,20 @@ describe('tipos de cotización (US 4B)', () => {
         expect(isProfessionalQuotationDetail({ ...detail, status })).toBe(true);
       }
     });
+
+    it('acepta un cliente sin zona, teléfono ni foto (por ejemplo, registrado con Google)', () => {
+      const clientWithoutProfile = {
+        ...detail.client,
+        phone: null,
+        profilePhotoUrl: null,
+        locationZone: null,
+      };
+      expect(isProfessionalQuotationDetail({ ...detail, client: clientWithoutProfile })).toBe(true);
+
+      const clientWithoutZoneField: Record<string, unknown> = { ...clientWithoutProfile };
+      delete clientWithoutZoneField.locationZone;
+      expect(isProfessionalQuotationDetail({ ...detail, client: clientWithoutZoneField })).toBe(true);
+    });
   });
 
   it('valida el resumen de la cotización propia del detalle', () => {

@@ -4,6 +4,7 @@ import type {
   SearchFilterErrors,
   SearchFiltersDraft,
 } from '../types/search';
+import { MAX_VISIT_COST } from '../utils/moneyAmount';
 
 export const INITIAL_SEARCH_FILTERS_DRAFT: SearchFiltersDraft = {
   tradeCode: '',
@@ -14,14 +15,15 @@ export const INITIAL_SEARCH_FILTERS_DRAFT: SearchFiltersDraft = {
   clientLatitude: undefined,
   clientLongitude: undefined,
   maxDistanceKm: undefined,
-  sortBy: 'rating',
-  sortOrder: 'desc',
+  // Sin orden elegido: el selector muestra "Ordenar por" y el backend usa su orden por defecto.
+  sortBy: undefined,
+  sortOrder: undefined,
 };
 
 export const INITIAL_APPLIED_FILTERS: ProfessionalSearchFilters = {
   tradeCode: '',
-  sortBy: 'rating',
-  sortOrder: 'desc',
+  sortBy: undefined,
+  sortOrder: undefined,
 };
 
 export interface UseSearchFiltersResult {
@@ -52,6 +54,8 @@ export function validateSearchFilters(
   if (draft.maxVisitCost !== undefined && draft.maxVisitCost !== null) {
     if (draft.maxVisitCost < 0) {
       errors.maxVisitCost = 'El costo máximo no puede ser negativo.';
+    } else if (draft.maxVisitCost > MAX_VISIT_COST) {
+      errors.maxVisitCost = 'El costo máximo no puede superar el que puede fijar un profesional.';
     }
   }
 
@@ -70,8 +74,8 @@ export function validateSearchFilters(
   }
 
   if (draft.maxDistanceKm !== undefined && draft.maxDistanceKm !== null) {
-    if (draft.maxDistanceKm <= 0 || draft.maxDistanceKm > 200) {
-      errors.maxDistanceKm = 'El radio debe ser mayor a 0 y no superar los 200 km.';
+    if (draft.maxDistanceKm <= 0 || draft.maxDistanceKm > 100) {
+      errors.maxDistanceKm = 'El radio debe ser mayor a 0 y no superar los 100 km.';
     } else if (
       draft.clientLatitude === undefined ||
       draft.clientLatitude === null ||
@@ -103,8 +107,8 @@ export function useSearchFilters(
     clientLatitude: initialDraft.clientLatitude,
     clientLongitude: initialDraft.clientLongitude,
     maxDistanceKm: initialDraft.maxDistanceKm,
-    sortBy: initialDraft.sortBy ?? 'rating',
-    sortOrder: initialDraft.sortOrder ?? 'desc',
+    sortBy: initialDraft.sortBy,
+    sortOrder: initialDraft.sortOrder,
   });
 
   const [errors, setErrors] = useState<SearchFilterErrors>({});
@@ -155,8 +159,8 @@ export function useSearchFilters(
 
     setAppliedFilters((prev) => ({
       tradeCode: prev.tradeCode,
-      sortBy: 'rating',
-      sortOrder: 'desc',
+      sortBy: undefined,
+      sortOrder: undefined,
     }));
   }, []);
 

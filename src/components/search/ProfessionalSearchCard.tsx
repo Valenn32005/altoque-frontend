@@ -122,10 +122,10 @@ export function ProfessionalSearchCard({ professional }: ProfessionalSearchCardP
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       aria-label={`Ver perfil de ${professional.fullName}`}
-      className="group relative flex flex-col justify-between rounded-card border border-brand-line bg-white px-5 py-4 shadow-sm transition hover:border-brand-blue hover:shadow-md cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-blue focus:ring-offset-2 sm:flex-row sm:items-center sm:gap-4"
+      className="group relative flex h-full cursor-pointer flex-col gap-4 rounded-xl border border-brand-line bg-white p-5 shadow-[0_2px_8px_rgba(0,0,0,0.05)] transition hover:border-brand-blue hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2"
     >
       {/* Columna Izquierda: Avatar y datos */}
-      <div className="flex items-start gap-4 flex-1 min-w-0">
+      <div className="flex min-w-0 flex-1 items-start gap-4">
         {/* Avatar */}
         <div className="flex-shrink-0">
           {showImage ? (
@@ -228,8 +228,8 @@ export function ProfessionalSearchCard({ professional }: ProfessionalSearchCardP
       </div>
 
       {/* Columna Derecha: Costo de visita y botón Ver perfil */}
-      <div className="mt-4 flex items-center justify-between border-t border-brand-line pt-3 sm:mt-0 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0 sm:gap-1.5">
-        <div className="text-left sm:text-right">
+      <div className="mt-auto flex items-center justify-between gap-3 border-t border-brand-line pt-3">
+        <div className="text-left">
           <p className="text-xs text-brand-muted">Costo de visita</p>
           <p className="font-heading text-xl font-bold text-brand-ink">{visitCostText}</p>
         </div>
@@ -238,7 +238,7 @@ export function ProfessionalSearchCard({ professional }: ProfessionalSearchCardP
           type="button"
           tabIndex={-1}
           aria-hidden="true"
-          className="inline-flex items-center rounded-lg bg-brand-green px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-green-dark transition-colors sm:mt-1"
+          className="inline-flex items-center rounded-full bg-brand-green px-4 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-brand-green-dark"
         >
           Ver perfil
         </button>

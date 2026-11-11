@@ -560,7 +560,7 @@ describe('App', () => {
     ).toBeInTheDocument();
   });
 
-  it('renderiza la vista unificada de registro en /registro', () => {
+  it('renderiza la vista unificada de registro en /registro', async () => {
     render(
       <MemoryRouter initialEntries={['/registro']}>
         <AuthProvider>
@@ -569,8 +569,9 @@ describe('App', () => {
       </MemoryRouter>,
     );
 
+    // La pantalla se carga bajo demanda (React.lazy).
     expect(
-      screen.getByRole('heading', { name: '¿Cómo querés usar AlToque?' }),
+      await screen.findByRole('heading', { name: '¿Cómo querés usar AlToque?' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Soy cliente')).toBeInTheDocument();
     expect(screen.getByText('Soy profesional')).toBeInTheDocument();

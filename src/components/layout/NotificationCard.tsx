@@ -5,9 +5,23 @@ import { formatRelativeTime, getNotificationCategory } from '../../utils/notific
 interface NotificationCardProps {
   notification: AppNotification;
   onClick: (notification: AppNotification) => void;
+  /** Rol activo: el profesional ve sus no leídas en azul y el cliente en verde. */
+  role?: string;
 }
 
-export function NotificationCard({ notification, onClick }: NotificationCardProps) {
+/** Notificaciones de liquidación y cuenta bancaria (US 13): muestran su mensaje y un ícono propio. */
+const PAYMENT_EVENT_TYPES: ReadonlySet<string> = new Set([
+  'PAYMENT_SETTLED',
+  'PAYMENT_BANK_ACCOUNT_REQUIRED',
+]);
+
+export function NotificationCard({ notification, onClick, role }: NotificationCardProps) {
+  const isProfessional = role === 'PROFESSIONAL';
+  const isPaymentEvent = PAYMENT_EVENT_TYPES.has(notification.type);
+  // Identidad por rol: azul para el profesional, verde para el cliente.
+  const accent = isProfessional
+    ? { tint: 'bg-brand-blue-tint', text: 'text-brand-blue', dark: 'text-brand-blue-dark', solid: 'bg-brand-blue' }
+    : { tint: 'bg-brand-green-tint', text: 'text-brand-green', dark: 'text-brand-green-dark', solid: 'bg-brand-green' };
   const isUnread = notification.readAt === null;
   const isUrgent =
     Boolean(notification.isUrgent) || notification.type === 'URGENT_REQUEST_ALERT';
@@ -31,6 +45,16 @@ export function NotificationCard({ notification, onClick }: NotificationCardProp
   };
 
   const renderIcon = () => {
+    if (isPaymentEvent) {
+      return (
+        <div
+          data-testid={`notification-icon-payment-${notification.id}`}
+          className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full ${accent.tint} ${accent.text}`}
+        >
+          <CircleDollarSign className="h-4 w-4" aria-hidden="true" />
+        </div>
+      );
+    }
     if (isUrgent) {
       return (
         <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-brand-red-tint text-brand-red">
@@ -56,25 +80,25 @@ export function NotificationCard({ notification, onClick }: NotificationCardProp
     switch (category) {
       case 'MESSAGES':
         return (
-          <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-brand-green-tint text-brand-green">
+          <div className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full ${accent.tint} ${accent.text}`}>
             <MessageCircle className="h-4 w-4" aria-hidden="true" />
           </div>
         );
       case 'QUOTES':
         return (
-          <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-brand-green-tint text-brand-green">
+          <div className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full ${accent.tint} ${accent.text}`}>
             <FileText className="h-4 w-4" aria-hidden="true" />
           </div>
         );
       case 'REQUEST_STATUS':
         return (
-          <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-brand-green-tint text-brand-green">
+          <div className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full ${accent.tint} ${accent.text}`}>
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
           </div>
         );
       case 'PAYMENTS':
         return (
-          <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-brand-green-tint text-brand-green">
+          <div className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full ${accent.tint} ${accent.text}`}>
             <CreditCard className="h-4 w-4" aria-hidden="true" />
           </div>
         );
@@ -97,7 +121,7 @@ export function NotificationCard({ notification, onClick }: NotificationCardProp
     if (isQuotationAccepted) {
       return 'bg-brand-blue-tint/75';
     }
-    return 'bg-brand-green-tint/70';
+    return isProfessional ? 'bg-brand-blue-tint' : 'bg-brand-green-tint/70';
   };
 
   const getDotColor = () => {
@@ -107,7 +131,7 @@ export function NotificationCard({ notification, onClick }: NotificationCardProp
     if (isQuotationAccepted) {
       return 'bg-brand-blue';
     }
-    return 'bg-brand-green';
+    return accent.solid;
   };
 
   const getRequestTitleColor = () => {
@@ -117,7 +141,7 @@ export function NotificationCard({ notification, onClick }: NotificationCardProp
     if (isQuotationAccepted || isPayment) {
       return 'text-brand-blue';
     }
-    return 'text-brand-green-dark';
+    return accent.dark;
   };
 
   return (
@@ -136,10 +160,18 @@ export function NotificationCard({ notification, onClick }: NotificationCardProp
               Urgente
             </span>
           )}
-          <p className="text-xs font-bold leading-snug text-brand-ink line-clamp-2">
+          <p
+            className={`text-xs font-bold leading-snug line-clamp-2 ${
+              isUnread && isProfessional ? accent.dark : 'text-brand-ink'
+            }`}
+          >
             {notification.title}
           </p>
         </div>
+
+        {isPaymentEvent && notification.message && (
+          <p className="mt-0.5 text-xs text-brand-muted">{notification.message}</p>
+        )}
 
         {notification.requestTitle && (
           <p className={`mt-0.5 text-xs font-semibold ${getRequestTitleColor()}`}>

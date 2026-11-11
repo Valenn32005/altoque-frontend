@@ -75,7 +75,7 @@ export function ClientQuotationsSection() {
       )}
 
       {!isLoading && !error && quotations.length === 0 && (
-        <div className="py-6 text-center">
+        <div className="mx-auto max-w-[800px] py-2 text-center">
           <p className="text-sm text-brand-muted">
             Todavía no recibiste cotizaciones
           </p>

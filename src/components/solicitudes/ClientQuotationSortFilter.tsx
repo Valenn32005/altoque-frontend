@@ -1,4 +1,6 @@
 import type { QuotationSortBy, QuotationStatus } from '../../types/quotation';
+import { FilterChip } from '../ui/FilterChip';
+import { FilterSelect } from '../ui/FilterSelect';
 
 export interface ClientQuotationSortFilterProps {
   readonly currentSort: QuotationSortBy;
@@ -35,19 +37,15 @@ export function ClientQuotationSortFilter({
         {STATUS_FILTERS.map((filter) => {
           const isActive = currentStatus === filter.value;
           return (
-            <button
+            <FilterChip
               key={filter.value}
-              type="button"
               aria-selected={isActive}
+              active={isActive}
+              tone="green"
               onClick={() => onStatusChange(filter.value)}
-              className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-brand-blue ${
-                isActive
-                  ? 'bg-brand-night text-white'
-                  : 'bg-brand-ice text-brand-muted hover:bg-brand-line'
-              }`}
             >
               {filter.label}
-            </button>
+            </FilterChip>
           );
         })}
       </div>
@@ -60,18 +58,19 @@ export function ClientQuotationSortFilter({
         >
           Ordenar por:
         </label>
-        <select
+        <FilterSelect
           id="client-quotation-sort-select"
+          label="Ordenar por"
+          tone="green"
           value={currentSort}
           onChange={(e) => onSortChange(e.target.value as QuotationSortBy)}
-          className="rounded-md border border-brand-line bg-white px-2.5 py-1 text-xs font-medium text-brand-ink shadow-sm focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue"
         >
           {SORT_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
               {opt.label}
             </option>
           ))}
-        </select>
+        </FilterSelect>
       </div>
     </div>
   );

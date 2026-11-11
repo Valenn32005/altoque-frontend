@@ -8,6 +8,15 @@ export default defineConfig({
   base: '/',
   build: {
     outDir: 'dist',
+    rolldownOptions: {
+      output: {
+        // Las librerías cambian poco: en un paquete aparte el navegador las reutiliza entre
+        // despliegues y el código propio queda más chico.
+        codeSplitting: {
+          groups: [{ name: 'vendor', test: /node_modules/ }],
+        },
+      },
+    },
   },
   server: {
     port: 4173,

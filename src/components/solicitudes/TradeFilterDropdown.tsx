@@ -62,7 +62,7 @@ export function TradeFilterDropdown({
 
   return (
     <div className="space-y-1" ref={containerRef}>
-      <span className="block text-sm font-semibold text-brand-ink">Oficios</span>
+      <span className="sr-only">Oficios</span>
       <div className="relative">
         <button
           type="button"
@@ -71,9 +71,9 @@ export function TradeFilterDropdown({
           aria-haspopup="true"
           disabled={disabled || loading}
           onClick={() => setOpen((current) => !current)}
-          className="flex w-full items-center justify-between gap-2 rounded border border-brand-line bg-white px-3 py-2 text-left text-sm font-normal text-brand-ink transition hover:bg-brand-ice disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex w-full items-center justify-between gap-2 rounded-full border border-brand-line bg-white py-1.5 pl-3.5 pr-3 text-left text-xs font-semibold text-brand-ink transition hover:bg-brand-ice focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <span className={selectedCodes.length > 0 ? 'font-medium' : 'text-brand-muted'}>
+          <span>
             {loading
               ? 'Cargando oficios…'
               : selectedCodes.length > 0
@@ -81,7 +81,7 @@ export function TradeFilterDropdown({
                 : 'Todos los oficios'}
           </span>
           <ChevronDown
-            className={`h-4 w-4 flex-shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
+            className={`h-3.5 w-3.5 flex-shrink-0 text-brand-muted transition-transform ${open ? 'rotate-180' : ''}`}
             aria-hidden="true"
           />
         </button>
@@ -91,7 +91,7 @@ export function TradeFilterDropdown({
             id={listId}
             role="group"
             aria-label="Seleccionar oficios"
-            className="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto rounded border border-brand-line bg-white p-2 shadow-lg"
+            className="absolute z-20 mt-1 max-h-60 w-full min-w-56 overflow-y-auto rounded-xl border border-brand-line bg-white p-2 shadow-lg"
           >
             {trades.length === 0 && (
               <p className="px-2 py-1 text-xs text-brand-muted">

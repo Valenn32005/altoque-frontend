@@ -148,7 +148,7 @@ describe('ClientSolicitudDetailPage (US 12 Integration)', () => {
     });
 
     // Clic en "Iniciar reclamo"
-    const openClaimBtn = screen.getByRole('button', { name: /iniciar reclamo/i });
+    const openClaimBtn = await screen.findByRole('button', { name: /iniciar reclamo/i });
     await userEvent.click(openClaimBtn);
 
     // Modal abierto
@@ -189,12 +189,8 @@ describe('ClientSolicitudDetailPage (US 12 Integration)', () => {
 
     renderComponent();
 
-    await waitFor(() => {
-      expect(screen.getByRole('heading', { name: 'Detalle de la solicitud' })).toBeInTheDocument();
-    });
-
-    // Banner
-    expect(screen.getByText('Tu reclamo fue enviado')).toBeInTheDocument();
+    // El encabezado se ve mientras carga: se espera al contenido con datos.
+    expect(await screen.findByText('Tu reclamo fue enviado')).toBeInTheDocument();
     expect(screen.getByText(/La solicitud está En disputa/)).toBeInTheDocument();
 
     // Estado del trabajo

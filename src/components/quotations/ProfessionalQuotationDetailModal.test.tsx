@@ -54,7 +54,9 @@ describe('ProfessionalQuotationDetailModal (US 23)', () => {
     });
 
     const { container } = render(
-      <ProfessionalQuotationDetailModal quotationId={null} onClose={onClose} />,
+      <BrowserRouter>
+        <ProfessionalQuotationDetailModal quotationId={null} onClose={onClose} />
+      </BrowserRouter>,
     );
 
     expect(container.firstChild).toBeNull();
@@ -71,7 +73,9 @@ describe('ProfessionalQuotationDetailModal (US 23)', () => {
     });
 
     render(
-      <ProfessionalQuotationDetailModal quotationId={101} onClose={onClose} />,
+      <BrowserRouter>
+        <ProfessionalQuotationDetailModal quotationId={101} onClose={onClose} />
+      </BrowserRouter>,
     );
 
     expect(screen.getByRole('dialog')).toBeInTheDocument();
@@ -142,7 +146,7 @@ describe('ProfessionalQuotationDetailModal (US 23)', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('muestra el fallback de trabajo activo ante un 404 y abre el modal', () => {
+  it('ante un 404 de trabajo activo, "Ver estado del trabajo" lleva directo al panel de trabajos activos', () => {
     mockUseDetail.mockReturnValue({
       quotation: null,
       isLoading: false,
@@ -151,13 +155,13 @@ describe('ProfessionalQuotationDetailModal (US 23)', () => {
       errorStatusCode: 404,
       refetch: vi.fn(),
     });
+    window.history.pushState({}, '', '/mis-cotizaciones');
 
     render(
       <BrowserRouter>
         <ProfessionalQuotationDetailModal
           quotationId={101}
           serviceRequestId={45}
-          workTitle="Reparación de cocina"
           onClose={onClose}
         />
       </BrowserRouter>,
@@ -172,15 +176,11 @@ describe('ProfessionalQuotationDetailModal (US 23)', () => {
       screen.getByRole('button', { name: 'Ver estado del trabajo' }),
     );
 
-    expect(
-      screen.getByText(/fue aceptada y el trabajo ya se encuentra en curso/i),
-    ).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
-
-    expect(
-      screen.queryByText(/fue aceptada y el trabajo ya se encuentra en curso/i),
-    ).not.toBeInTheDocument();
+    // Un solo clic: cierra el detalle y navega, sin un segundo diálogo de confirmación.
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(window.location.pathname).toBe('/dashboard');
+    expect(window.location.hash).toBe('#trabajos-activos');
+    expect(screen.queryByRole('dialog', { name: /ya está activo/i })).not.toBeInTheDocument();
   });
 
   it('mantiene el error genérico con reintento cuando no es un trabajo activo', () => {

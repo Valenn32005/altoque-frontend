@@ -27,7 +27,6 @@ export function FavoriteCard({
   const { id, fullName, profileImageUrl, trades, ratingSummary, zoneCoverage } =
     professional;
   const initials = getInitials(fullName) || 'P';
-  const tradeNames = trades?.map((trade) => trade.name).join(' · ');
   const hasRating =
     Boolean(ratingSummary?.hasReviews) && ratingSummary?.averageRating != null;
   const formattedRating =
@@ -46,10 +45,12 @@ export function FavoriteCard({
   };
 
   return (
-    <article className="flex flex-col gap-4 px-5 py-4 transition hover:bg-brand-ice/60 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-      <div className="flex min-w-0 items-center gap-4">
+    <article className="flex h-full flex-col gap-4 rounded-xl border border-brand-line bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.05)] transition hover:shadow-md">
+      {/* Arriba: avatar, nombre y oficios */}
+      <div className="flex min-w-0 items-start gap-3">
         {profileImageUrl ? (
-          <img loading="lazy"
+          <img
+            loading="lazy"
             src={toMediaSrc(profileImageUrl)}
             alt={`Foto de perfil de ${fullName}`}
             className="h-12 w-12 flex-shrink-0 rounded-full border border-brand-line object-cover"
@@ -63,57 +64,67 @@ export function FavoriteCard({
           </div>
         )}
 
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <Link
             to={`/profesionales/${id}`}
-            className="font-heading text-[15px] font-bold text-brand-ink transition hover:text-brand-green"
+            className="block truncate font-heading text-[15px] font-bold text-brand-ink transition hover:text-brand-green"
           >
             {fullName}
           </Link>
 
-          <p className="mt-0.5 truncate text-[13px] text-brand-muted">
-            {tradeNames || 'Profesional'}
-            {zoneCoverage ? ` · ${zoneCoverage}` : ''}
-          </p>
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
+            {trades && trades.length > 0 ? (
+              trades.map((trade) => (
+                <span
+                  key={trade.code ?? trade.name}
+                  className="rounded-full bg-brand-green-tint px-2 py-0.5 text-xs font-medium text-brand-green"
+                >
+                  {trade.name}
+                </span>
+              ))
+            ) : (
+              <span className="rounded-full bg-brand-green-tint px-2 py-0.5 text-xs font-medium text-brand-green">
+                Profesional
+              </span>
+            )}
+          </div>
 
-          {hasRating && formattedRating && (
-            <div
-              role="img"
-              aria-label={`Calificación ${formattedRating} de 5`}
-              className="mt-1.5 flex items-center gap-2"
-            >
-              <span className="flex items-center gap-0.5" aria-hidden="true">
-                {Array.from({ length: 5 }).map((_, index) => (
-                  <Star
-                    key={index}
-                    size={14}
-                    className={
-                      index < filledStars
-                        ? 'fill-current text-brand-green'
-                        : 'text-slate-300'
-                    }
-                  />
-                ))}
-              </span>
-              <span className="text-[13px] font-medium text-brand-muted">
-                {formattedRating}
-              </span>
-            </div>
-          )}
+          {zoneCoverage && <p className="mt-1.5 truncate text-xs text-brand-muted">{zoneCoverage}</p>}
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 pl-16 sm:flex-shrink-0 sm:justify-end sm:pl-0">
+      {/* Calificación */}
+      {hasRating && formattedRating && (
+        <div
+          role="img"
+          aria-label={`Calificación ${formattedRating} de 5`}
+          className="flex items-center gap-2"
+        >
+          <span className="flex items-center gap-0.5" aria-hidden="true">
+            {Array.from({ length: 5 }).map((_, index) => (
+              <Star
+                key={index}
+                size={14}
+                className={index < filledStars ? 'fill-current text-brand-green' : 'text-brand-line'}
+              />
+            ))}
+          </span>
+          <span className="text-[13px] font-medium text-brand-muted">{formattedRating}</span>
+        </div>
+      )}
+
+      {/* Abajo: acciones */}
+      <div className="mt-auto flex flex-wrap items-center gap-2">
         <Link
           to={`/profesionales/${id}`}
-          className="inline-flex items-center justify-center rounded-full border border-brand-green px-5 py-2 text-[13px] font-semibold text-brand-green transition hover:bg-brand-green-tint focus:outline-none focus:ring-2 focus:ring-brand-green focus:ring-offset-2"
+          className="inline-flex items-center justify-center rounded-full border border-brand-green px-4 py-1.5 text-xs font-semibold text-brand-green transition hover:bg-brand-green-tint focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-1"
         >
           Ver perfil
         </Link>
 
         <Link
           to={`/solicitudes/nueva?profesional=${encodeURIComponent(id)}`}
-          className="inline-flex items-center justify-center rounded-full bg-brand-green px-5 py-2 text-[13px] font-semibold text-white transition hover:bg-brand-green-dark focus:outline-none focus:ring-2 focus:ring-brand-green focus:ring-offset-2"
+          className="inline-flex items-center justify-center rounded-full bg-brand-green px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-green-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-1"
         >
           Enviar oferta de trabajo
         </Link>
@@ -125,14 +136,14 @@ export function FavoriteCard({
           aria-busy={isRemoving}
           aria-label={`Quitar a ${fullName} de favoritos`}
           title={`Quitar a ${fullName} de favoritos`}
-          className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[13px] font-semibold text-brand-green transition hover:bg-brand-green-tint focus:outline-none focus:ring-2 focus:ring-brand-green focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+          className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-full text-brand-red transition hover:bg-brand-red-tint focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-red disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isRemoving ? (
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-brand-green border-t-transparent" />
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-brand-red border-t-transparent" />
           ) : (
-            <Heart size={16} strokeWidth={1.8} aria-hidden="true" />
+            <Heart size={16} strokeWidth={1.8} className="fill-current" aria-hidden="true" />
           )}
-          <span>Quitar de favoritos</span>
+          <span className="sr-only">Quitar de favoritos</span>
         </button>
       </div>
     </article>

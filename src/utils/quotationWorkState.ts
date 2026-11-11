@@ -1,3 +1,4 @@
+import { DASHBOARD_PATH } from '../constants/routes';
 import type { QuotationStatus } from '../types/quotation';
 
 /** Estados del trabajo que implican que el servicio ya fue contratado. */
@@ -28,9 +29,8 @@ export function isActiveWorkQuotation({
 }
 
 /**
- * Ruta de la vista de trabajo activo. Reutiliza la misma ruta que usa el
- * botón "Ver trabajo" del contenedor "Trabajos activos" del Dashboard.
+ * Destino de un trabajo activo del profesional: el panel "Trabajos activos" del Dashboard.
+ * Es el único lugar donde se gestiona un trabajo en curso, así que se navega ahí directo,
+ * sin pantallas intermedias.
  */
-export function activeWorkPath(serviceRequestId: number): string {
-  return `/solicitudes/${serviceRequestId}`;
-}
+export const ACTIVE_WORK_PATH = `${DASHBOARD_PATH}#trabajos-activos`;

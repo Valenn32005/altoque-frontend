@@ -1,8 +1,27 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { VerCotizacionButton } from './VerCotizacionButton';
+
+// El detalle real consulta el servidor: aquí solo importa que se abra con la cotización correcta.
+vi.mock('./ProfessionalQuotationDetailModal', () => ({
+  ProfessionalQuotationDetailModal: ({
+    quotationId,
+    onClose,
+  }: {
+    quotationId: number | null;
+    onClose: () => void;
+  }) =>
+    quotationId === null ? null : (
+      <div role="dialog" aria-label="Detalle de la cotización">
+        Detalle de la cotización {quotationId}
+        <button type="button" onClick={onClose}>
+          Cerrar
+        </button>
+      </div>
+    ),
+}));
 
 function LocationProbe() {
   const location = useLocation();
@@ -21,6 +40,7 @@ function renderButton(
             <>
               <LocationProbe />
               <VerCotizacionButton
+                quotationId={101}
                 serviceRequestId={45}
                 quotationStatus="SENT"
                 serviceRequestStatus="IN_QUOTATION"
@@ -55,7 +75,7 @@ describe('VerCotizacionButton', () => {
     ).toHaveAttribute('href', '/profesional/solicitudes/45');
   });
 
-  it('abre un modal en lugar de navegar cuando la cotización fue aceptada', () => {
+  it('abre directo el detalle de la cotización cuando fue aceptada, sin diálogos intermedios', () => {
     renderButton({ quotationStatus: 'ACCEPTED' });
 
     expect(
@@ -64,57 +84,28 @@ describe('VerCotizacionButton', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Ver cotización' }));
 
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByText('Este servicio ya está activo')).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Detalle de la cotización' })).toHaveTextContent(
+      'Detalle de la cotización 101',
+    );
+    expect(screen.queryByText('Este servicio ya está activo')).not.toBeInTheDocument();
     expect(screen.getByTestId('location')).toHaveTextContent('/cotizaciones');
   });
 
-  it('abre el modal cuando el trabajo está activo aunque la cotización no esté aceptada', () => {
+  it('abre el detalle cuando el trabajo está activo aunque la cotización no esté aceptada', () => {
     renderButton({ serviceRequestStatus: 'IN_PROGRESS' });
 
     fireEvent.click(screen.getByRole('button', { name: 'Ver cotización' }));
 
-    expect(screen.getByText('Este servicio ya está activo')).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Detalle de la cotización' })).toBeInTheDocument();
   });
 
-  it('navega al estado del trabajo desde la acción principal del modal', () => {
+  it('cierra el detalle sin cambiar de ruta', () => {
     renderButton({ quotationStatus: 'ACCEPTED' });
 
     fireEvent.click(screen.getByRole('button', { name: 'Ver cotización' }));
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Ver estado del trabajo' }),
-    );
-
-    expect(screen.getByTestId('location')).toHaveTextContent('/solicitudes/45');
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-  });
-
-  it('cierra el modal con Cancelar sin cambiar de ruta', () => {
-    renderButton({ quotationStatus: 'ACCEPTED' });
-
-    fireEvent.click(screen.getByRole('button', { name: 'Ver cotización' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }));
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByTestId('location')).toHaveTextContent('/cotizaciones');
-  });
-
-  it('cierra el modal con la tecla Escape', () => {
-    renderButton({ quotationStatus: 'ACCEPTED' });
-
-    fireEvent.click(screen.getByRole('button', { name: 'Ver cotización' }));
-    fireEvent.keyDown(document, { key: 'Escape' });
-
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-  });
-
-  it('cierra el modal al hacer clic en el fondo', () => {
-    renderButton({ quotationStatus: 'ACCEPTED' });
-
-    fireEvent.click(screen.getByRole('button', { name: 'Ver cotización' }));
-    const dialog = screen.getByRole('dialog');
-    fireEvent.click(dialog.parentElement as HTMLElement);
-
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

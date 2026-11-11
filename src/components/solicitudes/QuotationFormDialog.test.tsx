@@ -63,7 +63,7 @@ describe('QuotationFormDialog (US 4B)', () => {
       target: { value },
     });
     fireEvent.change(screen.getByLabelText(/Tiempo estimado/), {
-      target: { value: '120' },
+      target: { value: '2' },
     });
     await userEvent.click(screen.getByRole('button', { name: 'Confirmar envío' }));
 
@@ -73,9 +73,9 @@ describe('QuotationFormDialog (US 4B)', () => {
 
   it.each([
     ['0', 'El tiempo estimado debe ser mayor a cero'],
-    ['-1', 'El tiempo estimado debe ser mayor a cero'],
-    ['90.5', 'El tiempo estimado debe ser un número entero de minutos'],
-  ])('rechaza los minutos %s', async (value, expectedMessage) => {
+    ['-1', 'El tiempo estimado debe ser un número de horas (ej. 2 o 1,5)'],
+    ['1.555', 'El tiempo estimado debe ser un número de horas (ej. 2 o 1,5)'],
+  ])('rechaza las horas %s', async (value, expectedMessage) => {
     const { onSubmit } = renderDialog();
 
     fireEvent.change(screen.getByLabelText(/Costo estimado/), {
@@ -94,7 +94,7 @@ describe('QuotationFormDialog (US 4B)', () => {
     const { onSubmit } = renderDialog();
 
     await userEvent.type(screen.getByLabelText(/Costo estimado/), '15000');
-    await userEvent.type(screen.getByLabelText(/Tiempo estimado/), '120');
+    await userEvent.type(screen.getByLabelText(/Tiempo estimado/), '2');
     await userEvent.type(
       screen.getByLabelText(/Nota para el cliente/),
       '  Materiales incluidos  ',
@@ -112,7 +112,7 @@ describe('QuotationFormDialog (US 4B)', () => {
     const { onSubmit } = renderDialog();
 
     await userEvent.type(screen.getByLabelText(/Costo estimado/), '15000');
-    await userEvent.type(screen.getByLabelText(/Tiempo estimado/), '120');
+    await userEvent.type(screen.getByLabelText(/Tiempo estimado/), '2');
     await userEvent.click(screen.getByRole('button', { name: 'Confirmar envío' }));
 
     expect(onSubmit).toHaveBeenCalledWith({
@@ -140,7 +140,7 @@ describe('QuotationFormDialog (US 4B)', () => {
     ).toBeInTheDocument();
 
     await userEvent.type(screen.getByLabelText(/Costo estimado/), '15000');
-    await userEvent.type(screen.getByLabelText(/Tiempo estimado/), '120');
+    await userEvent.type(screen.getByLabelText(/Tiempo estimado/), '2');
     await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
 
     expect(onSubmit).toHaveBeenCalledWith({

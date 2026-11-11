@@ -1,15 +1,16 @@
-import { useState } from 'react';
+import { PageContainer } from '../components/ui/PageContainer';
+import { useEffect, useState } from 'react';
 import { Briefcase, ChevronLeft, ChevronRight, Inbox, RefreshCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
-import { ActiveWorkDialog } from '../components/quotations/ActiveWorkDialog';
 import { ProfessionalQuotationCard } from '../components/quotations/ProfessionalQuotationCard';
 import { ProfessionalQuotationDetailModal } from '../components/quotations/ProfessionalQuotationDetailModal';
+import { CancelQuotationDialog } from '../components/quotations/CancelQuotationDialog';
 import { QuotationStatusTabs } from '../components/quotations/QuotationStatusTabs';
+import { quotationService } from '../services/quotationService';
+import { toQuotationUiError, type ProfessionalQuotationSummary } from '../types/quotation';
 import { PROFESSIONAL_SOLICITUDES_PATH } from '../constants/routes';
 import { useProfessionalQuotations } from '../hooks/useProfessionalQuotations';
-import type { ProfessionalQuotationSummary } from '../types/quotation';
-import { isActiveWorkQuotation } from '../utils/quotationWorkState';
 
 export function ProfessionalQuotationsPage() {
   const {
@@ -26,22 +27,43 @@ export function ProfessionalQuotationsPage() {
   const [selectedQuotationId, setSelectedQuotationId] = useState<number | null>(
     null,
   );
-  const [activeWorkQuotation, setActiveWorkQuotation] =
-    useState<ProfessionalQuotationSummary | null>(null);
-
   const handleOpenDetail = (quotationId: number): void => {
-    const quotation = quotations.find((item) => item.id === quotationId);
-    if (
-      quotation &&
-      isActiveWorkQuotation({
-        quotationStatus: quotation.status,
-        serviceRequestStatus: quotation.serviceRequest.status,
-      })
-    ) {
-      setActiveWorkQuotation(quotation);
-      return;
-    }
     setSelectedQuotationId(quotationId);
+  };
+
+  // Cancelación de una cotización enviada: confirmación → baja → la lista se recarga.
+  const [quotationToCancel, setQuotationToCancel] =
+    useState<ProfessionalQuotationSummary | null>(null);
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState<string | null>(null);
+  const [cancelFeedback, setCancelFeedback] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (cancelFeedback === null) return;
+    const timer = window.setTimeout(() => setCancelFeedback(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [cancelFeedback]);
+
+  const closeCancelDialog = (): void => {
+    if (isCancelling) return;
+    setQuotationToCancel(null);
+    setCancelError(null);
+  };
+
+  const confirmCancel = async (): Promise<void> => {
+    if (quotationToCancel === null || isCancelling) return;
+    setIsCancelling(true);
+    setCancelError(null);
+    try {
+      await quotationService.cancelMyQuotation(quotationToCancel.id);
+      setQuotationToCancel(null);
+      setCancelFeedback('Cancelaste la cotización.');
+      await refetch();
+    } catch (cause: unknown) {
+      setCancelError(toQuotationUiError(cause).message);
+    } finally {
+      setIsCancelling(false);
+    }
   };
 
   const selectedQuotation =
@@ -51,7 +73,7 @@ export function ProfessionalQuotationsPage() {
 
   return (
     <DashboardLayout variant="professional">
-      <div className="space-y-6">
+      <PageContainer variant="contained" className="space-y-6">
         {/* Header de la sección */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -129,7 +151,7 @@ export function ProfessionalQuotationsPage() {
         {!isLoading && !error && quotations.length === 0 && (
           <div
             data-testid="quotations-empty-state"
-            className="rounded-card border border-brand-line bg-white px-6 py-12 text-center shadow-sm"
+            className="mx-auto max-w-[800px] rounded-card border border-brand-line bg-white px-6 py-6 text-center shadow-sm"
           >
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-ice text-brand-blue">
               <Inbox size={28} aria-hidden="true" />
@@ -172,6 +194,10 @@ export function ProfessionalQuotationsPage() {
                   key={quotation.id}
                   quotation={quotation}
                   onOpenDetail={handleOpenDetail}
+                  onCancel={(item) => {
+                    setCancelFeedback(null);
+                    setQuotationToCancel(item);
+                  }}
                 />
               ))}
             </div>
@@ -206,24 +232,34 @@ export function ProfessionalQuotationsPage() {
             )}
           </div>
         )}
-      </div>
+      </PageContainer>
+
+      {cancelFeedback && (
+        <p
+          role="status"
+          className="fixed bottom-4 left-1/2 z-40 -translate-x-1/2 rounded-full bg-brand-night px-5 py-2 text-sm font-medium text-white shadow-lg"
+        >
+          {cancelFeedback}
+        </p>
+      )}
+
+      {quotationToCancel !== null && (
+        <CancelQuotationDialog
+          requestTitle={quotationToCancel.serviceRequest.title}
+          isSubmitting={isCancelling}
+          apiError={cancelError}
+          onClose={closeCancelDialog}
+          onConfirm={() => void confirmCancel()}
+        />
+      )}
 
       {/* Modal de Detalle */}
       <ProfessionalQuotationDetailModal
         quotationId={selectedQuotationId}
         serviceRequestId={selectedQuotation?.serviceRequest.id ?? null}
-        workTitle={selectedQuotation?.serviceRequest.title ?? null}
         onClose={() => setSelectedQuotationId(null)}
       />
 
-      {activeWorkQuotation !== null && (
-        <ActiveWorkDialog
-          isOpen
-          serviceRequestId={activeWorkQuotation.serviceRequest.id}
-          workTitle={activeWorkQuotation.serviceRequest.title}
-          onClose={() => setActiveWorkQuotation(null)}
-        />
-      )}
     </DashboardLayout>
   );
 }

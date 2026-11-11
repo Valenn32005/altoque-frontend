@@ -1,12 +1,15 @@
+import { Link } from 'react-router-dom';
 import { Clock, DollarSign, ExternalLink, User } from 'lucide-react';
 import { professionalSolicitudDetailPath } from '../../constants/routes';
 import type { ProfessionalQuotationSummary } from '../../types/quotation';
 import { QuotationStatusBadge } from './QuotationStatusBadge';
-import { VerCotizacionButton } from './VerCotizacionButton';
+import { isActiveWorkQuotation } from '../../utils/quotationWorkState';
 
 export interface ProfessionalQuotationCardProps {
   readonly quotation: ProfessionalQuotationSummary;
   readonly onOpenDetail: (quotationId: number) => void;
+  /** Pide cancelar la cotización; solo se ofrece cuando está en estado Enviada. */
+  readonly onCancel?: (quotation: ProfessionalQuotationSummary) => void;
 }
 
 function formatCurrency(amount: number): string {
@@ -35,7 +38,12 @@ function formatDate(isoDate: string): string {
 export function ProfessionalQuotationCard({
   quotation,
   onOpenDetail,
+  onCancel,
 }: ProfessionalQuotationCardProps) {
+  const isActiveWork = isActiveWorkQuotation({
+    quotationStatus: quotation.status,
+    serviceRequestStatus: quotation.serviceRequest.status,
+  });
   const hours = Math.floor(quotation.estimatedMinutes / 60);
   const minutes = quotation.estimatedMinutes % 60;
   const timeFormatted =
@@ -82,24 +90,36 @@ export function ProfessionalQuotationCard({
       </div>
 
       <div className="mt-5 flex items-center justify-between gap-2 border-t border-brand-line/60 pt-3">
-        <VerCotizacionButton
-          serviceRequestId={quotation.serviceRequest.id}
-          serviceRequestStatus={quotation.serviceRequest.status}
-          quotationStatus={quotation.status}
-          workTitle={quotation.serviceRequest.title}
-          to={professionalSolicitudDetailPath(quotation.serviceRequest.id)}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-blue hover:underline"
-        >
-          <span>Ver solicitud</span>
-          <ExternalLink size={13} aria-hidden="true" />
-        </VerCotizacionButton>
-        <button
-          type="button"
-          onClick={() => onOpenDetail(quotation.id)}
-          className="rounded-full bg-brand-blue-tint px-3.5 py-1.5 text-xs font-bold text-brand-blue transition hover:bg-brand-blue hover:text-white"
-        >
-          Ver Detalle
-        </button>
+        {isActiveWork ? (
+          <span />
+        ) : (
+          <Link
+            to={professionalSolicitudDetailPath(quotation.serviceRequest.id)}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-blue hover:underline"
+          >
+            <span>Ver solicitud</span>
+            <ExternalLink size={13} aria-hidden="true" />
+          </Link>
+        )}
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {quotation.status === 'SENT' && onCancel && (
+            <button
+              type="button"
+              onClick={() => onCancel(quotation)}
+              aria-label={`Cancelar cotización de ${quotation.serviceRequest.title}`}
+              className="rounded-full border border-brand-red px-3.5 py-1.5 text-xs font-bold text-brand-red transition hover:bg-brand-red-tint"
+            >
+              Cancelar cotización
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => onOpenDetail(quotation.id)}
+            className="rounded-full bg-brand-blue-tint px-3.5 py-1.5 text-xs font-bold text-brand-blue transition hover:bg-brand-blue hover:text-white"
+          >
+            Ver Detalle
+          </button>
+        </div>
       </div>
     </div>
   );

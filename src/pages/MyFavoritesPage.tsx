@@ -56,7 +56,7 @@ export function MyFavoritesPage() {
 
   return (
     <DashboardLayout>
-      <PageContainer className="space-y-6">
+      <PageContainer variant="contained" className="space-y-6">
         {/* Volver al inicio */}
         <div>
           <Link
@@ -162,16 +162,17 @@ export function MyFavoritesPage() {
               <div className="h-5 w-48 animate-pulse rounded bg-brand-line" />
               <div className="h-4 w-24 animate-pulse rounded bg-brand-line" />
             </div>
-            <div className="divide-y divide-brand-line">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4 p-5">
               {Array.from({ length: 4 }).map((_, index) => (
-                <div key={index} className="flex items-center gap-4 px-5 py-4">
-                  <div className="h-12 w-12 flex-shrink-0 animate-pulse rounded-full bg-brand-line" />
-                  <div className="flex-1 space-y-2">
-                    <div className="h-4 w-40 animate-pulse rounded bg-brand-line" />
-                    <div className="h-3 w-28 animate-pulse rounded bg-brand-line" />
+                <div key={index} className="space-y-4 rounded-xl border border-brand-line p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="h-12 w-12 flex-shrink-0 animate-pulse rounded-full bg-brand-line" />
+                    <div className="flex-1 space-y-2">
+                      <div className="h-4 w-32 animate-pulse rounded bg-brand-line" />
+                      <div className="h-3 w-24 animate-pulse rounded bg-brand-line" />
+                    </div>
                   </div>
-                  <div className="hidden h-9 w-24 animate-pulse rounded-full bg-brand-line sm:block" />
-                  <div className="hidden h-9 w-36 animate-pulse rounded-full bg-brand-line sm:block" />
+                  <div className="h-8 w-full animate-pulse rounded-full bg-brand-line" />
                 </div>
               ))}
             </div>
@@ -245,7 +246,7 @@ export function MyFavoritesPage() {
                 <span className="text-sm text-brand-muted">{favoritesLabel}</span>
               </div>
 
-              <div className="divide-y divide-brand-line">
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4 p-5">
                 {items.map((item) => (
                   <FavoriteCard
                     key={item.id}

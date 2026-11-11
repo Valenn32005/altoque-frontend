@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { LoginForm } from '../components/auth/LoginForm';
 import { GoogleLoginButton } from '../components/auth/GoogleLoginButton';
 import { RoleSelectorModal } from '../components/auth/RoleSelectorModal';
@@ -8,12 +8,15 @@ import { useAuth } from '../hooks/useAuth';
 import { authService, formatSanctionDate } from '../services/authService';
 import { SANCTION_NOTICE_STORAGE_KEY } from '../services/apiClient';
 import { DASHBOARD_PATH } from '../constants/routes';
+import { isAuthServiceError } from '../types/auth';
 import type { StatusFeedback } from '../types/auth';
 
 export function LoginPage() {
   const { user, isAuthenticated, isInitializing, pendingRoleSelection } = useAuth();
   const navigate = useNavigate();
   const [googleError, setGoogleError] = useState<string | null>(null);
+  // El correo de Google no tiene cuenta: el login no la crea, se invita a registrarse.
+  const [googleAccountMissing, setGoogleAccountMissing] = useState(false);
 
   // Lectura del aviso flash de cuenta sancionada (consumo de un solo uso).
   const [sanctionNotice] = useState<StatusFeedback | undefined>(() => {
@@ -138,13 +141,26 @@ export function LoginPage() {
 
         {googleError && (
           <div className="mb-3">
-            <Alert variant="warning">{googleError}</Alert>
+            <Alert variant="warning">
+              {googleError}
+              {googleAccountMissing && (
+                <>
+                  {' '}
+                  <Link to="/registro" className="font-semibold underline">
+                    Ir a registrarme
+                  </Link>
+                </>
+              )}
+            </Alert>
           </div>
         )}
 
         <GoogleLoginButton
           onSuccess={handleSuccess}
-          onError={(error) => setGoogleError(error.message)}
+          onError={(error) => {
+            setGoogleAccountMissing(isAuthServiceError(error) && error.status === 404);
+            setGoogleError(error.message);
+          }}
         />
       </div>
 

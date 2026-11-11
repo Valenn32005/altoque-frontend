@@ -15,6 +15,25 @@ vi.mock('../../hooks/useProfessionalQuotations', () => ({
   useProfessionalQuotations: vi.fn(),
 }));
 
+// El detalle real consulta el servidor: aquí solo importa que se abra con la cotización correcta.
+vi.mock('../quotations/ProfessionalQuotationDetailModal', () => ({
+  ProfessionalQuotationDetailModal: ({
+    quotationId,
+    onClose,
+  }: {
+    quotationId: number | null;
+    onClose: () => void;
+  }) =>
+    quotationId === null ? null : (
+      <div role="dialog" aria-label="Detalle de la cotización">
+        Detalle de la cotización {quotationId}
+        <button type="button" onClick={onClose}>
+          Cerrar detalle
+        </button>
+      </div>
+    ),
+}));
+
 vi.mock('../../hooks/useCompleteServiceRequest', () => ({
   useCompleteServiceRequest: vi.fn(),
 }));
@@ -132,10 +151,43 @@ describe('ActiveJobsSection', () => {
 
     expect(screen.getByText('Trabajo aceptado')).toBeInTheDocument();
     expect(screen.getByText(/Ana Martínez/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ver trabajo' })).toHaveAttribute(
-      'href',
-      '/solicitudes/9',
+    // El trabajo del profesional se gestiona en este mismo panel: no hay enlace a otra pantalla.
+    expect(screen.queryByRole('link', { name: 'Ver trabajo' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Marcar como finalizado' })).toBeInTheDocument();
+  });
+
+  it('cada trabajo activo del profesional tiene "Ver trabajo", que abre el detalle de su cotización', async () => {
+    mockedUseProfessionalQuotations.mockReturnValue({
+      quotations: [
+        {
+          id: 5,
+          amount: 25000,
+          estimatedMinutes: 60,
+          status: 'ACCEPTED',
+          createdAt: '2026-11-04T10:00:00Z',
+          serviceRequest: { id: 9, title: 'Trabajo aceptado', status: 'HIRED' },
+          client: { id: 3, fullName: 'Ana Martínez' },
+        },
+      ],
+      pagination: null,
+      filter: 'ACCEPTED',
+      setFilter: vi.fn(),
+      setPage: vi.fn(),
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+    });
+    const user = userEvent.setup();
+
+    renderSection(true);
+
+    await user.click(screen.getByRole('button', { name: 'Ver trabajo' }));
+    expect(screen.getByRole('dialog', { name: 'Detalle de la cotización' })).toHaveTextContent(
+      'Detalle de la cotización 5',
     );
+
+    await user.click(screen.getByRole('button', { name: 'Cerrar detalle' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('muestra el estado vacío cuando no hay trabajos activos', () => {

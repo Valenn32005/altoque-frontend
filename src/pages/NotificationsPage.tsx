@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { Bell, FileText, Landmark, MessageCircle, Check } from 'lucide-react';
+import { DASHBOARD_PATH } from '../constants/routes';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { useNotifications } from '../hooks/useNotifications';
 import { notificationService } from '../services/notificationService';
@@ -7,6 +8,7 @@ import { notificationDestination } from '../utils/notifications';
 import { notificationTheme } from '../utils/notificationTheme';
 import { useAuth } from '../hooks/useAuth';
 import type { AppNotification } from '../types/notification';
+import { EmptyState } from '../components/ui/EmptyState';
 import { PageContainer } from '../components/ui/PageContainer';
 
 const dateFormatter = new Intl.DateTimeFormat('es-AR', { dateStyle: 'medium', timeStyle: 'short' });
@@ -30,7 +32,7 @@ export function NotificationsPage() {
 
   return (
     <DashboardLayout>
-      <PageContainer as="section" aria-labelledby="notifications-heading">
+      <PageContainer variant="contained" as="section" aria-labelledby="notifications-heading">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 id="notifications-heading" className="font-heading text-2xl font-bold text-brand-ink">Notificaciones</h1>
@@ -38,9 +40,17 @@ export function NotificationsPage() {
           </div>
           <button type="button" onClick={() => void inbox.markAllRead()} disabled={inbox.unreadCount === 0 || inbox.status === 'loading'} className="rounded-full border border-brand-line bg-white px-4 py-2 text-sm font-semibold text-brand-blue disabled:cursor-not-allowed disabled:opacity-50">Marcar todas como leídas</button>
         </div>
-        {inbox.status === 'loading' && <p role="status" className="rounded-card bg-white p-8 text-center text-sm text-brand-muted">Cargando notificaciones...</p>}
-        {inbox.status === 'error' && <div role="alert" className="rounded-card bg-white p-8 text-center text-sm text-brand-muted">No se pudieron cargar las notificaciones. <button type="button" onClick={inbox.refresh} className="font-semibold text-brand-blue underline">Reintentar</button></div>}
-        {inbox.status === 'success' && inbox.notifications.length === 0 && <p className="rounded-card bg-white p-8 text-center text-sm text-brand-muted">No tenés notificaciones</p>}
+        {inbox.status === 'loading' && <p role="status" className="mx-auto max-w-[800px] rounded-card bg-white p-5 text-center text-sm text-brand-muted">Cargando notificaciones...</p>}
+        {inbox.status === 'error' && <div role="alert" className="mx-auto max-w-[800px] rounded-card bg-white p-5 text-center text-sm text-brand-muted">No se pudieron cargar las notificaciones. <button type="button" onClick={inbox.refresh} className="font-semibold text-brand-blue underline">Reintentar</button></div>}
+        {inbox.status === 'success' && inbox.notifications.length === 0 && (
+          <EmptyState
+            icon={Bell}
+            tone={user?.role === 'PROFESSIONAL' ? 'blue' : 'green'}
+            title="No tenés notificaciones"
+            description="Te avisamos acá cuando haya novedades de tus solicitudes, cotizaciones, pagos y chats."
+            actions={[{ label: 'Ir al dashboard', to: DASHBOARD_PATH }]}
+          />
+        )}
         {inbox.status === 'success' && inbox.notifications.length > 0 && (
           <ul className="divide-y divide-brand-line overflow-hidden rounded-card border border-brand-line bg-white">
             {inbox.notifications.map((notification) => {

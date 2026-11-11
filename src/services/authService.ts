@@ -52,6 +52,9 @@ export const AUTH_MESSAGES = {
   /** 403 de Google: el ID token venció o no es válido. */
   googleInvalidToken:
     'El acceso con Google venció o no es válido. Intentá nuevamente.',
+  /** 404: el correo de Google no tiene cuenta; el login no crea cuentas. */
+  googleAccountNotFound:
+    'No existe una cuenta registrada con este correo de Google. Por favor, realizá el registro previo.',
   /** 503: el backend no tiene configurado GOOGLE_CLIENT_ID. */
   googleUnavailable:
     'El inicio de sesión con Google no está disponible en este entorno.',
@@ -265,6 +268,9 @@ function toGoogleLoginError(error: unknown): AuthServiceError {
 
     if (status === 403 && (code === 'ACCOUNT_BANNED' || code === 'ACCOUNT_RESTRICTED')) {
       return toAuthServiceError(error);
+    }
+    if (code === 'GOOGLE_ACCOUNT_NOT_FOUND' || status === 404) {
+      return new AuthServiceError(AUTH_MESSAGES.googleAccountNotFound, 404, 'invalid_credentials');
     }
     if (code === 'GOOGLE_INVALID_TOKEN' || status === 403) {
       return new AuthServiceError(AUTH_MESSAGES.googleInvalidToken, status, 'invalid_credentials');

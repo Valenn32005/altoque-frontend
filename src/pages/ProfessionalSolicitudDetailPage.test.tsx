@@ -119,6 +119,7 @@ function renderPage(id = '7') {
             element={<ProfessionalSolicitudDetailPage />}
           />
           <Route path="/solicitudes" element={<p>Listado de solicitudes</p>} />
+          <Route path="/dashboard" element={<p>Panel de trabajos activos</p>} />
         </Routes>
       </AuthProvider>
     </MemoryRouter>,
@@ -270,26 +271,15 @@ describe('ProfessionalSolicitudDetailPage', () => {
     ).toBeInTheDocument();
   });
 
-  it('muestra el fallback de trabajo activo sin pantalla de error', async () => {
+  it('redirige directo al Dashboard cuando el trabajo ya está activo, sin pantalla intermedia', () => {
     mockedUseProfessionalSolicitudDetail.mockReturnValue(
       createHookResult({ status: 'active-work' }),
     );
 
     renderPage();
 
-    expect(
-      screen.getByRole('heading', {
-        level: 1,
-        name: 'Este servicio ya está activo',
-      }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Reintentar' }),
-    ).not.toBeInTheDocument();
-
-    expect(await screen.findByRole('dialog')).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(screen.getByText('Panel de trabajos activos')).toBeInTheDocument();
+    expect(screen.queryByText('Este servicio ya está activo')).not.toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
@@ -477,7 +467,7 @@ describe('ProfessionalSolicitudDetailPage', () => {
       target: { value: '15000' },
     });
     fireEvent.change(screen.getByLabelText(/Tiempo estimado/), {
-      target: { value: '120' },
+      target: { value: '2' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar envío' }));
   }

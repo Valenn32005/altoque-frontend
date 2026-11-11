@@ -24,6 +24,8 @@ export interface OnboardingSubmission {
   readonly photoFile: File | null;
   /** `null` cuando el profesional no modificó los oficios ya registrados. */
   readonly tradeCodes: readonly string[] | null;
+  /** Aceptación de la declaración jurada para los oficios elegidos; obligatoria si `tradeCodes` no es null. */
+  readonly tradeDeclarationAccepted: boolean;
   /**
    * Zona de cobertura activada durante el onboarding del profesional,
    * persistida vía PATCH del perfil. `null` cuando quedó inactiva y no hay

@@ -7,8 +7,10 @@ describe('useSearchFilters', () => {
     const { result } = renderHook(() => useSearchFilters());
 
     expect(result.current.draftFilters.tradeCode).toBe('');
-    expect(result.current.draftFilters.sortBy).toBe('rating');
-    expect(result.current.draftFilters.sortOrder).toBe('desc');
+    // Sin orden elegido por defecto: el selector muestra "Ordenar por".
+    expect(result.current.draftFilters.sortBy).toBeUndefined();
+    expect(result.current.draftFilters.sortOrder).toBeUndefined();
+    expect(result.current.appliedFilters.sortBy).toBeUndefined();
     expect(result.current.appliedFilters.tradeCode).toBe('');
     expect(result.current.errors).toEqual({});
     expect(result.current.isValid).toBe(true);

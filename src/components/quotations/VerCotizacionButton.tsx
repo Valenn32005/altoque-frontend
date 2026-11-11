@@ -2,17 +2,16 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  activeWorkPath,
   isActiveWorkQuotation,
   type QuotationWorkState,
 } from '../../utils/quotationWorkState';
-import { ActiveWorkDialog } from './ActiveWorkDialog';
+import { ProfessionalQuotationDetailModal } from './ProfessionalQuotationDetailModal';
 
 export interface VerCotizacionButtonProps extends QuotationWorkState {
+  /** Cotización que se consulta. */
+  readonly quotationId: number;
   /** Solicitud de servicio asociada a la cotización (id del trabajo). */
   readonly serviceRequestId: number;
-  /** Título del trabajo para el mensaje del modal. */
-  readonly workTitle?: string | null;
   /**
    * Destino normal cuando la cotización no está aceptada ni el trabajo activo.
    * Por defecto se usa la vista de la solicitud (`/solicitudes/:id`).
@@ -25,30 +24,30 @@ export interface VerCotizacionButtonProps extends QuotationWorkState {
 }
 
 /**
- * Acción única para "Ver cotización" y enlaces equivalentes.
+ * Acción única para "Ver cotización".
  *
- * Si la cotización ya fue aceptada o el trabajo está activo, abre un modal
- * informativo en lugar de navegar a una pantalla que puede responder 404/403.
- * En cualquier otro estado conserva la navegación existente.
+ * Si la cotización ya fue aceptada o el trabajo está activo, abre directamente el detalle de
+ * la cotización: la pantalla de la solicitud no está disponible para el profesional una vez
+ * contratado el trabajo. En cualquier otro estado conserva la navegación existente.
  */
 export function VerCotizacionButton({
+  quotationId,
   quotationStatus,
   serviceRequestStatus,
   serviceRequestId,
-  workTitle,
   to,
   className,
   ariaLabel,
   dataTestId,
   children,
 }: VerCotizacionButtonProps) {
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const shouldShowFallback = isActiveWorkQuotation({
+  const [isDetailOpen, setIsDetailOpen] = useState(false);
+  const isActiveWork = isActiveWorkQuotation({
     quotationStatus,
     serviceRequestStatus,
   });
 
-  if (shouldShowFallback) {
+  if (isActiveWork) {
     return (
       <>
         <button
@@ -56,15 +55,14 @@ export function VerCotizacionButton({
           className={className}
           aria-label={ariaLabel}
           data-testid={dataTestId}
-          onClick={() => setIsDialogOpen(true)}
+          onClick={() => setIsDetailOpen(true)}
         >
           {children}
         </button>
-        <ActiveWorkDialog
-          isOpen={isDialogOpen}
+        <ProfessionalQuotationDetailModal
+          quotationId={isDetailOpen ? quotationId : null}
           serviceRequestId={serviceRequestId}
-          workTitle={workTitle}
-          onClose={() => setIsDialogOpen(false)}
+          onClose={() => setIsDetailOpen(false)}
         />
       </>
     );
@@ -72,7 +70,7 @@ export function VerCotizacionButton({
 
   return (
     <Link
-      to={to ?? activeWorkPath(serviceRequestId)}
+      to={to ?? `/solicitudes/${serviceRequestId}`}
       className={className}
       aria-label={ariaLabel}
       data-testid={dataTestId}

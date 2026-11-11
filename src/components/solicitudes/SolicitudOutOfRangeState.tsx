@@ -11,7 +11,7 @@ export function SolicitudOutOfRangeState({
   onGoToFirstPage,
 }: SolicitudOutOfRangeStateProps) {
   return (
-    <section className="mt-6 rounded-card border border-brand-line bg-white p-8 text-center shadow-sm">
+    <section className="mx-auto mt-6 max-w-[800px] rounded-card border border-brand-line bg-white p-5 text-center shadow-sm">
       <h2 className="font-heading text-xl font-bold text-brand-ink">
         No hay resultados en esta página
       </h2>

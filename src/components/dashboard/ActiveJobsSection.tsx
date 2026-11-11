@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Alert } from '../ui/Alert';
+import { ProfessionalQuotationDetailModal } from '../quotations/ProfessionalQuotationDetailModal';
 import { CompleteServiceDialog } from '../solicitudes/CompleteServiceDialog';
 import { useCompleteServiceRequest } from '../../hooks/useCompleteServiceRequest';
 import { useMisSolicitudes } from '../../hooks/useMisSolicitudes';
@@ -26,7 +27,7 @@ function formatCurrency(amount: number): string {
 
 function EmptyState() {
   return (
-    <div className="py-6 text-center">
+    <div className="mx-auto max-w-[800px] py-2 text-center">
       <h3 className="mb-1 text-base font-semibold text-brand-ink">
         Todavía no tenés trabajos activos
       </h3>
@@ -135,6 +136,11 @@ function ProfessionalActiveJobs() {
   const [selectedJob, setSelectedJob] = useState<{
     readonly id: number;
     readonly title: string;
+  } | null>(null);
+  // Trabajo cuyo detalle (la cotización aceptada) se está consultando.
+  const [detailJob, setDetailJob] = useState<{
+    readonly quotationId: number;
+    readonly serviceRequestId: number;
   } | null>(null);
   const [completedJobIds, setCompletedJobIds] = useState<ReadonlySet<number>>(
     () => new Set<number>(),
@@ -254,17 +260,29 @@ function ProfessionalActiveJobs() {
                 >
                   Marcar como finalizado
                 </button>
-                <Link
-                  to={`/solicitudes/${job.serviceRequest.id}`}
+                <button
+                  type="button"
+                  onClick={() =>
+                    setDetailJob({
+                      quotationId: job.id,
+                      serviceRequestId: job.serviceRequest.id,
+                    })
+                  }
                   className="inline-flex items-center justify-center rounded-full border border-brand-blue px-3.5 py-1.5 text-xs font-bold text-brand-blue transition hover:bg-brand-blue-tint"
                 >
                   Ver trabajo
-                </Link>
+                </button>
               </div>
             </li>
           ))}
         </ul>
       )}
+
+      <ProfessionalQuotationDetailModal
+        quotationId={detailJob?.quotationId ?? null}
+        serviceRequestId={detailJob?.serviceRequestId ?? null}
+        onClose={() => setDetailJob(null)}
+      />
 
       {selectedJob !== null && (
         <CompleteServiceDialog
@@ -284,8 +302,9 @@ function ProfessionalActiveJobs() {
 export function ActiveJobsSection({ isProfessional }: ActiveJobsSectionProps) {
   return (
     <section
+      id="trabajos-activos"
       aria-labelledby="active-jobs-title"
-      className="rounded-card border border-brand-line bg-white p-6 shadow-sm"
+      className="scroll-mt-4 rounded-card border border-brand-line bg-white p-6 shadow-sm"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h2 id="active-jobs-title" className="text-lg font-bold text-brand-ink">

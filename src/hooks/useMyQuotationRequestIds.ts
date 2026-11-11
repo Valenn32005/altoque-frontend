@@ -12,6 +12,8 @@ export function useMyQuotationRequestIds(): {
   readonly sentRequestIds: ReadonlySet<number>;
   /** Marca localmente una solicitud como cotizada (tras envío o 409). */
   readonly markSent: (requestId: number) => void;
+  /** Quita la marca local de una solicitud (tras cancelar la cotización). */
+  readonly unmarkSent: (requestId: number) => void;
 } {
   const [sentRequestIds, setSentRequestIds] = useState<ReadonlySet<number>>(
     () => new Set()
@@ -55,5 +57,16 @@ export function useMyQuotationRequestIds(): {
     });
   }, []);
 
-  return { sentRequestIds, markSent };
+  const unmarkSent = useCallback((requestId: number): void => {
+    setSentRequestIds((current) => {
+      if (!current.has(requestId)) {
+        return current;
+      }
+      const next = new Set(current);
+      next.delete(requestId);
+      return next;
+    });
+  }, []);
+
+  return { sentRequestIds, markSent, unmarkSent };
 }

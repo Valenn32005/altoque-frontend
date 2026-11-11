@@ -44,7 +44,7 @@ export function SearchPage() {
 
   return (
     <DashboardLayout>
-      <PageContainer className="space-y-6">
+      <PageContainer variant="contained" className="space-y-6">
         {/* Encabezado de la página */}
         <div>
           <h1 className="font-heading text-2xl font-bold tracking-tight text-brand-ink sm:text-3xl">

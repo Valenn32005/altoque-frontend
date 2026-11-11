@@ -24,6 +24,11 @@ vi.mock('../services/notificationService', () => ({
   resetMockNotifications: vi.fn(),
 }));
 
+// El hook lee el rol de la sesión para elegir los datos de demostración; aquí no hay sesión.
+vi.mock('./useAuth', () => ({
+  useAuth: () => ({ user: null }),
+}));
+
 vi.mock('../services/chatStream', () => ({
   subscribeChatStream: vi.fn(),
 }));
@@ -68,12 +73,10 @@ const quotationNotification: AppNotification = {
 
 describe('useNotifications (US 16 & US 26)', () => {
   let streamListener: ((event: ChatStreamEvent) => void) | null = null;
-  let openedListener: ((conversationId: number) => void) | null = null;
 
   beforeEach(() => {
     vi.clearAllMocks();
     streamListener = null;
-    openedListener = null;
     mockedActiveConversation.mockReturnValue(null);
     mockedSubscribe.mockImplementation((listener) => {
       streamListener = listener;
@@ -81,12 +84,7 @@ describe('useNotifications (US 16 & US 26)', () => {
         streamListener = null;
       };
     });
-    mockedSubscribeOpened.mockImplementation((listener) => {
-      openedListener = listener;
-      return () => {
-        openedListener = null;
-      };
-    });
+    mockedSubscribeOpened.mockImplementation(() => () => undefined);
   });
 
   const emitStream = (event: ChatStreamEvent): void => {

@@ -13,7 +13,7 @@ import {
 } from '../../../hooks/useMyProfessionalProfile';
 import { MAX_PORTFOLIO_WORKS } from '../../../utils/portfolioValidation';
 import { toMediaSrc } from '../../../utils/mediaUrl';
-import { isValidMoneyAmount } from '../../../utils/moneyAmount';
+import { isValidMoneyAmount, MAX_VISIT_COST } from '../../../utils/moneyAmount';
 import {
   validatePhone,
   validateProfessionalFullName,
@@ -407,6 +407,10 @@ export function ProfessionalProfileEditForm({
       setGeneralError(msg);
       return;
     }
+    if (parsedVisitCost > MAX_VISIT_COST) {
+      setGeneralError('El costo de visita no puede superar $1.000.000.');
+      return;
+    }
 
     const parsedRadius = coverageRadiusKm;
     if (parsedRadius < MIN_COVERAGE_RADIUS_KM || parsedRadius > MAX_COVERAGE_RADIUS_KM) {
@@ -704,6 +708,7 @@ export function ProfessionalProfileEditForm({
           label="Costo de visita"
           type="number"
           min="0.01"
+          max={MAX_VISIT_COST}
           step="0.01"
           required
           value={visitCost}

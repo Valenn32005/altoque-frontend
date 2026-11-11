@@ -1,10 +1,15 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BrowserRouter } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useProfessionalQuotations } from '../hooks/useProfessionalQuotations';
 import { ProfessionalQuotationsPage } from './ProfessionalQuotationsPage';
+import { quotationService } from '../services/quotationService';
+import { QuotationApiError } from '../types/quotation';
 
+vi.mock('../services/quotationService', () => ({
+  quotationService: { cancelMyQuotation: vi.fn() },
+}));
 vi.mock('../hooks/useAuth');
 vi.mock('../hooks/useProfessionalQuotations');
 vi.mock('../hooks/useProfessionalQuotationDetail', () => ({
@@ -18,6 +23,7 @@ vi.mock('../hooks/useProfessionalQuotationDetail', () => ({
   }),
 }));
 
+const mockCancelQuotation = vi.mocked(quotationService.cancelMyQuotation);
 const mockUseAuth = vi.mocked(useAuth);
 const mockUseProfessionalQuotations = vi.mocked(useProfessionalQuotations);
 
@@ -207,12 +213,13 @@ describe('ProfessionalQuotationsPage (US 23)', () => {
     const links = screen.getAllByRole('link', { name: /ver solicitud/i });
     expect(links).toHaveLength(1);
     expect(links[0]).toHaveAttribute('href', '/solicitudes/201');
+    // Con el trabajo activo no hay enlace a la solicitud: el detalle se ve con "Ver detalle".
     expect(
-      screen.getByRole('button', { name: /ver solicitud/i }),
-    ).toBeInTheDocument();
+      screen.queryByRole('button', { name: /ver solicitud/i }),
+    ).not.toBeInTheDocument();
   });
 
-  it('abre el modal de trabajo activo al ver el detalle de una cotización aceptada', () => {
+  it('abre directo el detalle de la cotización aceptada, sin cartel intermedio', () => {
     mockUseProfessionalQuotations.mockReturnValue({
       quotations: sampleQuotations,
       pagination: null,
@@ -236,10 +243,85 @@ describe('ProfessionalQuotationsPage (US 23)', () => {
     fireEvent.click(detailButtons[1]);
 
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByText('Este servicio ya está activo')).toBeInTheDocument();
+    expect(screen.getByText(/Detalle de Cotización #/)).toBeInTheDocument();
+    expect(screen.queryByText('Este servicio ya está activo')).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar detalle' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  describe('cancelar cotización', () => {
+    function renderList() {
+      mockUseProfessionalQuotations.mockReturnValue({
+        quotations: sampleQuotations,
+        pagination: null,
+        filter: 'ALL',
+        setFilter,
+        setPage,
+        isLoading: false,
+        error: null,
+        refetch,
+      });
+      render(
+        <BrowserRouter>
+          <ProfessionalQuotationsPage />
+        </BrowserRouter>,
+      );
+    }
+
+    it('solo las cotizaciones Enviadas ofrecen "Cancelar cotización"', () => {
+      renderList();
+
+      const buttons = screen.getAllByRole('button', { name: /^Cancelar cotización de /i });
+      expect(buttons).toHaveLength(1);
+      expect(buttons[0]).toHaveAccessibleName('Cancelar cotización de Reparación de cortocircuito');
+    });
+
+    it('pide confirmación, cancela la cotización y recarga la lista', async () => {
+      mockCancelQuotation.mockResolvedValue({} as never);
+      renderList();
+
+      fireEvent.click(screen.getByRole('button', { name: /^Cancelar cotización de /i }));
+      const dialog = screen.getByRole('dialog', { name: 'Cancelar cotización' });
+      expect(dialog).toHaveTextContent('Reparación de cortocircuito');
+      // Hasta confirmar no se toca el servidor.
+      expect(mockCancelQuotation).not.toHaveBeenCalled();
+
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar cotización' }));
+
+      await waitFor(() => expect(mockCancelQuotation).toHaveBeenCalledWith(101));
+      await waitFor(() => expect(refetch).toHaveBeenCalledTimes(1));
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(screen.getByRole('status')).toHaveTextContent('Cancelaste la cotización.');
+    });
+
+    it('"Volver" cierra la confirmación sin cancelar', () => {
+      renderList();
+
+      fireEvent.click(screen.getByRole('button', { name: /^Cancelar cotización de /i }));
+      fireEvent.click(
+        within(screen.getByRole('dialog', { name: 'Cancelar cotización' })).getByRole('button', {
+          name: 'Volver',
+        }),
+      );
+
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(mockCancelQuotation).not.toHaveBeenCalled();
+    });
+
+    it('si el servidor rechaza la cancelación muestra el error y no recarga', async () => {
+      mockCancelQuotation.mockRejectedValue(
+        new QuotationApiError('La cotización ya no está en estado Enviada.', 'NOT_QUOTABLE', 409),
+      );
+      renderList();
+
+      fireEvent.click(screen.getByRole('button', { name: /^Cancelar cotización de /i }));
+      const dialog = screen.getByRole('dialog', { name: 'Cancelar cotización' });
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar cotización' }));
+
+      expect(await screen.findByRole('alert')).toHaveTextContent('ya no está en estado Enviada');
+      expect(refetch).not.toHaveBeenCalled();
+    });
   });
 
   describe('cotizaciones con el trabajo finalizado', () => {
@@ -285,11 +367,17 @@ describe('ProfessionalQuotationsPage (US 23)', () => {
       expect(screen.getByTestId('quotation-card-101')).toHaveTextContent('Enviada');
     });
 
-    it('ofrece el tab "Finalizadas" y lo filtra por COMPLETED', () => {
+    it('no ofrece el tab "Finalizadas": una cotización aceptada pasa a ser un trabajo', () => {
       renderWithCompleted();
 
-      fireEvent.click(screen.getByRole('tab', { name: 'Finalizadas' }));
-      expect(setFilter).toHaveBeenCalledWith('COMPLETED');
+      expect(screen.queryByRole('tab', { name: 'Finalizadas' })).not.toBeInTheDocument();
+      expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
+        'Todas',
+        'Enviadas',
+        'Aceptadas',
+        'Rechazadas',
+        'Canceladas',
+      ]);
     });
 
     it('una cotización finalizada ya no se trata como trabajo activo al ver su detalle', () => {

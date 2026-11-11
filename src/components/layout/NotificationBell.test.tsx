@@ -157,6 +157,17 @@ describe('NotificationBell (US 9 & US 26)', () => {
       serviceRequestId: 11,
       conversationId: null,
     };
+    localStorage.setItem(
+      SESSION_STORAGE_KEY,
+      JSON.stringify({
+        id: 55,
+        fullName: 'Profesional de Prueba',
+        email: 'pro@altoque.com',
+        role: 'PROFESSIONAL',
+        token: 'jwt-token-pro',
+        authenticatedAt: Date.now(),
+      }),
+    );
     mockedService.list.mockResolvedValue([settled]);
     mockedService.markRead.mockResolvedValue({ ...settled, readAt: '2026-10-30T21:10:00Z' });
 
@@ -186,6 +197,17 @@ describe('NotificationBell (US 9 & US 26)', () => {
       serviceRequestId: null,
       conversationId: null,
     };
+    localStorage.setItem(
+      SESSION_STORAGE_KEY,
+      JSON.stringify({
+        id: 55,
+        fullName: 'Profesional de Prueba',
+        email: 'pro@altoque.com',
+        role: 'PROFESSIONAL',
+        token: 'jwt-token-pro',
+        authenticatedAt: Date.now(),
+      }),
+    );
     mockedService.list.mockResolvedValue([required]);
     mockedService.markRead.mockResolvedValue({ ...required, readAt: '2026-10-30T21:10:00Z' });
 
@@ -202,6 +224,17 @@ describe('NotificationBell (US 9 & US 26)', () => {
   });
 
   it('el profesional ve las no leídas en azul de marca (fila, título e ícono) y sin verde', async () => {
+    localStorage.setItem(
+      SESSION_STORAGE_KEY,
+      JSON.stringify({
+        id: 55,
+        fullName: 'Profesional de Prueba',
+        email: 'pro@altoque.com',
+        role: 'PROFESSIONAL',
+        token: 'jwt-token-pro',
+        authenticatedAt: Date.now(),
+      }),
+    );
     mockedService.list.mockResolvedValue([
       { ...quoteNotification, id: 41, type: 'QUOTATION_RECEIVED', title: 'Recibiste una cotización', readAt: null },
     ]);
@@ -346,7 +379,7 @@ describe('NotificationBell (US 9 & US 26)', () => {
       });
     });
 
-    it('al hacer clic en una cotización aceptada de profesional navega a /mis-cotizaciones', async () => {
+    it('al hacer clic en una cotización aceptada de profesional navega al detalle de la solicitud', async () => {
       renderBell();
       await userEvent.click(await screen.findByTestId('notification-bell-button'));
       await userEvent.click(
@@ -355,7 +388,7 @@ describe('NotificationBell (US 9 & US 26)', () => {
 
       await waitFor(() => {
         expect(mockedService.markRead).toHaveBeenCalledWith(102);
-        expect(screen.getByTestId('location')).toHaveTextContent('/mis-cotizaciones');
+        expect(screen.getByTestId('location')).toHaveTextContent('/solicitudes/902');
       });
     });
   });

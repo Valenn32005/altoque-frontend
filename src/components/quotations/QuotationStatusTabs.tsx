@@ -1,4 +1,5 @@
 import type { ProfessionalQuotationStatusFilter } from '../../types/quotation';
+import { FilterChip } from '../ui/FilterChip';
 
 export interface QuotationStatusTabsProps {
   readonly activeFilter: ProfessionalQuotationStatusFilter;
@@ -13,7 +14,6 @@ const TABS: readonly {
   { key: 'ALL', label: 'Todas' },
   { key: 'SENT', label: 'Enviadas' },
   { key: 'ACCEPTED', label: 'Aceptadas' },
-  { key: 'COMPLETED', label: 'Finalizadas' },
   { key: 'REJECTED', label: 'Rechazadas' },
   { key: 'CANCELLED', label: 'Canceladas' },
 ];
@@ -32,21 +32,17 @@ export function QuotationStatusTabs({
       {TABS.map((tab) => {
         const isActive = activeFilter === tab.key;
         return (
-          <button
+          <FilterChip
             key={tab.key}
-            type="button"
             role="tab"
             aria-selected={isActive}
+            active={isActive}
+            tone="blue"
             disabled={disabled}
             onClick={() => onSelectFilter(tab.key)}
-            className={`rounded-full px-4 py-1.5 text-xs font-bold transition ${
-              isActive
-                ? 'bg-brand-blue text-white shadow-sm'
-                : 'bg-white text-brand-ink border border-brand-line hover:bg-brand-soft'
-            } disabled:opacity-50 disabled:cursor-not-allowed`}
           >
             {tab.label}
-          </button>
+          </FilterChip>
         );
       })}
     </div>

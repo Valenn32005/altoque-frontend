@@ -8,11 +8,10 @@
  * - 8.2: Vista de detalle ampliada en 2 columnas con antecedentes/reseñas y cotización.
  * - 8.3: Estado vacío con icono Hourglass cuando no hay cotizaciones.</p>
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useCallback, useMemo, useState } from 'react';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, MessageCircle, MessageSquareOff } from 'lucide-react';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
-import { ActiveWorkDialog } from '../components/quotations/ActiveWorkDialog';
 import { ClientQuotationCard } from '../components/solicitudes/ClientQuotationCard';
 import { ClientQuotationsEmptyState } from '../components/solicitudes/ClientQuotationsEmptyState';
 import { ClientQuotationSortFilter } from '../components/solicitudes/ClientQuotationSortFilter';
@@ -69,12 +68,6 @@ export function ClientQuotationsPage() {
     (requestStatus === null ||
       requestStatus === 'HIRED' ||
       requestStatus === 'COMPLETED');
-  const [isActiveFallbackOpen, setIsActiveFallbackOpen] = useState(false);
-
-  useEffect(() => {
-    setIsActiveFallbackOpen(isActiveWorkError);
-  }, [isActiveWorkError]);
-
   // Solicitud consolidada para la cabecera
   const consolidatedSolicitud = useMemo(() => {
     if (headerFromQuotations) {
@@ -129,6 +122,11 @@ export function ClientQuotationsPage() {
     (quotation) =>
       quotation.status === 'ACCEPTED' && quotation.conversationId != null,
   );
+
+  // Un trabajo ya activo se ve en el detalle de la solicitud: se va directo, sin pantalla intermedia.
+  if (requestId !== null && isActiveWorkError) {
+    return <Navigate to={`/solicitudes/${requestId}`} replace />;
+  }
 
   return (
     <DashboardLayout>
@@ -202,39 +200,20 @@ export function ClientQuotationsPage() {
               </div>
             )}
 
-            {status === 'error' && error !== null && (
-              isActiveWorkError ? (
-                <div
-                  role="status"
-                  className="mt-6 rounded-mark border border-brand-green/30 bg-brand-green-tint p-4 text-sm font-medium text-brand-green-dark"
+            {status === 'error' && error !== null && !isActiveWorkError && (
+              <div
+                role="alert"
+                className="mt-6 rounded-mark border border-brand-red/30 bg-brand-red-tint p-4 text-sm font-medium text-brand-red"
+              >
+                {error.message}
+                <button
+                  type="button"
+                  onClick={reload}
+                  className="ml-3 font-semibold text-brand-green-dark hover:underline"
                 >
-                  <p className="font-semibold">Este servicio ya está activo</p>
-                  <p className="mt-1">
-                    La cotización fue aceptada y el trabajo está en curso.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setIsActiveFallbackOpen(true)}
-                    className="mt-3 font-semibold text-brand-green-dark hover:underline"
-                  >
-                    Ver estado del trabajo
-                  </button>
-                </div>
-              ) : (
-                <div
-                  role="alert"
-                  className="mt-6 rounded-mark border border-brand-red/30 bg-brand-red-tint p-4 text-sm font-medium text-brand-red"
-                >
-                  {error.message}
-                  <button
-                    type="button"
-                    onClick={reload}
-                    className="ml-3 font-semibold text-brand-green-dark hover:underline"
-                  >
-                    Reintentar
-                  </button>
-                </div>
-              )
+                  Reintentar
+                </button>
+              </div>
             )}
 
             {status === 'success' && rawQuotations.length === 0 && (
@@ -316,14 +295,6 @@ export function ClientQuotationsPage() {
             )}
         </>
 
-        {/* Fallback para solicitudes cuyo trabajo ya avanzó */}
-        {requestId !== null && isActiveWorkError && (
-          <ActiveWorkDialog
-            isOpen={isActiveFallbackOpen}
-            serviceRequestId={requestId}
-            onClose={() => setIsActiveFallbackOpen(false)}
-          />
-        )}
         </PageContainer>
       </PageContainer>
     </DashboardLayout>

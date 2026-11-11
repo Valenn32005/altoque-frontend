@@ -3,12 +3,11 @@
  * de cotización (US-4B).
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { User } from 'lucide-react';
 import { Alert } from '../components/ui/Alert';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { ClientProfileModal } from '../components/profile/ClientProfileModal';
-import { ActiveWorkDialog } from '../components/quotations/ActiveWorkDialog';
 import { MockScenarioSelector } from '../components/solicitudes/MockScenarioSelector';
 import { QuotationFormDialog } from '../components/solicitudes/QuotationFormDialog';
 import { QuotationMockScenarioSelector } from '../components/solicitudes/QuotationMockScenarioSelector';
@@ -17,7 +16,10 @@ import { SolicitudDetailSkeleton } from '../components/solicitudes/SolicitudDeta
 import { SolicitudPhotoGallery } from '../components/solicitudes/SolicitudPhotoGallery';
 import { SolicitudStatusBadge } from '../components/solicitudes/SolicitudStatusBadge';
 import { Button } from '../components/ui/Button';
-import { PROFESSIONAL_QUOTATIONS_PATH, DASHBOARD_PATH } from '../constants/routes';
+import { CancelQuotationDialog } from '../components/quotations/CancelQuotationDialog';
+import { quotationService } from '../services/quotationService';
+import { PROFESSIONAL_QUOTATIONS_PATH } from '../constants/routes';
+import { ACTIVE_WORK_PATH } from '../utils/quotationWorkState';
 import { useBackNavigation } from '../hooks/useBackNavigation';
 import { useAuth } from '../hooks/useAuth';
 import { useProfessionalSolicitudDetail } from '../hooks/useProfessionalSolicitudDetail';
@@ -33,6 +35,7 @@ import type {
   QuotationErrorCode,
   QuotationResponse,
 } from '../types/quotation';
+import { toQuotationUiError } from '../types/quotation';
 import {
   formatDistanceKm,
   formatSolicitudDate,
@@ -116,18 +119,15 @@ export function ProfessionalSolicitudDetailPage() {
   const [submittedQuotation, setSubmittedQuotation] =
     useState<SubmittedQuotation | null>(null);
   const [alreadyQuoted, setAlreadyQuoted] = useState(false);
+  const [isCancelDialogOpen, setIsCancelDialogOpen] = useState(false);
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState<string | null>(null);
   const [requestClosed, setRequestClosed] = useState(false);
   const [quotationNotFound, setQuotationNotFound] = useState(false);
   const [showSuccessMessage, setShowSuccessMessage] = useState(false);
   const [dialogError, setDialogError] = useState<string | null>(null);
   const [dialogErrorCode, setDialogErrorCode] =
     useState<QuotationErrorCode | null>(null);
-  const [isActiveWorkDialogOpen, setIsActiveWorkDialogOpen] = useState(false);
-
-  useEffect(() => {
-    setIsActiveWorkDialogOpen(status === 'active-work');
-  }, [status]);
-
   const ignoreResultRef = useRef(false);
   const hasHandledUnauthorizedRef = useRef(false);
 
@@ -138,6 +138,24 @@ export function ProfessionalSolicitudDetailPage() {
     submit,
     reset: resetSubmit,
   } = useSubmitQuotation();
+
+  // Cancela la cotización enviada: la solicitud vuelve a poder cotizarse.
+  const confirmCancelQuotation = async (): Promise<void> => {
+    if (submittedQuotation === null || isCancelling) return;
+    setIsCancelling(true);
+    setCancelError(null);
+    try {
+      await quotationService.cancelMyQuotation(submittedQuotation.id);
+      setSubmittedQuotation(null);
+      setAlreadyQuoted(false);
+      setShowSuccessMessage(false);
+      setIsCancelDialogOpen(false);
+    } catch (cause: unknown) {
+      setCancelError(toQuotationUiError(cause).message);
+    } finally {
+      setIsCancelling(false);
+    }
+  };
 
   // Sincroniza el estado de cotización con cada carga del detalle.
   useEffect(() => {
@@ -273,6 +291,11 @@ export function ProfessionalSolicitudDetailPage() {
     return null;
   }
 
+  // Un trabajo ya activo se gestiona en el Dashboard: se va directo, sin pantalla intermedia.
+  if (status === 'active-work') {
+    return <Navigate to={ACTIVE_WORK_PATH} replace />;
+  }
+
   const isProfessional = user?.role === 'PROFESSIONAL';
   const isQuotableStatus =
     solicitud?.status === 'OPEN' || solicitud?.status === 'IN_QUOTATION';
@@ -319,33 +342,6 @@ export function ProfessionalSolicitudDetailPage() {
           <p className="mt-2 text-sm text-brand-muted">
             El enlace no corresponde a una solicitud válida.
           </p>
-        </section>
-      )}
-
-      {status === 'active-work' && (
-        <section className="rounded-card border border-brand-green/30 bg-brand-green-tint p-8 text-center shadow-sm">
-          <h1 className="font-heading text-2xl font-bold text-brand-ink">
-            Este servicio ya está activo
-          </h1>
-          <p className="mx-auto mt-2 max-w-lg text-sm text-brand-muted">
-            La cotización fue aceptada y el trabajo está en curso. Consultá su
-            estado desde el panel de trabajos activos.
-          </p>
-          <div className="mt-5 flex flex-col-reverse items-center justify-center gap-3 sm:flex-row">
-            <Link
-              to={PROFESSIONAL_QUOTATIONS_PATH}
-          onClick={onBackLinkClick}
-              className="text-sm font-semibold text-brand-blue hover:underline"
-            >
-              Volver al listado
-            </Link>
-            <Button
-              variant="brand-blue"
-              onClick={() => setIsActiveWorkDialogOpen(true)}
-            >
-              Ver estado del trabajo
-            </Button>
-          </div>
         </section>
       )}
 
@@ -478,6 +474,20 @@ export function ProfessionalSolicitudDetailPage() {
                   status={submittedQuotation?.status ?? null}
                   conversationId={quotationConversationId(submittedQuotation)}
                 />
+                {submittedQuotation?.status === 'SENT' && (
+                  <div className="mt-3 flex justify-end">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setCancelError(null);
+                        setIsCancelDialogOpen(true);
+                      }}
+                    >
+                      Cancelar cotización
+                    </Button>
+                  </div>
+                )}
               </div>
             ) : (
               canQuote && (
@@ -545,6 +555,18 @@ export function ProfessionalSolicitudDetailPage() {
         </article>
       )}
 
+      {isCancelDialogOpen && (
+        <CancelQuotationDialog
+          requestTitle={getSolicitudTitle(solicitud?.title ?? '')}
+          isSubmitting={isCancelling}
+          apiError={cancelError}
+          onClose={() => {
+            if (!isCancelling) setIsCancelDialogOpen(false);
+          }}
+          onConfirm={() => void confirmCancelQuotation()}
+        />
+      )}
+
       {isDialogOpen && solicitud !== null && (
         <QuotationFormDialog
           requestTitle={getSolicitudTitle(solicitud.title)}
@@ -553,15 +575,6 @@ export function ProfessionalSolicitudDetailPage() {
           isRetryable={isRetryableQuotationError(dialogErrorCode)}
           onCancel={closeDialog}
           onSubmit={handleSubmitQuotation}
-        />
-      )}
-
-      {solicitudId !== null && status === 'active-work' && (
-        <ActiveWorkDialog
-          isOpen={isActiveWorkDialogOpen}
-          serviceRequestId={solicitudId}
-          workPath={DASHBOARD_PATH}
-          onClose={() => setIsActiveWorkDialogOpen(false)}
         />
       )}
 

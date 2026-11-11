@@ -188,13 +188,13 @@ describe('ProfessionalSolicitudesPage', () => {
     fireEvent.change(screen.getByLabelText('Calificación mínima del cliente'), {
       target: { value: '4' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Aplicar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Aplicar filtros' }));
     expect(applyFilters).toHaveBeenCalledWith({
       tradeCodes: [],
       maxDistanceKm: 20,
       minClientRating: 4,
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Limpiar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Limpiar filtros' }));
     expect(clearFilters).toHaveBeenCalledTimes(1);
   });
 

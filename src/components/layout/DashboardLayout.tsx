@@ -146,7 +146,11 @@ export function DashboardLayout({
   // `relative`: los elementos absolutos (p. ej. los `sr-only` de radios y checkboxes) quedan
   // contenidos y recortados por `overflow-hidden`; sin esto estiran el scroll de toda la página.
   return (
-    <div className="relative flex h-screen overflow-hidden bg-brand-ice text-brand-ink">
+    <div
+      className={`tools-pattern ${
+        isProfessional ? 'tools-pattern-blue' : 'tools-pattern-green'
+      } relative flex h-screen overflow-hidden bg-brand-ice text-brand-ink`}
+    >
       {isProfessional && <ProfessionalLocationSync />}
       <RealtimeChatBridge />
       <RealtimeToasts />
@@ -194,7 +198,7 @@ export function DashboardLayout({
           // llegar al final (o al fondo de la ventana si el contenido es corto).
           <div
             data-testid="dashboard-scroll-area"
-            className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-brand-ice"
+            className="flex min-h-0 flex-1 flex-col overflow-y-auto"
           >
             <main className="flex-1 space-y-6 px-4 pb-4 sm:pb-6">
               {children}

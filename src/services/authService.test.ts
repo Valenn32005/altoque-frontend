@@ -228,6 +228,20 @@ describe('authService · loginWithGoogle', () => {
     });
   });
 
+  it('mapea GOOGLE_ACCOUNT_NOT_FOUND (404) a un mensaje que invita a registrarse', async () => {
+    mockPost.mockRejectedValueOnce(
+      buildHttpError(404, {
+        code: 'GOOGLE_ACCOUNT_NOT_FOUND',
+        message: 'No existe una cuenta registrada con este correo de Google.',
+      }),
+    );
+
+    await expect(authService.loginWithGoogle({ idToken: 'token' })).rejects.toMatchObject({
+      status: 404,
+      message: AUTH_MESSAGES.googleAccountNotFound,
+    });
+  });
+
   it('mapea GOOGLE_NOT_CONFIGURED a un mensaje de entorno no disponible', async () => {
     mockPost.mockRejectedValueOnce(
       buildHttpError(503, { code: 'GOOGLE_NOT_CONFIGURED', message: 'Google no configurado' }),

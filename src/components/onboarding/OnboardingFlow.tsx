@@ -119,7 +119,8 @@ function ClientOnboardingFlow({ onFinished }: Pick<OnboardingFlowProps, 'onFinis
 }
 
 function ProfessionalOnboardingFlow({ onFinished }: Pick<OnboardingFlowProps, 'onFinished'>) {
-  const { profile, isFetching, errorMessage, updateProfile, uploadPhoto, refetch } = useMyProfessionalProfile();
+  const { profile, isFetching, errorMessage, updateProfile, changeTrades, uploadPhoto, refetch } =
+    useMyProfessionalProfile();
   const { trades, status: tradesStatus, error: tradesError, reload: reloadTrades } = useTradesCatalog();
   const bankAccountState = useProfessionalBankAccount();
   const [isFinalizing, setIsFinalizing] = useState(false);
@@ -136,13 +137,23 @@ function ProfessionalOnboardingFlow({ onFinished }: Pick<OnboardingFlowProps, 'o
       setFinalizeError(null);
 
       try {
+        // Cambiar los oficios exige firmar la declaración jurada: se guardan por el endpoint que
+        // la registra, y el resto del perfil se actualiza sin tocarlos.
+        if (values.tradeCodes !== null) {
+          if (!values.tradeDeclarationAccepted) {
+            setFinalizeError('Debés aceptar la declaración jurada para los oficios elegidos.');
+            return false;
+          }
+          const tradesChanged = await changeTrades(values.tradeCodes, true);
+          if (!tradesChanged) {
+            return false;
+          }
+        }
+
         const profileUpdated = await updateProfile({
           full_name: values.fullName,
           phone: values.phone.length > 0 ? values.phone : null,
           ...(values.visitCost !== null ? { visit_cost: values.visitCost } : {}),
-          // Si el usuario no tocó la selección, se omite `trades` y el backend
-          // conserva los oficios definidos durante el registro.
-          ...(values.tradeCodes !== null ? { trades: values.tradeCodes } : {}),
           // Zona de cobertura capturada en el paso 5 (solo activada → se envía).
           ...(values.coverage !== null
             ? {
@@ -183,7 +194,7 @@ function ProfessionalOnboardingFlow({ onFinished }: Pick<OnboardingFlowProps, 'o
         setIsFinalizing(false);
       }
     },
-    [isFinalizing, updateProfile, uploadPhoto, bankAccountState.save, bankAccountState.saveError]
+    [isFinalizing, updateProfile, changeTrades, uploadPhoto, bankAccountState.save, bankAccountState.saveError]
   );
 
   return (

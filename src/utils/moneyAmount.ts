@@ -30,13 +30,13 @@ export function parseNonNegativeMoneyAmount(raw: string): number | null {
  * Deja pasar solo lo que sirve para un importe mientras se escribe: dígitos y un único separador
  * decimal (la coma; el punto se convierte en coma), con hasta 2 decimales. Todo lo demás se descarta.
  */
-export function sanitizeMoneyInput(raw: string): string {
+export function sanitizeMoneyInput(raw: string, maxIntegerDigits = 10): string {
   const cleaned = raw.replace(/[^\d.,]/g, '').replace(/\./g, ',');
   const separatorIndex = cleaned.indexOf(',');
   if (separatorIndex === -1) {
-    return cleaned.slice(0, 10);
+    return cleaned.slice(0, maxIntegerDigits);
   }
-  const integerPart = cleaned.slice(0, separatorIndex).slice(0, 10);
+  const integerPart = cleaned.slice(0, separatorIndex).slice(0, maxIntegerDigits);
   const decimalPart = cleaned.slice(separatorIndex + 1).replace(/,/g, '').slice(0, 2);
   return `${integerPart},${decimalPart}`;
 }
@@ -45,3 +45,13 @@ export function sanitizeMoneyInput(raw: string): string {
 export function isValidMoneyAmount(amount: number): boolean {
   return Number.isFinite(amount) && amount > 0 && MONEY_PATTERN.test(String(amount));
 }
+
+/**
+ * Costo de visita máximo que puede fijar un profesional: $1.000.000. El backend lo valida en
+ * `UpdateProfessionalProfileRequest` (`@DecimalMax("1000000.00")`). El filtro de búsqueda del
+ * cliente usa el mismo tope.
+ */
+export const MAX_VISIT_COST = 1000000;
+
+/** Dígitos enteros del tope de costo de visita (ver `MAX_VISIT_COST`). */
+export const MAX_VISIT_COST_INTEGER_DIGITS = 7;

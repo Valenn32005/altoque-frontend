@@ -16,10 +16,16 @@ import { useMyProfessionalProfile } from '../hooks/useMyProfessionalProfile';
 import { useSubmitQuotation } from '../hooks/useSubmitQuotation';
 import { useAuth } from '../hooks/useAuth';
 import { DistanceSlider } from '../components/ui/DistanceSlider';
+import { CancelQuotationDialog } from '../components/quotations/CancelQuotationDialog';
+import { quotationService } from '../services/quotationService';
+import { toQuotationUiError } from '../types/quotation';
 import { QuotationFormDialog } from '../components/solicitudes/QuotationFormDialog';
 import { TradeFilterDropdown } from '../components/solicitudes/TradeFilterDropdown';
 import type { ProfessionalServiceRequestSummary } from '../types/professionalSolicitud';
 import type { CreateQuotationRequest } from '../types/quotation';
+import { PageContainer } from '../components/ui/PageContainer';
+import { FilterChip } from '../components/ui/FilterChip';
+import { FilterSelect } from '../components/ui/FilterSelect';
 import { getSolicitudTitle } from '../utils/solicitudFormat';
 import type { ProfessionalSolicitudMockScenario } from '../utils/professionalSolicitudMockScenario';
 import { getProfessionalSolicitudMockScenario } from '../utils/professionalSolicitudMockScenario';
@@ -64,7 +70,43 @@ export function ProfessionalSolicitudesPage() {
     submit: submitQuotation,
     reset: resetQuotationSubmit,
   } = useSubmitQuotation();
-  const { sentRequestIds, markSent } = useMyQuotationRequestIds();
+  const { sentRequestIds, markSent, unmarkSent } = useMyQuotationRequestIds();
+
+  // Cancelación de una cotización enviada desde la lista.
+  const [requestToCancel, setRequestToCancel] =
+    useState<ProfessionalServiceRequestSummary | null>(null);
+  const [isCancelling, setIsCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState<string | null>(null);
+
+  const closeCancelDialog = (): void => {
+    if (isCancelling) return;
+    setRequestToCancel(null);
+    setCancelError(null);
+  };
+
+  const confirmCancel = async (): Promise<void> => {
+    if (requestToCancel === null || isCancelling) return;
+    setIsCancelling(true);
+    setCancelError(null);
+    try {
+      const quotation = await quotationService.getMyQuotationForRequest(
+        requestToCancel.id
+      );
+      const quotationId = quotation?.id;
+      if (quotationId == null) {
+        throw new Error('No encontramos la cotización a cancelar.');
+      }
+      await quotationService.cancelMyQuotation(quotationId);
+      unmarkSent(requestToCancel.id);
+      setRequestToCancel(null);
+      setQuotationFeedback('Cancelaste la cotización.');
+      refetch();
+    } catch (cause: unknown) {
+      setCancelError(toQuotationUiError(cause).message);
+    } finally {
+      setIsCancelling(false);
+    }
+  };
 
   const [scenario, setScenario] = useState<ProfessionalSolicitudMockScenario>(
     getProfessionalSolicitudMockScenario
@@ -173,181 +215,206 @@ export function ProfessionalSolicitudesPage() {
         />
       )}
 
-      <header>
-        <h1
-          ref={headingRef}
-          tabIndex={-1}
-          className="font-heading text-2xl font-bold text-brand-ink focus:outline-none"
-        >
-          Solicitudes en tu zona
-        </h1>
-        <p className="mt-1 text-sm text-brand-muted">{PAGE_SUBTITLE}</p>
-      </header>
-
-      {quotationFeedback !== null && (
-        <p
-          role="status"
-          className="mt-3 rounded-lg border border-brand-green/30 bg-brand-green-tint px-4 py-2 text-sm font-medium text-brand-green-dark"
-        >
-          {quotationFeedback}
-        </p>
-      )}
-
-      <form
-        aria-label="Filtros de solicitudes"
-        className="mt-4 grid gap-4 rounded-card border border-brand-line bg-white p-4 sm:grid-cols-2 lg:grid-cols-4"
-        onSubmit={(event) => {
-          event.preventDefault();
-          applyFilters({
-            tradeCodes: selectedTradeCodes,
-            ...(maxDistanceKm ? { maxDistanceKm: Number(maxDistanceKm) } : {}),
-            ...(minClientRating
-              ? { minClientRating: Number(minClientRating) }
-              : {}),
-          });
-        }}
-      >
-        <TradeFilterDropdown
-          trades={(profile?.trades ?? []).flatMap((trade) =>
-            trade.code ? [{ code: trade.code, name: trade.name }] : []
-          )}
-          selectedCodes={selectedTradeCodes}
-          loading={!profile}
-          onToggle={(code) =>
-            setSelectedTradeCodes((current) =>
-              current.includes(code)
-                ? current.filter((selected) => selected !== code)
-                : [...current, code]
-            )
-          }
-          onClear={() => setSelectedTradeCodes([])}
-        />
-        <div className="space-y-1">
-          <DistanceSlider
-            id="professional-max-distance"
-            label="Cercanía máxima (km)"
-            value={maxDistanceKm === '' ? 0 : Number(maxDistanceKm)}
-            min={0}
-            max={100}
-            step={5}
-            onChange={(value) =>
-              setMaxDistanceKm(value > 0 ? String(value) : '')
-            }
-            helperText="0 km = sin límite adicional"
-          />
-        </div>
-        <label className="space-y-1 text-sm font-semibold">
-          Calificación mínima del cliente
-          <select
-            value={minClientRating}
-            onChange={(event) => setMinClientRating(event.target.value)}
-            className="block w-full rounded border p-2 font-normal"
+      <PageContainer variant="contained">
+        <header>
+          <h1
+            ref={headingRef}
+            tabIndex={-1}
+            className="font-heading text-2xl font-bold text-brand-ink focus:outline-none"
           >
-            <option value="">Cualquiera</option>
-            {[1, 2, 3, 4, 5].map((rating) => (
-              <option key={rating} value={rating}>
-                {rating} estrellas
-              </option>
-            ))}
-          </select>
-        </label>
-        <div className="flex items-end gap-2">
-          <button
-            type="submit"
-            className="rounded bg-brand-blue px-4 py-2 text-sm font-semibold text-white"
+            Solicitudes en tu zona
+          </h1>
+          <p className="mt-1 text-sm text-brand-muted">{PAGE_SUBTITLE}</p>
+        </header>
+
+        {quotationFeedback !== null && (
+          <p
+            role="status"
+            className="mt-3 rounded-lg border border-brand-green/30 bg-brand-green-tint px-4 py-2 text-sm font-medium text-brand-green-dark"
           >
-            Aplicar
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedTradeCodes([]);
-              setMaxDistanceKm('');
-              setMinClientRating('');
-              clearFilters();
-            }}
-            className="rounded border px-4 py-2 text-sm"
-          >
-            Limpiar
-          </button>
-        </div>
-      </form>
+            {quotationFeedback}
+          </p>
+        )}
 
-      {status === 'loading' && <SolicitudListSkeleton />}
-
-      {status === 'error' && error !== null && (
-        <SolicitudListErrorState
-          error={error}
-          onRetry={retry}
-          isRetrying={isLoading}
-        />
-      )}
-
-      {status === 'success' && (
-        <>
-          {totalElements > 0 && (
-            <p className="mt-4 text-sm font-medium text-brand-muted">
-              {totalElements} solicitudes
-            </p>
-          )}
-
-          {totalElements === 0 ? (
-            <SolicitudZoneEmptyState />
-          ) : requests.length === 0 ? (
-            <SolicitudOutOfRangeState onGoToFirstPage={goToFirstPage} />
-          ) : (
-            <>
-              <ul
-                aria-label="Solicitudes disponibles"
-                className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
-              >
-                {requests.map((solicitud) => (
-                  <li key={solicitud.id}>
-                    <ProfessionalSolicitudCard
-                      solicitud={solicitud}
-                      hasSentQuotation={sentRequestIds.has(solicitud.id)}
-                      onQuote={
-                        sentRequestIds.has(solicitud.id)
-                          ? undefined
-                          : handleOpenQuotation
-                      }
-                    />
-                  </li>
-                ))}
-              </ul>
-
-              {totalPages > 1 && (
-                <SolicitudPagination
-                  page={page}
-                  totalPages={totalPages}
-                  hasNext={hasNext}
-                  disabled={isLoading}
-                  onPrevious={() => goToPage(page - 1)}
-                  onNext={() => goToPage(page + 1)}
-                />
-              )}
-            </>
-          )}
-        </>
-      )}
-
-      {quotingRequest !== null && (
-        <QuotationFormDialog
-          requestTitle={getSolicitudTitle(quotingRequest.title)}
-          isSubmitting={submitStatus === 'submitting'}
-          apiError={submitError?.message ?? null}
-          isRetryable={
-            submitError?.code === 'SERVER_ERROR' ||
-            submitError?.code === 'NETWORK_ERROR'
-          }
-          onCancel={() => {
-            resetQuotationSubmit();
-            quotingRequestRef.current = null;
-            setQuotingRequest(null);
+        <form
+          aria-label="Filtros de solicitudes"
+          className="mt-4 rounded-card border border-brand-line bg-white p-3 shadow-sm"
+          onSubmit={(event) => {
+            event.preventDefault();
+            applyFilters({
+              tradeCodes: selectedTradeCodes,
+              ...(maxDistanceKm
+                ? { maxDistanceKm: Number(maxDistanceKm) }
+                : {}),
+              ...(minClientRating
+                ? { minClientRating: Number(minClientRating) }
+                : {}),
+            });
           }}
-          onSubmit={handleSubmitQuotation}
-        />
-      )}
+        >
+          {/* Todas las opciones de filtro en el mismo renglón */}
+          <div className="flex flex-col gap-3 lg:flex-row lg:flex-nowrap lg:items-start lg:justify-center lg:gap-12">
+            <div className="w-full lg:w-72 lg:flex-shrink-0">
+              <TradeFilterDropdown
+                trades={(profile?.trades ?? []).flatMap((trade) =>
+                  trade.code ? [{ code: trade.code, name: trade.name }] : []
+                )}
+                selectedCodes={selectedTradeCodes}
+                loading={!profile}
+                onToggle={(code) =>
+                  setSelectedTradeCodes((current) =>
+                    current.includes(code)
+                      ? current.filter((selected) => selected !== code)
+                      : [...current, code]
+                  )
+                }
+                onClear={() => setSelectedTradeCodes([])}
+              />
+            </div>
+            <div className="w-full lg:w-72 lg:flex-shrink-0">
+              <DistanceSlider
+                id="professional-max-distance"
+                label="Cercanía máxima (km)"
+                value={maxDistanceKm === '' ? 0 : Number(maxDistanceKm)}
+                min={0}
+                max={100}
+                step={5}
+                unlimitedLabel="Sin límite de distancia"
+                onChange={(value) =>
+                  setMaxDistanceKm(value > 0 ? String(value) : '')
+                }
+              />
+            </div>
+            <div className="w-full lg:w-auto">
+              <FilterSelect
+                id="professional-min-client-rating"
+                label="Calificación mínima del cliente"
+                tone="blue"
+                value={minClientRating}
+                onChange={(event) => setMinClientRating(event.target.value)}
+                className="w-full lg:w-auto"
+              >
+                <option value="">Calificación mínima del cliente</option>
+                {[1, 2, 3, 4, 5].map((rating) => (
+                  <option key={rating} value={rating}>
+                    {rating} estrellas
+                  </option>
+                ))}
+              </FilterSelect>
+            </div>
+          </div>
+
+          {/* Aplicar y limpiar, en su propio renglón y centrados */}
+          <div className="mt-4 flex items-center justify-center gap-3">
+            <FilterChip type="submit" active tone="blue">
+              Aplicar filtros
+            </FilterChip>
+            <FilterChip
+              active
+              tone="red"
+              onClick={() => {
+                setSelectedTradeCodes([]);
+                setMaxDistanceKm('');
+                setMinClientRating('');
+                clearFilters();
+              }}
+            >
+              Limpiar filtros
+            </FilterChip>
+          </div>
+        </form>
+
+        {status === 'loading' && <SolicitudListSkeleton />}
+
+        {status === 'error' && error !== null && (
+          <SolicitudListErrorState
+            error={error}
+            onRetry={retry}
+            isRetrying={isLoading}
+          />
+        )}
+
+        {status === 'success' && (
+          <>
+            {totalElements > 0 && (
+              <p className="mt-4 text-sm font-medium text-brand-muted">
+                {totalElements} solicitudes
+              </p>
+            )}
+
+            {totalElements === 0 ? (
+              <SolicitudZoneEmptyState />
+            ) : requests.length === 0 ? (
+              <SolicitudOutOfRangeState onGoToFirstPage={goToFirstPage} />
+            ) : (
+              <>
+                <ul
+                  aria-label="Solicitudes disponibles"
+                  className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
+                >
+                  {requests.map((solicitud) => (
+                    <li key={solicitud.id}>
+                      <ProfessionalSolicitudCard
+                        solicitud={solicitud}
+                        hasSentQuotation={sentRequestIds.has(solicitud.id)}
+                        onCancelQuotation={(item) => {
+                          setQuotationFeedback(null);
+                          setCancelError(null);
+                          setRequestToCancel(item);
+                        }}
+                        onQuote={
+                          sentRequestIds.has(solicitud.id)
+                            ? undefined
+                            : handleOpenQuotation
+                        }
+                      />
+                    </li>
+                  ))}
+                </ul>
+
+                {totalPages > 1 && (
+                  <SolicitudPagination
+                    page={page}
+                    totalPages={totalPages}
+                    hasNext={hasNext}
+                    disabled={isLoading}
+                    onPrevious={() => goToPage(page - 1)}
+                    onNext={() => goToPage(page + 1)}
+                  />
+                )}
+              </>
+            )}
+          </>
+        )}
+
+        {requestToCancel !== null && (
+          <CancelQuotationDialog
+            requestTitle={getSolicitudTitle(requestToCancel.title)}
+            isSubmitting={isCancelling}
+            apiError={cancelError}
+            onClose={closeCancelDialog}
+            onConfirm={() => void confirmCancel()}
+          />
+        )}
+
+        {quotingRequest !== null && (
+          <QuotationFormDialog
+            requestTitle={getSolicitudTitle(quotingRequest.title)}
+            isSubmitting={submitStatus === 'submitting'}
+            apiError={submitError?.message ?? null}
+            isRetryable={
+              submitError?.code === 'SERVER_ERROR' ||
+              submitError?.code === 'NETWORK_ERROR'
+            }
+            onCancel={() => {
+              resetQuotationSubmit();
+              quotingRequestRef.current = null;
+              setQuotingRequest(null);
+            }}
+            onSubmit={handleSubmitQuotation}
+          />
+        )}
+      </PageContainer>
     </DashboardLayout>
   );
 }

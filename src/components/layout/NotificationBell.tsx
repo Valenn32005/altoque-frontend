@@ -117,6 +117,7 @@ export function NotificationBell() {
           categoryCounts={categoryCounts}
           onMarkAllRead={markAllRead}
           onClickNotification={handleClickNotification}
+          role={user?.role}
           onNavigateToHistory={handleNavigateToHistory}
           onRetry={refresh}
           categories={categories}

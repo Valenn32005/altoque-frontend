@@ -13,6 +13,10 @@ export interface DistanceSliderProps {
   readonly disabled?: boolean;
   readonly onChange: (value: number) => void;
   readonly helperText?: string;
+  /** Texto del valor `0`; por defecto "Sin límite". */
+  readonly unlimitedLabel?: string;
+  /** Color de la barra: azul (profesional, por defecto) o verde (cliente). */
+  readonly tone?: 'blue' | 'green';
 }
 
 export function DistanceSlider({
@@ -25,8 +29,10 @@ export function DistanceSlider({
   disabled = false,
   onChange,
   helperText,
+  unlimitedLabel = 'Sin límite',
+  tone = 'blue',
 }: DistanceSliderProps) {
-  const valueLabel = value > 0 ? `${value} km` : 'Sin límite';
+  const valueLabel = value > 0 ? `${value} km` : unlimitedLabel;
 
   return (
     <div className="w-full">
@@ -36,7 +42,7 @@ export function DistanceSlider({
       >
         {label}
       </label>
-      <div className="mt-1 flex items-center gap-3">
+      <div className="mt-1">
         <input
           id={id}
           type="range"
@@ -51,15 +57,15 @@ export function DistanceSlider({
             const next = Number(event.target.value);
             onChange(Number.isFinite(next) ? next : 0);
           }}
-          className="h-2 w-full cursor-pointer appearance-none rounded-full bg-brand-line accent-brand-blue disabled:cursor-not-allowed disabled:opacity-50"
+          className={`block h-2 w-full cursor-pointer appearance-none rounded-full bg-brand-line ${tone === 'green' ? 'accent-brand-green' : 'accent-brand-blue'} disabled:cursor-not-allowed disabled:opacity-50`}
         />
-        <span
-          id={`${id}-value`}
-          className="min-w-14 text-right text-sm font-semibold tabular-nums text-brand-ink"
-        >
-          {valueLabel}
-        </span>
       </div>
+      <span
+        id={`${id}-value`}
+        className="mt-1 block text-sm font-semibold tabular-nums text-brand-ink"
+      >
+        {valueLabel}
+      </span>
       {helperText !== undefined && (
         <p className="mt-1 text-xs text-brand-muted">{helperText}</p>
       )}

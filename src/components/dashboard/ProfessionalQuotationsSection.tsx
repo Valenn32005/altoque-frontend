@@ -64,7 +64,7 @@ export function ProfessionalQuotationsSection() {
       )}
 
       {!isLoading && !error && quotations.length === 0 && (
-        <div className="py-6 text-center">
+        <div className="mx-auto max-w-[800px] py-2 text-center">
           <p className="text-sm text-brand-muted">
             Todavía no enviaste cotizaciones
           </p>
@@ -102,10 +102,10 @@ export function ProfessionalQuotationsSection() {
                 </span>
 
                 <VerCotizacionButton
+                  quotationId={quotation.id}
                   serviceRequestId={quotation.serviceRequest.id}
                   serviceRequestStatus={quotation.serviceRequest.status}
                   quotationStatus={quotation.status}
-                  workTitle={quotation.serviceRequest.title}
                   ariaLabel={`Ver cotización de ${quotation.serviceRequest.title}`}
                   className="inline-flex items-center justify-center rounded-full border border-brand-blue px-3.5 py-1.5 text-xs font-medium text-brand-blue transition hover:bg-brand-blue-tint"
                 >

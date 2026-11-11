@@ -1,7 +1,7 @@
 /**
  * Formulario modal para enviar una cotización (US-4B).
  *
- * Valida localmente monto, minutos y nota antes de despachar la petición. El
+ * Valida localmente monto, horas (se envían como minutos) y nota antes de despachar la petición. El
  * envío lo ejecuta el hook del padre; este componente solo comunica el error
  * del backend, el estado de carga y las acciones de cancelar/reintentar.
  */
@@ -59,23 +59,23 @@ function validateAmount(raw: string): string | undefined {
   return undefined;
 }
 
+/** Horas ingresadas (admite coma o punto, hasta 2 decimales). */
+function parseHours(raw: string): number {
+  return Number(raw.trim().replace(',', '.'));
+}
+
 function validateEstimatedMinutes(raw: string): string | undefined {
   const trimmed = raw.trim();
   if (trimmed.length === 0) {
     return 'El tiempo estimado es requerido';
   }
 
-  const parsed = Number(trimmed);
-  if (!Number.isFinite(parsed)) {
-    return 'El tiempo estimado debe ser un número entero de minutos';
+  if (!/^\d+([.,]\d{1,2})?$/.test(trimmed)) {
+    return 'El tiempo estimado debe ser un número de horas (ej. 2 o 1,5)';
   }
 
-  if (parsed <= 0) {
+  if (parseHours(trimmed) <= 0) {
     return 'El tiempo estimado debe ser mayor a cero';
-  }
-
-  if (!/^\d+$/.test(trimmed)) {
-    return 'El tiempo estimado debe ser un número entero de minutos';
   }
 
   return undefined;
@@ -155,7 +155,7 @@ export function QuotationFormDialog({
     const trimmedNote = note.trim();
     return {
       amount: Number(amount.trim()),
-      estimatedMinutes: Number(estimatedMinutes.trim()),
+      estimatedMinutes: Math.max(1, Math.round(parseHours(estimatedMinutes) * 60)),
       ...(trimmedNote.length > 0 ? { note: trimmedNote } : {}),
     };
   };
@@ -277,10 +277,10 @@ export function QuotationFormDialog({
 
           <Input
             id="quotation-estimated-minutes"
-            label="Tiempo estimado (minutos)"
-            placeholder="ej. 120"
+            label="Tiempo estimado (horas)"
+            placeholder="ej. 2 o 1,5"
             type="text"
-            inputMode="numeric"
+            inputMode="decimal"
             autoComplete="off"
             value={estimatedMinutes}
             error={errors.estimatedMinutes}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import {
   Calendar,
   Clock,
@@ -8,19 +8,18 @@ import {
   Navigation,
   X,
 } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 import { professionalSolicitudDetailPath } from '../../constants/routes';
+import { ACTIVE_WORK_PATH, isActiveWorkQuotation } from '../../utils/quotationWorkState';
 import { useProfessionalQuotationDetail } from '../../hooks/useProfessionalQuotationDetail';
 import { UserAvatar } from '../ui/UserAvatar';
-import { ActiveWorkDialog } from './ActiveWorkDialog';
 import { QuotationStatusBadge } from './QuotationStatusBadge';
-import { VerCotizacionButton } from './VerCotizacionButton';
 
 export interface ProfessionalQuotationDetailModalProps {
   readonly quotationId: number | null;
   /** Solicitud asociada, usada si el detalle deja de estar disponible. */
   readonly serviceRequestId?: number | null;
   /** Título del trabajo para el fallback de trabajo activo. */
-  readonly workTitle?: string | null;
   readonly onClose: () => void;
 }
 
@@ -50,14 +49,13 @@ function formatDate(isoDate: string): string {
 export function ProfessionalQuotationDetailModal({
   quotationId,
   serviceRequestId,
-  workTitle,
   onClose,
 }: ProfessionalQuotationDetailModalProps) {
   const { quotation, isLoading, error, errorCode, refetch } =
     useProfessionalQuotationDetail(quotationId);
   const modalRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const [isFallbackOpen, setIsFallbackOpen] = useState(false);
+  const navigate = useNavigate();
 
   const isActiveWorkError =
     (errorCode === 'NOT_FOUND' || errorCode === 'FORBIDDEN') &&
@@ -167,7 +165,10 @@ export function ProfessionalQuotationDetailModal({
                   </p>
                   <button
                     type="button"
-                    onClick={() => setIsFallbackOpen(true)}
+                    onClick={() => {
+                      onClose();
+                      navigate(ACTIVE_WORK_PATH);
+                    }}
                     className="mt-3 rounded-full bg-brand-blue px-4 py-1.5 text-xs font-bold text-white transition hover:bg-brand-blue-dark"
                   >
                     Ver estado del trabajo
@@ -299,17 +300,18 @@ export function ProfessionalQuotationDetailModal({
                       {quotation.serviceRequest.description}
                     </p>
                   </div>
-                  <VerCotizacionButton
-                    serviceRequestId={quotation.serviceRequest.id}
-                    serviceRequestStatus={quotation.serviceRequest.status}
-                    quotationStatus={quotation.status}
-                    workTitle={quotation.serviceRequest.title}
-                    to={professionalSolicitudDetailPath(quotation.serviceRequest.id)}
-                    className="inline-flex items-center gap-1 rounded-full bg-brand-blue px-3 py-1.5 text-xs font-bold text-white transition hover:bg-brand-blue-dark"
-                  >
-                    <span>Ver solicitud</span>
-                    <ExternalLink size={13} aria-hidden="true" />
-                  </VerCotizacionButton>
+                  {!isActiveWorkQuotation({
+                    quotationStatus: quotation.status,
+                    serviceRequestStatus: quotation.serviceRequest.status,
+                  }) && (
+                    <Link
+                      to={professionalSolicitudDetailPath(quotation.serviceRequest.id)}
+                      className="inline-flex items-center gap-1 rounded-full bg-brand-blue px-3 py-1.5 text-xs font-bold text-white transition hover:bg-brand-blue-dark"
+                    >
+                      <span>Ver solicitud</span>
+                      <ExternalLink size={13} aria-hidden="true" />
+                    </Link>
+                  )}
                 </div>
               </div>
 
@@ -336,15 +338,6 @@ export function ProfessionalQuotationDetailModal({
           </button>
         </div>
       </div>
-
-      {serviceRequestId != null && (
-        <ActiveWorkDialog
-          isOpen={isFallbackOpen}
-          serviceRequestId={serviceRequestId}
-          workTitle={workTitle}
-          onClose={() => setIsFallbackOpen(false)}
-        />
-      )}
     </div>
   );
 }

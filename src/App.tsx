@@ -12,17 +12,7 @@ import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
 import { DashboardLayout } from './components/layout/DashboardLayout';
 import { HomePage } from './pages/HomePage';
-import { DashboardPage } from './pages/DashboardPage';
-import { SearchPage } from './pages/SearchPage';
-import { ProfessionalQuotationsPage } from './pages/ProfessionalQuotationsPage';
-import { NotificationsPage } from './pages/NotificationsPage';
-import { ClientRegisterPage } from './pages/ClientRegisterPage';
-import { ProfessionalRegisterPage } from './pages/ProfessionalRegisterPage';
-import { RegisterPage } from './pages/RegisterPage';
-import { VerifyAccountPage } from './pages/VerifyAccountPage';
 import { LoginPage } from './pages/LoginPage';
-import { MyFavoritesPage } from './pages/MyFavoritesPage';
-import { TermsAndConditionsPage } from './pages/TermsAndConditionsPage';
 import { AuthProvider } from './context/AuthContext';
 import { ProtectedRoute } from './components/routing/ProtectedRoute';
 import { useAuth } from './hooks/useAuth';
@@ -42,8 +32,8 @@ import {
 } from './constants/routes';
 import { PageContainer } from './components/ui/PageContainer';
 
-// Code-splitting por módulo: admin, chat, solicitudes, perfil, pagos y portfolio
-// se descargan al visitarlos.
+// Code-splitting por módulo: solo la portada y el login viajan en el paquete inicial;
+// el resto de las pantallas se descargan al visitarlas.
 const ChatPage = lazy(() =>
   import('./pages/ChatPage').then((module) => ({ default: module.ChatPage }))
 );
@@ -116,6 +106,37 @@ const ProfessionalSettlementsPage = lazy(() =>
 );
 const MyPortfolioPage = lazy(() =>
   import('./pages/MyPortfolioPage').then((module) => ({ default: module.MyPortfolioPage })),
+);
+
+const DashboardPage = lazy(() =>
+  import('./pages/DashboardPage').then((module) => ({ default: module.DashboardPage })),
+);
+const SearchPage = lazy(() =>
+  import('./pages/SearchPage').then((module) => ({ default: module.SearchPage })),
+);
+const ProfessionalQuotationsPage = lazy(() =>
+  import('./pages/ProfessionalQuotationsPage').then((module) => ({ default: module.ProfessionalQuotationsPage })),
+);
+const NotificationsPage = lazy(() =>
+  import('./pages/NotificationsPage').then((module) => ({ default: module.NotificationsPage })),
+);
+const ClientRegisterPage = lazy(() =>
+  import('./pages/ClientRegisterPage').then((module) => ({ default: module.ClientRegisterPage })),
+);
+const ProfessionalRegisterPage = lazy(() =>
+  import('./pages/ProfessionalRegisterPage').then((module) => ({ default: module.ProfessionalRegisterPage })),
+);
+const RegisterPage = lazy(() =>
+  import('./pages/RegisterPage').then((module) => ({ default: module.RegisterPage })),
+);
+const VerifyAccountPage = lazy(() =>
+  import('./pages/VerifyAccountPage').then((module) => ({ default: module.VerifyAccountPage })),
+);
+const MyFavoritesPage = lazy(() =>
+  import('./pages/MyFavoritesPage').then((module) => ({ default: module.MyFavoritesPage })),
+);
+const TermsAndConditionsPage = lazy(() =>
+  import('./pages/TermsAndConditionsPage').then((module) => ({ default: module.TermsAndConditionsPage })),
 );
 
 function RouteFallback() {

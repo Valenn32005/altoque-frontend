@@ -44,7 +44,7 @@ export function DirectOffersSection() {
       )}
 
       {!isLoading && !error && offers.length === 0 && (
-        <p className="py-6 text-center text-sm text-brand-muted">
+        <p className="mx-auto max-w-[800px] py-2 text-center text-sm text-brand-muted">
           Todavía no recibiste ofertas de trabajo
         </p>
       )}

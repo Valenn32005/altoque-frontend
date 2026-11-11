@@ -246,6 +246,19 @@ describe('OnboardingWizard', () => {
     expect(screen.queryByLabelText(/Zona de cobertura/)).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('checkbox', { name: 'Electricidad' }));
+
+    // Elegir oficios despliega la declaración jurada, que es obligatoria para avanzar.
+    expect(screen.getByRole('heading', { name: 'Declaración jurada' })).toBeInTheDocument();
+    expect(screen.getByTestId('onboarding-declaration-text')).toHaveTextContent(
+      'Yo, Mariano Rodríguez, declaro bajo juramento',
+    );
+    await user.click(screen.getByRole('button', { name: /Continuar/i }));
+    expect(
+      screen.getByText('Debés aceptar la declaración jurada para los oficios elegidos.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Confirmá tus oficios' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('checkbox', { name: /Acepto la declaración jurada/i }));
     await user.click(screen.getByRole('button', { name: /Continuar/i }));
 
     // Paso nuevo: zona de cobertura con toggle (opcional para finalizar).
@@ -264,19 +277,73 @@ describe('OnboardingWizard', () => {
     // Sin activar la zona, el submit no lleva cobertura.
     await user.click(screen.getByRole('button', { name: /Continuar/i }));
     expect(screen.getByRole('heading', { name: 'Cuenta bancaria vinculada' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Finalizar onboarding/i }));
+    await user.click(screen.getByRole('button', { name: /^Finalizar$/i }));
 
     await waitFor(() => {
       expect(onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({
           fullName: 'Mariano Rodríguez',
           tradeCodes: ['electricidad'],
+          tradeDeclarationAccepted: true,
           photoFile: file,
           coverage: null,
         }),
       );
     });
     await waitFor(() => expect(onFinished).toHaveBeenCalledTimes(1));
+  });
+
+  it('al modificar los oficios ya declarados exige firmar la declaración; volver a la selección original no la pide', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <OnboardingWizard
+        role="PROFESSIONAL"
+        bankAccount={LINKED_BANK_ACCOUNT}
+        profile={{
+          fullName: 'Mariano Rodríguez',
+          phone: null,
+          photoUrl: '/uploads/foto-mariano.jpg',
+          visitCost: 15000,
+          tradeNames: ['Electricidad'],
+          tradeCodes: ['electricidad'],
+        }}
+        isLoadingProfile={false}
+        loadError={null}
+        onRetryProfile={vi.fn()}
+        tradesState={PROFESSIONAL_TRADES}
+        isSubmitting={false}
+        submitError={null}
+        onSubmit={vi.fn(async () => true)}
+        onFinished={vi.fn()}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: /Acepto y continuar/i }));
+    await user.click(screen.getByRole('button', { name: /Continuar/i }));
+    await user.click(screen.getByRole('button', { name: /Continuar/i }));
+
+    // Sin cambios no hay declaración.
+    expect(screen.queryByRole('heading', { name: 'Declaración jurada' })).not.toBeInTheDocument();
+
+    // Agregar un oficio la exige y bloquea el avance hasta aceptarla.
+    await user.click(screen.getByRole('checkbox', { name: 'Plomería' }));
+    expect(screen.getByRole('heading', { name: 'Declaración jurada' })).toBeInTheDocument();
+    expect(screen.getByTestId('onboarding-declaration-text')).toHaveTextContent('Electricidad, Plomería');
+    await user.click(screen.getByRole('button', { name: /Continuar/i }));
+    expect(screen.getByRole('heading', { name: 'Confirmá tus oficios' })).toBeInTheDocument();
+
+    // Cambiar la selección otra vez invalida la aceptación previa.
+    await user.click(screen.getByRole('checkbox', { name: /Acepto la declaración jurada/i }));
+    await user.click(screen.getByRole('checkbox', { name: 'Plomería' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Plomería' }));
+    expect(screen.getByRole('checkbox', { name: /Acepto la declaración jurada/i })).not.toBeChecked();
+
+    // Volver a los oficios originales deja de requerir la declaración.
+    await user.click(screen.getByRole('checkbox', { name: 'Plomería' }));
+    expect(screen.queryByRole('heading', { name: 'Declaración jurada' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Continuar/i }));
+    expect(screen.getByRole('heading', { name: 'Zona de cobertura' })).toBeInTheDocument();
   });
 
   it('precarga los oficios del registro y permite finalizar sin reseleccionarlos', async () => {
@@ -323,7 +390,7 @@ describe('OnboardingWizard', () => {
 
     await user.click(screen.getByRole('button', { name: /Continuar/i }));
     expect(screen.getByRole('heading', { name: 'Cuenta bancaria vinculada' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Finalizar onboarding/i }));
+    await user.click(screen.getByRole('button', { name: /^Finalizar$/i }));
 
     await waitFor(() => {
       expect(onSubmit).toHaveBeenCalledWith(
@@ -493,13 +560,13 @@ describe('OnboardingWizard - paso de cuenta bancaria (profesional)', () => {
     expect(screen.getByRole('heading', { name: '¿Dónde vas a recibir tus pagos?' })).toBeInTheDocument();
 
     // Con el formulario vacío no se finaliza.
-    await user.click(screen.getByRole('button', { name: /Finalizar onboarding/i }));
+    await user.click(screen.getByRole('button', { name: /^Finalizar$/i }));
     expect(onSubmit).not.toHaveBeenCalled();
 
     await user.type(screen.getByRole('textbox', { name: /^CBU/ }), '0170099220000067894512');
     await user.type(screen.getByLabelText(/Titular de la cuenta/), 'Mariano Rodriguez');
     await user.type(screen.getByLabelText(/CUIT del titular/), '20-24567845-3');
-    await user.click(screen.getByRole('button', { name: /Finalizar onboarding/i }));
+    await user.click(screen.getByRole('button', { name: /^Finalizar$/i }));
 
     await waitFor(() =>
       expect(onSubmit).toHaveBeenCalledWith(
@@ -644,7 +711,7 @@ describe('OnboardingWizard - paso de zona de cobertura (profesional)', () => {
 
     await user.click(screen.getByRole('button', { name: /Continuar/i }));
     expect(screen.getByRole('heading', { name: 'Cuenta bancaria vinculada' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Finalizar onboarding/i }));
+    await user.click(screen.getByRole('button', { name: /^Finalizar$/i }));
 
     await waitFor(() => {
       expect(onSubmit).toHaveBeenCalledWith(
@@ -670,7 +737,7 @@ describe('OnboardingWizard - paso de zona de cobertura (profesional)', () => {
 
     await user.click(screen.getByRole('button', { name: /Continuar/i }));
     expect(screen.getByRole('heading', { name: 'Cuenta bancaria vinculada' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Finalizar onboarding/i }));
+    await user.click(screen.getByRole('button', { name: /^Finalizar$/i }));
 
     await waitFor(() => {
       expect(onSubmit).toHaveBeenCalledWith(
@@ -699,7 +766,7 @@ describe('OnboardingWizard - paso de zona de cobertura (profesional)', () => {
 
     await user.click(screen.getByRole('button', { name: /Continuar/i }));
     expect(screen.getByRole('heading', { name: 'Cuenta bancaria vinculada' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Finalizar onboarding/i }));
+    await user.click(screen.getByRole('button', { name: /^Finalizar$/i }));
 
     await waitFor(() => {
       expect(onSubmit).toHaveBeenCalledWith(

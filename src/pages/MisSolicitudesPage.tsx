@@ -176,7 +176,7 @@ export function MisSolicitudesPage() {
                     </div>
                     <div
                       data-testid={`solicitud-actions-${request.id}`}
-                      className="flex flex-shrink-0 flex-wrap justify-end gap-2 sm:flex-col sm:items-end"
+                      className="grid flex-shrink-0 grid-cols-2 gap-2 sm:w-72 [&_a]:block [&_button]:w-full"
                     >
                       <Link
                         to={`/solicitudes/${request.id}`}

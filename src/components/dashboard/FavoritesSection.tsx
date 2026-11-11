@@ -68,7 +68,7 @@ export function FavoritesSection() {
       )}
 
       {!isLoading && !error && items.length === 0 && (
-        <div className="py-6 text-center">
+        <div className="mx-auto max-w-[800px] py-2 text-center">
           <p className="mb-3 text-sm text-brand-muted">
             Todavía no guardaste favoritos
           </p>

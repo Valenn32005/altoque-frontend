@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -58,6 +58,7 @@ function renderPage(path = '/solicitudes/2003/presupuestos') {
             path="/solicitudes/:id/presupuestos"
             element={<ClientQuotationsPage />}
           />
+          <Route path="/solicitudes/:id" element={<p>Detalle de la solicitud</p>} />
         </Routes>
       </AuthProvider>
     </MemoryRouter>,
@@ -187,7 +188,7 @@ describe('ClientQuotationsPage (US 19C, US 08)', () => {
     expect(mockedUseClientQuotations).toHaveBeenCalledWith(null);
   });
 
-  it('muestra el fallback de trabajo activo ante un 404 de una solicitud contratada', async () => {
+  it('redirige directo al detalle de la solicitud ante un 404 de un trabajo ya activo', () => {
     mockedUseClientQuotations.mockReturnValue(
       createHookResult({
         status: 'error',
@@ -205,14 +206,10 @@ describe('ClientQuotationsPage (US 19C, US 08)', () => {
 
     renderPage();
 
-    const dialog = screen.getByRole('dialog');
-    expect(
-      within(dialog).getByText('Este servicio ya está activo'),
-    ).toBeInTheDocument();
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
+    // Sin pantalla ni modal intermedios: se llega al detalle de la solicitud.
+    expect(screen.getByText('Detalle de la solicitud')).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByText('Este servicio ya está activo')).not.toBeInTheDocument();
   });
 
   it('mantiene el error con reintento cuando el 404 no corresponde a un trabajo activo', () => {

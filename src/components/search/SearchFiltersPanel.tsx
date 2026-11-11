@@ -1,6 +1,12 @@
-import { useState } from 'react';
-import { MapPin } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { DistanceSlider } from '../ui/DistanceSlider';
+import { FilterChip } from '../ui/FilterChip';
+import { FilterSelect } from '../ui/FilterSelect';
+import {
+  MAX_VISIT_COST_INTEGER_DIGITS,
+  parseMoneyAmount,
+  sanitizeMoneyInput,
+} from '../../utils/moneyAmount';
 import { useCurrentLocation } from '../../hooks/useCurrentLocation';
 import { useTradesCatalog } from '../../hooks/useTradesCatalog';
 import type {
@@ -25,6 +31,10 @@ export interface SearchFiltersPanelProps {
 }
 
 type CombinedSortOption = `${SearchSortBy}_${SearchSortOrder}`;
+
+function formatCostText(value: number | null | undefined): string {
+  return value === undefined || value === null ? '' : String(value).replace('.', ',');
+}
 
 export function SearchFiltersPanel({
   draftFilters,
@@ -65,27 +75,6 @@ export function SearchFiltersPanel({
     return coordinates;
   };
 
-  const handleToggleProximity = async () => {
-    if (isProximityActive) {
-      updateDraft('clientLatitude', undefined);
-      updateDraft('clientLongitude', undefined);
-      updateDraft('maxDistanceKm', undefined);
-      if (draftFilters.sortBy === 'distance') {
-        updateDraft('sortBy', 'rating');
-        updateDraft('sortOrder', 'desc');
-      }
-      return;
-    }
-
-    const coordinates = await ensureLocation();
-    if (!coordinates) {
-      return;
-    }
-    updateDraft('clientLatitude', coordinates.latitude);
-    updateDraft('clientLongitude', coordinates.longitude);
-    updateDraft('maxDistanceKm', draftFilters.maxDistanceKm ?? 10);
-  };
-
   const handleDistanceChange = async (value: number) => {
     if (!Number.isFinite(value) || value <= 0) {
       updateDraft('maxDistanceKm', undefined);
@@ -109,27 +98,40 @@ export function SearchFiltersPanel({
     onSearch?.();
   };
 
-  const handleMaxCostSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const raw = e.target.value;
-    if (raw === '') {
-      updateDraft('maxVisitCost', undefined);
-      return;
+  // El costo máximo se escribe: solo pasan dígitos y una coma decimal, con a lo sumo 8 enteros y
+  // 2 decimales, que es lo que admite un profesional como costo de visita.
+  const [maxCostText, setMaxCostText] = useState(() => formatCostText(draftFilters.maxVisitCost));
+
+  useEffect(() => {
+    if (parseMoneyAmount(maxCostText) !== (draftFilters.maxVisitCost ?? null)) {
+      setMaxCostText(formatCostText(draftFilters.maxVisitCost));
     }
-    const num = Number(raw);
-    updateDraft('maxVisitCost', isNaN(num) ? undefined : num);
+    // Solo reacciona al valor del borrador (por ejemplo, al limpiar los filtros).
+  }, [draftFilters.maxVisitCost]);
+
+  const handleMaxCostChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const text = sanitizeMoneyInput(e.target.value, MAX_VISIT_COST_INTEGER_DIGITS);
+    setMaxCostText(text);
+    updateDraft('maxVisitCost', parseMoneyAmount(text) ?? undefined);
   };
 
   const handleToggleDocumentPill = () => {
     updateDraft('hasDocument', !draftFilters.hasDocument ? true : undefined);
   };
 
-  const currentSortKey: CombinedSortOption = `${draftFilters.sortBy ?? 'rating'}_${
-    draftFilters.sortOrder ?? 'desc'
-  }`;
+  // Sin orden elegido el selector muestra "Ordenar por".
+  const currentSortKey: CombinedSortOption | '' =
+    draftFilters.sortBy !== undefined
+      ? `${draftFilters.sortBy}_${draftFilters.sortOrder ?? 'desc'}`
+      : '';
 
   const handleSortChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const val = e.target.value as CombinedSortOption;
+    const val = e.target.value as CombinedSortOption | '';
     switch (val) {
+      case '':
+        updateDraft('sortBy', undefined);
+        updateDraft('sortOrder', undefined);
+        break;
       case 'rating_desc':
         updateDraft('sortBy', 'rating');
         updateDraft('sortOrder', 'desc');
@@ -183,169 +185,125 @@ export function SearchFiltersPanel({
     >
       <form onSubmit={handleSubmit} noValidate>
         {/* Contenedor en fila horizontal para desktop y stack vertical en mobile */}
-        <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
+        <div className="flex flex-col gap-3 xl:flex-row xl:flex-nowrap xl:items-center xl:justify-between">
           {/* 1. Selector de Profesión */}
           <div className="w-full sm:w-auto">
-            <label htmlFor="search-trade-select" className="sr-only">
-              Categoría / Oficio
-            </label>
-            <div className="relative">
-              <select
-                id="search-trade-select"
-                value={draftFilters.tradeCode}
-                onChange={handleTradeChange}
-                aria-label="Categoría / Oficio"
-                disabled={tradesStatus === 'loading'}
-                className="w-full appearance-none rounded-lg border border-brand-line bg-white pl-3.5 pr-8 py-2 text-sm font-medium text-brand-ink focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue"
-              >
-                <option value="">Seleccioná una categoría</option>
-                {trades.map((trade) => (
-                  <option key={trade.code} value={trade.code}>
-                    {trade.name}
-                  </option>
-                ))}
-              </select>
-              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-brand-muted">
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </svg>
-              </div>
-            </div>
-          </div>
-
-          {/* 2. Búsqueda por cercanía (US 19B) */}
-          <div className="w-full sm:w-auto">
-            <button
-              type="button"
-              onClick={() => {
-                void handleToggleProximity();
-              }}
-              aria-pressed={isProximityActive}
-              aria-label="Buscar cerca de mí"
-              className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg border px-3.5 py-2 text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-brand-blue ${
-                isProximityActive
-                  ? 'border-brand-blue bg-brand-blue text-white'
-                  : 'border-brand-line bg-white text-brand-ink hover:bg-brand-ice'
-              }`}
+            <FilterSelect
+              id="search-trade-select"
+              label="Categoría / Oficio"
+              value={draftFilters.tradeCode}
+              onChange={handleTradeChange}
+              disabled={tradesStatus === 'loading'}
+              className="w-full sm:w-auto"
             >
-              <MapPin className="h-4 w-4" aria-hidden="true" />
-              Buscar cerca de mí
-            </button>
+              <option value="">Seleccioná una categoría</option>
+              {trades.map((trade) => (
+                <option key={trade.code} value={trade.code}>
+                  {trade.name}
+                </option>
+              ))}
+            </FilterSelect>
           </div>
 
-          {/* 2b. Radio máximo de proximidad (slider) */}
-          <div className="w-full sm:w-56">
+          {/* 2. Radio máximo de proximidad (slider): al moverlo se pide la ubicación (US 19B) */}
+          <div className="w-full sm:w-80 xl:w-52 xl:flex-shrink-0">
             <DistanceSlider
               id="search-distance-slider"
               label="Distancia máxima"
               value={draftFilters.maxDistanceKm ?? 0}
               min={0}
-              max={200}
+              max={100}
               step={5}
               onChange={(value) => {
                 void handleDistanceChange(value);
               }}
-              helperText="0 km = sin límite"
+              unlimitedLabel="Sin límite de distancia"
+              tone="green"
             />
           </div>
 
-          {/* 3. Selector de Costo de visita */}
+          {/* 3. Costo de visita máximo: se escribe el importe, hasta el tope que puede fijar un profesional */}
           <div className="w-full sm:w-auto">
-            <label htmlFor="search-visit-cost-select" className="sr-only">
-              Costo de visita
+            <label htmlFor="search-visit-cost-input" className="sr-only">
+              Costo de visita máximo
             </label>
             <div className="relative">
-              <select
-                id="search-visit-cost-select"
-                value={draftFilters.maxVisitCost ?? ''}
-                onChange={handleMaxCostSelect}
-                className="w-full appearance-none rounded-lg border border-brand-line bg-white pl-3.5 pr-8 py-2 text-sm font-medium text-brand-ink focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue"
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-brand-muted"
               >
-                <option value="">Costo de visita</option>
-                <option value="1000">Hasta $1.000</option>
-                <option value="3000">Hasta $3.000</option>
-                <option value="5000">Hasta $5.000</option>
-                <option value="10000">Hasta $10.000</option>
-              </select>
-              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-brand-muted">
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </svg>
-              </div>
+                $
+              </span>
+              <input
+                id="search-visit-cost-input"
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
+                placeholder="Costo máx. de visita"
+                value={maxCostText}
+                onChange={handleMaxCostChange}
+                aria-invalid={errors.maxVisitCost ? true : undefined}
+                aria-describedby={errors.maxVisitCost ? 'search-visit-cost-error' : undefined}
+                className="w-full rounded-full border border-brand-line bg-white py-1.5 pl-7 pr-3.5 text-xs font-semibold text-brand-ink transition placeholder:font-medium placeholder:text-brand-muted hover:bg-brand-ice focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-1 sm:w-52 xl:w-44"
+              />
             </div>
           </div>
 
           {/* 4. Pill "Con documentación" (toggle interactivo) */}
           <div>
-            <button
-              type="button"
+            <FilterChip
               onClick={handleToggleDocumentPill}
-              className={`inline-flex items-center rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-blue focus:ring-offset-1 ${
-                draftFilters.hasDocument
-                  ? 'bg-brand-green text-white'
-                  : 'border border-brand-line bg-white text-brand-ink hover:bg-brand-ice'
-              }`}
+              active={Boolean(draftFilters.hasDocument)}
+              tone="green"
             >
               Con documentación
-            </button>
+            </FilterChip>
           </div>
 
           {/* 5. Pill "Perfil verificado" (deshabilitado según Figma) */}
           <div>
-            <button
-              type="button"
-              disabled
-              aria-disabled="true"
-              className="cursor-not-allowed inline-flex items-center rounded-full border border-brand-line bg-brand-ice px-3.5 py-1.5 text-xs font-semibold text-brand-muted opacity-50"
-            >
+            <FilterChip disabled aria-disabled="true" active={false} tone="green">
               Perfil verificado
-            </button>
+            </FilterChip>
           </div>
 
           {/* 6. Selector de Ordenar por */}
           <div className="w-full sm:w-auto">
-            <label htmlFor="search-sort-select" className="sr-only">
-              Ordenar por
-            </label>
-            <div className="relative">
-              <select
-                id="search-sort-select"
-                value={currentSortKey}
-                onChange={handleSortChange}
-                aria-label="Ordenar por"
-                className="w-full appearance-none rounded-lg border border-brand-line bg-white pl-3.5 pr-8 py-2 text-sm font-medium text-brand-ink focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue"
-              >
-                <option value="" disabled>
-                  Ordenar por
-                </option>
-                <option value="rating_desc">Mayor calificación</option>
-                <option value="visitCost_asc">Menor costo</option>
-                <option value="visitCost_desc">Mayor costo</option>
-                <option value="distance_asc">Más cercanos</option>
-              </select>
-              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-brand-muted">
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </svg>
-              </div>
-            </div>
+            <FilterSelect
+              id="search-sort-select"
+              label="Ordenar por"
+              value={currentSortKey}
+              onChange={handleSortChange}
+              className="w-full sm:w-auto"
+            >
+              <option value="">Ordenar por</option>
+              <option value="rating_desc">Mayor calificación</option>
+              <option value="visitCost_asc">Menor costo</option>
+              <option value="visitCost_desc">Mayor costo</option>
+              <option value="distance_asc">Más cercanos</option>
+            </FilterSelect>
           </div>
 
-          {/* 7. Botón Limpiar filtros */}
-          <div className="lg:ml-auto">
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="text-xs font-medium text-brand-muted hover:text-brand-ink transition-colors hover:underline focus:outline-none focus-visible:underline focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 rounded"
-            >
-              Limpiar filtros
-            </button>
-          </div>
+        </div>
+
+        {/* Botones Aplicar y Limpiar filtros: en su propio renglón, centrados y uno al lado del otro */}
+        <div className="mt-4 flex items-center justify-center gap-3">
+          <FilterChip type="submit" active tone="green" disabled={isApplyDisabled}>
+            Aplicar filtros
+          </FilterChip>
+          <FilterChip onClick={resetFilters} active tone="red">
+            Limpiar filtros
+          </FilterChip>
         </div>
 
         {/* Mensaje de error de rango si aplica */}
         {errors.minVisitCost && (
           <p className="mt-2 text-xs font-medium text-brand-red">{errors.minVisitCost}</p>
+        )}
+        {errors.maxVisitCost && (
+          <p id="search-visit-cost-error" role="alert" className="mt-2 text-xs font-medium text-brand-red">
+            {errors.maxVisitCost}
+          </p>
         )}
         {errors.maxDistanceKm && (
           <p role="alert" className="mt-2 text-xs font-medium text-brand-red">
@@ -413,26 +371,6 @@ export function SearchFiltersPanel({
             Perfil verificado
             <span>Próximamente</span>
           </label>
-
-          <label>
-            <input
-              type="checkbox"
-              checked={isProximityActive}
-              onChange={() => {
-                void handleToggleProximity();
-              }}
-              aria-label="Cercanía a mi ubicación"
-            />
-            Cercanía a mi ubicación
-          </label>
-
-          <button
-            type="submit"
-            disabled={isApplyDisabled}
-            className="disabled:opacity-50"
-          >
-            Aplicar filtros
-          </button>
         </div>
       </form>
     </aside>

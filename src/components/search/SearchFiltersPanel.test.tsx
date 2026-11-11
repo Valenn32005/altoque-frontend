@@ -105,7 +105,7 @@ describe('SearchFiltersPanel', () => {
     ).toBeInTheDocument();
   });
 
-  it('los controles de verificado y cercanía reflejan la disponibilidad de US 19B', () => {
+  it('el filtro de verificado sigue deshabilitado y ya no hay botón de cercanía', () => {
     render(
       <SearchFiltersPanel
         draftFilters={defaultDraft}
@@ -122,14 +122,32 @@ describe('SearchFiltersPanel', () => {
     expect(verifiedCheckbox).toBeDisabled();
     expect(screen.getByText('Próximamente')).toBeInTheDocument();
 
-    const proximityCheckbox = screen.getByRole('checkbox', {
-      name: /Cercanía a mi ubicación/i,
-    });
-    expect(proximityCheckbox).toBeEnabled();
     expect(
-      screen.getByRole('button', { name: /Buscar cerca de mí/i }),
-    ).toBeInTheDocument();
-    expect(screen.queryByText('Cercanía no disponible aún')).not.toBeInTheDocument();
+      screen.queryByRole('button', { name: /Buscar cerca de mí/i }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: /Cercanía a mi ubicación/i })).toBeNull();
+  });
+
+  it('el costo máximo se escribe y no admite más del tope de $1.000.000', async () => {
+    const updateDraft = vi.fn();
+    render(
+      <SearchFiltersPanel
+        draftFilters={defaultDraft}
+        errors={{}}
+        isValid={true}
+        updateDraft={updateDraft}
+        applyFilters={vi.fn()}
+        resetFilters={vi.fn()}
+        setTradeCode={vi.fn()}
+      />,
+    );
+
+    const input = screen.getByLabelText('Costo de visita máximo');
+    await userEvent.type(input, '1000000');
+    expect(updateDraft).toHaveBeenLastCalledWith('maxVisitCost', 1000000);
+
+    await userEvent.type(input, '9');
+    expect(input).toHaveValue('1000000');
   });
 
   it('al seleccionar un radio solicita la ubicación y actualiza las coordenadas', async () => {

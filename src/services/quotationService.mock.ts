@@ -530,6 +530,36 @@ export const quotationMockService: IQuotationMockService = {
     return { ...found };
   },
 
+  async cancelMyQuotation(id: number): Promise<ProfessionalQuotationDetail> {
+    validateRequestId(id);
+
+    const scenario = getQuotationMockScenario();
+    if (scenario === 'network-error') {
+      throwNetworkError();
+    }
+    if (scenario === 'server-error') {
+      throwServerError();
+    }
+    if (scenario === 'expired-session') {
+      throwExpiredSession();
+    }
+
+    const index = myMockQuotations.findIndex((q) => q.id === id);
+    if (index === -1) {
+      throwNotFound();
+    }
+    if (myMockQuotations[index].status !== 'SENT') {
+      throw new QuotationApiError(
+        'Solo se pueden cancelar las cotizaciones que están en estado Enviada.',
+        'NOT_QUOTABLE',
+        409
+      );
+    }
+
+    myMockQuotations[index] = { ...myMockQuotations[index], status: 'CANCELLED' };
+    return { ...myMockQuotations[index] };
+  },
+
   async getMyQuotationForRequest(
     requestId: number
   ): Promise<ProfessionalQuotationPreview | null> {

@@ -19,6 +19,7 @@ vi.mock('../services/quotationService', async (importOriginal) => {
       ...actual.quotationService,
       getRecentClientQuotations: vi.fn(),
       listMyQuotations: vi.fn(),
+      getMyQuotationDetail: vi.fn(),
     },
   };
 });
@@ -45,10 +46,29 @@ vi.mock('../services/favoritesService', async (importOriginal) => {
   };
 });
 
+// El panel de resumen lateral consulta pagos, billetera y liquidaciones: se mockean vacíos
+// para que estos tests solo dependan de los datos que cada caso define.
+vi.mock('../services/paymentService', () => ({
+  paymentService: {
+    listClientPayments: vi.fn().mockResolvedValue({ content: [], page: 0, size: 10, totalElements: 0, totalPages: 0 }),
+  },
+}));
+
+vi.mock('../services/walletService', () => ({
+  walletService: { getWallet: vi.fn().mockResolvedValue({ balance: 0, currency: 'ARS' }) },
+}));
+
+vi.mock('../services/settlementService', () => ({
+  settlementService: {
+    listSettlements: vi.fn().mockResolvedValue({ content: [], page: 0, size: 10, totalElements: 0, totalPages: 0 }),
+  },
+}));
+
 const mockGetRecentClientQuotations = vi.mocked(
   quotationService.getRecentClientQuotations,
 );
 const mockListMyQuotations = vi.mocked(quotationService.listMyQuotations);
+const mockGetMyQuotationDetail = vi.mocked(quotationService.getMyQuotationDetail);
 const mockGetFavorites = vi.mocked(favoritesService.getFavorites);
 const mockListMySolicitudes = vi.mocked(solicitudService.listMy);
 
@@ -509,7 +529,7 @@ describe('DashboardPage', () => {
     expect(allQuotesLink).toHaveClass('text-brand-blue');
   });
 
-  it('muestra un modal en lugar de navegar al ver una cotización aceptada', async () => {
+  it('abre directo el detalle de la cotización al ver una cotización aceptada', async () => {
     const user = userEvent.setup();
     localStorage.setItem(
       SESSION_STORAGE_KEY,
@@ -551,25 +571,47 @@ describe('DashboardPage', () => {
       hasNext: false,
     });
 
+    mockGetMyQuotationDetail.mockResolvedValue({
+      id: 45,
+      amount: 32000,
+      estimatedMinutes: 90,
+      note: 'Llevo los repuestos.',
+      distanceKm: 2,
+      status: 'ACCEPTED',
+      createdAt: '2026-11-04T10:00:00Z',
+      updatedAt: '2026-11-04T10:00:00Z',
+      serviceRequest: {
+        id: 88,
+        title: 'Reparación de filtración de gas',
+        description: 'Pérdida en la cocina',
+        status: 'HIRED',
+        serviceLocation: 'Palermo, CABA',
+        serviceAddressNormalized: null,
+        createdAt: '2026-11-01T10:00:00Z',
+      },
+      client: {
+        id: 301,
+        fullName: 'Ana Martínez',
+        email: 'ana@altoque.com',
+        locationZone: 'Palermo',
+      },
+    });
+
     renderDashboard();
 
     const quoteButton = await screen.findByRole('button', {
       name: 'Ver cotización de Reparación de filtración de gas',
     });
-    expect(
-      screen.queryByRole('link', {
-        name: 'Ver cotización de Reparación de filtración de gas',
-      }),
-    ).not.toBeInTheDocument();
-
     await user.click(quoteButton);
 
-    expect(screen.getByText('Este servicio ya está activo')).toBeInTheDocument();
+    // Un solo clic: el detalle de la cotización, sin cartel ni diálogo intermedios.
+    const dialog = await screen.findByRole('dialog');
+    expect(await within(dialog).findByText('Detalle de Cotización #45')).toBeInTheDocument();
+    expect(within(dialog).getAllByText('Reparación de filtración de gas').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Este servicio ya está activo')).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
-    expect(
-      screen.queryByText('Este servicio ya está activo'),
-    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Cerrar detalle' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('permite reintentar si falla la carga de cotizaciones recientes sin romper favoritos', async () => {

@@ -25,12 +25,17 @@ export interface ProfessionalSolicitudCardProps {
    * (status SENT), el botón de cotizar se reemplaza por un badge estático.
    */
   readonly hasSentQuotation?: boolean;
+  /** Cancela la cotización enviada; si falta, no se muestra el botón. */
+  readonly onCancelQuotation?: (
+    solicitud: ProfessionalServiceRequestSummary
+  ) => void;
 }
 
 export function ProfessionalSolicitudCard({
   solicitud,
   onQuote,
   hasSentQuotation = false,
+  onCancelQuotation,
 }: ProfessionalSolicitudCardProps) {
   const title = getSolicitudTitle(solicitud.title);
 
@@ -96,13 +101,25 @@ export function ProfessionalSolicitudCard({
           Ver detalle
         </Link>
         {hasSentQuotation ? (
-          <span
-            data-testid="quotation-sent-badge"
-            className="inline-flex items-center gap-1 rounded-full border border-brand-green/30 bg-brand-green-tint px-4 py-2 text-sm font-bold text-brand-green-dark"
-          >
-            <span aria-hidden="true">✓</span>
-            Cotización enviada
-          </span>
+          <>
+            <span
+              data-testid="quotation-sent-badge"
+              className="inline-flex items-center gap-1 rounded-full border border-brand-green/30 bg-brand-green-tint px-4 py-2 text-sm font-bold text-brand-green-dark"
+            >
+              <span aria-hidden="true">✓</span>
+              Cotización enviada
+            </span>
+            {onCancelQuotation !== undefined && (
+              <button
+                type="button"
+                onClick={() => onCancelQuotation(solicitud)}
+                aria-label={`Cancelar cotización de ${title}`}
+                className="inline-flex items-center justify-center rounded-full border border-rose-300 px-4 py-2 text-sm font-bold text-rose-600 transition-colors hover:bg-rose-50"
+              >
+                Cancelar cotización
+              </button>
+            )}
+          </>
         ) : (
           onQuote !== undefined && (
             <button

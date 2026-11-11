@@ -39,8 +39,12 @@ import type {
   OnboardingTradesState,
 } from '../../types/onboarding';
 import { validateFullName, validatePhone } from '../../utils/profileValidation';
-import { isValidMoneyAmount } from '../../utils/moneyAmount';
-import { validateTrades } from '../../utils/professionalRegistration';
+import { isValidMoneyAmount, MAX_VISIT_COST } from '../../utils/moneyAmount';
+import {
+  buildDeclarationText,
+  getSelectedTrades,
+  validateTrades,
+} from '../../utils/professionalRegistration';
 import {
   CLOSE_ANIMATION_MS,
   getInitials,
@@ -94,6 +98,7 @@ export function OnboardingWizard({
   const [visitCost, setVisitCost] = useState('');
   const [selectedTradeCodes, setSelectedTradeCodes] = useState<string[]>([]);
   const [isTradeSelectionDirty, setIsTradeSelectionDirty] = useState(false);
+  const [tradeDeclarationAccepted, setTradeDeclarationAccepted] = useState(false);
   // Paso 5 (profesionales): zona de cobertura con toggle y slider de radio.
   const [coverageEnabled, setCoverageEnabled] = useState(false);
   const [coverageLatitude, setCoverageLatitude] = useState<number | null>(null);
@@ -110,6 +115,8 @@ export function OnboardingWizard({
   const closeTimerRef = useRef<number | null>(null);
   const initializedProfileRef = useRef<string | null>(null);
   const tradesInitializedRef = useRef(false);
+  // Oficios declarados (con su declaración jurada) al abrir el asistente.
+  const initialTradeCodesRef = useRef<readonly string[]>([]);
 
   const isProfessional = role === 'PROFESSIONAL';
   const theme = ROLE_THEMES[role] ?? (isProfessional ? ROLE_THEMES.PROFESSIONAL : ROLE_THEMES.CLIENT);
@@ -118,6 +125,16 @@ export function OnboardingWizard({
   const hasExistingTrades = Boolean(
     isProfessional && profile && ((profile.tradeCodes?.length ?? 0) > 0 || profile.tradeNames.length > 0)
   );
+
+  // Hay que firmar la declaración jurada cuando los oficios a guardar difieren de los ya
+  // declarados (o cuando todavía no había ninguno). Volver a la selección original no la exige.
+  const initialTradeCodes = initialTradeCodesRef.current;
+  const tradeSelectionChanged =
+    isProfessional &&
+    isTradeSelectionDirty &&
+    (!hasExistingTrades ||
+      selectedTradeCodes.length !== initialTradeCodes.length ||
+      selectedTradeCodes.some((code) => !initialTradeCodes.includes(code)));
 
   const profileKey = profile ? [profile.fullName, profile.phone ?? '', profile.tradeNames.join('|')].join('~') : null;
 
@@ -151,6 +168,7 @@ export function OnboardingWizard({
             .filter((code): code is string => Boolean(code));
 
     setSelectedTradeCodes(codes);
+    initialTradeCodesRef.current = codes;
     tradesInitializedRef.current = true;
   }, [profile, tradesState.status, tradesState.trades]);
 
@@ -268,6 +286,8 @@ export function OnboardingWizard({
         nextErrors.visitCost = 'El costo de visita es obligatorio.';
       } else if (isProfessional && !isValidMoneyAmount(Number(visitCost))) {
         nextErrors.visitCost = 'Ingresá un costo de visita mayor a cero y con hasta dos decimales.';
+      } else if (isProfessional && Number(visitCost) > MAX_VISIT_COST) {
+        nextErrors.visitCost = 'El costo de visita no puede superar $1.000.000.';
       }
     }
 
@@ -285,6 +305,8 @@ export function OnboardingWizard({
         const tradeError = validateTrades(selectedTradeCodes);
         if (tradeError) {
           nextErrors.trades = tradeError;
+        } else if (tradeSelectionChanged && !tradeDeclarationAccepted) {
+          nextErrors.trades = 'Debés aceptar la declaración jurada para los oficios elegidos.';
         }
       }
     }
@@ -303,6 +325,8 @@ export function OnboardingWizard({
     role,
     selectedTradeCodes,
     step,
+    tradeSelectionChanged,
+    tradeDeclarationAccepted,
   ]);
 
   const closeWithAnimation = useCallback(() => {
@@ -338,7 +362,8 @@ export function OnboardingWizard({
         visitCost: isProfessional && visitCost.trim() !== '' ? Number(visitCost) : null,
         photoFile,
         // `null` indica que los oficios ya registrados no se modificaron.
-        tradeCodes: isTradeSelectionDirty ? selectedTradeCodes : null,
+        tradeCodes: tradeSelectionChanged ? selectedTradeCodes : null,
+        tradeDeclarationAccepted: tradeSelectionChanged && tradeDeclarationAccepted,
         // La cobertura se persiste vía PATCH del perfil solo si el profesional
         // activó la zona y capturó su ubicación en el paso 5.
         coverage: hasCoverageCoordinates
@@ -372,7 +397,8 @@ export function OnboardingWizard({
         phone: phone.trim(),
         visitCost: visitCost.trim() ? Number(visitCost) : null,
         photoFile,
-        tradeCodes: isTradeSelectionDirty ? selectedTradeCodes : null,
+        tradeCodes: tradeSelectionChanged ? selectedTradeCodes : null,
+        tradeDeclarationAccepted: tradeSelectionChanged && tradeDeclarationAccepted,
         coverage: hasCoverageCoordinates
           ? {
               latitude: coverageLatitude!,
@@ -429,7 +455,7 @@ export function OnboardingWizard({
         <BankAccountForm
           isSubmitting={busy}
           serverFieldErrors={bankAccountFieldErrors}
-          submitLabel="Finalizar onboarding"
+          submitLabel="Finalizar"
           onSubmit={(request) => void handleBankAccountSubmit(request)}
         />
       </div>
@@ -459,6 +485,8 @@ export function OnboardingWizard({
 
   const toggleTrade = (code: string) => {
     setIsTradeSelectionDirty(true);
+    // La declaración se firma sobre los oficios definitivos: al cambiarlos hay que aceptarla de nuevo.
+    setTradeDeclarationAccepted(false);
     clearError('trades');
     setSelectedTradeCodes((current) => {
       if (current.includes(code)) {
@@ -601,6 +629,7 @@ export function OnboardingWizard({
             label="Costo de visita"
             type="number"
             min="0.01"
+            max={MAX_VISIT_COST}
             step="0.01"
             required
             value={visitCost}
@@ -810,6 +839,38 @@ export function OnboardingWizard({
             })}
           </div>
         )}
+        {tradeSelectionChanged && selectedTradeCodes.length > 0 && (
+          <section
+            aria-labelledby="onboarding-declaration-title"
+            className="mt-4 rounded-2xl border border-brand-line bg-brand-ice p-4"
+          >
+            <h3 id="onboarding-declaration-title" className="text-sm font-bold text-brand-ink">
+              Declaración jurada
+            </h3>
+            <p className="mt-1 text-xs leading-5 text-brand-muted">
+              Cambiaste tus oficios: para guardarlos tenés que firmar la declaración sobre los oficios definitivos.
+            </p>
+            <p
+              data-testid="onboarding-declaration-text"
+              className="mt-3 rounded-xl border border-brand-line bg-white p-3 text-sm leading-6 text-brand-ink"
+            >
+              {buildDeclarationText(fullName, getSelectedTrades([...tradesState.trades], selectedTradeCodes))}
+            </p>
+            <label className="mt-3 flex cursor-pointer items-start gap-2.5 text-sm text-brand-ink">
+              <input
+                type="checkbox"
+                checked={tradeDeclarationAccepted}
+                disabled={busy}
+                onChange={(event) => {
+                  setTradeDeclarationAccepted(event.target.checked);
+                  clearError('trades');
+                }}
+                className="mt-0.5 h-4 w-4 flex-shrink-0"
+              />
+              <span>Acepto la declaración jurada para los oficios elegidos.</span>
+            </label>
+          </section>
+        )}
         {errors.trades && (
           <p role="alert" className="mt-2 text-xs font-medium text-brand-red">
             {errors.trades}
@@ -938,9 +999,7 @@ export function OnboardingWizard({
     step === 1
       ? 'Acepto y continuar'
       : isFinalStep
-        ? isProfessional
-          ? 'Finalizar onboarding'
-          : 'Finalizar'
+        ? 'Finalizar'
         : 'Continuar';
 
   return (

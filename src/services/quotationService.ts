@@ -88,6 +88,12 @@ export interface IQuotationService {
   getMyQuotationDetail(id: number): Promise<ProfessionalQuotationDetail>;
 
   /**
+   * Cancela una cotización propia en estado SENT. Devuelve el detalle ya cancelado.
+   * @throws QuotationApiError (409 si ya no está en estado Enviada)
+   */
+  cancelMyQuotation(id: number): Promise<ProfessionalQuotationDetail>;
+
+  /**
    * Anti-duplicado (US-4B): busca una cotización propia en estado SENT para la
    * solicitud indicada. Devuelve null si no existe todavía.
    * @param requestId entero positivo
@@ -413,6 +419,28 @@ export const quotationRealService: IQuotationService = {
     try {
       const response = await apiClient.get<unknown>(
         `${PROFESSIONAL_QUOTATIONS_BASE_PATH}/${id}`
+      );
+
+      if (!isProfessionalQuotationDetail(response.data)) {
+        throw new QuotationApiError(
+          QUOTATION_ERROR_MESSAGES.UNKNOWN,
+          'UNKNOWN',
+          response.status
+        );
+      }
+
+      return response.data;
+    } catch (error: unknown) {
+      throw mapError(error);
+    }
+  },
+
+  async cancelMyQuotation(id: number): Promise<ProfessionalQuotationDetail> {
+    assertValidRequestId(id);
+
+    try {
+      const response = await apiClient.post<unknown>(
+        `${PROFESSIONAL_QUOTATIONS_BASE_PATH}/${id}/cancel`
       );
 
       if (!isProfessionalQuotationDetail(response.data)) {

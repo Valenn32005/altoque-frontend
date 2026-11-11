@@ -444,6 +444,51 @@ describe('quotationRealService (US 4B)', () => {
     });
   });
 
+  describe('cancelMyQuotation', () => {
+    const cancelledResponse = {
+      id: 101,
+      amount: 15000,
+      estimatedMinutes: 120,
+      note: null,
+      distanceKm: 2.5,
+      status: 'CANCELLED',
+      createdAt: '2026-10-31T12:00:00Z',
+      updatedAt: '2026-10-31T12:30:00Z',
+      serviceRequest: {
+        id: 45,
+        title: 'Reparación cocina',
+        description: 'Detalle de la cocina',
+        status: 'IN_QUOTATION',
+        serviceLocation: 'Palermo, CABA',
+        serviceAddressNormalized: null,
+        createdAt: '2026-10-31T10:00:00Z',
+      },
+      client: {
+        id: 12,
+        fullName: 'Juan Pérez',
+        email: 'juan@example.com',
+        phone: null,
+        profilePhotoUrl: null,
+        locationZone: null,
+      },
+    };
+
+    it('cancela la cotización con POST /quotations/:id/cancel y devuelve el detalle', async () => {
+      mockedPost.mockResolvedValueOnce({ status: 200, data: cancelledResponse });
+
+      const result = await quotationRealService.cancelMyQuotation(101);
+
+      expect(mockedPost).toHaveBeenCalledWith(`${PROFESSIONAL_QUOTATIONS_BASE_PATH}/101/cancel`);
+      expect(result.status).toBe('CANCELLED');
+    });
+
+    it('falla con VALIDATION_ERROR si el id no es entero positivo', async () => {
+      await expect(quotationRealService.cancelMyQuotation(0)).rejects.toMatchObject({
+        code: 'VALIDATION_ERROR',
+      });
+    });
+  });
+
   describe('getMyQuotationForRequest (anti-duplicado US-4B)', () => {
     function pagedSentQuotations(
       content: readonly unknown[],

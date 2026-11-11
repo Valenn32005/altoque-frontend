@@ -15,24 +15,24 @@ function SearchSkeleton() {
     <div
       role="status"
       aria-label="Cargando resultados de búsqueda"
-      className="space-y-4"
+      className="grid grid-cols-[repeat(auto-fill,minmax(340px,1fr))] gap-5"
     >
       {[1, 2, 3].map((index) => (
         <div
           key={index}
-          className="flex flex-col justify-between rounded-card border border-brand-line bg-white p-5 shadow-sm animate-pulse sm:flex-row sm:items-center sm:gap-6"
+          className="animate-pulse space-y-4 rounded-xl border border-brand-line bg-white p-5 shadow-sm"
         >
-          <div className="flex items-start gap-4 sm:flex-1">
-            <div className="h-16 w-16 rounded-full bg-brand-line" />
+          <div className="flex items-start gap-4">
+            <div className="h-14 w-14 rounded-full bg-brand-line" />
             <div className="flex-1 space-y-2.5">
               <div className="h-5 w-40 rounded bg-brand-line" />
               <div className="h-4 w-28 rounded bg-brand-line" />
               <div className="h-3 w-20 rounded bg-brand-line" />
             </div>
           </div>
-          <div className="mt-4 flex items-center justify-between sm:mt-0 sm:flex-col sm:items-end">
-            <div className="h-4 w-16 rounded bg-brand-line" />
-            <div className="h-6 w-24 rounded bg-brand-line sm:mt-2" />
+          <div className="flex items-center justify-between border-t border-brand-line pt-3">
+            <div className="h-6 w-24 rounded bg-brand-line" />
+            <div className="h-8 w-24 rounded-full bg-brand-line" />
           </div>
         </div>
       ))}
@@ -97,7 +97,7 @@ export function SearchResultsList({
         <p className="text-sm font-semibold text-brand-muted">{resultsCounterText}</p>
       </div>
 
-      <div className="space-y-3">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(340px,1fr))] gap-5">
         {professionals.map((prof) => (
           <ProfessionalSearchCard key={prof.id} professional={prof} />
         ))}

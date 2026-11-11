@@ -122,7 +122,7 @@ describe('MisSolicitudesPage (US 17)', () => {
     expect(card).toHaveClass('mx-auto');
   });
 
-  it('mantiene las acciones a la derecha aunque el contenido sea largo', async () => {
+  it('mantiene las acciones en una cuadrícula de 2x2 aunque el contenido sea largo', async () => {
     mockedListMy.mockResolvedValueOnce([
       solicitudOf({
         id: 9,
@@ -137,8 +137,9 @@ describe('MisSolicitudesPage (US 17)', () => {
 
     const actions = await screen.findByTestId('solicitud-actions-9');
     expect(actions.className).toContain('flex-shrink-0');
-    expect(actions.className).toContain('justify-end');
-    expect(actions.className).toContain('sm:items-end');
+    // Los cuatro botones se acomodan en una cuadrícula de 2 x 2.
+    expect(actions.className).toContain('grid');
+    expect(actions.className).toContain('grid-cols-2');
 
     // El contenido ocupa el espacio disponible y puede truncarse sin empujar
     // las acciones fuera de la tarjeta.

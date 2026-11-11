@@ -15,6 +15,7 @@ interface NotificationPopoverProps {
   onNavigateToHistory: () => void;
   onRetry: () => void;
   categories?: readonly CategoryTabConfig[];
+  role?: string;
 }
 
 export function NotificationPopover({
@@ -29,6 +30,7 @@ export function NotificationPopover({
   onNavigateToHistory,
   onRetry,
   categories,
+  role,
 }: NotificationPopoverProps) {
   return (
     <div
@@ -94,6 +96,7 @@ export function NotificationPopover({
               key={notification.id}
               notification={notification}
               onClick={onClickNotification}
+              role={role}
             />
           ))}
       </div>

@@ -8,7 +8,6 @@ const fundedWallet: WalletResponse = { balance: 75000, currency: 'ARS' };
 
 function renderWallet(overrides: Partial<React.ComponentProps<typeof WalletCheckout>> = {}) {
   const onPay = vi.fn();
-  const onBack = vi.fn();
   const onTopUp = vi.fn().mockResolvedValue(fundedWallet);
   const utils = render(
     <WalletCheckout
@@ -25,12 +24,11 @@ function renderWallet(overrides: Partial<React.ComponentProps<typeof WalletCheck
       isSubmitting={false}
       submitLabel="Pagar con billetera virtual"
       onPay={onPay}
-      onBack={onBack}
       onTopUp={onTopUp}
       {...overrides}
     />,
   );
-  return { onPay, onBack, onTopUp, ...utils };
+  return { onPay, onTopUp, ...utils };
 }
 
 describe('WalletCheckout', () => {
@@ -66,7 +64,7 @@ describe('WalletCheckout', () => {
         walletStatus="error" walletError="No pudimos cargar tu saldo." onRetryWallet={onRetryWallet}
         isTopUpLoading={false} topUpError={null}
         onCloseTopUpError={vi.fn()} isSubmitting={false} submitLabel="Pagar con billetera virtual"
-        onPay={vi.fn()} onBack={vi.fn()} onTopUp={vi.fn()}
+        onPay={vi.fn()} onTopUp={vi.fn()}
       />,
     );
     expect(screen.getByRole('alert')).toHaveTextContent('No pudimos cargar tu saldo.');
@@ -93,7 +91,7 @@ describe('WalletCheckout', () => {
         customerName="Cliente Prueba" customerEmail="cliente@altoque.com" amount={45000}
         wallet={fundedWallet} walletStatus="success" walletError={null} onRetryWallet={vi.fn()}
         isTopUpLoading topUpError={null} onCloseTopUpError={vi.fn()} isSubmitting={false}
-        submitLabel="Pagar con billetera virtual" onPay={vi.fn()} onBack={vi.fn()} onTopUp={onTopUp}
+        submitLabel="Pagar con billetera virtual" onPay={vi.fn()} onTopUp={onTopUp}
       />,
     );
     expect(screen.getByRole('button', { name: 'Cargando...' })).toBeDisabled();
@@ -181,18 +179,19 @@ describe('WalletCheckout', () => {
         customerName="Cliente" customerEmail={null} amount={45000} wallet={null} walletStatus="loading"
         walletError={null} onRetryWallet={vi.fn()} isTopUpLoading={false}
         topUpError={null} onCloseTopUpError={vi.fn()} isSubmitting={false}
-        submitLabel="Pagar con billetera virtual" onPay={vi.fn()} onBack={vi.fn()} onTopUp={vi.fn()}
+        submitLabel="Pagar con billetera virtual" onPay={vi.fn()} onTopUp={vi.fn()}
       />,
     );
     expect(screen.getByRole('button', { name: 'Pagar con billetera virtual' })).toBeDisabled();
   });
 
-  it('paga y vuelve a los medios de pago', async () => {
-    const { onPay, onBack } = renderWallet();
+  it('paga y no ofrece un botón redundante para volver a los medios de pago', async () => {
+    const { onPay } = renderWallet();
     await userEvent.click(screen.getByRole('button', { name: 'Pagar con billetera virtual' }));
-    await userEvent.click(screen.getByRole('button', { name: '← Volver a los medios de pago' }));
     expect(onPay).toHaveBeenCalledTimes(1);
-    expect(onBack).toHaveBeenCalledTimes(1);
+    expect(
+      screen.queryByRole('button', { name: /Volver a los medios de pago/ }),
+    ).not.toBeInTheDocument();
   });
 
   it('no usa clases azules', () => {

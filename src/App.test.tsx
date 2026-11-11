@@ -705,8 +705,8 @@ describe('App', () => {
       await screen.findByRole('heading', { name: 'Trabajos activos' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByPlaceholderText('Buscar profesionales por oficio'),
-    ).toBeInTheDocument();
+      screen.queryByPlaceholderText('Buscar por oficio o nombre del profesional'),
+    ).not.toBeInTheDocument();
     expect(screen.queryByText('¿Qué necesitás arreglar?')).not.toBeInTheDocument();
   });
 
@@ -784,7 +784,7 @@ describe('App', () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: '← Volver al listado' }),
-    ).toHaveAttribute('href', '/solicitudes');
+    ).toHaveAttribute('href', '/mis-cotizaciones');
   });
 
   it('permite el acceso de un cliente a /solicitudes/:id y muestra su detalle', async () => {

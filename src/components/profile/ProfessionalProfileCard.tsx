@@ -94,7 +94,7 @@ export function ProfessionalProfileCard({
   const initials = getInitials(profile.fullName);
 
   return (
-    <article className="mx-auto max-w-6xl space-y-6">
+    <article className="space-y-6">
       {onBack && (
         <div className="border-b border-gray-100 pb-4">
           <button

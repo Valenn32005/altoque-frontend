@@ -1,15 +1,13 @@
 /**
- * Línea de tiempo del ciclo de los fondos de un pago (US 13): retenido, servicio realizado,
- * ventana de liberación y acreditado. Las fechas las informa el backend. Pantalla de cliente.
+ * Línea de tiempo de un pago para el cliente (US 13): pago realizado, servicio realizado y,
+ * si corresponde, reembolso. No expone el circuito interno de los fondos. Las fechas las
+ * informa el backend. Pantalla de cliente.
  */
 import type { ClientPaymentDetail } from '../../types/payment';
 import { formatDateTime } from '../../utils/paymentFormat';
 
 export interface ClientPaymentTimelineProps {
-  readonly payment: Pick<
-    ClientPaymentDetail,
-    'status' | 'retainedAt' | 'serviceCompletedAt' | 'releaseDueAt' | 'creditedAt'
-  >;
+  readonly payment: Pick<ClientPaymentDetail, 'status' | 'retainedAt' | 'serviceCompletedAt'>;
 }
 
 interface TimelineStep {
@@ -21,14 +19,11 @@ interface TimelineStep {
 }
 
 function buildSteps(payment: ClientPaymentTimelineProps['payment']): readonly TimelineStep[] {
-  const refunded = payment.status === 'REFUNDED';
-  const credited = payment.status === 'CREDITED';
-
-  return [
+  const steps: TimelineStep[] = [
     {
-      key: 'retained',
-      label: 'Retenido',
-      detail: 'Los fondos quedaron en custodia de AlToque al contratar.',
+      key: 'paid',
+      label: 'Pago realizado',
+      detail: 'Tu pago se registró al contratar el servicio.',
       date: payment.retainedAt,
       done: true,
     },
@@ -39,29 +34,19 @@ function buildSteps(payment: ClientPaymentTimelineProps['payment']): readonly Ti
       date: payment.serviceCompletedAt,
       done: payment.serviceCompletedAt !== null,
     },
-    {
-      key: 'window',
-      label: 'Ventana de liberación',
-      detail: 'Plazo de 48 horas para revisar la conformidad del trabajo.',
-      date: payment.releaseDueAt,
-      done: credited || refunded || payment.status === 'PENDING_RELEASE',
-    },
-    refunded
-      ? {
-          key: 'final',
-          label: 'Reembolsado',
-          detail: 'Los fondos fueron devueltos al cliente.',
-          date: null,
-          done: true,
-        }
-      : {
-          key: 'final',
-          label: 'Acreditado',
-          detail: 'Los fondos fueron transferidos al profesional.',
-          date: payment.creditedAt,
-          done: credited,
-        },
   ];
+
+  if (payment.status === 'REFUNDED') {
+    steps.push({
+      key: 'refunded',
+      label: 'Reembolsado',
+      detail: 'Te devolvimos el importe del pago.',
+      date: null,
+      done: true,
+    });
+  }
+
+  return steps;
 }
 
 export function ClientPaymentTimeline({ payment }: ClientPaymentTimelineProps) {

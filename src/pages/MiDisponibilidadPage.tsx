@@ -1,6 +1,7 @@
 import { AlertCircle, CheckCircle2, X } from 'lucide-react';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { useProfessionalAvailability } from '../hooks/useProfessionalAvailability';
+import { PageContainer } from '../components/ui/PageContainer';
 
 export function MiDisponibilidadPage() {
   const {
@@ -20,11 +21,8 @@ export function MiDisponibilidadPage() {
   };
 
   return (
-    <DashboardLayout
-      searchPlaceholder="Buscar solicitudes por oficio"
-      variant="professional"
-    >
-      <div className="mx-auto max-w-4xl space-y-6">
+    <DashboardLayout variant="professional">
+      <PageContainer className="space-y-6">
         {/* Encabezado de página */}
         <div>
           <h1 className="font-heading text-2xl font-bold text-slate-900 sm:text-3xl">
@@ -196,7 +194,7 @@ export function MiDisponibilidadPage() {
             </li>
           </ul>
         </section>
-      </div>
+      </PageContainer>
     </DashboardLayout>
   );
 }

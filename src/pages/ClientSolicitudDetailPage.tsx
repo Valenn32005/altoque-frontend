@@ -8,6 +8,7 @@ import { SolicitudPaymentCard } from '../components/solicitudes/SolicitudPayment
 import { InitiateClaimDialog } from '../components/solicitudes/InitiateClaimDialog';
 import { useClientSolicitudDetail } from '../hooks/useClientSolicitudDetail';
 import { useAuth } from '../hooks/useAuth';
+import { PageContainer } from '../components/ui/PageContainer';
 
 function getInitials(name: string): string {
   return name
@@ -61,7 +62,7 @@ export function ClientSolicitudDetailPage() {
 
   return (
     <DashboardLayout>
-      <div className="mx-auto max-w-6xl space-y-6">
+      <PageContainer className="space-y-6">
         {/* Miga de pan */}
         <nav aria-label="Miga de pan" className="text-xs text-slate-500">
           <Link to="/solicitudes" className="hover:underline">
@@ -219,7 +220,7 @@ export function ClientSolicitudDetailPage() {
           onClose={handleCloseClaimModal}
           onSubmit={handleSubmitClaim}
         />
-      </div>
+      </PageContainer>
     </DashboardLayout>
   );
 }

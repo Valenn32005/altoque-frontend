@@ -34,7 +34,6 @@ export interface WalletCheckoutProps {
   readonly submitLabel: string;
   readonly submitDisabled?: boolean;
   readonly onPay: () => void;
-  readonly onBack: () => void;
 }
 
 export function WalletCheckout(props: WalletCheckoutProps) {
@@ -211,15 +210,6 @@ export function WalletCheckout(props: WalletCheckoutProps) {
       >
         {props.submitLabel}
       </Button>
-
-      <button
-        type="button"
-        onClick={props.onBack}
-        disabled={props.isSubmitting}
-        className="text-sm font-semibold text-brand-green-dark hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-green disabled:opacity-50"
-      >
-        ← Volver a los medios de pago
-      </button>
 
       <p className="text-xs text-slate-600">
         Simulación de billetera virtual. El saldo se actualiza solo en este entorno de pruebas.

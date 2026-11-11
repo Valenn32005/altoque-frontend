@@ -175,12 +175,11 @@ describe('ClientCheckoutPage — página de pago (US 13)', () => {
       expect(screen.getByText('Total a pagar ahora')).toBeInTheDocument();
     });
 
-    it('muestra la leyenda de retención, las cotizaciones restantes que pasarán a Rechazadas y el chat', () => {
+    it('muestra las cotizaciones restantes que pasarán a Rechazadas y el chat, sin hablar de retención de fondos', () => {
       renderPage();
 
-      expect(screen.getByTestId('checkout-retention-notice')).toHaveTextContent(
-        /fondos quedan retenidos por AlToque hasta que se realice el servicio/i,
-      );
+      expect(screen.queryByTestId('checkout-retention-notice')).not.toBeInTheDocument();
+      expect(screen.getByTestId('client-checkout-page')).not.toHaveTextContent(/retenid/i);
       const rejected = screen.getByTestId('checkout-rejected-notice');
       expect(rejected).toHaveTextContent('(2)');
       expect(rejected).toHaveTextContent('Rechazadas');
@@ -542,11 +541,16 @@ describe('ClientCheckoutPage — página de pago (US 13)', () => {
       expect(await screen.findByTestId('list-receipt')).toHaveTextContent('AT-2026-000042');
     });
 
-    it('"← Volver a los medios de pago" regresa al formulario de tarjeta', async () => {
+    it('con la billetera elegida el selector sigue visible y permite volver a la tarjeta', async () => {
       renderPage();
 
       await userEvent.click(screen.getByRole('radio', { name: /Billetera virtual/ }));
-      await userEvent.click(screen.getByRole('button', { name: '← Volver a los medios de pago' }));
+      expect(screen.getByRole('radiogroup', { name: 'Medio de pago' })).toBeInTheDocument();
+      expect(screen.getByRole('radio', { name: /Billetera virtual/ })).toBeChecked();
+      expect(
+        screen.queryByRole('button', { name: /Volver a los medios de pago/ }),
+      ).not.toBeInTheDocument();
+      await userEvent.click(screen.getByRole('radio', { name: /Tarjeta de crédito\/débito/ }));
 
       expect(screen.getByLabelText('Número de tarjeta')).toBeInTheDocument();
       expect(screen.getByRole('radio', { name: /Tarjeta de crédito\/débito/ })).toBeChecked();
@@ -648,7 +652,7 @@ describe('ClientCheckoutPage — página de pago (US 13)', () => {
 
       await user.type(screen.getByLabelText('Número de tarjeta'), FAKE_NUMBER);
       await user.click(screen.getByRole('radio', { name: /Billetera virtual/ }));
-      await user.click(screen.getByRole('button', { name: '← Volver a los medios de pago' }));
+      await user.click(screen.getByRole('radio', { name: /Tarjeta de crédito\/débito/ }));
 
       expect(screen.getByLabelText('Número de tarjeta')).toHaveValue('');
     });

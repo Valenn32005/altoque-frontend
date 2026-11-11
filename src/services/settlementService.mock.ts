@@ -5,6 +5,7 @@ import type { ISettlementService, SettlementListParams } from './settlementServi
 import {
   SETTLEMENT_ERROR_MESSAGES,
   SettlementApiError,
+  type DirectChargeResult,
   type PagedProfessionalSettlementsResponse,
   type ProfessionalSettlementItem,
 } from '../types/settlement';
@@ -24,6 +25,8 @@ export const INITIAL_MOCK_SETTLEMENTS: readonly ProfessionalSettlementItem[] = [
     commissionRate: 0.1,
     commissionAmount: 1850,
     netAmount: 16650,
+    directChargeAmount: null,
+    totalCollectedAmount: 16650,
     status: 'PENDING_TRANSFER',
     destinationAccountType: null,
     destinationAccountIdentifier: null,
@@ -40,6 +43,8 @@ export const INITIAL_MOCK_SETTLEMENTS: readonly ProfessionalSettlementItem[] = [
     commissionRate: 0.1,
     commissionAmount: 1500,
     netAmount: 13500,
+    directChargeAmount: null,
+    totalCollectedAmount: 13500,
     status: 'TRANSFERRED',
     destinationAccountType: 'CBU',
     destinationAccountIdentifier: '0170099220000067894512',
@@ -75,6 +80,26 @@ class SettlementMockServiceImpl implements ISettlementMockService {
       size,
       totalElements: ordered.length,
       totalPages: Math.ceil(ordered.length / size),
+    };
+  }
+
+  async registerDirectCharge(serviceRequestId: number, amount: number): Promise<DirectChargeResult> {
+    const index = this.settlements.findIndex((item) => item.serviceRequestId === serviceRequestId);
+    if (index < 0) {
+      throw new SettlementApiError(SETTLEMENT_ERROR_MESSAGES.RESOURCE_NOT_FOUND, 'RESOURCE_NOT_FOUND', 404);
+    }
+    if (!Number.isFinite(amount) || amount < 0) {
+      throw new SettlementApiError(SETTLEMENT_ERROR_MESSAGES.INVALID_AMOUNT, 'INVALID_AMOUNT', 400);
+    }
+    const current = this.settlements[index];
+    const totalCollectedAmount = Math.round((current.netAmount + amount) * 100) / 100;
+    this.settlements[index] = { ...current, directChargeAmount: amount, totalCollectedAmount };
+    return {
+      serviceRequestId,
+      directChargeAmount: amount,
+      platformNetAmount: current.netAmount,
+      totalCollectedAmount,
+      updatedAt: new Date().toISOString(),
     };
   }
 }

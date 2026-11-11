@@ -92,7 +92,7 @@ export function DeleteAccountSection() {
   return (
     <section
       aria-labelledby="delete-account-section-title"
-      className="mx-auto max-w-2xl rounded-xl border border-red-200 bg-white p-6 shadow-sm sm:p-8"
+      className="rounded-xl border border-red-200 bg-white p-6 shadow-sm sm:p-8"
     >
       <div className="flex items-start gap-3">
         <span

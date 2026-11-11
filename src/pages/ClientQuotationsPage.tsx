@@ -24,6 +24,7 @@ import type { QuotationSummary } from '../types/quotation';
 import { parseSolicitudRouteId } from '../utils/solicitudFormat';
 import { CHAT_PATH, clientCheckoutPath, clientPaymentDetailPath } from '../constants/routes';
 import { MIS_SOLICITUDES_PATH } from './MisSolicitudesPage';
+import { PageContainer } from '../components/ui/PageContainer';
 
 /** La contratación solo se permite con la solicitud aún activa. */
 const HIRABLE_STATUSES = new Set(['OPEN', 'IN_QUOTATION']);
@@ -131,7 +132,20 @@ export function ClientQuotationsPage() {
 
   return (
     <DashboardLayout>
-      <div className="mx-auto max-w-4xl space-y-6">
+      <PageContainer className="space-y-6">
+        {/* Volver: a todo el ancho, en el costado izquierdo y por encima del cartel de contratación */}
+        <div>
+          <Link
+            to={MIS_SOLICITUDES_PATH}
+            className="inline-flex items-center gap-1 text-sm font-semibold text-brand-green-dark hover:underline"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Mis solicitudes
+          </Link>
+        </div>
+
+        {/* El resto de la pantalla va en el ancho de lectura, centrado. */}
+        <PageContainer variant="reading" className="space-y-6">
         {/* Banner de éxito al contratar y pagar */}
         {hiredPayment !== null && (
           <div
@@ -140,7 +154,7 @@ export function ClientQuotationsPage() {
             className="rounded-mark border border-green-200 bg-green-50 p-4"
           >
             <p className="text-sm font-semibold text-green-800">
-              ¡Contratación confirmada! El pago quedó retenido, la cotización quedó aceptada y las
+              ¡Contratación confirmada! El pago se realizó, la cotización quedó aceptada y las
               demás pasaron a rechazadas.
             </p>
             <p className="mt-1 text-sm text-green-800">
@@ -171,16 +185,6 @@ export function ClientQuotationsPage() {
 
         {/* Vista principal: Listado de cotizaciones y cabecera (8.0 / 8.3) */}
         <>
-            <div>
-              <Link
-                to={MIS_SOLICITUDES_PATH}
-                className="inline-flex items-center gap-1 text-sm font-semibold text-brand-blue hover:underline"
-              >
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                Mis solicitudes
-              </Link>
-            </div>
-
             {consolidatedSolicitud !== null && (
               <SolicitudSummaryHeader
                 solicitud={consolidatedSolicitud}
@@ -211,7 +215,7 @@ export function ClientQuotationsPage() {
                   <button
                     type="button"
                     onClick={() => setIsActiveFallbackOpen(true)}
-                    className="mt-3 font-semibold text-brand-blue hover:underline"
+                    className="mt-3 font-semibold text-brand-green-dark hover:underline"
                   >
                     Ver estado del trabajo
                   </button>
@@ -225,7 +229,7 @@ export function ClientQuotationsPage() {
                   <button
                     type="button"
                     onClick={reload}
-                    className="ml-3 font-semibold text-blue-700 hover:underline"
+                    className="ml-3 font-semibold text-brand-green-dark hover:underline"
                   >
                     Reintentar
                   </button>
@@ -320,7 +324,8 @@ export function ClientQuotationsPage() {
             onClose={() => setIsActiveFallbackOpen(false)}
           />
         )}
-      </div>
+        </PageContainer>
+      </PageContainer>
     </DashboardLayout>
   );
 }

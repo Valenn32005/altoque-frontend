@@ -67,23 +67,25 @@ describe('SolicitudPaymentCard (US 13)', () => {
 
     expect(screen.getByRole('status', { name: 'Cargando el estado del pago' })).toBeInTheDocument();
     expect(await screen.findByTestId('solicitud-payment-receipt')).toHaveTextContent('AT-2026-000001');
-    expect(screen.getByTestId('payment-status-badge')).toHaveTextContent('Pendiente de liberación');
+    expect(screen.getByTestId('payment-status-badge')).toHaveTextContent('Pagado');
     expect(screen.getByTestId('solicitud-payment-link')).toHaveAttribute('href', '/mis-pagos/101');
     expect(mockedDetail).toHaveBeenCalledWith(101);
   });
 
-  it('PENDING_RELEASE muestra la cuenta regresiva tomada de releaseDueAt', async () => {
+  it('PENDING_RELEASE no muestra la cuenta regresiva ni el plazo de liberación', async () => {
     mockedDetail.mockResolvedValueOnce(detail());
     renderCard(101);
 
-    expect(await screen.findByTestId('release-window-remaining')).toHaveTextContent('Quedan 36 horas');
+    expect(await screen.findByTestId('solicitud-payment-receipt')).toBeInTheDocument();
+    expect(screen.queryByTestId('release-window-remaining')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('release-window-notice')).not.toBeInTheDocument();
   });
 
-  it('un pago RETAINED o CREDITED no muestra la ventana', async () => {
+  it('un pago CREDITED se muestra como pagado, sin hablar de acreditación', async () => {
     mockedDetail.mockResolvedValueOnce(detail({ status: 'CREDITED', creditedAt: '2026-11-11T13:15:00Z' }));
     renderCard(101);
 
-    expect(await screen.findByTestId('payment-status-badge')).toHaveTextContent('Acreditado');
+    expect(await screen.findByTestId('payment-status-badge')).toHaveTextContent('Pagado');
     expect(screen.queryByTestId('release-window-notice')).not.toBeInTheDocument();
   });
 

@@ -17,16 +17,17 @@ import type {
   CreateCredentialRequest,
   Credential,
 } from '../types/professional';
+import { PageContainer } from '../components/ui/PageContainer';
 
 function EditClientProfileView() {
   const navigate = useNavigate();
   return (
-    <div className="mx-auto max-w-2xl space-y-8">
+    <PageContainer variant="reading" className="space-y-8">
       <ClientProfileEditForm onCancel={() => navigate('/mi-perfil')} />
 
       {/* Baja de cuenta al final de la página */}
       <DeleteAccountSection />
-    </div>
+    </PageContainer>
   );
 }
 
@@ -94,7 +95,7 @@ function EditProfessionalProfileView() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8">
+    <PageContainer variant="reading" className="space-y-8">
       {/* Formulario principal de edición técnica */}
       <ProfessionalProfileEditForm
         hook={proHook}
@@ -173,7 +174,7 @@ function EditProfessionalProfileView() {
 
       {/* Baja de cuenta al final de la página */}
       <DeleteAccountSection />
-    </div>
+    </PageContainer>
   );
 }
 

@@ -4,6 +4,8 @@ import {
   isPagedProfessionalSettlements,
   SETTLEMENT_ERROR_MESSAGES,
   SettlementApiError,
+  isDirectChargeResult,
+  type DirectChargeResult,
   type PagedProfessionalSettlementsResponse,
   type SettlementErrorCode,
 } from '../types/settlement';
@@ -25,6 +27,13 @@ export interface ISettlementService {
    * @throws SettlementApiError
    */
   listSettlements(params?: SettlementListParams): Promise<PagedProfessionalSettlementsResponse>;
+
+  /**
+   * Registra (o corrige) el monto que el profesional cobró por fuera de la plataforma por un trabajo
+   * finalizado. El backend devuelve el neto de la plataforma y la suma total cobrada: no se calculan acá.
+   * @throws SettlementApiError
+   */
+  registerDirectCharge(serviceRequestId: number, amount: number): Promise<DirectChargeResult>;
 }
 
 const KNOWN_CODES: ReadonlySet<string> = new Set<SettlementErrorCode>(
@@ -35,6 +44,8 @@ function codeFromStatus(statusCode: number | undefined): SettlementErrorCode {
   switch (statusCode) {
     case 400:
       return 'VALIDATION_ERROR';
+    case 404:
+      return 'RESOURCE_NOT_FOUND';
     case 401:
       return 'UNAUTHORIZED';
     case 403:
@@ -84,6 +95,30 @@ export const settlementRealService: ISettlementService = {
       return response.data;
     } catch (error: unknown) {
       throw await mapError(error);
+    }
+  },
+
+  async registerDirectCharge(serviceRequestId, amount) {
+    try {
+      const response = await apiClient.put<unknown>(
+        `/api/v1/professionals/me/service-requests/${serviceRequestId}/direct-charge`,
+        { amount },
+      );
+      if (!isDirectChargeResult(response.data)) {
+        throw new SettlementApiError(SETTLEMENT_ERROR_MESSAGES.UNKNOWN, 'UNKNOWN');
+      }
+      return response.data;
+    } catch (error: unknown) {
+      const mapped = await mapError(error);
+      // Un 400 acá es de validación del monto (la paginación no interviene).
+      if (mapped.code === 'VALIDATION_ERROR') {
+        throw new SettlementApiError(
+          SETTLEMENT_ERROR_MESSAGES.INVALID_AMOUNT,
+          'INVALID_AMOUNT',
+          mapped.statusCode,
+        );
+      }
+      throw mapped;
     }
   },
 };

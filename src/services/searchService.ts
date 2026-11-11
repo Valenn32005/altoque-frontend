@@ -28,6 +28,10 @@ function cleanQueryParams(
     params.tradeCode = filters.tradeCode.trim();
   }
 
+  if (filters.q !== undefined && filters.q !== null && filters.q.trim().length > 0) {
+    params.q = filters.q.trim();
+  }
+
   if (filters.minVisitCost !== undefined && filters.minVisitCost !== null) {
     params.minVisitCost = filters.minVisitCost;
   }

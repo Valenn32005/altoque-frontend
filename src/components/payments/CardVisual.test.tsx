@@ -33,7 +33,11 @@ describe('CardVisual', () => {
 
     expect(root.className).toContain('from-brand-green');
     expect(root.className).toContain('to-brand-green-dark');
-    expect(root.className).toMatch(/min-h-\[150px\]/);
+    // Proporciones de una tarjeta real (85,6 × 54 mm), con ancho acotado y centrada.
+    expect(root.className).toContain('aspect-[85.6/54]');
+    expect(root.className).toContain('max-w-[380px]');
+    expect(root.className).toContain('mx-auto');
+    expect(root.className).not.toMatch(/min-h-/);
     expect(container.innerHTML).not.toMatch(/blue|teal|cyan|navy/);
   });
 

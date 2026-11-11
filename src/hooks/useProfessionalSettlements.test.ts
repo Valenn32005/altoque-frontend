@@ -39,6 +39,8 @@ function item(overrides: Partial<ProfessionalSettlementItem> = {}): Professional
     commissionRate: 0.1,
     commissionAmount: 1500,
     netAmount: 13500,
+    directChargeAmount: null,
+    totalCollectedAmount: 13500,
     status: 'TRANSFERRED',
     destinationAccountType: 'CBU',
     destinationAccountIdentifier: '0170099220000067894512',

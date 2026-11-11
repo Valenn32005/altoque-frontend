@@ -7,12 +7,14 @@ import { Link } from 'react-router-dom';
 import { Landmark, RefreshCw } from 'lucide-react';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { PagePagination } from '../components/payments/PagePagination';
+import { DirectChargeSection } from '../components/settlements/DirectChargeSection';
 import { SettlementStatusBadge } from '../components/settlements/SettlementStatusBadge';
 import { Alert } from '../components/ui/Alert';
 import { Button } from '../components/ui/Button';
 import { PROFESSIONAL_BANK_ACCOUNT_PATH } from '../constants/routes';
 import { useProfessionalSettlements } from '../hooks/useProfessionalSettlements';
 import { formatCurrency, formatDateTime, formatPercent } from '../utils/paymentFormat';
+import { PageContainer } from '../components/ui/PageContainer';
 
 function LoadingState() {
   return (
@@ -44,7 +46,7 @@ export function ProfessionalSettlementsPage() {
 
   return (
     <DashboardLayout variant="professional">
-      <div className="mx-auto max-w-4xl space-y-6">
+      <PageContainer className="space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="font-heading text-2xl font-bold text-brand-ink">Mis liquidaciones</h1>
@@ -61,6 +63,8 @@ export function ProfessionalSettlementsPage() {
           </Link>
         </div>
 
+        {/* La cabecera ocupa todo el ancho; el aviso y las liquidaciones van en el ancho de lectura, centrados. */}
+        <PageContainer variant="reading" className="space-y-6">
         {hasPendingTransfer && (
           <div role="status" data-testid="pending-transfer-banner">
             <Alert
@@ -107,8 +111,8 @@ export function ProfessionalSettlementsPage() {
             <ul aria-label="Listado de liquidaciones" className="space-y-3">
               {data.content.map((item) => (
                 <li
-                  key={item.id}
-                  data-testid={`settlement-item-${item.id}`}
+                  key={item.id ?? `payment-${item.paymentId}`}
+                  data-testid={`settlement-item-${item.id ?? `payment-${item.paymentId}`}`}
                   className="rounded-card border border-brand-line bg-white p-5 shadow-sm"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -117,7 +121,10 @@ export function ProfessionalSettlementsPage() {
                     </h2>
                     <SettlementStatusBadge status={item.status} />
                   </div>
-                  <p className="mt-1 text-xs text-slate-500">Generada el {formatDateTime(item.createdAt)}</p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    {item.status === 'PENDING' ? 'Pagado por el cliente el' : 'Generada el'}{' '}
+                    {formatDateTime(item.createdAt)}
+                  </p>
 
                   <dl className="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
                     <div>
@@ -160,6 +167,14 @@ export function ProfessionalSettlementsPage() {
                         </p>
                       )}
                     </div>
+                  ) : item.status === 'PENDING' ? (
+                    <div
+                      data-testid="settlement-awaiting-release-info"
+                      className="mt-4 rounded-mark border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"
+                    >
+                      El cliente ya pagó este trabajo. El cobro queda pendiente hasta que se libere el pago y se
+                      genere tu liquidación.
+                    </div>
                   ) : (
                     <div
                       data-testid="settlement-pending-info"
@@ -171,6 +186,14 @@ export function ProfessionalSettlementsPage() {
                       </Link>
                     </div>
                   )}
+
+                  <DirectChargeSection
+                    serviceRequestId={item.serviceRequestId}
+                    netAmount={item.netAmount}
+                    directChargeAmount={item.directChargeAmount ?? null}
+                    totalCollectedAmount={item.totalCollectedAmount ?? item.netAmount}
+                    onSaved={reload}
+                  />
                 </li>
               ))}
             </ul>
@@ -184,7 +207,8 @@ export function ProfessionalSettlementsPage() {
             />
           </>
         )}
-      </div>
+        </PageContainer>
+      </PageContainer>
     </DashboardLayout>
   );
 }

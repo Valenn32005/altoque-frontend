@@ -1,7 +1,8 @@
 /**
  * Tarjeta visual decorativa del checkout (US 13). Refleja lo que el cliente escribe en
  * el formulario; no es un dato real ni se envía a ningún lado. Gradiente en verde de
- * marca (pantalla de cliente, sin azul ni teal).
+ * marca (pantalla de cliente, sin azul ni teal). Tiene las proporciones de una tarjeta real
+ * (85,6 × 54 mm) y va centrada en su contenedor.
  */
 import { formatCardNumber } from '../../utils/cardValidation';
 
@@ -20,14 +21,14 @@ export function CardVisual({ number, name, expiry }: CardVisualProps) {
   return (
     <div
       aria-hidden="true"
-      className="flex min-h-[150px] flex-col justify-between rounded-mark bg-gradient-to-br from-brand-green to-brand-green-dark p-5 text-white shadow-sm"
+      className="mx-auto flex aspect-[85.6/54] w-full max-w-[380px] flex-col justify-between rounded-mark bg-gradient-to-br from-brand-green to-brand-green-dark p-5 text-white shadow-sm"
     >
       <div className="text-[10px] font-medium uppercase tracking-[0.15em] opacity-75">
         Tarjeta de crédito/débito
       </div>
       <div
         data-testid="card-visual-number"
-        className={`font-mono text-[22px] font-semibold tracking-[3px] ${isEmpty ? 'opacity-40' : ''}`}
+        className={`font-mono text-[18px] font-semibold tracking-[2px] sm:text-[22px] sm:tracking-[3px] ${isEmpty ? 'opacity-40' : ''}`}
       >
         {isEmpty ? EMPTY_NUMBER : formatCardNumber(number)}
       </div>

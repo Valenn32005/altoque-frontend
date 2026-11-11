@@ -80,7 +80,7 @@ export function ClientProfileCard({
   const initials = getInitials(profile.fullName);
 
   return (
-    <article className="mx-auto max-w-4xl space-y-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+    <article className="space-y-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
       {onBack && (
         <div className="border-b border-gray-100 pb-4">
           <button

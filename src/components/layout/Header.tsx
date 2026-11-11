@@ -6,6 +6,7 @@ import {
 } from '../../constants/routes';
 import { useAuth } from '../../hooks/useAuth';
 import { toMediaSrc } from '../../utils/mediaUrl';
+import { PageContainer } from '../ui/PageContainer';
 
 export type HeaderVariant = 'public' | 'client';
 
@@ -102,7 +103,7 @@ export function Header({ variant = 'public' }: HeaderProps) {
 
   return (
     <header className={`${headerTheme} text-white shadow-md`}>
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4">
+      <PageContainer padded className="flex items-center justify-between py-4">
         <Link to="/" className="flex items-center gap-2 transition-opacity hover:opacity-95">
           <span className="font-heading text-2xl font-bold tracking-tight">AlToque</span>
           <span className={`hidden text-sm sm:inline ${softTextTheme}`}>
@@ -252,7 +253,7 @@ export function Header({ variant = 'public' }: HeaderProps) {
             </div>
           )}
         </nav>
-      </div>
+      </PageContainer>
     </header>
   );
 }

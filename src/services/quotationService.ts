@@ -11,6 +11,7 @@ import type {
   QuotationErrorCode,
   QuotationResponse,
   QuotationSortBy,
+  ProfessionalQuotationStatus,
   QuotationStatus,
   QuotationSummary,
   RecentClientQuotation,
@@ -76,7 +77,7 @@ export interface IQuotationService {
    * US 23: lista paginada de las cotizaciones enviadas por el profesional autenticado.
    */
   listMyQuotations(params?: {
-    status?: QuotationStatus;
+    status?: ProfessionalQuotationStatus;
     page?: number;
     size?: number;
   }): Promise<PagedProfessionalQuotationSummary>;
@@ -376,7 +377,7 @@ export const quotationRealService: IQuotationService = {
   },
 
   async listMyQuotations(params?: {
-    status?: QuotationStatus;
+    status?: ProfessionalQuotationStatus;
     page?: number;
     size?: number;
   }): Promise<PagedProfessionalQuotationSummary> {

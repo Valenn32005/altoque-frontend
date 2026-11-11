@@ -1,6 +1,6 @@
 /**
  * Estado del pago dentro del detalle de la solicitud del cliente (US 13): estado, número de
- * comprobante, enlace al detalle del pago y la ventana de revisión de 48 hs (o "En reclamo").
+ * comprobante, enlace al detalle del pago y el aviso "En reclamo" cuando corresponde.
  * Se obtiene con el `paymentId` que informa el backend; sin pago (solicitudes anteriores a la
  * US 13) no se renderiza nada. Pantalla de cliente: verde, sin azul de marca.
  */
@@ -63,7 +63,6 @@ function PaymentCardBody({ paymentId }: PaymentCardBodyProps) {
 
           <ReleaseWindowNotice
             status={payment.status}
-            releaseDueAt={payment.releaseDueAt}
             hasOpenDispute={payment.hasOpenDispute}
           />
 

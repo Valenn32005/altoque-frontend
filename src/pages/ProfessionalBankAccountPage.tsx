@@ -14,6 +14,7 @@ import { PROFESSIONAL_SETTLEMENTS_PATH } from '../constants/routes';
 import { useProfessionalBankAccount } from '../hooks/useProfessionalBankAccount';
 import type { SaveBankAccountRequest } from '../types/bankAccount';
 import { ensureMaskedCuit } from '../utils/bankAccountValidation';
+import { PageContainer } from '../components/ui/PageContainer';
 
 const EDIT_PROFILE_PATH = '/mi-perfil/editar';
 
@@ -68,7 +69,7 @@ export function ProfessionalBankAccountPage() {
 
   return (
     <DashboardLayout variant="professional">
-      <div className="mx-auto max-w-2xl space-y-6">
+      <PageContainer className="space-y-6">
         <div>
           <h1 className="font-heading text-2xl font-bold text-brand-ink">Mi cuenta bancaria</h1>
           <p className="mt-1 text-sm text-brand-muted">
@@ -140,7 +141,7 @@ export function ProfessionalBankAccountPage() {
           <section
             aria-label="Cuenta bancaria vinculada"
             data-testid="bank-account-card"
-            className="rounded-card border border-brand-line bg-white p-6 shadow-sm"
+            className="mx-auto w-full rounded-card border border-brand-line bg-white p-6 shadow-sm lg:w-1/2 xl:w-5/12"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-heading text-base font-bold text-slate-900">Cuenta vinculada</h2>
@@ -190,7 +191,7 @@ export function ProfessionalBankAccountPage() {
         {showForm && (
           <section
             aria-label={account === null ? 'Vincular cuenta bancaria' : 'Modificar cuenta bancaria'}
-            className="rounded-card border border-brand-line bg-white p-6 shadow-sm"
+            className="mx-auto w-full rounded-card border border-brand-line bg-white p-6 shadow-sm lg:w-1/2 xl:w-5/12"
           >
             <h2 className="font-heading text-base font-bold text-slate-900">
               {account === null ? 'Vincular cuenta bancaria' : 'Modificar datos bancarios'}
@@ -229,7 +230,7 @@ export function ProfessionalBankAccountPage() {
             </div>
           </section>
         )}
-      </div>
+      </PageContainer>
     </DashboardLayout>
   );
 }

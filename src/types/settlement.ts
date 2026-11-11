@@ -5,11 +5,15 @@
  */
 import type { BankAccountType } from './bankAccount';
 
-/** TRANSFERRED: transferida; PENDING_TRANSFER: sin transferir (falta vincular la cuenta). */
-export type SettlementStatus = 'TRANSFERRED' | 'PENDING_TRANSFER';
+/**
+ * TRANSFERRED: transferida; PENDING_TRANSFER: sin transferir (falta vincular la cuenta);
+ * PENDING: el cliente ya pagó el trabajo y todavía no hay liquidación (el pago sigue sin liberarse).
+ */
+export type SettlementStatus = 'TRANSFERRED' | 'PENDING_TRANSFER' | 'PENDING';
 
 export interface ProfessionalSettlementItem {
-  readonly id: number;
+  /** Id de la liquidación; `null` mientras el pago está `PENDING` (todavía no existe). */
+  readonly id: number | null;
   readonly paymentId: number;
   readonly serviceRequestId: number;
   readonly serviceRequestTitle: string;
@@ -18,13 +22,28 @@ export interface ProfessionalSettlementItem {
   readonly commissionRate: number;
   readonly commissionAmount: number;
   readonly netAmount: number;
+  /** Monto que el profesional declaró haber cobrado por fuera de la plataforma; null si no cargó ninguno. */
+  readonly directChargeAmount: number | null;
+  /** Suma total cobrada por el trabajo (neto de la plataforma + cobrado por fuera): la informa el backend. */
+  readonly totalCollectedAmount: number;
   readonly status: SettlementStatus;
   readonly destinationAccountType: BankAccountType | null;
   readonly destinationAccountIdentifier: string | null;
   readonly transferReference: string | null;
   /** null si la liquidación todavía no se transfirió. */
   readonly transferredAt: string | null;
+  /** Fecha de la liquidación o, si está `PENDING`, la del pago del cliente. */
   readonly createdAt: string;
+}
+
+/** Respuesta de registrar el monto cobrado por fuera de la plataforma por un trabajo. */
+export interface DirectChargeResult {
+  readonly serviceRequestId: number;
+  readonly directChargeAmount: number;
+  /** Neto que el profesional recibe por la plataforma (ya descontada la comisión). */
+  readonly platformNetAmount: number;
+  readonly totalCollectedAmount: number;
+  readonly updatedAt: string;
 }
 
 export interface PagedProfessionalSettlementsResponse {
@@ -38,6 +57,9 @@ export interface PagedProfessionalSettlementsResponse {
 export type SettlementErrorCode =
   | 'VALIDATION_ERROR'
   | 'PROFESSIONAL_PROFILE_NOT_FOUND'
+  | 'INVALID_AMOUNT'
+  | 'SERVICE_NOT_FINISHED'
+  | 'RESOURCE_NOT_FOUND'
   | 'UNAUTHORIZED'
   | 'FORBIDDEN'
   | 'NETWORK_ERROR'
@@ -68,6 +90,9 @@ export const SETTLEMENT_ERROR_MESSAGES: Readonly<Record<SettlementErrorCode, str
   VALIDATION_ERROR: 'Los parámetros de paginación no son válidos.',
   PROFESSIONAL_PROFILE_NOT_FOUND:
     'Necesitás completar tu perfil profesional para ver tus liquidaciones.',
+  INVALID_AMOUNT: 'Ingresá un monto válido: cero o más, con hasta 2 decimales.',
+  SERVICE_NOT_FINISHED: 'Solo podés registrar el monto cobrado cuando el trabajo está finalizado.',
+  RESOURCE_NOT_FOUND: 'No encontramos ese trabajo entre tus liquidaciones.',
   UNAUTHORIZED: 'Tu sesión expiró. Iniciá sesión nuevamente.',
   FORBIDDEN: 'No tenés permiso para ver tus liquidaciones.',
   NETWORK_ERROR: 'No pudimos conectar con el servidor. Revisá tu conexión e intentá de nuevo.',
@@ -89,7 +114,7 @@ export function isProfessionalSettlementItem(value: unknown): value is Professio
   }
   const v = value as Record<string, unknown>;
   return (
-    isNumberValue(v.id) &&
+    (isNumberValue(v.id) || (v.status === 'PENDING' && v.id === null)) &&
     isNumberValue(v.paymentId) &&
     isNumberValue(v.serviceRequestId) &&
     typeof v.serviceRequestTitle === 'string' &&
@@ -97,7 +122,9 @@ export function isProfessionalSettlementItem(value: unknown): value is Professio
     isNumberValue(v.commissionRate) &&
     isNumberValue(v.commissionAmount) &&
     isNumberValue(v.netAmount) &&
-    (v.status === 'TRANSFERRED' || v.status === 'PENDING_TRANSFER') &&
+    (v.directChargeAmount === null || v.directChargeAmount === undefined || isNumberValue(v.directChargeAmount)) &&
+    (v.totalCollectedAmount === undefined || isNumberValue(v.totalCollectedAmount)) &&
+    (v.status === 'TRANSFERRED' || v.status === 'PENDING_TRANSFER' || v.status === 'PENDING') &&
     isNullableText(v.destinationAccountType) &&
     isNullableText(v.destinationAccountIdentifier) &&
     isNullableText(v.transferReference) &&
@@ -142,4 +169,18 @@ export function toSettlementUiError(error: unknown): SettlementUiError {
         : SETTLEMENT_ERROR_MESSAGES.UNKNOWN,
     isNetworkError: false,
   };
+}
+
+export function isDirectChargeResult(value: unknown): value is DirectChargeResult {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+  const v = value as Record<string, unknown>;
+  return (
+    isNumberValue(v.serviceRequestId) &&
+    isNumberValue(v.directChargeAmount) &&
+    isNumberValue(v.platformNetAmount) &&
+    isNumberValue(v.totalCollectedAmount) &&
+    typeof v.updatedAt === 'string'
+  );
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { PageContainer } from '../components/ui/PageContainer';
 
 /* ─── Datos de categorías ──────────────────────────────────────────────── */
 const CATS: [string, string][] = [
@@ -17,7 +18,7 @@ const CATS: [string, string][] = [
 function HeroSection() {
   return (
     <div className="py-14 px-4 sm:px-8 lg:px-[72px]">
-      <div className="mx-auto max-w-7xl grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-12 items-center">
+      <PageContainer className="grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-12 items-center">
         {/* Texto principal */}
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-4">
@@ -109,7 +110,7 @@ function HeroSection() {
             </div>
           </div>
         </div>
-      </div>
+      </PageContainer>
     </div>
   );
 }
@@ -137,7 +138,7 @@ function CategoriesSection() {
 
   return (
     <section id="categorias" className="pt-4 pb-14">
-      <div className="mx-auto max-w-7xl px-4 sm:px-8">
+      <PageContainer padded>
         <h2 className="font-heading text-3xl font-bold text-brand-ink mb-2">
           ¿Qué necesitás arreglar?
         </h2>
@@ -181,7 +182,7 @@ function CategoriesSection() {
             </button>
           ))}
         </div>
-      </div>
+      </PageContainer>
     </section>
   );
 }
@@ -190,7 +191,7 @@ function CategoriesSection() {
 function WhatIsSection() {
   return (
     <section id="que-es" className="py-14">
-      <div className="mx-auto max-w-7xl px-4 sm:px-8">
+      <PageContainer padded>
         <h2 className="font-heading text-3xl font-bold text-brand-ink mb-2">
           Una misma plataforma, dos formas de usarla
         </h2>
@@ -257,7 +258,7 @@ function WhatIsSection() {
             </Link>
           </div>
         </div>
-      </div>
+      </PageContainer>
     </section>
   );
 }
@@ -273,7 +274,7 @@ const STEPS = [
 function HowItWorksSection() {
   return (
     <section id="como-funciona" className="py-14">
-      <div className="mx-auto max-w-7xl px-4 sm:px-8">
+      <PageContainer padded>
         <h2 className="font-heading text-3xl font-bold text-brand-ink mb-2">Cómo funciona</h2>
         <p className="text-base text-brand-muted mb-7">
           Cuatro pasos simples, con el pago protegido de punta a punta.
@@ -289,7 +290,7 @@ function HowItWorksSection() {
             </li>
           ))}
         </ol>
-      </div>
+      </PageContainer>
     </section>
   );
 }
@@ -328,7 +329,7 @@ const SAMPLE_PROS = [
 function ProfessionalsSection() {
   return (
     <section id="profesionales" className="py-14 bg-brand-ice">
-      <div className="mx-auto max-w-7xl px-4 sm:px-8">
+      <PageContainer padded>
         <h2 className="font-heading text-3xl font-bold text-brand-ink mb-2">
           Profesionales en AlToque
         </h2>
@@ -366,7 +367,7 @@ function ProfessionalsSection() {
             </div>
           ))}
         </div>
-      </div>
+      </PageContainer>
     </section>
   );
 }

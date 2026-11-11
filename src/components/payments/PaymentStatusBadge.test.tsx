@@ -4,9 +4,9 @@ import type { PaymentStatus } from '../../types/payment';
 import { PAYMENT_STATUS_BADGE_STYLES, PAYMENT_STATUS_LABELS, PaymentStatusBadge } from './PaymentStatusBadge';
 
 const CASES: readonly [PaymentStatus, string, string][] = [
-  ['RETAINED', 'Retenido', 'bg-brand-green-tint text-brand-green-dark'],
-  ['PENDING_RELEASE', 'Pendiente de liberación', 'bg-amber-100 text-amber-800'],
-  ['CREDITED', 'Acreditado', 'bg-brand-green text-white'],
+  ['RETAINED', 'Pagado', 'bg-brand-green-tint text-brand-green-dark'],
+  ['PENDING_RELEASE', 'Pagado', 'bg-brand-green-tint text-brand-green-dark'],
+  ['CREDITED', 'Pagado', 'bg-brand-green-tint text-brand-green-dark'],
   ['REFUNDED', 'Reembolsado', 'bg-slate-200 text-slate-700'],
 ];
 
@@ -18,6 +18,12 @@ describe('PaymentStatusBadge (colores de cliente: tabla del spec)', () => {
     expect(badge).toHaveTextContent(label);
     for (const token of classes.split(' ')) {
       expect(badge).toHaveClass(token);
+    }
+  });
+
+  it('al cliente nunca se le muestra retención, liberación ni acreditación', () => {
+    for (const status of Object.keys(PAYMENT_STATUS_LABELS) as PaymentStatus[]) {
+      expect(PAYMENT_STATUS_LABELS[status]).not.toMatch(/retenid|liberaci|acredit/i);
     }
   });
 

@@ -42,6 +42,8 @@ const transferred: ProfessionalSettlementItem = {
   commissionRate: 0.1,
   commissionAmount: 1500,
   netAmount: 13500,
+  directChargeAmount: null,
+  totalCollectedAmount: 13500,
   status: 'TRANSFERRED',
   destinationAccountType: 'CBU',
   destinationAccountIdentifier: '0170099220000067894512',
@@ -120,6 +122,83 @@ describe('ProfessionalSettlementsPage (US 13)', () => {
     expect(info).toHaveTextContent('10/11/2026 12:00');
     expect(info).toHaveTextContent('0170099220000067894512');
     expect(info).toHaveTextContent('Referencia: SIM-TRF-000001');
+  });
+
+  it('muestra un pago del cliente aún sin liquidar como Pendiente, con la referencia al trabajo', async () => {
+    const awaitingRelease: ProfessionalSettlementItem = {
+      ...transferred,
+      id: null,
+      paymentId: 777,
+      serviceRequestId: 90,
+      serviceRequestTitle: 'Cambio de cañería',
+      grossAmount: 30000,
+      commissionAmount: 3000,
+      netAmount: 27000,
+      status: 'PENDING',
+      destinationAccountType: null,
+      destinationAccountIdentifier: null,
+      transferReference: null,
+      transferredAt: null,
+      createdAt: '2026-11-10T15:00:00Z',
+    };
+    mockedList.mockResolvedValueOnce(pageOf([awaitingRelease]));
+    renderPage();
+
+    const item = await screen.findByTestId('settlement-item-payment-777');
+
+    expect(item).toHaveTextContent('Cambio de cañería');
+    expect(within(item).getByTestId('settlement-status-badge')).toHaveTextContent('Pendiente');
+    expect(item).toHaveTextContent('Pagado por el cliente el 10/11/2026 12:00');
+    expect(within(item).getByTestId('settlement-gross')).toHaveTextContent('$ 30.000,00');
+    expect(within(item).getByTestId('settlement-net')).toHaveTextContent('$ 27.000,00');
+    expect(within(item).getByTestId('settlement-awaiting-release-info')).toHaveTextContent(
+      'El cliente ya pagó este trabajo',
+    );
+    // No es una liquidación sin transferir: no pide vincular la cuenta ni muestra el aviso global.
+    expect(within(item).queryByTestId('settlement-pending-info')).not.toBeInTheDocument();
+    expect(within(item).queryByTestId('settlement-transfer-info')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('pending-transfer-banner')).not.toBeInTheDocument();
+  });
+
+  it('el título ocupa todo el ancho y las liquidaciones van en el ancho de lectura, centradas', async () => {
+    mockedList.mockResolvedValueOnce(pageOf([transferred]));
+    renderPage();
+
+    const item = await screen.findByTestId('settlement-item-1');
+    const title = screen.getByRole('heading', { name: 'Mis liquidaciones' });
+
+    expect(title.closest('.max-w-4xl')).toBeNull();
+    expect(item.closest('.max-w-4xl')).not.toBeNull();
+    expect(item.closest('.max-w-4xl')).toHaveClass('mx-auto');
+  });
+
+  it('cada trabajo muestra lo cobrado por la plataforma, por fuera y la suma total, con el botón para registrarlo', async () => {
+    mockedList.mockResolvedValueOnce(
+      pageOf([{ ...transferred, directChargeAmount: 4500, totalCollectedAmount: 18000 }]),
+    );
+    renderPage();
+
+    const item = await screen.findByTestId('settlement-item-1');
+    const section = within(item).getByTestId('direct-charge-section');
+
+    expect(within(section).getByTestId('direct-charge-platform')).toHaveTextContent('$ 13.500,00');
+    expect(within(section).getByTestId('direct-charge-amount')).toHaveTextContent('$ 4.500,00');
+    expect(within(section).getByTestId('direct-charge-total')).toHaveTextContent('$ 18.000,00');
+    expect(within(section).getByRole('button', { name: 'Editar monto cobrado' })).toBeInTheDocument();
+  });
+
+  it('con un listado sin los campos de cobro por fuera muestra "Sin registrar" y el neto como total, sin "undefined"', async () => {
+    const { directChargeAmount, totalCollectedAmount, ...legacy } = transferred;
+    expect(directChargeAmount).toBeNull();
+    expect(totalCollectedAmount).toBe(13500);
+    mockedList.mockResolvedValueOnce(pageOf([legacy as unknown as ProfessionalSettlementItem]));
+    renderPage();
+
+    const item = await screen.findByTestId('settlement-item-1');
+
+    expect(within(item).getByTestId('direct-charge-amount')).toHaveTextContent('Sin registrar');
+    expect(within(item).getByTestId('direct-charge-total')).toHaveTextContent('$ 13.500,00');
+    expect(item.textContent).not.toMatch(/undefined|NaN/);
   });
 
   it('muestra lo que informa el backend: no recalcula la comisión', async () => {

@@ -13,6 +13,7 @@ import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { useFavoritesList } from '../hooks/useFavoritesList';
 import { FavoriteCard } from '../components/favorites/FavoriteCard';
 import { DASHBOARD_PATH } from '../constants/routes';
+import { PageContainer } from '../components/ui/PageContainer';
 
 export function MyFavoritesPage() {
   const {
@@ -55,7 +56,7 @@ export function MyFavoritesPage() {
 
   return (
     <DashboardLayout>
-      <div className="mx-auto w-full max-w-6xl space-y-6">
+      <PageContainer className="space-y-6">
         {/* Volver al inicio */}
         <div>
           <Link
@@ -292,7 +293,7 @@ export function MyFavoritesPage() {
             )}
           </>
         )}
-      </div>
+      </PageContainer>
     </DashboardLayout>
   );
 }

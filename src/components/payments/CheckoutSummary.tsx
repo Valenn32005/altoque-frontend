@@ -1,6 +1,6 @@
 /**
  * Panel lateral "Detalle del pago" del checkout (US 13): servicio, profesional, monto
- * (siempre el del servidor), total a pagar ahora y las leyendas de retención de fondos,
+ * (siempre el del servidor), total a pagar ahora y las leyendas de la contratación,
  * cotizaciones restantes y chat. Verde de marca, sin azul.
  */
 import { formatCurrency } from '../../utils/paymentFormat';
@@ -83,12 +83,6 @@ export function CheckoutSummary({
       ) : null}
 
       <div className="mt-4 space-y-3 text-sm text-slate-600">
-        <p
-          data-testid="checkout-retention-notice"
-          className="rounded-mark bg-brand-green-tint p-3 text-brand-green-dark"
-        >
-          Los fondos quedan retenidos por AlToque hasta que se realice el servicio.
-        </p>
         <p data-testid="checkout-rejected-notice">
           Al confirmar, el resto de las cotizaciones{' '}
           <span className="font-semibold">({remainingQuotations})</span> pasarán a{' '}

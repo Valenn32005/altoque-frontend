@@ -23,6 +23,8 @@ export interface ProfessionalSummaryItem {
 
 export interface ProfessionalSearchFilters {
   readonly tradeCode: string;
+  /** Nombre (o parte del nombre) del profesional; se envía como `q`. */
+  readonly q?: string;
   readonly minVisitCost?: number;
   readonly maxVisitCost?: number;
   readonly hasDocument?: boolean;

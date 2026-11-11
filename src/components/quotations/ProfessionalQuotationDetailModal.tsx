@@ -221,7 +221,7 @@ export function ProfessionalQuotationDetailModal({
                 <h4 className="text-xs font-bold uppercase tracking-wider text-brand-muted">
                   Nota / Aclaraciones del Cotización
                 </h4>
-                <div className="mt-2 rounded-xl border border-brand-line/70 bg-white p-4 text-sm text-brand-ink whitespace-pre-wrap">
+                <div className="mt-2 rounded-card border border-brand-line/70 bg-white p-4 text-sm text-brand-ink whitespace-pre-wrap">
                   {quotation.note ? (
                     quotation.note
                   ) : (
@@ -234,7 +234,7 @@ export function ProfessionalQuotationDetailModal({
 
               {/* Datos del Cliente y Solicitud */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="rounded-xl border border-brand-line/60 p-4">
+                <div className="rounded-card border border-brand-line/60 p-4">
                   <h4 className="text-xs font-bold uppercase tracking-wider text-brand-muted">
                     Cliente Solicitante
                   </h4>
@@ -257,7 +257,7 @@ export function ProfessionalQuotationDetailModal({
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-brand-line/60 p-4">
+                <div className="rounded-card border border-brand-line/60 p-4">
                   <h4 className="text-xs font-bold uppercase tracking-wider text-brand-muted">
                     Ubicación y Distancia
                   </h4>
@@ -274,7 +274,8 @@ export function ProfessionalQuotationDetailModal({
                         <span>{quotation.serviceRequest.serviceLocation}</span>
                       </div>
                     )}
-                    {quotation.status === 'ACCEPTED' && quotation.serviceRequest.serviceAddressNormalized && (
+                    {(quotation.status === 'ACCEPTED' || quotation.status === 'COMPLETED') &&
+                      quotation.serviceRequest.serviceAddressNormalized && (
                       <div className="flex items-center gap-1.5 text-xs font-semibold text-brand-ink">
                         <MapPin size={14} aria-hidden="true" />
                         <span>Dirección: {quotation.serviceRequest.serviceAddressNormalized}</span>
@@ -285,7 +286,7 @@ export function ProfessionalQuotationDetailModal({
               </div>
 
               {/* Solicitud asociada */}
-              <div className="rounded-xl border border-brand-line/70 bg-brand-ice/30 p-4">
+              <div className="rounded-card border border-brand-line/70 bg-brand-ice/30 p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <span className="text-xs font-semibold text-brand-muted">

@@ -16,6 +16,7 @@ import { useTradesCatalog } from '../hooks/useTradesCatalog';
 import { isEditableStatus, nonEditableReason } from '../utils/solicitudStatus';
 import type { ScheduleDay } from '../types/schedule';
 import type { ServiceRequestTimeSlot } from '../types/solicitud';
+import { PageContainer } from '../components/ui/PageContainer';
 
 export function EditSolicitudPage() {
   const params = useParams<{ id: string }>();
@@ -79,9 +80,9 @@ export function EditSolicitudPage() {
   if (isRequestLoading || status === 'loading') {
     return (
       <DashboardLayout>
-        <div className="mx-auto max-w-2xl rounded-card border border-brand-line bg-white p-8 text-center text-sm text-brand-muted shadow-sm">
+        <PageContainer variant="reading" className="rounded-card border border-brand-line bg-white p-8 text-center text-sm text-brand-muted shadow-sm">
           Cargando la solicitud...
-        </div>
+        </PageContainer>
       </DashboardLayout>
     );
   }
@@ -89,17 +90,17 @@ export function EditSolicitudPage() {
   if (status === 'error' || !solicitud) {
     return (
       <DashboardLayout>
-        <div className="mx-auto max-w-2xl">
+        <PageContainer variant="reading">
           <h1 className="font-heading text-2xl font-bold text-brand-ink">Editar solicitud</h1>
           <div className="mt-6" role="alert">
-            <div className="rounded-mark border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
+            <div className="rounded-mark border border-brand-red/30 bg-brand-red-tint px-4 py-3 text-sm font-medium text-brand-red">
               {error?.message ?? 'No pudimos cargar la solicitud.'}
             </div>
           </div>
           <Link to="/solicitudes" className="mt-4 inline-block" data-testid="back-to-requests">
             <Button variant="outline">Volver a mis solicitudes</Button>
           </Link>
-        </div>
+        </PageContainer>
       </DashboardLayout>
     );
   }
@@ -107,7 +108,7 @@ export function EditSolicitudPage() {
   if (!isEditableStatus(solicitud.status)) {
     return (
       <DashboardLayout>
-        <div className="mx-auto max-w-2xl">
+        <PageContainer variant="reading">
           <h1 className="font-heading text-2xl font-bold text-brand-ink">Editar solicitud</h1>
           <div className="mt-4">
             <Alert variant="warning" title="La solicitud ya no puede editarse">
@@ -117,14 +118,14 @@ export function EditSolicitudPage() {
           <Link to="/solicitudes" className="mt-4 inline-block" data-testid="back-to-requests">
             <Button variant="outline">Volver a mis solicitudes</Button>
           </Link>
-        </div>
+        </PageContainer>
       </DashboardLayout>
     );
   }
 
   return (
     <DashboardLayout>
-      <div className="mx-auto max-w-2xl">
+      <PageContainer variant="reading">
         <h1 className="font-heading text-2xl font-bold text-brand-ink">Editar solicitud</h1>
         <div className="mt-1 flex items-center gap-2">
           <SolicitudStatusBadge status={solicitud.status} />
@@ -177,7 +178,7 @@ export function EditSolicitudPage() {
             Cancelar
           </Button>
         </div>
-      </div>
+      </PageContainer>
     </DashboardLayout>
   );
 }

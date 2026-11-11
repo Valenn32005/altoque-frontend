@@ -104,7 +104,7 @@ export function SolicitudConfirmationPanel({
         )}
       </div>
 
-      {/* US 13: estado del pago y ventana de revisión de 48 hs */}
+      {/* US 13: estado del pago */}
       <SolicitudPaymentCard paymentId={paymentId} />
 
       {/* Tarjeta inferior: Reclamo o información de disputa */}
@@ -147,7 +147,7 @@ export function SolicitudConfirmationPanel({
                   data-testid="claim-coming-soon"
                   className="mt-2 text-center text-xs font-semibold text-amber-800"
                 >
-                  Próximamente: el reclamo durante la ventana de revisión estará disponible pronto.
+                  Próximamente: el reclamo sobre un trabajo finalizado estará disponible pronto.
                 </p>
               )}
             </div>

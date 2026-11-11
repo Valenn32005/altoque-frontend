@@ -40,6 +40,7 @@ import {
   PROFESSIONAL_SETTLEMENTS_PATH,
   TERMS_AND_CONDITIONS_PATH,
 } from './constants/routes';
+import { PageContainer } from './components/ui/PageContainer';
 
 // Code-splitting por módulo: admin, chat, solicitudes, perfil, pagos y portfolio
 // se descargan al visitarlos.
@@ -430,7 +431,7 @@ function AppLayout() {
 
   if (isAuthenticatedProfileScreen) {
     return (
-      <DashboardLayout searchPlaceholder={null}>
+      <DashboardLayout>
         <AppRoutes />
       </DashboardLayout>
     );
@@ -439,15 +440,15 @@ function AppLayout() {
   return (
     <div className="flex min-h-screen flex-col bg-white">
       <Header variant={headerVariant} />
-      <main
-        className={
-          isHome
-            ? 'flex-1 w-full overflow-x-hidden'
-            : 'mx-auto w-full max-w-7xl flex-1 px-4 py-8'
-        }
-      >
-        <AppRoutes />
-      </main>
+      {isHome ? (
+        <main className="w-full flex-1 overflow-x-hidden">
+          <AppRoutes />
+        </main>
+      ) : (
+        <PageContainer as="main" padded className="flex-1 py-8">
+          <AppRoutes />
+        </PageContainer>
+      )}
       <Footer />
     </div>
   );

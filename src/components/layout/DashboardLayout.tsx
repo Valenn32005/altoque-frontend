@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Search } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
+import { DASHBOARD_PATH } from '../../constants/routes';
 import { useAuth } from '../../hooks/useAuth';
+import { useBackNavigation } from '../../hooks/useBackNavigation';
 import { useNotifications } from '../../hooks/useNotifications';
 import { useChatStreamStatus } from '../../hooks/useChatStreamStatus';
 import { useProfessionalLocationSync } from '../../hooks/useProfessionalLocationSync';
@@ -18,11 +20,6 @@ import { NotificationBell } from './NotificationBell';
 interface DashboardLayoutProps {
   children: ReactNode;
   /**
-   * Texto del buscador de la topbar. Si se omite se conserva el comportamiento
-   * del Dashboard (visible solo para clientes). `null` lo oculta siempre.
-   */
-  searchPlaceholder?: string | null;
-  /**
    * Fuerza la identidad visual de la barra lateral. Por defecto se deduce del
    * rol de la sesión.
    */
@@ -32,6 +29,11 @@ interface DashboardLayoutProps {
    * todo el alto disponible (por ejemplo el chat).
    */
   fullBleed?: boolean;
+  /**
+   * Destino de la flecha "Volver" cuando no hay historial al que regresar (por ejemplo,
+   * un acceso directo por URL). Por defecto, el Dashboard.
+   */
+  backFallbackPath?: string;
 }
 
 function getInitials(fullName: string) {
@@ -100,21 +102,18 @@ function RealtimeStatusBanner() {
  */
 export function DashboardLayout({
   children,
-  searchPlaceholder,
   variant = 'auto',
   fullBleed = false,
+  backFallbackPath = DASHBOARD_PATH,
 }: DashboardLayoutProps) {
   const { user, logout, switchRole } = useAuth();
   const { unreadCount } = useNotifications(true);
   const navigate = useNavigate();
+  const { goBack } = useBackNavigation(backFallbackPath);
   const [isSwitchingRole, setIsSwitchingRole] = useState(false);
   const isProfessional =
     variant === 'professional' ||
     (variant === 'auto' && user?.role === 'PROFESSIONAL');
-  const shouldShowSearch =
-    searchPlaceholder === undefined ? !isProfessional : searchPlaceholder !== null;
-  const resolvedSearchPlaceholder =
-    searchPlaceholder ?? 'Buscar profesionales por oficio';
   if (user?.role === 'ADMIN') {
     return <Navigate to="/admin" replace />;
   }
@@ -144,8 +143,10 @@ export function DashboardLayout({
       ? user.professionalProfileImageUrl
       : user?.profilePhotoUrl;
 
+  // `relative`: los elementos absolutos (p. ej. los `sr-only` de radios y checkboxes) quedan
+  // contenidos y recortados por `overflow-hidden`; sin esto estiran el scroll de toda la página.
   return (
-    <div className="flex h-screen overflow-hidden bg-brand-ice text-brand-ink">
+    <div className="relative flex h-screen overflow-hidden bg-brand-ice text-brand-ink">
       {isProfessional && <ProfessionalLocationSync />}
       <RealtimeChatBridge />
       <RealtimeToasts />
@@ -168,34 +169,15 @@ export function DashboardLayout({
         {/* Cabecera flotante: mismo margen, radio y sombra que la barra lateral, y alineada con su borde superior. */}
         <div className="flex-shrink-0 px-4 pb-4 pt-4">
         <header className="flex h-16 items-center justify-between rounded-[20px] bg-white px-4 shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.45)] sm:px-6">
-          <div
-            className={`flex flex-1 items-center gap-3 sm:gap-4 ${
-              searchPlaceholder === undefined ? 'max-w-md' : 'max-w-[36rem]'
-            }`}
-          >
+          <div className="flex flex-1 items-center gap-3 sm:gap-4">
             <button
               type="button"
-              onClick={() => navigate(-1)}
+              onClick={goBack}
               aria-label="Volver"
               className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-brand-ice text-brand-muted transition hover:bg-brand-line"
             >
               <ArrowLeft size={17} aria-hidden="true" />
             </button>
-            {shouldShowSearch && (
-              <div className="relative flex-1">
-                <Search
-                  size={16}
-                  aria-hidden="true"
-                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-muted"
-                />
-                <input
-                  type="search"
-                  placeholder={resolvedSearchPlaceholder}
-                  aria-label={resolvedSearchPlaceholder}
-                  className="w-full rounded-full border border-transparent bg-brand-ice py-2.5 pl-10 pr-4 text-sm text-brand-ink outline-none transition placeholder:text-brand-muted focus:border-brand-blue focus-visible:ring-2 focus-visible:ring-brand-blue/30"
-                />
-              </div>
-            )}
           </div>
 
           <NotificationBell />

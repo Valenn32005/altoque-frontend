@@ -39,4 +39,23 @@ describe('settlementMockService', () => {
     await expect(settlementMockService.listSettlements({ size: 51 })).rejects.toBeInstanceOf(SettlementApiError);
     await expect(settlementMockService.listSettlements({ page: -1 })).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
   });
+
+  it('registra el monto cobrado por fuera y devuelve la suma con el neto de la plataforma', async () => {
+    const result = await settlementMockService.registerDirectCharge(12, 2500.25);
+
+    expect(result).toMatchObject({ serviceRequestId: 12, directChargeAmount: 2500.25, platformNetAmount: 16650 });
+    expect(result.totalCollectedAmount).toBe(19150.25);
+
+    const listed = (await settlementMockService.listSettlements()).content.find((item) => item.serviceRequestId === 12);
+    expect(listed?.directChargeAmount).toBe(2500.25);
+    expect(listed?.totalCollectedAmount).toBe(19150.25);
+  });
+
+  it('rechaza un monto negativo y un trabajo inexistente', async () => {
+    await expect(settlementMockService.registerDirectCharge(12, -1)).rejects.toMatchObject({ code: 'INVALID_AMOUNT' });
+    await expect(settlementMockService.registerDirectCharge(999, 10)).rejects.toMatchObject({
+      code: 'RESOURCE_NOT_FOUND',
+    });
+    expect(SettlementApiError).toBeDefined();
+  });
 });

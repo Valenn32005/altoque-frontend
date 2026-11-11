@@ -7,6 +7,7 @@ import { notificationDestination } from '../utils/notifications';
 import { notificationTheme } from '../utils/notificationTheme';
 import { useAuth } from '../hooks/useAuth';
 import type { AppNotification } from '../types/notification';
+import { PageContainer } from '../components/ui/PageContainer';
 
 const dateFormatter = new Intl.DateTimeFormat('es-AR', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -28,8 +29,8 @@ export function NotificationsPage() {
   };
 
   return (
-    <DashboardLayout searchPlaceholder={null}>
-      <section className="mx-auto w-full max-w-4xl" aria-labelledby="notifications-heading">
+    <DashboardLayout>
+      <PageContainer as="section" aria-labelledby="notifications-heading">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 id="notifications-heading" className="font-heading text-2xl font-bold text-brand-ink">Notificaciones</h1>
@@ -56,7 +57,7 @@ export function NotificationsPage() {
             })}
           </ul>
         )}
-      </section>
+      </PageContainer>
     </DashboardLayout>
   );
 }

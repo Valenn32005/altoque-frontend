@@ -4,7 +4,7 @@ export function ClientProfileLoadingSkeleton() {
       role="status"
       aria-live="polite"
       aria-label="Cargando perfil del cliente..."
-      className="mx-auto max-w-4xl space-y-6 rounded-xl border border-brand-line bg-white p-6 shadow-sm animate-pulse sm:p-8"
+      className="space-y-6 rounded-card border border-brand-line bg-white p-6 shadow-sm animate-pulse sm:p-8"
     >
       <div className="flex items-center gap-2 text-sm text-brand-blue">
         <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">

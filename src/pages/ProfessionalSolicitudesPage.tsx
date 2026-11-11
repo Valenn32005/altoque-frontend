@@ -164,7 +164,7 @@ export function ProfessionalSolicitudesPage() {
   }
 
   return (
-    <DashboardLayout variant="professional" searchPlaceholder={null}>
+    <DashboardLayout variant="professional">
       {isMockEnabled && (
         <MockScenarioSelector
           value={scenario}
@@ -187,7 +187,7 @@ export function ProfessionalSolicitudesPage() {
       {quotationFeedback !== null && (
         <p
           role="status"
-          className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-900"
+          className="mt-3 rounded-lg border border-brand-green/30 bg-brand-green-tint px-4 py-2 text-sm font-medium text-brand-green-dark"
         >
           {quotationFeedback}
         </p>
@@ -195,7 +195,7 @@ export function ProfessionalSolicitudesPage() {
 
       <form
         aria-label="Filtros de solicitudes"
-        className="mt-4 grid gap-4 rounded-xl border border-brand-line bg-white p-4 sm:grid-cols-2 lg:grid-cols-4"
+        className="mt-4 grid gap-4 rounded-card border border-brand-line bg-white p-4 sm:grid-cols-2 lg:grid-cols-4"
         onSubmit={(event) => {
           event.preventDefault();
           applyFilters({

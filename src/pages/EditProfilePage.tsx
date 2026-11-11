@@ -14,6 +14,7 @@ import { DeleteAccountSection } from '../components/profile/edit/DeleteAccountSe
 import { DocumentUploadModal } from '../components/profile/edit/DocumentUploadModal';
 import { DocumentViewerModal } from '../components/profile/DocumentViewerModal';
 import type { EditProfileTab } from '../constants/routes';
+import { PageContainer } from '../components/ui/PageContainer';
 import type {
   CreateCredentialRequest,
   Credential,
@@ -34,12 +35,12 @@ function parseTab(value: string | null): EditProfileTab {
 function EditClientProfileView() {
   const navigate = useNavigate();
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-8">
+    <PageContainer variant="reading" className="space-y-8">
       <ClientProfileEditForm onCancel={() => navigate('/mi-perfil')} />
 
       {/* Baja de cuenta al final de la página */}
       <DeleteAccountSection />
-    </div>
+    </PageContainer>
   );
 }
 
@@ -159,7 +160,7 @@ function EditProfessionalProfileView() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-6">
+    <PageContainer variant="reading" className="space-y-6">
       <h1 className="sr-only">Editar perfil</h1>
       <div
         role="tablist"
@@ -290,7 +291,7 @@ function EditProfessionalProfileView() {
           <AvailabilityPanel />
         </div>
       )}
-    </div>
+    </PageContainer>
   );
 }
 
@@ -300,7 +301,7 @@ export function EditProfilePage() {
 
   if (user?.role === undefined) {
     return (
-      <div className="mx-auto my-12 max-w-md rounded-xl border border-brand-line bg-white p-8 text-center shadow-sm">
+      <div className="mx-auto my-12 max-w-md rounded-card border border-brand-line bg-white p-8 text-center shadow-sm">
         <h2 className="mb-2 text-xl font-bold text-brand-ink">
           Para ver tu perfil necesitamos que vuelvas a iniciar sesión
         </h2>

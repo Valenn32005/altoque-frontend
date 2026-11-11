@@ -4,6 +4,7 @@ import { Moon, Sun } from 'lucide-react';
 import { useTheme } from '../../hooks/useTheme';
 import { useAuth } from '../../hooks/useAuth';
 import { toMediaSrc } from '../../utils/mediaUrl';
+import { PageContainer } from '../ui/PageContainer';
 
 export type HeaderVariant = 'public' | 'client';
 
@@ -19,8 +20,8 @@ export function Header({ variant = 'public' }: HeaderProps) {
   const { user, isAuthenticated, isInitializing, logout, switchRole } = useAuth();
   const isClientTheme = variant === 'client';
   const headerTheme = isClientTheme ? 'bg-brand-green' : 'bg-brand-blue';
-  const softTextTheme = isClientTheme ? 'text-emerald-100' : 'text-blue-100';
-  const linkHoverTheme = isClientTheme ? 'hover:text-emerald-100' : 'hover:text-blue-100';
+  const softTextTheme = isClientTheme ? 'text-brand-green' : 'text-brand-blue';
+  const linkHoverTheme = isClientTheme ? 'hover:text-brand-green' : 'hover:text-brand-blue';
   const avatarTheme = isClientTheme ? 'bg-brand-green-dark' : 'bg-brand-cyan';
   const primaryCtaTheme = isClientTheme
     ? 'bg-brand-blue hover:bg-brand-blue-dark'
@@ -101,7 +102,7 @@ export function Header({ variant = 'public' }: HeaderProps) {
 
   return (
     <header className={`${headerTheme} text-white shadow-md`}>
-      <div className="flex w-full items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+      <PageContainer padded className="flex items-center justify-between py-4">
         <Link to="/" className="flex flex-none items-center gap-2 transition-opacity hover:opacity-95">
           <span className="font-heading text-[1.7rem] font-bold leading-none tracking-tight sm:text-3xl">AlToque</span>
           <span className={`hidden text-sm sm:inline ${softTextTheme}`}>
@@ -173,7 +174,7 @@ export function Header({ variant = 'public' }: HeaderProps) {
                   ref={menuRef}
                   role="menu"
                   aria-label="Menú de usuario"
-                  className="absolute right-0 top-full z-50 mt-2 w-48 rounded-xl border border-brand-line bg-white p-1.5 text-brand-ink shadow-lg"
+                  className="absolute right-0 top-full z-50 mt-2 w-48 rounded-card border border-brand-line bg-white p-1.5 text-brand-ink shadow-lg"
                 >
                   {user.role === 'ADMIN' ? (
                     <>
@@ -242,7 +243,7 @@ export function Header({ variant = 'public' }: HeaderProps) {
             </div>
           )}
         </nav>
-      </div>
+      </PageContainer>
     </header>
   );
 }

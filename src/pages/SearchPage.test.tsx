@@ -217,4 +217,78 @@ describe('SearchPage', () => {
     expect(toggleBtn).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getAllByTestId('mock-filters-panel')).toHaveLength(2);
   });
+
+  it('toma el oficio de la URL (?oficio=) y lo aplica como filtro', () => {
+    vi.mocked(useSearchFilters).mockReturnValue({
+      draftFilters: { tradeCode: '', sortBy: 'rating', sortOrder: 'desc' },
+      appliedFilters: { tradeCode: '', sortBy: 'rating', sortOrder: 'desc' },
+      errors: {},
+      isValid: true,
+      updateDraft: mockUpdateDraft,
+      applyFilters: mockApplyFilters,
+      resetFilters: mockResetFilters,
+      setTradeCode: mockSetTradeCode,
+    });
+    vi.mocked(useProfessionalSearch).mockReturnValue({
+      professionals: [],
+      isLoading: false,
+      isLoadingMore: false,
+      error: null,
+      currentPage: 0,
+      totalElements: 0,
+      totalPages: 0,
+      hasNext: false,
+      loadMore: mockLoadMore,
+      refetch: vi.fn(),
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/buscar?oficio=PLOMERIA']}>
+        <SearchPage />
+      </MemoryRouter>,
+    );
+
+    expect(useSearchFilters).toHaveBeenCalledWith({ tradeCode: 'PLOMERIA' });
+    expect(mockSetTradeCode).toHaveBeenCalledWith('PLOMERIA');
+  });
+
+  it('toma el nombre de la URL (?q=) y lo envía a la búsqueda', () => {
+    vi.mocked(useSearchFilters).mockReturnValue({
+      draftFilters: { tradeCode: '', sortBy: 'rating', sortOrder: 'desc' },
+      appliedFilters: { tradeCode: '', sortBy: 'rating', sortOrder: 'desc' },
+      errors: {},
+      isValid: true,
+      updateDraft: mockUpdateDraft,
+      applyFilters: mockApplyFilters,
+      resetFilters: mockResetFilters,
+      setTradeCode: mockSetTradeCode,
+    });
+    vi.mocked(useProfessionalSearch).mockReturnValue({
+      professionals: [],
+      isLoading: false,
+      isLoadingMore: false,
+      error: null,
+      currentPage: 0,
+      totalElements: 0,
+      totalPages: 0,
+      hasNext: false,
+      loadMore: mockLoadMore,
+      refetch: vi.fn(),
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/buscar?q=Juan']}>
+        <SearchPage />
+      </MemoryRouter>,
+    );
+
+    expect(useProfessionalSearch).toHaveBeenCalledWith(
+      expect.objectContaining({ q: 'Juan' }),
+    );
+    expect(screen.getByText(/Resultados para el nombre/)).toBeInTheDocument();
+    // El buscador del header aparece en esta pantalla (y solo en esta).
+    expect(
+      screen.getByPlaceholderText('Buscar por oficio o nombre del profesional'),
+    ).toBeInTheDocument();
+  });
 });

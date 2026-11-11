@@ -6,8 +6,8 @@
  */
 import type {
   ProfessionalQuotationPreview,
+  ProfessionalQuotationStatus,
   QuotationResponse,
-  QuotationStatus,
 } from '../../types/quotation';
 import { Link } from 'react-router-dom';
 import { chatConversationPath } from '../../constants/routes';
@@ -25,7 +25,7 @@ export interface QuotationSentIndicatorProps {
    * US 9: estado de la cotización propia. Si falta, se asume el 4B
    * ("enviado") para mantener la compatibilidad con llamadores previos.
    */
-  readonly status?: QuotationStatus | null;
+  readonly status?: ProfessionalQuotationStatus | null;
   /** US 9: conversación habilitada cuando la cotización fue aceptada. */
   readonly conversationId?: number | null;
 }
@@ -42,7 +42,8 @@ export function QuotationSentIndicator({
   conversationId = null,
 }: QuotationSentIndicatorProps) {
   const statusVariant = status ?? 'SENT';
-  const accepted = statusVariant === 'ACCEPTED';
+  // COMPLETED es una cotización aceptada cuyo trabajo ya terminó: se muestra como aceptada.
+  const accepted = statusVariant === 'ACCEPTED' || statusVariant === 'COMPLETED';
   const rejected = statusVariant === 'REJECTED';
 
   const shell = accepted

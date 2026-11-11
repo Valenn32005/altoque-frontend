@@ -125,8 +125,8 @@ describe('DashboardPage', () => {
     expect(screen.getByRole('heading', { name: 'Cotizaciones recibidas' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Favoritos' })).toBeInTheDocument();
     expect(
-      screen.getByPlaceholderText('Buscar profesionales por oficio'),
-    ).toBeInTheDocument();
+      screen.queryByPlaceholderText('Buscar por oficio o nombre del profesional'),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Notificaciones' })).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: 'Buscar profesionales' })[0]).toHaveAttribute(
       'href',
@@ -164,7 +164,7 @@ describe('DashboardPage', () => {
     ).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Favoritos' })).not.toBeInTheDocument();
     expect(
-      screen.queryByPlaceholderText('Buscar profesionales por oficio'),
+      screen.queryByPlaceholderText('Buscar por oficio o nombre del profesional'),
     ).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Notificaciones' })).toBeInTheDocument();
 

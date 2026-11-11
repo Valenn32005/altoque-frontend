@@ -1,12 +1,12 @@
-import type { QuotationStatus } from '../../types/quotation';
+import type { ProfessionalQuotationStatus } from '../../types/quotation';
 
 export interface QuotationStatusBadgeProps {
-  readonly status: QuotationStatus;
+  readonly status: ProfessionalQuotationStatus;
   readonly className?: string;
 }
 
 const STATUS_CONFIG: Record<
-  QuotationStatus,
+  ProfessionalQuotationStatus,
   { readonly label: string; readonly badgeClass: string }
 > = {
   SENT: {
@@ -16,6 +16,10 @@ const STATUS_CONFIG: Record<
   ACCEPTED: {
     label: 'Aceptada',
     badgeClass: 'bg-brand-green-tint text-brand-green-dark border-brand-green/30',
+  },
+  COMPLETED: {
+    label: 'Finalizada',
+    badgeClass: 'bg-brand-green text-white border-brand-green',
   },
   REJECTED: {
     label: 'Rechazada',

@@ -5,16 +5,17 @@
 import type { PaymentStatus } from '../../types/payment';
 
 export const PAYMENT_STATUS_LABELS: Readonly<Record<PaymentStatus, string>> = {
-  RETAINED: 'Retenido',
-  PENDING_RELEASE: 'Pendiente de liberación',
-  CREDITED: 'Acreditado',
+  // Al cliente no se le explica el circuito interno de los fondos: para él, todo pago aprobado es "Pagado".
+  RETAINED: 'Pagado',
+  PENDING_RELEASE: 'Pagado',
+  CREDITED: 'Pagado',
   REFUNDED: 'Reembolsado',
 };
 
 export const PAYMENT_STATUS_BADGE_STYLES: Readonly<Record<PaymentStatus, string>> = {
   RETAINED: 'bg-brand-green-tint text-brand-green-dark',
-  PENDING_RELEASE: 'bg-amber-100 text-amber-800',
-  CREDITED: 'bg-brand-green text-white',
+  PENDING_RELEASE: 'bg-brand-green-tint text-brand-green-dark',
+  CREDITED: 'bg-brand-green-tint text-brand-green-dark',
   REFUNDED: 'bg-brand-line text-brand-ink',
 };
 

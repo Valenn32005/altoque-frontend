@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -89,12 +89,25 @@ describe('ClientPaymentDetailPage (US 13)', () => {
     expect(screen.getByTestId('payment-method')).toHaveTextContent('Tarjeta aprobada');
     expect(screen.getByText('Carlos Electricista')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Instalación de luminarias LED' })).toHaveAttribute('href', '/solicitudes/45');
-    expect(screen.getByTestId('payment-status-badge')).toHaveTextContent('Retenido');
+    expect(screen.getByTestId('payment-status-badge')).toHaveTextContent('Pagado');
     expect(mockedDetail).toHaveBeenCalledWith(101);
 
     expect(document.body.textContent).not.toMatch(/comisi[oó]n/i);
     expect(document.body.textContent).not.toContain('1.500,00');
     expect(document.body.textContent).not.toContain('13.500,00');
+  });
+
+  it('el contenido del pago va en el ancho de lectura, centrado, y la flecha de volver queda a todo el ancho', async () => {
+    mockedDetail.mockResolvedValueOnce(detail());
+    renderPage();
+
+    const receipt = await screen.findByTestId('payment-receipt-number');
+    // Enlace de la página (no el de la barra lateral): el único con el texto exacto "Mis pagos" dentro de <main>.
+    const back = within(screen.getByTestId('dashboard-scroll-area')).getByRole('link', { name: 'Mis pagos' });
+
+    expect(receipt.closest('.max-w-4xl')).not.toBeNull();
+    expect(receipt.closest('.max-w-4xl')).toHaveClass('mx-auto');
+    expect(back.closest('.max-w-4xl')).toBeNull();
   });
 
   it('no muestra el ciclo del pago al cliente', async () => {
@@ -114,15 +127,16 @@ describe('ClientPaymentDetailPage (US 13)', () => {
     expect(screen.queryByTestId('release-window-notice')).not.toBeInTheDocument();
   });
 
-  it('en PENDING_RELEASE muestra la ventana de revisión con el tiempo restante', async () => {
+  it('en PENDING_RELEASE no muestra la ventana de revisión ni ningún plazo de liberación', async () => {
     const dueAt = new Date(Date.now() + 36 * 60 * 60 * 1000 + 5 * 60 * 1000).toISOString();
     mockedDetail.mockResolvedValueOnce(
       detail({ status: 'PENDING_RELEASE', serviceCompletedAt: '2026-11-09T13:00:00Z', releaseDueAt: dueAt }),
     );
     renderPage();
 
-    expect(await screen.findByTestId('release-window-notice')).toBeInTheDocument();
-    expect(screen.getByTestId('release-window-remaining')).toHaveTextContent(/Quedan 36 horas/);
+    expect(await screen.findByTestId('payment-receipt-number')).toBeInTheDocument();
+    expect(screen.queryByTestId('release-window-notice')).not.toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/retenid|liberaci|ventana de revisi/i);
   });
 
   it('con hasOpenDispute muestra "En reclamo" y no cambia el estado del pago', async () => {
@@ -137,7 +151,7 @@ describe('ClientPaymentDetailPage (US 13)', () => {
     renderPage();
 
     expect(await screen.findByTestId('dispute-banner')).toHaveTextContent('En reclamo');
-    expect(screen.getByTestId('payment-status-badge')).toHaveTextContent('Pendiente de liberación');
+    expect(screen.getByTestId('payment-status-badge')).toHaveTextContent('Pagado');
   });
 
   it('un pago ajeno o inexistente muestra "Pago no encontrado" sin revelar nada más', async () => {

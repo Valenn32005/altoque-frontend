@@ -42,6 +42,16 @@ const flowMocks = vi.hoisted(() => ({
   updateProfile: vi.fn(async () => true),
   uploadPhoto: vi.fn(async () => true),
   refetch: vi.fn(async () => undefined),
+  /** Oficios del perfil profesional y del catálogo; cada test puede ampliarlos. */
+  profileTrades: [{ id: 'trade-1', name: 'Electricidad', code: 'electricidad' }] as {
+    id: string;
+    name: string;
+    code: string;
+  }[],
+  catalogTrades: [{ code: 'electricidad', name: 'Electricidad' }] as {
+    code: string;
+    name: string;
+  }[],
 }));
 
 vi.mock('../../hooks/useMyClientProfile', () => ({
@@ -79,7 +89,7 @@ vi.mock('../../hooks/useMyProfessionalProfile', () => ({
       visitCost: 15000,
       phone: null,
       active: true,
-      trades: [{ id: 'trade-1', name: 'Electricidad', code: 'electricidad' }],
+      trades: flowMocks.profileTrades,
       specialties: [],
       credentials: [],
       ratingSummary: { averageRating: null, totalReviews: 0, hasReviews: false },
@@ -99,7 +109,7 @@ vi.mock('../../hooks/useMyProfessionalProfile', () => ({
 
 vi.mock('../../hooks/useTradesCatalog', () => ({
   useTradesCatalog: () => ({
-    trades: [{ code: 'electricidad', name: 'Electricidad' }],
+    trades: flowMocks.catalogTrades,
     status: 'success',
     error: null,
     reload: vi.fn(),
@@ -138,6 +148,8 @@ describe('OnboardingFlow', () => {
     flowMocks.updateProfile.mockClear();
     flowMocks.uploadPhoto.mockClear();
     flowMocks.refetch.mockClear();
+    flowMocks.profileTrades = [{ id: 'trade-1', name: 'Electricidad', code: 'electricidad' }];
+    flowMocks.catalogTrades = [{ code: 'electricidad', name: 'Electricidad' }];
     mockCompleteOnboarding.mockReset();
     mockCompleteOnboarding.mockResolvedValue({ profileCompleted: true });
     mocks.geolocation.isLoading = false;
@@ -229,5 +241,32 @@ describe('OnboardingFlow', () => {
     );
     expect(mockCompleteOnboarding).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(onFinished).toHaveBeenCalledTimes(1));
+  });
+
+  it('muestra seleccionados todos los oficios elegidos en el registro, no solo el primero', async () => {
+    flowMocks.catalogTrades = [
+      { code: 'plomeria', name: 'Plomería' },
+      { code: 'pintura', name: 'Pintura' },
+      { code: 'gas', name: 'Gas' },
+      { code: 'electricidad', name: 'Electricidad' },
+    ];
+    flowMocks.profileTrades = [
+      { id: 't1', name: 'Plomería', code: 'plomeria' },
+      { id: 't2', name: 'Pintura', code: 'pintura' },
+      { id: 't3', name: 'Gas', code: 'gas' },
+    ];
+    const user = userEvent.setup();
+    render(<OnboardingFlow role="PROFESSIONAL" onFinished={vi.fn()} />);
+
+    await user.click(screen.getByRole('button', { name: /Acepto y continuar/i }));
+    await user.click(screen.getByRole('button', { name: /Continuar/i }));
+    await user.click(screen.getByRole('button', { name: /Continuar/i }));
+
+    expect(screen.getByRole('heading', { name: 'Confirmá tus oficios' })).toBeInTheDocument();
+    expect(screen.getByText(/\(3 seleccionados\)/)).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'Plomería' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Pintura' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Gas' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Electricidad' })).not.toBeChecked();
   });
 });

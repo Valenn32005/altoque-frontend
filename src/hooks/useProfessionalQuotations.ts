@@ -3,7 +3,7 @@ import { quotationService } from '../services/quotationService';
 import type {
   PagedProfessionalQuotationSummary,
   ProfessionalQuotationStatusFilter,
-  QuotationStatus,
+  ProfessionalQuotationStatus,
 } from '../types/quotation';
 
 export interface UseProfessionalQuotationsOptions {
@@ -47,7 +47,7 @@ export function useProfessionalQuotations({
       setIsLoading(true);
       setError(null);
       try {
-        const statusParam: QuotationStatus | undefined =
+        const statusParam: ProfessionalQuotationStatus | undefined =
           targetFilter === 'ALL' ? undefined : targetFilter;
         const result = await quotationService.listMyQuotations({
           status: statusParam,

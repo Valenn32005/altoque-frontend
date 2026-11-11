@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Reveal } from '../components/home/Reveal';
+import { PageContainer } from '../components/ui/PageContainer';
 import './home.css';
 
 /* ─── Datos de categorías ──────────────────────────────────────────────── */
@@ -25,7 +26,7 @@ const CATS: [string, string][] = [
 function HeroSection() {
   return (
     <div className="py-14 px-4 sm:px-8 lg:px-[72px]">
-      <div className="mx-auto max-w-7xl grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-12 items-center">
+      <PageContainer className="grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-12 items-center">
         {/* Texto principal */}
         <div>
           <h1 className="font-heading text-4xl font-bold tracking-tight text-brand-ink leading-[1.08] sm:text-5xl lg:text-6xl [text-wrap:balance]">
@@ -130,7 +131,7 @@ function HeroSection() {
             </div>
           </div>
         </div>
-      </div>
+      </PageContainer>
     </div>
   );
 }
@@ -158,7 +159,7 @@ function CategoriesSection() {
 
   return (
     <section id="categorias" className="bg-brand-ice py-14">
-      <div className="mx-auto max-w-7xl px-4 sm:px-8">
+      <PageContainer padded>
         <Reveal>
           <h2 className="font-heading text-3xl font-bold text-brand-ink mb-2">
             ¿Qué necesitás arreglar?
@@ -208,7 +209,7 @@ function CategoriesSection() {
             ))}
           </div>
         </Reveal>
-      </div>
+      </PageContainer>
     </section>
   );
 }
@@ -217,7 +218,7 @@ function CategoriesSection() {
 function WhatIsSection() {
   return (
     <section id="que-es" className="py-14">
-      <div className="mx-auto max-w-7xl px-4 sm:px-8">
+      <PageContainer padded>
         <Reveal>
           <h2 className="font-heading text-3xl font-bold text-brand-ink mb-2">
             Una misma plataforma, dos formas de usarla
@@ -294,7 +295,7 @@ function WhatIsSection() {
             </div>
           </Reveal>
         </div>
-      </div>
+      </PageContainer>
     </section>
   );
 }
@@ -380,7 +381,7 @@ function Timeline({
 function HowItWorksSection() {
   return (
     <section id="como-funciona" className="bg-brand-ice py-14">
-      <div className="mx-auto max-w-7xl px-4 sm:px-8">
+      <PageContainer padded>
         <Reveal>
           <h2 className="font-heading text-3xl font-bold text-brand-ink mb-2">
             Cómo funciona
@@ -403,7 +404,7 @@ function HowItWorksSection() {
             <Timeline steps={PROFESSIONAL_STEPS} tone="blue" />
           </div>
         </div>
-      </div>
+      </PageContainer>
     </section>
   );
 }
@@ -430,7 +431,7 @@ const MONEY_STAGES = [
 function MoneySection() {
   return (
     <section id="pago-resguardado" className="bg-brand-night py-16 text-white">
-      <div className="mx-auto max-w-7xl px-4 sm:px-8">
+      <PageContainer padded>
         <Reveal>
           <h2 className="font-heading text-3xl font-bold sm:text-4xl [text-wrap:balance]">
             Tu plata, resguardada hasta que todo esté bien
@@ -474,7 +475,7 @@ function MoneySection() {
             </Reveal>
           ))}
         </ol>
-      </div>
+      </PageContainer>
     </section>
   );
 }
@@ -513,7 +514,7 @@ const SAMPLE_PROS = [
 function ProfessionalsSection() {
   return (
     <section id="profesionales" className="py-14">
-      <div className="mx-auto max-w-7xl px-4 sm:px-8">
+      <PageContainer padded>
         <Reveal>
           <h2 className="font-heading text-3xl font-bold text-brand-ink mb-2">
             Profesionales en AlToque
@@ -559,7 +560,7 @@ function ProfessionalsSection() {
             </Reveal>
           ))}
         </div>
-      </div>
+      </PageContainer>
     </section>
   );
 }
@@ -568,7 +569,7 @@ function ProfessionalsSection() {
 function ClosingSection() {
   return (
     <section id="empezar" className="bg-brand-blue py-16 text-white">
-      <div className="mx-auto max-w-7xl px-4 text-center sm:px-8">
+      <PageContainer padded className="text-center">
         <Reveal>
           <h2 className="mx-auto max-w-3xl font-heading text-3xl font-bold sm:text-4xl [text-wrap:balance]">
             Resolvelo hoy, al toque.
@@ -601,7 +602,7 @@ function ClosingSection() {
             </Link>
           </p>
         </Reveal>
-      </div>
+      </PageContainer>
     </section>
   );
 }

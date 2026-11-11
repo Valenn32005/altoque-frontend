@@ -1,6 +1,6 @@
 /**
  * Detalle de un pago propio del cliente (US 13): resumen tipo recibo (solo el monto pagado,
- * sin comisión ni neto), ventana de revisión, indicador "En reclamo" y descarga
+ * sin comisión ni neto), indicador "En reclamo" y descarga
  * del comprobante PDF. Un pago ajeno o inexistente muestra "no encontrado". Pantalla de cliente.
  */
 import { Link, useParams } from 'react-router-dom';
@@ -16,6 +16,7 @@ import { useDownloadReceipt } from '../hooks/useDownloadReceipt';
 import { PAYMENT_METHOD_OPTIONS } from '../types/payment';
 import { formatCurrency, formatDateTime } from '../utils/paymentFormat';
 import { parseSolicitudRouteId } from '../utils/solicitudFormat';
+import { PageContainer } from '../components/ui/PageContainer';
 
 function BackLink() {
   return (
@@ -37,8 +38,11 @@ export function ClientPaymentDetailPage() {
 
   return (
     <DashboardLayout variant="client">
-      <div className="mx-auto max-w-3xl space-y-6">
+      <PageContainer className="space-y-6">
         <BackLink />
+
+        {/* La flecha queda a todo el ancho; el pago va en el ancho de lectura, centrado. */}
+        <PageContainer variant="reading" className="space-y-6">
 
         {status === 'loading' && (
           <div
@@ -172,13 +176,13 @@ export function ClientPaymentDetailPage() {
 
             <ReleaseWindowNotice
               status={payment.status}
-              releaseDueAt={payment.releaseDueAt}
               hasOpenDispute={payment.hasOpenDispute}
             />
 
           </>
         )}
-      </div>
+        </PageContainer>
+      </PageContainer>
     </DashboardLayout>
   );
 }

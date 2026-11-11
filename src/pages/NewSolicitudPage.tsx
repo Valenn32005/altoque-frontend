@@ -9,6 +9,7 @@ import { Button } from '../components/ui/Button';
 import { SolicitudForm } from '../components/solicitudes/SolicitudForm';
 import { useTradesCatalog } from '../hooks/useTradesCatalog';
 import { useCreateSolicitud } from '../hooks/useCreateSolicitud';
+import { PageContainer } from '../components/ui/PageContainer';
 
 export const NEW_SOLICITUD_PATH = '/solicitudes/nueva';
 
@@ -46,7 +47,7 @@ export function NewSolicitudPage() {
 
   return (
     <DashboardLayout>
-      <div className="mx-auto max-w-2xl">
+      <PageContainer variant="reading">
         <h1 className="font-heading text-2xl font-bold text-brand-ink">{isDirectOffer ? 'Enviar oferta de trabajo' : 'Nueva solicitud'}</h1>
         <p className="mt-1 text-sm text-brand-muted">
           Publicá tu solicitud y seguí su estado desde Mis solicitudes.
@@ -84,7 +85,7 @@ export function NewSolicitudPage() {
             });
           }}
         />
-      </div>
+      </PageContainer>
     </DashboardLayout>
   );
 }

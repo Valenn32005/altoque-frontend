@@ -20,6 +20,7 @@ import {
   nonEditableReason,
 } from '../utils/solicitudStatus';
 import { CANCEL_REASON_OPTIONS, type ServiceRequest, type ServiceRequestCancelReason } from '../types/solicitud';
+import { PageContainer } from '../components/ui/PageContainer';
 
 export const MIS_SOLICITUDES_PATH = '/solicitudes';
 
@@ -68,7 +69,7 @@ export function MisSolicitudesPage() {
 
   return (
     <DashboardLayout>
-      <div className="mx-auto max-w-4xl">
+      <PageContainer>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="font-heading text-2xl font-bold text-brand-ink">Mis solicitudes</h1>
@@ -81,6 +82,8 @@ export function MisSolicitudesPage() {
           </Link>
         </div>
 
+        {/* La cabecera ocupa todo el ancho; las solicitudes van en el ancho de lectura, centradas. */}
+        <PageContainer variant="reading">
         {status === 'loading' && (
           <div className="mt-8 rounded-card border border-brand-line bg-white p-8 text-center text-sm text-brand-muted shadow-sm">
             Cargando tus solicitudes...
@@ -94,7 +97,7 @@ export function MisSolicitudesPage() {
               <button
                 type="button"
                 onClick={reload}
-                className="ml-3 font-semibold text-brand-blue hover:underline"
+                className="ml-3 font-semibold text-brand-green-dark hover:underline"
               >
                 Reintentar
               </button>
@@ -132,7 +135,7 @@ export function MisSolicitudesPage() {
                       <div className="flex flex-wrap items-center gap-2">
                         <Link
                           to={`/solicitudes/${request.id}`}
-                          className="hover:underline focus:outline-none focus:ring-2 focus:ring-brand-blue"
+                          className="hover:underline focus:outline-none focus:ring-2 focus:ring-brand-green"
                           data-testid={`solicitud-detail-link-${request.id}`}
                         >
                           <h2 className="truncate text-base font-bold text-brand-ink">
@@ -234,7 +237,8 @@ export function MisSolicitudesPage() {
             onConfirm={confirmCancel}
           />
         )}
-      </div>
+        </PageContainer>
+      </PageContainer>
     </DashboardLayout>
   );
 }

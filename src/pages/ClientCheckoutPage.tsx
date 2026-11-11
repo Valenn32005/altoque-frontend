@@ -31,6 +31,7 @@ import {
   type PaymentUiError,
 } from '../types/payment';
 import { parseSolicitudRouteId } from '../utils/solicitudFormat';
+import { PageContainer } from '../components/ui/PageContainer';
 
 /** La contratación solo se permite con la solicitud aún activa. */
 const HIRABLE_STATUSES = new Set(['OPEN', 'IN_QUOTATION']);
@@ -182,79 +183,91 @@ export function ClientCheckoutPage() {
             </div>
           ) : null}
 
-          {view === 'methods' ? (
-            <section aria-labelledby="payment-method-title" className="space-y-4">
-              <h2 id="payment-method-title" className="font-heading text-lg font-bold text-brand-ink">
-                Medio de pago
-              </h2>
+          <section aria-labelledby="payment-method-title" className="space-y-4">
+            <h2 id="payment-method-title" className="font-heading text-lg font-bold text-brand-ink">
+              Medio de pago
+            </h2>
 
-              <div role="radiogroup" aria-labelledby="payment-method-title" className="space-y-2">
-                <label className="flex cursor-pointer items-start gap-3 rounded-mark border border-brand-green bg-brand-green-tint p-3 text-sm">
-                  <input
-                    type="radio"
-                    name="payment-method"
-                    value="CARD"
-                    checked
-                    readOnly
-                    disabled={isPaying}
-                    className="mt-0.5 h-4 w-4 accent-brand-green"
-                  />
-                  <span>
-                    <span className="block font-semibold text-brand-ink">
-                      Tarjeta de crédito/débito
-                    </span>
-                    <span className="block text-xs text-brand-muted">
-                      Pagás con una tarjeta de prueba y elegís el resultado de la simulación.
-                    </span>
+            {/* El selector queda siempre visible: se puede cambiar de medio hasta confirmar el pago. */}
+            <div role="radiogroup" aria-labelledby="payment-method-title" className="space-y-2">
+              <label
+                className={`flex cursor-pointer items-start gap-3 rounded-mark border p-3 text-sm transition ${
+                  view === 'methods'
+                    ? 'border-brand-green bg-brand-green-tint'
+                    : 'border-brand-line bg-white hover:bg-brand-ice'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="payment-method"
+                  value="CARD"
+                  checked={view === 'methods'}
+                  onChange={() => setView('methods')}
+                  disabled={isPaying}
+                  className="mt-0.5 h-4 w-4 accent-brand-green"
+                />
+                <span>
+                  <span className="block font-semibold text-brand-ink">
+                    Tarjeta de crédito/débito
                   </span>
-                </label>
-                <label className="flex cursor-pointer items-start gap-3 rounded-mark border border-brand-line bg-white p-3 text-sm transition hover:bg-brand-ice">
-                  <input
-                    type="radio"
-                    name="payment-method"
-                    value="WALLET"
-                    checked={false}
-                    onChange={() => setView('wallet')}
-                    disabled={isPaying}
-                    className="mt-0.5 h-4 w-4 accent-brand-green"
-                  />
-                  <span>
-                    <span className="block font-semibold text-brand-ink">Billetera virtual</span>
-                    <span className="block text-xs text-brand-muted">
-                      Consultá tu saldo y recargá cuando lo necesites.
-                    </span>
+                  <span className="block text-xs text-brand-muted">
+                    Pagás con una tarjeta de prueba y elegís el resultado de la simulación.
                   </span>
-                </label>
-              </div>
+                </span>
+              </label>
+              <label
+                className={`flex cursor-pointer items-start gap-3 rounded-mark border p-3 text-sm transition ${
+                  view === 'wallet'
+                    ? 'border-brand-green bg-brand-green-tint'
+                    : 'border-brand-line bg-white hover:bg-brand-ice'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="payment-method"
+                  value="WALLET"
+                  checked={view === 'wallet'}
+                  onChange={() => setView('wallet')}
+                  disabled={isPaying}
+                  className="mt-0.5 h-4 w-4 accent-brand-green"
+                />
+                <span>
+                  <span className="block font-semibold text-brand-ink">Billetera virtual</span>
+                  <span className="block text-xs text-brand-muted">
+                    Consultá tu saldo y recargá cuando lo necesites.
+                  </span>
+                </span>
+              </label>
+            </div>
 
+            {view === 'methods' ? (
               <CardPaymentForm
                 isSubmitting={isPaying}
                 submitLabel={payLabel(CARD_PAY_LABEL)}
                 submitDisabled={hasConflict || visitCost === null || visitCost <= 0}
                 onSubmit={(code) => void handlePay(code)}
               />
-            </section>
-          ) : (
-            <WalletCheckout
-              customerName={user?.fullName ?? 'Cliente'}
-              customerEmail={user?.email ?? null}
-              amount={visitCost}
-              quotationAmount={quotation.amount}
-              wallet={wallet.wallet}
-              walletStatus={wallet.status}
-              walletError={wallet.error?.message ?? null}
-              onRetryWallet={() => void wallet.reload()}
-              isTopUpLoading={wallet.isTopUpLoading}
-              topUpError={wallet.topUpError}
-              onCloseTopUpError={wallet.dismissTopUpError}
-              onTopUp={wallet.topUp}
-              isSubmitting={isPaying}
-              submitLabel={payLabel(WALLET_PAY_LABEL)}
-              submitDisabled={hasConflict || wallet.status !== 'success' || wallet.wallet === null || wallet.wallet.balance < visitCost}
-              onPay={() => void handlePay('WALLET')}
-              onBack={() => setView('methods')}
-            />
-          )}
+            ) : (
+              <WalletCheckout
+                customerName={user?.fullName ?? 'Cliente'}
+                customerEmail={user?.email ?? null}
+                amount={visitCost}
+                quotationAmount={quotation.amount}
+                wallet={wallet.wallet}
+                walletStatus={wallet.status}
+                walletError={wallet.error?.message ?? null}
+                onRetryWallet={() => void wallet.reload()}
+                isTopUpLoading={wallet.isTopUpLoading}
+                topUpError={wallet.topUpError}
+                onCloseTopUpError={wallet.dismissTopUpError}
+                onTopUp={wallet.topUp}
+                isSubmitting={isPaying}
+                submitLabel={payLabel(WALLET_PAY_LABEL)}
+                submitDisabled={hasConflict || wallet.status !== 'success' || wallet.wallet === null || wallet.wallet.balance < visitCost}
+                onPay={() => void handlePay('WALLET')}
+              />
+            )}
+          </section>
         </div>
 
         <div className="order-first min-[992px]:order-none">
@@ -275,7 +288,7 @@ export function ClientCheckoutPage() {
 
   return (
     <DashboardLayout>
-      <div data-testid="client-checkout-page" className="mx-auto max-w-5xl space-y-6">
+      <PageContainer data-testid="client-checkout-page" className="space-y-6">
         <header className="space-y-2">
           <button
             type="button"
@@ -293,14 +306,17 @@ export function ClientCheckoutPage() {
           <h1 className="font-heading text-2xl font-bold text-brand-ink">Contratar y pagar</h1>
         </header>
 
-        <Alert variant="warning" title="Entorno de pruebas">
-          <span data-testid="test-environment-notice">
-            Entorno de pruebas — No se requieren datos reales de tarjeta ni se realiza ningún
-            cobro monetario efectivo.
-          </span>
-        </Alert>
+        {/* El aviso y el cuerpo del pago comparten ancho: centrados y un 20 % más anchos que Nueva solicitud. */}
+        <PageContainer variant="wide" className="space-y-6">
+          <Alert variant="warning" title="Entorno de pruebas">
+            <span data-testid="test-environment-notice">
+              Entorno de pruebas — No se requieren datos reales de tarjeta ni se realiza ningún
+              cobro monetario efectivo.
+            </span>
+          </Alert>
 
-        {renderBody()}
+          {renderBody()}
+        </PageContainer>
 
         {showErrorModal && currentError !== null ? (
           <PaymentErrorModal
@@ -309,7 +325,7 @@ export function ClientCheckoutPage() {
             onRefresh={goBackToList}
           />
         ) : null}
-      </div>
+      </PageContainer>
     </DashboardLayout>
   );
 }

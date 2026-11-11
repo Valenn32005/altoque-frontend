@@ -1,3 +1,5 @@
+import { PageContainer } from '../components/ui/PageContainer';
+
 interface TermsSection {
   id: string;
   title: string;
@@ -59,7 +61,7 @@ const TERMS_SECTIONS: TermsSection[] = [
 
 export function TermsAndConditionsPage() {
   return (
-    <article className="mx-auto max-w-4xl px-4 py-8 text-brand-ink sm:px-6 lg:px-8">
+    <PageContainer as="article" variant="reading" className="py-8 text-brand-ink">
       <header className="mb-8">
         <h1 className="font-heading text-2xl font-bold text-brand-blue sm:text-3xl">
           Términos y Condiciones de Uso
@@ -84,6 +86,6 @@ export function TermsAndConditionsPage() {
           ))}
         </section>
       ))}
-    </article>
+    </PageContainer>
   );
 }

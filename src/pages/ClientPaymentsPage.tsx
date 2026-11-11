@@ -14,6 +14,7 @@ import { useClientPayments } from '../hooks/useClientPayments';
 import { useDownloadReceipt } from '../hooks/useDownloadReceipt';
 import { formatCurrency, formatDateTime } from '../utils/paymentFormat';
 import { MIS_SOLICITUDES_PATH } from './MisSolicitudesPage';
+import { PageContainer } from '../components/ui/PageContainer';
 
 function LoadingState() {
   return (
@@ -60,7 +61,7 @@ export function ClientPaymentsPage() {
 
   return (
     <DashboardLayout variant="client">
-      <div className="mx-auto max-w-4xl space-y-6">
+      <PageContainer className="space-y-6">
         <div>
           <h1 className="font-heading text-2xl font-bold text-brand-ink">Mis pagos</h1>
           <p className="mt-1 text-sm text-brand-muted">
@@ -68,6 +69,8 @@ export function ClientPaymentsPage() {
           </p>
         </div>
 
+        {/* El título y la descripción ocupan todo el ancho; los pagos van en el ancho de lectura, centrados. */}
+        <PageContainer variant="reading" className="space-y-6">
         {downloadError !== null && (
           <div role="alert" data-testid="receipt-download-error">
             <Alert
@@ -184,7 +187,8 @@ export function ClientPaymentsPage() {
             Cargando página {page + 1}
           </p>
         )}
-      </div>
+        </PageContainer>
+      </PageContainer>
     </DashboardLayout>
   );
 }

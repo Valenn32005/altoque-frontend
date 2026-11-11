@@ -38,7 +38,7 @@ async function hasAcceptedActiveWork(requestId: number): Promise<boolean> {
       (quotation) =>
         quotation.serviceRequest.id === requestId &&
         (quotation.serviceRequest.status === 'HIRED' ||
-          quotation.serviceRequest.status === 'IN_PROGRESS'),
+          quotation.serviceRequest.status === 'IN_PROGRESS')
     );
   } catch {
     return false;
@@ -73,12 +73,12 @@ function toUiError(error: unknown): ProfessionalSolicitudUiError {
 }
 
 export function useProfessionalSolicitudDetail(
-  id: number | null,
+  id: number | null
 ): UseProfessionalSolicitudDetailResult {
   const { logout } = useAuth();
 
   const [status, setStatus] = useState<ProfessionalSolicitudDetailStatus>(
-    id === null ? 'idle' : 'loading',
+    id === null ? 'idle' : 'loading'
   );
   const [solicitud, setSolicitud] =
     useState<ProfessionalServiceRequestDetail | null>(null);
@@ -87,7 +87,7 @@ export function useProfessionalSolicitudDetail(
   const isMountedRef = useRef(false);
   const requestIdRef = useRef(0);
   const statusRef = useRef<ProfessionalSolicitudDetailStatus>(
-    id === null ? 'idle' : 'loading',
+    id === null ? 'idle' : 'loading'
   );
   const hasHandledUnauthorizedRef = useRef(false);
 
@@ -96,7 +96,7 @@ export function useProfessionalSolicitudDetail(
       statusRef.current = nextStatus;
       setStatus(nextStatus);
     },
-    [],
+    []
   );
 
   const fetchDetail = useCallback(
@@ -110,10 +110,29 @@ export function useProfessionalSolicitudDetail(
       applyStatus('loading');
 
       try {
-        const detail = await professionalSolicitudService.getById(idToFetch);
+        let detail = await professionalSolicitudService.getById(idToFetch);
 
         if (!isMountedRef.current || requestIdRef.current !== requestId) {
           return;
+        }
+
+        if (detail.myQuotation == null && detail.hasQuotation !== true) {
+          try {
+            const ownQuotation =
+              await quotationService.getMyQuotationForRequest(idToFetch);
+            if (!isMountedRef.current || requestIdRef.current !== requestId) {
+              return;
+            }
+            if (ownQuotation !== null && ownQuotation.status === 'SENT') {
+              detail = {
+                ...detail,
+                hasQuotation: true,
+                myQuotation: ownQuotation,
+              };
+            }
+          } catch {
+            // Tolerado: el envío igual se bloquea con el 409 DUPLICATE.
+          }
         }
 
         setSolicitud(detail);
@@ -170,7 +189,7 @@ export function useProfessionalSolicitudDetail(
         applyStatus('error');
       }
     },
-    [applyStatus, logout],
+    [applyStatus, logout]
   );
 
   useEffect(() => {

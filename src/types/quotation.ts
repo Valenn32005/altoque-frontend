@@ -122,7 +122,8 @@ export interface ProfessionalQuotationPreview {
   readonly estimatedMinutes: number;
   /** US 19C: distancia congelada; opcional por compatibilidad. */
   readonly distanceKm?: number | null;
-  readonly status: QuotationStatus;
+  /** Estado visible para el profesional: incluye COMPLETED (aceptada con el trabajo finalizado). */
+  readonly status: ProfessionalQuotationStatus;
   readonly createdAt: string;
   /** US 9: chat habilitado; presente solo cuando la cotización está aceptada. */
   readonly conversationId?: number | null;
@@ -218,7 +219,7 @@ export function isProfessionalQuotationPreview(
     (candidate.distanceKm === undefined ||
       candidate.distanceKm === null ||
       isFiniteNumber(candidate.distanceKm)) &&
-    isQuotationStatus(candidate.status) &&
+    isProfessionalQuotationStatus(candidate.status) &&
     typeof candidate.createdAt === 'string' &&
     (candidate.conversationId === undefined ||
       candidate.conversationId === null ||

@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useAddressSearch } from '../../hooks/useAddressSearch';
 import { GEOCODING_MIN_QUERY_LENGTH } from '../../services/geocodingService';
 import type { AddressCandidateDTO } from '../../services/geocodingService';
+import { dedupeLocationSegments } from '../../utils/solicitudFormat';
 
 export interface AddressAutocompleteInputProps {
   readonly id: string;
@@ -237,9 +238,11 @@ export function AddressAutocompleteInput({
                   <span className="block font-medium">{candidate.address}</span>
                   {(candidate.locality || candidate.province) && (
                     <span className="block text-xs text-gray-500">
-                      {[candidate.locality, candidate.province]
-                        .filter(Boolean)
-                        .join(', ')}
+                      {dedupeLocationSegments(
+                        [candidate.locality, candidate.province]
+                          .filter(Boolean)
+                          .join(', '),
+                      )}
                     </span>
                   )}
                 </button>

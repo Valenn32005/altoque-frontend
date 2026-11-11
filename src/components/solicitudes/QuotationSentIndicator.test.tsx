@@ -72,6 +72,19 @@ describe('QuotationSentIndicator (US 4B)', () => {
     ).toBeInTheDocument();
   });
 
+  it('una cotización COMPLETED (aceptada con el trabajo finalizado) se muestra como aceptada', () => {
+    render(
+      <QuotationSentIndicator
+        quotation={{ amount: 15000, estimatedMinutes: 120 }}
+        status="COMPLETED"
+      />,
+    );
+
+    expect(
+      screen.getByRole('heading', { name: /Tu cotización fue aceptada/ }),
+    ).toBeInTheDocument();
+  });
+
   it('US 9: refleja el estado RECHAZADO con testid y mensaje dedicados', () => {
     render(
       <QuotationSentIndicator

@@ -20,11 +20,17 @@ export interface ProfessionalSolicitudCardProps {
   readonly solicitud: ProfessionalServiceRequestSummary;
   /** Abre el formulario de cotización directamente desde la lista. */
   readonly onQuote?: (solicitud: ProfessionalServiceRequestSummary) => void;
+  /**
+   * Anti-duplicado (US-4B): si el profesional ya envió una cotización
+   * (status SENT), el botón de cotizar se reemplaza por un badge estático.
+   */
+  readonly hasSentQuotation?: boolean;
 }
 
 export function ProfessionalSolicitudCard({
   solicitud,
   onQuote,
+  hasSentQuotation = false,
 }: ProfessionalSolicitudCardProps) {
   const title = getSolicitudTitle(solicitud.title);
 
@@ -68,7 +74,9 @@ export function ProfessionalSolicitudCard({
         {solicitud.clientRating != null && (
           <div>
             <dt className="sr-only">Calificación del cliente</dt>
-            <dd aria-label={`Calificación del cliente ${solicitud.clientRating.toFixed(1)} de 5`}>
+            <dd
+              aria-label={`Calificación del cliente ${solicitud.clientRating.toFixed(1)} de 5`}
+            >
               Cliente ★ {solicitud.clientRating.toFixed(1)}
             </dd>
           </div>
@@ -87,15 +95,25 @@ export function ProfessionalSolicitudCard({
         >
           Ver detalle
         </Link>
-        {onQuote !== undefined && (
-          <button
-            type="button"
-            onClick={() => onQuote(solicitud)}
-            aria-label={`Enviar cotización para ${title}`}
-            className="inline-flex items-center justify-center rounded-full border border-brand-blue px-4 py-2 text-sm font-bold text-brand-blue transition-colors hover:bg-brand-blue-tint"
+        {hasSentQuotation ? (
+          <span
+            data-testid="quotation-sent-badge"
+            className="inline-flex items-center gap-1 rounded-full border border-green-200 bg-green-50 px-4 py-2 text-sm font-bold text-green-800"
           >
-            Cotizar
-          </button>
+            <span aria-hidden="true">✓</span>
+            Cotización enviada
+          </span>
+        ) : (
+          onQuote !== undefined && (
+            <button
+              type="button"
+              onClick={() => onQuote(solicitud)}
+              aria-label={`Enviar cotización para ${title}`}
+              className="inline-flex items-center justify-center rounded-full border border-brand-blue px-4 py-2 text-sm font-bold text-brand-blue transition-colors hover:bg-brand-blue-tint"
+            >
+              Cotizar
+            </button>
+          )
         )}
       </div>
     </article>

@@ -16,6 +16,7 @@ export const NEW_SOLICITUD_PATH = '/solicitudes/nueva';
 export function NewSolicitudPage() {
   const [searchParams] = useSearchParams();
   const targetProfessionalId = searchParams.get('profesional') ?? undefined;
+  const isDirectOffer = Boolean(targetProfessionalId);
   const tradesCatalog = useTradesCatalog();
   const { status, error, created, create } = useCreateSolicitud();
 
@@ -47,15 +48,15 @@ export function NewSolicitudPage() {
   return (
     <DashboardLayout>
       <PageContainer variant="reading">
-        <h1 className="font-heading text-2xl font-bold text-brand-ink">{targetProfessionalId ? 'Enviar oferta de trabajo' : 'Nueva solicitud'}</h1>
+        <h1 className="font-heading text-2xl font-bold text-brand-ink">{isDirectOffer ? 'Enviar oferta de trabajo' : 'Nueva solicitud'}</h1>
         <p className="mt-1 text-sm text-brand-muted">
           Publicá tu solicitud y seguí su estado desde Mis solicitudes.
         </p>
 
         <SolicitudForm
           isSubmitting={status === 'submitting'}
-          submitLabel="Publicar solicitud"
-          submittingLabel="Publicando..."
+          submitLabel={isDirectOffer ? 'Enviar oferta de trabajo' : 'Publicar solicitud'}
+          submittingLabel={isDirectOffer ? 'Enviando oferta...' : 'Publicando...'}
           apiError={error?.message}
           requireLocation
           mode="create"

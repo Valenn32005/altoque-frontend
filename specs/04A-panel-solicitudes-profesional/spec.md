@@ -238,7 +238,7 @@ Los textos del prototipo se conservan cuando tienen respaldo en el contrato. Com
 - **Paginación**: “Página anterior”, “Página siguiente” y “Página X de Y”.
 - **Estado vacío de zona** (solo con `totalElements === 0`): “Por ahora no hay solicitudes en tu zona” y “Cuando un Cliente publique un pedido compatible con tus oficios y tu radio, lo vas a ver acá.”
 - **Página sin resultados** (`content: []` y `totalElements > 0`): “No hay resultados en esta página” y botón “Ir a la primera página”.
-- **Detalle**: enlace “Volver al listado”; encabezados “Descripción del problema” y “Ubicación y disponibilidad”; metadatos “Publicada: {fecha}” y estado legible.
+- **Detalle**: enlace “Volver al listado”; encabezados “Descripción del problema” y “Horarios y zona”; metadatos “Publicada: {fecha}” y estado legible. La zona y la disponibilidad se muestran una sola vez, dentro de “Horarios y zona”.
 - **Galería sin fotos**: “Esta solicitud no incluye fotos.”
 - **Texto alternativo de fotos**: “Foto {n} de la solicitud: {título}”.
 - **Foto rota**: “No se pudo cargar la imagen.”
@@ -338,7 +338,7 @@ La siguiente tabla inventaria los elementos de los prototipos de `docs/prototype
 | “a 2,3 km aprox.” | Distancia con sufijo aproximado | `distanceKm` es el único dato; el front formatea el valor | **Ajustado al contrato**. Se muestra siempre con un decimal y coma (`2,4 km`, `3,0 km`); el sufijo “aprox.” no es un dato |
 | Barra lateral verde, chat y notificaciones | Identidad visual y accesos del prototipo | El layout profesional existente es azul; chat y notificaciones están fuera de alcance | **Ajustado al sistema de diseño**. Se reutiliza la variante profesional existente; chat y notificaciones no se implementan |
 | “Foto 1” y “Foto 2” | Placeholders de galería | `photos` trae `imageUrl`, `id` y `displayOrder` | **Implementado con datos reales**. Si no hay fotos o fallan, se muestra el estado tolerante correspondiente |
-| Descripción del problema / Ubicación y disponibilidad | Títulos de sección del detalle | Los datos existen (`description`, `serviceLocation`, `availability`) | **Implementado**. Son títulos presentacionales |
+| Descripción del problema / Horarios y zona | Títulos de sección del detalle | Los datos existen (`description`, `serviceLocation`, `availability`) | **Implementado**. Son títulos presentacionales; zona y disponibilidad no se repiten en la cabecera |
 | Badges “Plomería” y “Gas” | Oficio de la solicitud | `tradeCode` y `tradeName` | **Implementado** con `tradeName` |
 
 ---

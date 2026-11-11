@@ -6,6 +6,8 @@ import type {
   CreateQuotationRequest,
   PagedProfessionalQuotationSummary,
   ProfessionalQuotationDetail,
+  ProfessionalQuotationPreview,
+  ProfessionalQuotationSummary,
   QuotationErrorCode,
   QuotationResponse,
   QuotationSortBy,
@@ -29,8 +31,7 @@ import {
 export const QUOTATION_BASE_PATH = '/api/v1/professionals/me/service-requests';
 export const PROFESSIONAL_QUOTATIONS_BASE_PATH =
   '/api/v1/professionals/me/quotations';
-export const CLIENT_QUOTATION_BASE_PATH =
-  '/api/v1/clients/me/service-requests';
+export const CLIENT_QUOTATION_BASE_PATH = '/api/v1/clients/me/service-requests';
 export const CLIENT_RECENT_QUOTATIONS_PATH =
   '/api/v1/clients/me/quotations/recent';
 
@@ -42,7 +43,7 @@ export interface IQuotationService {
    */
   submit(
     requestId: number,
-    payload: CreateQuotationRequest,
+    payload: CreateQuotationRequest
   ): Promise<QuotationResponse>;
 
   /**
@@ -57,7 +58,7 @@ export interface IQuotationService {
     params?: {
       status?: QuotationStatus;
       sortBy?: QuotationSortBy;
-    },
+    }
   ): Promise<readonly QuotationSummary[]>;
 
   /**
@@ -68,7 +69,7 @@ export interface IQuotationService {
     params?: {
       status?: QuotationStatus;
       sortBy?: QuotationSortBy;
-    },
+    }
   ): Promise<ServiceRequestQuotationsResponse>;
 
   /**
@@ -87,11 +88,21 @@ export interface IQuotationService {
   getMyQuotationDetail(id: number): Promise<ProfessionalQuotationDetail>;
 
   /**
+   * Anti-duplicado (US-4B): busca una cotización propia en estado SENT para la
+   * solicitud indicada. Devuelve null si no existe todavía.
+   * @param requestId entero positivo
+   * @throws QuotationApiError
+   */
+  getMyQuotationForRequest(
+    requestId: number
+  ): Promise<ProfessionalQuotationPreview | null>;
+
+  /**
    * Obtiene las cotizaciones recientes recibidas por el cliente autenticado.
    * @param limit cantidad máxima opcional
    */
   getRecentClientQuotations(
-    limit?: number,
+    limit?: number
   ): Promise<readonly RecentClientQuotation[]>;
 }
 
@@ -147,17 +158,19 @@ function isDuplicateMessage(message: string): boolean {
 function mapConflict(
   message: string | null,
   statusCode: number,
-  apiError: ApiErrorResponse | undefined,
+  apiError: ApiErrorResponse | undefined
 ): QuotationApiError {
   const code: QuotationErrorCode =
-    message !== null && isDuplicateMessage(message) ? 'DUPLICATE' : 'NOT_QUOTABLE';
+    message !== null && isDuplicateMessage(message)
+      ? 'DUPLICATE'
+      : 'NOT_QUOTABLE';
 
   return new QuotationApiError(
     message ?? QUOTATION_ERROR_MESSAGES[code],
     code,
     statusCode,
     false,
-    apiError,
+    apiError
   );
 }
 
@@ -184,7 +197,7 @@ function mapError(error: unknown): QuotationApiError {
         code,
         statusCode,
         false,
-        apiError,
+        apiError
       );
     }
 
@@ -192,7 +205,7 @@ function mapError(error: unknown): QuotationApiError {
       QUOTATION_ERROR_MESSAGES.NETWORK_ERROR,
       'NETWORK_ERROR',
       undefined,
-      true,
+      true
     );
   }
 
@@ -200,10 +213,7 @@ function mapError(error: unknown): QuotationApiError {
     return new QuotationApiError(error.message, 'UNKNOWN');
   }
 
-  return new QuotationApiError(
-    QUOTATION_ERROR_MESSAGES.UNKNOWN,
-    'UNKNOWN',
-  );
+  return new QuotationApiError(QUOTATION_ERROR_MESSAGES.UNKNOWN, 'UNKNOWN');
 }
 
 function assertValidRequestId(id: number): void {
@@ -211,7 +221,7 @@ function assertValidRequestId(id: number): void {
     throw new QuotationApiError(
       'El identificador de la solicitud debe ser un entero positivo.',
       'VALIDATION_ERROR',
-      400,
+      400
     );
   }
 }
@@ -221,7 +231,7 @@ function assertValidPayload(payload: CreateQuotationRequest): void {
     throw new QuotationApiError(
       'El costo debe ser mayor a cero',
       'VALIDATION_ERROR',
-      400,
+      400
     );
   }
 
@@ -232,29 +242,45 @@ function assertValidPayload(payload: CreateQuotationRequest): void {
     throw new QuotationApiError(
       'El tiempo estimado debe ser mayor a cero',
       'VALIDATION_ERROR',
-      400,
+      400
     );
   }
+}
+
+const MY_QUOTATION_PAGE_SIZE = 50;
+const MY_QUOTATION_MAX_PAGES = 25;
+
+function toQuotationPreviewFromSummary(
+  summary: ProfessionalQuotationSummary
+): ProfessionalQuotationPreview {
+  return {
+    id: summary.id,
+    amount: summary.amount,
+    estimatedMinutes: summary.estimatedMinutes,
+    status: summary.status,
+    createdAt: summary.createdAt,
+  };
 }
 
 export const quotationRealService: IQuotationService = {
   async submit(
     requestId: number,
-    payload: CreateQuotationRequest,
-  ): Promise<QuotationResponse> {    assertValidRequestId(requestId);
+    payload: CreateQuotationRequest
+  ): Promise<QuotationResponse> {
+    assertValidRequestId(requestId);
     assertValidPayload(payload);
 
     try {
       const response = await apiClient.post<QuotationResponse>(
         `${QUOTATION_BASE_PATH}/${requestId}/quotations`,
-        payload,
+        payload
       );
 
       if (!isQuotationResponse(response.data)) {
         throw new QuotationApiError(
           QUOTATION_ERROR_MESSAGES.UNKNOWN,
           'UNKNOWN',
-          response.status,
+          response.status
         );
       }
 
@@ -269,7 +295,7 @@ export const quotationRealService: IQuotationService = {
     params?: {
       status?: QuotationStatus;
       sortBy?: QuotationSortBy;
-    },
+    }
   ): Promise<readonly QuotationSummary[]> {
     assertValidRequestId(requestId);
 
@@ -281,7 +307,7 @@ export const quotationRealService: IQuotationService = {
             status: params?.status,
             sortBy: params?.sortBy,
           },
-        },
+        }
       );
 
       if (isServiceRequestQuotationsResponse(response.data)) {
@@ -292,7 +318,7 @@ export const quotationRealService: IQuotationService = {
         throw new QuotationApiError(
           QUOTATION_ERROR_MESSAGES.UNKNOWN,
           'UNKNOWN',
-          response.status,
+          response.status
         );
       }
 
@@ -307,7 +333,7 @@ export const quotationRealService: IQuotationService = {
     params?: {
       status?: QuotationStatus;
       sortBy?: QuotationSortBy;
-    },
+    }
   ): Promise<ServiceRequestQuotationsResponse> {
     assertValidRequestId(requestId);
 
@@ -319,7 +345,7 @@ export const quotationRealService: IQuotationService = {
             status: params?.status,
             sortBy: params?.sortBy,
           },
-        },
+        }
       );
 
       if (isServiceRequestQuotationsResponse(response.data)) {
@@ -343,7 +369,7 @@ export const quotationRealService: IQuotationService = {
       throw new QuotationApiError(
         QUOTATION_ERROR_MESSAGES.UNKNOWN,
         'UNKNOWN',
-        response.status,
+        response.status
       );
     } catch (error: unknown) {
       throw mapError(error);
@@ -364,14 +390,14 @@ export const quotationRealService: IQuotationService = {
             page: params?.page,
             size: params?.size,
           },
-        },
+        }
       );
 
       if (!isPagedProfessionalQuotationSummary(response.data)) {
         throw new QuotationApiError(
           QUOTATION_ERROR_MESSAGES.UNKNOWN,
           'UNKNOWN',
-          response.status,
+          response.status
         );
       }
 
@@ -381,21 +407,19 @@ export const quotationRealService: IQuotationService = {
     }
   },
 
-  async getMyQuotationDetail(
-    id: number,
-  ): Promise<ProfessionalQuotationDetail> {
+  async getMyQuotationDetail(id: number): Promise<ProfessionalQuotationDetail> {
     assertValidRequestId(id);
 
     try {
       const response = await apiClient.get<unknown>(
-        `${PROFESSIONAL_QUOTATIONS_BASE_PATH}/${id}`,
+        `${PROFESSIONAL_QUOTATIONS_BASE_PATH}/${id}`
       );
 
       if (!isProfessionalQuotationDetail(response.data)) {
         throw new QuotationApiError(
           QUOTATION_ERROR_MESSAGES.UNKNOWN,
           'UNKNOWN',
-          response.status,
+          response.status
         );
       }
 
@@ -405,21 +429,70 @@ export const quotationRealService: IQuotationService = {
     }
   },
 
+  async getMyQuotationForRequest(
+    requestId: number
+  ): Promise<ProfessionalQuotationPreview | null> {
+    assertValidRequestId(requestId);
+
+    try {
+      let page = 0;
+      while (page < MY_QUOTATION_MAX_PAGES) {
+        const response = await apiClient.get<unknown>(
+          PROFESSIONAL_QUOTATIONS_BASE_PATH,
+          {
+            params: {
+              status: 'SENT',
+              page,
+              size: MY_QUOTATION_PAGE_SIZE,
+            },
+          }
+        );
+
+        if (!isPagedProfessionalQuotationSummary(response.data)) {
+          throw new QuotationApiError(
+            QUOTATION_ERROR_MESSAGES.UNKNOWN,
+            'UNKNOWN',
+            response.status
+          );
+        }
+
+        const found = response.data.content.find(
+          (summary) => summary.serviceRequest.id === requestId
+        );
+
+        if (found !== undefined) {
+          return toQuotationPreviewFromSummary(found);
+        }
+
+        if (!response.data.hasNext) {
+          return null;
+        }
+
+        page += 1;
+      }
+
+      return null;
+    } catch (error: unknown) {
+      throw mapError(error);
+    }
+  },
+
   async getRecentClientQuotations(
-    limit?: number,
+    limit?: number
   ): Promise<readonly RecentClientQuotation[]> {
     try {
-      const params = typeof limit === 'number' && limit > 0 ? { limit } : undefined;
+      const params =
+        typeof limit === 'number' && limit > 0 ? { limit } : undefined;
       const response = await apiClient.get<unknown>(
         CLIENT_RECENT_QUOTATIONS_PATH,
-        { params },
+        { params }
       );
 
       if (!Array.isArray(response.data)) {
         throw new QuotationApiError(
           QUOTATION_ERROR_MESSAGES.UNKNOWN,
           'UNKNOWN',
-          response.status,
+          response.status
         );
       }
 

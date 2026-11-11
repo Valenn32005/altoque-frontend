@@ -294,6 +294,29 @@ describe('ProfessionalProfilePage', () => {
     expect(screen.queryByText(/Declaración jurada/i)).not.toBeInTheDocument();
   });
 
+  it('muestra el CTA de oferta directa con separación del encabezado para un CLIENT', async () => {
+    mockAuthUser = {
+      id: 101,
+      fullName: 'Cliente Autenticado',
+      email: 'cliente@altoque.com',
+      role: 'CLIENT',
+      token: 'jwt-cli',
+    };
+    mockedGetProfile.mockResolvedValueOnce(profile);
+
+    renderPage(profile.id);
+
+    await screen.findByRole('heading', { name: 'Mariano Rodríguez' });
+
+    const offerLink = screen.getByRole('link', { name: 'Enviar oferta de trabajo' });
+    expect(offerLink).toHaveAttribute(
+      'href',
+      `/solicitudes/nueva?profesional=${profile.id}`,
+    );
+    // inline-flex respeta el margin-top de space-y-6; un <a> inline no lo hacía.
+    expect(offerLink).toHaveClass('inline-flex');
+  });
+
   it('muestra el botón de favoritos y permite alternarlo cuando el usuario es CLIENT', async () => {
     mockAuthUser = {
       id: 101,

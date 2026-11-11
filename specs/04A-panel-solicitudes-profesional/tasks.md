@@ -305,7 +305,7 @@
     - `SolicitudDetailSkeleton`: `role="status"`, `aria-busy="true"`, `aria-label="Cargando solicitud"` y bloques para encabezado, metadatos, descripción y galería.
     - `ProfessionalSolicitudDetailPage`: `useParams<{ id: string }>()` + `parseSolicitudRouteId`. `DashboardLayout` profesional. “Volver al listado” a `/solicitudes` en todos los estados.
     - `MockScenarioSelector` con mock activo y, al cambiar, `retry()`.
-    - Estados: `idle` → “Solicitud no encontrada”; `not-found` → “La solicitud ya no está disponible”; `loading` → `SolicitudDetailSkeleton`; `error` → mensaje + “Volver al listado” + “Reintentar” solo para 400/500/red; `unauthorized` → `null`; `success` → `h1` con el título, metadatos (oficio, zona, disponibilidad, distancia, fecha, estado), secciones “Descripción del problema” y “Ubicación y disponibilidad”, y `SolicitudPhotoGallery`.
+    - Estados: `idle` → “Solicitud no encontrada”; `not-found` → “La solicitud ya no está disponible”; `loading` → `SolicitudDetailSkeleton`; `error` → mensaje + “Volver al listado” + “Reintentar” solo para 400/500/red; `unauthorized` → `null`; `success` → `h1` con el título, metadatos (oficio, distancia, fecha, estado), secciones “Descripción del problema” y “Horarios y zona” (zona y disponibilidad solo ahí), y `SolicitudPhotoGallery`.
     - Prohibido `clientId`, contacto, coordenadas, mapa, precio, urgencia, chat y “Cotizar”.
   - **Tests**:
     - Detalle: id inválido (`abc`, `1.5`, `-2`, `0`) sin request y con “Solicitud no encontrada”; 404; 401 sin reintento; error con reintento; éxito con todos los campos, galería, “Volver al listado” y ausencia de datos prohibidos; cambio de escenario con `retry`.

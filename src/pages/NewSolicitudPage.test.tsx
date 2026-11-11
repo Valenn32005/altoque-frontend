@@ -63,9 +63,9 @@ const createdRequest = {
   cancelledAt: null,
 };
 
-function renderPage() {
+function renderPage(initialEntry = '/solicitudes/nueva') {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[initialEntry]}>
       <AuthProvider>
         <NewSolicitudPage />
       </AuthProvider>
@@ -174,6 +174,17 @@ describe('NewSolicitudPage (US 5)', () => {
     const provinceSelect = screen.getByLabelText(/^Provincia/) as HTMLSelectElement;
     expect((provinceSelect.options).length).toBe(24); // 24 provincias (CABA primero)
     expect(provinceSelect).toHaveValue('CIUDAD AUTONOMA DE BUENOS AIRES'); // CABA por defecto
+  });
+
+  it('muestra el título y el botón de envío correctos para una oferta directa', () => {
+    renderPage('/solicitudes/nueva?profesional=prof-42');
+
+    expect(
+      screen.getByRole('heading', { name: 'Enviar oferta de trabajo' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Enviar oferta de trabajo' }),
+    ).toBeInTheDocument();
   });
 
   it('valida los campos obligatorios con errores por campo y no envía nada', async () => {

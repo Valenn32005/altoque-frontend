@@ -44,10 +44,10 @@ export function ClientReviewsList({
   return (
     <section className="space-y-3">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-        <h3 className="text-base font-semibold text-gray-900">
+        <h3 className="text-base font-semibold text-brand-ink">
           Comentarios y calificaciones de profesionales
         </h3>
-        <span className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 bg-blue-50 border border-blue-100 rounded-md px-2.5 py-1">
+        <span className="inline-flex items-center gap-1 text-xs font-medium text-brand-blue bg-brand-blue-tint border border-brand-blue/20 rounded-md px-2.5 py-1">
           <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
             <path
               strokeLinecap="round"
@@ -65,10 +65,10 @@ export function ClientReviewsList({
       {reviews.length === 0 ? (
         <div
           data-testid="empty-reviews-state"
-          className="rounded-lg border border-dashed border-gray-300 bg-gray-50/50 p-6 text-center"
+          className="rounded-lg border border-dashed border-brand-line bg-brand-ice/50 p-6 text-center"
         >
           <svg
-            className="mx-auto h-8 w-8 text-gray-400"
+            className="mx-auto h-8 w-8 text-brand-muted"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -81,13 +81,13 @@ export function ClientReviewsList({
               d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
             />
           </svg>
-          <p className="mt-2 text-sm font-medium text-gray-700">Todavía no hay comentarios</p>
-          <p className="mt-1 text-xs text-gray-500">
+          <p className="mt-2 text-sm font-medium text-brand-ink">Todavía no hay comentarios</p>
+          <p className="mt-1 text-xs text-brand-muted">
             Este cliente aún no ha recibido reseñas ni calificaciones de otros profesionales tras servicios completados.
           </p>
         </div>
       ) : (
-        <ul className="divide-y divide-gray-100 rounded-lg border border-gray-200 bg-white shadow-sm" role="list">
+        <ul className="divide-y divide-brand-line rounded-lg border border-brand-line bg-white shadow-sm" role="list">
           {visibleReviews.map((review) => (
             <li key={review.reviewId} className="p-4 sm:p-5">
               <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
@@ -97,10 +97,10 @@ export function ClientReviewsList({
                     imageUrl={review.professionalProfilePhotoUrl}
                     size="xs"
                   />
-                  <span className="text-sm font-semibold text-gray-900">
+                  <span className="text-sm font-semibold text-brand-ink">
                     {review.professionalName}
                   </span>
-                  <span className="text-xs text-gray-400">· Profesional verificado</span>
+                  <span className="text-xs text-brand-muted">· Profesional verificado</span>
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -118,13 +118,13 @@ export function ClientReviewsList({
                       </svg>
                     ))}
                   </div>
-                  <span className="text-xs text-gray-400">
+                  <span className="text-xs text-brand-muted">
                     {formatReviewDate(review.createdAt)}
                   </span>
                 </div>
               </div>
 
-              <p className="mt-2.5 text-sm leading-relaxed text-gray-700 whitespace-pre-line">
+              <p className="mt-2.5 text-sm leading-relaxed text-brand-ink whitespace-pre-line">
                 {review.comment}
               </p>
             </li>
@@ -136,7 +136,7 @@ export function ClientReviewsList({
         <div className="mt-3 flex justify-center">
           <button
             type="button"
-            className="inline-flex items-center gap-1.5 rounded-md border border-blue-200 bg-blue-50 px-3 py-1.5 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-100"
+            className="inline-flex items-center gap-1.5 rounded-md border border-brand-blue/20 bg-brand-blue-tint px-3 py-1.5 text-sm font-medium text-brand-blue transition-colors hover:bg-brand-blue-tint"
             onClick={() => setShowAll(true)}
             aria-expanded={false}
           >
@@ -149,7 +149,7 @@ export function ClientReviewsList({
         <div className="mt-3 flex justify-center">
           <button
             type="button"
-            className="rounded-md border border-gray-200 bg-gray-50 px-3 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100"
+            className="rounded-md border border-brand-line bg-brand-ice px-3 py-1.5 text-sm font-medium text-brand-muted transition-colors hover:bg-brand-ice"
             onClick={() => setShowAll(false)}
             aria-expanded={true}
           >
@@ -159,7 +159,7 @@ export function ClientReviewsList({
       )}
 
       {typeof totalReviewsCount === 'number' && totalReviewsCount > MAX_RETAINED_REVIEWS && (
-        <p className="mt-2 text-center text-xs text-gray-500">
+        <p className="mt-2 text-center text-xs text-brand-muted">
           {`Mostrando las últimas ${MAX_RETAINED_REVIEWS} de ${totalReviewsCount}`}
         </p>
       )}

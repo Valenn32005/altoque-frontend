@@ -284,13 +284,13 @@ export function PortfolioPhotosDialog({
                 <article key={`${file.name}-${file.lastModified}-${index}`} className="overflow-hidden rounded-[14px] border border-dashed border-brand-cyan bg-white">
                   <div className="relative aspect-[16/10] overflow-hidden bg-brand-ice">
                     {previewUrls[index] && (
-                      <img
+                      <img loading="lazy"
                         src={previewUrls[index]}
                         alt={`Vista previa de ${file.name}`}
                         className="h-full w-full object-cover"
                       />
                     )}
-                    <span className="absolute bottom-2 left-2 right-2 truncate rounded bg-slate-900/70 px-2 py-1 text-[10px] text-white">
+                    <span className="absolute bottom-2 left-2 right-2 truncate rounded bg-brand-ink/70 px-2 py-1 text-xs text-white">
                       {file.name}
                     </span>
                   </div>
@@ -344,7 +344,7 @@ export function PortfolioPhotosDialog({
                   onChange={handleFileChange}
                   className="block w-full cursor-pointer rounded-[10px] border border-brand-line bg-white px-2 py-1.5 text-xs text-brand-ink file:mr-3 file:rounded-md file:border-0 file:bg-brand-ice file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-brand-ink disabled:cursor-not-allowed disabled:opacity-60"
                 />
-                <p className="text-[11px] text-brand-muted">
+                <p className="text-xs text-brand-muted">
                   Elegí o arrastrá varias fotos · hasta 5 MB cada una · máximo {MAX_PHOTOS_PER_WORK} fotos por trabajo.
                 </p>
               </div>
@@ -366,7 +366,7 @@ export function PortfolioPhotosDialog({
           )}
 
           {fileErrors.length > 0 && (
-            <ul role="alert" className="mt-2 space-y-1 text-xs font-medium text-red-700">
+            <ul role="alert" className="mt-2 space-y-1 text-xs font-medium text-brand-red">
               {fileErrors.map((message, index) => <li key={`${message}-${index}`}>{message}</li>)}
             </ul>
           )}

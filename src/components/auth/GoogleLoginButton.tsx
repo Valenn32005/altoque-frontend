@@ -195,7 +195,7 @@ export function GoogleLoginButton({
         type="button"
         disabled={isBusy}
         onClick={handleGoogleClick}
-        className="flex w-full items-center justify-center gap-2 rounded-md border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-300 disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex w-full items-center justify-center gap-2 rounded-md border border-brand-line bg-white px-4 py-2.5 text-sm font-medium text-brand-ink transition-colors hover:bg-brand-ice focus:outline-none focus:ring-2 focus:ring-brand-blue disabled:cursor-not-allowed disabled:opacity-50"
       >
         <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
           <path
@@ -221,13 +221,13 @@ export function GoogleLoginButton({
       <div ref={hiddenGoogleButtonRef} className="hidden" aria-hidden="true" />
 
       {isSimulatedMode && (
-        <p className="mt-1 text-center text-xs text-gray-400" data-testid="google-simulated-hint">
+        <p className="mt-1 text-center text-xs text-brand-muted" data-testid="google-simulated-hint">
           Google no está configurado (VITE_GOOGLE_CLIENT_ID vacío).
         </p>
       )}
 
       {!isSimulatedMode && !isGisReady && (
-        <p className="mt-1 text-center text-xs text-gray-400">Preparando Google...</p>
+        <p className="mt-1 text-center text-xs text-brand-muted">Preparando Google...</p>
       )}
     </div>
   );

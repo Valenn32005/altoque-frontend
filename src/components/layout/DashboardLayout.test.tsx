@@ -12,7 +12,6 @@ import {
 import { useChatStreamStatus } from '../../hooks/useChatStreamStatus';
 import {
   CLIENT_PAYMENTS_PATH,
-  PROFESSIONAL_BANK_ACCOUNT_PATH,
   PROFESSIONAL_SETTLEMENTS_PATH,
   PROFESSIONAL_SOLICITUDES_PATH,
   TERMS_AND_CONDITIONS_PATH,
@@ -99,8 +98,8 @@ describe('DashboardLayout — navegación de solicitudes por rol (US 4A)', () =>
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: 'Menú de Mariano Profesional' }));
 
-    const menuItem = screen.getByRole('menuitem', { name: 'Solicitudes' });
-    expect(menuItem).toHaveAttribute('href', PROFESSIONAL_SOLICITUDES_PATH);
+    // El menú de usuario no repite lo que ya está en la sidebar.
+    expect(screen.queryByRole('menuitem', { name: 'Solicitudes' })).not.toBeInTheDocument();
   });
 
   it('oculta el ítem "Buscar" en la sidebar del profesional porque la ruta es solo para clientes', () => {
@@ -504,24 +503,27 @@ describe('DashboardLayout — accesos de pagos por rol activo (US 13)', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Menú de Carlos Gómez' }));
 
-    expect(screen.getByRole('menuitem', { name: 'Mis pagos' })).toHaveAttribute('href', CLIENT_PAYMENTS_PATH);
+    expect(screen.queryByRole('menuitem', { name: 'Mis pagos' })).not.toBeInTheDocument();
     expect(screen.queryByRole('menuitem', { name: 'Mis liquidaciones' })).not.toBeInTheDocument();
     expect(screen.queryByRole('menuitem', { name: 'Mi cuenta bancaria' })).not.toBeInTheDocument();
   });
 
-  it('el profesional ve "Mis liquidaciones" y "Mi cuenta bancaria" en la sidebar y en el menú, y no ve "Mis pagos"', async () => {
+  it('el profesional ve "Mis liquidaciones" en la sidebar; cuenta bancaria y disponibilidad ya no están ni en la sidebar ni en el menú', async () => {
     setSession('PROFESSIONAL');
     renderLayout();
 
     expect(screen.getByRole('link', { name: 'Mis liquidaciones' })).toHaveAttribute('href', PROFESSIONAL_SETTLEMENTS_PATH);
-    expect(screen.getByRole('link', { name: 'Mi cuenta bancaria' })).toHaveAttribute('href', PROFESSIONAL_BANK_ACCOUNT_PATH);
+    expect(screen.queryByRole('link', { name: 'Mi cuenta bancaria' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Mi disponibilidad' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Mis pagos' })).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Menú de Mariano Profesional' }));
 
-    expect(screen.getByRole('menuitem', { name: 'Mis liquidaciones' })).toHaveAttribute('href', PROFESSIONAL_SETTLEMENTS_PATH);
-    expect(screen.getByRole('menuitem', { name: 'Mi cuenta bancaria' })).toHaveAttribute('href', PROFESSIONAL_BANK_ACCOUNT_PATH);
-    expect(screen.queryByRole('menuitem', { name: 'Mis pagos' })).not.toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'Mi perfil' })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'Editar perfil' })).toBeInTheDocument();
+    for (const name of ['Mis liquidaciones', 'Mi cuenta bancaria', 'Mi disponibilidad', 'Mis pagos', 'Notificaciones', 'Mis cotizaciones']) {
+      expect(screen.queryByRole('menuitem', { name })).not.toBeInTheDocument();
+    }
   });
 
   it('un usuario con doble rol ve los accesos del rol que tiene activo', () => {
@@ -551,12 +553,7 @@ describe('DashboardLayout — accesos de pagos por rol activo (US 13)', () => {
     const settlementsLink = screen.getByRole('link', { name: 'Mis liquidaciones' });
     expect(settlementsLink.className).toMatch(/text-brand-blue/);
     expect(settlementsLink.className).not.toMatch(/text-brand-green/);
-    expect(screen.getByRole('link', { name: 'Mi cuenta bancaria' }).className).not.toMatch(/bg-white shadow-sm/);
     professional.unmount();
-
-    renderLayout(<p>Contenido</p>, PROFESSIONAL_BANK_ACCOUNT_PATH);
-    expect(screen.getByRole('link', { name: 'Mi cuenta bancaria' }).className).toMatch(/text-brand-blue/);
-    expect(screen.getByRole('link', { name: 'Mis liquidaciones' }).className).not.toMatch(/bg-white shadow-sm/);
   });
 });
 

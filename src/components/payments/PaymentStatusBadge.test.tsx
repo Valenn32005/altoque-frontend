@@ -7,7 +7,7 @@ const CASES: readonly [PaymentStatus, string, string][] = [
   ['RETAINED', 'Retenido', 'bg-brand-green-tint text-brand-green-dark'],
   ['PENDING_RELEASE', 'Pendiente de liberación', 'bg-amber-100 text-amber-800'],
   ['CREDITED', 'Acreditado', 'bg-brand-green text-white'],
-  ['REFUNDED', 'Reembolsado', 'bg-slate-200 text-slate-700'],
+  ['REFUNDED', 'Reembolsado', 'bg-brand-line text-brand-ink'],
 ];
 
 describe('PaymentStatusBadge (colores de cliente: tabla del spec)', () => {

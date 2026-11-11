@@ -7,12 +7,12 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 const variantClasses: Record<NonNullable<ButtonProps['variant']>, string> = {
-  primary: 'bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500',
+  primary: 'bg-brand-blue text-white hover:bg-brand-blue-dark focus:ring-brand-blue',
   brand: 'bg-brand-green text-white hover:bg-brand-green-dark focus:ring-brand-green',
   'brand-blue': 'bg-brand-blue text-white hover:bg-brand-blue-dark focus:ring-brand-blue',
-  secondary: 'bg-gray-600 text-white hover:bg-gray-700 focus:ring-gray-500',
-  outline: 'border border-gray-300 text-gray-700 hover:bg-gray-50 focus:ring-gray-300',
-  danger: 'bg-red-600 text-white hover:bg-red-700 focus:ring-red-500',
+  secondary: 'bg-brand-ink text-white hover:bg-brand-ink/90 focus:ring-brand-ink',
+  outline: 'border border-brand-line text-brand-ink hover:bg-brand-ice focus:ring-brand-line',
+  danger: 'bg-brand-red text-white hover:bg-brand-red/90 focus:ring-brand-red',
 };
 
 const sizeClasses: Record<NonNullable<ButtonProps['size']>, string> = {

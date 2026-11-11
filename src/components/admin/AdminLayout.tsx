@@ -15,14 +15,14 @@ export function AdminLayout({ children }: AdminLayoutProps) {
     location.pathname === '/admin' || location.pathname.startsWith('/admin/reportes');
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+    <div className="min-h-screen flex flex-col bg-brand-ice text-brand-ink">
       {/* Barra superior de administración en slate oscuro */}
-      <div className="bg-slate-900 border-b border-slate-800 text-white shadow-md">
+      <div className="bg-brand-ink border-b border-brand-ink text-white shadow-md">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 gap-3">
             {/* Identidad de marca y título */}
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-800 text-amber-400 border border-slate-700">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-ink text-amber-400 border border-brand-ink">
                 <ShieldAlert className="h-6 w-6" aria-hidden="true" />
               </div>
               <div className="flex flex-col">
@@ -32,7 +32,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                 >
                   AlToque · Administración
                 </Link>
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-brand-muted">
                   Panel de control y moderación
                 </span>
               </div>
@@ -49,8 +49,8 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                   aria-current={isPanelActive ? 'page' : undefined}
                   className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
                     isPanelActive
-                      ? 'bg-slate-800 text-white border border-slate-700 shadow-sm'
-                      : 'text-slate-300 hover:bg-slate-800/60 hover:text-white'
+                      ? 'bg-brand-ink text-white border border-brand-ink shadow-sm'
+                      : 'text-slate-300 hover:bg-brand-ink/60 hover:text-white'
                   }`}
                 >
                   <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
@@ -58,12 +58,12 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                 </Link>
               </nav>
 
-              <div className="flex items-center gap-3 border-l border-slate-800 pl-3 sm:pl-6">
+              <div className="flex items-center gap-3 border-l border-brand-ink pl-3 sm:pl-6">
                 <div className="flex flex-col text-right">
                   <span className="text-sm font-semibold text-white">
                     {user?.fullName || 'Administrador'}
                   </span>
-                  <span className="text-xs text-slate-400">
+                  <span className="text-xs text-brand-muted">
                     {user?.email || 'admin@altoque.com'}
                   </span>
                 </div>
@@ -71,7 +71,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                 <button
                   type="button"
                   onClick={() => logout()}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-red-950/40 hover:text-red-200 hover:border-red-900 transition-colors focus:outline-none focus:ring-2 focus:ring-red-500"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-brand-ink bg-brand-ink px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-brand-red/40 hover:text-brand-red hover:border-brand-red transition-colors focus:outline-none focus:ring-2 focus:ring-brand-red"
                 >
                   <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Cerrar sesión</span>

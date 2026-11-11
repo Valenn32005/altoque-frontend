@@ -29,7 +29,7 @@ export function CredentialsEditList({
 }: CredentialsEditListProps) {
   return (
     <section className="space-y-4 rounded-card border border-brand-line bg-white p-6 shadow-sm">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-gray-100 pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-brand-line pb-3">
         <div>
           <h2 className="font-heading text-lg font-bold text-brand-ink">
             Certificaciones y matrículas
@@ -45,7 +45,7 @@ export function CredentialsEditList({
           size="sm"
           onClick={onAddCredentialClick}
           disabled={disabled}
-          className="inline-flex items-center gap-1.5 self-start sm:self-auto text-blue-700 hover:text-blue-800 border-blue-200 hover:bg-blue-50"
+          className="inline-flex items-center gap-1.5 self-start sm:self-auto text-brand-blue hover:text-brand-blue-dark border-brand-blue/30 hover:bg-brand-blue-tint"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           Agregar
@@ -141,7 +141,7 @@ export function CredentialsEditList({
                       onClick={() => onUploadDocumentClick(cred)}
                       disabled={disabled}
                       aria-label={`Subir o reemplazar documento para ${cred.title}`}
-                      className="inline-flex items-center gap-1 text-xs text-blue-700 border-blue-200 hover:bg-blue-50"
+                      className="inline-flex items-center gap-1 text-xs text-brand-blue border-brand-blue/30 hover:bg-brand-blue-tint"
                     >
                       <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                       Subir o reemplazar documento

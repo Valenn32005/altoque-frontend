@@ -49,7 +49,7 @@ export function SearchPage() {
             onClick={() => setIsMobileFiltersOpen((prev) => !prev)}
             aria-expanded={isMobileFiltersOpen}
             aria-controls="mobile-search-filters"
-            className="inline-flex w-full items-center justify-between rounded-lg border border-brand-line bg-white px-4 py-2.5 text-sm font-semibold text-brand-ink shadow-sm hover:bg-slate-50 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-blue"
+            className="inline-flex w-full items-center justify-between rounded-lg border border-brand-line bg-white px-4 py-2.5 text-sm font-semibold text-brand-ink shadow-sm hover:bg-brand-ice transition-colors focus:outline-none focus:ring-2 focus:ring-brand-blue"
           >
             <span className="flex items-center gap-2">
               <svg

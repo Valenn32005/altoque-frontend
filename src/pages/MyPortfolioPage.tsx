@@ -263,10 +263,10 @@ export function MyPortfolioPage() {
     >
       <div className="mx-auto w-full max-w-[1440px] space-y-4">
         <header className="pt-1">
-          <h1 className="font-heading text-[30px] font-bold leading-tight text-slate-900">
+          <h1 className="font-heading text-[30px] font-bold leading-tight text-brand-ink">
             Mi portfolio
           </h1>
-          <p className="mt-1.5 text-sm text-slate-500">
+          <p className="mt-1.5 text-sm text-brand-muted">
             {works.length} de {MAX_PORTFOLIO_WORKS} trabajos · {totalPhotos}{' '}
             {totalPhotos === 1 ? 'foto' : 'fotos'}. Los cambios se ven al instante en tu
             perfil público.
@@ -277,7 +277,7 @@ export function MyPortfolioPage() {
           <p
             role="status"
             aria-live="polite"
-            className="inline-flex rounded-[10px] bg-emerald-50 px-4 py-2.5 text-sm font-medium text-emerald-900"
+            className="inline-flex rounded-[10px] bg-brand-green-tint px-4 py-2.5 text-sm font-medium text-brand-green-dark"
           >
             {successMessage}
           </p>

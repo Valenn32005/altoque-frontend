@@ -92,14 +92,14 @@ export function CoverageRadiusSection({
   return (
     <section
       aria-labelledby="coverage-section-title"
-      className="space-y-4 rounded-lg border border-gray-100 bg-gray-50/60 p-4"
+      className="space-y-4 rounded-lg border border-brand-line bg-brand-ice/60 p-4"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-0.5">
-          <h3 id="coverage-section-title" className="text-sm font-semibold text-gray-900">
+          <h3 id="coverage-section-title" className="text-sm font-semibold text-brand-ink">
             Radio de cobertura
           </h3>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-brand-muted">
             {enabled
               ? 'Usamos tu ubicación como centro de la zona, con refresco automático en segundo plano.'
               : 'Capturamos tu ubicación del navegador y definís tu radio de atención en kilómetros.'}
@@ -109,7 +109,7 @@ export function CoverageRadiusSection({
         <div className="flex items-center justify-between gap-3">
           <label
             htmlFor="coverage-enabled-toggle"
-            className="text-sm font-semibold text-gray-900 cursor-pointer"
+            className="text-sm font-semibold text-brand-ink cursor-pointer"
           >
             Zona de cobertura activa
           </label>
@@ -122,8 +122,8 @@ export function CoverageRadiusSection({
               disabled={busy}
               className="sr-only peer"
             />
-            <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600" />
-            <span className="ml-3 text-sm font-medium text-gray-900">
+            <div className="w-11 h-6 bg-brand-line peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-brand-blue rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-brand-line after:border after:rounded-full after:h-5 after:w-5 after:transition peer-checked:bg-brand-blue" />
+            <span className="ml-3 text-sm font-medium text-brand-ink">
               {enabled ? 'Activa' : 'Inactiva'}
             </span>
           </label>
@@ -131,7 +131,7 @@ export function CoverageRadiusSection({
       </div>
 
       {geolocation.isLoading && (
-        <p role="status" className="text-xs font-medium text-blue-700">
+        <p role="status" className="text-xs font-medium text-brand-blue-dark">
           Obteniendo ubicación...
         </p>
       )}
@@ -144,7 +144,7 @@ export function CoverageRadiusSection({
       <div>
         <label
           htmlFor="coverage-radius"
-          className="block text-sm font-medium text-gray-700"
+          className="block text-sm font-medium text-brand-ink"
         >
           Radio de cobertura (km)
         </label>
@@ -162,22 +162,22 @@ export function CoverageRadiusSection({
             }}
             disabled={radiusDisabled}
             aria-describedby="coverage-radius-value"
-            className="h-2 w-full cursor-pointer appearance-none rounded-full bg-gray-200 accent-blue-600 disabled:opacity-50"
+            className="h-2 w-full cursor-pointer appearance-none rounded-full bg-brand-line accent-brand-blue disabled:opacity-50"
           />
           <span
             id="coverage-radius-value"
-            className="min-w-14 text-right text-sm font-semibold tabular-nums text-gray-900"
+            className="min-w-14 text-right text-sm font-semibold tabular-nums text-brand-ink"
           >
             {radiusKm} km
           </span>
         </div>
-        <p className="mt-1 text-xs text-gray-500">
+        <p className="mt-1 text-xs text-brand-muted">
           {enabled
             ? 'Entre 0 y 100 km. Con 0 km no recibís solicitudes (sin cobertura).'
             : 'Activá la zona de cobertura para configurar el radio de atención.'}
         </p>
         {(error || geolocation.error) && (
-          <p role="alert" className="mt-1 text-xs font-medium text-red-700">
+          <p role="alert" className="mt-1 text-xs font-medium text-brand-red">
             {error ?? geolocation.error}
           </p>
         )}

@@ -117,7 +117,7 @@ export function BankAccountForm({
   return (
     <form onSubmit={handleSubmit} noValidate aria-label="Cuenta bancaria" data-testid="bank-account-form" className="space-y-5">
       <fieldset disabled={isSubmitting}>
-        <legend className="text-sm font-medium text-gray-700">Tipo de cuenta</legend>
+        <legend className="text-sm font-medium text-brand-ink">Tipo de cuenta</legend>
         <div className="mt-2 flex gap-3">
           {ACCOUNT_TYPE_OPTIONS.map((option) => {
             const selected = values.accountType === option.value;
@@ -127,7 +127,7 @@ export function BankAccountForm({
                 className={`flex cursor-pointer items-center gap-2 rounded-mark border px-4 py-2 text-sm font-semibold transition ${
                   selected
                     ? 'border-brand-blue bg-brand-blue-tint text-brand-blue-dark'
-                    : 'border-brand-line bg-white text-slate-700 hover:bg-brand-ice'
+                    : 'border-brand-line bg-white text-brand-ink hover:bg-brand-ice'
                 }`}
               >
                 <input

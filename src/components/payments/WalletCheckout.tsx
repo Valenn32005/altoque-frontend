@@ -67,7 +67,7 @@ export function WalletCheckout(props: WalletCheckoutProps) {
       </h2>
 
       <div className="flex min-h-[110px] flex-col justify-between rounded-mark bg-gradient-to-br from-brand-green to-brand-green-dark p-5 text-white shadow-sm">
-        <div className="text-[10px] font-medium uppercase tracking-[0.15em] opacity-75">Tu billetera</div>
+        <div className="text-xs font-medium uppercase tracking-[0.15em] opacity-75">Tu billetera</div>
         <div data-testid="wallet-customer-name" className="text-lg font-semibold">
           {props.customerName}
         </div>
@@ -78,14 +78,14 @@ export function WalletCheckout(props: WalletCheckoutProps) {
         <div
           role="status"
           aria-label="Cargando saldo"
-          className="animate-pulse rounded-mark bg-brand-ice p-5 text-sm text-slate-600"
+          className="animate-pulse rounded-mark bg-brand-ice p-5 text-sm text-brand-muted"
         >
           Cargando saldo…
         </div>
       ) : null}
 
       {props.walletStatus === 'error' ? (
-        <div role="alert" className="rounded-mark border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+        <div role="alert" className="rounded-mark border border-brand-red/30 bg-brand-red-tint p-4 text-sm text-brand-red">
           {props.walletError ?? 'No pudimos cargar tu saldo.'}
           <button type="button" onClick={props.onRetryWallet} className="ml-3 font-semibold underline">
             Reintentar
@@ -96,17 +96,17 @@ export function WalletCheckout(props: WalletCheckoutProps) {
       {props.walletStatus === 'success' && props.wallet ? (
         <>
           <div className="rounded-mark border border-brand-line bg-brand-ice/50 p-4">
-            <div className="text-sm font-medium text-slate-600">Saldo disponible</div>
+            <div className="text-sm font-medium text-brand-muted">Saldo disponible</div>
             <div
               data-testid="wallet-balance"
-              className={`text-2xl font-bold ${hasEnough ? 'text-brand-green-dark' : 'text-red-700'}`}
+              className={`text-2xl font-bold ${hasEnough ? 'text-brand-green-dark' : 'text-brand-red'}`}
             >
               {formatCurrency(props.wallet.balance)}
             </div>
           </div>
 
           <section aria-label="Recargar billetera" className="space-y-3 rounded-mark border border-brand-line p-4">
-            <h3 className="font-semibold text-slate-900">Recargar saldo</h3>
+            <h3 className="font-semibold text-brand-ink">Recargar saldo</h3>
             <div className="flex flex-wrap gap-2">
               {QUICK_TOP_UPS.map((quickAmount) => (
                 <Button
@@ -148,7 +148,7 @@ export function WalletCheckout(props: WalletCheckoutProps) {
               </Button>
             </div>
             {customInvalid ? (
-              <p id="wallet-custom-amount-error" className="text-xs text-red-700">
+              <p id="wallet-custom-amount-error" className="text-xs text-brand-red">
                 Ingresá un monto positivo con hasta dos decimales.
               </p>
             ) : null}
@@ -163,14 +163,14 @@ export function WalletCheckout(props: WalletCheckoutProps) {
 
           <dl className="rounded-mark border border-brand-line bg-brand-ice/50 p-4 text-sm">
             <div className="flex justify-between gap-4">
-              <dt className="font-medium text-slate-600">Costo de visita</dt>
+              <dt className="font-medium text-brand-muted">Costo de visita</dt>
               <dd data-testid="wallet-service-total" className="font-semibold">
                 {formatCurrency(props.amount)}
               </dd>
             </div>
             {props.quotationAmount !== undefined ? (
               <div className="mt-2 flex justify-between gap-4">
-                <dt className="font-medium text-slate-600">Cotización particular</dt>
+                <dt className="font-medium text-brand-muted">Cotización particular</dt>
                 <dd data-testid="wallet-quotation-amount" className="font-semibold">
                   {formatCurrency(props.quotationAmount)}
                 </dd>
@@ -221,7 +221,7 @@ export function WalletCheckout(props: WalletCheckoutProps) {
         ← Volver a los medios de pago
       </button>
 
-      <p className="text-xs text-slate-600">
+      <p className="text-xs text-brand-muted">
         Simulación de billetera virtual. El saldo se actualiza solo en este entorno de pruebas.
       </p>
 

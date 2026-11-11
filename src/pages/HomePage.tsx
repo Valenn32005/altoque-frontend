@@ -39,13 +39,13 @@ function HeroSection() {
           <div className="flex flex-wrap gap-3">
             <Link
               to="/registro"
-              className="inline-flex items-center justify-center rounded-full bg-brand-green px-6 py-3 text-sm font-bold text-white transition-all hover:brightness-90 active:scale-[.98]"
+              className="inline-flex items-center justify-center rounded-full bg-brand-green px-6 py-3 text-sm font-bold text-white transition hover:brightness-90 active:scale-[.98]"
             >
               Crear cuenta
             </Link>
             <a
               href="#que-es"
-              className="inline-flex items-center justify-center rounded-full border border-brand-blue px-6 py-3 text-sm font-bold text-brand-blue bg-transparent transition-all hover:bg-brand-blue-tint active:scale-[.98]"
+              className="inline-flex items-center justify-center rounded-full border border-brand-blue px-6 py-3 text-sm font-bold text-brand-blue bg-transparent transition hover:bg-brand-blue-tint active:scale-[.98]"
             >
               Elegir mi rol
             </a>
@@ -161,7 +161,7 @@ function CategoriesSection() {
                 startCycle();
               }}
               className={[
-                'rounded-[18px] border-0 p-[26px_12px] flex flex-col items-center gap-3 font-bold text-base transition-all duration-300',
+                'rounded-[18px] border-0 p-[26px_12px] flex flex-col items-center gap-3 font-bold text-base transition duration-300',
                 i === activeIdx
                   ? 'bg-brand-green text-white -translate-y-1 shadow-[0_8px_20px_rgba(23,128,82,0.22)]'
                   : 'bg-brand-green-tint text-brand-ink hover:-translate-y-0.5',
@@ -171,7 +171,7 @@ function CategoriesSection() {
                 viewBox="0 0 24 24"
                 aria-hidden="true"
                 className={[
-                  'w-[34px] h-[34px] fill-none stroke-[1.8] stroke-linecap-round stroke-linejoin-round transition-all duration-300',
+                  'w-[34px] h-[34px] fill-none stroke-[1.8] stroke-linecap-round stroke-linejoin-round transition duration-300',
                   i === activeIdx ? 'stroke-white' : 'stroke-brand-green-dark',
                 ].join(' ')}
               >
@@ -222,7 +222,7 @@ function WhatIsSection() {
             </ul>
             <Link
               to="/registro/cliente"
-              className="mt-auto self-start inline-flex items-center justify-center rounded-full bg-white text-[#1a1a1a] px-6 py-3 text-sm font-bold transition-all hover:brightness-95 active:scale-[.98]"
+              className="mt-auto self-start inline-flex items-center justify-center rounded-full bg-white text-brand-ink px-6 py-3 text-sm font-bold transition hover:brightness-95 active:scale-[.98]"
             >
               Registrarme como cliente
             </Link>
@@ -251,7 +251,7 @@ function WhatIsSection() {
             </ul>
             <Link
               to="/registro/profesional"
-              className="mt-auto self-start inline-flex items-center justify-center rounded-full bg-white text-[#1a1a1a] px-6 py-3 text-sm font-bold transition-all hover:brightness-95 active:scale-[.98]"
+              className="mt-auto self-start inline-flex items-center justify-center rounded-full bg-white text-brand-ink px-6 py-3 text-sm font-bold transition hover:brightness-95 active:scale-[.98]"
             >
               Quiero ofrecer mis servicios
             </Link>

@@ -1,7 +1,19 @@
 /** Rutas principales compartidas por los flujos de autenticación y navegación. */
 export const DASHBOARD_PATH = '/dashboard';
 
-export const DISPONIBILIDAD_PATH = '/mi-disponibilidad';
+/** Edición de perfil. Los profesionales tienen pestañas: perfil, cuenta bancaria y disponibilidad. */
+export const EDIT_PROFILE_PATH = '/mi-perfil/editar';
+
+export type EditProfileTab = 'perfil' | 'cuenta-bancaria' | 'disponibilidad';
+
+export const editProfileTabPath = (tab: EditProfileTab): string =>
+  tab === 'perfil' ? EDIT_PROFILE_PATH : `${EDIT_PROFILE_PATH}?tab=${tab}`;
+
+/** Rutas anteriores: redirigen a la pestaña correspondiente de editar perfil. */
+export const LEGACY_DISPONIBILIDAD_PATH = '/mi-disponibilidad';
+export const LEGACY_PROFESSIONAL_BANK_ACCOUNT_PATH = '/mi-cuenta-bancaria';
+
+export const DISPONIBILIDAD_PATH = editProfileTabPath('disponibilidad');
 
 /** Listado de solicitudes: resuelve por rol en `SolicitudesIndexPage`. */
 export const PROFESSIONAL_SOLICITUDES_PATH = '/solicitudes';
@@ -47,7 +59,7 @@ export const clientPaymentDetailPath = (paymentId: number): string =>
 export const PROFESSIONAL_SETTLEMENTS_PATH = '/mis-liquidaciones';
 
 /** US 13: cuenta bancaria vinculada del profesional. */
-export const PROFESSIONAL_BANK_ACCOUNT_PATH = '/mi-cuenta-bancaria';
+export const PROFESSIONAL_BANK_ACCOUNT_PATH = editProfileTabPath('cuenta-bancaria');
 
 /** US 13: página de pago (checkout) de la contratación de una cotización. Solo rol CLIENT. */
 export const clientCheckoutPath = (requestId: number, quotationId: number): string =>

@@ -298,20 +298,20 @@ export function ClientProfileEditForm({
       <div
         role="status"
         aria-label="Cargando perfil..."
-        className="mx-auto max-w-2xl rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8 animate-pulse space-y-6"
+        className="w-full rounded-card border border-brand-line bg-white p-6 shadow-sm sm:p-8 animate-pulse space-y-6"
       >
-        <div className="h-6 w-48 bg-gray-200 rounded" />
+        <div className="h-6 w-48 bg-brand-line rounded" />
         <div className="flex items-center gap-4">
-          <div className="h-20 w-20 rounded-full bg-gray-200" />
+          <div className="h-20 w-20 rounded-full bg-brand-line" />
           <div className="space-y-2 flex-1">
-            <div className="h-4 w-32 bg-gray-200 rounded" />
-            <div className="h-3 w-48 bg-gray-200 rounded" />
+            <div className="h-4 w-32 bg-brand-line rounded" />
+            <div className="h-3 w-48 bg-brand-line rounded" />
           </div>
         </div>
         <div className="space-y-4 pt-4">
-          <div className="h-10 bg-gray-200 rounded" />
-          <div className="h-10 bg-gray-200 rounded" />
-          <div className="h-10 bg-gray-200 rounded" />
+          <div className="h-10 bg-brand-line rounded" />
+          <div className="h-10 bg-brand-line rounded" />
+          <div className="h-10 bg-brand-line rounded" />
         </div>
       </div>
     );
@@ -325,13 +325,13 @@ export function ClientProfileEditForm({
   const activeError = generalError || errorMessage;
 
   return (
-    <div className="mx-auto max-w-2xl rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
-      <div className="border-b border-gray-100 pb-4">
-        <h2 className="text-xl font-bold tracking-tight text-gray-900 sm:text-2xl">
+    <div className="w-full rounded-card border border-brand-line bg-white p-6 shadow-sm sm:p-8">
+      <div className="border-b border-brand-line pb-4">
+        <h2 className="font-heading text-xl font-bold text-brand-ink">
           Editar perfil
         </h2>
-        <p className="mt-1 text-xs text-gray-500">
-          Los campos con <span className="text-red-600 font-semibold">*</span> son obligatorios.
+        <p className="mt-1 text-xs text-brand-muted">
+          Los campos con <span className="text-brand-red font-semibold">*</span> son obligatorios.
         </p>
       </div>
 
@@ -362,8 +362,8 @@ export function ClientProfileEditForm({
           onDrop={handlePhotoDrop}
           className={`flex flex-col items-center gap-6 rounded-lg border-2 border-dashed p-4 transition-colors sm:flex-row ${
             isDraggingPhoto
-              ? 'border-emerald-400 bg-emerald-50'
-              : 'border-gray-100 bg-gray-50/60'
+              ? 'border-brand-green bg-brand-green-tint'
+              : 'border-brand-line bg-brand-ice/60'
           }`}
         >
           <div className="relative flex-shrink-0">
@@ -372,12 +372,12 @@ export function ClientProfileEditForm({
                 src={previewSrc}
                 alt={`Vista previa del avatar de ${fullName || 'cliente'}`}
                 onError={() => setPreviewError(true)}
-                className="h-20 w-20 rounded-full object-cover ring-4 ring-emerald-50 shadow-sm sm:h-24 sm:w-24"
+                className="h-20 w-20 rounded-full object-cover ring-4 ring-brand-green-tint shadow-sm sm:h-24 sm:w-24"
               />
             ) : (
               <div
                 data-testid="avatar-preview-fallback"
-                className="flex h-20 w-20 items-center justify-center rounded-full bg-emerald-700 text-xl font-bold text-white shadow-sm ring-4 ring-emerald-50 sm:h-24 sm:w-24 sm:text-2xl"
+                className="flex h-20 w-20 items-center justify-center rounded-full bg-brand-green text-xl font-bold text-white shadow-sm ring-4 ring-brand-green-tint sm:h-24 sm:w-24 sm:text-2xl"
                 aria-label="Vista previa con iniciales"
               >
                 {initials}
@@ -386,8 +386,8 @@ export function ClientProfileEditForm({
           </div>
           <div className="flex-1 w-full space-y-3 text-center sm:text-left">
             <div className="space-y-1">
-              <p className="text-sm font-semibold text-gray-900">Foto de perfil</p>
-              <p className="text-xs text-gray-500">
+              <p className="text-sm font-semibold text-brand-ink">Foto de perfil</p>
+              <p className="text-xs text-brand-muted">
                 Subí una imagen desde tu dispositivo, arrastrala a esta zona o pegala con
                 Ctrl+V. Formatos JPG, JPEG, PNG o WEBP. Tamaño máximo: 5 MB. Si no cargás ninguna
                 imagen, se mostrarán tus iniciales.
@@ -397,7 +397,7 @@ export function ClientProfileEditForm({
             <div className="space-y-2">
               <label
                 htmlFor="client-photo-file"
-                className="block text-sm font-medium text-gray-700"
+                className="block text-sm font-medium text-brand-ink"
               >
                 Imagen de perfil
               </label>
@@ -409,14 +409,14 @@ export function ClientProfileEditForm({
                 onChange={handlePhotoFileChange}
                 disabled={isSubmitting}
                 aria-describedby="client-photo-file-note"
-                className="block w-full text-sm text-gray-500 file:mr-4 file:rounded-md file:border-0 file:bg-emerald-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100 disabled:opacity-50"
+                className="block w-full text-sm text-brand-muted file:mr-4 file:rounded-md file:border-0 file:bg-brand-green-tint file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-green hover:file:bg-brand-green-tint disabled:opacity-50"
               />
-              <p id="client-photo-file-note" className="text-xs text-gray-500">
+              <p id="client-photo-file-note" className="text-xs text-brand-muted">
                 JPG, JPEG, PNG o WEBP de hasta 5 MB. También podés pegar con Ctrl+V o arrastrar la
                 imagen.
               </p>
               {photoError && (
-                <p role="alert" className="text-xs font-medium text-red-700">
+                <p role="alert" className="text-xs font-medium text-brand-red">
                   {photoError}
                 </p>
               )}
@@ -428,7 +428,7 @@ export function ClientProfileEditForm({
                 onClick={handleUploadPhoto}
                 isLoading={isSubmitting}
                 disabled={isSubmitting || !photoFile}
-                className="bg-emerald-700 hover:bg-emerald-800 focus:ring-emerald-500"
+                variant="brand"
               >
                 {isSubmitting ? 'Subiendo...' : 'Subir foto'}
               </Button>
@@ -461,7 +461,7 @@ export function ClientProfileEditForm({
 
         {/* Email en solo lectura */}
         <div className="flex flex-col gap-1">
-          <label htmlFor="client-email" className="text-sm font-medium text-gray-700">
+          <label htmlFor="client-email" className="text-sm font-medium text-brand-ink">
             Email
           </label>
           <input
@@ -471,9 +471,9 @@ export function ClientProfileEditForm({
             readOnly
             value={email}
             aria-describedby="client-email-note"
-            className="w-full rounded-md border border-gray-300 bg-gray-100 px-3 py-2 text-sm text-gray-500 shadow-sm cursor-not-allowed"
+            className="w-full rounded-md border border-brand-line bg-brand-ice px-3 py-2 text-sm text-brand-muted shadow-sm cursor-not-allowed"
           />
-          <p id="client-email-note" className="text-xs text-gray-500">
+          <p id="client-email-note" className="text-xs text-brand-muted">
             Es el email con el que ingresás; no se puede cambiar desde acá.
           </p>
         </div>
@@ -511,7 +511,7 @@ export function ClientProfileEditForm({
         />
 
         {/* Botones de acción */}
-        <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 pt-4 border-t border-gray-100">
+        <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 pt-4 border-t border-brand-line">
           {onCancel && (
             <Button
               type="button"
@@ -525,10 +525,9 @@ export function ClientProfileEditForm({
 
           <Button
             type="submit"
-            variant="primary"
+            variant="brand"
             isLoading={isSubmitting}
             disabled={isSubmitting}
-            className="bg-emerald-700 hover:bg-emerald-800 focus:ring-emerald-500"
           >
             {isSubmitting ? 'Guardando...' : 'Guardar cambios'}
           </Button>

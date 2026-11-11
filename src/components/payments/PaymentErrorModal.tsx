@@ -93,7 +93,7 @@ export function PaymentErrorModal({ error, onClose, onRefresh }: PaymentErrorMod
         <h2 id={titleId} className="font-heading text-lg font-bold text-brand-ink">
           {title}
         </h2>
-        <p id={descriptionId} className="mt-2 text-sm text-slate-700">
+        <p id={descriptionId} className="mt-2 text-sm text-brand-ink">
           {error.message}
         </p>
         <div className="mt-5 flex justify-end gap-3">

@@ -30,40 +30,40 @@ export function SolicitudConfirmationPanel({
       {/* Tarjeta superior: Estado y código de confirmación */}
       <div className="rounded-card border border-brand-line bg-white p-6 shadow-sm">
         <div className="flex items-center justify-between">
-          <h2 className="font-heading text-base font-bold text-slate-900">Estado del trabajo</h2>
+          <h2 className="font-heading text-base font-bold text-brand-ink">Estado del trabajo</h2>
           {claimInitiated ? (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 border border-amber-200/60">
               <AlertCircle className="h-3.5 w-3.5 text-amber-600" />
               En disputa
             </span>
           ) : isCompleted ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200/60">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-green-tint px-3 py-1 text-xs font-semibold text-brand-green-dark border border-brand-green/60">
               Realizado
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200/60">
-              <Clock className="h-3.5 w-3.5 text-emerald-600" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-green-tint px-3 py-1 text-xs font-semibold text-brand-green-dark border border-brand-green/60">
+              <Clock className="h-3.5 w-3.5 text-brand-green" />
               Pendiente
             </span>
           )}
         </div>
 
-        <hr className="my-5 border-slate-100" />
+        <hr className="my-5 border-brand-line" />
 
         {claimInitiated ? (
           <div>
-            <h3 className="font-heading text-lg font-bold text-slate-900">
+            <h3 className="font-heading text-lg font-bold text-brand-ink">
               Confirmación no disponible
             </h3>
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-2 text-sm text-brand-muted">
               El trabajo no puede marcarse como realizado mientras la disputa esté abierta.
             </p>
 
-            <div className="mt-5 rounded-2xl bg-slate-100 p-6 text-center">
-              <p className="text-base font-bold text-slate-700">
+            <div className="mt-5 rounded-2xl bg-brand-ice p-6 text-center">
+              <p className="text-base font-bold text-brand-ink">
                 Código de confirmación no disponible
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-brand-muted">
                 No compartas un código mientras el reclamo esté abierto.
               </p>
             </div>
@@ -71,33 +71,33 @@ export function SolicitudConfirmationPanel({
         ) : (
           <div>
             <div className="flex items-center justify-between">
-              <h3 className="font-heading text-lg font-bold text-slate-900">
+              <h3 className="font-heading text-lg font-bold text-brand-ink">
                 Código de confirmación
               </h3>
             </div>
-            <div className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-emerald-700">
-              <Eye className="h-4 w-4 text-emerald-600 shrink-0" />
+            <div className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-brand-green-dark">
+              <Eye className="h-4 w-4 text-brand-green shrink-0" />
               <span>Solo vos podés verlo</span>
             </div>
 
-            <div className="mt-4 rounded-2xl bg-emerald-50/80 border border-emerald-100/80 p-6 text-center">
+            <div className="mt-4 rounded-2xl bg-brand-green-tint/80 border border-brand-green/80 p-6 text-center">
               <p
-                className="font-mono text-3xl sm:text-4xl font-extrabold tracking-[0.25em] text-emerald-900"
+                className="font-mono text-3xl sm:text-4xl font-extrabold tracking-[0.25em] text-brand-green-dark"
                 data-testid="confirmation-code-display"
               >
                 {confirmationCode ?? '------'}
               </p>
-              <p className="mt-2 text-xs font-medium text-emerald-700">
+              <p className="mt-2 text-xs font-medium text-brand-green-dark">
                 Código único de este servicio
               </p>
             </div>
 
-            <div className="mt-4 flex items-start gap-2.5 text-xs text-slate-600">
-              <Info className="h-4 w-4 text-slate-500 shrink-0 mt-0.5" />
+            <div className="mt-4 flex items-start gap-2.5 text-xs text-brand-muted">
+              <Info className="h-4 w-4 text-brand-muted shrink-0 mt-0.5" />
               <p>Compartilo con el profesional solo cuando el trabajo esté terminado y estés conforme</p>
             </div>
 
-            <p className="mt-3 text-xs text-slate-500">
+            <p className="mt-3 text-xs text-brand-muted">
               Al entregárselo, permitís que {professionalName} marque este trabajo como realizado.
             </p>
           </div>
@@ -111,8 +111,8 @@ export function SolicitudConfirmationPanel({
       <div className="rounded-card border border-brand-line bg-white p-6 shadow-sm">
         {claimInitiated ? (
           <div>
-            <h3 className="font-heading text-base font-bold text-slate-900">Tu reclamo</h3>
-            <p className="mt-2 text-sm text-slate-600">
+            <h3 className="font-heading text-base font-bold text-brand-ink">Tu reclamo</h3>
+            <p className="mt-2 text-sm text-brand-muted">
               El reclamo quedó asociado a esta solicitud. Podés consultar el detalle desde acá.
             </p>
             <div className="mt-5">
@@ -127,8 +127,8 @@ export function SolicitudConfirmationPanel({
           </div>
         ) : (
           <div>
-            <h3 className="font-heading text-base font-bold text-slate-900">¿No estás conforme?</h3>
-            <p className="mt-2 text-sm text-slate-600">
+            <h3 className="font-heading text-base font-bold text-brand-ink">¿No estás conforme?</h3>
+            <p className="mt-2 text-sm text-brand-muted">
               No compartas el código de confirmación. Si hubo un problema con el trabajo, podés iniciar un reclamo.
             </p>
             <div className="mt-5">

@@ -61,18 +61,18 @@ export function RoleSelectorModal() {
       >
         <h2
           id="role-selector-title"
-          className="font-heading text-2xl font-bold text-gray-900 mb-2"
+          className="font-heading text-2xl font-bold text-brand-ink mb-2"
         >
           Elegí con qué perfil ingresar
         </h2>
 
-        <p className="text-sm text-gray-600 mb-6">
+        <p className="text-sm text-brand-muted mb-6">
           Tu cuenta tiene acceso a ambos perfiles. Podés cambiarlo después desde el menú.
         </p>
 
         <div className="flex flex-col gap-3">
           {selectionError && (
-            <p role="alert" className="text-sm font-medium text-red-700">
+            <p role="alert" className="text-sm font-medium text-brand-red">
               {selectionError}
             </p>
           )}
@@ -89,7 +89,7 @@ export function RoleSelectorModal() {
             type="button"
             onClick={() => void handleSelectRole('PROFESSIONAL')}
             disabled={isSelectingRole !== null}
-            className="w-full rounded-full bg-[#035C97] px-5 py-3.5 text-base font-bold text-white shadow-sm transition-colors hover:bg-[#024a7a] focus:outline-none focus:ring-2 focus:ring-[#035C97] focus:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full rounded-full bg-brand-blue px-5 py-3.5 text-base font-bold text-white shadow-sm transition-colors hover:bg-[#024a7a] focus:outline-none focus:ring-2 focus:ring-[#035C97] focus:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {isSelectingRole === 'PROFESSIONAL' ? 'Activando...' : 'Continuar como Profesional'}
           </button>

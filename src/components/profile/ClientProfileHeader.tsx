@@ -56,12 +56,12 @@ export function ClientProfileHeader({
             src={toMediaSrc(avatarUrl!)}
             alt={`Foto de perfil de ${fullName}`}
             onError={() => setImgError(true)}
-            className="h-20 w-20 rounded-full object-cover ring-4 ring-emerald-50 sm:h-24 sm:w-24 shadow-sm"
+            className="h-20 w-20 rounded-full object-cover ring-4 ring-brand-green/30 sm:h-24 sm:w-24 shadow-sm"
           />
         ) : (
           <div
             data-testid="default-avatar"
-            className="flex h-20 w-20 items-center justify-center rounded-full bg-emerald-700 text-xl font-bold text-white shadow-sm ring-4 ring-emerald-50 sm:h-24 sm:w-24 sm:text-2xl"
+            className="flex h-20 w-20 items-center justify-center rounded-full bg-brand-green-dark text-xl font-bold text-white shadow-sm ring-4 ring-brand-green/30 sm:h-24 sm:w-24 sm:text-2xl"
             aria-label={`Avatar con iniciales de ${fullName}`}
           >
             {initials}
@@ -71,18 +71,18 @@ export function ClientProfileHeader({
 
       <div className="flex-1 space-y-1.5">
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-brand-ink sm:text-3xl">
             {fullName}
           </h1>
-          <span className="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+          <span className="inline-flex items-center rounded-full bg-brand-green-tint px-2.5 py-0.5 text-xs font-semibold text-brand-green-dark">
             Rol Cliente
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-600">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-brand-muted">
           <div className="flex items-center gap-1.5">
             <svg
-              className="h-4 w-4 text-emerald-600"
+              className="h-4 w-4 text-brand-green"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -101,7 +101,7 @@ export function ClientProfileHeader({
                 d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
               />
             </svg>
-            <span className="font-medium text-gray-700">
+            <span className="font-medium text-brand-ink">
               {approximateZone || 'Zona no especificada'}
             </span>
           </div>
@@ -109,7 +109,7 @@ export function ClientProfileHeader({
           {phone && (
             <div className="flex items-center gap-1.5">
               <svg
-                className="h-4 w-4 text-emerald-600"
+                className="h-4 w-4 text-brand-green"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -122,12 +122,12 @@ export function ClientProfileHeader({
                   d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
                 />
               </svg>
-              <span className="font-medium text-gray-700">{phone}</span>
+              <span className="font-medium text-brand-ink">{phone}</span>
             </div>
           )}
 
           {memberSince && (
-            <div className="flex items-center gap-1.5 text-gray-500">
+            <div className="flex items-center gap-1.5 text-brand-muted">
               <svg
                 className="h-4 w-4"
                 fill="none"

@@ -44,9 +44,9 @@ export interface CardPaymentFormProps {
 }
 
 const FIELD_BASE =
-  'w-full rounded-md border px-3 py-2 text-sm text-slate-900 shadow-sm transition-colors placeholder:text-slate-400 focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-slate-100';
-const FIELD_OK = 'border-slate-300 focus:border-brand-green focus:ring-brand-green/30';
-const FIELD_ERROR = 'border-red-400 focus:border-red-500 focus:ring-red-300';
+  'w-full rounded-md border px-3 py-2 text-sm text-brand-ink shadow-sm transition-colors placeholder:text-brand-muted focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-brand-ice';
+const FIELD_OK = 'border-brand-line focus:border-brand-green focus:ring-brand-green/30';
+const FIELD_ERROR = 'border-brand-red focus:border-brand-red focus:ring-brand-red/30';
 
 export function CardPaymentForm({
   isSubmitting,
@@ -110,12 +110,12 @@ export function CardPaymentForm({
     input: React.ReactNode,
   ) => (
     <div className="flex flex-col gap-1">
-      <label htmlFor={field.id} className="text-sm font-medium text-slate-700">
+      <label htmlFor={field.id} className="text-sm font-medium text-brand-ink">
         {field.label}
       </label>
       {input}
       {field.error ? (
-        <p id={`${field.id}-error`} className="text-xs font-medium text-red-600">
+        <p id={`${field.id}-error`} className="text-xs font-medium text-brand-red">
           {field.error}
         </p>
       ) : null}
@@ -192,7 +192,7 @@ export function CardPaymentForm({
                 className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition focus-within:ring-2 focus-within:ring-brand-green/40 ${
                   selected
                     ? 'border-brand-green bg-brand-green-tint text-brand-green-dark'
-                    : 'border-brand-line bg-white text-slate-700 hover:bg-brand-ice'
+                    : 'border-brand-line bg-white text-brand-ink hover:bg-brand-ice'
                 }`}
               >
                 <input
@@ -209,7 +209,7 @@ export function CardPaymentForm({
             );
           })}
         </div>
-        <p data-testid="card-simulation-notice" className="mt-2 text-xs text-slate-600">
+        <p data-testid="card-simulation-notice" className="mt-2 text-xs text-brand-muted">
           Entorno de pruebas: el resultado lo define el chip elegido y los datos de la tarjeta
           no se envían.
         </p>

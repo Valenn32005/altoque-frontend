@@ -46,7 +46,7 @@ describe('WalletCheckout', () => {
 
   it('pone el saldo en rojo cuando no alcanza para el pago', () => {
     renderWallet({ wallet: { balance: 100, currency: 'ARS' } });
-    expect(screen.getByTestId('wallet-balance')).toHaveClass('text-red-700');
+    expect(screen.getByTestId('wallet-balance')).toHaveClass('text-brand-red');
     expect(screen.getByTestId('wallet-balance')).not.toHaveClass('text-brand-green-dark');
   });
 

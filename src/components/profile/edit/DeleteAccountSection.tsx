@@ -92,30 +92,30 @@ export function DeleteAccountSection() {
   return (
     <section
       aria-labelledby="delete-account-section-title"
-      className="mx-auto max-w-2xl rounded-xl border border-red-200 bg-white p-6 shadow-sm sm:p-8"
+      className="w-full rounded-card border border-brand-red/30 bg-white p-6 shadow-sm sm:p-8"
     >
       <div className="flex items-start gap-3">
         <span
           aria-hidden="true"
-          className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-red-50 text-brand-red"
+          className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-brand-red-tint text-brand-red"
         >
           <Trash2 className="h-5 w-5" />
         </span>
         <div>
           <h2
             id="delete-account-section-title"
-            className="text-lg font-bold text-gray-900"
+            className="font-heading text-lg font-bold text-brand-ink"
           >
             Eliminar cuenta
           </h2>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-brand-muted">
             Esta acción es permanente. Se eliminarán tu perfil, tus datos y todo el
             contenido asociado a tu cuenta.
           </p>
         </div>
       </div>
 
-      <div className="mt-5 flex justify-end border-t border-gray-100 pt-5">
+      <div className="mt-5 flex justify-end border-t border-brand-line pt-5">
         <Button type="button" variant="danger" onClick={openDialog}>
           <Trash2 className="mr-2 h-4 w-4" aria-hidden="true" />
           Eliminar cuenta
@@ -135,7 +135,7 @@ export function DeleteAccountSection() {
               <div className="flex items-start gap-3">
                 <span
                   aria-hidden="true"
-                  className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-red-50 text-brand-red"
+                  className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-brand-red-tint text-brand-red"
                 >
                   <AlertTriangle className="h-5 w-5" />
                 </span>
@@ -160,7 +160,7 @@ export function DeleteAccountSection() {
                 onClick={closeDialog}
                 disabled={isDeleting}
                 aria-label="Cerrar"
-                className="rounded-md p-1 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-300 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-md p-1 text-brand-muted transition-colors hover:bg-brand-ice hover:text-brand-muted focus:outline-none focus:ring-2 focus:ring-brand-line disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -169,10 +169,10 @@ export function DeleteAccountSection() {
             <div className="mt-5">
               <label
                 htmlFor="delete-account-confirmation"
-                className="block text-sm font-medium text-gray-700"
+                className="block text-sm font-medium text-brand-ink"
               >
                 Escribe{' '}
-                <span className="rounded bg-red-50 px-1.5 py-0.5 font-mono font-bold text-brand-red">
+                <span className="rounded bg-brand-red-tint px-1.5 py-0.5 font-mono font-bold text-brand-red">
                   eliminar
                 </span>{' '}
                 para confirmar
@@ -192,13 +192,13 @@ export function DeleteAccountSection() {
                 autoComplete="off"
                 autoCapitalize="none"
                 spellCheck={false}
-                className="mt-2 w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 shadow-sm transition-colors placeholder:text-gray-400 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-300 disabled:cursor-not-allowed disabled:bg-gray-100"
+                className="mt-2 w-full rounded-md border border-brand-line px-3 py-2 text-sm text-brand-ink shadow-sm transition-colors placeholder:text-brand-muted focus:border-brand-red focus:outline-none focus:ring-2 focus:ring-brand-red/30 disabled:cursor-not-allowed disabled:bg-brand-ice"
                 placeholder="eliminar"
               />
             </div>
 
             {errorMessage && (
-              <p role="alert" className="mt-3 text-sm font-medium text-red-700">
+              <p role="alert" className="mt-3 text-sm font-medium text-brand-red">
                 {errorMessage}
               </p>
             )}

@@ -137,13 +137,13 @@ export function ClientQuotationsPage() {
           <div
             role="status"
             data-testid="hire-success-banner"
-            className="rounded-mark border border-green-200 bg-green-50 p-4"
+            className="rounded-mark border border-brand-green/30 bg-brand-green-tint p-4"
           >
-            <p className="text-sm font-semibold text-green-800">
+            <p className="text-sm font-semibold text-brand-green-dark">
               ¡Contratación confirmada! El pago quedó retenido, la cotización quedó aceptada y las
               demás pasaron a rechazadas.
             </p>
-            <p className="mt-1 text-sm text-green-800">
+            <p className="mt-1 text-sm text-brand-green-dark">
               Comprobante{' '}
               <span data-testid="hire-receipt-number" className="font-semibold">
                 {hiredPayment.receiptNumber}
@@ -219,13 +219,13 @@ export function ClientQuotationsPage() {
               ) : (
                 <div
                   role="alert"
-                  className="mt-6 rounded-mark border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-800"
+                  className="mt-6 rounded-mark border border-brand-red/30 bg-brand-red-tint p-4 text-sm font-medium text-brand-red"
                 >
                   {error.message}
                   <button
                     type="button"
                     onClick={reload}
-                    className="ml-3 font-semibold text-blue-700 hover:underline"
+                    className="ml-3 font-semibold text-brand-blue hover:underline"
                   >
                     Reintentar
                   </button>
@@ -265,7 +265,7 @@ export function ClientQuotationsPage() {
             {status === 'success' && rawQuotations.length > 0 && (
               <section aria-label="Cotizaciones recibidas" className="space-y-4">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <h2 className="font-heading text-lg font-bold text-slate-900">
+                  <h2 className="font-heading text-lg font-bold text-brand-ink">
                     Cotizaciones recibidas
                   </h2>
                 </div>
@@ -278,7 +278,7 @@ export function ClientQuotationsPage() {
                 />
 
                 {quotations.length === 0 ? (
-                  <div className="rounded-card border border-brand-line bg-white p-8 text-center text-sm text-slate-500 shadow-sm">
+                  <div className="rounded-card border border-brand-line bg-white p-8 text-center text-sm text-brand-muted shadow-sm">
                     No hay cotizaciones con el filtro seleccionado.
                   </div>
                 ) : (
@@ -302,10 +302,10 @@ export function ClientQuotationsPage() {
 
             {status === 'idle' && (
               <div className="mt-8 rounded-card border border-brand-line bg-white p-8 text-center shadow-sm">
-                <h2 className="text-base font-semibold text-slate-800">
+                <h2 className="text-base font-semibold text-brand-ink">
                   Solicitud no válida
                 </h2>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-brand-muted">
                   Revisá el enlace o volvé al listado de tus solicitudes.
                 </p>
               </div>

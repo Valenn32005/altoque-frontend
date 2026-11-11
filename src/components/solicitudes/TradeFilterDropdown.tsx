@@ -71,7 +71,7 @@ export function TradeFilterDropdown({
           aria-haspopup="true"
           disabled={disabled || loading}
           onClick={() => setOpen((current) => !current)}
-          className="flex w-full items-center justify-between gap-2 rounded border border-brand-line bg-white px-3 py-2 text-left text-sm font-normal text-brand-ink transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex w-full items-center justify-between gap-2 rounded border border-brand-line bg-white px-3 py-2 text-left text-sm font-normal text-brand-ink transition hover:bg-brand-ice disabled:cursor-not-allowed disabled:opacity-60"
         >
           <span className={selectedCodes.length > 0 ? 'font-medium' : 'text-brand-muted'}>
             {loading
@@ -101,7 +101,7 @@ export function TradeFilterDropdown({
             {trades.map((trade) => (
               <label
                 key={trade.code}
-                className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm text-brand-ink hover:bg-slate-50"
+                className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm text-brand-ink hover:bg-brand-ice"
               >
                 <input
                   type="checkbox"

@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react';
 import {
   BrowserRouter,
   Link,
@@ -12,36 +13,16 @@ import { Footer } from './components/layout/Footer';
 import { DashboardLayout } from './components/layout/DashboardLayout';
 import { HomePage } from './pages/HomePage';
 import { DashboardPage } from './pages/DashboardPage';
-import { ClientProfilePage } from './pages/ClientProfilePage';
-import { ProfessionalProfilePage } from './pages/ProfessionalProfilePage';
-import { MyProfilePage } from './pages/MyProfilePage';
-import { EditProfilePage } from './pages/EditProfilePage';
-import { MyPortfolioPage } from './pages/MyPortfolioPage';
 import { SearchPage } from './pages/SearchPage';
-import { NewSolicitudPage } from './pages/NewSolicitudPage';
-import { EditSolicitudPage } from './pages/EditSolicitudPage';
-import { SolicitudesIndexPage } from './pages/SolicitudesIndexPage';
-import { SolicitudDetailRouterPage } from './pages/SolicitudDetailRouterPage';
 import { ProfessionalQuotationsPage } from './pages/ProfessionalQuotationsPage';
-import { ClientCheckoutPage } from './pages/ClientCheckoutPage';
-import { ClientQuotationsPage } from './pages/ClientQuotationsPage';
-import { ClientPaymentsPage } from './pages/ClientPaymentsPage';
-import { ClientPaymentDetailPage } from './pages/ClientPaymentDetailPage';
-import { ProfessionalBankAccountPage } from './pages/ProfessionalBankAccountPage';
-import { ProfessionalSettlementsPage } from './pages/ProfessionalSettlementsPage';
-import { ChatPage } from './pages/ChatPage';
 import { NotificationsPage } from './pages/NotificationsPage';
 import { ClientRegisterPage } from './pages/ClientRegisterPage';
 import { ProfessionalRegisterPage } from './pages/ProfessionalRegisterPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { VerifyAccountPage } from './pages/VerifyAccountPage';
 import { LoginPage } from './pages/LoginPage';
-import { MiDisponibilidadPage } from './pages/MiDisponibilidadPage';
 import { MyFavoritesPage } from './pages/MyFavoritesPage';
 import { TermsAndConditionsPage } from './pages/TermsAndConditionsPage';
-import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
-import { AdminReportDetailPage } from './pages/admin/AdminReportDetailPage';
-import { AdminUserReportsPage } from './pages/admin/AdminUserReportsPage';
 import { AuthProvider } from './context/AuthContext';
 import { ProtectedRoute } from './components/routing/ProtectedRoute';
 import { useAuth } from './hooks/useAuth';
@@ -52,16 +33,108 @@ import {
   DASHBOARD_PATH,
   DISPONIBILIDAD_PATH,
   FAVORITES_PATH,
+  LEGACY_DISPONIBILIDAD_PATH,
+  LEGACY_PROFESSIONAL_BANK_ACCOUNT_PATH,
   PROFESSIONAL_BANK_ACCOUNT_PATH,
   PROFESSIONAL_QUOTATIONS_PATH,
   PROFESSIONAL_SETTLEMENTS_PATH,
   TERMS_AND_CONDITIONS_PATH,
 } from './constants/routes';
 
+// Code-splitting por módulo: admin, chat, solicitudes, perfil, pagos y portfolio
+// se descargan al visitarlos.
+const ChatPage = lazy(() =>
+  import('./pages/ChatPage').then((module) => ({ default: module.ChatPage }))
+);
+const NewSolicitudPage = lazy(() =>
+  import('./pages/NewSolicitudPage').then((module) => ({
+    default: module.NewSolicitudPage,
+  }))
+);
+const EditSolicitudPage = lazy(() =>
+  import('./pages/EditSolicitudPage').then((module) => ({
+    default: module.EditSolicitudPage,
+  }))
+);
+const SolicitudesIndexPage = lazy(() =>
+  import('./pages/SolicitudesIndexPage').then((module) => ({
+    default: module.SolicitudesIndexPage,
+  }))
+);
+const SolicitudDetailRouterPage = lazy(() =>
+  import('./pages/SolicitudDetailRouterPage').then((module) => ({
+    default: module.SolicitudDetailRouterPage,
+  }))
+);
+const ClientQuotationsPage = lazy(() =>
+  import('./pages/ClientQuotationsPage').then((module) => ({
+    default: module.ClientQuotationsPage,
+  }))
+);
+const ClientCheckoutPage = lazy(() =>
+  import('./pages/ClientCheckoutPage').then((module) => ({
+    default: module.ClientCheckoutPage,
+  }))
+);
+const AdminDashboardPage = lazy(() =>
+  import('./pages/admin/AdminDashboardPage').then((module) => ({
+    default: module.AdminDashboardPage,
+  }))
+);
+const AdminReportDetailPage = lazy(() =>
+  import('./pages/admin/AdminReportDetailPage').then((module) => ({
+    default: module.AdminReportDetailPage,
+  }))
+);
+const AdminUserReportsPage = lazy(() =>
+  import('./pages/admin/AdminUserReportsPage').then((module) => ({
+    default: module.AdminUserReportsPage,
+  }))
+);
+
+const MyProfilePage = lazy(() =>
+  import('./pages/MyProfilePage').then((module) => ({ default: module.MyProfilePage })),
+);
+const EditProfilePage = lazy(() =>
+  import('./pages/EditProfilePage').then((module) => ({ default: module.EditProfilePage })),
+);
+const ClientProfilePage = lazy(() =>
+  import('./pages/ClientProfilePage').then((module) => ({ default: module.ClientProfilePage })),
+);
+const ProfessionalProfilePage = lazy(() =>
+  import('./pages/ProfessionalProfilePage').then((module) => ({ default: module.ProfessionalProfilePage })),
+);
+const ClientPaymentsPage = lazy(() =>
+  import('./pages/ClientPaymentsPage').then((module) => ({ default: module.ClientPaymentsPage })),
+);
+const ClientPaymentDetailPage = lazy(() =>
+  import('./pages/ClientPaymentDetailPage').then((module) => ({ default: module.ClientPaymentDetailPage })),
+);
+const ProfessionalSettlementsPage = lazy(() =>
+  import('./pages/ProfessionalSettlementsPage').then((module) => ({ default: module.ProfessionalSettlementsPage })),
+);
+const MyPortfolioPage = lazy(() =>
+  import('./pages/MyPortfolioPage').then((module) => ({ default: module.MyPortfolioPage })),
+);
+
+function RouteFallback() {
+  return (
+    <div
+      role="status"
+      aria-label="Cargando"
+      className="flex min-h-[40vh] items-center justify-center"
+    >
+      <div className="h-8 w-8 animate-spin rounded-full border-4 border-brand-blue border-t-transparent" />
+    </div>
+  );
+}
+
 function NotFoundPage() {
   return (
     <div className="mx-auto max-w-xl rounded-card border border-brand-line bg-white p-8 text-center shadow-sm">
-      <h1 className="font-heading text-2xl font-bold text-brand-ink">Página no encontrada</h1>
+      <h1 className="font-heading text-2xl font-bold text-brand-ink">
+        Página no encontrada
+      </h1>
       <p className="mt-2 text-sm text-brand-muted">
         La ruta que buscás no existe o fue movida.
       </p>
@@ -109,193 +182,208 @@ function RootRoute() {
 
 export function AppRoutes() {
   return (
-    <Routes>
-      <Route path="/" element={<RootRoute />}>
-        <Route path="login" element={<LoginPage />} />
-      </Route>
-      <Route
-        path={DASHBOARD_PATH}
-        element={
-          <ProtectedRoute>
-            <DashboardPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route path="/registro" element={<RegisterPage />} />
-      <Route path="/registro/cliente" element={<ClientRegisterPage />} />
-      <Route path="/registro/profesional" element={<ProfessionalRegisterPage />} />
-      <Route path={TERMS_AND_CONDITIONS_PATH} element={<TermsAndConditionsPage />} />
-      <Route path="/verificar-cuenta" element={<VerifyAccountPage />} />
-      <Route path="/clients/:clientId" element={<ClientProfilePage />} />
-      <Route path="/clientes/:clientId" element={<ClientProfilePage />} />
-      <Route path="/profesionales/:id" element={<ProfessionalProfilePage />} />
-      <Route
-        path="/mi-perfil"
-        element={
-          <ProtectedRoute>
-            <MyProfilePage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path={FAVORITES_PATH}
-        element={
-          <ProtectedRoute allowedRoles={['CLIENT']}>
-            <MyFavoritesPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path={NOTIFICATIONS_PATH}
-        element={
-          <ProtectedRoute allowedRoles={['CLIENT', 'PROFESSIONAL']}>
-            <NotificationsPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/solicitudes/nueva"
-        element={
-          <ProtectedRoute allowedRoles={['CLIENT']}>
-            <NewSolicitudPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/solicitudes/:id/editar"
-        element={
-          <ProtectedRoute allowedRoles={['CLIENT']}>
-            <EditSolicitudPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/solicitudes"
-        element={
-          <ProtectedRoute allowedRoles={['CLIENT', 'PROFESSIONAL']}>
-            <SolicitudesIndexPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/solicitudes/:id/presupuestos"
-        element={
-          <ProtectedRoute allowedRoles={['CLIENT']}>
-            <ClientQuotationsPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/solicitudes/:id/presupuestos/:quotationId/pago"
-        element={
-          <ProtectedRoute allowedRoles={['CLIENT']}>
-            <ClientCheckoutPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path={CLIENT_PAYMENTS_PATH}
-        element={
-          <ProtectedRoute allowedRoles={['CLIENT']}>
-            <ClientPaymentsPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path={PROFESSIONAL_SETTLEMENTS_PATH}
-        element={
-          <ProtectedRoute allowedRoles={['PROFESSIONAL']}>
-            <ProfessionalSettlementsPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path={PROFESSIONAL_BANK_ACCOUNT_PATH}
-        element={
-          <ProtectedRoute allowedRoles={['PROFESSIONAL']}>
-            <ProfessionalBankAccountPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path={`${CLIENT_PAYMENTS_PATH}/:id`}
-        element={
-          <ProtectedRoute allowedRoles={['CLIENT']}>
-            <ClientPaymentDetailPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/solicitudes/:id"
-        element={
-          <ProtectedRoute allowedRoles={['CLIENT', 'PROFESSIONAL']}>
-            <SolicitudDetailRouterPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path={PROFESSIONAL_QUOTATIONS_PATH}
-        element={
-          <ProtectedRoute allowedRoles={['PROFESSIONAL']}>
-            <ProfessionalQuotationsPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/mi-perfil/editar"
-        element={
-          <ProtectedRoute>
-            <EditProfilePage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/buscar"
-        element={
-          <ProtectedRoute allowedRoles={['CLIENT']}>
-            <SearchPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path={DISPONIBILIDAD_PATH}
-        element={
-          <ProtectedRoute allowedRoles={['PROFESSIONAL']}>
-            <MiDisponibilidadPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route path="/mi-portfolio" element={<MyPortfolioPage />} />
-      <Route
-        path={CHAT_PATH}
-        element={
-          <ProtectedRoute allowedRoles={['CLIENT', 'PROFESSIONAL']}>
-            <ChatPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/admin"
-        element={
-          <ProtectedRoute allowedRoles={['ADMIN']}>
-            <AdminDashboardPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/admin/reportes/usuario/:userId"
-        element={<ProtectedRoute allowedRoles={['ADMIN']}><AdminUserReportsPage /></ProtectedRoute>}
-      />
-      <Route
-        path="/admin/reportes/:id"
-        element={
-          <ProtectedRoute allowedRoles={['ADMIN']}>
-            <AdminReportDetailPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+    <Suspense fallback={<RouteFallback />}>
+      <Routes>
+        <Route path="/" element={<RootRoute />}>
+          <Route path="login" element={<LoginPage />} />
+        </Route>
+        <Route
+          path={DASHBOARD_PATH}
+          element={
+            <ProtectedRoute>
+              <DashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="/registro" element={<RegisterPage />} />
+        <Route path="/registro/cliente" element={<ClientRegisterPage />} />
+        <Route
+          path="/registro/profesional"
+          element={<ProfessionalRegisterPage />}
+        />
+        <Route
+          path={TERMS_AND_CONDITIONS_PATH}
+          element={<TermsAndConditionsPage />}
+        />
+        <Route path="/verificar-cuenta" element={<VerifyAccountPage />} />
+        <Route path="/clients/:clientId" element={<ClientProfilePage />} />
+        <Route path="/clientes/:clientId" element={<ClientProfilePage />} />
+        <Route
+          path="/profesionales/:id"
+          element={<ProfessionalProfilePage />}
+        />
+        <Route
+          path="/mi-perfil"
+          element={
+            <ProtectedRoute>
+              <MyProfilePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={FAVORITES_PATH}
+          element={
+            <ProtectedRoute allowedRoles={['CLIENT']}>
+              <MyFavoritesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={NOTIFICATIONS_PATH}
+          element={
+            <ProtectedRoute allowedRoles={['CLIENT', 'PROFESSIONAL']}>
+              <NotificationsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/solicitudes/nueva"
+          element={
+            <ProtectedRoute allowedRoles={['CLIENT']}>
+              <NewSolicitudPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/solicitudes/:id/editar"
+          element={
+            <ProtectedRoute allowedRoles={['CLIENT']}>
+              <EditSolicitudPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/solicitudes"
+          element={
+            <ProtectedRoute allowedRoles={['CLIENT', 'PROFESSIONAL']}>
+              <SolicitudesIndexPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/solicitudes/:id/presupuestos"
+          element={
+            <ProtectedRoute allowedRoles={['CLIENT']}>
+              <ClientQuotationsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/solicitudes/:id/presupuestos/:quotationId/pago"
+          element={
+            <ProtectedRoute allowedRoles={['CLIENT']}>
+              <ClientCheckoutPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={CLIENT_PAYMENTS_PATH}
+          element={
+            <ProtectedRoute allowedRoles={['CLIENT']}>
+              <ClientPaymentsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={PROFESSIONAL_SETTLEMENTS_PATH}
+          element={
+            <ProtectedRoute allowedRoles={['PROFESSIONAL']}>
+              <ProfessionalSettlementsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={LEGACY_PROFESSIONAL_BANK_ACCOUNT_PATH}
+          element={
+            <ProtectedRoute allowedRoles={['PROFESSIONAL']}>
+              <Navigate to={PROFESSIONAL_BANK_ACCOUNT_PATH} replace />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={`${CLIENT_PAYMENTS_PATH}/:id`}
+          element={
+            <ProtectedRoute allowedRoles={['CLIENT']}>
+              <ClientPaymentDetailPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/solicitudes/:id"
+          element={
+            <ProtectedRoute allowedRoles={['CLIENT', 'PROFESSIONAL']}>
+              <SolicitudDetailRouterPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={PROFESSIONAL_QUOTATIONS_PATH}
+          element={
+            <ProtectedRoute allowedRoles={['PROFESSIONAL']}>
+              <ProfessionalQuotationsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/mi-perfil/editar"
+          element={
+            <ProtectedRoute>
+              <EditProfilePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/buscar"
+          element={
+            <ProtectedRoute allowedRoles={['CLIENT']}>
+              <SearchPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={LEGACY_DISPONIBILIDAD_PATH}
+          element={
+            <ProtectedRoute allowedRoles={['PROFESSIONAL']}>
+              <Navigate to={DISPONIBILIDAD_PATH} replace />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="/mi-portfolio" element={<MyPortfolioPage />} />
+        <Route
+          path={CHAT_PATH}
+          element={
+            <ProtectedRoute allowedRoles={['CLIENT', 'PROFESSIONAL']}>
+              <ChatPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN']}>
+              <AdminDashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/reportes/usuario/:userId"
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN']}>
+              <AdminUserReportsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/reportes/:id"
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN']}>
+              <AdminReportDetailPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </Suspense>
   );
 }
 
@@ -314,22 +402,20 @@ function AppLayout() {
     location.pathname === '/buscar' ||
     location.pathname === FAVORITES_PATH ||
     location.pathname === NOTIFICATIONS_PATH ||
-    location.pathname === DISPONIBILIDAD_PATH ||
     location.pathname.startsWith(PROFESSIONAL_QUOTATIONS_PATH) ||
     location.pathname.startsWith(CHAT_PATH) ||
     location.pathname.startsWith(NOTIFICATIONS_PATH) ||
     // US 13: pagos del cliente y liquidaciones y cuenta bancaria del profesional.
     location.pathname.startsWith(CLIENT_PAYMENTS_PATH) ||
-    location.pathname.startsWith(PROFESSIONAL_SETTLEMENTS_PATH) ||
-    location.pathname.startsWith(PROFESSIONAL_BANK_ACCOUNT_PATH);
+    location.pathname.startsWith(PROFESSIONAL_SETTLEMENTS_PATH);
   const isPortfolio = location.pathname === '/mi-portfolio';
-  const isAuthenticatedProfileScreen = Boolean(user) && (
-    location.pathname === '/mi-perfil' ||
-    location.pathname === '/mi-perfil/editar' ||
-    location.pathname.startsWith('/profesionales/') ||
-    location.pathname.startsWith('/clients/') ||
-    location.pathname.startsWith('/clientes/')
-  );
+  const isAuthenticatedProfileScreen =
+    Boolean(user) &&
+    (location.pathname === '/mi-perfil' ||
+      location.pathname === '/mi-perfil/editar' ||
+      location.pathname.startsWith('/profesionales/') ||
+      location.pathname.startsWith('/clients/') ||
+      location.pathname.startsWith('/clientes/'));
   // Las vistas de perfil propio conservan el Header público, pero el cliente
   // mantiene su identidad verde también acá (el profesional usa el azul).
   const isProfileRoute =

@@ -78,7 +78,7 @@ export function DocumentViewerModal({
         aria-labelledby="document-viewer-title"
         className="w-full max-w-3xl rounded-card bg-white p-6 shadow-2xl max-h-[90vh] flex flex-col"
       >
-        <div className="flex items-start justify-between border-b border-gray-100 pb-3">
+        <div className="flex items-start justify-between border-b border-brand-line pb-3">
           <div>
             <h2
               id="document-viewer-title"
@@ -92,7 +92,7 @@ export function DocumentViewerModal({
             type="button"
             onClick={onClose}
             aria-label="Cerrar visor"
-            className="rounded-md p-1.5 text-gray-400 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="rounded-md p-1.5 text-brand-muted hover:text-brand-muted focus:outline-none focus:ring-2 focus:ring-brand-blue"
           >
             <span className="text-xl leading-none" aria-hidden="true">
               &times;
@@ -108,10 +108,10 @@ export function DocumentViewerModal({
               className="flex flex-col items-center justify-center py-12 gap-3"
             >
               <div
-                className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent"
+                className="h-8 w-8 animate-spin rounded-full border-4 border-brand-blue border-t-transparent"
                 aria-hidden="true"
               />
-              <p className="text-sm text-gray-500">Cargando documento respaldatorio...</p>
+              <p className="text-sm text-brand-muted">Cargando documento respaldatorio...</p>
             </div>
           )}
 
@@ -130,13 +130,13 @@ export function DocumentViewerModal({
                   <iframe
                     src={blobUrl}
                     title="Documento respaldatorio"
-                    className="h-[55vh] w-full rounded border border-gray-200 shadow-inner"
+                    className="h-[55vh] w-full rounded border border-brand-line shadow-inner"
                   />
                   <div className="flex justify-end">
                     <a
                       href={blobUrl}
                       download={`${title || 'comprobante'}.pdf`}
-                      className="inline-flex items-center justify-center rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="inline-flex items-center justify-center rounded-md bg-brand-blue px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-blue-dark focus:outline-none focus:ring-2 focus:ring-brand-blue"
                     >
                       Descargar documento
                     </a>
@@ -147,7 +147,7 @@ export function DocumentViewerModal({
                   <img
                     src={blobUrl}
                     alt="Comprobante de credencial"
-                    className="max-h-[55vh] max-w-full rounded object-contain shadow-sm border border-gray-100"
+                    className="max-h-[55vh] max-w-full rounded object-contain shadow-sm border border-brand-line"
                   />
                 </div>
               )}
@@ -155,7 +155,7 @@ export function DocumentViewerModal({
           )}
         </div>
 
-        <div className="flex justify-end pt-3 border-t border-gray-100">
+        <div className="flex justify-end pt-3 border-t border-brand-line">
           <Button
             id="document-viewer-close-btn"
             type="button"

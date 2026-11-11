@@ -15,7 +15,7 @@ const STATUS_CONFIG: Record<
   },
   ACCEPTED: {
     label: 'Aceptada',
-    badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+    badgeClass: 'bg-brand-green-tint text-brand-green-dark border-brand-green/30',
   },
   REJECTED: {
     label: 'Rechazada',
@@ -23,7 +23,7 @@ const STATUS_CONFIG: Record<
   },
   CANCELLED: {
     label: 'Cancelada',
-    badgeClass: 'bg-slate-100 text-slate-700 border-slate-300',
+    badgeClass: 'bg-brand-ice text-brand-ink border-brand-line',
   },
 };
 
@@ -33,7 +33,7 @@ export function QuotationStatusBadge({
 }: QuotationStatusBadgeProps) {
   const config = STATUS_CONFIG[status] ?? {
     label: status,
-    badgeClass: 'bg-slate-100 text-slate-700 border-slate-300',
+    badgeClass: 'bg-brand-ice text-brand-ink border-brand-line',
   };
 
   return (

@@ -324,7 +324,7 @@ export function ProfessionalSolicitudDetailPage() {
           <h1 className="font-heading text-2xl font-bold text-brand-ink">
             Este servicio ya está activo
           </h1>
-          <p className="mx-auto mt-2 max-w-lg text-sm text-slate-600">
+          <p className="mx-auto mt-2 max-w-lg text-sm text-brand-muted">
             La cotización fue aceptada y el trabajo está en curso. Consultá su
             estado desde el panel de trabajos activos.
           </p>
@@ -360,12 +360,12 @@ export function ProfessionalSolicitudDetailPage() {
       {status === 'loading' && <SolicitudDetailSkeleton />}
 
       {status === 'error' && error !== null && (
-        <section className="rounded-card border border-red-200 bg-red-50 p-6 text-center">
+        <section className="rounded-card border border-brand-red/30 bg-brand-red-tint p-6 text-center">
           <div role="alert">
-            <h1 className="font-heading text-lg font-bold text-red-800">
+            <h1 className="font-heading text-lg font-bold text-brand-red">
               No pudimos cargar la solicitud
             </h1>
-            <p className="mt-2 text-sm text-red-700">{error.message}</p>
+            <p className="mt-2 text-sm text-brand-red">{error.message}</p>
           </div>
           {isRetryableError(error) && (
             <div className="mt-4">
@@ -410,7 +410,7 @@ export function ProfessionalSolicitudDetailPage() {
               {solicitud.isUrgent && (
                 <span
                   data-testid="solicitud-urgent-badge"
-                  className="inline-flex items-center rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-red-700"
+                  className="inline-flex items-center rounded-full border border-brand-red/30 bg-brand-red-tint px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-brand-red"
                 >
                   Urgente
                 </span>
@@ -456,7 +456,7 @@ export function ProfessionalSolicitudDetailPage() {
                     <button
                       type="button"
                       onClick={() => setIsClientProfileOpen(true)}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-blue hover:text-brand-blue-dark hover:underline focus:outline-none"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-blue hover:text-brand-blue-dark hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 rounded"
                     >
                       <User size={14} aria-hidden="true" />
                       Ver perfil del solicitante
@@ -495,7 +495,7 @@ export function ProfessionalSolicitudDetailPage() {
             >
               Descripción del problema
             </h2>
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-2 text-sm text-brand-muted">
               {getSolicitudDescription(solicitud.description)}
             </p>
           </section>

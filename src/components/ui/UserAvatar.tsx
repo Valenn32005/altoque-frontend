@@ -45,7 +45,7 @@ export function UserAvatar({
 
   if (normalizedImageUrl) {
     return (
-      <img
+      <img loading="lazy"
         src={toMediaSrc(normalizedImageUrl)}
         alt=""
         data-testid={testId}

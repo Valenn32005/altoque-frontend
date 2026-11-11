@@ -209,7 +209,7 @@ export function LoginForm({ onSuccess, initialEmail = '', initialFeedback }: Log
       </label>
 
       {errors.general && (
-        <p role="alert" className="text-xs font-medium text-red-600">
+        <p role="alert" className="text-xs font-medium text-brand-red">
           {errors.general}
         </p>
       )}
@@ -226,7 +226,7 @@ export function LoginForm({ onSuccess, initialEmail = '', initialFeedback }: Log
       </Button>
 
       {isResendingVerification && (
-        <p className="text-center text-xs text-gray-500">Reenviando correo de activación...</p>
+        <p className="text-center text-xs text-brand-muted">Reenviando correo de activación...</p>
       )}
 
       <p className="text-center text-sm text-brand-muted">

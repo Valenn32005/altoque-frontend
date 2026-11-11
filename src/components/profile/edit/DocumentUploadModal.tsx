@@ -218,7 +218,7 @@ export function DocumentUploadModal({
         aria-labelledby="upload-document-title"
         className="w-full max-w-lg rounded-card bg-white p-6 shadow-xl"
       >
-        <div className="border-b border-gray-100 pb-3">
+        <div className="border-b border-brand-line pb-3">
           <h2
             id="upload-document-title"
             className="font-heading text-xl font-bold text-brand-ink"
@@ -255,17 +255,17 @@ export function DocumentUploadModal({
             onDrop={handleDrop}
             className={`rounded-md border-2 border-dashed p-3 transition-colors ${
               isDragging
-                ? 'border-blue-500 bg-blue-50'
-                : 'border-gray-200 bg-gray-50/60'
+                ? 'border-brand-blue bg-brand-blue-tint'
+                : 'border-brand-line bg-brand-ice/60'
             }`}
           >
             <label
               htmlFor="upload-document-input"
-              className="block text-sm font-medium text-gray-700"
+              className="block text-sm font-medium text-brand-ink"
             >
               Archivo de comprobante
             </label>
-            <p className="mt-0.5 text-xs text-gray-500">
+            <p className="mt-0.5 text-xs text-brand-muted">
               Formatos aceptados: PDF, JPG, JPEG, PNG, WEBP. Tamaño máximo: 5 MB.
             </p>
             <input
@@ -274,22 +274,22 @@ export function DocumentUploadModal({
               accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
               onChange={handleFileChange}
               disabled={activeUploading}
-              className="mt-2 block w-full text-sm text-gray-500 file:mr-4 file:rounded-md file:border-0 file:bg-blue-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-blue-700 hover:file:bg-blue-100 disabled:opacity-50"
+              className="mt-2 block w-full text-sm text-brand-muted file:mr-4 file:rounded-md file:border-0 file:bg-brand-blue-tint file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-blue hover:file:bg-brand-blue-tint disabled:opacity-50"
             />
-            <p className="mt-2 text-xs text-gray-500">
+            <p className="mt-2 text-xs text-brand-muted">
               Arrastrá el archivo acá, pegalo con Ctrl+V o elegilo desde tu dispositivo.
             </p>
           </div>
 
           {selectedFile && !validationError && (
-            <div className="rounded-md border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
+            <div className="rounded-md border border-brand-green/30 bg-brand-green-tint p-3 text-xs text-brand-green-dark">
               Archivo seleccionado:{' '}
               <span className="font-semibold">{selectedFile.name}</span> (
               {(selectedFile.size / 1024).toFixed(1)} KB)
             </div>
           )}
 
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end pt-3 border-t border-gray-100">
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end pt-3 border-t border-brand-line">
             <Button
               type="button"
               variant="outline"
@@ -300,10 +300,9 @@ export function DocumentUploadModal({
             </Button>
             <Button
               type="submit"
-              variant="primary"
+              variant="brand-blue"
               isLoading={activeUploading}
               disabled={activeUploading || !selectedFile}
-              className="bg-blue-600 hover:bg-blue-700 focus:ring-blue-500"
             >
               {activeUploading ? 'Subiendo comprobante...' : 'Subir comprobante'}
             </Button>

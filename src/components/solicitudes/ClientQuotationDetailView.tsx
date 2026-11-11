@@ -55,7 +55,7 @@ export function ClientQuotationDetailView({
       <button
         type="button"
         onClick={onBack}
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-blue hover:underline focus:outline-none"
+        className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-blue hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 rounded"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         Volver a las cotizaciones
@@ -77,18 +77,18 @@ export function ClientQuotationDetailView({
             ) : (
               <span
                 aria-hidden="true"
-                className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-full bg-emerald-100 text-lg font-bold text-emerald-800"
+                className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-full bg-brand-green-tint text-lg font-bold text-brand-green-dark"
               >
                 {getInitials(quotation.professionalName)}
               </span>
             )}
 
             <div>
-              <h2 className="text-xl font-bold text-slate-900">
+              <h2 className="text-xl font-bold text-brand-ink">
                 {quotation.professionalName}
               </h2>
 
-              <div className="mt-1 flex items-center gap-1.5 text-sm text-slate-600">
+              <div className="mt-1 flex items-center gap-1.5 text-sm text-brand-muted">
                 {quotation.averageRating != null ? (
                   <span className="flex items-center gap-0.5 font-medium text-amber-700">
                     <Star className="h-4 w-4 fill-amber-400 text-amber-400" aria-hidden="true" />
@@ -103,7 +103,7 @@ export function ClientQuotationDetailView({
             </div>
           </div>
 
-          <p className="mt-5 text-sm text-slate-700 leading-relaxed">
+          <p className="mt-5 text-sm text-brand-ink leading-relaxed">
             {quotation.professionalDescription?.trim() ||
               'El profesional aún no agregó una descripción'}
           </p>
@@ -114,22 +114,22 @@ export function ClientQuotationDetailView({
           aria-label="Detalle de la cotización"
           className="rounded-card border border-brand-line bg-white p-6 shadow-sm lg:col-span-5"
         >
-          <h2 className="text-base font-bold text-slate-900">Su cotización</h2>
+          <h2 className="text-base font-bold text-brand-ink">Su cotización</h2>
 
           <div className="mt-3 space-y-1">
-            <p className="text-xs font-medium text-slate-500">Cotización particular del trabajo</p>
-            <p className="text-lg font-bold text-slate-900">{currencyFormatter.format(quotation.amount)}</p>
-            <p className="pt-2 text-xs font-medium text-slate-500">Costo de visita a pagar para contratar</p>
+            <p className="text-xs font-medium text-brand-muted">Cotización particular del trabajo</p>
+            <p className="text-lg font-bold text-brand-ink">{currencyFormatter.format(quotation.amount)}</p>
+            <p className="pt-2 text-xs font-medium text-brand-muted">Costo de visita a pagar para contratar</p>
             <p className="text-3xl font-bold text-brand-green-dark">
               {quotation.visitCost != null ? currencyFormatter.format(quotation.visitCost) : 'No informado'}
             </p>
           </div>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-brand-muted">
             {formatPlazo(quotation.estimatedMinutes)}
           </p>
 
           {quotation.note && (
-            <p className="mt-5 whitespace-pre-line text-sm text-slate-600 leading-relaxed">
+            <p className="mt-5 whitespace-pre-line text-sm text-brand-muted leading-relaxed">
               {quotation.note}
             </p>
           )}
@@ -138,7 +138,7 @@ export function ClientQuotationDetailView({
             <button
               type="button"
               data-testid="detail-accept-quotation-button"
-              className="mt-6 w-full rounded-md border border-slate-300 bg-white py-2.5 text-sm font-bold text-slate-800 transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-green disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-6 w-full rounded-md border border-brand-line bg-white py-2.5 text-sm font-bold text-brand-ink transition-colors hover:bg-brand-ice focus:outline-none focus:ring-2 focus:ring-brand-green disabled:cursor-not-allowed disabled:opacity-50"
               disabled={isAccepting}
               onClick={() => onAccept?.(quotation)}
             >

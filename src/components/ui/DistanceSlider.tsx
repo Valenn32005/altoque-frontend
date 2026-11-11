@@ -51,7 +51,7 @@ export function DistanceSlider({
             const next = Number(event.target.value);
             onChange(Number.isFinite(next) ? next : 0);
           }}
-          className="h-2 w-full cursor-pointer appearance-none rounded-full bg-gray-200 accent-brand-blue disabled:cursor-not-allowed disabled:opacity-50"
+          className="h-2 w-full cursor-pointer appearance-none rounded-full bg-brand-line accent-brand-blue disabled:cursor-not-allowed disabled:opacity-50"
         />
         <span
           id={`${id}-value`}
@@ -61,7 +61,7 @@ export function DistanceSlider({
         </span>
       </div>
       {helperText !== undefined && (
-        <p className="mt-1 text-[11px] text-brand-muted">{helperText}</p>
+        <p className="mt-1 text-xs text-brand-muted">{helperText}</p>
       )}
     </div>
   );

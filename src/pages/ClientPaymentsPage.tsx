@@ -122,7 +122,7 @@ export function ClientPaymentsPage() {
                         </span>
                         <PaymentStatusBadge status={payment.status} />
                       </div>
-                      <p className="mt-1 truncate text-base font-semibold text-slate-900">
+                      <p className="mt-1 truncate text-base font-semibold text-brand-ink">
                         <Link
                           to={`/solicitudes/${payment.serviceRequestId}`}
                           className="hover:underline focus:outline-none focus:ring-2 focus:ring-brand-green"
@@ -130,7 +130,7 @@ export function ClientPaymentsPage() {
                           {payment.serviceRequestTitle}
                         </Link>
                       </p>
-                      <p className="mt-1 text-sm text-slate-600">
+                      <p className="mt-1 text-sm text-brand-muted">
                         {payment.professionalName} · {formatDateTime(payment.retainedAt)}
                       </p>
                     </div>

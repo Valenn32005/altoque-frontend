@@ -47,9 +47,9 @@ export function ActiveSanctionCard({
     <div
       role="region"
       aria-label="Sanción activa vigente"
-      className={`rounded-2xl border p-5 shadow-sm transition-all ${
+      className={`rounded-2xl border p-5 shadow-sm transition ${
         isBan
-          ? 'border-red-300 bg-red-50/70'
+          ? 'border-brand-red/30 bg-brand-red-tint/70'
           : 'border-amber-300 bg-amber-50/70'
       }`}
     >
@@ -57,7 +57,7 @@ export function ActiveSanctionCard({
         <div className="flex items-start gap-3">
           <div
             className={`flex h-10 w-10 items-center justify-center rounded-xl flex-shrink-0 ${
-              isBan ? 'bg-red-100 text-red-600' : 'bg-amber-100 text-amber-700'
+              isBan ? 'bg-brand-red-tint text-brand-red' : 'bg-amber-100 text-amber-700'
             }`}
           >
             {isBan ? (
@@ -69,13 +69,13 @@ export function ActiveSanctionCard({
 
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-heading text-sm font-bold text-slate-900">
+              <span className="font-heading text-sm font-bold text-brand-ink">
                 Sanción activa:
               </span>
               <span
                 className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${
                   isBan
-                    ? 'bg-red-600 text-white'
+                    ? 'bg-brand-red text-white'
                     : 'bg-amber-200 text-amber-900'
                 }`}
               >
@@ -83,7 +83,7 @@ export function ActiveSanctionCard({
               </span>
             </div>
 
-            <p className="mt-1 text-xs text-slate-600">
+            <p className="mt-1 text-xs text-brand-muted">
               {isBan
                 ? 'La cuenta se encuentra inhabilitada de forma definitiva para operar en AlToque.'
                 : endsAtFormatted
@@ -101,14 +101,14 @@ export function ActiveSanctionCard({
               variant="outline"
               size="sm"
               onClick={() => setIsConfirming(true)}
-              className="text-xs border-slate-300 text-slate-800 hover:bg-white shadow-sm"
+              className="text-xs border-brand-line text-brand-ink hover:bg-white shadow-sm"
             >
-              <ShieldCheck className="mr-1.5 h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+              <ShieldCheck className="mr-1.5 h-3.5 w-3.5 text-brand-green" aria-hidden="true" />
               Levantar sanción
             </Button>
           ) : (
-            <div className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-3 shadow-md">
-              <span className="text-xs font-semibold text-slate-800">
+            <div className="flex flex-col gap-2 rounded-xl border border-brand-line bg-white p-3 shadow-md">
+              <span className="text-xs font-semibold text-brand-ink">
                 ¿Confirmás que querés levantar la sanción a {userName}?
               </span>
               <div className="flex items-center gap-2 justify-end">
@@ -133,7 +133,7 @@ export function ActiveSanctionCard({
                   disabled={isLoading}
                   isLoading={isLoading}
                   onClick={() => void handleRevoke()}
-                  className="text-xs bg-red-700 hover:bg-red-800"
+                  className="text-xs bg-brand-red hover:bg-brand-red/90"
                 >
                   <Check className="mr-1 h-3 w-3" aria-hidden="true" />
                   Confirmar
@@ -147,7 +147,7 @@ export function ActiveSanctionCard({
       {error && (
         <div
           role="alert"
-          className="mt-3 rounded-lg border border-red-200 bg-red-100/70 p-2.5 text-xs text-red-900"
+          className="mt-3 rounded-lg border border-brand-red/30 bg-brand-red-tint/70 p-2.5 text-xs text-brand-red"
         >
           {error}
         </div>

@@ -88,18 +88,18 @@ export function CancelSolicitudDialog({
         <h2 id="cancel-solicitud-title" className="font-heading text-lg font-bold text-brand-ink">
           Cancelar solicitud
         </h2>
-        <p className="mt-2 text-sm text-slate-600">
+        <p className="mt-2 text-sm text-brand-muted">
           Se dará de baja la solicitud <span className="font-semibold">{requestTitle}</span>. Esta
           acción no se puede deshacer.
         </p>
 
-        <p className="mt-4 text-sm font-semibold text-slate-700" id="cancel-reason-legend">
+        <p className="mt-4 text-sm font-semibold text-brand-ink" id="cancel-reason-legend">
           Contanos por qué la cancelás:
         </p>
 
         {apiError && (
           <div role="alert" className="mt-3">
-            <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-800">
+            <div className="rounded-md border border-brand-red/30 bg-brand-red-tint px-3 py-2 text-sm font-medium text-brand-red">
               {apiError}
             </div>
           </div>
@@ -115,7 +115,7 @@ export function CancelSolicitudDialog({
             <label
               key={option.value}
               htmlFor={`cancel-reason-${index}`}
-              className="flex cursor-pointer items-center gap-2 rounded-md border border-gray-200 px-3 py-2 text-sm transition-colors hover:bg-brand-ice"
+              className="flex cursor-pointer items-center gap-2 rounded-md border border-brand-line px-3 py-2 text-sm transition-colors hover:bg-brand-ice"
             >
               <input
                 id={`cancel-reason-${index}`}
@@ -134,11 +134,11 @@ export function CancelSolicitudDialog({
 
         {selectedReason === 'OTHER' && (
           <div className="mt-3">
-            <label htmlFor="cancel-other-reason" className="mb-1 block text-sm font-medium text-slate-700">¿Cuál es el motivo?</label>
+            <label htmlFor="cancel-other-reason" className="mb-1 block text-sm font-medium text-brand-ink">¿Cuál es el motivo?</label>
             <textarea id="cancel-other-reason" value={otherReason} maxLength={500} rows={3}
               disabled={isSubmitting} onChange={(event) => { setOtherReason(event.target.value); setOtherReasonError(null); }}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm" />
-            {otherReasonError && <p role="alert" className="mt-1 text-xs font-medium text-red-600">{otherReasonError}</p>}
+              className="w-full rounded-md border border-brand-line px-3 py-2 text-sm" />
+            {otherReasonError && <p role="alert" className="mt-1 text-xs font-medium text-brand-red">{otherReasonError}</p>}
           </div>
         )}
 

@@ -42,8 +42,8 @@ export function ClientQuotationSortFilter({
               onClick={() => onStatusChange(filter.value)}
               className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-brand-blue ${
                 isActive
-                  ? 'bg-slate-900 text-white'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  ? 'bg-brand-ink text-white'
+                  : 'bg-brand-ice text-brand-muted hover:bg-brand-line'
               }`}
             >
               {filter.label}
@@ -56,7 +56,7 @@ export function ClientQuotationSortFilter({
       <div className="flex items-center gap-2">
         <label
           htmlFor="client-quotation-sort-select"
-          className="text-xs font-medium text-slate-500 whitespace-nowrap"
+          className="text-xs font-medium text-brand-muted whitespace-nowrap"
         >
           Ordenar por:
         </label>
@@ -64,7 +64,7 @@ export function ClientQuotationSortFilter({
           id="client-quotation-sort-select"
           value={currentSort}
           onChange={(e) => onSortChange(e.target.value as QuotationSortBy)}
-          className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 shadow-sm focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue"
+          className="rounded-md border border-brand-line bg-white px-2.5 py-1 text-xs font-medium text-brand-ink shadow-sm focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue"
         >
           {SORT_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>

@@ -122,14 +122,14 @@ export function ProfessionalSearchCard({ professional }: ProfessionalSearchCardP
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       aria-label={`Ver perfil de ${professional.fullName}`}
-      className="group relative flex flex-col justify-between rounded-card border border-brand-line bg-white px-5 py-4 shadow-sm transition-all hover:border-brand-blue hover:shadow-md cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-blue focus:ring-offset-2 sm:flex-row sm:items-center sm:gap-4"
+      className="group relative flex flex-col justify-between rounded-card border border-brand-line bg-white px-5 py-4 shadow-sm transition hover:border-brand-blue hover:shadow-md cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-blue focus:ring-offset-2 sm:flex-row sm:items-center sm:gap-4"
     >
       {/* Columna Izquierda: Avatar y datos */}
       <div className="flex items-start gap-4 flex-1 min-w-0">
         {/* Avatar */}
         <div className="flex-shrink-0">
           {showImage ? (
-            <img
+            <img loading="lazy"
               src={toMediaSrc(professional.profileImageUrl!)}
               alt={`Foto de perfil de ${professional.fullName}`}
               onError={() => setImgError(true)}

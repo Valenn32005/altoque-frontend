@@ -89,7 +89,7 @@ export function ClientPaymentTimeline({ payment }: ClientPaymentTimelineProps) {
             </p>
             <p className="text-xs text-brand-muted">{step.detail}</p>
             {step.date !== null && (
-              <p className="mt-0.5 text-xs font-medium text-slate-700">{formatDateTime(step.date)}</p>
+              <p className="mt-0.5 text-xs font-medium text-brand-ink">{formatDateTime(step.date)}</p>
             )}
           </div>
         </li>

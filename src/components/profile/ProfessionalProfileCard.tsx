@@ -62,7 +62,7 @@ function EditButtonWithRouter({ onEdit }: { onEdit?: () => void }) {
           navigate('/mi-perfil/editar');
         }
       }}
-      className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
+      className="inline-flex items-center justify-center rounded-lg bg-brand-blue px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-blue-dark focus:outline-none focus:ring-2 focus:ring-brand-blue focus:ring-offset-2 transition-colors"
     >
       Editar perfil
     </button>
@@ -74,7 +74,7 @@ function EditButtonWithoutRouter({ onEdit }: { onEdit?: () => void }) {
     <button
       type="button"
       onClick={() => onEdit?.()}
-      className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
+      className="inline-flex items-center justify-center rounded-lg bg-brand-blue px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-blue-dark focus:outline-none focus:ring-2 focus:ring-brand-blue focus:ring-offset-2 transition-colors"
     >
       Editar perfil
     </button>
@@ -96,11 +96,11 @@ export function ProfessionalProfileCard({
   return (
     <article className="mx-auto max-w-6xl space-y-6">
       {onBack && (
-        <div className="border-b border-gray-100 pb-4">
+        <div className="border-b border-brand-line pb-4">
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-700 hover:text-blue-900 transition-colors"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-blue hover:text-brand-blue-dark transition-colors"
           >
             <svg
               className="h-4 w-4"
@@ -127,7 +127,7 @@ export function ProfessionalProfileCard({
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
             <div className="relative flex-shrink-0">
               {showImage ? (
-                <img
+                <img loading="lazy"
                   src={toMediaSrc(profile.profileImageUrl!)}
                   alt={`Foto de perfil de ${profile.fullName}`}
                   onError={() => setImgError(true)}
@@ -136,7 +136,7 @@ export function ProfessionalProfileCard({
               ) : (
                 <div
                   data-testid="default-avatar"
-                  className="flex h-24 w-24 items-center justify-center rounded-full bg-brand-blue font-heading text-2xl font-bold text-white shadow-sm ring-4 ring-blue-50"
+                  className="flex h-24 w-24 items-center justify-center rounded-full bg-brand-blue font-heading text-2xl font-bold text-white shadow-sm ring-4 ring-brand-blue/20"
                   aria-label={`Avatar con iniciales de ${profile.fullName}`}
                 >
                   {initials}
@@ -149,17 +149,17 @@ export function ProfessionalProfileCard({
                 <h1 className="font-heading text-2xl font-bold tracking-tight text-brand-ink sm:text-3xl">
                   {profile.fullName}
                 </h1>
-                <span className="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-semibold text-blue-800">
+                <span className="inline-flex items-center rounded-full bg-brand-blue-tint px-2.5 py-0.5 text-xs font-semibold text-brand-blue-dark">
                   Rol Profesional
                 </span>
                 {profile.active ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
-                    <span className="h-2 w-2 rounded-full bg-emerald-600" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-green-tint px-3 py-1 text-xs font-semibold text-brand-green-dark">
+                    <span className="h-2 w-2 rounded-full bg-brand-green" aria-hidden="true" />
                     Disponible para recibir solicitudes
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-700">
-                    <span className="h-2 w-2 rounded-full bg-gray-500" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-ice px-3 py-1 text-xs font-semibold text-brand-ink">
+                    <span className="h-2 w-2 rounded-full bg-brand-muted" aria-hidden="true" />
                     No disponible
                   </span>
                 )}
@@ -186,26 +186,26 @@ export function ProfessionalProfileCard({
         </div>
 
         {/* Datos de contacto, disponibilidad y cobertura */}
-        <dl className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3 rounded-lg border border-gray-100 bg-gray-50/70 p-4">
+        <dl className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3 rounded-lg border border-brand-line bg-brand-ice/70 p-4">
           <div>
-            <dt className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+            <dt className="text-xs font-semibold uppercase tracking-wider text-brand-muted">
               Teléfono
             </dt>
-            <dd className="mt-1 text-sm font-medium text-gray-900">{displayPhone}</dd>
+            <dd className="mt-1 text-sm font-medium text-brand-ink">{displayPhone}</dd>
           </div>
           <div>
-            <dt className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+            <dt className="text-xs font-semibold uppercase tracking-wider text-brand-muted">
               Disponibilidad operativa
             </dt>
-            <dd className="mt-1 text-sm font-medium text-gray-900">
+            <dd className="mt-1 text-sm font-medium text-brand-ink">
               {profile.active ? 'Disponible para recibir solicitudes' : 'No disponible'}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+            <dt className="text-xs font-semibold uppercase tracking-wider text-brand-muted">
               Radio de cobertura
             </dt>
-            <dd className="mt-1 text-sm font-medium text-gray-900">
+            <dd className="mt-1 text-sm font-medium text-brand-ink">
               {displayCoverageRadius(profile)}
             </dd>
           </div>

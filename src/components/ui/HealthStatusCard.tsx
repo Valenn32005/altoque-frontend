@@ -44,25 +44,25 @@ export function HealthStatusCard({
   iconName = 'server',
 }: HealthStatusCardProps) {
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
+    <div className="rounded-lg border border-brand-line bg-white p-5 shadow-sm">
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-blue-tint text-brand-blue">
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               {iconPaths[iconName]}
             </svg>
           </span>
-          <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
+          <h3 className="text-sm font-semibold text-brand-ink">{title}</h3>
         </div>
         <StatusBadge status={status} size="sm" />
       </div>
-      {description && <p className="mt-3 text-sm text-gray-500">{description}</p>}
+      {description && <p className="mt-3 text-sm text-brand-muted">{description}</p>}
       {details && Object.keys(details).length > 0 && (
-        <dl className="mt-3 space-y-1 border-t border-gray-100 pt-3">
+        <dl className="mt-3 space-y-1 border-t border-brand-line pt-3">
           {Object.entries(details).map(([key, value]) => (
             <div key={key} className="flex justify-between text-xs">
-              <dt className="text-gray-500">{key}</dt>
-              <dd className="font-mono text-gray-700">{String(value)}</dd>
+              <dt className="text-brand-muted">{key}</dt>
+              <dd className="font-mono text-brand-ink">{String(value)}</dd>
             </div>
           ))}
         </dl>

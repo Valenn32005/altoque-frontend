@@ -2,14 +2,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { MiDisponibilidadPage } from './MiDisponibilidadPage';
-import * as useAvailabilityModule from '../hooks/useProfessionalAvailability';
-import { AuthProvider } from '../context/AuthContext';
-import { authService } from '../services/authService';
-import type { UseProfessionalAvailabilityResult } from '../types/professional';
+import { AvailabilityPanel } from './AvailabilityPanel';
+import * as useAvailabilityModule from '../../../hooks/useProfessionalAvailability';
+import { AuthProvider } from '../../../context/AuthContext';
+import { authService } from '../../../services/authService';
+import type { UseProfessionalAvailabilityResult } from '../../../types/professional';
 
-vi.mock('../services/authService', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../services/authService')>();
+vi.mock('../ProfessionalScheduleSection', () => ({ ProfessionalScheduleSection: () => null }));
+
+vi.mock('../../../services/authService', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../services/authService')>();
   return {
     ...actual,
     authService: {
@@ -30,13 +32,13 @@ function renderComponent() {
   return render(
     <MemoryRouter>
       <AuthProvider>
-        <MiDisponibilidadPage />
+        <AvailabilityPanel />
       </AuthProvider>
     </MemoryRouter>,
   );
 }
 
-describe('MiDisponibilidadPage (US 21)', () => {
+describe('AvailabilityPanel (US 21)', () => {
   const defaultHookMock: UseProfessionalAvailabilityResult = {
     isActive: false,
     isLoading: false,
@@ -203,29 +205,14 @@ describe('MiDisponibilidadPage (US 21)', () => {
       renderComponent();
 
       expect(
-        screen.getByRole('heading', { level: 1, name: 'Mi disponibilidad' }),
+        screen.getByRole('heading', { level: 2, name: 'Mi disponibilidad' }),
       ).toBeInTheDocument();
       expect(
         screen.getByText('Configurá si querés recibir solicitudes urgentes.'),
       ).toBeInTheDocument();
     });
 
-    it('renderiza el callout azul sobre visibilidad en el sistema con el texto exacto', () => {
-      vi.spyOn(useAvailabilityModule, 'useProfessionalAvailability').mockReturnValue(
-        defaultHookMock,
-      );
-
-      renderComponent();
-
-      expect(screen.getByText(/Visible para el sistema:/i)).toBeInTheDocument();
-      expect(
-        screen.getByText(
-          /cuando un Cliente publica una solicitud urgente, solo se consideran los profesionales que tienen esta opción activada\./i,
-        ),
-      ).toBeInTheDocument();
-    });
-
-    it('renderiza el callout ámbar sobre cotización voluntaria con el texto exacto', () => {
+    it('explica en un solo texto la visibilidad, la cotización voluntaria y que no afecta cotizaciones enviadas', () => {
       vi.spyOn(useAvailabilityModule, 'useProfessionalAvailability').mockReturnValue(
         defaultHookMock,
       );
@@ -234,31 +221,13 @@ describe('MiDisponibilidadPage (US 21)', () => {
 
       expect(screen.getByText(/no te asigna/i)).toBeInTheDocument();
       expect(
-        screen.getByText(
-          /trabajos automáticamente\. Siempre decidís vos si cotizar\./i,
-        ),
-      ).toBeInTheDocument();
-    });
-
-    it('renderiza la sección "Cómo funciona" con sus 3 reglas operativas', () => {
-      vi.spyOn(useAvailabilityModule, 'useProfessionalAvailability').mockReturnValue(
-        defaultHookMock,
-      );
-
-      renderComponent();
-
-      expect(
-        screen.getByRole('heading', { level: 2, name: 'Cómo funciona' }),
+        screen.getByText(/siempre decidís vos si cotizar/i, { exact: false }),
       ).toBeInTheDocument();
       expect(
-        screen.getByText('Podés activar o desactivar esta opción cuando quieras.'),
+        screen.getByText(/no afecta las cotizaciones que ya enviaste/i, { exact: false }),
       ).toBeInTheDocument();
-      expect(
-        screen.getByText('Tu estado se actualiza de inmediato en el sistema.'),
-      ).toBeInTheDocument();
-      expect(
-        screen.getByText('Desactivarlo no afecta las cotizaciones que ya enviaste.'),
-      ).toBeInTheDocument();
+      expect(screen.queryByText('Estado actual')).not.toBeInTheDocument();
+      expect(screen.queryByRole('heading', { name: 'Cómo funciona' })).not.toBeInTheDocument();
     });
   });
 });

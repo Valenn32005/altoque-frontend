@@ -49,10 +49,10 @@ export function AdminDashboardPage() {
       <div className="space-y-8">
         {/* Encabezado del panel */}
         <div>
-          <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-brand-ink tracking-tight">
             Panel de administración
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-brand-muted">
             Supervisá la actividad global de la plataforma y gestioná los reportes de moderación.
           </p>
         </div>
@@ -69,11 +69,11 @@ export function AdminDashboardPage() {
               <h2
                 ref={tableSectionRef}
                 tabIndex={-1}
-                className="font-heading text-lg font-bold text-slate-900 outline-none focus:ring-2 focus:ring-slate-400 rounded"
+                className="font-heading text-lg font-bold text-brand-ink outline-none focus:ring-2 focus:ring-brand-muted rounded"
               >
                 Reportes de usuarios
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-brand-muted mt-0.5">
                 {totalElements}{' '}
                 {totalElements === 1 ? 'reporte registrado' : 'reportes registrados'}
               </p>

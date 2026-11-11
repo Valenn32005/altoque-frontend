@@ -124,16 +124,16 @@ export function ProfessionalScheduleSection({
   return (
     <section
       aria-labelledby="professional-schedule-title"
-      className="mx-auto max-w-2xl rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8"
+      className="w-full rounded-card border border-brand-line bg-white p-6 shadow-sm sm:p-8"
     >
-      <div className="border-b border-gray-100 pb-4">
+      <div className="border-b border-brand-line pb-4">
         <h2
           id="professional-schedule-title"
-          className="text-xl font-bold tracking-tight text-gray-900 sm:text-2xl"
+          className="font-heading text-lg font-bold text-brand-ink"
         >
           Agenda semanal
         </h2>
-        <p className="mt-1 text-xs text-gray-500">
+        <p className="mt-1 text-xs text-brand-muted">
           Definí los días y horarios en los que querés recibir alertas de
           solicitudes urgentes. Sin franjas, la disponibilidad es 24/7.
         </p>
@@ -157,7 +157,7 @@ export function ProfessionalScheduleSection({
 
       <div className="mt-5">
         {isLoading ? (
-          <p role="status" className="text-sm text-gray-500">
+          <p role="status" className="text-sm text-brand-muted">
             Cargando agenda semanal...
           </p>
         ) : (
@@ -169,14 +169,13 @@ export function ProfessionalScheduleSection({
         )}
       </div>
 
-      <div className="mt-5 flex flex-col-reverse gap-3 border-t border-gray-100 pt-4 sm:flex-row sm:justify-end">
+      <div className="mt-5 flex flex-col-reverse gap-3 border-t border-brand-line pt-4 sm:flex-row sm:justify-end">
         <Button
           type="button"
-          variant="primary"
+          variant="brand-blue"
           isLoading={isSaving}
           disabled={isLoading || isSaving}
           onClick={handleSave}
-          className="bg-blue-600 hover:bg-blue-700 focus:ring-blue-500"
         >
           {isSaving ? 'Guardando...' : 'Guardar agenda'}
         </Button>

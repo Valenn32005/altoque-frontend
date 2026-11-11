@@ -5,12 +5,10 @@ import {
   ArrowLeft,
   Bell,
   Briefcase,
-  Clock,
   ClipboardList,
   FileText,
   Heart,
   House,
-  Landmark,
   MessageCircle,
   Plus,
   Receipt,
@@ -22,9 +20,7 @@ import {
   CHAT_PATH,
   CLIENT_PAYMENTS_PATH,
   DASHBOARD_PATH,
-  DISPONIBILIDAD_PATH,
   FAVORITES_PATH,
-  PROFESSIONAL_BANK_ACCOUNT_PATH,
   PROFESSIONAL_QUOTATIONS_PATH,
   PROFESSIONAL_SETTLEMENTS_PATH,
   PROFESSIONAL_SOLICITUDES_PATH,
@@ -139,7 +135,6 @@ export function DashboardLayout({
   const [isSwitchingRole, setIsSwitchingRole] = useState(false);
   const isSearchActive = location.pathname.startsWith('/buscar');
   const isFavoritesActive = location.pathname.startsWith(FAVORITES_PATH);
-  const isDisponibilidadActive = location.pathname.startsWith(DISPONIBILIDAD_PATH);
   const isNewSolicitudActive = location.pathname === '/solicitudes/nueva';
   const isSolicitudesActive =
     location.pathname.startsWith(PROFESSIONAL_SOLICITUDES_PATH) && !isNewSolicitudActive;
@@ -147,7 +142,6 @@ export function DashboardLayout({
   const isChatActive = location.pathname.startsWith(CHAT_PATH);
   const isPaymentsActive = location.pathname.startsWith(CLIENT_PAYMENTS_PATH);
   const isSettlementsActive = location.pathname.startsWith(PROFESSIONAL_SETTLEMENTS_PATH);
-  const isBankAccountActive = location.pathname.startsWith(PROFESSIONAL_BANK_ACCOUNT_PATH);
   const isNotificationsActive = location.pathname.startsWith(NOTIFICATIONS_PATH);
   const isProfessional =
     variant === 'professional' ||
@@ -337,7 +331,7 @@ export function DashboardLayout({
             {unreadCount > 0 && (
               <span
                 data-testid="sidebar-notification-unread-badge"
-                className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white shadow-sm"
+                className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-red px-1 text-xs font-bold text-white shadow-sm"
               >
                 {unreadCount > 9 ? '9+' : unreadCount}
               </span>
@@ -399,34 +393,6 @@ export function DashboardLayout({
               <Wallet size={19} aria-hidden="true" />
             </Link>
           )}
-          {isProfessional && (
-            <Link
-              to={PROFESSIONAL_BANK_ACCOUNT_PATH}
-              aria-label="Mi cuenta bancaria"
-              title="Mi cuenta bancaria"
-              className={`flex h-10 w-10 items-center justify-center rounded-xl transition ${
-                isBankAccountActive
-                  ? `bg-white shadow-sm ${brandTheme} ${brandHoverTheme}`
-                  : 'bg-white/20 text-white hover:bg-white/30'
-              }`}
-            >
-              <Landmark size={19} aria-hidden="true" />
-            </Link>
-          )}
-          {isProfessional && (
-            <Link
-              to={DISPONIBILIDAD_PATH}
-              aria-label="Mi disponibilidad"
-              title="Mi disponibilidad"
-              className={`flex h-10 w-10 items-center justify-center rounded-xl transition ${
-                isDisponibilidadActive
-                  ? `bg-white shadow-sm ${brandTheme} ${brandHoverTheme}`
-                  : 'bg-white/20 text-white hover:bg-white/30'
-              }`}
-            >
-              <Clock size={19} aria-hidden="true" />
-            </Link>
-          )}
         </div>
 
         <div className="relative">
@@ -479,77 +445,6 @@ export function DashboardLayout({
               >
                 Editar perfil
               </Link>
-              <Link to={NOTIFICATIONS_PATH} role="menuitem" onClick={() => setIsMenuOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-brand-soft">Notificaciones</Link>
-              {!isProfessional && (
-                <Link
-                  to={FAVORITES_PATH}
-                  role="menuitem"
-                  onClick={() => setIsMenuOpen(false)}
-                  className="block rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-brand-soft"
-                >
-                  Mis favoritos
-                </Link>
-              )}
-              {isProfessional && (
-                <Link
-                  to={PROFESSIONAL_QUOTATIONS_PATH}
-                  role="menuitem"
-                  onClick={() => setIsMenuOpen(false)}
-                  className="block rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-brand-soft"
-                >
-                  Mis cotizaciones
-                </Link>
-              )}
-              {isProfessional && (
-                <Link
-                  to={PROFESSIONAL_SOLICITUDES_PATH}
-                  role="menuitem"
-                  onClick={() => setIsMenuOpen(false)}
-                  className="block rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-brand-soft"
-                >
-                  Solicitudes
-                </Link>
-              )}
-              {!isProfessional && (
-                <Link
-                  to={CLIENT_PAYMENTS_PATH}
-                  role="menuitem"
-                  onClick={() => setIsMenuOpen(false)}
-                  className="block rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-brand-soft"
-                >
-                  Mis pagos
-                </Link>
-              )}
-              {isProfessional && (
-                <Link
-                  to={PROFESSIONAL_SETTLEMENTS_PATH}
-                  role="menuitem"
-                  onClick={() => setIsMenuOpen(false)}
-                  className="block rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-brand-soft"
-                >
-                  Mis liquidaciones
-                </Link>
-              )}
-              {isProfessional && (
-                <Link
-                  to={PROFESSIONAL_BANK_ACCOUNT_PATH}
-                  role="menuitem"
-                  onClick={() => setIsMenuOpen(false)}
-                  className="block rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-brand-soft"
-                >
-                  Mi cuenta bancaria
-                </Link>
-              )}
-              {isProfessional && (
-                <Link
-                  to={DISPONIBILIDAD_PATH}
-                  role="menuitem"
-                  onClick={() => setIsMenuOpen(false)}
-                  className="block rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-brand-soft"
-                >
-                  Mi disponibilidad
-                </Link>
-              )}
               {user?.roles && user.roles.length === 2 && (
                 <button
                   type="button"
@@ -590,7 +485,7 @@ export function DashboardLayout({
               type="button"
               onClick={() => navigate(-1)}
               aria-label="Volver"
-              className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200"
+              className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-brand-ice text-brand-muted transition hover:bg-brand-line"
             >
               <ArrowLeft size={17} aria-hidden="true" />
             </button>
@@ -599,13 +494,13 @@ export function DashboardLayout({
                 <Search
                   size={16}
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-muted"
                 />
                 <input
                   type="search"
                   placeholder={resolvedSearchPlaceholder}
                   aria-label={resolvedSearchPlaceholder}
-                  className="w-full rounded-full border border-transparent bg-slate-100 py-2.5 pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-slate-300"
+                  className="w-full rounded-full border border-transparent bg-brand-ice py-2.5 pl-10 pr-4 text-sm text-brand-ink outline-none transition placeholder:text-brand-muted focus:border-brand-blue focus-visible:ring-2 focus-visible:ring-brand-blue/30"
                 />
               </div>
             )}

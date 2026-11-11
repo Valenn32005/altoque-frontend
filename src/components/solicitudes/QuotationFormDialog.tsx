@@ -224,7 +224,7 @@ export function QuotationFormDialog({
         >
           Enviar cotización
         </h2>
-        <p id="quotation-dialog-context" className="mt-2 text-sm text-slate-600">
+        <p id="quotation-dialog-context" className="mt-2 text-sm text-brand-muted">
           Vas a enviar una cotización para{' '}
           <span className="font-semibold">{requestTitle}</span>. El cliente podrá
           ver el costo y el tiempo estimado.
@@ -239,7 +239,7 @@ export function QuotationFormDialog({
 
         {apiError !== null && apiError !== undefined && (
           <div role="alert" className="mt-3">
-            <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-800">
+            <div className="rounded-md border border-brand-red/30 bg-brand-red-tint px-3 py-2 text-sm font-medium text-brand-red">
               {apiError}
             </div>
             {isRetryable && (
@@ -301,7 +301,7 @@ export function QuotationFormDialog({
               disabled={isSubmitting}
               onChange={handleNoteChange}
             />
-            <p className="mt-1 text-right text-xs text-gray-500">
+            <p className="mt-1 text-right text-xs text-brand-muted">
               {note.length}/{NOTE_MAX_LENGTH}
             </p>
           </div>

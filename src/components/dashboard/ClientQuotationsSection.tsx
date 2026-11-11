@@ -36,7 +36,7 @@ export function ClientQuotationsSection() {
       className="rounded-card border border-brand-line bg-white p-6 shadow-sm"
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h2 id="quotes-title" className="text-lg font-bold text-slate-900">
+        <h2 id="quotes-title" className="text-lg font-bold text-brand-ink">
           Cotizaciones recibidas
         </h2>
         <Link
@@ -54,8 +54,8 @@ export function ClientQuotationsSection() {
           aria-label="Cargando cotizaciones recibidas"
           className="space-y-3 py-2"
         >
-          <div className="h-12 w-full animate-pulse rounded bg-slate-100" />
-          <div className="h-12 w-full animate-pulse rounded bg-slate-100" />
+          <div className="h-12 w-full animate-pulse rounded bg-brand-ice" />
+          <div className="h-12 w-full animate-pulse rounded bg-brand-ice" />
         </div>
       )}
 
@@ -67,7 +67,7 @@ export function ClientQuotationsSection() {
             onClick={() => {
               void refetch();
             }}
-            className="inline-flex items-center justify-center rounded-full border border-slate-300 px-4 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+            className="inline-flex items-center justify-center rounded-full border border-brand-line px-4 py-1.5 text-xs font-semibold text-brand-ink transition hover:bg-brand-ice"
           >
             Reintentar
           </button>
@@ -76,7 +76,7 @@ export function ClientQuotationsSection() {
 
       {!isLoading && !error && quotations.length === 0 && (
         <div className="py-6 text-center">
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-brand-muted">
             Todavía no recibiste cotizaciones
           </p>
         </div>
@@ -105,11 +105,11 @@ export function ClientQuotationsSection() {
             return (
               <div
                 key={quotation.id}
-                className="flex flex-col gap-3 border-b border-slate-100 py-2 last:border-0 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-3 border-b border-brand-line py-2 last:border-0 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="flex items-center gap-3">
                   {mediaSrc ? (
-                    <img
+                    <img loading="lazy"
                       src={mediaSrc}
                       alt={`Foto de ${quotation.professionalName}`}
                       className="h-10 w-10 flex-shrink-0 rounded-full border border-brand-line object-cover"
@@ -123,10 +123,10 @@ export function ClientQuotationsSection() {
                     </span>
                   )}
                   <div>
-                    <h3 className="text-sm font-semibold text-slate-800">
+                    <h3 className="text-sm font-semibold text-brand-ink">
                       {quotation.professionalName}
                     </h3>
-                    <p className="text-xs text-slate-500">{subtitle}</p>
+                    <p className="text-xs text-brand-muted">{subtitle}</p>
                   </div>
                 </div>
 
@@ -150,11 +150,11 @@ export function ClientQuotationsSection() {
                           />
                         ))}
                       </span>
-                      <span className="text-slate-600" aria-hidden="true">
+                      <span className="text-brand-muted" aria-hidden="true">
                         {formattedRating}
                       </span>
                       {quotation.totalReviews !== undefined && quotation.totalReviews > 0 && (
-                        <span className="font-normal text-slate-400" aria-hidden="true">
+                        <span className="font-normal text-brand-muted" aria-hidden="true">
                           ({quotation.totalReviews})
                         </span>
                       )}
@@ -162,9 +162,9 @@ export function ClientQuotationsSection() {
                   )}
 
                   <span className="text-right">
-                    <span className="block text-xs text-slate-500">Cotización</span>
-                    <span className="block font-semibold text-slate-800">{formatCurrency(quotation.amount)}</span>
-                    <span className="mt-1 block text-xs text-slate-500">Visita a pagar</span>
+                    <span className="block text-xs text-brand-muted">Cotización</span>
+                    <span className="block font-semibold text-brand-ink">{formatCurrency(quotation.amount)}</span>
+                    <span className="mt-1 block text-xs text-brand-muted">Visita a pagar</span>
                     <span className="block font-bold text-brand-green-dark">
                       {quotation.visitCost != null ? formatCurrency(quotation.visitCost) : 'No informada'}
                     </span>

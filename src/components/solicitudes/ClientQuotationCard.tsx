@@ -31,10 +31,10 @@ const STATUS_LABELS: Record<QuotationStatus, string> = {
 };
 
 const STATUS_BADGE_STYLES: Record<QuotationStatus, string> = {
-  SENT: 'bg-emerald-50 text-emerald-800',
-  ACCEPTED: 'bg-green-100 text-green-800',
-  REJECTED: 'bg-red-100 text-red-700',
-  CANCELLED: 'bg-slate-200 text-slate-600',
+  SENT: 'bg-brand-green-tint text-brand-green-dark',
+  ACCEPTED: 'bg-brand-green-tint text-brand-green-dark',
+  REJECTED: 'bg-brand-red-tint text-brand-red',
+  CANCELLED: 'bg-brand-line text-brand-muted',
 };
 
 export interface ClientQuotationCardProps {
@@ -97,7 +97,7 @@ export function ClientQuotationCard({
         {/* Identidad del profesional */}
         <div className="flex min-w-0 items-start gap-3.5">
           {quotation.professionalImageUrl ? (
-            <img
+            <img loading="lazy"
               src={toMediaSrc(quotation.professionalImageUrl)}
               alt=""
               className="h-12 w-12 flex-shrink-0 rounded-full object-cover"
@@ -105,19 +105,19 @@ export function ClientQuotationCard({
           ) : (
             <span
               aria-hidden="true"
-              className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-emerald-100 text-sm font-bold text-emerald-800"
+              className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-brand-green-tint text-sm font-bold text-brand-green-dark"
             >
               {getInitials(quotation.professionalName)}
             </span>
           )}
 
           <div className="min-w-0">
-            <h2 className="truncate text-base font-bold text-slate-900">
+            <h2 className="truncate text-base font-bold text-brand-ink">
               {quotation.professionalName}
             </h2>
 
             {quotation.averageRating != null ? (
-              <div className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-600">
+              <div className="mt-0.5 flex items-center gap-1.5 text-xs text-brand-muted">
                 <span className="flex items-center gap-0.5 font-medium text-amber-700">
                   <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
                   {quotation.averageRating.toFixed(1)}
@@ -129,7 +129,7 @@ export function ClientQuotationCard({
                 </span>
               </div>
             ) : (
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-xs text-brand-muted">
                 Cotización del {formatSolicitudDate(quotation.createdAt)}
               </p>
             )}
@@ -148,7 +148,7 @@ export function ClientQuotationCard({
               <div className="mt-1">
                 <span
                   data-testid="quotation-distance-fallback"
-                  className="text-xs font-medium text-slate-400"
+                  className="text-xs font-medium text-brand-muted"
                 >
                   {DISTANCE_FALLBACK}
                 </span>
@@ -159,13 +159,13 @@ export function ClientQuotationCard({
 
         {/* Costo de visita a pagar y cotización particular */}
         <div className="text-left sm:text-right">
-          <p className="text-xs font-medium text-slate-500">Cotización del trabajo</p>
-          <p className="text-lg font-bold text-slate-900">{currencyFormatter.format(quotation.amount)}</p>
-          <p className="mt-1 text-xs font-medium text-slate-500">Costo de visita a pagar</p>
+          <p className="text-xs font-medium text-brand-muted">Cotización del trabajo</p>
+          <p className="text-lg font-bold text-brand-ink">{currencyFormatter.format(quotation.amount)}</p>
+          <p className="mt-1 text-xs font-medium text-brand-muted">Costo de visita a pagar</p>
           <p className="text-xl font-bold text-brand-green-dark">
             {quotation.visitCost != null ? currencyFormatter.format(quotation.visitCost) : 'No informado'}
           </p>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <p className="mt-0.5 text-xs text-brand-muted">
             {formatPlazo(quotation.estimatedMinutes)}
           </p>
           <span
@@ -183,7 +183,7 @@ export function ClientQuotationCard({
 
       {/* Mensaje de propuesta */}
       {quotation.note ? (
-        <p className="mt-3.5 whitespace-pre-line text-sm text-slate-600 leading-relaxed">
+        <p className="mt-3.5 whitespace-pre-line text-sm text-brand-muted leading-relaxed">
           {quotation.note}
         </p>
       ) : null}
@@ -193,9 +193,9 @@ export function ClientQuotationCard({
         <Link
           to={`/profesionales/${quotation.professionalId}`}
           data-testid="view-detail-button"
-          className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-blue"
+          className="inline-flex items-center gap-1.5 rounded-md border border-brand-line bg-white px-3.5 py-1.5 text-xs font-semibold text-brand-ink transition-colors hover:bg-brand-ice focus:outline-none focus:ring-2 focus:ring-brand-blue"
         >
-          <User className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+          <User className="h-3.5 w-3.5 text-brand-muted" aria-hidden="true" />
           Ver perfil completo
         </Link>
 
@@ -216,7 +216,7 @@ export function ClientQuotationCard({
           <button
             type="button"
             data-testid="accept-quotation-button"
-            className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-green disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-md border border-brand-line bg-white px-3.5 py-1.5 text-xs font-semibold text-brand-ink transition-colors hover:bg-brand-ice focus:outline-none focus:ring-2 focus:ring-brand-green disabled:cursor-not-allowed disabled:opacity-50"
             disabled={isAccepting}
             onClick={() => onAccept?.(quotation)}
           >

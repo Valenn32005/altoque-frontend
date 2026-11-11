@@ -120,7 +120,7 @@ export function ClientCheckoutPage() {
       return (
         <div
           role="alert"
-          className="rounded-mark border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-800"
+          className="rounded-mark border border-brand-red/30 bg-brand-red-tint p-4 text-sm font-medium text-brand-red"
         >
           {error.message}
           <button
@@ -140,7 +140,7 @@ export function ClientCheckoutPage() {
           data-testid="checkout-unavailable"
           className="rounded-card border border-brand-line bg-white p-8 text-center shadow-sm"
         >
-          <p className="text-sm font-medium text-slate-800">
+          <p className="text-sm font-medium text-brand-ink">
             {PAYMENT_ERROR_MESSAGES.QUOTATION_CONFLICT}
           </p>
           <button
@@ -169,7 +169,7 @@ export function ClientCheckoutPage() {
             <div
               role="alert"
               data-testid="checkout-conflict"
-              className="rounded-mark border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-800"
+              className="rounded-mark border border-brand-red/30 bg-brand-red-tint p-4 text-sm font-medium text-brand-red"
             >
               {currentError.message}
               <button
@@ -200,10 +200,10 @@ export function ClientCheckoutPage() {
                     className="mt-0.5 h-4 w-4 accent-brand-green"
                   />
                   <span>
-                    <span className="block font-semibold text-slate-900">
+                    <span className="block font-semibold text-brand-ink">
                       Tarjeta de crédito/débito
                     </span>
-                    <span className="block text-xs text-slate-600">
+                    <span className="block text-xs text-brand-muted">
                       Pagás con una tarjeta de prueba y elegís el resultado de la simulación.
                     </span>
                   </span>
@@ -219,8 +219,8 @@ export function ClientCheckoutPage() {
                     className="mt-0.5 h-4 w-4 accent-brand-green"
                   />
                   <span>
-                    <span className="block font-semibold text-slate-900">Billetera virtual</span>
-                    <span className="block text-xs text-slate-600">
+                    <span className="block font-semibold text-brand-ink">Billetera virtual</span>
+                    <span className="block text-xs text-brand-muted">
                       Consultá tu saldo y recargá cuando lo necesites.
                     </span>
                   </span>

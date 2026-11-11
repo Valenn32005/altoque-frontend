@@ -156,7 +156,7 @@ export function ActiveWorkDialog({
             </h2>
             <p
               id={descriptionId}
-              className="mt-2 text-sm leading-relaxed text-slate-600"
+              className="mt-2 text-sm leading-relaxed text-brand-muted"
             >
               La cotización{workTitle ? ` de "${workTitle}"` : ''} fue aceptada y
               el trabajo ya se encuentra en curso. Podés consultar su estado

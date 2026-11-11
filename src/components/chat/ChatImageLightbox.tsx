@@ -53,7 +53,7 @@ export function ChatImageLightbox({
       aria-modal="true"
       aria-label="Imagen del chat"
       data-testid="chat-image-dialog"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/80 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-brand-ink/80 p-4"
       onClick={onClose}
     >
       <div
@@ -65,7 +65,7 @@ export function ChatImageLightbox({
           type="button"
           onClick={onClose}
           aria-label="Cerrar imagen"
-          className="absolute -right-2 -top-2 flex h-9 w-9 items-center justify-center rounded-full bg-white text-slate-700 shadow-md transition hover:bg-slate-100"
+          className="absolute -right-2 -top-2 flex h-9 w-9 items-center justify-center rounded-full bg-white text-brand-ink shadow-md transition hover:bg-brand-ice"
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>

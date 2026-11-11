@@ -92,10 +92,10 @@ export function ChatConversationList({
                     to={chatConversationPath(conversation.id)}
                     data-testid="chat-conversation-item"
                     aria-current={isSelected ? 'page' : undefined}
-                    className={`flex items-start gap-3 border-l-4 px-4 py-3 transition-colors ${
+                    className={`flex items-start gap-3 px-4 py-3 transition-colors ${
                       isSelected
-                        ? 'border-brand-green bg-brand-green-tint'
-                        : 'border-transparent hover:bg-brand-ice'
+                        ? 'bg-brand-green-tint'
+                        : 'hover:bg-brand-ice'
                     }`}
                   >
                     <ChatAvatar
@@ -105,11 +105,15 @@ export function ChatConversationList({
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline justify-between gap-2">
-                        <p className="truncate text-sm font-semibold text-brand-ink">
+                        <p
+                          className={`truncate text-sm text-brand-ink ${
+                            isSelected ? 'font-bold' : 'font-semibold'
+                          }`}
+                        >
                           {conversation.counterpartName}
                         </p>
                         {conversation.lastMessageAt !== null && (
-                          <time className="shrink-0 text-[10px] text-brand-muted">
+                          <time className="shrink-0 text-xs text-brand-muted">
                             {dateFormatter.format(
                               new Date(conversation.lastMessageAt),
                             )}

@@ -94,13 +94,13 @@ export function NotificationBell() {
         aria-expanded={isOpen}
         data-testid="notification-bell-button"
         onClick={handleToggle}
-        className="relative flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200"
+        className="relative flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-brand-ice text-brand-muted transition hover:bg-brand-line"
       >
         <Bell size={18} aria-hidden="true" />
         {unreadCount > 0 && (
           <span
             data-testid="notification-unread-badge"
-            className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white"
+            className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-red px-1 text-xs font-bold text-white"
           >
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>

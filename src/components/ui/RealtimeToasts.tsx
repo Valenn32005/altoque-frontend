@@ -83,7 +83,7 @@ export function RealtimeToasts() {
             type="button"
             aria-label="Cerrar notificación"
             onClick={() => dismiss(toast.id)}
-            className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+            className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-brand-muted transition hover:bg-brand-ice hover:text-brand-muted"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>

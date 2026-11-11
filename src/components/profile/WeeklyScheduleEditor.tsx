@@ -144,12 +144,12 @@ export function WeeklyScheduleEditor({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 rounded-lg border border-gray-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-lg border border-brand-line bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-sm font-semibold text-gray-900">
+          <p className="text-sm font-semibold text-brand-ink">
             Disponibilidad 24/7 (sin restricciones)
           </p>
-          <p className="mt-0.5 text-xs text-gray-500">
+          <p className="mt-0.5 text-xs text-brand-muted">
             Si la activás, no se aplican franjas horarias y podés recibir alertas a
             cualquier hora.
           </p>
@@ -164,16 +164,16 @@ export function WeeklyScheduleEditor({
             onChange={(event) => toggle24x7(event.target.checked)}
             className="peer sr-only"
           />
-          <span className="h-6 w-11 rounded-full bg-gray-200 transition-colors peer-checked:bg-blue-600 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-500 peer-focus:ring-offset-2 peer-disabled:opacity-50" />
-          <span className="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full border border-gray-300 bg-white transition-transform peer-checked:translate-x-5 peer-checked:border-white" />
-          <span className="ml-3 text-sm font-medium text-gray-900">
+          <span className="h-6 w-11 rounded-full bg-brand-line transition-colors peer-checked:bg-brand-blue peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-brand-blue peer-focus:ring-offset-2 peer-disabled:opacity-50" />
+          <span className="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full border border-brand-line bg-white transition-transform peer-checked:translate-x-5 peer-checked:border-white" />
+          <span className="ml-3 text-sm font-medium text-brand-ink">
             {is24x7 ? 'Activa' : 'Inactiva'}
           </span>
         </label>
       </div>
 
       {is24x7 ? (
-        <p className="rounded-lg border border-blue-100 bg-blue-50/70 p-3 text-sm text-blue-900">
+        <p className="rounded-lg border border-brand-blue/20 bg-brand-blue-tint p-3 text-sm text-brand-blue-dark">
           Tu agenda está vacía: se interpreta como disponibilidad total (24/7).
         </p>
       ) : (
@@ -188,12 +188,12 @@ export function WeeklyScheduleEditor({
               <div
                 key={index}
                 className={`rounded-lg border p-3 ${
-                  rowError ? 'border-red-300 bg-red-50/50' : 'border-gray-200 bg-white'
+                  rowError ? 'border-brand-red/30 bg-brand-red-tint/50' : 'border-brand-line bg-white'
                 }`}
               >
                 <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
                   <div className="flex flex-col gap-1">
-                    <label htmlFor={dayId} className="text-xs font-medium text-gray-700">
+                    <label htmlFor={dayId} className="text-xs font-medium text-brand-ink">
                       Día
                     </label>
                     <select
@@ -205,7 +205,7 @@ export function WeeklyScheduleEditor({
                           dayOfWeek: event.target.value as ScheduleDay,
                         })
                       }
-                      className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-300 disabled:cursor-not-allowed disabled:bg-gray-100"
+                      className="w-full rounded-md border border-brand-line bg-white px-3 py-2 text-sm text-brand-ink shadow-sm focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/40 disabled:cursor-not-allowed disabled:bg-brand-ice"
                     >
                       {SCHEDULE_DAYS.map((day) => (
                         <option key={day.value} value={day.value}>
@@ -216,7 +216,7 @@ export function WeeklyScheduleEditor({
                   </div>
 
                   <div className="flex flex-col gap-1">
-                    <label htmlFor={startId} className="text-xs font-medium text-gray-700">
+                    <label htmlFor={startId} className="text-xs font-medium text-brand-ink">
                       Hora de inicio
                     </label>
                     <input
@@ -228,12 +228,12 @@ export function WeeklyScheduleEditor({
                       onChange={(event) =>
                         updateSlot(index, { startTime: event.target.value })
                       }
-                      className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-300 disabled:cursor-not-allowed disabled:bg-gray-100"
+                      className="w-full rounded-md border border-brand-line bg-white px-3 py-2 text-sm text-brand-ink shadow-sm focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/40 disabled:cursor-not-allowed disabled:bg-brand-ice"
                     />
                   </div>
 
                   <div className="flex flex-col gap-1">
-                    <label htmlFor={endId} className="text-xs font-medium text-gray-700">
+                    <label htmlFor={endId} className="text-xs font-medium text-brand-ink">
                       Hora de fin
                     </label>
                     <input
@@ -245,7 +245,7 @@ export function WeeklyScheduleEditor({
                       onChange={(event) =>
                         updateSlot(index, { endTime: event.target.value })
                       }
-                      className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-300 disabled:cursor-not-allowed disabled:bg-gray-100"
+                      className="w-full rounded-md border border-brand-line bg-white px-3 py-2 text-sm text-brand-ink shadow-sm focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/40 disabled:cursor-not-allowed disabled:bg-brand-ice"
                     />
                   </div>
 
@@ -256,14 +256,14 @@ export function WeeklyScheduleEditor({
                     disabled={disabled}
                     onClick={() => removeSlot(index)}
                     aria-label={`Quitar franja ${index + 1}`}
-                    className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700"
+                    className="border-brand-red/30 text-brand-red hover:bg-brand-red-tint hover:text-brand-red"
                   >
                     Quitar
                   </Button>
                 </div>
 
                 {rowError && (
-                  <p role="alert" className="mt-2 text-xs font-medium text-red-700">
+                  <p role="alert" className="mt-2 text-xs font-medium text-brand-red">
                     {rowError}
                   </p>
                 )}
@@ -283,7 +283,7 @@ export function WeeklyScheduleEditor({
       )}
 
       {error && (
-        <p role="alert" className="text-xs font-medium text-red-700">
+        <p role="alert" className="text-xs font-medium text-brand-red">
           {error}
         </p>
       )}

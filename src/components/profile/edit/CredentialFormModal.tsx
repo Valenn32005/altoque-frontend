@@ -192,7 +192,7 @@ export function CredentialFormModal({
         aria-labelledby="credential-form-title"
         className="w-full max-w-lg rounded-card bg-white p-6 shadow-xl max-h-[90vh] overflow-y-auto"
       >
-        <div className="border-b border-gray-100 pb-3">
+        <div className="border-b border-brand-line pb-3">
           <h2
             id="credential-form-title"
             className="font-heading text-xl font-bold text-brand-ink"
@@ -200,7 +200,7 @@ export function CredentialFormModal({
             {isEditing ? 'Editar certificación o matrícula' : 'Agregar certificación o matrícula'}
           </h2>
           <p className="mt-1 text-xs text-brand-muted">
-            Los campos con <span className="text-red-600 font-semibold">*</span> son obligatorios.
+            Los campos con <span className="text-brand-red font-semibold">*</span> son obligatorios.
           </p>
         </div>
 
@@ -217,10 +217,10 @@ export function CredentialFormModal({
           <div className="flex flex-col gap-1">
             <label
               htmlFor="credential-type-select"
-              className="text-sm font-medium text-gray-700"
+              className="text-sm font-medium text-brand-ink"
             >
               Tipo de acreditación
-              <span className="ml-0.5 text-red-600" aria-hidden="true">
+              <span className="ml-0.5 text-brand-red" aria-hidden="true">
                 *
               </span>
             </label>
@@ -228,7 +228,7 @@ export function CredentialFormModal({
               id="credential-type-select"
               value={type}
               onChange={(e) => setType(e.target.value as CredentialType)}
-              className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-300"
+              className="w-full rounded-md border border-brand-line bg-white px-3 py-2 text-sm text-brand-ink shadow-sm focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/40"
             >
               {VALID_CREDENTIAL_TYPES.map((t) => (
                 <option key={t} value={t}>
@@ -237,7 +237,7 @@ export function CredentialFormModal({
               ))}
             </select>
             {fieldErrors.type && (
-              <p role="alert" className="text-xs font-medium text-red-600">
+              <p role="alert" className="text-xs font-medium text-brand-red">
                 {fieldErrors.type}
               </p>
             )}
@@ -321,7 +321,7 @@ export function CredentialFormModal({
           </div>
 
           {/* Acciones */}
-          <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end pt-2 border-t border-gray-100">
+          <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end pt-2 border-t border-brand-line">
             <Button
               type="button"
               variant="outline"
@@ -332,10 +332,9 @@ export function CredentialFormModal({
             </Button>
             <Button
               type="submit"
-              variant="primary"
+              variant="brand-blue"
               isLoading={isSubmitting}
               disabled={isSubmitting}
-              className="bg-blue-600 hover:bg-blue-700 focus:ring-blue-500"
             >
               {isSubmitting
                 ? 'Guardando...'

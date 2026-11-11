@@ -24,17 +24,17 @@ export function AdminSummaryCards(props: AdminSummaryCardsProps) {
     return (
       <div
         role="alert"
-        className="rounded-xl border border-red-200 bg-red-50 p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+        className="rounded-xl border border-brand-red/30 bg-brand-red-tint p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
       >
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-red-100 text-red-700">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-red-tint text-brand-red">
             <AlertTriangle className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
-            <h3 className="font-heading text-sm font-bold text-red-900">
+            <h3 className="font-heading text-sm font-bold text-brand-red">
               Error al cargar las métricas
             </h3>
-            <p className="text-sm text-red-700 mt-0.5">{error}</p>
+            <p className="text-sm text-brand-red mt-0.5">{error}</p>
           </div>
         </div>
         {onRetry && (
@@ -43,7 +43,7 @@ export function AdminSummaryCards(props: AdminSummaryCardsProps) {
             variant="outline"
             size="sm"
             onClick={onRetry}
-            className="border-red-300 text-red-800 hover:bg-red-100"
+            className="border-brand-red/30 text-brand-red hover:bg-brand-red-tint"
           >
             <RefreshCw className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
             Reintentar
@@ -64,13 +64,13 @@ export function AdminSummaryCards(props: AdminSummaryCardsProps) {
         {[1, 2, 3].map((key) => (
           <div
             key={key}
-            className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm animate-pulse"
+            className="rounded-xl border border-brand-line bg-white p-6 shadow-sm animate-pulse"
           >
             <div className="flex items-center justify-between">
-              <div className="h-4 w-28 bg-slate-200 rounded" />
-              <div className="h-10 w-10 bg-slate-200 rounded-lg" />
+              <div className="h-4 w-28 bg-brand-line rounded" />
+              <div className="h-10 w-10 bg-brand-line rounded-lg" />
             </div>
-            <div className="mt-4 h-8 w-20 bg-slate-200 rounded" />
+            <div className="mt-4 h-8 w-20 bg-brand-line rounded" />
           </div>
         ))}
       </div>
@@ -82,27 +82,27 @@ export function AdminSummaryCards(props: AdminSummaryCardsProps) {
   return (
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
       {/* Tarjeta: Total de Clientes */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
+      <div className="rounded-xl border border-brand-line bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
         <div className="flex items-center justify-between">
-          <span className="text-sm font-semibold text-slate-600">Clientes</span>
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
+          <span className="text-sm font-semibold text-brand-muted">Clientes</span>
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-ice text-brand-ink">
             <Users className="h-5 w-5" aria-hidden="true" />
           </div>
         </div>
-        <p className="mt-4 font-heading text-3xl font-extrabold tracking-tight text-slate-900">
+        <p className="mt-4 font-heading text-3xl font-extrabold tracking-tight text-brand-ink">
           {numberFormatter.format(summary.totalClients)}
         </p>
       </div>
 
       {/* Tarjeta: Total de Profesionales */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
+      <div className="rounded-xl border border-brand-line bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
         <div className="flex items-center justify-between">
-          <span className="text-sm font-semibold text-slate-600">Profesionales</span>
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
+          <span className="text-sm font-semibold text-brand-muted">Profesionales</span>
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-ice text-brand-ink">
             <Briefcase className="h-5 w-5" aria-hidden="true" />
           </div>
         </div>
-        <p className="mt-4 font-heading text-3xl font-extrabold tracking-tight text-slate-900">
+        <p className="mt-4 font-heading text-3xl font-extrabold tracking-tight text-brand-ink">
           {numberFormatter.format(summary.totalProfessionals)}
         </p>
       </div>
@@ -112,13 +112,13 @@ export function AdminSummaryCards(props: AdminSummaryCardsProps) {
         className={`rounded-xl border p-6 shadow-sm transition-shadow hover:shadow-md ${
           hasPendingReports
             ? 'border-amber-300 bg-amber-50/60 ring-1 ring-amber-300'
-            : 'border-slate-200 bg-white'
+            : 'border-brand-line bg-white'
         }`}
       >
         <div className="flex items-center justify-between">
           <span
             className={`text-sm font-semibold ${
-              hasPendingReports ? 'text-amber-900' : 'text-slate-600'
+              hasPendingReports ? 'text-amber-900' : 'text-brand-muted'
             }`}
           >
             Reportes pendientes
@@ -127,7 +127,7 @@ export function AdminSummaryCards(props: AdminSummaryCardsProps) {
             className={`flex h-10 w-10 items-center justify-center rounded-lg ${
               hasPendingReports
                 ? 'bg-amber-100 text-amber-700'
-                : 'bg-slate-100 text-slate-700'
+                : 'bg-brand-ice text-brand-ink'
             }`}
           >
             <AlertTriangle className="h-5 w-5" aria-hidden="true" />
@@ -136,7 +136,7 @@ export function AdminSummaryCards(props: AdminSummaryCardsProps) {
         <div className="mt-4 flex items-baseline gap-2">
           <p
             className={`font-heading text-3xl font-extrabold tracking-tight ${
-              hasPendingReports ? 'text-amber-900' : 'text-slate-900'
+              hasPendingReports ? 'text-amber-900' : 'text-brand-ink'
             }`}
           >
             {numberFormatter.format(summary.pendingReports)}

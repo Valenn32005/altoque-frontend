@@ -142,7 +142,7 @@ export function ChangeProfessionDialog({
           />
 
           {selectedTrades.length > 0 && (
-            <p className="rounded-md border border-gray-100 bg-gray-50 p-3 text-sm text-gray-700">
+            <p className="rounded-md border border-brand-line bg-brand-ice p-3 text-sm text-brand-ink">
               {declarationText}
             </p>
           )}
@@ -153,10 +153,10 @@ export function ChangeProfessionDialog({
             </Alert>
           )}
 
-          <label className="flex items-start gap-2 text-sm text-gray-700">
+          <label className="flex items-start gap-2 text-sm text-brand-ink">
             <input
               type="checkbox"
-              className="mt-0.5 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+              className="mt-0.5 h-4 w-4 rounded border-brand-line text-brand-blue focus:ring-brand-blue"
               checked={accepted}
               onChange={(event) => {
                 setAccepted(event.target.checked);
@@ -167,7 +167,7 @@ export function ChangeProfessionDialog({
             Acepto la declaración jurada con los oficios seleccionados
           </label>
           {!accepted && (
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-brand-muted">
               Debés aceptar la declaración jurada para aplicar el cambio.
             </p>
           )}
@@ -185,12 +185,11 @@ export function ChangeProfessionDialog({
           </Button>
           <Button
             type="button"
-            variant="primary"
+            variant="brand-blue"
             isLoading={isSubmitting}
             aria-busy={isSubmitting}
             disabled={!canSubmit}
             onClick={() => void handleSubmit()}
-            className="bg-blue-600 hover:bg-blue-700 focus:ring-blue-500"
           >
             Firmar y cambiar profesión
           </Button>

@@ -44,6 +44,8 @@ export interface ProfessionalProfileEditFormProps {
   onSuccess?: () => void;
   /** Callback opcional para cancelar la edición o volver a /mi-perfil */
   onCancel?: () => void;
+  /** Informa si hay cambios sin guardar (campos editados, foto elegida o cobertura tocada) */
+  onDirtyChange?: (isDirty: boolean) => void;
 }
 
 /** Límites del rango de cobertura: ver {@link CoverageRadiusSection} (DEFAULT/MIN/MAX se reexportan desde ahí). */
@@ -64,7 +66,7 @@ function PortfolioLink({ count }: { count: number }) {
   const inRouter = useInRouterContext();
   const label = `Mi Portfolio (${count} de ${MAX_PORTFOLIO_WORKS} trabajos)`;
   const className =
-    'inline-flex items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors';
+    'inline-flex items-center justify-center rounded-md border border-brand-line bg-white px-4 py-2 text-sm font-medium text-brand-ink shadow-sm hover:bg-brand-ice focus:outline-none focus:ring-2 focus:ring-brand-blue focus:ring-offset-2 transition-colors';
 
   if (inRouter) {
     return (
@@ -85,6 +87,7 @@ export function ProfessionalProfileEditForm({
   userEmail,
   onSuccess,
   onCancel,
+  onDirtyChange,
 }: ProfessionalProfileEditFormProps) {
   const defaultHook = useMyProfessionalProfile();
   const { user } = useAuth();
@@ -176,6 +179,22 @@ export function ProfessionalProfileEditForm({
       setPreviewError(false);
     }
   }, [profile, newSpecialtyTradeCode]);
+
+  // Avisa al contenedor si hay cambios sin guardar respecto del perfil cargado
+  const isDirty =
+    profile != null &&
+    (fullName !== (profile.fullName ?? '') ||
+      description !== (profile.description ?? '') ||
+      phone !== (profile.phone ?? '') ||
+      visitCost !== (profile.visitCost == null ? '' : String(profile.visitCost)) ||
+      active !== (profile.active ?? true) ||
+      photoFile !== null ||
+      radiusTouched ||
+      coverageEnabled !==
+        (profile.coverageLatitude != null && profile.coverageLongitude != null));
+  useEffect(() => {
+    onDirtyChange?.(isDirty);
+  }, [isDirty, onDirtyChange]);
 
   // Libera la URL temporal de la vista previa cuando cambia o se desmonta
   useEffect(() => {
@@ -471,20 +490,20 @@ export function ProfessionalProfileEditForm({
       <div
         role="status"
         aria-label="Cargando perfil..."
-        className="mx-auto max-w-2xl rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8 animate-pulse space-y-6"
+        className="w-full rounded-card border border-brand-line bg-white p-6 shadow-sm sm:p-8 animate-pulse space-y-6"
       >
-        <div className="h-6 w-48 bg-gray-200 rounded" />
+        <div className="h-6 w-48 bg-brand-line rounded" />
         <div className="flex items-center gap-4">
-          <div className="h-20 w-20 rounded-full bg-gray-200" />
+          <div className="h-20 w-20 rounded-full bg-brand-line" />
           <div className="space-y-2 flex-1">
-            <div className="h-4 w-32 bg-gray-200 rounded" />
-            <div className="h-3 w-48 bg-gray-200 rounded" />
+            <div className="h-4 w-32 bg-brand-line rounded" />
+            <div className="h-3 w-48 bg-brand-line rounded" />
           </div>
         </div>
         <div className="space-y-4 pt-4">
-          <div className="h-10 bg-gray-200 rounded" />
-          <div className="h-10 bg-gray-200 rounded" />
-          <div className="h-10 bg-gray-200 rounded" />
+          <div className="h-10 bg-brand-line rounded" />
+          <div className="h-10 bg-brand-line rounded" />
+          <div className="h-10 bg-brand-line rounded" />
         </div>
       </div>
     );
@@ -501,13 +520,13 @@ export function ProfessionalProfileEditForm({
   const portfolioCount = profile?.portfolio?.length ?? 0;
 
   return (
-    <div className="mx-auto max-w-2xl rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
-      <div className="border-b border-gray-100 pb-4">
-        <h2 className="text-xl font-bold tracking-tight text-gray-900 sm:text-2xl">
+    <div className="w-full rounded-card border border-brand-line bg-white p-6 shadow-sm sm:p-8">
+      <div className="border-b border-brand-line pb-4">
+        <h2 className="font-heading text-xl font-bold text-brand-ink">
           Editar perfil profesional
         </h2>
-        <p className="mt-1 text-xs text-gray-500">
-          Los campos con <span className="text-red-600 font-semibold">*</span> son obligatorios.
+        <p className="mt-1 text-xs text-brand-muted">
+          Los campos con <span className="text-brand-red font-semibold">*</span> son obligatorios.
         </p>
       </div>
 
@@ -538,8 +557,8 @@ export function ProfessionalProfileEditForm({
           onDrop={handlePhotoDrop}
           className={`flex flex-col items-center gap-6 rounded-lg border-2 border-dashed p-4 transition-colors sm:flex-row ${
             isDraggingPhoto
-              ? 'border-blue-400 bg-blue-50'
-              : 'border-gray-100 bg-gray-50/60'
+              ? 'border-brand-blue bg-brand-blue-tint'
+              : 'border-brand-line bg-brand-ice/60'
           }`}
         >
           <div className="relative flex-shrink-0">
@@ -548,12 +567,12 @@ export function ProfessionalProfileEditForm({
                 src={previewSrc}
                 alt={`Vista previa del avatar de ${fullName || 'profesional'}`}
                 onError={() => setPreviewError(true)}
-                className="h-20 w-20 rounded-full object-cover ring-4 ring-blue-50 shadow-sm sm:h-24 sm:w-24"
+                className="h-20 w-20 rounded-full object-cover ring-4 ring-brand-blue-tint shadow-sm sm:h-24 sm:w-24"
               />
             ) : (
               <div
                 data-testid="avatar-preview-fallback"
-                className="flex h-20 w-20 items-center justify-center rounded-full bg-brand-blue font-heading text-xl font-bold text-white shadow-sm ring-4 ring-blue-50 sm:h-24 sm:w-24 sm:text-2xl"
+                className="flex h-20 w-20 items-center justify-center rounded-full bg-brand-blue font-heading text-xl font-bold text-white shadow-sm ring-4 ring-brand-blue-tint sm:h-24 sm:w-24 sm:text-2xl"
                 aria-label="Vista previa con iniciales"
               >
                 {initials}
@@ -562,8 +581,8 @@ export function ProfessionalProfileEditForm({
           </div>
           <div className="flex-1 w-full space-y-3 text-center sm:text-left">
             <div className="space-y-1">
-              <p className="text-sm font-semibold text-gray-900">Foto de perfil</p>
-              <p className="text-xs text-gray-500">
+              <p className="text-sm font-semibold text-brand-ink">Foto de perfil</p>
+              <p className="text-xs text-brand-muted">
                 Subí una imagen desde tu dispositivo, arrastrala a esta zona o pegala con
                 Ctrl+V. Formatos JPG, JPEG, PNG o WEBP. Tamaño máximo: 5 MB. La foto es obligatoria
                 para profesionales: podés reemplazarla, pero no eliminarla.
@@ -573,7 +592,7 @@ export function ProfessionalProfileEditForm({
             <div className="space-y-2">
               <label
                 htmlFor="pro-photo-file"
-                className="block text-sm font-medium text-gray-700"
+                className="block text-sm font-medium text-brand-ink"
               >
                 Imagen de perfil
               </label>
@@ -585,14 +604,14 @@ export function ProfessionalProfileEditForm({
                 onChange={handlePhotoFileChange}
                 disabled={isSubmitting}
                 aria-describedby="pro-photo-file-note"
-                className="block w-full text-sm text-gray-500 file:mr-4 file:rounded-md file:border-0 file:bg-blue-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-blue-700 hover:file:bg-blue-100 disabled:opacity-50"
+                className="block w-full text-sm text-brand-muted file:mr-4 file:rounded-md file:border-0 file:bg-brand-blue-tint file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-blue hover:file:bg-brand-blue-tint disabled:opacity-50"
               />
-              <p id="pro-photo-file-note" className="text-xs text-gray-500">
+              <p id="pro-photo-file-note" className="text-xs text-brand-muted">
                 JPG, JPEG, PNG o WEBP de hasta 5 MB. También podés pegar con Ctrl+V o arrastrar la
                 imagen.
               </p>
               {photoError && (
-                <p role="alert" className="text-xs font-medium text-red-700">
+                <p role="alert" className="text-xs font-medium text-brand-red">
                   {photoError}
                 </p>
               )}
@@ -604,7 +623,7 @@ export function ProfessionalProfileEditForm({
                 onClick={handleUploadPhoto}
                 isLoading={isSubmitting}
                 disabled={isSubmitting || !photoFile}
-                className="bg-blue-600 hover:bg-blue-700 focus:ring-blue-500"
+                variant="brand-blue"
               >
                 {isSubmitting
                   ? 'Subiendo...'
@@ -633,7 +652,7 @@ export function ProfessionalProfileEditForm({
         <div>
           <label
             htmlFor="pro-description"
-            className="mb-1 block text-sm font-medium text-gray-700"
+            className="mb-1 block text-sm font-medium text-brand-ink"
           >
             Descripción profesional
           </label>
@@ -644,9 +663,9 @@ export function ProfessionalProfileEditForm({
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             placeholder="Contá brevemente tu experiencia, especialidad y forma de trabajo."
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full rounded-md border border-brand-line px-3 py-2 text-sm text-brand-ink shadow-sm focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue"
           />
-          <p className="mt-1 text-xs text-gray-500">
+          <p className="mt-1 text-xs text-brand-muted">
             Se muestra en tu ficha pública y en las cotizaciones que enviás. Máximo 1000 caracteres.
           </p>
         </div>
@@ -710,16 +729,16 @@ export function ProfessionalProfileEditForm({
         />
 
         {/* Control interactivo de disponibilidad */}
-        <div className="rounded-lg border border-gray-100 bg-gray-50/70 p-4">
+        <div className="border-t border-brand-line pt-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div className="space-y-0.5">
               <label
                 htmlFor="pro-availability-toggle"
-                className="text-sm font-semibold text-gray-900 cursor-pointer"
+                className="text-sm font-semibold text-brand-ink cursor-pointer"
               >
                 Disponibilidad operativa
               </label>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-brand-muted">
                 {active
                   ? 'Disponible para recibir solicitudes de clientes.'
                   : 'No disponible para recibir nuevas solicitudes.'}
@@ -733,8 +752,8 @@ export function ProfessionalProfileEditForm({
                 onChange={(e) => setActive(e.target.checked)}
                 className="sr-only peer"
               />
-              <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600" />
-              <span className="ml-3 text-sm font-medium text-gray-900">
+              <div className="w-11 h-6 bg-brand-line peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-brand-blue rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-brand-line after:border after:rounded-full after:h-5 after:w-5 after:transition peer-checked:bg-brand-blue" />
+              <span className="ml-3 text-sm font-medium text-brand-ink">
                 {active ? 'Disponible' : 'No disponible'}
               </span>
             </label>
@@ -742,11 +761,11 @@ export function ProfessionalProfileEditForm({
         </div>
 
         {/* Sección de Profesión / Oficios: cambio con nueva declaración jurada */}
-        <section className="space-y-3 rounded-lg border border-gray-100 bg-gray-50/60 p-4">
+        <section className="space-y-3 border-t border-brand-line pt-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <h3 className="text-sm font-semibold text-gray-900">Profesión u oficios</h3>
-              <p className="mt-0.5 text-xs text-gray-500">
+              <h3 className="text-sm font-semibold text-brand-ink">Profesión u oficios</h3>
+              <p className="mt-0.5 text-xs text-brand-muted">
                 Los oficios que ejercés. Para cambiarlos tenés que firmar nuevamente la
                 declaración jurada.
               </p>
@@ -767,22 +786,22 @@ export function ProfessionalProfileEditForm({
               {profile.trades.map((trade) => (
                 <li
                   key={trade.id}
-                  className="rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-xs font-medium text-blue-800"
+                  className="rounded-full border border-brand-blue/20 bg-brand-blue-tint px-3 py-1 text-xs font-medium text-brand-blue-dark"
                 >
                   {trade.name}
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-xs text-gray-500">Sin oficios registrados.</p>
+            <p className="text-xs text-brand-muted">Sin oficios registrados.</p>
           )}
         </section>
 
         {/* Sección de Especialidades */}
-        <section className="space-y-3 rounded-lg border border-gray-100 bg-gray-50/60 p-4">
+        <section className="space-y-3 border-t border-brand-line pt-6">
           <div>
-            <h3 className="text-sm font-semibold text-gray-900">Especialidades técnicas</h3>
-            <p className="mt-0.5 text-xs text-gray-500">
+            <h3 className="text-sm font-semibold text-brand-ink">Especialidades técnicas</h3>
+            <p className="mt-0.5 text-xs text-brand-muted">
               Gestioná las especialidades que tenés asignadas.
             </p>
           </div>
@@ -797,18 +816,18 @@ export function ProfessionalProfileEditForm({
           )}
 
           {specialties.length === 0 ? (
-            <p className="text-xs text-gray-500">Sin especialidades registradas.</p>
+            <p className="text-xs text-brand-muted">Sin especialidades registradas.</p>
           ) : (
             <ul className="space-y-2">
               {specialties.map((spec) => (
                 <li
                   key={spec.id}
-                  className="flex items-center justify-between rounded-md border border-gray-200 bg-white px-3 py-2 text-sm shadow-sm"
+                  className="flex items-center justify-between rounded-md border border-brand-line bg-white px-3 py-2 text-sm shadow-sm"
                 >
                   <div>
-                    <span className="font-medium text-gray-900">{spec.name}</span>
+                    <span className="font-medium text-brand-ink">{spec.name}</span>
                     {spec.tradeName && (
-                      <span className="ml-2 text-xs text-gray-500">({spec.tradeName})</span>
+                      <span className="ml-2 text-xs text-brand-muted">({spec.tradeName})</span>
                     )}
                   </div>
                   <Button
@@ -817,7 +836,7 @@ export function ProfessionalProfileEditForm({
                     size="sm"
                     disabled={!canDeleteSpecialty || isSubmitting}
                     onClick={() => setSpecialtyToDelete(spec)}
-                    className="text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200"
+                    className="text-brand-red hover:text-brand-red hover:bg-brand-red-tint border-brand-red/30"
                     aria-label={`Quitar especialidad ${spec.name}`}
                   >
                     Quitar
@@ -827,22 +846,22 @@ export function ProfessionalProfileEditForm({
             </ul>
           )}
 
-          <div className="grid gap-3 border-t border-gray-200 pt-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
-            <label className="space-y-1 text-xs font-medium text-gray-700">
+          <div className="grid gap-3 border-t border-brand-line pt-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
+            <label className="space-y-1 text-xs font-medium text-brand-ink">
               Oficio
               <select
                 aria-label="Oficio de la nueva especialidad"
                 value={newSpecialtyTradeCode}
                 onChange={(event) => setNewSpecialtyTradeCode(event.target.value)}
                 disabled={isSubmitting || !(profile?.trades.some((trade) => trade.code))}
-                className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                className="w-full rounded-md border border-brand-line bg-white px-3 py-2 text-sm"
               >
                 {(profile?.trades ?? []).filter((trade) => trade.code).map((trade) => (
                   <option key={trade.code} value={trade.code ?? ''}>{trade.name}</option>
                 ))}
               </select>
             </label>
-            <label className="space-y-1 text-xs font-medium text-gray-700">
+            <label className="space-y-1 text-xs font-medium text-brand-ink">
               Nueva especialidad técnica
               <input
                 aria-label="Nueva especialidad técnica"
@@ -851,7 +870,7 @@ export function ProfessionalProfileEditForm({
                 maxLength={100}
                 disabled={isSubmitting}
                 placeholder="Ej.: Instalación de bombas presurizadoras"
-                className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                className="w-full rounded-md border border-brand-line px-3 py-2 text-sm"
               />
             </label>
             <Button
@@ -866,10 +885,10 @@ export function ProfessionalProfileEditForm({
         </section>
 
         {/* Sección de Portfolio */}
-        <section className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-lg border border-gray-100 bg-gray-50/60 p-4">
+        <section className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-t border-brand-line pt-6">
           <div>
-            <h3 className="text-sm font-semibold text-gray-900">Portfolio de trabajos</h3>
-            <p className="mt-0.5 text-xs text-gray-500">
+            <h3 className="text-sm font-semibold text-brand-ink">Portfolio de trabajos</h3>
+            <p className="mt-0.5 text-xs text-brand-muted">
               Mostrá fotos de tus trabajos terminados para inspirar confianza en tus clientes.
             </p>
           </div>
@@ -877,7 +896,7 @@ export function ProfessionalProfileEditForm({
         </section>
 
         {/* Botones de acción */}
-        <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 pt-4 border-t border-gray-100">
+        <div className="sticky bottom-0 -mx-6 flex flex-col-reverse gap-3 border-t border-brand-line bg-white/95 px-6 py-4 backdrop-blur-sm sm:static sm:mx-0 sm:flex-row sm:items-center sm:justify-end sm:bg-transparent sm:px-0 sm:pb-0 sm:backdrop-blur-none">
           {onCancel && (
             <Button
               type="button"
@@ -891,10 +910,9 @@ export function ProfessionalProfileEditForm({
 
           <Button
             type="submit"
-            variant="primary"
+            variant="brand-blue"
             isLoading={isSubmitting}
             disabled={isSubmitting}
-            className="bg-blue-600 hover:bg-blue-700 focus:ring-blue-500"
           >
             {isSubmitting ? 'Guardando...' : 'Guardar cambios'}
           </Button>

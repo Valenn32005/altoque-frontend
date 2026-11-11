@@ -40,7 +40,7 @@ function EditButtonWithRouter({ onEdit }: { onEdit?: () => void }) {
           navigate('/mi-perfil/editar');
         }
       }}
-      className="inline-flex items-center justify-center rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 transition-colors"
+      className="inline-flex items-center justify-center rounded-lg bg-brand-green-dark px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-green-dark focus:outline-none focus:ring-2 focus:ring-brand-green focus:ring-offset-2 transition-colors"
     >
       Editar perfil
     </button>
@@ -52,7 +52,7 @@ function EditButtonWithoutRouter({ onEdit }: { onEdit?: () => void }) {
     <button
       type="button"
       onClick={() => onEdit?.()}
-      className="inline-flex items-center justify-center rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 transition-colors"
+      className="inline-flex items-center justify-center rounded-lg bg-brand-green-dark px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-green-dark focus:outline-none focus:ring-2 focus:ring-brand-green focus:ring-offset-2 transition-colors"
     >
       Editar perfil
     </button>
@@ -80,13 +80,13 @@ export function ClientProfileCard({
   const initials = getInitials(profile.fullName);
 
   return (
-    <article className="mx-auto max-w-4xl space-y-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+    <article className="mx-auto max-w-4xl space-y-6 rounded-xl border border-brand-line bg-white p-6 shadow-sm sm:p-8">
       {onBack && (
-        <div className="border-b border-gray-100 pb-4">
+        <div className="border-b border-brand-line pb-4">
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-700 hover:text-blue-900 transition-colors"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-blue hover:text-brand-blue-dark transition-colors"
           >
             <svg
               className="h-4 w-4"
@@ -113,16 +113,16 @@ export function ClientProfileCard({
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
             <div className="relative flex-shrink-0">
               {showImage ? (
-                <img
+                <img loading="lazy"
                   src={toMediaSrc(profile.avatarUrl!)}
                   alt={`Foto de perfil de ${profile.fullName}`}
                   onError={() => setImgError(true)}
-                  className="h-20 w-20 rounded-full object-cover ring-4 ring-emerald-50 sm:h-24 sm:w-24 shadow-sm"
+                  className="h-20 w-20 rounded-full object-cover ring-4 ring-brand-green/30 sm:h-24 sm:w-24 shadow-sm"
                 />
               ) : (
                 <div
                   data-testid="default-avatar"
-                  className="flex h-20 w-20 items-center justify-center rounded-full bg-emerald-700 text-xl font-bold text-white shadow-sm ring-4 ring-emerald-50 sm:h-24 sm:w-24 sm:text-2xl"
+                  className="flex h-20 w-20 items-center justify-center rounded-full bg-brand-green-dark text-xl font-bold text-white shadow-sm ring-4 ring-brand-green/30 sm:h-24 sm:w-24 sm:text-2xl"
                   aria-label={`Avatar con iniciales de ${profile.fullName}`}
                 >
                   {initials}
@@ -132,19 +132,19 @@ export function ClientProfileCard({
 
             <div className="flex-1 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
+                <h1 className="text-2xl font-bold tracking-tight text-brand-ink sm:text-3xl">
                   {profile.fullName}
                 </h1>
-                <span className="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                <span className="inline-flex items-center rounded-full bg-brand-green-tint px-2.5 py-0.5 text-xs font-semibold text-brand-green-dark">
                   Tu perfil de cliente
                 </span>
-                <span className="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                <span className="inline-flex items-center rounded-full bg-brand-green-tint px-2.5 py-0.5 text-xs font-semibold text-brand-green-dark">
                   Rol Cliente
                 </span>
               </div>
 
               {profile.memberSince && (
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-brand-muted">
                   {formatMemberSince(profile.memberSince)}
                 </p>
               )}
@@ -174,18 +174,18 @@ export function ClientProfileCard({
 
       {/* Datos personales del cliente (Teléfono y Ubicación) en su propio perfil */}
       {isOwn && (
-        <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 rounded-lg border border-gray-100 bg-gray-50/70 p-4">
+        <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 rounded-lg border border-brand-line bg-brand-ice/70 p-4">
           <div>
-            <dt className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+            <dt className="text-xs font-semibold uppercase tracking-wider text-brand-muted">
               Teléfono
             </dt>
-            <dd className="mt-1 text-sm font-medium text-gray-900">{displayPhone}</dd>
+            <dd className="mt-1 text-sm font-medium text-brand-ink">{displayPhone}</dd>
           </div>
           <div>
-            <dt className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+            <dt className="text-xs font-semibold uppercase tracking-wider text-brand-muted">
               Ubicación
             </dt>
-            <dd className="mt-1 text-sm font-medium text-gray-900">{displayZone}</dd>
+            <dd className="mt-1 text-sm font-medium text-brand-ink">{displayZone}</dd>
           </div>
         </dl>
       )}
@@ -211,9 +211,9 @@ export function ClientProfileCard({
 
       {/* Nota informativa exclusiva para vista de Profesionales */}
       {!isOwn && viewerRole !== 'ADMIN' && (
-        <div className="rounded-lg border border-blue-100 bg-blue-50/60 p-4 text-xs text-blue-800">
+        <div className="rounded-lg border border-brand-blue/20 bg-brand-blue-tint/60 p-4 text-xs text-brand-blue-dark">
           <p className="font-semibold">Información para Profesionales</p>
-          <p className="mt-0.5 text-blue-700">
+          <p className="mt-0.5 text-brand-blue">
             Revisá el historial y la reputación antes de enviar tu cotización. Al cotizar, tu
             propuesta competirá de forma transparente dentro de la solicitud del cliente.
           </p>

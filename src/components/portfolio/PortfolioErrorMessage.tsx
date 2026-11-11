@@ -32,7 +32,7 @@ export function PortfolioErrorMessage({ error, onRetry }: PortfolioErrorMessageP
   return (
     <div
       role="alert"
-      className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-[10px] bg-brand-red-tint px-4 py-3 text-sm font-medium text-[#B42318]"
+      className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-[10px] bg-brand-red-tint px-4 py-3 text-sm font-medium text-brand-red"
     >
       <AlertCircle className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
       <p className="min-w-0 flex-1">{message}</p>
@@ -40,7 +40,7 @@ export function PortfolioErrorMessage({ error, onRetry }: PortfolioErrorMessageP
         <button
           type="button"
           onClick={onRetry}
-          className="font-semibold underline underline-offset-2 hover:text-[#912018]"
+          className="font-semibold underline underline-offset-2 hover:text-brand-red"
         >
           Reintentar
         </button>

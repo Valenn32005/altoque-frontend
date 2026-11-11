@@ -119,21 +119,21 @@ export function LoginPage() {
           type="button"
           aria-label="Cerrar"
           onClick={() => navigate('/')}
-          className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full text-2xl text-gray-400 transition hover:bg-gray-100 hover:text-gray-700"
+          className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full text-2xl text-brand-muted transition hover:bg-brand-ice hover:text-brand-ink"
         >
           ×
         </button>
 
-        <h2 id="login-title" className="font-heading text-2xl font-bold text-gray-900 mb-6 pr-8">
+        <h2 id="login-title" className="font-heading text-2xl font-bold text-brand-ink mb-6 pr-8">
           Iniciar sesión
         </h2>
 
         <LoginForm onSuccess={handleSuccess} initialFeedback={sanctionNotice} />
 
         <div className="my-5 flex items-center gap-3" aria-hidden="true">
-          <span className="h-px flex-1 bg-gray-200" />
-          <span className="text-xs uppercase tracking-wide text-gray-400">O continúa con</span>
-          <span className="h-px flex-1 bg-gray-200" />
+          <span className="h-px flex-1 bg-brand-line" />
+          <span className="text-xs uppercase tracking-wide text-brand-muted">O continúa con</span>
+          <span className="h-px flex-1 bg-brand-line" />
         </div>
 
         {googleError && (

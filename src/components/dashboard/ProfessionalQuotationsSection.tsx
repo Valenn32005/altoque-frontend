@@ -25,7 +25,7 @@ export function ProfessionalQuotationsSection() {
       className="rounded-card border border-brand-line bg-white p-6 shadow-sm"
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h2 id="quotes-title" className="text-lg font-bold text-slate-900">
+        <h2 id="quotes-title" className="text-lg font-bold text-brand-ink">
           Cotizaciones enviadas
         </h2>
         <Link
@@ -43,8 +43,8 @@ export function ProfessionalQuotationsSection() {
           aria-label="Cargando cotizaciones enviadas"
           className="space-y-3 py-2"
         >
-          <div className="h-12 w-full animate-pulse rounded bg-slate-100" />
-          <div className="h-12 w-full animate-pulse rounded bg-slate-100" />
+          <div className="h-12 w-full animate-pulse rounded bg-brand-ice" />
+          <div className="h-12 w-full animate-pulse rounded bg-brand-ice" />
         </div>
       )}
 
@@ -56,7 +56,7 @@ export function ProfessionalQuotationsSection() {
             onClick={() => {
               void refetch();
             }}
-            className="inline-flex items-center justify-center rounded-full border border-slate-300 px-4 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+            className="inline-flex items-center justify-center rounded-full border border-brand-line px-4 py-1.5 text-xs font-semibold text-brand-ink transition hover:bg-brand-ice"
           >
             Reintentar
           </button>
@@ -65,7 +65,7 @@ export function ProfessionalQuotationsSection() {
 
       {!isLoading && !error && quotations.length === 0 && (
         <div className="py-6 text-center">
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-brand-muted">
             Todavía no enviaste cotizaciones
           </p>
         </div>
@@ -76,7 +76,7 @@ export function ProfessionalQuotationsSection() {
           {quotations.map((quotation) => (
             <div
               key={quotation.id}
-              className="flex flex-col gap-3 border-b border-slate-100 py-2 last:border-0 sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-3 border-b border-brand-line py-2 last:border-0 sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="flex items-center gap-3">
                 <UserAvatar
@@ -85,10 +85,10 @@ export function ProfessionalQuotationsSection() {
                   size="md"
                 />
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-800">
+                  <h3 className="text-sm font-semibold text-brand-ink">
                     {quotation.serviceRequest.title}
                   </h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-brand-muted">
                     Cliente: {quotation.client.fullName}
                   </p>
                 </div>
@@ -97,7 +97,7 @@ export function ProfessionalQuotationsSection() {
               <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
                 <QuotationStatusBadge status={quotation.status} />
 
-                <span className="font-bold text-slate-900">
+                <span className="font-bold text-brand-ink">
                   {formatCurrency(quotation.amount)}
                 </span>
 

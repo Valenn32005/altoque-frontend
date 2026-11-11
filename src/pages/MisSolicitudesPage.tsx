@@ -89,12 +89,12 @@ export function MisSolicitudesPage() {
 
         {status === 'error' && error && (
           <div className="mt-6" role="alert">
-            <div className="rounded-mark border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-800">
+            <div className="rounded-mark border border-brand-red/30 bg-brand-red-tint p-4 text-sm font-medium text-brand-red">
               {error.message}
               <button
                 type="button"
                 onClick={reload}
-                className="ml-3 font-semibold text-blue-700 hover:underline"
+                className="ml-3 font-semibold text-brand-blue hover:underline"
               >
                 Reintentar
               </button>
@@ -104,10 +104,10 @@ export function MisSolicitudesPage() {
 
         {status === 'success' && requests.length === 0 && (
           <div className="mt-8 rounded-card border border-brand-line bg-white p-8 text-center shadow-sm">
-            <h2 className="text-base font-semibold text-slate-800">
+            <h2 className="text-base font-semibold text-brand-ink">
               Todavía no publicaste solicitudes
             </h2>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-brand-muted">
               Cuando publiques una, vas a poder seguir su estado desde acá.
             </p>
             <Link to="/solicitudes/nueva" className="mt-4 inline-block">
@@ -135,16 +135,16 @@ export function MisSolicitudesPage() {
                           className="hover:underline focus:outline-none focus:ring-2 focus:ring-brand-blue"
                           data-testid={`solicitud-detail-link-${request.id}`}
                         >
-                          <h2 className="truncate text-base font-bold text-slate-900">
+                          <h2 className="truncate text-base font-bold text-brand-ink">
                             {request.title}
                           </h2>
                         </Link>
                         <SolicitudStatusBadge status={request.status} />
                       </div>
-                      <p className="mt-1 line-clamp-2 text-sm text-slate-600">
+                      <p className="mt-1 line-clamp-2 text-sm text-brand-muted">
                         {request.description}
                       </p>
-                      <p className="mt-2 text-xs text-slate-500">
+                      <p className="mt-2 text-xs text-brand-muted">
                         {request.tradeName ? `${request.tradeName} · ` : ''}
                         {request.serviceLocation} · Publicada el {formatDate(request.createdAt)}
                         {request.photos.length > 0
@@ -154,7 +154,7 @@ export function MisSolicitudesPage() {
                           : ''}
                       </p>
                       {request.cancelReason && (
-                        <p className="mt-2 text-xs text-slate-500" data-testid="cancel-reason-info">
+                        <p className="mt-2 text-xs text-brand-muted" data-testid="cancel-reason-info">
                           Cancelada por: {cancelReasonLabel(request.cancelReason)}
                         </p>
                       )}
@@ -166,7 +166,7 @@ export function MisSolicitudesPage() {
                         </div>
                       )}
                       {!editable && (
-                        <p className="mt-2 text-xs font-medium text-slate-500" data-testid="not-editable-hint">
+                        <p className="mt-2 text-xs font-medium text-brand-muted" data-testid="not-editable-hint">
                           {nonEditableReason(request.status)}
                         </p>
                       )}

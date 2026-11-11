@@ -112,30 +112,30 @@ export function ProfessionalSettlementsPage() {
                   className="rounded-card border border-brand-line bg-white p-5 shadow-sm"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="min-w-0 truncate text-base font-semibold text-slate-900">
+                    <h2 className="min-w-0 truncate text-base font-semibold text-brand-ink">
                       {item.serviceRequestTitle}
                     </h2>
                     <SettlementStatusBadge status={item.status} />
                   </div>
-                  <p className="mt-1 text-xs text-slate-500">Generada el {formatDateTime(item.createdAt)}</p>
+                  <p className="mt-1 text-xs text-brand-muted">Generada el {formatDateTime(item.createdAt)}</p>
 
                   <dl className="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
                     <div>
-                      <dt className="font-medium text-slate-600">Monto bruto</dt>
-                      <dd data-testid="settlement-gross" className="font-semibold text-slate-900">
+                      <dt className="font-medium text-brand-muted">Monto bruto</dt>
+                      <dd data-testid="settlement-gross" className="font-semibold text-brand-ink">
                         {formatCurrency(item.grossAmount)}
                       </dd>
                     </div>
                     <div>
-                      <dt className="font-medium text-slate-600">
+                      <dt className="font-medium text-brand-muted">
                         Comisión <span data-testid="settlement-rate">({formatPercent(item.commissionRate)})</span>
                       </dt>
-                      <dd data-testid="settlement-commission" className="font-semibold text-slate-900">
+                      <dd data-testid="settlement-commission" className="font-semibold text-brand-ink">
                         − {formatCurrency(item.commissionAmount)}
                       </dd>
                     </div>
                     <div>
-                      <dt className="font-medium text-slate-600">Neto a cobrar</dt>
+                      <dt className="font-medium text-brand-muted">Neto a cobrar</dt>
                       <dd data-testid="settlement-net" className="text-lg font-bold text-brand-blue-dark">
                         {formatCurrency(item.netAmount)}
                       </dd>
@@ -143,7 +143,7 @@ export function ProfessionalSettlementsPage() {
                   </dl>
 
                   {item.status === 'TRANSFERRED' ? (
-                    <div data-testid="settlement-transfer-info" className="mt-4 border-t border-brand-line pt-3 text-xs text-slate-600">
+                    <div data-testid="settlement-transfer-info" className="mt-4 border-t border-brand-line pt-3 text-xs text-brand-muted">
                       <p>
                         Transferida el <span className="font-semibold">{formatDateTime(item.transferredAt)}</span>
                         {item.destinationAccountType && item.destinationAccountIdentifier ? (

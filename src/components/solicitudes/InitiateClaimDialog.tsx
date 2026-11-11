@@ -59,11 +59,11 @@ export function InitiateClaimDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby="claim-dialog-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-ink/40 backdrop-blur-sm"
     >
-      <div className="relative w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl border border-slate-100 animate-in fade-in zoom-in-95 duration-150">
+      <div className="relative w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl border border-brand-line animate-in fade-in zoom-in-95 duration-150">
         <div className="flex items-center justify-between pb-3">
-          <h2 id="claim-dialog-title" className="font-heading text-xl font-bold text-slate-900">
+          <h2 id="claim-dialog-title" className="font-heading text-xl font-bold text-brand-ink">
             Iniciar reclamo
           </h2>
           <button
@@ -71,15 +71,15 @@ export function InitiateClaimDialog({
             onClick={onClose}
             disabled={isSubmitting}
             aria-label="Cerrar modal"
-            className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors disabled:opacity-50"
+            className="rounded-full p-1.5 text-brand-muted hover:bg-brand-ice hover:text-brand-muted transition-colors disabled:opacity-50"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-sm text-brand-muted">
           Contanos qué pasó con el trabajo de{' '}
-          <span className="font-semibold text-slate-900">{professionalName}</span>. El reclamo
+          <span className="font-semibold text-brand-ink">{professionalName}</span>. El reclamo
           quedará asociado a esta solicitud.
         </p>
 
@@ -88,11 +88,11 @@ export function InitiateClaimDialog({
             <div className="flex justify-between items-center mb-1">
               <label
                 htmlFor="claim-description"
-                className="block text-sm font-semibold text-slate-900"
+                className="block text-sm font-semibold text-brand-ink"
               >
                 Descripción del problema
               </label>
-              <span className="text-xs text-slate-400">{reason.length}/500</span>
+              <span className="text-xs text-brand-muted">{reason.length}/500</span>
             </div>
             <textarea
               id="claim-description"
@@ -103,12 +103,12 @@ export function InitiateClaimDialog({
               onChange={(e) => setReason(e.target.value)}
               placeholder="Describí con detalle el motivo de tu disconformidad..."
               disabled={isSubmitting}
-              className="w-full rounded-xl border border-slate-300 p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:bg-slate-50"
+              className="w-full rounded-xl border border-brand-line p-3 text-sm text-brand-ink placeholder:text-brand-muted focus:border-brand-green focus:outline-none focus:ring-1 focus:ring-brand-green disabled:bg-brand-ice"
             />
           </div>
 
-          <div className="flex items-start gap-3 rounded-xl bg-slate-50 p-3 text-xs text-slate-600 border border-slate-100">
-            <Info className="h-4 w-4 text-slate-500 shrink-0 mt-0.5" />
+          <div className="flex items-start gap-3 rounded-xl bg-brand-ice p-3 text-xs text-brand-muted border border-brand-line">
+            <Info className="h-4 w-4 text-brand-muted shrink-0 mt-0.5" />
             <p>
               No compartas el código. Mientras la disputa esté abierta, el trabajo no podrá marcarse
               como realizado.
@@ -118,7 +118,7 @@ export function InitiateClaimDialog({
           {errorMessage && (
             <div
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-800"
+              className="rounded-xl border border-brand-red/30 bg-brand-red-tint p-3 text-xs font-medium text-brand-red"
             >
               {errorMessage}
             </div>

@@ -37,7 +37,7 @@ export function NotificationPopover({
     >
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-brand-line">
-        <h2 className="text-sm font-bold text-slate-900">Notificaciones</h2>
+        <h2 className="text-sm font-bold text-brand-ink">Notificaciones</h2>
         {unreadCount > 0 && (
           <button
             type="button"
@@ -59,15 +59,15 @@ export function NotificationPopover({
       />
 
       {/* Body List */}
-      <div className="max-h-[360px] overflow-y-auto divide-y divide-slate-100">
+      <div className="max-h-[360px] overflow-y-auto divide-y divide-brand-line">
         {status === 'loading' && (
-          <div className="px-4 py-8 text-center text-xs text-slate-500">
+          <div className="px-4 py-8 text-center text-xs text-brand-muted">
             Cargando notificaciones...
           </div>
         )}
 
         {status === 'error' && (
-          <div className="px-4 py-8 text-center text-xs text-slate-500">
+          <div className="px-4 py-8 text-center text-xs text-brand-muted">
             No se pudieron cargar las notificaciones.{' '}
             <button
               type="button"
@@ -82,7 +82,7 @@ export function NotificationPopover({
         {status === 'success' && notifications.length === 0 && (
           <div
             data-testid="notification-empty-state"
-            className="px-4 py-10 text-center text-xs text-slate-400"
+            className="px-4 py-10 text-center text-xs text-brand-muted"
           >
             No tenés notificaciones en esta categoría.
           </div>
@@ -104,7 +104,7 @@ export function NotificationPopover({
           type="button"
           data-testid="notification-view-all-button"
           onClick={onNavigateToHistory}
-          className="rounded-full border border-brand-green px-5 py-1.5 text-xs font-semibold text-brand-green transition hover:bg-emerald-50"
+          className="rounded-full border border-brand-green px-5 py-1.5 text-xs font-semibold text-brand-green transition hover:bg-brand-green-tint"
         >
           Ver todas las notificaciones
         </button>

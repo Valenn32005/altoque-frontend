@@ -24,6 +24,13 @@ let mockAuthUser: {
 
 const mockLogout = vi.fn();
 
+vi.mock('../components/profile/edit/BankAccountPanel', () => ({
+  BankAccountPanel: () => <div data-testid="bank-panel">Panel cuenta bancaria</div>,
+}));
+vi.mock('../components/profile/edit/AvailabilityPanel', () => ({
+  AvailabilityPanel: () => <div data-testid="availability-panel">Panel disponibilidad</div>,
+}));
+
 vi.mock('../hooks/useAuth', () => ({
   useAuth: () => ({
     user: mockAuthUser,
@@ -349,7 +356,7 @@ describe('EditProfilePage', () => {
     expect(portfolioLink).toHaveAttribute('href', '/mi-portfolio');
   });
 
-  it('US 13: el profesional ve el enlace a /mi-cuenta-bancaria y el cliente no', () => {
+  it('el profesional ve las pestañas de edición y el cliente no', () => {
     mockAuthUser = {
       id: 201,
       fullName: 'Esteban Quito',
@@ -364,11 +371,9 @@ describe('EditProfilePage', () => {
       </MemoryRouter>,
     );
 
-    const link = screen.getByTestId('edit-profile-bank-account-link');
-    expect(link).toHaveAttribute('href', '/mi-cuenta-bancaria');
-    expect(link).toHaveTextContent('Gestionar cuenta bancaria');
-    expect(link.className).toMatch(/brand-blue/);
-    expect(link.className).not.toMatch(/brand-green/);
+    const tabs = screen.getAllByRole('tab').map((tab) => tab.textContent);
+    expect(tabs).toEqual(['Datos del perfil', 'Cuenta bancaria', 'Disponibilidad']);
+    expect(screen.getByRole('tab', { name: 'Datos del perfil' })).toHaveAttribute('aria-selected', 'true');
     professional.unmount();
 
     mockAuthUser = {
@@ -384,7 +389,32 @@ describe('EditProfilePage', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.queryByTestId('edit-profile-bank-account-link')).not.toBeInTheDocument();
+    expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
+  });
+
+  it('abre la pestaña indicada por ?tab= y permite cambiar entre pestañas', () => {
+    mockAuthUser = {
+      id: 201,
+      fullName: 'Esteban Quito',
+      email: 'esteban@altoque.com',
+      role: 'PROFESSIONAL',
+      token: 'jwt-pro',
+    };
+
+    render(
+      <MemoryRouter initialEntries={['/mi-perfil/editar?tab=cuenta-bancaria']}>
+        <EditProfilePage />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole('tab', { name: 'Cuenta bancaria' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByTestId('bank-panel')).toBeVisible();
+    expect(screen.queryByTestId('availability-panel')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Disponibilidad' }));
+    expect(screen.getByRole('tab', { name: 'Disponibilidad' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByTestId('availability-panel')).toBeVisible();
+    expect(screen.getByTestId('bank-panel')).not.toBeVisible();
   });
 
   it('muestra aviso de re-login cuando user.role es undefined', () => {

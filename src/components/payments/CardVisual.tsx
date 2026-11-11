@@ -22,7 +22,7 @@ export function CardVisual({ number, name, expiry }: CardVisualProps) {
       aria-hidden="true"
       className="flex min-h-[150px] flex-col justify-between rounded-mark bg-gradient-to-br from-brand-green to-brand-green-dark p-5 text-white shadow-sm"
     >
-      <div className="text-[10px] font-medium uppercase tracking-[0.15em] opacity-75">
+      <div className="text-xs font-medium uppercase tracking-[0.15em] opacity-75">
         Tarjeta de crédito/débito
       </div>
       <div
@@ -33,13 +33,13 @@ export function CardVisual({ number, name, expiry }: CardVisualProps) {
       </div>
       <div className="flex items-end justify-between">
         <div>
-          <div className="text-[9px] uppercase tracking-wider opacity-70">Titular</div>
+          <div className="text-xs uppercase tracking-wider opacity-70">Titular</div>
           <div data-testid="card-visual-name" className="text-[13px] font-bold">
             {name || 'NOMBRE APELLIDO'}
           </div>
         </div>
         <div className="text-right">
-          <div className="text-[9px] uppercase tracking-wider opacity-70">Vence</div>
+          <div className="text-xs uppercase tracking-wider opacity-70">Vence</div>
           <div data-testid="card-visual-expiry" className="text-[13px] font-bold">
             {expiry || 'MM/AA'}
           </div>

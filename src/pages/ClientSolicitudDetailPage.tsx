@@ -63,12 +63,12 @@ export function ClientSolicitudDetailPage() {
     <DashboardLayout>
       <div className="mx-auto max-w-6xl space-y-6">
         {/* Miga de pan */}
-        <nav aria-label="Miga de pan" className="text-xs text-slate-500">
+        <nav aria-label="Miga de pan" className="text-xs text-brand-muted">
           <Link to="/solicitudes" className="hover:underline">
             Mis solicitudes
           </Link>
           <span className="mx-2">/</span>
-          <span className="text-slate-700">Detalle de la solicitud</span>
+          <span className="text-brand-ink">Detalle de la solicitud</span>
         </nav>
 
         {/* Encabezado */}
@@ -90,15 +90,15 @@ export function ClientSolicitudDetailPage() {
 
         {/* Estado de error */}
         {status === 'error' && error && (
-          <div role="alert" className="rounded-card border border-red-200 bg-red-50 p-6 shadow-sm">
-            <h2 className="text-base font-semibold text-red-900">
+          <div role="alert" className="rounded-card border border-brand-red/30 bg-brand-red-tint p-6 shadow-sm">
+            <h2 className="text-base font-semibold text-brand-red">
               No se pudo cargar la solicitud
             </h2>
-            <p className="mt-1 text-sm text-red-700">{error.message}</p>
+            <p className="mt-1 text-sm text-brand-red">{error.message}</p>
             <button
               type="button"
               onClick={refetch}
-              className="mt-4 rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 transition-colors"
+              className="mt-4 rounded-xl bg-brand-red px-4 py-2 text-sm font-semibold text-white hover:bg-brand-red/90 transition-colors"
             >
               Reintentar
             </button>
@@ -113,16 +113,16 @@ export function ClientSolicitudDetailPage() {
               <div
                 role="status"
                 id="claim-info-section"
-                className="rounded-2xl border border-emerald-200 bg-emerald-50/90 p-4 text-emerald-900 flex items-start gap-3 shadow-sm"
+                className="rounded-2xl border border-brand-green/30 bg-brand-green-tint/90 p-4 text-brand-green-dark flex items-start gap-3 shadow-sm"
               >
-                <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
+                <CheckCircle2 className="h-5 w-5 text-brand-green shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold text-sm">Tu reclamo fue enviado</p>
-                  <p className="text-xs text-emerald-800 mt-0.5">
+                  <p className="text-xs text-brand-green-dark mt-0.5">
                     La solicitud está En disputa. Podés consultar tu reclamo desde el detalle.
                   </p>
                   {solicitud.claimReason && (
-                    <p className="mt-2 text-xs italic text-emerald-900 bg-emerald-100/60 p-2 rounded-lg">
+                    <p className="mt-2 text-xs italic text-brand-green-dark bg-brand-green-tint/60 p-2 rounded-lg">
                       Motivo: &quot;{solicitud.claimReason}&quot;
                     </p>
                   )}
@@ -139,35 +139,35 @@ export function ClientSolicitudDetailPage() {
                   className="rounded-card border border-brand-line bg-white p-6 shadow-sm"
                 >
                   {solicitud.tradeName && (
-                    <span className="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                    <span className="inline-flex items-center rounded-full bg-brand-green-tint px-3 py-1 text-xs font-semibold text-brand-green-dark">
                       {solicitud.tradeName}
                     </span>
                   )}
 
                   <h2
                     id="solicitud-work-title"
-                    className="mt-3 font-heading text-xl font-bold text-slate-900"
+                    className="mt-3 font-heading text-xl font-bold text-brand-ink"
                   >
                     {solicitud.title}
                   </h2>
-                  <p className="mt-1 text-sm text-slate-500">{solicitud.serviceLocation}</p>
+                  <p className="mt-1 text-sm text-brand-muted">{solicitud.serviceLocation}</p>
 
-                  <hr className="my-5 border-slate-100" />
+                  <hr className="my-5 border-brand-line" />
 
-                  <h3 className="font-heading text-sm font-bold text-slate-900">
+                  <h3 className="font-heading text-sm font-bold text-brand-ink">
                     Descripción del trabajo
                   </h3>
-                  <p className="mt-2 text-sm text-slate-600 whitespace-pre-line leading-relaxed">
+                  <p className="mt-2 text-sm text-brand-muted whitespace-pre-line leading-relaxed">
                     {solicitud.description}
                   </p>
 
-                  <div className="mt-6 flex items-center gap-3 pt-4 border-t border-slate-100">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-800">
+                  <div className="mt-6 flex items-center gap-3 pt-4 border-t border-brand-line">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-green-tint text-xs font-bold text-brand-green-dark">
                       {getInitials(user?.fullName ?? 'Vos')}
                     </div>
                     <div>
-                      <p className="text-xs text-slate-400">Publicada por vos</p>
-                      <p className="text-xs font-semibold text-slate-700">
+                      <p className="text-xs text-brand-muted">Publicada por vos</p>
+                      <p className="text-xs font-semibold text-brand-ink">
                         {user?.fullName ?? 'Lucía Fernández'} (vos)
                       </p>
                     </div>

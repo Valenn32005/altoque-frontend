@@ -12,7 +12,7 @@ export function ClientRatingSummary({
   const formattedScore = averageRating.toFixed(1).replace('.', ',');
 
   return (
-    <div className="rounded-lg border border-gray-100 bg-emerald-50/40 p-4 sm:p-5">
+    <div className="rounded-lg border border-brand-line bg-brand-green-tint/40 p-4 sm:p-5">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1" aria-label={`Calificación: ${formattedScore} de 5 estrellas`}>
@@ -34,15 +34,15 @@ export function ClientRatingSummary({
 
           {hasReviews ? (
             <div className="flex items-baseline gap-1.5">
-              <span className="text-xl font-bold text-gray-900">{formattedScore}</span>
-              <span className="text-xs text-gray-500">/ 5.0</span>
+              <span className="text-xl font-bold text-brand-ink">{formattedScore}</span>
+              <span className="text-xs text-brand-muted">/ 5.0</span>
             </div>
           ) : (
-            <span className="text-sm font-medium text-gray-500">Sin calificaciones</span>
+            <span className="text-sm font-medium text-brand-muted">Sin calificaciones</span>
           )}
         </div>
 
-        <div className="text-sm text-gray-600">
+        <div className="text-sm text-brand-muted">
           {hasReviews ? (
             <span>
               {totalReviewsCount === 1
@@ -50,7 +50,7 @@ export function ClientRatingSummary({
                 : `${totalReviewsCount} calificaciones otorgadas por profesionales`}
             </span>
           ) : (
-            <p className="italic text-gray-500">Este cliente todavía no tiene calificaciones.</p>
+            <p className="italic text-brand-muted">Este cliente todavía no tiene calificaciones.</p>
           )}
         </div>
       </div>

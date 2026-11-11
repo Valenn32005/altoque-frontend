@@ -178,7 +178,7 @@ export function ReportUserModal({
         {/* Pantalla de Éxito con Autocierre */}
         {isSuccess ? (
           <div className="flex flex-col items-center py-6 text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 mb-4">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-green-tint text-brand-green mb-4">
               <CheckCircle2 className="h-10 w-10" aria-hidden="true" />
             </div>
             <h2 id="report-modal-title" className="font-heading text-2xl font-bold text-brand-ink">
@@ -198,7 +198,7 @@ export function ReportUserModal({
           <>
             <div className="flex items-center justify-between border-b border-brand-line pb-4 mb-5">
               <div className="flex items-center gap-2">
-                <Flag className="h-5 w-5 text-red-600" aria-hidden="true" />
+                <Flag className="h-5 w-5 text-brand-red" aria-hidden="true" />
                 <h2 id="report-modal-title" className="font-heading text-xl font-bold text-brand-ink">
                   Reportar usuario
                 </h2>
@@ -208,7 +208,7 @@ export function ReportUserModal({
                 aria-label="Cerrar modal"
                 disabled={isSubmitting}
                 onClick={handleClose}
-                className="rounded-full p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition disabled:opacity-50"
+                className="rounded-full p-1 text-brand-muted hover:bg-brand-ice hover:text-brand-ink transition disabled:opacity-50"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -231,7 +231,7 @@ export function ReportUserModal({
               {/* Cuestionario de Motivos */}
               <fieldset className="space-y-2">
                 <legend className="text-sm font-semibold text-brand-ink mb-1">
-                  Motivo del reporte <span className="text-red-500">*</span>
+                  Motivo del reporte <span className="text-brand-red">*</span>
                 </legend>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {REASON_OPTIONS.map((opt) => {
@@ -241,8 +241,8 @@ export function ReportUserModal({
                         key={opt.value}
                         className={`flex items-start gap-2.5 rounded-lg border p-3 text-sm cursor-pointer transition select-none ${
                           isChecked
-                            ? 'border-brand-blue bg-blue-50/50 font-medium text-brand-blue-dark'
-                            : 'border-brand-line bg-white hover:bg-gray-50 text-brand-ink'
+                            ? 'border-brand-blue bg-brand-blue-tint/50 font-medium text-brand-blue-dark'
+                            : 'border-brand-line bg-white hover:bg-brand-ice text-brand-ink'
                         }`}
                       >
                         <input
@@ -250,7 +250,7 @@ export function ReportUserModal({
                           checked={isChecked}
                           onChange={() => toggleReason(opt.value)}
                           disabled={isSubmitting}
-                          className="mt-0.5 h-4 w-4 rounded border-gray-300 text-brand-blue focus:ring-brand-blue"
+                          className="mt-0.5 h-4 w-4 rounded border-brand-line text-brand-blue focus:ring-brand-blue"
                         />
                         <span>{opt.label}</span>
                       </label>
@@ -263,7 +263,7 @@ export function ReportUserModal({
               {isOtherSelected && (
                 <div className="space-y-1.5">
                   <label htmlFor="report-description" className="block text-sm font-semibold text-brand-ink">
-                    Detalle del motivo <span className="text-red-500">*</span>
+                    Detalle del motivo <span className="text-brand-red">*</span>
                   </label>
                   <textarea
                     id="report-description"
@@ -275,13 +275,13 @@ export function ReportUserModal({
                     placeholder="Contanos brevemente qué sucedió..."
                     className={`w-full rounded-lg border p-3 text-sm text-brand-ink placeholder-gray-400 focus:outline-none focus:ring-2 ${
                       showDescriptionError
-                        ? 'border-red-400 focus:border-red-500 focus:ring-red-200'
-                        : 'border-brand-line focus:border-brand-blue focus:ring-blue-100'
+                        ? 'border-brand-red focus:border-brand-red focus:ring-brand-red/30'
+                        : 'border-brand-line focus:border-brand-blue focus:ring-brand-blue/20'
                     }`}
                   />
                   <div className="flex items-center justify-between text-xs">
                     {showDescriptionError ? (
-                      <span className="text-red-600 flex items-center gap-1 font-medium">
+                      <span className="text-brand-red flex items-center gap-1 font-medium">
                         <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
                         La descripción es obligatoria cuando se selecciona &quot;Otro motivo&quot;.
                       </span>
@@ -291,7 +291,7 @@ export function ReportUserModal({
                     <span
                       className={`font-mono ${
                         description.length >= MAX_REPORT_DESCRIPTION_LENGTH
-                          ? 'text-red-600 font-bold'
+                          ? 'text-brand-red font-bold'
                           : 'text-brand-muted'
                       }`}
                     >
@@ -317,8 +317,8 @@ export function ReportUserModal({
                     htmlFor="report-file-input"
                     className={`inline-flex items-center gap-2 rounded-lg border border-dashed px-4 py-2.5 text-sm font-medium transition cursor-pointer select-none ${
                       files.length >= MAX_REPORT_FILES || isSubmitting
-                        ? 'border-gray-200 bg-gray-50 text-gray-400 cursor-not-allowed'
-                        : 'border-brand-blue/60 bg-blue-50/30 text-brand-blue hover:bg-blue-50 hover:border-brand-blue'
+                        ? 'border-brand-line bg-brand-ice text-brand-muted cursor-not-allowed'
+                        : 'border-brand-blue/60 bg-brand-blue-tint/30 text-brand-blue hover:bg-brand-blue-tint hover:border-brand-blue'
                     }`}
                   >
                     <ImagePlus className="h-4 w-4" aria-hidden="true" />
@@ -339,7 +339,7 @@ export function ReportUserModal({
                 </div>
 
                 {validationError && (
-                  <p className="text-xs text-red-600 font-medium flex items-center gap-1 mt-1">
+                  <p className="text-xs text-brand-red font-medium flex items-center gap-1 mt-1">
                     <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
                     {validationError}
                   </p>
@@ -351,24 +351,24 @@ export function ReportUserModal({
                     {files.map((item, index) => (
                       <div
                         key={item.id}
-                        className="relative group rounded-lg border border-brand-line bg-gray-50 p-1.5 overflow-hidden flex flex-col items-center"
+                        className="relative group rounded-lg border border-brand-line bg-brand-ice p-1.5 overflow-hidden flex flex-col items-center"
                       >
-                        <div className="h-20 w-full overflow-hidden rounded bg-gray-200 flex items-center justify-center">
+                        <div className="h-20 w-full overflow-hidden rounded bg-brand-line flex items-center justify-center">
                           {item.previewUrl ? (
-                            <img
+                            <img loading="lazy"
                               src={item.previewUrl}
                               alt={item.file.name}
                               className="h-full w-full object-cover"
                             />
                           ) : (
-                            <ImagePlus className="h-6 w-6 text-gray-400" aria-hidden="true" />
+                            <ImagePlus className="h-6 w-6 text-brand-muted" aria-hidden="true" />
                           )}
                         </div>
-                        <div className="w-full mt-1.5 px-1 flex items-center justify-between text-xs text-gray-600">
+                        <div className="w-full mt-1.5 px-1 flex items-center justify-between text-xs text-brand-muted">
                           <span className="truncate max-w-[80px]" title={item.file.name}>
                             {item.file.name}
                           </span>
-                          <span className="text-[10px] text-gray-400">
+                          <span className="text-xs text-brand-muted">
                             {formatFileSize(item.file.size)}
                           </span>
                         </div>
@@ -377,7 +377,7 @@ export function ReportUserModal({
                           aria-label={`Quitar foto ${item.file.name}`}
                           disabled={isSubmitting}
                           onClick={() => removeFile(index)}
-                          className="absolute top-2 right-2 rounded-full bg-black/60 p-1 text-white hover:bg-red-600 transition disabled:opacity-50"
+                          className="absolute top-2 right-2 rounded-full bg-black/60 p-1 text-white hover:bg-brand-red transition disabled:opacity-50"
                         >
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>

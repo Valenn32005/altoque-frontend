@@ -935,7 +935,8 @@ describe('App', () => {
     first.unmount();
 
     renderRoutes('/mi-cuenta-bancaria');
-    expect(await screen.findByRole('heading', { name: 'Mi cuenta bancaria' })).toBeInTheDocument();
+    // La ruta anterior redirige a la pestaña de cuenta bancaria de editar perfil.
+    expect(await screen.findByRole('tab', { name: 'Cuenta bancaria', selected: true })).toBeInTheDocument();
   });
 
   it('US 13: niega el acceso de un cliente a /mis-liquidaciones y /mi-cuenta-bancaria', async () => {
@@ -968,7 +969,7 @@ describe('App', () => {
     ['CLIENT', '/mis-pagos', 'Mis pagos'],
     ['CLIENT', '/mis-pagos/101', 'Comprobante'],
     ['PROFESSIONAL', '/mis-liquidaciones', 'Mis liquidaciones'],
-    ['PROFESSIONAL', '/mi-cuenta-bancaria', 'Mi cuenta bancaria'],
+    ['PROFESSIONAL', '/mi-perfil/editar?tab=cuenta-bancaria', 'Cuenta bancaria'],
   ] as const)(
     'US 13: %s en %s usa el layout del dashboard, sin el encabezado público y con un solo pie de página',
     async (role, path, expectedText) => {

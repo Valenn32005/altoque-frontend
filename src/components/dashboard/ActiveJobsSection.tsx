@@ -27,10 +27,10 @@ function formatCurrency(amount: number): string {
 function EmptyState() {
   return (
     <div className="py-6 text-center">
-      <h3 className="mb-1 text-base font-semibold text-slate-800">
+      <h3 className="mb-1 text-base font-semibold text-brand-ink">
         Todavía no tenés trabajos activos
       </h3>
-      <p className="text-sm text-slate-500">
+      <p className="text-sm text-brand-muted">
         Cuando publiques o aceptes una solicitud, la vas a ver acá.
       </p>
     </div>
@@ -40,8 +40,8 @@ function EmptyState() {
 function LoadingState() {
   return (
     <div className="space-y-3 py-2" role="status" aria-label="Cargando trabajos activos">
-      <div className="h-12 w-full animate-pulse rounded bg-slate-100" />
-      <div className="h-12 w-full animate-pulse rounded bg-slate-100" />
+      <div className="h-12 w-full animate-pulse rounded bg-brand-ice" />
+      <div className="h-12 w-full animate-pulse rounded bg-brand-ice" />
     </div>
   );
 }
@@ -81,7 +81,7 @@ function ClientActiveJobs() {
           <button
             type="button"
             onClick={reload}
-            className="inline-flex items-center justify-center rounded-full border border-slate-300 px-4 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+            className="inline-flex items-center justify-center rounded-full border border-brand-line px-4 py-1.5 text-xs font-semibold text-brand-ink transition hover:bg-brand-ice"
           >
             Reintentar
           </button>
@@ -89,7 +89,7 @@ function ClientActiveJobs() {
       )}
       {status === 'success' && activeJobs.length === 0 && <EmptyState />}
       {status === 'success' && activeJobs.length > 0 && (
-        <ul className="divide-y divide-slate-100">
+        <ul className="divide-y divide-brand-line">
           {activeJobs.map((job) => (
             <li
               key={job.id}
@@ -99,10 +99,10 @@ function ClientActiveJobs() {
                 <p className="text-xs font-semibold uppercase tracking-wide text-brand-muted">
                   {getSolicitudTradeName(job.tradeName)}
                 </p>
-                <h3 className="truncate text-sm font-semibold text-slate-800">
+                <h3 className="truncate text-sm font-semibold text-brand-ink">
                   {getSolicitudTitle(job.title)}
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-brand-muted">
                   {getSolicitudLocation(job.serviceLocation)} ·{' '}
                   {formatSolicitudDate(job.createdAt)}
                 </p>
@@ -215,7 +215,7 @@ function ProfessionalActiveJobs() {
             onClick={() => {
               void refetch();
             }}
-            className="inline-flex items-center justify-center rounded-full border border-slate-300 px-4 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+            className="inline-flex items-center justify-center rounded-full border border-brand-line px-4 py-1.5 text-xs font-semibold text-brand-ink transition hover:bg-brand-ice"
           >
             Reintentar
           </button>
@@ -223,7 +223,7 @@ function ProfessionalActiveJobs() {
       )}
       {!isLoading && error === null && activeJobs.length === 0 && <EmptyState />}
       {!isLoading && error === null && activeJobs.length > 0 && (
-        <ul className="divide-y divide-slate-100">
+        <ul className="divide-y divide-brand-line">
           {activeJobs.map((job) => (
             <li
               key={job.id}
@@ -233,10 +233,10 @@ function ProfessionalActiveJobs() {
                 <p className="text-xs font-semibold uppercase tracking-wide text-brand-muted">
                   Cliente: {job.client.fullName}
                 </p>
-                <h3 className="truncate text-sm font-semibold text-slate-800">
+                <h3 className="truncate text-sm font-semibold text-brand-ink">
                   {getSolicitudTitle(job.serviceRequest.title)}
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-brand-muted">
                   {formatCurrency(job.amount)} ·{' '}
                   {formatSolicitudDate(job.createdAt)}
                 </p>
@@ -288,7 +288,7 @@ export function ActiveJobsSection({ isProfessional }: ActiveJobsSectionProps) {
       className="rounded-card border border-brand-line bg-white p-6 shadow-sm"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h2 id="active-jobs-title" className="text-lg font-bold text-slate-900">
+        <h2 id="active-jobs-title" className="text-lg font-bold text-brand-ink">
           Trabajos activos
         </h2>
       </div>

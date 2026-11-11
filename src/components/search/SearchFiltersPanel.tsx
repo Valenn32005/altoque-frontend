@@ -225,7 +225,7 @@ export function SearchFiltersPanel({
               className={`inline-flex w-full items-center justify-center gap-1.5 rounded-lg border px-3.5 py-2 text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-brand-blue ${
                 isProximityActive
                   ? 'border-brand-blue bg-brand-blue text-white'
-                  : 'border-brand-line bg-white text-brand-ink hover:bg-slate-50'
+                  : 'border-brand-line bg-white text-brand-ink hover:bg-brand-ice'
               }`}
             >
               <MapPin className="h-4 w-4" aria-hidden="true" />
@@ -283,7 +283,7 @@ export function SearchFiltersPanel({
               className={`inline-flex items-center rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-blue focus:ring-offset-1 ${
                 draftFilters.hasDocument
                   ? 'bg-brand-green text-white'
-                  : 'border border-brand-line bg-white text-brand-ink hover:bg-slate-50'
+                  : 'border border-brand-line bg-white text-brand-ink hover:bg-brand-ice'
               }`}
             >
               Con documentación
@@ -296,7 +296,7 @@ export function SearchFiltersPanel({
               type="button"
               disabled
               aria-disabled="true"
-              className="cursor-not-allowed inline-flex items-center rounded-full border border-brand-line bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-brand-muted opacity-50"
+              className="cursor-not-allowed inline-flex items-center rounded-full border border-brand-line bg-brand-ice px-3.5 py-1.5 text-xs font-semibold text-brand-muted opacity-50"
             >
               Perfil verificado
             </button>
@@ -336,7 +336,7 @@ export function SearchFiltersPanel({
             <button
               type="button"
               onClick={resetFilters}
-              className="text-xs font-medium text-brand-muted hover:text-brand-ink transition-colors focus:outline-none focus:underline"
+              className="text-xs font-medium text-brand-muted hover:text-brand-ink transition-colors hover:underline focus:outline-none focus-visible:underline focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 rounded"
             >
               Limpiar filtros
             </button>

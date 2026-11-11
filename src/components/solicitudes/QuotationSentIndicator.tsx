@@ -48,10 +48,10 @@ export function QuotationSentIndicator({
   const shell = accepted
     ? 'border-brand-green bg-brand-green-tint'
     : rejected
-      ? 'border-slate-200 bg-slate-50'
-      : 'border-green-200 bg-green-50';
-  const heading = accepted ? 'text-brand-green' : rejected ? 'text-slate-700' : 'text-green-900';
-  const muted = accepted ? 'text-brand-green/80' : rejected ? 'text-slate-500' : 'text-green-800';
+      ? 'border-brand-line bg-brand-ice'
+      : 'border-brand-green/30 bg-brand-green-tint';
+  const heading = accepted ? 'text-brand-green' : rejected ? 'text-brand-ink' : 'text-brand-green-dark';
+  const muted = accepted ? 'text-brand-green/80' : rejected ? 'text-brand-muted' : 'text-brand-green-dark';
   const title = accepted
     ? '¡Tu cotización fue aceptada!'
     : rejected

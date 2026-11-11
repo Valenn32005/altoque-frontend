@@ -116,10 +116,10 @@ export function ProfessionalQuotationsPage() {
                 key={index}
                 className="h-48 animate-pulse rounded-card border border-brand-line bg-white p-5 shadow-sm"
               >
-                <div className="h-4 w-1/3 rounded bg-slate-200" />
-                <div className="mt-3 h-5 w-3/4 rounded bg-slate-200" />
-                <div className="mt-6 h-4 w-1/2 rounded bg-slate-200" />
-                <div className="mt-8 h-8 w-full rounded bg-slate-100" />
+                <div className="h-4 w-1/3 rounded bg-brand-line" />
+                <div className="mt-3 h-5 w-3/4 rounded bg-brand-line" />
+                <div className="mt-6 h-4 w-1/2 rounded bg-brand-line" />
+                <div className="mt-8 h-8 w-full rounded bg-brand-ice" />
               </div>
             ))}
           </div>

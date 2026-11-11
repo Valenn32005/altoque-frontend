@@ -2,13 +2,13 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { AuthProvider } from '../context/AuthContext';
-import { SESSION_STORAGE_KEY } from '../services/apiClient';
-import { bankAccountService } from '../services/bankAccountService';
-import { BankAccountApiError, type ProfessionalBankAccount } from '../types/bankAccount';
-import { ProfessionalBankAccountPage } from './ProfessionalBankAccountPage';
+import { AuthProvider } from '../../../context/AuthContext';
+import { SESSION_STORAGE_KEY } from '../../../services/apiClient';
+import { bankAccountService } from '../../../services/bankAccountService';
+import { BankAccountApiError, type ProfessionalBankAccount } from '../../../types/bankAccount';
+import { BankAccountPanel } from './BankAccountPanel';
 
-vi.mock('../services/bankAccountService', () => ({
+vi.mock('../../../services/bankAccountService', () => ({
   bankAccountService: { getBankAccount: vi.fn(), updateBankAccount: vi.fn() },
 }));
 
@@ -30,7 +30,7 @@ function renderPage() {
   return render(
     <MemoryRouter initialEntries={['/mi-cuenta-bancaria']}>
       <AuthProvider>
-        <ProfessionalBankAccountPage />
+        <BankAccountPanel />
       </AuthProvider>
     </MemoryRouter>,
   );
@@ -59,7 +59,7 @@ beforeEach(() => {
   );
 });
 
-describe('ProfessionalBankAccountPage (US 13)', () => {
+describe('BankAccountPanel (US 13)', () => {
   it('muestra el estado de carga', () => {
     mockedGet.mockReturnValue(new Promise(() => undefined));
     renderPage();

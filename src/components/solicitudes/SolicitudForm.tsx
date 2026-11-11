@@ -495,7 +495,7 @@ export function SolicitudForm({
     <>
       {apiError && (
         <div className="mt-4" role="alert">
-          <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
+          <div className="rounded-md border border-brand-red/30 bg-brand-red-tint px-4 py-3 text-sm font-medium text-brand-red">
             {apiError}
           </div>
         </div>
@@ -512,10 +512,10 @@ export function SolicitudForm({
             data-testid="solicitud-geolocation-status"
             className={`rounded-md border px-4 py-3 text-sm ${
               locationStatus === 'ready'
-                ? 'border-green-200 bg-green-50 text-green-800'
+                ? 'border-brand-green/30 bg-brand-green-tint text-brand-green-dark'
                 : locationStatus === 'loading' || locationStatus === 'idle'
-                  ? 'border-blue-200 bg-blue-50 text-blue-800'
-                  : 'border-red-200 bg-red-50 text-red-800'
+                  ? 'border-brand-blue/20 bg-brand-blue-tint text-brand-blue-dark'
+                  : 'border-brand-red/30 bg-brand-red-tint text-brand-red'
             }`}
           >
             {locationStatus === 'ready' ? (
@@ -550,7 +550,7 @@ export function SolicitudForm({
                     setFieldErrors((current) => ({ ...current, location: undefined }));
                     void requestLocation();
                   }}
-                  className="font-semibold text-red-700 underline hover:text-red-900"
+                  className="font-semibold text-brand-red underline hover:text-brand-red"
                 >
                   Reintentar detección de ubicación
                 </button>
@@ -560,7 +560,7 @@ export function SolicitudForm({
         )}
 
         {fieldErrors.location && (
-          <p role="alert" className="text-xs font-medium text-red-600">
+          <p role="alert" className="text-xs font-medium text-brand-red">
             {fieldErrors.location}
           </p>
         )}
@@ -581,9 +581,9 @@ export function SolicitudForm({
         />
 
         <div className="flex flex-col gap-1">
-          <label htmlFor="solicitud-description" className="text-sm font-medium text-gray-700">
+          <label htmlFor="solicitud-description" className="text-sm font-medium text-brand-ink">
             Descripción del problema
-            <span className="ml-0.5 text-red-600" aria-hidden="true">
+            <span className="ml-0.5 text-brand-red" aria-hidden="true">
               *
             </span>
           </label>
@@ -600,24 +600,24 @@ export function SolicitudForm({
               setDescription(event.target.value);
               setFieldErrors((current) => ({ ...current, description: undefined }));
             }}
-            className={`w-full rounded-md border px-3 py-2 text-sm text-gray-900 shadow-sm transition-colors placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-offset-0 disabled:cursor-not-allowed disabled:bg-gray-100 ${
+            className={`w-full rounded-md border px-3 py-2 text-sm text-brand-ink shadow-sm transition-colors placeholder:text-brand-muted focus:outline-none focus:ring-2 focus:ring-offset-0 disabled:cursor-not-allowed disabled:bg-brand-ice ${
               fieldErrors.description
-                ? 'border-red-400 focus:border-red-500 focus:ring-red-300'
-                : 'border-gray-300 focus:border-blue-500 focus:ring-blue-300'
+                ? 'border-brand-red focus:border-brand-red focus:ring-brand-red/30'
+                : 'border-brand-line focus:border-brand-blue focus:ring-brand-blue'
             }`}
           />
           {fieldErrors.description ? (
-            <p role="alert" className="text-xs font-medium text-red-600">
+            <p role="alert" className="text-xs font-medium text-brand-red">
               {fieldErrors.description}
             </p>
           ) : null}
-          <p className="text-xs text-gray-500" data-testid="description-counter">
+          <p className="text-xs text-brand-muted" data-testid="description-counter">
             {description.length}/{MAX_DESCRIPTION_LENGTH}
           </p>
         </div>
 
         <div className="flex flex-col gap-1">
-          <label htmlFor="solicitud-trade" className="text-sm font-medium text-gray-700">
+          <label htmlFor="solicitud-trade" className="text-sm font-medium text-brand-ink">
             Tipo de servicio / oficio
           </label>
           <select
@@ -625,7 +625,7 @@ export function SolicitudForm({
             value={tradeCode ?? ''}
             disabled={isSubmitting || tradesStatus === 'loading'}
             onChange={(event) => setTradeCode(event.target.value)}
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-0 disabled:cursor-not-allowed disabled:bg-gray-100"
+            className="w-full rounded-md border border-brand-line px-3 py-2 text-sm text-brand-ink shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-blue focus:ring-offset-0 disabled:cursor-not-allowed disabled:bg-brand-ice"
           >
             <option value="">Sin oficio específico</option>
             {trades.map((trade) => (
@@ -635,16 +635,16 @@ export function SolicitudForm({
             ))}
           </select>
           {tradesStatus === 'loading' && (
-            <p className="text-xs text-gray-500">Cargando oficios...</p>
+            <p className="text-xs text-brand-muted">Cargando oficios...</p>
           )}
           {tradesStatus === 'error' && (
-            <p role="alert" className="text-xs font-medium text-red-600">
+            <p role="alert" className="text-xs font-medium text-brand-red">
               {tradesError}
               {onReloadTrades && (
                 <button
                   type="button"
                   onClick={onReloadTrades}
-                  className="ml-2 font-semibold text-blue-700 hover:underline"
+                  className="ml-2 font-semibold text-brand-blue hover:underline"
                 >
                   Reintentar
                 </button>
@@ -655,24 +655,24 @@ export function SolicitudForm({
 
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <label htmlFor="solicitud-photos" className="text-sm font-medium text-gray-700">
+            <label htmlFor="solicitud-photos" className="text-sm font-medium text-brand-ink">
               Fotos
             </label>
-            <span className="text-xs text-gray-500">{files.length}/5 seleccionadas</span>
+            <span className="text-xs text-brand-muted">{files.length}/5 seleccionadas</span>
           </div>
           {existingPhotos && existingPhotos.length > 0 && !photosChanged && (
             <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {existingPhotos.map((photo) => (
                 <li
                   key={`${photo.id}`}
-                  className="overflow-hidden rounded-card border border-gray-200 bg-gray-50"
+                  className="overflow-hidden rounded-card border border-brand-line bg-brand-ice"
                 >
                   <img
                     src={toMediaSrc(photo.imageUrl)}
                     alt={`Foto actual de la solicitud ${photo.displayOrder + 1}`}
                     className="h-36 w-full object-cover"
                   />
-                  <p className="px-3 py-2 text-xs font-medium text-gray-500">Foto actual</p>
+                  <p className="px-3 py-2 text-xs font-medium text-brand-muted">Foto actual</p>
                 </li>
               ))}
             </ul>
@@ -685,8 +685,8 @@ export function SolicitudForm({
             aria-disabled={isSubmitting}
             className={`rounded-md border-2 border-dashed p-2 transition-colors ${
               isDragging
-                ? 'border-blue-500 bg-blue-50'
-                : 'border-gray-200 bg-gray-50/60'
+                ? 'border-brand-blue bg-brand-blue-tint'
+                : 'border-brand-line bg-brand-ice/60'
             } ${isSubmitting ? 'cursor-not-allowed opacity-70' : ''}`}
           >
             <input
@@ -697,20 +697,20 @@ export function SolicitudForm({
               accept=".jpg,.jpeg,.png,image/jpeg,image/png"
               disabled={isSubmitting}
               onChange={handleFileChange}
-              className="block w-full cursor-pointer rounded-md border border-gray-300 bg-white p-2 text-sm text-gray-900 file:mr-3 file:rounded-md file:border-0 file:bg-blue-50 file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="block w-full cursor-pointer rounded-md border border-brand-line bg-white p-2 text-sm text-brand-ink file:mr-3 file:rounded-md file:border-0 file:bg-brand-blue-tint file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-brand-blue disabled:cursor-not-allowed disabled:opacity-60"
             />
-            <p className="mt-2 text-xs text-gray-500">
+            <p className="mt-2 text-xs text-brand-muted">
               Arrastrá una foto acá, pegala con Ctrl+V o elegí un archivo.
             </p>
           </div>
           {existingPhotos && existingPhotos.length > 0 && (
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-brand-muted">
               Seleccionar reemplaza por completo el conjunto de fotos actuales.
             </p>
           )}
-          <p className="text-xs text-gray-500">{PHOTOS_HINT}</p>
+          <p className="text-xs text-brand-muted">{PHOTOS_HINT}</p>
           {fieldErrors.photos && (
-            <p role="alert" className="text-xs font-medium text-red-600">
+            <p role="alert" className="text-xs font-medium text-brand-red">
               {fieldErrors.photos}
             </p>
           )}
@@ -721,7 +721,7 @@ export function SolicitudForm({
             {files.map((file, index) => (
               <li
                 key={`${file.name}-${index}`}
-                className="overflow-hidden rounded-card border border-gray-200 bg-gray-50"
+                className="overflow-hidden rounded-card border border-brand-line bg-brand-ice"
               >
                 <img
                   src={previewUrls[index]}
@@ -729,7 +729,7 @@ export function SolicitudForm({
                   className="h-36 w-full object-cover"
                 />
                 <div className="flex items-center justify-between gap-2 px-3 py-2">
-                  <span className="truncate text-xs font-medium text-gray-500" title={file.name}>
+                  <span className="truncate text-xs font-medium text-brand-muted" title={file.name}>
                     {file.name}
                   </span>
                   <button
@@ -737,7 +737,7 @@ export function SolicitudForm({
                     onClick={() => handleRemoveFile(index)}
                     disabled={isSubmitting}
                     aria-label={`Quitar ${file.name}`}
-                    className="text-xs font-semibold text-red-700 hover:underline disabled:cursor-not-allowed disabled:opacity-60"
+                    className="text-xs font-semibold text-brand-red hover:underline disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     Quitar
                   </button>
@@ -749,7 +749,7 @@ export function SolicitudForm({
 
         <div className="space-y-4">
           {!isCreateMode && (
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-brand-muted">
               Si cambiás la dirección, elegí una sugerencia del buscador.
             </p>
           )}
@@ -757,10 +757,10 @@ export function SolicitudForm({
                 <div className="flex flex-col gap-1">
                   <label
                     htmlFor="solicitud-province"
-                    className="text-sm font-medium text-gray-700"
+                    className="text-sm font-medium text-brand-ink"
                   >
                     Provincia
-                    <span className="ml-0.5 text-red-600" aria-hidden="true">
+                    <span className="ml-0.5 text-brand-red" aria-hidden="true">
                       *
                     </span>
                   </label>
@@ -773,7 +773,7 @@ export function SolicitudForm({
                       setProvince(event.target.value);
                       setSelectedCandidate(null);
                     }}
-                    className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm transition-colors focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-offset-0 disabled:cursor-not-allowed disabled:bg-gray-100"
+                    className="w-full rounded-md border border-brand-line bg-white px-3 py-2 text-sm text-brand-ink shadow-sm transition-colors focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue focus:ring-offset-0 disabled:cursor-not-allowed disabled:bg-brand-ice"
                   >
                     {ARGENTINA_PROVINCES.map((option) => (
                       <option key={option.value} value={option.value}>
@@ -781,7 +781,7 @@ export function SolicitudForm({
                       </option>
                     ))}
                   </select>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-brand-muted">
                     Elegí primero la provincia para acotar la búsqueda de direcciones.
                   </p>
                 </div>
@@ -829,21 +829,21 @@ export function SolicitudForm({
 
         <div className="grid gap-4 sm:grid-cols-2">
             <fieldset className="flex flex-col gap-1">
-              <legend className="text-sm font-medium text-gray-700">
+              <legend className="text-sm font-medium text-brand-ink">
                 Días de la semana
-                <span className="ml-0.5 text-red-600" aria-hidden="true">
+                <span className="ml-0.5 text-brand-red" aria-hidden="true">
                   *
                 </span>
               </legend>
               <div
-                className="grid grid-cols-2 gap-1 rounded-md border border-gray-300 px-3 py-2"
+                className="grid grid-cols-2 gap-1 rounded-md border border-brand-line px-3 py-2"
                 data-testid="solicitud-preferred-days"
               >
                 {SCHEDULE_DAYS.map((option) => (
                   <label
                     key={option.value}
                     htmlFor={`solicitud-day-${option.value}`}
-                    className="flex items-center gap-2 text-sm text-gray-900"
+                    className="flex items-center gap-2 text-sm text-brand-ink"
                   >
                     <input
                       id={`solicitud-day-${option.value}`}
@@ -862,25 +862,25 @@ export function SolicitudForm({
                 ))}
               </div>
               {fieldErrors.preferredDays ? (
-                <p role="alert" className="text-xs font-medium text-red-600">
+                <p role="alert" className="text-xs font-medium text-brand-red">
                   {fieldErrors.preferredDays}
                 </p>
               ) : null}
             </fieldset>
 
             <fieldset className="flex flex-col gap-1">
-              <legend className="text-sm font-medium text-gray-700">
+              <legend className="text-sm font-medium text-brand-ink">
                 Franja horaria
-                <span className="ml-0.5 text-red-600" aria-hidden="true">
+                <span className="ml-0.5 text-brand-red" aria-hidden="true">
                   *
                 </span>
               </legend>
-              <div className="flex flex-col gap-1 rounded-md border border-gray-300 px-3 py-2">
+              <div className="flex flex-col gap-1 rounded-md border border-brand-line px-3 py-2">
                 {TIME_SLOT_OPTIONS.map((option) => (
                   <label
                     key={option.value}
                     htmlFor={`solicitud-slot-${option.value}`}
-                    className="flex items-center gap-2 text-sm text-gray-900"
+                    className="flex items-center gap-2 text-sm text-brand-ink"
                   >
                     <input
                       id={`solicitud-slot-${option.value}`}
@@ -899,7 +899,7 @@ export function SolicitudForm({
                 ))}
               </div>
               {fieldErrors.preferredTimeSlots ? (
-                <p role="alert" className="text-xs font-medium text-red-600">
+                <p role="alert" className="text-xs font-medium text-brand-red">
                   {fieldErrors.preferredTimeSlots}
                 </p>
               ) : null}
@@ -907,11 +907,11 @@ export function SolicitudForm({
 
             {preferredTimeSlots.length > 0 && (
               <fieldset className="flex flex-col gap-1 sm:col-span-2">
-                <legend className="text-sm font-medium text-gray-700">
+                <legend className="text-sm font-medium text-brand-ink">
                   Horas específicas (opcional)
                 </legend>
                 <div
-                  className="flex flex-wrap gap-2 rounded-md border border-gray-300 px-3 py-2"
+                  className="flex flex-wrap gap-2 rounded-md border border-brand-line px-3 py-2"
                   data-testid="solicitud-preferred-hours"
                 >
                   {[...new Set(preferredTimeSlots.flatMap((slot) => TIME_SLOT_HOURS[slot]))]
@@ -920,7 +920,7 @@ export function SolicitudForm({
                     <label
                       key={hour}
                       htmlFor={`solicitud-hour-${hour}`}
-                      className="flex items-center gap-1.5 text-sm text-gray-900"
+                      className="flex items-center gap-1.5 text-sm text-brand-ink"
                     >
                       <input
                         id={`solicitud-hour-${hour}`}
@@ -938,7 +938,7 @@ export function SolicitudForm({
                     </label>
                   ))}
                 </div>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-brand-muted">
                   Dejalo vacío para la franja completa. Al cambiar de franja se
                   borra la selección.
                 </p>

@@ -1157,3 +1157,19 @@
   margin-top: 18px;
 }
 
+
+/* Movimiento reducido: los esqueletos quedan estáticos y los spinners siguen
+   indicando progreso, pero más lentos. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse {
+    animation: none;
+  }
+
+  .animate-spin {
+    animation-duration: 2.4s;
+  }
+
+  .animate-in {
+    animation: none;
+  }
+}

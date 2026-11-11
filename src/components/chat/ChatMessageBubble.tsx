@@ -77,7 +77,7 @@ export function ChatMessageBubble({
           </p>
         )}
         <time
-          className={`mt-1 block text-right text-[10px] ${
+          className={`mt-1 block text-right text-xs ${
             message.mine ? 'text-white/70' : 'text-brand-muted'
           }`}
         >

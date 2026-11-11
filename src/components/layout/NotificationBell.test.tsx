@@ -175,7 +175,7 @@ describe('NotificationBell (US 9 & US 26)', () => {
     expect(mockedService.markRead).toHaveBeenCalledWith(31);
   });
 
-  it('US 13: PAYMENT_BANK_ACCOUNT_REQUIRED navega a /mi-cuenta-bancaria', async () => {
+  it('US 13: PAYMENT_BANK_ACCOUNT_REQUIRED navega a la pestaña de cuenta bancaria', async () => {
     const required: AppNotification = {
       ...quoteNotification,
       id: 32,
@@ -197,7 +197,7 @@ describe('NotificationBell (US 9 & US 26)', () => {
     await userEvent.click(screen.getByTestId('notification-item-32'));
 
     await waitFor(() => {
-      expect(screen.getByTestId('location')).toHaveTextContent('/mi-cuenta-bancaria');
+      expect(screen.getByTestId('location')).toHaveTextContent('/mi-perfil/editar');
     });
   });
 
@@ -236,7 +236,7 @@ describe('NotificationBell (US 9 & US 26)', () => {
     await userEvent.click(await screen.findByTestId('notification-bell-button'));
     const row = await screen.findByTestId('notification-item-42');
 
-    expect(row.className).toMatch(/bg-emerald-50/);
+    expect(row.className).toMatch(/bg-brand-green-tint/);
     expect(row.outerHTML).not.toMatch(/brand-blue-tint/);
   });
 

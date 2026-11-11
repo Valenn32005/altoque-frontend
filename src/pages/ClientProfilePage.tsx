@@ -46,18 +46,18 @@ export function ClientProfilePage({ clientId: propClientId }: ClientProfilePageP
   return (
     <div className="space-y-6">
       {/* Banner de contexto de la Historia de Usuario para Profesionales */}
-      <nav aria-label="Miga de pan" className="flex items-center text-xs text-gray-500">
+      <nav aria-label="Miga de pan" className="flex items-center text-xs text-brand-muted">
         <button
           type="button"
           onClick={() => navigate('/')}
-          className="hover:text-blue-700 transition-colors"
+          className="hover:text-brand-blue transition-colors"
         >
           Inicio
         </button>
         <span className="mx-2 text-gray-300">/</span>
-        <span className="text-gray-400">Clientes</span>
+        <span className="text-brand-muted">Clientes</span>
         <span className="mx-2 text-gray-300">/</span>
-        <span className="font-semibold text-gray-700 truncate max-w-xs">
+        <span className="font-semibold text-brand-ink truncate max-w-xs">
           {displayName}
         </span>
       </nav>

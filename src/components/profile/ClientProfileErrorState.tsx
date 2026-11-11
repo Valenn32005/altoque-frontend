@@ -49,7 +49,7 @@ const ERROR_CONFIG: Record<ClientProfileErrorType, (msg?: string | null) => Erro
       'Iniciá sesión en AlToque con tus credenciales de profesional para poder acceder a los perfiles de clientes.',
     canRetry: false,
     icon: (
-      <svg className="h-8 w-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg className="h-8 w-8 text-brand-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -69,7 +69,7 @@ const ERROR_CONFIG: Record<ClientProfileErrorType, (msg?: string | null) => Erro
       'Por políticas de privacidad, las calificaciones y opiniones de clientes son visibles únicamente para la comunidad de profesionales.',
     canRetry: false,
     icon: (
-      <svg className="h-8 w-8 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg className="h-8 w-8 text-brand-red" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -88,7 +88,7 @@ const ERROR_CONFIG: Record<ClientProfileErrorType, (msg?: string | null) => Erro
       'Es posible que el cliente haya dado de baja su cuenta o que el identificador ingresado sea erróneo.',
     canRetry: false,
     icon: (
-      <svg className="h-8 w-8 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg className="h-8 w-8 text-brand-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -125,7 +125,7 @@ const ERROR_CONFIG: Record<ClientProfileErrorType, (msg?: string | null) => Erro
     remediation: 'Por favor, reintentá la operación en unos instantes.',
     canRetry: true,
     icon: (
-      <svg className="h-8 w-8 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg className="h-8 w-8 text-brand-red" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -167,27 +167,27 @@ export function ClientProfileErrorState({
   return (
     <div
       role="alert"
-      className="mx-auto max-w-xl rounded-xl border border-gray-200 bg-white p-6 shadow-md sm:p-8"
+      className="mx-auto max-w-xl rounded-xl border border-brand-line bg-white p-6 shadow-md sm:p-8"
     >
       <div className="flex flex-col items-center text-center">
-        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gray-50 ring-8 ring-gray-50/50">
+        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-brand-ice ring-8 ring-brand-line/50">
           {config.icon}
         </div>
 
-        <span className="mb-2 inline-flex items-center rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-700">
+        <span className="mb-2 inline-flex items-center rounded-full bg-brand-ice px-3 py-1 text-xs font-semibold text-brand-ink">
           {statusCode ? `HTTP ${statusCode}` : config.badge}
         </span>
 
-        <h2 className="text-xl font-bold tracking-tight text-gray-900 sm:text-2xl">
+        <h2 className="text-xl font-bold tracking-tight text-brand-ink sm:text-2xl">
           {config.title}
         </h2>
 
-        <p className="mt-2 text-sm font-medium text-gray-700">
+        <p className="mt-2 text-sm font-medium text-brand-ink">
           {config.description}
         </p>
 
         {config.remediation && (
-          <p className="mt-1 text-xs text-gray-500">
+          <p className="mt-1 text-xs text-brand-muted">
             {config.remediation}
           </p>
         )}
@@ -206,7 +206,7 @@ export function ClientProfileErrorState({
           ) : (
             <a
               href="/"
-              className="inline-flex items-center justify-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-300"
+              className="inline-flex items-center justify-center rounded-md border border-brand-line bg-white px-3 py-1.5 text-sm font-medium text-brand-ink transition-colors hover:bg-brand-ice focus:outline-none focus:ring-2 focus:ring-brand-line"
             >
               Volver al inicio
             </a>

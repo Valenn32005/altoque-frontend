@@ -67,7 +67,7 @@ export function AdminPagination({
   return (
     <nav
       aria-label="Paginación de reportes"
-      className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4"
+      className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-brand-line pt-4"
     >
       <div className="flex items-center">
         <Button
@@ -76,7 +76,7 @@ export function AdminPagination({
           size="sm"
           disabled={disabled || isFirstPage}
           onClick={() => onPageChange(page - 1)}
-          className="border-slate-300 text-slate-700 hover:bg-slate-100"
+          className="border-brand-line text-brand-ink hover:bg-brand-ice"
         >
           <ChevronLeft className="mr-1 h-4 w-4" aria-hidden="true" />
           Anterior
@@ -90,7 +90,7 @@ export function AdminPagination({
               <span
                 key={`ellipsis-${index}`}
                 aria-hidden="true"
-                className="px-2 py-1 text-sm text-slate-400 select-none"
+                className="px-2 py-1 text-sm text-brand-muted select-none"
               >
                 ...
               </span>
@@ -108,10 +108,10 @@ export function AdminPagination({
               onClick={() => onPageChange(item)}
               aria-current={isCurrent ? 'page' : undefined}
               aria-label={`Página ${displayPage}`}
-              className={`min-w-[2.25rem] rounded-md px-3 py-1.5 text-xs sm:text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-slate-500 disabled:opacity-50 disabled:cursor-not-allowed ${
+              className={`min-w-[2.25rem] rounded-md px-3 py-1.5 text-xs sm:text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-brand-ink disabled:opacity-50 disabled:cursor-not-allowed ${
                 isCurrent
-                  ? 'bg-slate-900 text-white shadow-sm'
-                  : 'text-slate-700 hover:bg-slate-200/70'
+                  ? 'bg-brand-ink text-white shadow-sm'
+                  : 'text-brand-ink hover:bg-brand-line/70'
               }`}
             >
               {displayPage}
@@ -127,7 +127,7 @@ export function AdminPagination({
           size="sm"
           disabled={disabled || isLastPage}
           onClick={() => onPageChange(page + 1)}
-          className="border-slate-300 text-slate-700 hover:bg-slate-100"
+          className="border-brand-line text-brand-ink hover:bg-brand-ice"
         >
           Siguiente
           <ChevronRight className="ml-1 h-4 w-4" aria-hidden="true" />

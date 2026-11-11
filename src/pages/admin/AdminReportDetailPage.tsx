@@ -29,11 +29,11 @@ function getStatusBadgeClass(status: ReportStatus): string {
     case 'PENDIENTE':
       return 'bg-amber-100 text-amber-900 border-amber-300';
     case 'REVISADO':
-      return 'bg-emerald-100 text-emerald-900 border-emerald-300';
+      return 'bg-brand-green-tint text-brand-green-dark border-brand-green/30';
     case 'DESESTIMADO':
-      return 'bg-slate-100 text-slate-800 border-slate-300';
+      return 'bg-brand-ice text-brand-ink border-brand-line';
     default:
-      return 'bg-slate-100 text-slate-800 border-slate-300';
+      return 'bg-brand-ice text-brand-ink border-brand-line';
   }
 }
 
@@ -76,13 +76,13 @@ export function AdminReportDetailPage() {
     return (
       <AdminLayout>
         <div className="space-y-6 animate-pulse" role="status" aria-busy="true">
-          <div className="h-4 w-32 bg-slate-200 rounded" />
-          <div className="h-10 w-64 bg-slate-200 rounded" />
+          <div className="h-4 w-32 bg-brand-line rounded" />
+          <div className="h-10 w-64 bg-brand-line rounded" />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="h-48 bg-slate-200 rounded-2xl" />
-            <div className="h-48 bg-slate-200 rounded-2xl" />
+            <div className="h-48 bg-brand-line rounded-2xl" />
+            <div className="h-48 bg-brand-line rounded-2xl" />
           </div>
-          <div className="h-64 bg-slate-200 rounded-2xl" />
+          <div className="h-64 bg-brand-line rounded-2xl" />
         </div>
       </AdminLayout>
     );
@@ -94,7 +94,7 @@ export function AdminReportDetailPage() {
         <div className="space-y-6">
           <Link
             to="/admin"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-brand-muted hover:text-brand-ink transition-colors"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>← Volver al listado</span>
@@ -102,15 +102,15 @@ export function AdminReportDetailPage() {
 
           <div
             role="alert"
-            className="rounded-2xl border border-red-200 bg-red-50 p-8 text-center shadow-sm max-w-xl mx-auto"
+            className="rounded-2xl border border-brand-red/30 bg-brand-red-tint p-8 text-center shadow-sm max-w-xl mx-auto"
           >
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-600">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-red-tint text-brand-red">
               <AlertTriangle className="h-6 w-6" aria-hidden="true" />
             </div>
-            <h2 className="mt-4 font-heading text-lg font-bold text-red-900">
+            <h2 className="mt-4 font-heading text-lg font-bold text-brand-red">
               {error || 'Reporte no encontrado'}
             </h2>
-            <p className="mt-1 text-sm text-red-700">
+            <p className="mt-1 text-sm text-brand-red">
               No fue posible cargar los datos del reporte solicitado.
             </p>
             <div className="mt-6 flex items-center justify-center gap-3">
@@ -119,14 +119,14 @@ export function AdminReportDetailPage() {
                 variant="outline"
                 size="sm"
                 onClick={() => void refetch()}
-                className="border-red-300 text-red-800 hover:bg-red-100"
+                className="border-brand-red/30 text-brand-red hover:bg-brand-red-tint"
               >
                 <RefreshCw className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
                 Reintentar
               </Button>
               <Link
                 to="/admin"
-                className="inline-flex items-center justify-center rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 transition-colors"
+                className="inline-flex items-center justify-center rounded-md border border-brand-line bg-white px-4 py-2 text-sm font-medium text-brand-ink shadow-sm hover:bg-brand-ice transition-colors"
               >
                 Volver al panel
               </Link>
@@ -149,7 +149,7 @@ export function AdminReportDetailPage() {
         <div>
           <Link
             to="/admin"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-brand-muted hover:text-brand-ink transition-colors"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>← Volver al listado</span>
@@ -158,7 +158,7 @@ export function AdminReportDetailPage() {
           <div className="mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
               <div className="flex items-center gap-3">
-                <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-brand-ink tracking-tight">
                   Reporte #{report.id}
                 </h1>
                 <span
@@ -169,7 +169,7 @@ export function AdminReportDetailPage() {
                   {REPORT_STATUS_LABELS[report.status] || report.status}
                 </span>
               </div>
-              <p className="mt-1 text-xs sm:text-sm text-slate-500">
+              <p className="mt-1 text-xs sm:text-sm text-brand-muted">
                 Creado el {formatReportDate(report.createdAt)}
               </p>
             </div>
@@ -187,9 +187,9 @@ export function AdminReportDetailPage() {
         {successBanner && (
           <div
             role="status"
-            className="flex items-center gap-2.5 rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-xs sm:text-sm font-semibold text-emerald-900 shadow-sm animate-fadeIn"
+            className="flex items-center gap-2.5 rounded-xl border border-brand-green/30 bg-brand-green-tint p-4 text-xs sm:text-sm font-semibold text-brand-green-dark shadow-sm animate-fadeIn"
           >
-            <CheckCircle2 className="h-5 w-5 text-emerald-600 flex-shrink-0" aria-hidden="true" />
+            <CheckCircle2 className="h-5 w-5 text-brand-green flex-shrink-0" aria-hidden="true" />
             <span>{successBanner}</span>
           </div>
         )}
@@ -204,52 +204,52 @@ export function AdminReportDetailPage() {
         {/* Partes involucradas (Reportante y Reportado) */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {/* Tarjeta: Usuario reportado */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+          <div className="rounded-2xl border border-brand-line bg-white p-5 shadow-sm space-y-3">
+            <div className="flex items-center justify-between border-b border-brand-line pb-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-brand-muted">
                 Usuario reportado
               </span>
               {reportedRoleLabel && (
-                <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
+                <span className="inline-flex items-center rounded-md bg-brand-ice px-2 py-0.5 text-xs font-semibold text-brand-ink">
                   {reportedRoleLabel}
                 </span>
               )}
             </div>
 
             <div className="space-y-1">
-              <h2 className="font-heading text-lg font-bold text-slate-900">
+              <h2 className="font-heading text-lg font-bold text-brand-ink">
                 {report.reportedUser.fullName}
               </h2>
-              <p className="text-xs text-slate-600">{report.reportedUser.email}</p>
-              <p className="text-[11px] text-slate-400">ID de cuenta: #{report.reportedUser.id}</p>
+              <p className="text-xs text-brand-muted">{report.reportedUser.email}</p>
+              <p className="text-xs text-brand-muted">ID de cuenta: #{report.reportedUser.id}</p>
             </div>
 
             {/* Enlaces a perfiles públicos */}
             {publicProfileLinks.length > 0 && (
-              <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+              <div className="flex flex-wrap gap-2 pt-2 border-t border-brand-line">
                 {publicProfileLinks.map((link) => (
                   <a
                     key={link.path}
                     href={link.path}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-brand-line bg-brand-ice px-3 py-1.5 text-xs font-semibold text-brand-ink hover:bg-brand-ice hover:text-brand-ink transition-colors"
                   >
                     <span>{link.label}</span>
-                    <ExternalLink className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                    <ExternalLink className="h-3 w-3 text-brand-muted" aria-hidden="true" />
                   </a>
                 ))}
               </div>
             )}
 
             {/* Botón de sanción disciplinaria */}
-            <div className="pt-3 border-t border-slate-100">
+            <div className="pt-3 border-t border-brand-line">
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 onClick={() => setIsSanctionModalOpen(true)}
-                className="w-full text-xs font-semibold border-slate-300 text-slate-800 hover:bg-amber-50 hover:text-amber-900 hover:border-amber-300"
+                className="w-full text-xs font-semibold border-brand-line text-brand-ink hover:bg-amber-50 hover:text-amber-900 hover:border-amber-300"
               >
                 <Gavel className="mr-1.5 h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
                 {report.activeSanction ? 'Aplicar otra sanción' : 'Aplicar sanción'}
@@ -258,35 +258,35 @@ export function AdminReportDetailPage() {
           </div>
 
           {/* Tarjeta: Reportante */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+          <div className="rounded-2xl border border-brand-line bg-white p-5 shadow-sm space-y-3">
+            <div className="flex items-center justify-between border-b border-brand-line pb-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-brand-muted">
                 Denunciante (Reportante)
               </span>
-              <span className="text-xs text-slate-400">Cuenta verificada</span>
+              <span className="text-xs text-brand-muted">Cuenta verificada</span>
             </div>
 
             <div className="space-y-1">
-              <h2 className="font-heading text-lg font-bold text-slate-900">
+              <h2 className="font-heading text-lg font-bold text-brand-ink">
                 {report.reporter.fullName}
               </h2>
-              <p className="text-xs text-slate-600">{report.reporter.email}</p>
-              <p className="text-[11px] text-slate-400">ID de cuenta: #{report.reporter.id}</p>
+              <p className="text-xs text-brand-muted">{report.reporter.email}</p>
+              <p className="text-xs text-brand-muted">ID de cuenta: #{report.reporter.id}</p>
             </div>
           </div>
         </div>
 
         {/* Motivos y descripción de la denuncia */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
+        <div className="rounded-2xl border border-brand-line bg-white p-6 shadow-sm space-y-4">
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-brand-muted mb-2">
               Motivos alegados
             </h3>
             <div className="flex flex-wrap gap-2">
               {report.reasons.map((reason) => (
                 <span
                   key={reason}
-                  className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-800"
+                  className="inline-flex items-center rounded-lg border border-brand-line bg-brand-ice px-3 py-1 text-xs font-semibold text-brand-ink"
                 >
                   {REPORT_REASON_LABELS[reason] || reason}
                 </span>
@@ -295,10 +295,10 @@ export function AdminReportDetailPage() {
           </div>
 
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-brand-muted mb-2">
               Descripción del reporte
             </h3>
-            <div className="rounded-xl border border-slate-100 bg-slate-50 p-4 text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-wrap">
+            <div className="rounded-xl border border-brand-line bg-brand-ice p-4 text-xs sm:text-sm text-brand-ink leading-relaxed whitespace-pre-wrap">
               {report.description && report.description.trim()
                 ? report.description
                 : 'Sin descripción adicional provista por el denunciante.'}

@@ -15,7 +15,7 @@ export const PAYMENT_STATUS_BADGE_STYLES: Readonly<Record<PaymentStatus, string>
   RETAINED: 'bg-brand-green-tint text-brand-green-dark',
   PENDING_RELEASE: 'bg-amber-100 text-amber-800',
   CREDITED: 'bg-brand-green text-white',
-  REFUNDED: 'bg-slate-200 text-slate-700',
+  REFUNDED: 'bg-brand-line text-brand-ink',
 };
 
 export interface PaymentStatusBadgeProps {

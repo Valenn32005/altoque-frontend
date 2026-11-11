@@ -42,7 +42,7 @@ describe('notificationDestination — pagos (US 13)', () => {
   it('PAYMENT_BANK_ACCOUNT_REQUIRED lleva a la cuenta bancaria del profesional', () => {
     expect(
       notificationDestination(notification({ type: 'PAYMENT_BANK_ACCOUNT_REQUIRED' }), 'PROFESSIONAL'),
-    ).toBe('/mi-cuenta-bancaria');
+    ).toBe('/mi-perfil/editar?tab=cuenta-bancaria');
   });
 
   it('el tipo manda sobre quotationId y serviceRequestId: no cae en el detalle de la solicitud', () => {
@@ -50,7 +50,7 @@ describe('notificationDestination — pagos (US 13)', () => {
     const required = notification({ type: 'PAYMENT_BANK_ACCOUNT_REQUIRED', quotationId: 5, serviceRequestId: 11 });
 
     expect(notificationDestination(settled, 'PROFESSIONAL')).toBe('/mis-liquidaciones');
-    expect(notificationDestination(required, 'PROFESSIONAL')).toBe('/mi-cuenta-bancaria');
+    expect(notificationDestination(required, 'PROFESSIONAL')).toBe('/mi-perfil/editar?tab=cuenta-bancaria');
   });
 
   it('sin rol informado (llamadas sin sesión) resuelve el destino igual', () => {

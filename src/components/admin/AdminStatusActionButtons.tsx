@@ -57,12 +57,12 @@ export function AdminStatusActionButtons({
   if (status !== 'PENDIENTE') {
     return (
       <div className="flex items-center gap-2">
-        <span className="text-xs font-semibold text-slate-500">Estado final:</span>
+        <span className="text-xs font-semibold text-brand-muted">Estado final:</span>
         <span
           className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${
             status === 'REVISADO'
-              ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
-              : 'bg-slate-100 text-slate-800 border-slate-200'
+              ? 'bg-brand-green-tint text-brand-green-dark border-brand-green/30'
+              : 'bg-brand-ice text-brand-ink border-brand-line'
           }`}
         >
           {REPORT_STATUS_LABELS[status] || status}
@@ -76,17 +76,17 @@ export function AdminStatusActionButtons({
       {currentError && (
         <div
           role="alert"
-          className="flex items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800 shadow-sm"
+          className="flex items-center justify-between gap-3 rounded-lg border border-brand-red/30 bg-brand-red-tint p-3 text-xs text-brand-red shadow-sm"
         >
           <div className="flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4 text-red-600 flex-shrink-0" aria-hidden="true" />
+            <AlertTriangle className="h-4 w-4 text-brand-red flex-shrink-0" aria-hidden="true" />
             <span>{currentError}</span>
           </div>
           {onReload && (
             <button
               type="button"
               onClick={onReload}
-              className="inline-flex items-center gap-1 font-semibold text-red-900 hover:underline"
+              className="inline-flex items-center gap-1 font-semibold text-brand-red hover:underline"
             >
               <RefreshCw className="h-3 w-3" aria-hidden="true" />
               Recargar
@@ -122,7 +122,7 @@ export function AdminStatusActionButtons({
               variant="outline"
               disabled={isBusy}
               onClick={() => setIsConfirmingDismiss(false)}
-              className="text-xs border-slate-300 text-slate-700 hover:bg-slate-100"
+              className="text-xs border-brand-line text-brand-ink hover:bg-brand-ice"
             >
               Cancelar
             </Button>
@@ -137,7 +137,7 @@ export function AdminStatusActionButtons({
             disabled={isBusy}
             isLoading={isBusy}
             onClick={() => void handleUpdate('REVISADO')}
-            className="gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-xs sm:text-sm font-semibold"
+            className="gap-1.5 bg-brand-green-dark hover:bg-brand-green-dark text-xs sm:text-sm font-semibold"
           >
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
             Marcar como revisado
@@ -149,7 +149,7 @@ export function AdminStatusActionButtons({
             size="sm"
             disabled={isBusy}
             onClick={() => setIsConfirmingDismiss(true)}
-            className="gap-1.5 border-slate-300 text-slate-700 hover:bg-red-50 hover:text-red-700 hover:border-red-300 text-xs sm:text-sm font-semibold"
+            className="gap-1.5 border-brand-line text-brand-ink hover:bg-brand-red-tint hover:text-brand-red hover:border-brand-red/30 text-xs sm:text-sm font-semibold"
           >
             <XCircle className="h-4 w-4" aria-hidden="true" />
             Desestimar

@@ -385,7 +385,7 @@ describe('Header · autenticado', () => {
       ).not.toBeInTheDocument();
     });
 
-    it('muestra "Mis Favoritos" en el menú para usuarios con rol CLIENT', async () => {
+    it('el menú del CLIENT solo ofrece Mi perfil, Editar perfil y Cerrar sesión', async () => {
       mockAuthService.getStoredSession.mockReturnValue({
         ...storedSession,
         role: 'CLIENT',
@@ -398,9 +398,11 @@ describe('Header · autenticado', () => {
       await waitFor(() => expect(screen.getByText('Juan Pérez')).toBeInTheDocument());
       await user.click(screen.getByRole('button', { name: /Menú de Juan Pérez/i }));
 
-      const favLink = screen.getByRole('menuitem', { name: 'Mis Favoritos' });
-      expect(favLink).toBeInTheDocument();
-      expect(favLink).toHaveAttribute('href', '/mis-favoritos');
+      expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+        'Mi perfil',
+        'Editar perfil',
+        'Cerrar sesión',
+      ]);
     });
 
     it('no muestra "Mis Favoritos" en el menú para usuarios con rol PROFESSIONAL', async () => {

@@ -99,18 +99,18 @@ export function MyFavoritesPage() {
         {error && (
           <div
             role="alert"
-            className="flex flex-col items-start justify-between gap-4 rounded-xl border border-red-200 bg-red-50 p-4 sm:flex-row sm:items-center"
+            className="flex flex-col items-start justify-between gap-4 rounded-xl border border-brand-red/30 bg-brand-red-tint p-4 sm:flex-row sm:items-center"
           >
             <div className="flex items-center gap-3">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-red-100 text-sm font-bold text-brand-red">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-red-tint text-sm font-bold text-brand-red">
                 !
               </span>
-              <p className="text-sm font-medium text-red-800">{error}</p>
+              <p className="text-sm font-medium text-brand-red">{error}</p>
             </div>
             <button
               type="button"
               onClick={() => refetch()}
-              className="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-brand-ink shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-blue"
+              className="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-brand-ink shadow-sm transition hover:bg-brand-ice focus:outline-none focus:ring-2 focus:ring-brand-blue"
             >
               <RefreshCw className="h-4 w-4" aria-hidden="true" />
               Reintentar
@@ -158,19 +158,19 @@ export function MyFavoritesPage() {
             className="overflow-hidden rounded-card border border-brand-line bg-white shadow-sm"
           >
             <div className="flex items-center justify-between px-5 py-5">
-              <div className="h-5 w-48 animate-pulse rounded bg-slate-200" />
-              <div className="h-4 w-24 animate-pulse rounded bg-slate-200" />
+              <div className="h-5 w-48 animate-pulse rounded bg-brand-line" />
+              <div className="h-4 w-24 animate-pulse rounded bg-brand-line" />
             </div>
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-brand-line">
               {Array.from({ length: 4 }).map((_, index) => (
                 <div key={index} className="flex items-center gap-4 px-5 py-4">
-                  <div className="h-12 w-12 flex-shrink-0 animate-pulse rounded-full bg-slate-200" />
+                  <div className="h-12 w-12 flex-shrink-0 animate-pulse rounded-full bg-brand-line" />
                   <div className="flex-1 space-y-2">
-                    <div className="h-4 w-40 animate-pulse rounded bg-slate-200" />
-                    <div className="h-3 w-28 animate-pulse rounded bg-slate-200" />
+                    <div className="h-4 w-40 animate-pulse rounded bg-brand-line" />
+                    <div className="h-3 w-28 animate-pulse rounded bg-brand-line" />
                   </div>
-                  <div className="hidden h-9 w-24 animate-pulse rounded-full bg-slate-200 sm:block" />
-                  <div className="hidden h-9 w-36 animate-pulse rounded-full bg-slate-200 sm:block" />
+                  <div className="hidden h-9 w-24 animate-pulse rounded-full bg-brand-line sm:block" />
+                  <div className="hidden h-9 w-36 animate-pulse rounded-full bg-brand-line sm:block" />
                 </div>
               ))}
             </div>
@@ -208,7 +208,7 @@ export function MyFavoritesPage() {
               Buscar profesionales
             </Link>
 
-            <div className="mx-auto mt-8 flex max-w-xl items-start gap-3 rounded-xl bg-slate-50 px-5 py-4 text-left">
+            <div className="mx-auto mt-8 flex max-w-xl items-start gap-3 rounded-xl bg-brand-ice px-5 py-4 text-left">
               <Heart
                 size={20}
                 strokeWidth={1.8}
@@ -271,7 +271,7 @@ export function MyFavoritesPage() {
                   type="button"
                   onClick={() => goToPage(page - 1)}
                   disabled={page <= 0}
-                  className="inline-flex items-center rounded-full border border-brand-line bg-white px-4 py-2 text-sm font-medium text-brand-ink shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex items-center rounded-full border border-brand-line bg-white px-4 py-2 text-sm font-medium text-brand-ink shadow-sm transition hover:bg-brand-ice disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Anterior
                 </button>
@@ -284,7 +284,7 @@ export function MyFavoritesPage() {
                   type="button"
                   onClick={() => goToPage(page + 1)}
                   disabled={page >= totalPages - 1}
-                  className="inline-flex items-center rounded-full border border-brand-line bg-white px-4 py-2 text-sm font-medium text-brand-ink shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex items-center rounded-full border border-brand-line bg-white px-4 py-2 text-sm font-medium text-brand-ink shadow-sm transition hover:bg-brand-ice disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Siguiente
                 </button>

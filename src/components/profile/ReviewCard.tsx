@@ -54,7 +54,7 @@ export function ReviewCard({ review }: ReviewCardProps) {
         <button
           type="button"
           onClick={() => setIsExpanded((previous) => !previous)}
-          className="mt-2 text-sm font-semibold text-brand-blue hover:text-brand-blue-dark focus:outline-none focus:underline"
+          className="mt-2 text-sm font-semibold text-brand-blue hover:text-brand-blue-dark focus:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 rounded"
         >
           {isExpanded ? 'Ver menos' : 'Ver más'}
         </button>

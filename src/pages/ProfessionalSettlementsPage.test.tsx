@@ -144,7 +144,7 @@ describe('ProfessionalSettlementsPage (US 13)', () => {
     expect(within(item).getByTestId('settlement-status-badge')).toHaveTextContent('Sin transferir');
     const info = within(item).getByTestId('settlement-pending-info');
     expect(info).toHaveTextContent('Todavía no se transfirió');
-    expect(within(info).getByRole('link', { name: 'Vincular mi cuenta' })).toHaveAttribute('href', '/mi-cuenta-bancaria');
+    expect(within(info).getByRole('link', { name: 'Vincular mi cuenta' })).toHaveAttribute('href', '/mi-perfil/editar?tab=cuenta-bancaria');
     expect(within(item).queryByTestId('settlement-transfer-info')).not.toBeInTheDocument();
   });
 
@@ -156,7 +156,7 @@ describe('ProfessionalSettlementsPage (US 13)', () => {
 
     expect(banner).toHaveTextContent('Tenés fondos pendientes de transferencia');
     expect(banner).toHaveTextContent('Vinculá tu cuenta bancaria para recibir tus cobros acumulados');
-    expect(within(banner).getByTestId('pending-transfer-link')).toHaveAttribute('href', '/mi-cuenta-bancaria');
+    expect(within(banner).getByTestId('pending-transfer-link')).toHaveAttribute('href', '/mi-perfil/editar?tab=cuenta-bancaria');
   });
 
   it('sin cuenta vinculada y con liquidaciones muestra el banner aunque la página no traiga pendientes', async () => {
@@ -180,7 +180,7 @@ describe('ProfessionalSettlementsPage (US 13)', () => {
     renderPage();
     await screen.findByTestId('settlement-item-1');
 
-    expect(screen.getByTestId('settlements-bank-account-link')).toHaveAttribute('href', '/mi-cuenta-bancaria');
+    expect(screen.getByTestId('settlements-bank-account-link')).toHaveAttribute('href', '/mi-perfil/editar?tab=cuenta-bancaria');
   });
 
   it('el estado vacío explica cuándo se generan las liquidaciones', async () => {

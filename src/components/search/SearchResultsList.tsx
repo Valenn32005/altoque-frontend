@@ -23,16 +23,16 @@ function SearchSkeleton() {
           className="flex flex-col justify-between rounded-card border border-brand-line bg-white p-5 shadow-sm animate-pulse sm:flex-row sm:items-center sm:gap-6"
         >
           <div className="flex items-start gap-4 sm:flex-1">
-            <div className="h-16 w-16 rounded-full bg-slate-200" />
+            <div className="h-16 w-16 rounded-full bg-brand-line" />
             <div className="flex-1 space-y-2.5">
-              <div className="h-5 w-40 rounded bg-slate-200" />
-              <div className="h-4 w-28 rounded bg-slate-200" />
-              <div className="h-3 w-20 rounded bg-slate-200" />
+              <div className="h-5 w-40 rounded bg-brand-line" />
+              <div className="h-4 w-28 rounded bg-brand-line" />
+              <div className="h-3 w-20 rounded bg-brand-line" />
             </div>
           </div>
           <div className="mt-4 flex items-center justify-between sm:mt-0 sm:flex-col sm:items-end">
-            <div className="h-4 w-16 rounded bg-slate-200" />
-            <div className="h-6 w-24 rounded bg-slate-200 sm:mt-2" />
+            <div className="h-4 w-16 rounded bg-brand-line" />
+            <div className="h-6 w-24 rounded bg-brand-line sm:mt-2" />
           </div>
         </div>
       ))}

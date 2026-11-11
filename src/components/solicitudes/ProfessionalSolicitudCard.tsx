@@ -41,7 +41,7 @@ export function ProfessionalSolicitudCard({
           <p className="text-xs font-semibold uppercase tracking-wide text-brand-muted">
             {getSolicitudTradeName(solicitud.tradeName)}
           </p>
-          <h2 className="mt-1 truncate text-base font-bold text-slate-900">
+          <h2 className="mt-1 truncate text-base font-bold text-brand-ink">
             {title}
           </h2>
         </div>
@@ -49,7 +49,7 @@ export function ProfessionalSolicitudCard({
           {solicitud.isUrgent && (
             <span
               data-testid="solicitud-urgent-badge"
-              className="inline-flex items-center rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-red-700"
+              className="inline-flex items-center rounded-full border border-brand-red/30 bg-brand-red-tint px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-brand-red"
             >
               Urgente
             </span>
@@ -58,11 +58,11 @@ export function ProfessionalSolicitudCard({
         </div>
       </div>
 
-      <p className="mt-2 line-clamp-2 text-sm text-slate-600">
+      <p className="mt-2 line-clamp-2 text-sm text-brand-muted">
         {getSolicitudDescription(solicitud.description)}
       </p>
 
-      <dl className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
+      <dl className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-brand-muted">
         <div>
           <dt className="sr-only">Zona</dt>
           <dd>{getSolicitudLocation(solicitud.serviceLocation)}</dd>
@@ -98,7 +98,7 @@ export function ProfessionalSolicitudCard({
         {hasSentQuotation ? (
           <span
             data-testid="quotation-sent-badge"
-            className="inline-flex items-center gap-1 rounded-full border border-green-200 bg-green-50 px-4 py-2 text-sm font-bold text-green-800"
+            className="inline-flex items-center gap-1 rounded-full border border-brand-green/30 bg-brand-green-tint px-4 py-2 text-sm font-bold text-brand-green-dark"
           >
             <span aria-hidden="true">✓</span>
             Cotización enviada

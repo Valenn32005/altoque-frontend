@@ -29,14 +29,14 @@ export function AdminReportsFilter({
 }: AdminReportsFilterProps) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div className="flex items-center gap-2 text-slate-700">
-        <Filter className="h-4 w-4 text-slate-500" aria-hidden="true" />
+      <div className="flex items-center gap-2 text-brand-ink">
+        <Filter className="h-4 w-4 text-brand-muted" aria-hidden="true" />
         <span className="text-sm font-semibold">Filtrar por estado:</span>
       </div>
 
       <nav
         aria-label="Filtro de reportes por estado"
-        className="inline-flex rounded-lg border border-slate-200 bg-white p-1 shadow-sm"
+        className="inline-flex rounded-lg border border-brand-line bg-white p-1 shadow-sm"
       >
         {FILTER_OPTIONS.map((option) => {
           const isSelected = selectedStatus === option.value;
@@ -47,10 +47,10 @@ export function AdminReportsFilter({
               disabled={disabled}
               onClick={() => onStatusChange(option.value)}
               aria-pressed={isSelected}
-              className={`rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-slate-500 disabled:opacity-50 disabled:cursor-not-allowed ${
+              className={`rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-brand-ink disabled:opacity-50 disabled:cursor-not-allowed ${
                 isSelected
-                  ? 'bg-slate-900 text-white shadow-sm'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  ? 'bg-brand-ink text-white shadow-sm'
+                  : 'text-brand-muted hover:bg-brand-ice hover:text-brand-ink'
               }`}
             >
               {option.label}

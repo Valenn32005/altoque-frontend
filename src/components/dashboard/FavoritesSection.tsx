@@ -29,7 +29,7 @@ export function FavoritesSection() {
       className="rounded-card border border-brand-line bg-white p-6 shadow-sm"
     >
       <div className="mb-4 flex items-center justify-between">
-        <h2 id="favorites-title" className="text-lg font-bold text-slate-900">
+        <h2 id="favorites-title" className="text-lg font-bold text-brand-ink">
           Favoritos
         </h2>
         <Link
@@ -47,8 +47,8 @@ export function FavoritesSection() {
           aria-label="Cargando favoritos"
           className="space-y-3 py-2"
         >
-          <div className="h-12 w-full animate-pulse rounded bg-slate-100" />
-          <div className="h-12 w-full animate-pulse rounded bg-slate-100" />
+          <div className="h-12 w-full animate-pulse rounded bg-brand-ice" />
+          <div className="h-12 w-full animate-pulse rounded bg-brand-ice" />
         </div>
       )}
 
@@ -60,7 +60,7 @@ export function FavoritesSection() {
             onClick={() => {
               void refetch();
             }}
-            className="inline-flex items-center justify-center rounded-full border border-slate-300 px-4 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+            className="inline-flex items-center justify-center rounded-full border border-brand-line px-4 py-1.5 text-xs font-semibold text-brand-ink transition hover:bg-brand-ice"
           >
             Reintentar
           </button>
@@ -69,7 +69,7 @@ export function FavoritesSection() {
 
       {!isLoading && !error && items.length === 0 && (
         <div className="py-6 text-center">
-          <p className="mb-3 text-sm text-slate-500">
+          <p className="mb-3 text-sm text-brand-muted">
             Todavía no guardaste favoritos
           </p>
           <Link
@@ -101,11 +101,11 @@ export function FavoritesSection() {
             return (
               <div
                 key={favorite.id}
-                className="flex flex-col gap-3 border-b border-slate-100 py-2 last:border-0 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-3 border-b border-brand-line py-2 last:border-0 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="flex items-center gap-3">
                   {mediaSrc ? (
-                    <img
+                    <img loading="lazy"
                       src={mediaSrc}
                       alt={`Foto de ${favorite.fullName}`}
                       className="h-10 w-10 flex-shrink-0 rounded-full border border-brand-line object-cover"
@@ -119,10 +119,10 @@ export function FavoritesSection() {
                     </span>
                   )}
                   <div>
-                    <h3 className="text-sm font-semibold text-slate-800">
+                    <h3 className="text-sm font-semibold text-brand-ink">
                       {favorite.fullName}
                     </h3>
-                    <p className="text-xs text-slate-500">{subtitle}</p>
+                    <p className="text-xs text-brand-muted">{subtitle}</p>
                   </div>
                 </div>
 
@@ -146,7 +146,7 @@ export function FavoritesSection() {
                           />
                         ))}
                       </span>
-                      <span className="text-slate-600" aria-hidden="true">
+                      <span className="text-brand-muted" aria-hidden="true">
                         {formattedRating}
                       </span>
                     </div>

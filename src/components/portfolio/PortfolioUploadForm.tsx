@@ -407,7 +407,7 @@ export function PortfolioUploadForm({
         className={`${DROPZONE_BASE_CLASSES} ${
           isDragging
             ? 'border-brand-cyan bg-brand-blue-tint'
-            : 'border-brand-cyan/70 bg-[#EDF5FB] hover:bg-brand-blue-tint'
+            : 'border-brand-cyan/70 bg-brand-ice hover:bg-brand-blue-tint'
         } ${isDropDisabled ? 'cursor-not-allowed opacity-70' : ''}`}
       >
         <input
@@ -456,7 +456,7 @@ export function PortfolioUploadForm({
             onClick={() => {
               void handleContextPaste();
             }}
-            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-brand-ink transition hover:bg-brand-ice focus:bg-brand-ice focus:outline-none"
+            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-brand-ink transition hover:bg-brand-ice focus:bg-brand-ice focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-blue"
           >
             <ClipboardPaste className="h-3.5 w-3.5 text-brand-blue" aria-hidden="true" />
             Pegar imagen
@@ -468,7 +468,7 @@ export function PortfolioUploadForm({
               setContextMenuPosition(null);
               inputElementRef.current?.click();
             }}
-            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-brand-ink transition hover:bg-brand-ice focus:bg-brand-ice focus:outline-none"
+            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-brand-ink transition hover:bg-brand-ice focus:bg-brand-ice focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-blue"
           >
             <FolderOpen className="h-3.5 w-3.5 text-brand-blue" aria-hidden="true" />
             Elegir archivo...
@@ -479,7 +479,7 @@ export function PortfolioUploadForm({
       {validationError && (
         <div
           role="alert"
-          className="flex items-center gap-2 rounded-[10px] bg-brand-red-tint px-4 py-3 text-sm font-medium text-[#B42318]"
+          className="flex items-center gap-2 rounded-[10px] bg-brand-red-tint px-4 py-3 text-sm font-medium text-brand-red"
         >
           <AlertCircle className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
           <span>{validationError}</span>
@@ -514,12 +514,12 @@ export function PortfolioUploadForm({
                   onClick={() => handleRemoveFile(index)}
                   disabled={isBusy}
                   aria-label={`Quitar ${file.name}`}
-                  className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-slate-900/70 text-white transition hover:bg-slate-900 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-brand-ink/70 text-white transition hover:bg-brand-ink disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
                 <span
-                  className="block truncate px-2 py-1.5 text-[11px] font-medium text-brand-muted"
+                  className="block truncate px-2 py-1.5 text-xs font-medium text-brand-muted"
                   title={file.name}
                 >
                   {file.name}
@@ -548,7 +548,7 @@ export function PortfolioUploadForm({
                   setTitle(event.target.value);
                   setValidationError(null);
                 }}
-                className="w-full rounded-[10px] border border-brand-line px-3 py-2 text-sm text-brand-ink focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/20 disabled:bg-gray-50"
+                className="w-full rounded-[10px] border border-brand-line px-3 py-2 text-sm text-brand-ink focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/20 disabled:bg-brand-ice"
               />
             </div>
 
@@ -574,7 +574,7 @@ export function PortfolioUploadForm({
                   setDescription(event.target.value);
                   setValidationError(null);
                 }}
-                className="w-full rounded-[10px] border border-brand-line px-3 py-2 text-sm text-brand-ink focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/20 disabled:bg-gray-50"
+                className="w-full rounded-[10px] border border-brand-line px-3 py-2 text-sm text-brand-ink focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/20 disabled:bg-brand-ice"
               />
             </div>
           </div>

@@ -42,7 +42,7 @@ function PortfolioThumbnail({ work, onOpen }: PortfolioThumbnailProps) {
             <span className="text-xs">Imagen no disponible</span>
           </div>
         ) : (
-          <img
+          <img loading="lazy"
             src={toMediaSrc(cover.imageUrl)}
             alt={displayTitle ?? 'Trabajo del portfolio'}
             onError={() => setHasImageError(true)}
@@ -130,7 +130,7 @@ export function PortfolioGallery({ portfolio }: PortfolioGalleryProps) {
             </button>
 
             {selectedPhoto ? (
-              <img
+              <img loading="lazy"
                 src={toMediaSrc(selectedPhoto.imageUrl)}
                 alt={selectedDisplayTitle ?? 'Trabajo del portfolio'}
                 className="max-h-[60vh] w-full rounded-mark object-contain"
@@ -156,7 +156,7 @@ export function PortfolioGallery({ portfolio }: PortfolioGalleryProps) {
                         : 'border-transparent'
                     }`}
                   >
-                    <img
+                    <img loading="lazy"
                       src={toMediaSrc(photo.imageUrl)}
                       alt=""
                       className="h-full w-full object-cover"

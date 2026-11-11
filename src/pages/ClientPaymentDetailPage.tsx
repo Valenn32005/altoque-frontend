@@ -102,8 +102,8 @@ export function ClientPaymentDetailPage() {
 
               <dl className="mt-4 space-y-2 text-sm">
                 <div className="flex justify-between gap-4">
-                  <dt className="font-medium text-slate-600">Servicio</dt>
-                  <dd className="text-right font-semibold text-slate-900">
+                  <dt className="font-medium text-brand-muted">Servicio</dt>
+                  <dd className="text-right font-semibold text-brand-ink">
                     <Link
                       to={`/solicitudes/${payment.serviceRequestId}`}
                       className="hover:underline focus:outline-none focus:ring-2 focus:ring-brand-green"
@@ -113,22 +113,22 @@ export function ClientPaymentDetailPage() {
                   </dd>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <dt className="font-medium text-slate-600">Profesional</dt>
-                  <dd className="font-semibold text-slate-900">{payment.professionalName}</dd>
+                  <dt className="font-medium text-brand-muted">Profesional</dt>
+                  <dd className="font-semibold text-brand-ink">{payment.professionalName}</dd>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <dt className="font-medium text-slate-600">Medio de pago</dt>
-                  <dd data-testid="payment-method" className="font-semibold text-slate-900">
+                  <dt className="font-medium text-brand-muted">Medio de pago</dt>
+                  <dd data-testid="payment-method" className="font-semibold text-brand-ink">
                     {PAYMENT_METHOD_OPTIONS.find((option) => option.code === payment.paymentMethodCode)?.label ??
                       payment.paymentMethodCode}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <dt className="font-medium text-slate-600">Fecha del pago</dt>
-                  <dd className="font-semibold text-slate-900">{formatDateTime(payment.retainedAt)}</dd>
+                  <dt className="font-medium text-brand-muted">Fecha del pago</dt>
+                  <dd className="font-semibold text-brand-ink">{formatDateTime(payment.retainedAt)}</dd>
                 </div>
                 <div className="flex justify-between gap-4 border-t border-brand-line pt-2">
-                  <dt className="font-medium text-slate-600">Monto pagado</dt>
+                  <dt className="font-medium text-brand-muted">Monto pagado</dt>
                   <dd data-testid="payment-gross-amount" className="text-lg font-bold text-brand-ink">
                     {formatCurrency(payment.grossAmount)}
                   </dd>

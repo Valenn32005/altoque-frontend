@@ -65,7 +65,7 @@ export function TermsAndConditionsPage() {
           Términos y Condiciones de Uso
         </h1>
         <p className="mt-2 text-sm text-brand-muted">Última actualización: 26 de octubre de 2026</p>
-        <p className="mt-4 font-figtree text-sm leading-relaxed text-slate-700 sm:text-base">
+        <p className="mt-4 font-figtree text-sm leading-relaxed text-brand-ink sm:text-base">
           Estos Términos y Condiciones regulan el acceso y uso de AlToque por parte de clientes y
           profesionales. Al crear una cuenta y utilizar la plataforma, el usuario declara haber
           leído, comprendido y aceptado las condiciones aquí establecidas.
@@ -74,11 +74,11 @@ export function TermsAndConditionsPage() {
 
       {TERMS_SECTIONS.map((section) => (
         <section key={section.id} id={section.id} className="mb-6 space-y-3">
-          <h2 className="font-heading text-lg font-bold text-slate-900 sm:text-xl">
+          <h2 className="font-heading text-lg font-bold text-brand-ink sm:text-xl">
             {section.title}
           </h2>
           {section.content.map((paragraph) => (
-            <p key={paragraph} className="font-figtree text-sm leading-relaxed text-slate-700 sm:text-base">
+            <p key={paragraph} className="font-figtree text-sm leading-relaxed text-brand-ink sm:text-base">
               {paragraph}
             </p>
           ))}

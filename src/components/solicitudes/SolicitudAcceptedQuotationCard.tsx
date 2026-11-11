@@ -53,39 +53,39 @@ export function SolicitudAcceptedQuotationCard({
         <h2 id="accepted-quotation-title" className="font-heading text-lg font-bold text-brand-ink">
           Cotización aceptada
         </h2>
-        <span className="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+        <span className="inline-flex items-center rounded-full bg-brand-green-tint px-3 py-1 text-xs font-semibold text-brand-green-dark">
           Aceptada
         </span>
       </div>
 
-      <div className="mt-4 rounded-xl bg-slate-50 p-4">
-        <div className="grid grid-cols-2 gap-4 border-b border-slate-200/60 pb-4">
+      <div className="mt-4 rounded-xl bg-brand-ice p-4">
+        <div className="grid grid-cols-2 gap-4 border-b border-brand-line/60 pb-4">
           <div>
-            <p className="text-xs text-slate-500">Importe acordado</p>
-            <p className="mt-1 text-xl font-bold text-slate-900">{formatAmount(amount)}</p>
+            <p className="text-xs text-brand-muted">Importe acordado</p>
+            <p className="mt-1 text-xl font-bold text-brand-ink">{formatAmount(amount)}</p>
           </div>
           <div>
-            <p className="text-xs text-slate-500">Plazo acordado</p>
-            <p className="mt-1 text-xl font-bold text-slate-900">{formatPlazo(estimatedMinutes)}</p>
+            <p className="text-xs text-brand-muted">Plazo acordado</p>
+            <p className="mt-1 text-xl font-bold text-brand-ink">{formatPlazo(estimatedMinutes)}</p>
           </div>
         </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             {professionalImageUrl ? (
-              <img
+              <img loading="lazy"
                 src={professionalImageUrl}
                 alt={professionalName}
                 className="h-10 w-10 rounded-full object-cover"
               />
             ) : (
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-200 font-bold text-slate-700 text-xs">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-line font-bold text-brand-ink text-xs">
                 {getInitials(professionalName)}
               </div>
             )}
             <div>
-              <p className="text-xs text-slate-500">Profesional contratado</p>
-              <p className="text-sm font-bold text-slate-900">{professionalName}</p>
+              <p className="text-xs text-brand-muted">Profesional contratado</p>
+              <p className="text-sm font-bold text-brand-ink">{professionalName}</p>
             </div>
           </div>
 

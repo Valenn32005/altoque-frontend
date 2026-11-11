@@ -27,7 +27,7 @@ function PaymentCardBody({ paymentId }: PaymentCardBodyProps) {
       data-testid="solicitud-payment-card"
       className="space-y-4 rounded-card border border-brand-line bg-white p-6 shadow-sm"
     >
-      <h2 className="font-heading text-base font-bold text-slate-900">Pago del servicio</h2>
+      <h2 className="font-heading text-base font-bold text-brand-ink">Pago del servicio</h2>
 
       {status === 'loading' && (
         <div
@@ -38,7 +38,7 @@ function PaymentCardBody({ paymentId }: PaymentCardBodyProps) {
       )}
 
       {status === 'error' && error !== null && (
-        <div role="alert" data-testid="solicitud-payment-error" className="text-sm text-slate-600">
+        <div role="alert" data-testid="solicitud-payment-error" className="text-sm text-brand-muted">
           <p>No pudimos cargar el estado del pago.</p>
           {error.code !== 'RESOURCE_NOT_FOUND' && (
             <button
@@ -55,7 +55,7 @@ function PaymentCardBody({ paymentId }: PaymentCardBodyProps) {
       {status === 'success' && payment !== null && (
         <>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span data-testid="solicitud-payment-receipt" className="text-sm font-semibold text-slate-900">
+            <span data-testid="solicitud-payment-receipt" className="text-sm font-semibold text-brand-ink">
               {payment.receiptNumber}
             </span>
             <PaymentStatusBadge status={payment.status} />

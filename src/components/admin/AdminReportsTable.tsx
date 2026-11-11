@@ -23,11 +23,11 @@ function getStatusBadgeStyle(status: ReportStatus): string {
     case 'PENDIENTE':
       return 'bg-amber-100 text-amber-900 border-amber-200';
     case 'REVISADO':
-      return 'bg-emerald-100 text-emerald-900 border-emerald-200';
+      return 'bg-brand-green-tint text-brand-green-dark border-brand-green/30';
     case 'DESESTIMADO':
-      return 'bg-slate-100 text-slate-800 border-slate-200';
+      return 'bg-brand-ice text-brand-ink border-brand-line';
     default:
-      return 'bg-slate-100 text-slate-800 border-slate-200';
+      return 'bg-brand-ice text-brand-ink border-brand-line';
   }
 }
 
@@ -41,17 +41,17 @@ export function AdminReportsTable({
     return (
       <div
         role="alert"
-        className="rounded-xl border border-red-200 bg-red-50 p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+        className="rounded-xl border border-brand-red/30 bg-brand-red-tint p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
       >
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-red-100 text-red-700">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-red-tint text-brand-red">
             <AlertTriangle className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
-            <h3 className="font-heading text-sm font-bold text-red-900">
+            <h3 className="font-heading text-sm font-bold text-brand-red">
               Error al cargar los reportes
             </h3>
-            <p className="text-sm text-red-700 mt-0.5">{error}</p>
+            <p className="text-sm text-brand-red mt-0.5">{error}</p>
           </div>
         </div>
         {onRetry && (
@@ -60,7 +60,7 @@ export function AdminReportsTable({
             variant="outline"
             size="sm"
             onClick={onRetry}
-            className="border-red-300 text-red-800 hover:bg-red-100"
+            className="border-brand-red/30 text-brand-red hover:bg-brand-red-tint"
           >
             <RefreshCw className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
             Reintentar
@@ -76,22 +76,22 @@ export function AdminReportsTable({
         role="status"
         aria-busy="true"
         aria-label="Cargando reportes"
-        className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+        className="overflow-hidden rounded-xl border border-brand-line bg-white shadow-sm"
       >
-        <div className="divide-y divide-slate-200 animate-pulse">
-          <div className="bg-slate-50 px-6 py-4">
-            <div className="h-4 w-48 bg-slate-200 rounded" />
+        <div className="divide-y divide-brand-line animate-pulse">
+          <div className="bg-brand-ice px-6 py-4">
+            <div className="h-4 w-48 bg-brand-line rounded" />
           </div>
           {[1, 2, 3, 4, 5].map((row) => (
             <div key={row} className="px-6 py-4 flex items-center justify-between gap-4">
               <div className="flex items-center gap-3 w-1/4">
-                <div className="h-4 w-8 bg-slate-200 rounded" />
-                <div className="h-4 w-28 bg-slate-200 rounded" />
+                <div className="h-4 w-8 bg-brand-line rounded" />
+                <div className="h-4 w-28 bg-brand-line rounded" />
               </div>
-              <div className="h-4 w-24 bg-slate-200 rounded" />
-              <div className="h-4 w-24 bg-slate-200 rounded" />
-              <div className="h-6 w-20 bg-slate-200 rounded-full" />
-              <div className="h-4 w-16 bg-slate-200 rounded" />
+              <div className="h-4 w-24 bg-brand-line rounded" />
+              <div className="h-4 w-24 bg-brand-line rounded" />
+              <div className="h-6 w-20 bg-brand-line rounded-full" />
+              <div className="h-4 w-16 bg-brand-line rounded" />
             </div>
           ))}
         </div>
@@ -104,15 +104,15 @@ export function AdminReportsTable({
       <div
         role="region"
         aria-label="Sin reportes"
-        className="rounded-xl border border-slate-200 bg-white p-12 text-center shadow-sm"
+        className="rounded-xl border border-brand-line bg-white p-12 text-center shadow-sm"
       >
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-ice text-brand-muted">
           <Inbox className="h-6 w-6" aria-hidden="true" />
         </div>
-        <h3 className="mt-4 font-heading text-base font-bold text-slate-900">
+        <h3 className="mt-4 font-heading text-base font-bold text-brand-ink">
           No hay reportes para este filtro.
         </h3>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-brand-muted">
           No se encontraron reportes que coincidan con el estado seleccionado.
         </p>
       </div>
@@ -120,10 +120,10 @@ export function AdminReportsTable({
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div className="overflow-hidden rounded-xl border border-brand-line bg-white shadow-sm">
       <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-          <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-600">
+        <table className="min-w-full divide-y divide-brand-line text-left text-sm">
+          <thead className="bg-brand-ice text-xs font-semibold uppercase tracking-wider text-brand-muted">
             <tr>
               <th scope="col" className="px-6 py-3.5">
                 ID
@@ -148,7 +148,7 @@ export function AdminReportsTable({
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-200 bg-white">
+          <tbody className="divide-y divide-brand-line bg-white">
             {reports.map((report) => {
               const profileLinks = getReportedPublicProfileLinks(report.reportedUser);
               const primaryLink = profileLinks[0];
@@ -159,15 +159,15 @@ export function AdminReportsTable({
               return (
                 <tr
                   key={report.id}
-                  className="hover:bg-slate-50/80 transition-colors"
+                  className="hover:bg-brand-ice/80 transition-colors"
                 >
                   {/* ID */}
-                  <td className="whitespace-nowrap px-6 py-4 font-mono font-medium text-slate-600">
+                  <td className="whitespace-nowrap px-6 py-4 font-mono font-medium text-brand-muted">
                     #{report.id}
                   </td>
 
                   {/* Fecha */}
-                  <td className="whitespace-nowrap px-6 py-4 text-slate-600">
+                  <td className="whitespace-nowrap px-6 py-4 text-brand-muted">
                     {formatReportDate(report.createdAt)}
                   </td>
 
@@ -175,7 +175,7 @@ export function AdminReportsTable({
                   <td className="px-6 py-4">
                     <div className="flex flex-col">
                       <div className="flex items-center gap-1.5">
-                        <Link to={`/admin/reportes/usuario/${report.reportedUser.id}`} className="inline-flex items-center gap-1.5 font-semibold text-slate-900 hover:text-slate-700 hover:underline transition-colors" title="Ver reportes vigentes de esta persona">
+                        <Link to={`/admin/reportes/usuario/${report.reportedUser.id}`} className="inline-flex items-center gap-1.5 font-semibold text-brand-ink hover:text-brand-ink hover:underline transition-colors" title="Ver reportes vigentes de esta persona">
                             <span>{report.reportedUser.fullName}</span>
                         </Link>
                         {primaryLink && (
@@ -186,17 +186,17 @@ export function AdminReportsTable({
                             title={`${primaryLink.label} (abre en nueva pestaña)`}
                             className="inline-flex items-center"
                           >
-                            <ExternalLink className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                            <ExternalLink className="h-3.5 w-3.5 text-brand-muted" aria-hidden="true" />
                           </a>
                         )}
                       </div>
                       <div className="flex items-center gap-2 mt-0.5">
                         {reportedRoleLabel && (
-                          <span className="inline-flex items-center rounded bg-slate-100 px-1.5 py-0.5 text-xs font-medium text-slate-600">
+                          <span className="inline-flex items-center rounded bg-brand-ice px-1.5 py-0.5 text-xs font-medium text-brand-muted">
                             {reportedRoleLabel}
                           </span>
                         )}
-                        <span className="text-xs text-slate-500 truncate max-w-[180px]">
+                        <span className="text-xs text-brand-muted truncate max-w-[180px]">
                           {report.reportedUser.email}
                         </span>
                       </div>
@@ -206,10 +206,10 @@ export function AdminReportsTable({
                   {/* Reportante */}
                   <td className="px-6 py-4">
                     <div className="flex flex-col">
-                      <span className="font-semibold text-slate-900">
+                      <span className="font-semibold text-brand-ink">
                         {report.reporter.fullName}
                       </span>
-                      <span className="text-xs text-slate-500 truncate max-w-[180px]">
+                      <span className="text-xs text-brand-muted truncate max-w-[180px]">
                         {report.reporter.email}
                       </span>
                     </div>
@@ -221,7 +221,7 @@ export function AdminReportsTable({
                       {report.reasons.map((reason) => (
                         <span
                           key={reason}
-                          className="inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-700"
+                          className="inline-flex items-center rounded-md border border-brand-line bg-brand-ice px-2 py-0.5 text-xs font-medium text-brand-ink"
                         >
                           {REPORT_REASON_LABELS[reason] || reason}
                         </span>
@@ -244,7 +244,7 @@ export function AdminReportsTable({
                   <td className="whitespace-nowrap px-6 py-4 text-right">
                     <Link
                       to={`/admin/reportes/${report.id}`}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-500 transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-brand-line bg-white px-3 py-1.5 text-xs font-semibold text-brand-ink shadow-sm hover:bg-brand-ice hover:text-brand-ink focus:outline-none focus:ring-2 focus:ring-brand-ink transition-colors"
                     >
                       <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Ver detalle</span>

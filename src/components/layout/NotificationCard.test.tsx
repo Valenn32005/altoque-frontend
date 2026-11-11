@@ -35,10 +35,10 @@ describe('NotificationCard (US 27 Variantes visuales)', () => {
 
     const dot = screen.getByTestId(`notification-unread-dot-${urgentNotification.id}`);
     expect(dot).toBeInTheDocument();
-    expect(dot).toHaveClass('bg-red-500');
+    expect(dot).toHaveClass('bg-brand-red');
 
     const button = screen.getByTestId(`notification-item-${urgentNotification.id}`);
-    expect(button).toHaveClass('bg-red-50/75');
+    expect(button).toHaveClass('bg-brand-red-tint/75');
   });
 
   it('renderiza la cotización aceptada con fondo azul y punto azul de no leída', () => {
@@ -63,10 +63,10 @@ describe('NotificationCard (US 27 Variantes visuales)', () => {
     expect(screen.getByText('Solicitud: Cerradura rota')).toBeInTheDocument();
 
     const dot = screen.getByTestId(`notification-unread-dot-${quoteNotification.id}`);
-    expect(dot).toHaveClass('bg-blue-600');
+    expect(dot).toHaveClass('bg-brand-blue');
 
     const button = screen.getByTestId(`notification-item-${quoteNotification.id}`);
-    expect(button).toHaveClass('bg-blue-50/75');
+    expect(button).toHaveClass('bg-brand-blue-tint/75');
   });
 
   it('renderiza pago liberado con fondo blanco y sin punto de no leída cuando está leída', () => {

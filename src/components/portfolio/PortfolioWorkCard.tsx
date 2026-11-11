@@ -191,10 +191,10 @@ export function PortfolioWorkCard({
         onClick={() => onManagePhotos(work)}
         disabled={isInteractionBlocked}
         aria-label={`Gestionar fotos de ${displayTitle ?? 'trabajo sin título'}`}
-        className="group relative block aspect-[16/10] w-full overflow-hidden rounded-[13px] bg-[#E9F0F7] text-left disabled:cursor-not-allowed"
+        className="group relative block aspect-[16/10] w-full overflow-hidden rounded-[13px] bg-brand-blue-tint text-left disabled:cursor-not-allowed"
       >
         {coverPhoto && !hasImageError ? (
-          <img
+          <img loading="lazy"
             src={toMediaSrc(coverPhoto.imageUrl)}
             alt={`${displayTitle ?? 'Trabajo del portfolio'} - foto 1`}
             onError={() => setHasImageError(true)}
@@ -203,19 +203,19 @@ export function PortfolioWorkCard({
         ) : (
           <span className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-brand-muted">
             <ImageOff className="h-7 w-7" aria-hidden="true" />
-            <span className="text-[11px] font-medium">
+            <span className="text-xs font-medium">
               {hasImageError ? 'Imagen no disponible' : 'Sin fotos'}
             </span>
           </span>
         )}
 
         {photos.length > 0 && (
-          <span className="absolute bottom-2 right-2 rounded-full bg-slate-900/65 px-2 py-0.5 text-[10px] font-semibold text-white">
+          <span className="absolute bottom-2 right-2 rounded-full bg-brand-ink/65 px-2 py-0.5 text-xs font-semibold text-white">
             {photos.length === 1 ? '1 foto' : `${photos.length} fotos`}
           </span>
         )}
 
-        <span className="absolute inset-0 flex items-center justify-center bg-brand-blue/0 opacity-0 transition-all group-hover:bg-brand-blue/45 group-hover:opacity-100 group-focus-visible:bg-brand-blue/45 group-focus-visible:opacity-100">
+        <span className="absolute inset-0 flex items-center justify-center bg-brand-blue/0 opacity-0 transition group-hover:bg-brand-blue/45 group-hover:opacity-100 group-focus-visible:bg-brand-blue/45 group-focus-visible:opacity-100">
           <span className="rounded-full bg-white px-3 py-1.5 text-xs font-bold text-brand-blue">
             Gestionar fotos
           </span>
@@ -238,7 +238,7 @@ export function PortfolioWorkCard({
             void saveTitle();
           }}
           onKeyDown={handleTitleKeyDown}
-          className="w-full rounded-[10px] border border-brand-line bg-white px-3 py-2 text-sm font-medium text-brand-ink placeholder:text-brand-muted focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/20 disabled:bg-gray-50"
+          className="w-full rounded-[10px] border border-brand-line bg-white px-3 py-2 text-sm font-medium text-brand-ink placeholder:text-brand-muted focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/20 disabled:bg-brand-ice"
         />
         {!isEditingDescription && displayDescription && (
           <p className="mt-1 truncate px-1 text-xs text-brand-muted" title={displayDescription}>
@@ -253,7 +253,7 @@ export function PortfolioWorkCard({
             <label htmlFor={`description-${work.id}`} className="text-xs font-semibold text-brand-ink">
               Descripción
             </label>
-            <span className="text-[11px] text-brand-muted">
+            <span className="text-xs text-brand-muted">
               {descriptionDraft.length}/{MAX_TEXT_LENGTH}
             </span>
           </div>
@@ -268,7 +268,7 @@ export function PortfolioWorkCard({
               setDescriptionDraft(event.target.value);
               setValidationError(null);
             }}
-            className="w-full rounded-[8px] border border-brand-line px-2.5 py-1.5 text-xs text-brand-ink focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/20 disabled:bg-gray-50"
+            className="w-full rounded-[8px] border border-brand-line px-2.5 py-1.5 text-xs text-brand-ink focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/20 disabled:bg-brand-ice"
           />
           <div className="flex justify-end gap-2">
             <Button
@@ -296,7 +296,7 @@ export function PortfolioWorkCard({
       )}
 
       {validationError && (
-        <p role="alert" className="mt-2 px-1 text-xs font-medium text-red-700">
+        <p role="alert" className="mt-2 px-1 text-xs font-medium text-brand-red">
           {validationError}
         </p>
       )}

@@ -13,7 +13,7 @@ export function DirectOffersSection() {
       aria-labelledby="direct-offers-title"
       className="rounded-card border border-brand-line bg-white p-6 shadow-sm"
     >
-      <h2 id="direct-offers-title" className="mb-4 text-lg font-bold text-slate-900">
+      <h2 id="direct-offers-title" className="mb-4 text-lg font-bold text-brand-ink">
         Ofertas de trabajo recibidas
       </h2>
 
@@ -24,7 +24,7 @@ export function DirectOffersSection() {
           aria-label="Cargando ofertas de trabajo recibidas"
           className="space-y-3 py-2"
         >
-          <div className="h-20 w-full animate-pulse rounded bg-slate-100" />
+          <div className="h-20 w-full animate-pulse rounded bg-brand-ice" />
         </div>
       )}
 
@@ -36,7 +36,7 @@ export function DirectOffersSection() {
             onClick={() => {
               void refetch();
             }}
-            className="inline-flex items-center justify-center rounded-full border border-slate-300 px-4 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+            className="inline-flex items-center justify-center rounded-full border border-brand-line px-4 py-1.5 text-xs font-semibold text-brand-ink transition hover:bg-brand-ice"
           >
             Reintentar
           </button>
@@ -44,7 +44,7 @@ export function DirectOffersSection() {
       )}
 
       {!isLoading && !error && offers.length === 0 && (
-        <p className="py-6 text-center text-sm text-slate-500">
+        <p className="py-6 text-center text-sm text-brand-muted">
           Todavía no recibiste ofertas de trabajo
         </p>
       )}

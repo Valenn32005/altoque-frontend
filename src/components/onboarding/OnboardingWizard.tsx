@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { ChangeEvent, DragEvent } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -27,6 +26,7 @@ import type { ProfessionalBankAccount, SaveBankAccountRequest } from '../../type
 import type { BankAccountLoadStatus } from '../../hooks/useProfessionalBankAccount';
 import { ensureMaskedCuit } from '../../utils/bankAccountValidation';
 import { Link } from 'react-router-dom';
+import { PROFESSIONAL_BANK_ACCOUNT_PATH } from '../../constants/routes';
 import {
   CoverageRadiusSection,
   DEFAULT_COVERAGE_RADIUS_KM,
@@ -38,20 +38,18 @@ import type {
   OnboardingSubmission,
   OnboardingTradesState,
 } from '../../types/onboarding';
-import { validateFullName, validatePhone, validateProfilePhotoFile } from '../../utils/profileValidation';
+import { validateFullName, validatePhone } from '../../utils/profileValidation';
 import { isValidMoneyAmount } from '../../utils/moneyAmount';
 import { validateTrades } from '../../utils/professionalRegistration';
-import { getClipboardFiles, isImageFile, isTextEntryTarget, normalizePastedFile } from '../../utils/fileUpload';
-
-const CLOSE_ANIMATION_MS = 220;
-
-interface FormErrors {
-  fullName?: string;
-  phone?: string;
-  visitCost?: string;
-  photo?: string;
-  trades?: string;
-}
+import {
+  CLOSE_ANIMATION_MS,
+  getInitials,
+  getSteps,
+  normalizeTradeName,
+  type FormErrors,
+} from './onboardingHelpers';
+import { ROLE_THEMES } from './roleTheme';
+import { useOnboardingPhoto } from './useOnboardingPhoto';
 
 export interface OnboardingWizardProps {
   role: OnboardingRole;
@@ -70,78 +68,6 @@ export interface OnboardingWizardProps {
   bankAccountSaveErrorFields?: readonly { field: string; message: string }[];
   onRetryBankAccount?: () => void;
 }
-
-function getInitials(fullName: string): string {
-  const parts = fullName.trim().split(/\s+/).filter(Boolean);
-  return (
-    parts
-      .slice(0, 2)
-      .map((part) => part.charAt(0).toUpperCase())
-      .join('') || 'A'
-  );
-}
-
-function getSteps(role: OnboardingRole) {
-  const steps = [
-    { number: 1, label: 'Bienvenida' },
-    { number: 2, label: 'Datos' },
-    { number: 3, label: 'Foto' },
-  ];
-  if (role === 'PROFESSIONAL') {
-    steps.push({ number: 4, label: 'Oficios' });
-    steps.push({ number: 5, label: 'Cobertura' });
-    steps.push({ number: 6, label: 'Cuenta bancaria' });
-  }
-  return steps;
-}
-
-function normalizeTradeName(value: string): string {
-  return value
-    .trim()
-    .toLocaleLowerCase('es')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '');
-}
-
-interface RoleTheme {
-  text: string;
-  textDark: string;
-  bg: string;
-  bgHover: string;
-  tintBg: string;
-  border: string;
-  borderHover: string;
-  focusRing: string;
-  focusWithinRing: string;
-  buttonVariant: 'brand' | 'brand-blue';
-}
-
-const ROLE_THEMES: Record<OnboardingRole, RoleTheme> = {
-  CLIENT: {
-    text: 'text-brand-green',
-    textDark: 'text-brand-green-dark',
-    bg: 'bg-brand-green',
-    bgHover: 'hover:bg-brand-green-dark',
-    tintBg: 'bg-brand-green-tint',
-    border: 'border-brand-green',
-    borderHover: 'hover:border-brand-green/60',
-    focusRing: 'focus:ring-brand-green',
-    focusWithinRing: 'focus-within:ring-brand-green',
-    buttonVariant: 'brand',
-  },
-  PROFESSIONAL: {
-    text: 'text-brand-blue',
-    textDark: 'text-brand-blue-dark',
-    bg: 'bg-brand-blue',
-    bgHover: 'hover:bg-brand-blue-dark',
-    tintBg: 'bg-brand-blue-tint',
-    border: 'border-brand-blue',
-    borderHover: 'hover:border-brand-blue/60',
-    focusRing: 'focus:ring-brand-blue',
-    focusWithinRing: 'focus-within:ring-brand-blue',
-    buttonVariant: 'brand-blue',
-  },
-};
 
 export function OnboardingWizard({
   role,
@@ -168,9 +94,6 @@ export function OnboardingWizard({
   const [visitCost, setVisitCost] = useState('');
   const [selectedTradeCodes, setSelectedTradeCodes] = useState<string[]>([]);
   const [isTradeSelectionDirty, setIsTradeSelectionDirty] = useState(false);
-  const [photoFile, setPhotoFile] = useState<File | null>(null);
-  const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
-  const [isDraggingPhoto, setIsDraggingPhoto] = useState(false);
   // Paso 5 (profesionales): zona de cobertura con toggle y slider de radio.
   const [coverageEnabled, setCoverageEnabled] = useState(false);
   const [coverageLatitude, setCoverageLatitude] = useState<number | null>(null);
@@ -184,7 +107,6 @@ export function OnboardingWizard({
 
   const dialogRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const photoInputRef = useRef<HTMLInputElement>(null);
   const closeTimerRef = useRef<number | null>(null);
   const initializedProfileRef = useRef<string | null>(null);
   const tradesInitializedRef = useRef(false);
@@ -231,16 +153,6 @@ export function OnboardingWizard({
     setSelectedTradeCodes(codes);
     tradesInitializedRef.current = true;
   }, [profile, tradesState.status, tradesState.trades]);
-
-  useEffect(() => {
-    if (!photoFile) {
-      setPhotoPreviewUrl(null);
-      return;
-    }
-    const previewUrl = URL.createObjectURL(photoFile);
-    setPhotoPreviewUrl(previewUrl);
-    return () => URL.revokeObjectURL(previewUrl);
-  }, [photoFile]);
 
   useEffect(() => {
     if (!isLoadingProfile) {
@@ -317,6 +229,28 @@ export function OnboardingWizard({
       return next;
     });
   }, []);
+
+  const {
+    photoFile,
+    photoPreviewUrl,
+    isDraggingPhoto,
+    photoInputRef,
+    handlePhotoChange,
+    handlePhotoDragOver,
+    handlePhotoDragLeave,
+    handlePhotoDrop,
+    removeSelectedPhoto,
+  } = useOnboardingPhoto({
+    busy,
+    isPhotoStep: step === 3,
+    onPhotoError: (message) => {
+      if (message === null) {
+        clearError('photo');
+      } else {
+        setErrors((current) => ({ ...current, photo: message }));
+      }
+    },
+  });
 
   const validateCurrentStep = useCallback((): boolean => {
     const nextErrors: FormErrors = {};
@@ -483,7 +417,7 @@ export function OnboardingWizard({
           </p>
           <p>Titular: {bankAccount.holderName}</p>
           <p>CUIT: {ensureMaskedCuit(bankAccount.holderCuit)}</p>
-          <Link className="mt-3 inline-block font-semibold text-brand-blue underline" to="/mi-cuenta-bancaria">
+          <Link className="mt-3 inline-block font-semibold text-brand-blue underline" to={PROFESSIONAL_BANK_ACCOUNT_PATH}>
             Modificar datos bancarios
           </Link>
         </section>
@@ -521,106 +455,6 @@ export function OnboardingWizard({
   const handleCoverageRadiusChange = (radiusKm: number) => {
     setCoverageRadiusKm(radiusKm);
     setCoverageError(null);
-  };
-
-  /**
-   * Aplica una foto elegida, pegada o arrastrada. Las tres vías comparten la
-   * validación de formato y tamaño antes de guardar el archivo.
-   */
-  const applyPhotoFile = (file: File | null) => {
-    clearError('photo');
-
-    if (!file) {
-      setPhotoFile(null);
-      return;
-    }
-
-    const result = validateProfilePhotoFile(file);
-    if (!result.valid) {
-      setPhotoFile(null);
-      setErrors((current) => ({
-        ...current,
-        photo: result.message ?? 'La imagen seleccionada no es válida.',
-      }));
-      return;
-    }
-
-    setPhotoFile(file);
-  };
-
-  const applyPhotoFileRef = useRef(applyPhotoFile);
-  useEffect(() => {
-    applyPhotoFileRef.current = applyPhotoFile;
-  });
-
-  useEffect(() => {
-    // El atajo de pegado solo aplica mientras se muestra el paso de la foto.
-    if (step !== 3) {
-      return;
-    }
-
-    const handlePaste = (event: ClipboardEvent) => {
-      if (busy || event.defaultPrevented || isTextEntryTarget(event.target)) {
-        return;
-      }
-
-      const [file] = getClipboardFiles(event.clipboardData, isImageFile);
-      if (!file) {
-        return;
-      }
-
-      event.preventDefault();
-      applyPhotoFileRef.current(normalizePastedFile(file, 0));
-    };
-
-    document.addEventListener('paste', handlePaste);
-
-    return () => {
-      document.removeEventListener('paste', handlePaste);
-    };
-  }, [busy, step]);
-
-  const handlePhotoChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0] ?? null;
-
-    if (file && !validateProfilePhotoFile(file).valid) {
-      event.target.value = '';
-    }
-
-    applyPhotoFile(file);
-  };
-
-  const handlePhotoDragOver = (event: DragEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    if (!busy) {
-      setIsDraggingPhoto(true);
-    }
-  };
-
-  const handlePhotoDragLeave = () => {
-    setIsDraggingPhoto(false);
-  };
-
-  const handlePhotoDrop = (event: DragEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    setIsDraggingPhoto(false);
-
-    if (busy) {
-      return;
-    }
-
-    const [file] = Array.from(event.dataTransfer.files ?? []);
-    if (file) {
-      applyPhotoFile(file);
-    }
-  };
-
-  const removeSelectedPhoto = () => {
-    setPhotoFile(null);
-    clearError('photo');
-    if (photoInputRef.current) {
-      photoInputRef.current.value = '';
-    }
   };
 
   const toggleTrade = (code: string) => {
@@ -733,6 +567,7 @@ export function OnboardingWizard({
 
       <div className="space-y-5">
         <Input
+          tone={isProfessional ? 'blue' : 'green'}
           id="onboarding-full-name"
           label="Nombre y apellido"
           value={fullName}
@@ -746,6 +581,7 @@ export function OnboardingWizard({
           required
         />
         <Input
+          tone={isProfessional ? 'blue' : 'green'}
           id="onboarding-phone"
           label="Teléfono de contacto"
           value={phone}
@@ -760,6 +596,7 @@ export function OnboardingWizard({
         />
         {isProfessional && (
           <Input
+          tone={isProfessional ? 'blue' : 'green'}
             id="onboarding-visit-cost"
             label="Costo de visita"
             type="number"
@@ -962,7 +799,7 @@ export function OnboardingWizard({
                   <span
                     aria-hidden="true"
                     className={`flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md border ${
-                      isSelected ? `${theme.border} ${theme.bg} text-white` : 'border-slate-300 bg-white'
+                      isSelected ? `${theme.border} ${theme.bg} text-white` : 'border-brand-line bg-white'
                     }`}
                   >
                     {isSelected && <Check size={13} strokeWidth={3} />}
@@ -1120,7 +957,7 @@ export function OnboardingWizard({
         role="dialog"
         aria-modal="true"
         aria-labelledby="onboarding-step-title"
-        className={`relative z-10 flex max-h-[94vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-black/5 transition-all duration-200 ${
+        className={`relative z-10 flex max-h-[94vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-black/5 transition duration-200 ${
           isClosing ? 'translate-y-2 scale-[0.98] opacity-0' : 'translate-y-0 scale-100 opacity-100'
         }`}
       >
@@ -1132,12 +969,12 @@ export function OnboardingWizard({
               </span>
               <div>
                 <p className="font-heading text-base font-bold leading-none text-brand-ink">AlToque</p>
-                <p className="mt-1 text-[11px] font-medium text-brand-muted">Completá tu perfil</p>
+                <p className="mt-1 text-xs font-medium text-brand-muted">Completá tu perfil</p>
               </div>
             </div>
             <p className="text-right text-xs font-semibold text-brand-muted">
               Paso {step} de {totalSteps}
-              <span className="mt-0.5 block text-[11px] font-normal text-slate-400">{currentStepLabel}</span>
+              <span className="mt-0.5 block text-xs font-normal text-brand-muted">{currentStepLabel}</span>
             </p>
           </div>
 
@@ -1150,7 +987,7 @@ export function OnboardingWizard({
             className="mt-4 h-1.5 overflow-hidden rounded-full bg-brand-line"
           >
             <div
-              className={`h-full rounded-full ${theme.bg} transition-all duration-300`}
+              className={`h-full rounded-full ${theme.bg} transition-[width] duration-300`}
               style={{ width: `${(step / totalSteps) * 100}%` }}
             />
           </div>

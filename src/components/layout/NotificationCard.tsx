@@ -33,21 +33,21 @@ export function NotificationCard({ notification, onClick }: NotificationCardProp
   const renderIcon = () => {
     if (isUrgent) {
       return (
-        <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600">
+        <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-brand-red-tint text-brand-red">
           <AlertTriangle className="h-4 w-4" aria-hidden="true" />
         </div>
       );
     }
     if (isQuotationAccepted) {
       return (
-        <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-600">
+        <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-brand-blue-tint text-brand-blue">
           <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
         </div>
       );
     }
     if (isPayment) {
       return (
-        <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-700">
+        <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-brand-ice text-brand-ink">
           <CircleDollarSign className="h-4 w-4" aria-hidden="true" />
         </div>
       );
@@ -56,31 +56,31 @@ export function NotificationCard({ notification, onClick }: NotificationCardProp
     switch (category) {
       case 'MESSAGES':
         return (
-          <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-emerald-100 text-brand-green">
+          <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-brand-green-tint text-brand-green">
             <MessageCircle className="h-4 w-4" aria-hidden="true" />
           </div>
         );
       case 'QUOTES':
         return (
-          <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-emerald-100 text-brand-green">
+          <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-brand-green-tint text-brand-green">
             <FileText className="h-4 w-4" aria-hidden="true" />
           </div>
         );
       case 'REQUEST_STATUS':
         return (
-          <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-emerald-100 text-brand-green">
+          <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-brand-green-tint text-brand-green">
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
           </div>
         );
       case 'PAYMENTS':
         return (
-          <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-emerald-100 text-brand-green">
+          <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-brand-green-tint text-brand-green">
             <CreditCard className="h-4 w-4" aria-hidden="true" />
           </div>
         );
       default:
         return (
-          <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600">
+          <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-brand-ice text-brand-muted">
             <FileText className="h-4 w-4" aria-hidden="true" />
           </div>
         );
@@ -92,32 +92,32 @@ export function NotificationCard({ notification, onClick }: NotificationCardProp
       return 'bg-white';
     }
     if (isUrgent) {
-      return 'bg-red-50/75';
+      return 'bg-brand-red-tint/75';
     }
     if (isQuotationAccepted) {
-      return 'bg-blue-50/75';
+      return 'bg-brand-blue-tint/75';
     }
-    return 'bg-emerald-50/70';
+    return 'bg-brand-green-tint/70';
   };
 
   const getDotColor = () => {
     if (isUrgent) {
-      return 'bg-red-500';
+      return 'bg-brand-red';
     }
     if (isQuotationAccepted) {
-      return 'bg-blue-600';
+      return 'bg-brand-blue';
     }
     return 'bg-brand-green';
   };
 
   const getRequestTitleColor = () => {
     if (isUrgent) {
-      return 'text-blue-600';
+      return 'text-brand-blue';
     }
     if (isQuotationAccepted || isPayment) {
-      return 'text-blue-600';
+      return 'text-brand-blue';
     }
-    return 'text-emerald-800';
+    return 'text-brand-green-dark';
   };
 
   return (
@@ -125,29 +125,29 @@ export function NotificationCard({ notification, onClick }: NotificationCardProp
       type="button"
       data-testid={`notification-item-${notification.id}`}
       onClick={() => onClick(notification)}
-      className={`group relative flex w-full items-start gap-3 border-b border-slate-100 p-3.5 text-left transition last:border-b-0 hover:bg-slate-50 ${getBackgroundColor()}`}
+      className={`group relative flex w-full items-start gap-3 border-b border-brand-line p-3.5 text-left transition last:border-b-0 hover:bg-brand-ice ${getBackgroundColor()}`}
     >
       {renderIcon()}
 
       <div className="min-w-0 flex-1 pr-4">
         <div className="flex items-center gap-1.5 flex-wrap">
           {isUrgent && (
-            <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-rose-600">
+            <span className="rounded bg-rose-100 px-1.5 py-0.5 text-xs font-bold uppercase tracking-wide text-rose-600">
               Urgente
             </span>
           )}
-          <p className="text-xs font-bold leading-snug text-slate-800 line-clamp-2">
+          <p className="text-xs font-bold leading-snug text-brand-ink line-clamp-2">
             {notification.title}
           </p>
         </div>
 
         {notification.requestTitle && (
-          <p className={`mt-0.5 text-[11px] font-semibold ${getRequestTitleColor()}`}>
+          <p className={`mt-0.5 text-xs font-semibold ${getRequestTitleColor()}`}>
             Solicitud: {notification.requestTitle}
           </p>
         )}
 
-        <div className="mt-1 flex items-center gap-1.5 text-[10px] text-slate-400">
+        <div className="mt-1 flex items-center gap-1.5 text-xs text-brand-muted">
           <span>{formatRelativeTime(notification.createdAt)}</span>
           <span>·</span>
           <span>{getCategoryLabel()}</span>

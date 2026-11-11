@@ -50,7 +50,7 @@ export function SolicitudSummaryHeader({
         <span className="text-sm font-medium text-brand-muted">
           Solicitud #{solicitud.id} · {statusLabel}
         </span>
-        <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
+        <span className="rounded-full bg-brand-green-tint px-3 py-1 text-xs font-semibold text-brand-green-dark">
           {countLabel}
         </span>
       </div>
@@ -60,29 +60,29 @@ export function SolicitudSummaryHeader({
       </h1>
 
       {solicitud.description && (
-        <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+        <p className="mt-2 text-sm text-brand-muted leading-relaxed">
           {solicitud.description}
         </p>
       )}
 
-      <div className="mt-4 flex flex-wrap items-center gap-4 text-xs font-medium text-slate-500">
+      <div className="mt-4 flex flex-wrap items-center gap-4 text-xs font-medium text-brand-muted">
         {solicitud.tradeName && (
           <div className="inline-flex items-center gap-1.5">
-            <Wrench className="h-4 w-4 text-slate-400" aria-hidden="true" />
+            <Wrench className="h-4 w-4 text-brand-muted" aria-hidden="true" />
             <span>{solicitud.tradeName}</span>
           </div>
         )}
 
         {solicitud.serviceLocation && (
           <div className="inline-flex items-center gap-1.5">
-            <MapPin className="h-4 w-4 text-slate-400" aria-hidden="true" />
+            <MapPin className="h-4 w-4 text-brand-muted" aria-hidden="true" />
             <span>{solicitud.serviceLocation}</span>
           </div>
         )}
 
         {solicitud.availability && (
           <div className="inline-flex items-center gap-1.5">
-            <Calendar className="h-4 w-4 text-slate-400" aria-hidden="true" />
+            <Calendar className="h-4 w-4 text-brand-muted" aria-hidden="true" />
             <span>{solicitud.availability}</span>
           </div>
         )}

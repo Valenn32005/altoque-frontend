@@ -98,7 +98,7 @@ describe('NotificationsPage', () => {
 
       fireEvent.click(screen.getByText('Cuenta bancaria requerida'));
 
-      await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/mi-cuenta-bancaria'));
+      await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/mi-perfil/editar'));
     });
   });
 

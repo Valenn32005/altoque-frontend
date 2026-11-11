@@ -46,10 +46,10 @@ export function FavoriteCard({
   };
 
   return (
-    <article className="flex flex-col gap-4 px-5 py-4 transition hover:bg-slate-50/60 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+    <article className="flex flex-col gap-4 px-5 py-4 transition hover:bg-brand-ice/60 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
       <div className="flex min-w-0 items-center gap-4">
         {profileImageUrl ? (
-          <img
+          <img loading="lazy"
             src={toMediaSrc(profileImageUrl)}
             alt={`Foto de perfil de ${fullName}`}
             className="h-12 w-12 flex-shrink-0 rounded-full border border-brand-line object-cover"

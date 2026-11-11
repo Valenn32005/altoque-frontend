@@ -65,10 +65,10 @@ export function ReportUserButton({
         variant="outline"
         size={size}
         onClick={() => setIsOpen(true)}
-        className={`inline-flex items-center gap-1.5 text-gray-700 hover:text-red-600 hover:border-red-300 transition-colors ${className}`}
+        className={`inline-flex items-center gap-1.5 text-brand-ink hover:text-brand-red hover:border-brand-red/30 transition-colors ${className}`}
         aria-label={targetFullName ? `Reportar a ${targetFullName}` : 'Reportar usuario'}
       >
-        <Flag className="h-4 w-4 text-red-500" aria-hidden="true" />
+        <Flag className="h-4 w-4 text-brand-red" aria-hidden="true" />
         <span>Reportar usuario</span>
       </Button>
 

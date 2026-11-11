@@ -162,7 +162,7 @@ export function ProfessionalQuotationDetailModal({
                   <p className="text-sm font-semibold text-brand-green-dark">
                     Este servicio ya está activo
                   </p>
-                  <p className="mt-1 text-sm text-slate-600">
+                  <p className="mt-1 text-sm text-brand-muted">
                     La cotización fue aceptada y el trabajo está en curso.
                   </p>
                   <button

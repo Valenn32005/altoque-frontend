@@ -5,11 +5,15 @@
  */
 import type { BankAccountType } from './bankAccount';
 
-/** TRANSFERRED: transferida; PENDING_TRANSFER: sin transferir (falta vincular la cuenta). */
-export type SettlementStatus = 'TRANSFERRED' | 'PENDING_TRANSFER';
+/**
+ * TRANSFERRED: transferida; PENDING_TRANSFER: sin transferir (falta vincular la cuenta);
+ * PENDING: el cliente ya pagó el trabajo y todavía no hay liquidación (el pago sigue sin liberarse).
+ */
+export type SettlementStatus = 'TRANSFERRED' | 'PENDING_TRANSFER' | 'PENDING';
 
 export interface ProfessionalSettlementItem {
-  readonly id: number;
+  /** Id de la liquidación; `null` mientras el pago está `PENDING` (todavía no existe). */
+  readonly id: number | null;
   readonly paymentId: number;
   readonly serviceRequestId: number;
   readonly serviceRequestTitle: string;
@@ -24,6 +28,7 @@ export interface ProfessionalSettlementItem {
   readonly transferReference: string | null;
   /** null si la liquidación todavía no se transfirió. */
   readonly transferredAt: string | null;
+  /** Fecha de la liquidación o, si está `PENDING`, la del pago del cliente. */
   readonly createdAt: string;
 }
 
@@ -89,7 +94,7 @@ export function isProfessionalSettlementItem(value: unknown): value is Professio
   }
   const v = value as Record<string, unknown>;
   return (
-    isNumberValue(v.id) &&
+    (isNumberValue(v.id) || (v.status === 'PENDING' && v.id === null)) &&
     isNumberValue(v.paymentId) &&
     isNumberValue(v.serviceRequestId) &&
     typeof v.serviceRequestTitle === 'string' &&
@@ -97,7 +102,7 @@ export function isProfessionalSettlementItem(value: unknown): value is Professio
     isNumberValue(v.commissionRate) &&
     isNumberValue(v.commissionAmount) &&
     isNumberValue(v.netAmount) &&
-    (v.status === 'TRANSFERRED' || v.status === 'PENDING_TRANSFER') &&
+    (v.status === 'TRANSFERRED' || v.status === 'PENDING_TRANSFER' || v.status === 'PENDING') &&
     isNullableText(v.destinationAccountType) &&
     isNullableText(v.destinationAccountIdentifier) &&
     isNullableText(v.transferReference) &&

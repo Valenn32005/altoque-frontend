@@ -25,6 +25,8 @@ export interface ClientProfile {
   memberSince: string; // ISO 8601 date string
   averageRating: number;
   totalReviewsCount: number;
+  /** Distribución pública por estrellas, no incluye comentarios privados de comunidad. */
+  ratingDistribution?: { rating: number; count: number }[];
   totalRequestsCount: number;
   completedHiringsCount: number;
   reviews: ClientReview[];

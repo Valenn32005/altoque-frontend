@@ -17,6 +17,7 @@ import { SolicitudPhotoGallery } from '../components/solicitudes/SolicitudPhotoG
 import { SolicitudStatusBadge } from '../components/solicitudes/SolicitudStatusBadge';
 import { Button } from '../components/ui/Button';
 import { CancelQuotationDialog } from '../components/quotations/CancelQuotationDialog';
+import { ClientReputationBlock } from '../components/ratings/ClientReputationBlock';
 import { quotationService } from '../services/quotationService';
 import { PROFESSIONAL_QUOTATIONS_PATH } from '../constants/routes';
 import { ACTIVE_WORK_PATH } from '../utils/quotationWorkState';
@@ -502,6 +503,10 @@ export function ProfessionalSolicitudDetailPage() {
               )
             )}
           </header>
+
+          {Boolean(solicitud.clientId) && (
+            <ClientReputationBlock clientId={solicitud.clientId ?? null} />
+          )}
 
           <section
             aria-labelledby="solicitud-descripcion"

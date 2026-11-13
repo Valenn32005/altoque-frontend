@@ -194,6 +194,7 @@ export function ClientProfileCard({
       <ClientRatingSummary
         averageRating={profile.averageRating}
         totalReviewsCount={profile.totalReviewsCount}
+        ratingDistribution={profile.ratingDistribution}
       />
 
       {/* Métricas de Historial y Actividad */}

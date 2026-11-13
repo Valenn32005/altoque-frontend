@@ -24,6 +24,7 @@ export interface RatingModalProps {
   readonly apiError?: string | null;
   /** Texto alternativo del botón principal (ej. "Publicar comentario"). */
   readonly submitLabel?: string;
+  readonly cancelLabel?: string;
   readonly onCancel: () => void;
   readonly onSubmit: (payload: SubmitRatingPayload) => void;
 }
@@ -38,6 +39,7 @@ export function RatingModal({
   isSubmitting,
   apiError,
   submitLabel = 'Publicar calificación',
+  cancelLabel = 'Cancelar',
   onCancel,
   onSubmit,
 }: RatingModalProps) {
@@ -222,7 +224,7 @@ export function RatingModal({
               onClick={onCancel}
               className="min-h-[44px]"
             >
-              Cancelar
+              {cancelLabel}
             </Button>
             <Button
               type="submit"

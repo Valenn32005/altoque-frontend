@@ -87,7 +87,7 @@ export function ClientReputationBlock({ clientId }: ClientReputationBlockProps) 
             onClick={reload}
             className="mt-1 text-sm font-semibold text-brand-blue hover:underline"
           >
-            Reintentar
+            Reintentar reputación del cliente
           </button>
         </div>
       )}

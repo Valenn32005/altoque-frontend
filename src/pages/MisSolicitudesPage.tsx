@@ -3,22 +3,30 @@
  * estado, edición (bloqueada fuera de estados activos) y baja con motivo
  * predefinido.
  */
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { Button } from '../components/ui/Button';
 import { Alert } from '../components/ui/Alert';
 import { SolicitudStatusBadge } from '../components/solicitudes/SolicitudStatusBadge';
 import { CancelSolicitudDialog } from '../components/solicitudes/CancelSolicitudDialog';
+import { RatingModal } from '../components/ratings/RatingModal';
 import { useMisSolicitudes } from '../hooks/useMisSolicitudes';
 import { useCancelSolicitud } from '../hooks/useCancelSolicitud';
+import { useSubmitRating } from '../hooks/useSubmitRating';
+import { ratingService } from '../services/ratingService';
+import { emitRealtimeToast } from '../services/realtimeEvents';
 import { clientQuotationListPath } from '../constants/routes';
 import {
   isEditableStatus,
   isCancelableStatus,
+  isReviewableStatus,
   nonCancelableReason,
   nonEditableReason,
+  ratingAvailabilityHint,
 } from '../utils/solicitudStatus';
+import type { SubmitRatingPayload } from '../types/rating';
+import { toRatingUiError } from '../types/rating';
 import { CANCEL_REASON_OPTIONS, type ServiceRequest, type ServiceRequestCancelReason } from '../types/solicitud';
 import { PageContainer } from '../components/ui/PageContainer';
 
@@ -45,6 +53,87 @@ export function MisSolicitudesPage() {
     cancelled,
   } = useCancelSolicitud();
   const [targetToCancel, setTargetToCancel] = useState<ServiceRequest | null>(null);
+
+  // --- Calificación del profesional (US 6) ---
+  const {
+    submit: submitRating,
+    status: ratingSubmitStatus,
+    error: ratingSubmitError,
+    reset: resetRatingSubmit,
+  } = useSubmitRating();
+  const [ratingModalData, setRatingModalData] = useState<{
+    request: ServiceRequest;
+    professionalName: string;
+  } | null>(null);
+  const [ratingStatusLoading, setRatingStatusLoading] = useState(false);
+  /** IDs cuya reseña ya existe (backend o recién publicada): deshabilita el botón. */
+  const [ratedRequestIds, setRatedRequestIds] = useState<ReadonlySet<number>>(new Set());
+  /** Aviso inline por solicitud (ya calificado / error consultando el estado). */
+  const [ratingNotice, setRatingNotice] = useState<{
+    id: number;
+    variant: 'success' | 'error';
+    title: string;
+    message: string;
+  } | null>(null);
+
+  const openRatingDialog = useCallback(async (request: ServiceRequest) => {
+    setRatingNotice(null);
+    setRatingStatusLoading(true);
+    try {
+      const reviewStatus = await ratingService.getServiceReviewStatus(request.id);
+      if (reviewStatus.alreadyRated) {
+        setRatedRequestIds((current) => new Set(current).add(request.id));
+        setRatingNotice({
+          id: request.id,
+          variant: 'success',
+          title: 'Ya calificaste este servicio',
+          message: 'Tu calificación ya está publicada en el perfil del profesional.',
+        });
+        return;
+      }
+      setRatingModalData({
+        request,
+        professionalName: reviewStatus.professionalName ?? 'el profesional',
+      });
+    } catch (cause: unknown) {
+      setRatingNotice({
+        id: request.id,
+        variant: 'error',
+        title: 'No pudimos abrir la calificación',
+        message: toRatingUiError(cause).message,
+      });
+    } finally {
+      setRatingStatusLoading(false);
+    }
+  }, []);
+
+  const closeRatingDialog = useCallback(() => {
+    setRatingModalData(null);
+    resetRatingSubmit();
+  }, [resetRatingSubmit]);
+
+  const handleRatingSubmit = useCallback(
+    (payload: SubmitRatingPayload) => {
+      if (ratingModalData === null) {
+        return;
+      }
+      const { request } = ratingModalData;
+      void submitRating('service', request.id, payload).then((result) => {
+        if (result === null) {
+          return;
+        }
+        setRatedRequestIds((current) => new Set(current).add(request.id));
+        setRatingModalData(null);
+        resetRatingSubmit();
+        emitRealtimeToast({
+          title: 'Calificación publicada',
+          message: `Gracias por calificar a ${ratingModalData.professionalName}.`,
+          conversationId: null,
+        });
+      });
+    },
+    [ratingModalData, resetRatingSubmit, submitRating],
+  );
 
   const openCancelDialog = (request: ServiceRequest) => {
     setTargetToCancel(request);
@@ -168,6 +257,13 @@ export function MisSolicitudesPage() {
                           </Alert>
                         </div>
                       )}
+                      {ratingNotice?.id === request.id && (
+                        <div className="mt-3" data-testid={`rating-notice-${request.id}`}>
+                          <Alert variant={ratingNotice.variant} title={ratingNotice.title}>
+                            {ratingNotice.message}
+                          </Alert>
+                        </div>
+                      )}
                       {!editable && (
                         <p className="mt-2 text-xs font-medium text-brand-muted" data-testid="not-editable-hint">
                           {nonEditableReason(request.status)}
@@ -220,7 +316,38 @@ export function MisSolicitudesPage() {
                       >
                         Cancelar
                       </Button>
+                      <Button
+                        variant="brand"
+                        className="col-span-2"
+                        disabled={
+                          !isReviewableStatus(request.status) ||
+                          ratedRequestIds.has(request.id) ||
+                          (ratingStatusLoading && ratingNotice === null)
+                        }
+                        isLoading={ratingStatusLoading && ratingNotice?.id === request.id}
+                        title={
+                          ratedRequestIds.has(request.id)
+                            ? 'Ya calificaste este servicio.'
+                            : isReviewableStatus(request.status)
+                              ? `Calificar al profesional por ${request.title}`
+                              : ratingAvailabilityHint(request.status)
+                        }
+                        aria-label={`Calificar profesional por ${request.title}`}
+                        data-testid={`rate-professional-${request.id}`}
+                        onClick={() => {
+                          if (!ratedRequestIds.has(request.id)) {
+                            void openRatingDialog(request);
+                          }
+                        }}
+                      >
+                        {ratedRequestIds.has(request.id) ? 'Calificado' : 'Calificar'}
+                      </Button>
                     </div>
+                    {!isReviewableStatus(request.status) && (
+                      <p className="mt-2 text-xs text-brand-muted" data-testid={`rating-hint-${request.id}`}>
+                        {ratingAvailabilityHint(request.status)}
+                      </p>
+                    )}
                   </div>
                 </li>
               );
@@ -235,6 +362,18 @@ export function MisSolicitudesPage() {
             apiError={cancelError?.message}
             onCancel={closeCancelDialog}
             onConfirm={confirmCancel}
+          />
+        )}
+
+        {ratingModalData !== null && (
+          <RatingModal
+            title="Calificar profesional"
+            contextText={`Vas a calificar a ${ratingModalData.professionalName} por el servicio ${ratingModalData.request.title}.`}
+            visibilityNotice="Tu calificación y reseña van a ser públicas en el perfil del profesional."
+            isSubmitting={ratingSubmitStatus === 'submitting'}
+            apiError={ratingSubmitError?.message ?? null}
+            onCancel={closeRatingDialog}
+            onSubmit={handleRatingSubmit}
           />
         )}
         </PageContainer>

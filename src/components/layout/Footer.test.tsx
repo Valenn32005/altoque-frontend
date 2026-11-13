@@ -1,9 +1,16 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { Footer } from './Footer';
 import { TERMS_AND_CONDITIONS_PATH } from '../../constants/routes';
+import { useAuth } from '../../hooks/useAuth';
+
+vi.mock('../../hooks/useAuth', () => ({ useAuth: vi.fn() }));
+
+function mockAuth(isAuthenticated: boolean) {
+  vi.mocked(useAuth).mockReturnValue({ isAuthenticated } as unknown as ReturnType<typeof useAuth>);
+}
 
 function renderFooter() {
   return render(
@@ -17,6 +24,8 @@ function renderFooter() {
 }
 
 describe('Footer', () => {
+  beforeEach(() => mockAuth(false));
+
   it('se renderiza en el flujo del layout sin superponerse al contenido', () => {
     renderFooter();
 
@@ -48,5 +57,16 @@ describe('Footer', () => {
     expect(
       screen.getByText('AlToque · Del boca a boca a encontrar, al toque, quién te lo resuelve.'),
     ).toBeInTheDocument();
+  });
+
+  it('muestra el botón Reportar un bug junto a Términos solo con sesión iniciada y abre el modal', async () => {
+    const user = userEvent.setup();
+    renderFooter();
+    expect(screen.queryByRole('button', { name: 'Reportar un bug' })).not.toBeInTheDocument();
+
+    mockAuth(true);
+    renderFooter();
+    await user.click(screen.getByRole('button', { name: 'Reportar un bug' }));
+    expect(screen.getByRole('dialog', { name: 'Reportar un bug' })).toBeInTheDocument();
   });
 });

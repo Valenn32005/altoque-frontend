@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ADMIN_REPORTS_PATH } from '../../constants/routes';
 import { Link, useParams } from 'react-router-dom';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { adminService } from '../../services/adminService';
@@ -16,7 +17,7 @@ export function AdminUserReportsPage() {
     return () => { active = false; };
   }, [userId]);
   return <AdminLayout><main className="space-y-5">
-    <Link to="/admin" className="text-sm font-semibold text-brand-green">← Volver a reportes</Link>
+    <Link to={ADMIN_REPORTS_PATH} className="text-sm font-semibold text-brand-green">← Volver a reportes</Link>
     <h1 className="font-heading text-2xl font-bold text-brand-ink">Reportes vigentes de {reports[0]?.reportedUser.fullName ?? 'la persona'}</h1>
     {error && <p role="alert" className="text-red-700">{error}</p>}
     {!error && reports.length === 0 && <p>No hay reportes vigentes para esta persona.</p>}

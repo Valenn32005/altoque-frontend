@@ -19,6 +19,9 @@ describe('AdminSummaryCards', () => {
       totalClients: 1250,
       totalProfessionals: 340,
       pendingReports: 0,
+      publishedRequests: 30,
+      completedJobs: 12,
+      transactedVolume: 150000,
     };
 
     render(<AdminSummaryCards summary={summary} isLoading={false} error={null} />);
@@ -39,6 +42,9 @@ describe('AdminSummaryCards', () => {
       totalClients: 100,
       totalProfessionals: 50,
       pendingReports: 7,
+      publishedRequests: 30,
+      completedJobs: 12,
+      transactedVolume: 150000,
     };
 
     render(<AdminSummaryCards summary={summary} isLoading={false} error={null} />);

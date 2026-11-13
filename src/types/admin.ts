@@ -11,6 +11,33 @@ export interface AdminDashboardSummary {
   totalClients: number;
   totalProfessionals: number;
   pendingReports: number;
+  publishedRequests: number;
+  completedJobs: number;
+  /** Volumen bruto transaccionado (ARS), excluye pagos reembolsados. */
+  transactedVolume: number;
+}
+
+/** Estados de resolución de un bug reportado. */
+export type BugReportStatus = 'PENDIENTE' | 'EN_REVISION' | 'RESUELTO';
+
+/** Bug reportado por un usuario (`GET /api/v1/admin/bug-reports`). */
+export interface BugReport {
+  id: number;
+  description: string;
+  status: BugReportStatus;
+  createdAt: string;
+  hasScreenshot: boolean;
+  reporterId: number;
+  reporterName: string;
+  reporterEmail: string;
+}
+
+export interface BugReportsPageResponse {
+  content: BugReport[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
 }
 
 /** Información de usuario en el listado de reportes. */

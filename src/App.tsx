@@ -18,6 +18,8 @@ import { ProtectedRoute } from './components/routing/ProtectedRoute';
 import { useAuth } from './hooks/useAuth';
 import {
   ADMIN_SETTINGS_PATH,
+  ADMIN_REPORTS_PATH,
+  ADMIN_BUGS_PATH,
   CHAT_PATH,
   CLIENT_PAYMENTS_PATH,
   NOTIFICATIONS_PATH,
@@ -71,6 +73,16 @@ const ClientCheckoutPage = lazy(() =>
 const AdminDashboardPage = lazy(() =>
   import('./pages/admin/AdminDashboardPage').then((module) => ({
     default: module.AdminDashboardPage,
+  }))
+);
+const AdminReportsPage = lazy(() =>
+  import('./pages/admin/AdminReportsPage').then((module) => ({
+    default: module.AdminReportsPage,
+  }))
+);
+const AdminBugReportsPage = lazy(() =>
+  import('./pages/admin/AdminBugReportsPage').then((module) => ({
+    default: module.AdminBugReportsPage,
   }))
 );
 const AdminSettingsPage = lazy(() =>
@@ -390,6 +402,22 @@ export function AppRoutes() {
           element={
             <ProtectedRoute allowedRoles={['ADMIN']}>
               <AdminDashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ADMIN_REPORTS_PATH}
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN']}>
+              <AdminReportsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ADMIN_BUGS_PATH}
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN']}>
+              <AdminBugReportsPage />
             </ProtectedRoute>
           }
         />

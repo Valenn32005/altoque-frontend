@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useAdminSummary } from './useAdminSummary';
+import { useAdminSummary, ADMIN_SUMMARY_POLL_INTERVAL_MS } from './useAdminSummary';
 import { adminService, AdminApiError } from '../services/adminService';
 import { useAuth } from './useAuth';
 
@@ -58,6 +58,9 @@ describe('useAdminSummary', () => {
       totalClients: 42,
       totalProfessionals: 18,
       pendingReports: 3,
+      publishedRequests: 30,
+      completedJobs: 12,
+      transactedVolume: 150000,
     };
     vi.mocked(adminService.getSummary).mockResolvedValueOnce(mockSummary);
 
@@ -103,6 +106,36 @@ describe('useAdminSummary', () => {
     expect(result.current.error).toBe('No tenés permisos de administrador.');
   });
 
+  it('refresca las métricas automáticamente cada 30s sin mostrar el spinner', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const base = {
+        totalClients: 1,
+        totalProfessionals: 1,
+        pendingReports: 0,
+        publishedRequests: 1,
+        completedJobs: 1,
+        transactedVolume: 10,
+      };
+      vi.mocked(adminService.getSummary)
+        .mockResolvedValueOnce(base)
+        .mockResolvedValueOnce({ ...base, totalClients: 2 });
+
+      const { result } = renderHook(() => useAdminSummary());
+      await waitFor(() => expect(result.current.summary?.totalClients).toBe(1));
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(ADMIN_SUMMARY_POLL_INTERVAL_MS);
+      });
+
+      expect(adminService.getSummary).toHaveBeenCalledTimes(2);
+      expect(result.current.summary?.totalClients).toBe(2);
+      expect(result.current.isLoading).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('permite reintentar tras un error', async () => {
     vi.mocked(adminService.getSummary)
       .mockRejectedValueOnce(new Error('Fallo de red'))
@@ -110,6 +143,9 @@ describe('useAdminSummary', () => {
         totalClients: 10,
         totalProfessionals: 5,
         pendingReports: 0,
+        publishedRequests: 30,
+        completedJobs: 12,
+        transactedVolume: 150000,
       });
 
     const { result } = renderHook(() => useAdminSummary());
@@ -141,7 +177,7 @@ describe('useAdminSummary', () => {
     unmount();
 
     await act(async () => {
-      resolvePromise!({ totalClients: 1, totalProfessionals: 1, pendingReports: 0 });
+      resolvePromise!({ totalClients: 1, totalProfessionals: 1, pendingReports: 0, publishedRequests: 30, completedJobs: 12, transactedVolume: 150000 });
     });
 
     // Sin warning de React sobre setState en componente desmontado

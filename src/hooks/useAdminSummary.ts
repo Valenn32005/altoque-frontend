@@ -4,6 +4,9 @@ import type { AdminDashboardSummary } from '../types/admin';
 import { useAuth } from './useAuth';
 import { getAdminErrorMessage } from '../constants/reports';
 
+/** Intervalo de refresco automático de las métricas ("tiempo real"). */
+export const ADMIN_SUMMARY_POLL_INTERVAL_MS = 30_000;
+
 export interface UseAdminSummaryResult {
   summary: AdminDashboardSummary | null;
   isLoading: boolean;
@@ -19,9 +22,11 @@ export function useAdminSummary(): UseAdminSummaryResult {
 
   const isMountedRef = useRef<boolean>(true);
 
-  const fetchSummary = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
+  const fetchSummary = useCallback(async (silent = false) => {
+    if (!silent) {
+      setIsLoading(true);
+      setError(null);
+    }
 
     try {
       const data = await adminService.getSummary();
@@ -29,6 +34,7 @@ export function useAdminSummary(): UseAdminSummaryResult {
         return;
       }
       setSummary(data);
+      setError(null);
     } catch (err: unknown) {
       if (!isMountedRef.current) {
         return;
@@ -38,9 +44,12 @@ export function useAdminSummary(): UseAdminSummaryResult {
       if (errorInfo.isUnauthorized) {
         logout();
       }
-      setError(errorInfo.message);
+      // En refrescos silenciosos se conservan los últimos datos y no se muestra error.
+      if (!silent) {
+        setError(errorInfo.message);
+      }
     } finally {
-      if (isMountedRef.current) {
+      if (isMountedRef.current && !silent) {
         setIsLoading(false);
       }
     }
@@ -49,9 +58,13 @@ export function useAdminSummary(): UseAdminSummaryResult {
   useEffect(() => {
     isMountedRef.current = true;
     void fetchSummary();
+    const intervalId = setInterval(() => {
+      void fetchSummary(true);
+    }, ADMIN_SUMMARY_POLL_INTERVAL_MS);
 
     return () => {
       isMountedRef.current = false;
+      clearInterval(intervalId);
     };
   }, [fetchSummary]);
 
@@ -59,6 +72,8 @@ export function useAdminSummary(): UseAdminSummaryResult {
     summary,
     isLoading,
     error,
-    retry: fetchSummary,
+    retry: () => {
+      void fetchSummary();
+    },
   };
 }

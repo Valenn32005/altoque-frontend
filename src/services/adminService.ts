@@ -16,6 +16,9 @@ import type {
   UpdateReportStatusRequest,
   UpdateReportStatusResponse,
   AdminReportedUserReport,
+  BugReport,
+  BugReportStatus,
+  BugReportsPageResponse,
 } from '../types/admin';
 import type { ReportStatus } from '../types/reports';
 
@@ -149,7 +152,16 @@ export interface GetReportsParams {
   size?: number;
 }
 
+export interface GetBugReportsParams {
+  status?: BugReportStatus;
+  page?: number;
+  size?: number;
+}
+
 export interface AdminServiceContract {
+  getBugReports(params?: GetBugReportsParams): Promise<BugReportsPageResponse>;
+  updateBugReportStatus(id: number, status: BugReportStatus): Promise<BugReport>;
+  getBugScreenshotBlob(id: number): Promise<Blob>;
   getSummary(): Promise<AdminDashboardSummary>;
   getReports(params?: GetReportsParams): Promise<AdminReportsPageResponse>;
   getActiveUserReports(userId: number): Promise<AdminReportedUserReport[]>;
@@ -161,6 +173,40 @@ export interface AdminServiceContract {
 }
 
 export const adminService: AdminServiceContract = {
+  async getBugReports(params?: GetBugReportsParams): Promise<BugReportsPageResponse> {
+    try {
+      const response = await apiClient.get<BugReportsPageResponse>('/api/v1/admin/bug-reports', {
+        params: { status: params?.status, page: params?.page, size: params?.size },
+      });
+      return response.data;
+    } catch (error: unknown) {
+      throw mapAdminError(error);
+    }
+  },
+
+  async updateBugReportStatus(id: number, status: BugReportStatus): Promise<BugReport> {
+    try {
+      const response = await apiClient.patch<BugReport>(`/api/v1/admin/bug-reports/${id}/status`, {
+        status,
+      });
+      return response.data;
+    } catch (error: unknown) {
+      throw mapAdminError(error);
+    }
+  },
+
+  async getBugScreenshotBlob(id: number): Promise<Blob> {
+    try {
+      const response = await apiClient.get<Blob>(`/api/v1/admin/bug-reports/${id}/screenshot`, {
+        responseType: 'blob',
+        timeout: 60000,
+      });
+      return response.data;
+    } catch (error: unknown) {
+      throw mapAdminError(error);
+    }
+  },
+
   async getActiveUserReports(userId: number): Promise<AdminReportedUserReport[]> {
     try {
       const response = await apiClient.get<AdminReportedUserReport[]>(`/api/v1/admin/reports/users/${userId}`);

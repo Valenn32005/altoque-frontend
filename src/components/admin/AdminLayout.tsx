@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
-import { LogOut, ShieldAlert, LayoutDashboard, Settings } from 'lucide-react';
-import { ADMIN_SETTINGS_PATH } from '../../constants/routes';
+import { LogOut, ShieldAlert, LayoutDashboard, Settings, Flag, Bug } from 'lucide-react';
+import { ADMIN_BUGS_PATH, ADMIN_REPORTS_PATH, ADMIN_SETTINGS_PATH } from '../../constants/routes';
 
 export interface AdminLayoutProps {
   children: ReactNode;
@@ -12,8 +12,9 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   const { user, logout } = useAuth();
   const location = useLocation();
 
-  const isPanelActive =
-    location.pathname === '/admin' || location.pathname.startsWith('/admin/reportes');
+  const isPanelActive = location.pathname === '/admin';
+  const isReportsActive = location.pathname.startsWith(ADMIN_REPORTS_PATH);
+  const isBugsActive = location.pathname === ADMIN_BUGS_PATH;
   const isSettingsActive = location.pathname === ADMIN_SETTINGS_PATH;
 
   return (
@@ -57,6 +58,30 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                 >
                   <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
                   <span>Panel</span>
+                </Link>
+                <Link
+                  to={ADMIN_REPORTS_PATH}
+                  aria-current={isReportsActive ? 'page' : undefined}
+                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                    isReportsActive
+                      ? 'bg-brand-night text-white border border-brand-night shadow-sm'
+                      : 'text-slate-300 hover:bg-brand-night/60 hover:text-white'
+                  }`}
+                >
+                  <Flag className="h-4 w-4" aria-hidden="true" />
+                  <span>Reportes</span>
+                </Link>
+                <Link
+                  to={ADMIN_BUGS_PATH}
+                  aria-current={isBugsActive ? 'page' : undefined}
+                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                    isBugsActive
+                      ? 'bg-brand-night text-white border border-brand-night shadow-sm'
+                      : 'text-slate-300 hover:bg-brand-night/60 hover:text-white'
+                  }`}
+                >
+                  <Bug className="h-4 w-4" aria-hidden="true" />
+                  <span>Bugs</span>
                 </Link>
                 <Link
                   to={ADMIN_SETTINGS_PATH}

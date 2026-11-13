@@ -50,6 +50,9 @@ describe('adminService', () => {
         totalClients: 150,
         totalProfessionals: 85,
         pendingReports: 12,
+        publishedRequests: 30,
+        completedJobs: 12,
+        transactedVolume: 150000,
       };
 
       vi.mocked(apiClient.get).mockResolvedValueOnce({ data: mockSummary });

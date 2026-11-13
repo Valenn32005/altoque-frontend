@@ -1,4 +1,7 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../../hooks/useAuth';
+import { BugReportModal } from '../reports/BugReportModal';
 import { TERMS_AND_CONDITIONS_PATH } from '../../constants/routes';
 import { PageContainer } from '../ui/PageContainer';
 
@@ -12,6 +15,8 @@ interface FooterProps {
 
 export function Footer({ variant = 'page' }: FooterProps) {
   const isFloating = variant === 'floating';
+  const { isAuthenticated } = useAuth();
+  const [isBugModalOpen, setIsBugModalOpen] = useState(false);
 
   return (
     <footer
@@ -28,13 +33,27 @@ export function Footer({ variant = 'page' }: FooterProps) {
         <p>
           AlToque · Del boca a boca a encontrar, al toque, quién te lo resuelve.
         </p>
-        <Link
-          to={TERMS_AND_CONDITIONS_PATH}
-          className="font-medium text-brand-blue transition-colors hover:text-brand-blue-dark hover:underline"
-        >
-          Términos y Condiciones
-        </Link>
+        <div className="flex items-center gap-4">
+          {isAuthenticated && (
+            <button
+              type="button"
+              onClick={() => setIsBugModalOpen(true)}
+              className="font-medium text-brand-blue transition-colors hover:text-brand-blue-dark hover:underline"
+            >
+              Reportar un bug
+            </button>
+          )}
+          <Link
+            to={TERMS_AND_CONDITIONS_PATH}
+            className="font-medium text-brand-blue transition-colors hover:text-brand-blue-dark hover:underline"
+          >
+            Términos y Condiciones
+          </Link>
+        </div>
       </PageContainer>
+      {isAuthenticated && (
+        <BugReportModal isOpen={isBugModalOpen} onClose={() => setIsBugModalOpen(false)} />
+      )}
     </footer>
   );
 }

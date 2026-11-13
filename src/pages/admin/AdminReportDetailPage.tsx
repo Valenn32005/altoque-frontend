@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ADMIN_REPORTS_PATH } from '../../constants/routes';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -93,7 +94,7 @@ export function AdminReportDetailPage() {
       <AdminLayout>
         <div className="space-y-6">
           <Link
-            to="/admin"
+            to={ADMIN_REPORTS_PATH}
             className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-brand-muted hover:text-brand-ink transition-colors"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -125,7 +126,7 @@ export function AdminReportDetailPage() {
                 Reintentar
               </Button>
               <Link
-                to="/admin"
+                to={ADMIN_REPORTS_PATH}
                 className="inline-flex items-center justify-center rounded-md border border-brand-line bg-white px-4 py-2 text-sm font-medium text-brand-ink shadow-sm hover:bg-brand-ice transition-colors"
               >
                 Volver al panel
@@ -148,7 +149,7 @@ export function AdminReportDetailPage() {
         {/* Navegación y encabezado */}
         <div>
           <Link
-            to="/admin"
+            to={ADMIN_REPORTS_PATH}
             className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-brand-muted hover:text-brand-ink transition-colors"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />

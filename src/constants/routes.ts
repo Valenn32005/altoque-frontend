@@ -67,3 +67,9 @@ export const clientCheckoutPath = (requestId: number, quotationId: number): stri
 
 /** Panel de administración: configuración global de la plataforma (comisión). */
 export const ADMIN_SETTINGS_PATH = '/admin/configuracion';
+
+/** Panel de administración: listado de reportes de usuarios. */
+export const ADMIN_REPORTS_PATH = '/admin/reportes';
+
+/** Panel de administración: bugs reportados por usuarios. */
+export const ADMIN_BUGS_PATH = '/admin/bugs';

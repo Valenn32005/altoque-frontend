@@ -38,6 +38,9 @@ function createHookResult(
     status: 'success',
     quotations: quotes,
     rawQuotations: overrides.rawQuotations ?? quotes,
+    activeQuotationsCount:
+      overrides.activeQuotationsCount ??
+      (overrides.rawQuotations ?? quotes).filter((q) => q.status === 'SENT').length,
     serviceRequest: overrides.serviceRequest ?? null,
     error: null,
     reload: vi.fn(),

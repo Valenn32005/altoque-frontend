@@ -52,6 +52,7 @@ function createHookResult(
     status: 'success',
     quotations: quotes,
     rawQuotations: overrides.rawQuotations ?? quotes,
+    activeQuotationsCount: quotes.filter((q) => q.status === 'SENT').length,
     serviceRequest: {
       id: 1042,
       title: 'Instalación de aire acondicionado split',

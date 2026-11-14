@@ -440,6 +440,7 @@ describe('App', () => {
       status: 'loading',
       solicitud: null,
       acceptedQuotation: null,
+      activeQuotationsCount: 0,
       error: null,
       claimStatus: 'idle',
       claimError: null,

@@ -67,6 +67,7 @@ function createQuotationsResult(
     status: 'success',
     quotations: items,
     rawQuotations: overrides.rawQuotations ?? items,
+    activeQuotationsCount: items.filter((q) => q.status === 'SENT').length,
     serviceRequest: null,
     error: null,
     reload: vi.fn(),

@@ -1,15 +1,18 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { CheckCircle2 } from 'lucide-react';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { SolicitudAcceptedQuotationCard } from '../components/solicitudes/SolicitudAcceptedQuotationCard';
 import { SolicitudConfirmationPanel } from '../components/solicitudes/SolicitudConfirmationPanel';
 import { SolicitudPaymentCard } from '../components/solicitudes/SolicitudPaymentCard';
 import { InitiateClaimDialog } from '../components/solicitudes/InitiateClaimDialog';
+import { AssistantChatTrigger } from '../components/assistant/AssistantChatTrigger';
+import { AssistantChatWidget } from '../components/assistant/AssistantChatWidget';
 import { useClientSolicitudDetail } from '../hooks/useClientSolicitudDetail';
 import { useAuth } from '../hooks/useAuth';
 import { PageContainer } from '../components/ui/PageContainer';
 import { toMediaSrc } from '../utils/mediaUrl';
+import { clientCheckoutPath, clientQuotationDetailPath } from '../constants/routes';
 
 function getInitials(name: string): string {
   return name
@@ -23,13 +26,16 @@ function getInitials(name: string): string {
 export function ClientSolicitudDetailPage() {
   const { id } = useParams<{ id: string }>();
   const requestId = Number(id);
+  const navigate = useNavigate();
   const { user } = useAuth();
   const [isClaimModalOpen, setIsClaimModalOpen] = useState(false);
+  const [isAssistantOpen, setIsAssistantOpen] = useState(false);
 
   const {
     status,
     solicitud,
     acceptedQuotation,
+    activeQuotationsCount,
     error,
     claimStatus,
     claimError,
@@ -38,6 +44,12 @@ export function ClientSolicitudDetailPage() {
   } = useClientSolicitudDetail(requestId);
 
   const professionalName = acceptedQuotation?.professionalName ?? 'el profesional';
+
+  /** US-39: desde el asistente solo se acepta si la solicitud admite contratación. */
+  const canHireFromAssistant =
+    solicitud !== null &&
+    (solicitud.status === 'OPEN' || solicitud.status === 'IN_QUOTATION');
+  const canUseAssistant = canHireFromAssistant && activeQuotationsCount > 0;
 
   const handleOpenClaimModal = () => {
     setIsClaimModalOpen(true);
@@ -230,6 +242,34 @@ export function ClientSolicitudDetailPage() {
           onClose={handleCloseClaimModal}
           onSubmit={handleSubmitClaim}
         />
+
+        {/* Asistente de cotizaciones (US-39) */}
+        {requestId > 0 && (
+          <>
+            <AssistantChatTrigger
+              activeQuotationsCount={activeQuotationsCount}
+              isRequestOpen={canHireFromAssistant}
+              isOpen={isAssistantOpen}
+              onToggle={() => setIsAssistantOpen((prev) => !prev)}
+            />
+            {canUseAssistant && (
+              <AssistantChatWidget
+                requestId={requestId}
+                isOpen={isAssistantOpen}
+                onClose={() => setIsAssistantOpen(false)}
+                onSelectQuotation={(quotationId) =>
+                  navigate(clientQuotationDetailPath(requestId, quotationId))
+                }
+                onAcceptQuotation={
+                  canHireFromAssistant
+                    ? (quotationId) =>
+                        navigate(clientCheckoutPath(requestId, quotationId))
+                    : undefined
+                }
+              />
+            )}
+          </>
+        )}
       </PageContainer>
     </DashboardLayout>
   );

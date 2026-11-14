@@ -1,13 +1,16 @@
 /**
  * Modal de calificación y reseña (US 6, US 7 y US 25).
  *
- * Estrellas y reseña (≤ 500 caracteres, con contador) son opcionales de forma
- * independiente; no se puede enviar el formulario vacío. El envío lo ejecuta
- * el hook del padre: este componente solo comunica el error del backend, el
- * estado de carga y las acciones de cancelar/publicar.
+ * En el flujo de calificación automática (pendientes al cerrar el servicio) las
+ * estrellas son OBLIGATORIAS (1 a 5) y la reseña es opcional (máx. 500). El envío
+ * se habilita solo con estrellas elegidas; con `dismissible` falso no se puede
+ * cerrar el modal (sin cancelar, sin ESC, sin click afuera) y el foco queda
+ * atrapado dentro del diálogo. El envío lo ejecuta el hook del padre: este
+ * componente solo comunica el error del backend, el estado de carga y las
+ * acciones de publicar.
  */
 import { useEffect, useRef, useState } from 'react';
-import type { ChangeEvent, FormEvent } from 'react';
+import type { ChangeEvent, FormEvent, KeyboardEvent } from 'react';
 import { Button } from '../ui/Button';
 import { StarRatingInput } from './StarRatingInput';
 import type { SubmitRatingPayload } from '../../types/rating';
@@ -25,12 +28,13 @@ export interface RatingModalProps {
   /** Texto alternativo del botón principal (ej. "Publicar comentario"). */
   readonly submitLabel?: string;
   readonly cancelLabel?: string;
+  /** `false` para el modal obligatorio (pendiente al cerrar): sin cancelar ni ESC. */
+  readonly dismissible?: boolean;
   readonly onCancel: () => void;
   readonly onSubmit: (payload: SubmitRatingPayload) => void;
 }
 
-export const EMPTY_RATING_MESSAGE =
-  'No podés enviar una calificación vacía: elegí estrellas o escribí una reseña.';
+export const MANDATORY_RATING_MESSAGE = 'La calificación por estrellas es obligatoria.';
 
 export function RatingModal({
   title,
@@ -40,6 +44,7 @@ export function RatingModal({
   apiError,
   submitLabel = 'Publicar calificación',
   cancelLabel = 'Cancelar',
+  dismissible = true,
   onCancel,
   onSubmit,
 }: RatingModalProps) {
@@ -68,19 +73,38 @@ export function RatingModal({
     };
   }, []);
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') {
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
+    if (event.key === 'Escape') {
+      if (dismissible) {
         event.preventDefault();
         onCancel();
       }
-    };
+      return;
+    }
 
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [onCancel]);
+    if (event.key === 'Tab') {
+      const container = dialogCardRef.current;
+      if (container === null) {
+        return;
+      }
+      const focusables = container.querySelectorAll<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+      );
+      if (focusables.length === 0) {
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || active === container)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  };
 
   const handleCommentChange = (event: ChangeEvent<HTMLTextAreaElement>): void => {
     setComment(event.target.value);
@@ -98,13 +122,15 @@ export function RatingModal({
 
   const buildPayload = (): SubmitRatingPayload | null => {
     const trimmedComment = comment.trim();
-    if (rating === null && trimmedComment.length === 0) {
-      setEmptyError(EMPTY_RATING_MESSAGE);
+    if (rating === null) {
+      // Flujo obligatorio: las estrellas son obligatorias (1 a 5); la reseña
+      // sigue siendo opcional.
+      setEmptyError(MANDATORY_RATING_MESSAGE);
       return null;
     }
     setEmptyError(null);
     return {
-      ...(rating !== null ? { rating } : {}),
+      rating,
       ...(trimmedComment.length > 0 ? { comment: trimmedComment } : {}),
     };
   };
@@ -133,13 +159,17 @@ export function RatingModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+    <div
+      data-testid="rating-overlay"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+    >
       <div
         ref={dialogCardRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="rating-dialog-title"
         aria-describedby="rating-dialog-context"
+        onKeyDown={handleKeyDown}
         className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-card border border-brand-line bg-white p-6 shadow-lg"
       >
         <h2
@@ -218,18 +248,21 @@ export function RatingModal({
           </p>
 
           <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onCancel}
-              className="min-h-[44px]"
-            >
-              {cancelLabel}
-            </Button>
+            {dismissible && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onCancel}
+                className="min-h-[44px]"
+              >
+                {cancelLabel}
+              </Button>
+            )}
             <Button
               type="submit"
               variant="brand"
               isLoading={isSubmitting}
+              disabled={isSubmitting || rating === null}
               className="min-h-[44px]"
             >
               {isSubmitting ? 'Publicando...' : submitLabel}

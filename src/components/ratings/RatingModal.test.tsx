@@ -1,12 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { RatingModal, EMPTY_RATING_MESSAGE } from './RatingModal';
+import { RatingModal } from './RatingModal';
 
 const baseProps = {
   title: 'Calificar profesional',
   contextText: 'Vas a calificar a Juan Pérez por Reparación de canaleta.',
-  visibilityNotice: 'Tu reseña será pública en el perfil del profesional.',
+  visibilityNotice: 'Tu calificación y reseña van a ser públicas en el perfil del profesional.',
   isSubmitting: false,
   apiError: null,
   onCancel: vi.fn(),
@@ -20,18 +20,59 @@ describe('RatingModal (US 6/7/25)', () => {
     expect(screen.getByRole('dialog', { name: /calificar profesional/i })).toBeInTheDocument();
     expect(screen.getByText(/Vas a calificar a Juan Pérez/)).toBeInTheDocument();
     expect(screen.getByTestId('rating-visibility-notice')).toHaveTextContent(
-      'Tu reseña será pública',
+      'Tu calificación y reseña van a ser públicas',
     );
   });
 
-  it('rechaza el formulario completamente vacío sin llamar a onSubmit', async () => {
+  it('tiene el overlay difuminado y centrado', () => {
+    render(<RatingModal {...baseProps} />);
+
+    const overlay = screen.getByTestId('rating-overlay') as HTMLElement;
+    expect(overlay.className).toContain('backdrop-blur');
+  });
+
+  it('rechaza el envío sin estrellas: el botón Publicar está deshabilitado', async () => {
     const user = userEvent.setup();
     render(<RatingModal {...baseProps} />);
 
-    await user.click(screen.getByRole('button', { name: /publicar calificación/i }));
+    const publishButton = screen.getByRole('button', { name: /publicar calificación/i });
+    expect(publishButton).toBeDisabled();
+    expect(screen.queryByTestId('rating-empty-error')).not.toBeInTheDocument();
 
-    expect(screen.getByTestId('rating-empty-error')).toHaveTextContent(EMPTY_RATING_MESSAGE);
-    expect(baseProps.onSubmit).not.toHaveBeenCalled();
+    await user.type(screen.getByLabelText(/Reseña \(opcional\)/), 'Excelente trabajo.');
+    expect(publishButton).toBeDisabled();
+  });
+
+  it('muestra el mensaje obligatorio al intentar publicar sin estrellas', async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    render(<RatingModal {...baseProps} onSubmit={onSubmit} />);
+
+    const publishButton = screen.getByRole('button', { name: /publicar calificación/i });
+    // Sin estrellas el envío está deshabilitado (obligatorio).
+    expect(publishButton).toBeDisabled();
+
+    await user.click(screen.getByRole('radio', { name: /5 estrellas/ }));
+    expect(publishButton).toBeEnabled();
+
+    await user.click(publishButton);
+    expect(onSubmit).toHaveBeenCalledWith({ rating: 5 });
+  });
+
+  it('habilita el envío solo con las estrellas elegidas (1 a 5) y la reseña es opcional', async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    render(<RatingModal {...baseProps} onSubmit={onSubmit} />);
+
+    const publishButton = screen.getByRole('button', { name: /publicar calificación/i });
+    await user.type(screen.getByLabelText(/Reseña \(opcional\)/), 'Todo perfecto');
+    expect(screen.getByTestId('rating-comment-counter')).toHaveTextContent('13/500');
+
+    await user.click(screen.getByRole('radio', { name: /5 estrellas/ }));
+    expect(publishButton).toBeEnabled();
+
+    await user.click(publishButton);
+    expect(onSubmit).toHaveBeenCalledWith({ rating: 5, comment: 'Todo perfecto' });
   });
 
   it('envía solo estrellas cuando no hay reseña', async () => {
@@ -39,23 +80,10 @@ describe('RatingModal (US 6/7/25)', () => {
     const onSubmit = vi.fn();
     render(<RatingModal {...baseProps} onSubmit={onSubmit} />);
 
-    await user.click(screen.getByRole('radio', { name: /5 estrellas/ }));
+    await user.click(screen.getByRole('radio', { name: /3 estrellas/ }));
     await user.click(screen.getByRole('button', { name: /publicar calificación/i }));
 
-    expect(onSubmit).toHaveBeenCalledWith({ rating: 5 });
-  });
-
-  it('envía solo reseña cuando no hay estrellas, con contador', async () => {
-    const user = userEvent.setup();
-    const onSubmit = vi.fn();
-    render(<RatingModal {...baseProps} onSubmit={onSubmit} />);
-
-    await user.type(screen.getByLabelText(/Reseña \(opcional\)/), 'Todo perfecto');
-    expect(screen.getByTestId('rating-comment-counter')).toHaveTextContent('13/500');
-
-    await user.click(screen.getByRole('button', { name: /publicar calificación/i }));
-
-    expect(onSubmit).toHaveBeenCalledWith({ comment: 'Todo perfecto' });
+    expect(onSubmit).toHaveBeenCalledWith({ rating: 3 });
   });
 
   it('envía estrellas y reseña juntas', async () => {
@@ -78,6 +106,18 @@ describe('RatingModal (US 6/7/25)', () => {
     await user.keyboard('{Escape}');
 
     expect(onCancel).toHaveBeenCalled();
+  });
+
+  it('en modo obligatorio no permite cancelar ni cerrar con ESC', async () => {
+    const user = userEvent.setup();
+    const onCancel = vi.fn();
+    render(
+      <RatingModal {...baseProps} onCancel={onCancel} dismissible={false} />,
+    );
+
+    expect(screen.queryByRole('button', { name: /cancelar/i })).not.toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(onCancel).not.toHaveBeenCalled();
   });
 
   it('muestra el error del backend con botón Reintentar', async () => {

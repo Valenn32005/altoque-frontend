@@ -111,6 +111,39 @@ describe('solicitudServiceReal.create', () => {
     expect(result).toEqual(createdRequest);
   });
 
+  it('envía is_urgent=true solo en solicitudes urgentes y tipa notifiedProfessionalsCount', async () => {
+    mockedPost.mockResolvedValueOnce({
+      data: { ...createdRequest, isUrgent: true, notifiedProfessionalsCount: 3 },
+      status: 201,
+    });
+
+    const result = await solicitudServiceReal.create({
+      ...validInput,
+      isUrgent: true,
+      availability: 'Lo antes posible',
+      preferredDaysOfWeek: [],
+      preferredHours: undefined,
+      preferredTimeSlots: undefined,
+    });
+
+    const formData = mockedPost.mock.calls[0][1] as FormData;
+    expect(formData.get('is_urgent')).toBe('true');
+    expect(formData.get('availability')).toBe('Lo antes posible');
+    expect(formData.has('preferred_days_of_week')).toBe(false);
+    expect(formData.has('preferred_time_slot')).toBe(false);
+    expect(formData.has('preferred_hours')).toBe(false);
+    expect(result.notifiedProfessionalsCount).toBe(3);
+  });
+
+  it('no envía is_urgent en una solicitud convencional', async () => {
+    mockedPost.mockResolvedValueOnce({ data: createdRequest, status: 201 });
+
+    await solicitudServiceReal.create(validInput);
+
+    const formData = mockedPost.mock.calls[0][1] as FormData;
+    expect(formData.has('is_urgent')).toBe(false);
+  });
+
   it('omite preferred_hours cuando la franja va completa', async () => {
     mockedPost.mockResolvedValueOnce({ data: createdRequest, status: 201 });
 
@@ -203,6 +236,22 @@ describe('solicitudServiceReal.listMy / getMy / update (US 17)', () => {
 
     expect(mockedGet).toHaveBeenCalledWith(`${BASE_PATH}/5001`);
     expect(result).toEqual(createdRequest);
+  });
+
+  it('US 37 (FR-015): update no envía is_urgent y conserva la urgencia existente', async () => {
+    mockedPatch.mockResolvedValueOnce({ data: { ...createdRequest, isUrgent: true }, status: 200 });
+
+    await solicitudServiceReal.update(5001, {
+      title: 'Título editado',
+      description: 'Descripción editada',
+      tradeCode: null,
+      serviceLocation: 'Palermo, CABA',
+      availability: 'Lo antes posible',
+      photos: null,
+    });
+
+    const formData = mockedPatch.mock.calls[0][1] as FormData;
+    expect(formData.has('is_urgent')).toBe(false);
   });
 
   it('update con photos null conserva: no agrega el campo photos al multipart', async () => {

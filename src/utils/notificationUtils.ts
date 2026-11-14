@@ -32,6 +32,7 @@ export function getNotificationCategory(notification: AppNotification): Notifica
     case 'REQUEST_STATUS_CHANGED':
     case 'SERVICE_REQUEST_COMPLETED':
     case 'SERVICE_REQUEST_UPDATED':
+    case 'URGENT_REQUEST':
     case 'URGENT_REQUEST_ALERT':
       return 'REQUEST_STATUS';
     case 'PAYMENT_RELEASED':

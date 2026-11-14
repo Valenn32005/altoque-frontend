@@ -62,7 +62,9 @@ function toUiError(error: unknown): ProfessionalSolicitudUiError {
   };
 }
 
-export function useProfessionalSolicitudes(): UseProfessionalSolicitudesResult {
+export function useProfessionalSolicitudes(
+  initialFilters: ProfessionalRequestFilters = {},
+): UseProfessionalSolicitudesResult {
   const { logout } = useAuth();
 
   const [status, setStatus] = useState<ProfessionalSolicitudesStatus>('loading');
@@ -75,7 +77,7 @@ export function useProfessionalSolicitudes(): UseProfessionalSolicitudesResult {
   const [totalPages, setTotalPages] = useState(0);
   const [hasNext, setHasNext] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [filters, setFilters] = useState<ProfessionalRequestFilters>({});
+  const [filters, setFilters] = useState<ProfessionalRequestFilters>(initialFilters);
 
   const isMountedRef = useRef(false);
   const requestIdRef = useRef(0);

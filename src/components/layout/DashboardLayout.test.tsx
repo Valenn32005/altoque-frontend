@@ -222,6 +222,23 @@ describe('DashboardLayout — estado activo de solicitudes y logo (cliente)', ()
     });
   });
 
+  it('US 37: el Cliente accede a la solicitud urgente desde la barra lateral', () => {
+    renderLayout(<p>Contenido</p>, '/solicitudes/urgente');
+
+    const link = screen.getByRole('link', { name: 'Solicitud urgente' });
+    expect(link).toHaveAttribute('href', '/solicitudes/urgente');
+    expect(link).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Nueva solicitud' })).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('link', { name: 'Ver solicitudes' })).not.toHaveAttribute('aria-current');
+    expect(link.className).toContain('bg-brand-red');
+  });
+
+  it('el ítem urgente va en rojo también cuando no está activo', () => {
+    renderLayout(<p>Contenido</p>, '/dashboard');
+
+    expect(screen.getByRole('link', { name: 'Solicitud urgente' }).className).toContain('text-brand-red');
+  });
+
   it('marca solo "Nueva solicitud" como activa en /solicitudes/nueva', () => {
     renderLayout(<p>Contenido</p>, '/solicitudes/nueva');
 
@@ -282,6 +299,40 @@ describe('DashboardLayout — conmutación de rol dual en el menú del sidebar',
 
     expect(screen.getByRole('menuitem', { name: 'Cambiar a Profesional' })).toBeInTheDocument();
     expect(screen.queryByRole('menuitem', { name: 'Cambiar a Cliente' })).not.toBeInTheDocument();
+  });
+
+  it('el profesional tiene "Trabajos activos" en la barra lateral', () => {
+    mockAuthService.getStoredSession.mockReturnValue({
+      id: 202,
+      fullName: 'Mariano Profesional',
+      email: 'mariano@altoque.com',
+      role: 'PROFESSIONAL' as SessionRole,
+      token: 'jwt-token-professional',
+      profilePhotoUrl: null,
+      authenticatedAt: Date.now(),
+    });
+
+    renderLayout(<p>Contenido</p>, '/trabajos-activos');
+
+    const link = screen.getByRole('link', { name: 'Trabajos activos' });
+    expect(link).toHaveAttribute('href', '/trabajos-activos');
+    expect(link).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Solicitudes' })).not.toHaveAttribute('aria-current');
+  });
+
+  it('el Cliente también tiene "Trabajos activos" en la barra lateral', () => {
+    mockAuthService.getStoredSession.mockReturnValue({
+      id: 101,
+      fullName: 'Carlos Gómez',
+      email: 'carlos@altoque.com',
+      role: 'CLIENT' as SessionRole,
+      token: 'jwt-token-client',
+      profilePhotoUrl: null,
+      authenticatedAt: Date.now(),
+    });
+    renderLayout();
+
+    expect(screen.getByRole('link', { name: 'Trabajos activos' })).toHaveAttribute('href', '/trabajos-activos');
   });
 
   it('muestra "Cambiar a Cliente" cuando el usuario dual tiene rol activo PROFESSIONAL', async () => {
@@ -563,6 +614,16 @@ describe('DashboardLayout — barra lateral flotante', () => {
     localStorage.removeItem('al_toque_sidebar_expanded');
     localStorage.removeItem('al_toque_theme');
     document.documentElement.classList.remove('dark');
+  });
+
+  it('el logo de la barra lateral muestra el nombre (con su temblor) solo al desplegarla', async () => {
+    renderLayout();
+    const sidebar = screen.getByTestId('floating-sidebar');
+    expect(sidebar.querySelector('.alt-logo__word')).toBeNull();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Expandir barra lateral' }));
+
+    expect(sidebar.querySelector('.alt-logo__word')).toHaveTextContent('AlToque');
   });
 
   it('arranca colapsada y se expande y colapsa con el botón de la cabecera', async () => {

@@ -90,9 +90,9 @@ export function EditSolicitudPage() {
   if (status === 'error' || !solicitud) {
     return (
       <DashboardLayout>
-        <PageContainer variant="reading">
+        <PageContainer>
           <h1 className="font-heading text-2xl font-bold text-brand-ink">Editar solicitud</h1>
-          <div className="mt-6" role="alert">
+          <div className="mt-6 max-w-4xl" role="alert">
             <div className="rounded-mark border border-brand-red/30 bg-brand-red-tint px-4 py-3 text-sm font-medium text-brand-red">
               {error?.message ?? 'No pudimos cargar la solicitud.'}
             </div>
@@ -108,9 +108,9 @@ export function EditSolicitudPage() {
   if (!isEditableStatus(solicitud.status)) {
     return (
       <DashboardLayout>
-        <PageContainer variant="reading">
+        <PageContainer>
           <h1 className="font-heading text-2xl font-bold text-brand-ink">Editar solicitud</h1>
-          <div className="mt-4">
+          <div className="mt-4 max-w-4xl">
             <Alert variant="warning" title="La solicitud ya no puede editarse">
               {nonEditableReason(solicitud.status)}
             </Alert>
@@ -125,13 +125,14 @@ export function EditSolicitudPage() {
 
   return (
     <DashboardLayout>
-      <PageContainer variant="reading">
+      <PageContainer>
         <h1 className="font-heading text-2xl font-bold text-brand-ink">Editar solicitud</h1>
         <div className="mt-1 flex items-center gap-2">
           <SolicitudStatusBadge status={solicitud.status} />
           <span className="text-sm text-brand-muted">{solicitud.title}</span>
         </div>
 
+        <PageContainer variant="reading">
         {submitted && (
           <div className="mt-4" role="status">
             <Alert variant="success" title="Cambios guardados">
@@ -178,6 +179,7 @@ export function EditSolicitudPage() {
             Cancelar
           </Button>
         </div>
+        </PageContainer>
       </PageContainer>
     </DashboardLayout>
   );

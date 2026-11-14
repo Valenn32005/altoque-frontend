@@ -180,5 +180,58 @@ describe('SolicitudConfirmationPanel (US 12)', () => {
       expect(await screen.findByTestId('dispute-banner')).toHaveTextContent('En reclamo');
     });
   });
-});
 
+  describe('copiar código al portapapeles', () => {
+    const baseProps = {
+      status: 'HIRED' as const,
+      confirmationCode: '739124',
+      claimInitiated: false,
+      professionalName: 'Martín Sosa',
+      onOpenClaimModal: vi.fn(),
+    };
+
+    function renderPanel(props = baseProps) {
+      return render(
+        <MemoryRouter>
+          <SolicitudConfirmationPanel {...props} />
+        </MemoryRouter>,
+      );
+    }
+
+    it('copia el código y confirma con "Código copiado"', async () => {
+      const writeText = vi.fn().mockResolvedValue(undefined);
+      const user = userEvent.setup();
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+      renderPanel();
+
+      await user.click(screen.getByRole('button', { name: 'Copiar código' }));
+
+      expect(writeText).toHaveBeenCalledWith('739124');
+      expect(await screen.findByRole('button', { name: 'Código copiado' })).toBeInTheDocument();
+      expect(screen.getByRole('status')).toHaveTextContent('Ya lo podés pegar');
+    });
+
+    it('avisa cuando no se pudo copiar', async () => {
+      const user = userEvent.setup();
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: vi.fn().mockRejectedValue(new Error('denied')) },
+      });
+      document.execCommand = vi.fn().mockReturnValue(false);
+      renderPanel();
+
+      await user.click(screen.getByRole('button', { name: 'Copiar código' }));
+
+      expect(await screen.findByText(/No se pudo copiar/)).toBeInTheDocument();
+    });
+
+    it('no muestra el botón si hay un reclamo abierto o no hay código', () => {
+      const { unmount } = renderPanel({ ...baseProps, claimInitiated: true });
+      expect(screen.queryByTestId('copy-confirmation-code')).not.toBeInTheDocument();
+      unmount();
+
+      renderPanel({ ...baseProps, confirmationCode: null as unknown as string });
+      expect(screen.queryByTestId('copy-confirmation-code')).not.toBeInTheDocument();
+    });
+  });
+});

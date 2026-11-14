@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import type { ComponentType } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
+  AlertTriangle,
   Bell,
-  Briefcase,
   ChevronLeft,
   ChevronRight,
   ClipboardList,
   FileText,
+  Hammer,
   Heart,
   House,
   MessageCircle,
@@ -17,19 +18,21 @@ import {
   Search,
   Sun,
   Wallet,
-  Zap,
 } from 'lucide-react';
 import {
   CHAT_PATH,
   CLIENT_PAYMENTS_PATH,
   DASHBOARD_PATH,
   FAVORITES_PATH,
+  NEW_URGENT_SOLICITUD_PATH,
   NOTIFICATIONS_PATH,
+  PROFESSIONAL_ACTIVE_JOBS_PATH,
   PROFESSIONAL_QUOTATIONS_PATH,
   PROFESSIONAL_SETTLEMENTS_PATH,
   PROFESSIONAL_SOLICITUDES_PATH,
 } from '../../constants/routes';
 import { useTheme } from '../../hooks/useTheme';
+import { LogoAnimado } from '../brand/LogoAnimado';
 import { toMediaSrc } from '../../utils/mediaUrl';
 
 const EXPANDED_STORAGE_KEY = 'al_toque_sidebar_expanded';
@@ -44,6 +47,8 @@ interface NavItem {
   }>;
   isActive: boolean;
   badge?: number;
+  /** Resalta el ítem en rojo (acción urgente). */
+  urgent?: boolean;
 }
 
 export interface FloatingSidebarProps {
@@ -145,6 +150,7 @@ export function FloatingSidebar({
   };
 
   const isNewSolicitud = path === '/solicitudes/nueva';
+  const isNewUrgentSolicitud = path === NEW_URGENT_SOLICITUD_PATH;
   const common: NavItem[] = [
     {
       key: 'dashboard',
@@ -170,7 +176,7 @@ export function FloatingSidebar({
     badge: unreadCount,
   };
   const solicitudesActive =
-    path.startsWith(PROFESSIONAL_SOLICITUDES_PATH) && !isNewSolicitud;
+    path.startsWith(PROFESSIONAL_SOLICITUDES_PATH) && !isNewSolicitud && !isNewUrgentSolicitud;
 
   const items: NavItem[] = isProfessional
     ? [
@@ -179,8 +185,15 @@ export function FloatingSidebar({
           key: 'solicitudes',
           to: PROFESSIONAL_SOLICITUDES_PATH,
           label: 'Solicitudes',
-          icon: Briefcase,
+          icon: ClipboardList,
           isActive: solicitudesActive,
+        },
+        {
+          key: 'active-jobs',
+          to: PROFESSIONAL_ACTIVE_JOBS_PATH,
+          label: 'Trabajos activos',
+          icon: Hammer,
+          isActive: path.startsWith(PROFESSIONAL_ACTIVE_JOBS_PATH),
         },
         {
           key: 'quotations',
@@ -223,11 +236,26 @@ export function FloatingSidebar({
           isActive: isNewSolicitud,
         },
         {
+          key: 'urgent',
+          to: NEW_URGENT_SOLICITUD_PATH,
+          label: 'Solicitud urgente',
+          icon: AlertTriangle,
+          isActive: isNewUrgentSolicitud,
+          urgent: true,
+        },
+        {
           key: 'list',
           to: PROFESSIONAL_SOLICITUDES_PATH,
           label: 'Ver solicitudes',
           icon: ClipboardList,
           isActive: solicitudesActive,
+        },
+        {
+          key: 'active-jobs',
+          to: PROFESSIONAL_ACTIVE_JOBS_PATH,
+          label: 'Trabajos activos',
+          icon: Hammer,
+          isActive: path.startsWith(PROFESSIONAL_ACTIVE_JOBS_PATH),
         },
         {
           key: 'payments',
@@ -249,6 +277,9 @@ export function FloatingSidebar({
   const divider = 'border-brand-line';
   const activeItem = `${accentTint} ${accentText} shadow-[0_4px_12px_rgba(0,0,0,0.1)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.4)]`;
   const idleItem = 'text-brand-muted hover:bg-brand-ice hover:text-brand-ink';
+  const urgentActiveItem =
+    'bg-brand-red text-white shadow-[0_4px_12px_rgba(0,0,0,0.1)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.4)]';
+  const urgentIdleItem = 'bg-brand-red-tint text-brand-red hover:bg-brand-red hover:text-white';
   const focusRing = 'focus-visible:ring-brand-blue';
   const itemBase = `relative flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 ${focusRing}`;
   const labelClass = 'overflow-hidden whitespace-nowrap';
@@ -268,25 +299,16 @@ export function FloatingSidebar({
           <div
             className={`flex items-center ${isExpanded ? 'justify-between' : 'flex-col gap-2'}`}
           >
-            <div className="flex items-center gap-2.5 overflow-hidden">
-              <div
-                role="img"
-                aria-label="AlToque"
-                title="AlToque"
-                className={`flex h-11 w-11 flex-none items-center justify-center rounded-xl ${
-                  isProfessional ? 'bg-brand-blue' : 'bg-brand-green'
-                } text-white`}
-              >
-                <Zap size={22} fill="currentColor" aria-hidden="true" />
-              </div>
-              {isExpanded && (
-                <span
-                  className="font-heading text-xl font-bold tracking-tight"
-                  aria-hidden="true"
-                >
-                  AlToque
-                </span>
-              )}
+            {/* Sin overflow-hidden: el rayo del logo cae desde afuera de la barra. */}
+            <div className="relative z-20 flex items-center gap-2.5">
+              <LogoAnimado
+                role={isProfessional ? 'professional' : 'client'}
+                surface="light"
+                scale={0.69}
+                showWord={isExpanded}
+                wordPx={20}
+                className="!gap-2.5"
+              />
             </div>
             <button
               type="button"
@@ -309,14 +331,22 @@ export function FloatingSidebar({
             aria-label="Navegación principal"
             className={`mt-1 flex min-h-0 flex-col gap-1.5 overflow-y-auto border-t pt-3 ${divider}`}
           >
-            {items.map(({ key, to, label, icon: Icon, isActive, badge }) => (
+            {items.map(({ key, to, label, icon: Icon, isActive, badge, urgent }) => (
               <Link
                 key={key}
                 to={to}
                 aria-label={label}
                 aria-current={isActive ? 'page' : undefined}
                 title={isExpanded ? undefined : label}
-                className={`${itemBase} ${isActive ? activeItem : idleItem}`}
+                className={`${itemBase} ${
+                  urgent
+                    ? isActive
+                      ? urgentActiveItem
+                      : urgentIdleItem
+                    : isActive
+                      ? activeItem
+                      : idleItem
+                }`}
               >
                 <span className="relative flex h-5 w-5 flex-none items-center justify-center">
                   <Icon size={20} aria-hidden="true" />

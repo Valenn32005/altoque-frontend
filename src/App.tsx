@@ -28,7 +28,9 @@ import {
   FAVORITES_PATH,
   LEGACY_DISPONIBILIDAD_PATH,
   LEGACY_PROFESSIONAL_BANK_ACCOUNT_PATH,
+  NEW_URGENT_SOLICITUD_PATH,
   PROFESSIONAL_BANK_ACCOUNT_PATH,
+  PROFESSIONAL_ACTIVE_JOBS_PATH,
   PROFESSIONAL_QUOTATIONS_PATH,
   PROFESSIONAL_SETTLEMENTS_PATH,
   TERMS_AND_CONDITIONS_PATH,
@@ -44,6 +46,11 @@ const NewSolicitudPage = lazy(() =>
   import('./pages/NewSolicitudPage').then((module) => ({
     default: module.NewSolicitudPage,
   }))
+);
+const NewUrgentSolicitudPage = lazy(() =>
+  import('./pages/NewUrgentSolicitudPage').then((module) => ({
+    default: module.NewUrgentSolicitudPage,
+  })),
 );
 const EditSolicitudPage = lazy(() =>
   import('./pages/EditSolicitudPage').then((module) => ({
@@ -134,6 +141,9 @@ const SearchPage = lazy(() =>
 );
 const ProfessionalQuotationsPage = lazy(() =>
   import('./pages/ProfessionalQuotationsPage').then((module) => ({ default: module.ProfessionalQuotationsPage })),
+);
+const ProfessionalActiveJobsPage = lazy(() =>
+  import('./pages/ProfessionalActiveJobsPage').then((module) => ({ default: module.ProfessionalActiveJobsPage })),
 );
 const NotificationsPage = lazy(() =>
   import('./pages/NotificationsPage').then((module) => ({ default: module.NotificationsPage })),
@@ -285,6 +295,14 @@ export function AppRoutes() {
           }
         />
         <Route
+          path={NEW_URGENT_SOLICITUD_PATH}
+          element={
+            <ProtectedRoute allowedRoles={['CLIENT']}>
+              <NewUrgentSolicitudPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/solicitudes/:id/editar"
           element={
             <ProtectedRoute allowedRoles={['CLIENT']}>
@@ -353,6 +371,14 @@ export function AppRoutes() {
           element={
             <ProtectedRoute allowedRoles={['CLIENT', 'PROFESSIONAL']}>
               <SolicitudDetailRouterPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={PROFESSIONAL_ACTIVE_JOBS_PATH}
+          element={
+            <ProtectedRoute allowedRoles={['CLIENT', 'PROFESSIONAL']}>
+              <ProfessionalActiveJobsPage />
             </ProtectedRoute>
           }
         />
@@ -467,6 +493,7 @@ function AppLayout() {
     location.pathname === FAVORITES_PATH ||
     location.pathname === NOTIFICATIONS_PATH ||
     location.pathname.startsWith(PROFESSIONAL_QUOTATIONS_PATH) ||
+    location.pathname.startsWith(PROFESSIONAL_ACTIVE_JOBS_PATH) ||
     location.pathname.startsWith(CHAT_PATH) ||
     location.pathname.startsWith(NOTIFICATIONS_PATH) ||
     // US 13: pagos del cliente y liquidaciones y cuenta bancaria del profesional.

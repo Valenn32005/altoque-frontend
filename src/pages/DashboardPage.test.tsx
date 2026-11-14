@@ -8,7 +8,7 @@ import { SESSION_STORAGE_KEY } from '../services/apiClient';
 import { quotationService } from '../services/quotationService';
 import { favoritesService } from '../services/favoritesService';
 import { solicitudService } from '../services/solicitudService';
-import type { RecentClientQuotation, PagedProfessionalQuotationSummary } from '../types/quotation';
+import { professionalSolicitudService } from '../services/professionalSolicitudService';
 import type { PaginatedFavoritesResponse } from '../types/favorites';
 
 vi.mock('../services/quotationService', async (importOriginal) => {
@@ -17,7 +17,7 @@ vi.mock('../services/quotationService', async (importOriginal) => {
     ...actual,
     quotationService: {
       ...actual.quotationService,
-      getRecentClientQuotations: vi.fn(),
+      listForRequest: vi.fn(),
       listMyQuotations: vi.fn(),
       getMyQuotationDetail: vi.fn(),
     },
@@ -34,6 +34,28 @@ vi.mock('../services/solicitudService', async (importOriginal) => {
     },
   };
 });
+
+vi.mock('../services/professionalSolicitudService', () => ({
+  professionalSolicitudService: {
+    list: vi.fn().mockResolvedValue({
+      content: [],
+      page: 0,
+      size: 6,
+      totalElements: 0,
+      totalPages: 0,
+      hasNext: false,
+    }),
+    listDirectOffers: vi.fn().mockResolvedValue({
+      content: [],
+      page: 0,
+      size: 6,
+      totalElements: 0,
+      totalPages: 0,
+      hasNext: false,
+    }),
+  },
+  PROFESSIONAL_REQUESTS_PAGE_SIZE: 20,
+}));
 
 vi.mock('../services/favoritesService', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../services/favoritesService')>();
@@ -64,11 +86,7 @@ vi.mock('../services/settlementService', () => ({
   },
 }));
 
-const mockGetRecentClientQuotations = vi.mocked(
-  quotationService.getRecentClientQuotations,
-);
 const mockListMyQuotations = vi.mocked(quotationService.listMyQuotations);
-const mockGetMyQuotationDetail = vi.mocked(quotationService.getMyQuotationDetail);
 const mockGetFavorites = vi.mocked(favoritesService.getFavorites);
 const mockListMySolicitudes = vi.mocked(solicitudService.listMy);
 
@@ -115,7 +133,6 @@ describe('DashboardPage', () => {
     );
 
     mockListMySolicitudes.mockResolvedValue([]);
-    mockGetRecentClientQuotations.mockResolvedValue([]);
     mockGetFavorites.mockResolvedValue({
       content: [],
       pageable: { pageNumber: 0, pageSize: 3 },
@@ -140,9 +157,9 @@ describe('DashboardPage', () => {
     renderDashboard();
 
     expect(
-      await screen.findByRole('heading', { name: 'Trabajos activos' }),
+      await screen.findByRole('heading', { name: 'Tu resumen' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Cotizaciones recibidas' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Tu resumen' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Favoritos' })).toBeInTheDocument();
     expect(
       screen.queryByPlaceholderText('Buscar por oficio o nombre del profesional'),
@@ -152,11 +169,127 @@ describe('DashboardPage', () => {
       'href',
       '/buscar',
     );
-    expect(screen.getByRole('img', { name: 'AlToque' })).toHaveClass('bg-brand-green');
+    expect(screen.getByRole('img', { name: 'AlToque' })).toHaveAttribute('data-role', 'client');
     expect(
       screen.getByRole('button', { name: 'Menú de Carlos Gómez' }),
     ).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Mi perfil' })).not.toBeInTheDocument();
+  });
+
+  it('US resumen: el Cliente ve métricas y avisos armados con sus solicitudes', async () => {
+    mockListMySolicitudes.mockResolvedValue([
+      { id: 1, title: 'A', description: 'd', tradeCode: null, tradeName: null, serviceLocation: 'x', availability: null, status: 'IN_QUOTATION', photos: [], createdAt: '2026-11-01T10:00:00Z', cancelReason: null, cancelledAt: null },
+      { id: 2, title: 'B', description: 'd', tradeCode: null, tradeName: null, serviceLocation: 'x', availability: null, status: 'HIRED', photos: [], createdAt: '2026-11-01T10:00:00Z', cancelReason: null, cancelledAt: null },
+    ]);
+
+    vi.mocked(quotationService.listForRequest).mockResolvedValue([
+      { id: 1, status: 'SENT' },
+      { id: 2, status: 'SENT' },
+    ] as never);
+
+    renderDashboard();
+
+    await waitFor(() =>
+      expect(screen.getByTestId('dashboard-metric-open')).toHaveTextContent('1'),
+    );
+    // Solo se consultan las solicitudes abiertas (la 1 está en cotización; la 2 ya está contratada).
+    await waitFor(() =>
+      expect(screen.getByTestId('dashboard-metric-quotations')).toHaveTextContent('2'),
+    );
+    expect(screen.getByTestId('dashboard-metric-quotations')).toHaveTextContent('Cotizaciones recibidas');
+    expect(quotationService.listForRequest).toHaveBeenCalledTimes(1);
+    expect(quotationService.listForRequest).toHaveBeenCalledWith(1, { status: 'SENT' });
+    expect(screen.getByTestId('dashboard-metric-hired')).toHaveTextContent('1');
+    expect(screen.getByTestId('dashboard-metric-hired')).toHaveAttribute('href', '/trabajos-activos');
+    expect(screen.getByTestId('dashboard-attention-hired')).toHaveAttribute('href', '/trabajos-activos');
+    expect(screen.getByTestId('dashboard-attention-quotations')).toBeInTheDocument();
+    expect(screen.getByTestId('dashboard-attention-hired')).toBeInTheDocument();
+  });
+
+  it('US resumen: el profesional ve métricas y avisos de sus demás zonas', async () => {
+    localStorage.setItem(
+      SESSION_STORAGE_KEY,
+      JSON.stringify({
+        id: 202,
+        fullName: 'Mariano Profesional',
+        email: 'mariano@altoque.com',
+        role: 'PROFESSIONAL',
+        profileCompleted: true,
+        token: 'jwt-token-professional',
+        authenticatedAt: Date.now(),
+      }),
+    );
+    mockListMyQuotations.mockResolvedValue({
+      content: [
+        {
+          id: 45,
+          amount: 32000,
+          estimatedMinutes: 90,
+          status: 'ACCEPTED',
+          createdAt: '2026-11-04T10:00:00Z',
+          serviceRequest: { id: 88, title: 'Trabajo en curso', status: 'HIRED' },
+          client: { id: 301, fullName: 'Ana Martínez' },
+        },
+      ],
+      page: 0,
+      size: 50,
+      totalElements: 1,
+      totalPages: 1,
+      isLast: true,
+      hasNext: false,
+    });
+
+    renderDashboard();
+
+    await waitFor(() =>
+      expect(screen.getByTestId('dashboard-metric-active-jobs')).toHaveTextContent('1'),
+    );
+    expect(screen.getByTestId('dashboard-metric-active-jobs')).toHaveAttribute('href', '/trabajos-activos');
+    // Sin la métrica de urgentes: ese dato vive en "Requiere tu atención".
+    expect(screen.queryByTestId('dashboard-metric-urgent')).not.toBeInTheDocument();
+    expect(screen.getByTestId('dashboard-metric-quotations')).toHaveAttribute('href', '/mis-cotizaciones');
+    expect(screen.getByTestId('dashboard-metric-accepted')).toHaveAttribute('href', '/mis-cotizaciones');
+    expect(screen.getByTestId('dashboard-metric-accepted')).toHaveTextContent('Cotizaciones aceptadas');
+    // Los accesos rápidos van arriba de todo, antes del resumen.
+    const quick = screen.getByRole('heading', { name: 'Accesos rápidos' });
+    const summary = screen.getByRole('heading', { name: 'Tu resumen' });
+    expect(quick.compareDocumentPosition(summary) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(await screen.findByTestId('dashboard-attention-active-jobs')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Tu resumen', level: 2 })).toBeInTheDocument();
+  });
+
+  it('el Cliente ve actualizado el resumen al volver a la pestaña (una solicitud que pasó a trabajo activo)', async () => {
+    const base = {
+      description: 'd', tradeCode: null, tradeName: null, serviceLocation: 'x', availability: null,
+      photos: [], createdAt: '2026-11-01T10:00:00Z', cancelReason: null, cancelledAt: null,
+    };
+    mockListMySolicitudes
+      .mockResolvedValueOnce([{ ...base, id: 1, title: 'A', status: 'OPEN' }])
+      .mockResolvedValue([{ ...base, id: 1, title: 'A', status: 'HIRED' }]);
+
+    renderDashboard();
+
+    await waitFor(() => expect(screen.getByTestId('dashboard-metric-open')).toHaveTextContent('1'));
+    expect(screen.getByTestId('dashboard-metric-hired')).toHaveTextContent('0');
+
+    window.dispatchEvent(new Event('focus'));
+
+    await waitFor(() => expect(screen.getByTestId('dashboard-metric-open')).toHaveTextContent('0'));
+    expect(screen.getByTestId('dashboard-metric-hired')).toHaveTextContent('1');
+  });
+
+  it('el dashboard del Cliente ya no incluye el contenedor "Cotizaciones recibidas"', async () => {
+    renderDashboard();
+
+    await screen.findByRole('heading', { name: 'Tu resumen' });
+    expect(screen.queryByRole('heading', { name: 'Cotizaciones recibidas', level: 2 })).not.toBeInTheDocument();
+  });
+
+  it('el dashboard ya no incluye la sección "Trabajos activos" (ni cliente ni profesional)', async () => {
+    renderDashboard();
+
+    await screen.findByRole('heading', { name: 'Tu resumen' });
+    expect(screen.queryByRole('heading', { name: 'Trabajos activos' })).not.toBeInTheDocument();
   });
 
   it('adapta el tema y las secciones del Dashboard al rol profesional', async () => {
@@ -176,9 +309,10 @@ describe('DashboardPage', () => {
     renderDashboard();
 
     expect(
-      await screen.findByRole('heading', { name: 'Trabajos activos' }),
+      await screen.findByRole('heading', { name: 'Solicitudes urgentes' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Cotizaciones enviadas' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Solicitudes urgentes' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Cotizaciones enviadas' })).not.toBeInTheDocument();
     expect(
       screen.queryByRole('heading', { name: 'Cotizaciones recibidas' }),
     ).not.toBeInTheDocument();
@@ -189,8 +323,8 @@ describe('DashboardPage', () => {
     expect(screen.getByRole('button', { name: 'Notificaciones' })).toBeInTheDocument();
 
     const logo = screen.getByRole('img', { name: 'AlToque' });
-    expect(logo).toHaveClass('bg-brand-blue');
-    expect(logo).not.toHaveClass('bg-brand-green');
+    expect(logo).toHaveAttribute('data-role', 'professional');
+    expect(logo).toHaveClass('alt-logo');
     expect(
       screen.getByRole('button', { name: 'Menú de Mariano Profesional' }).querySelector('span'),
     ).toHaveClass('text-brand-blue');
@@ -213,7 +347,7 @@ describe('DashboardPage', () => {
     renderDashboard();
 
     expect(
-      await screen.findByRole('heading', { name: 'Trabajos activos' }),
+      await screen.findByRole('heading', { name: 'Tu resumen' }),
     ).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(document.querySelector('[inert]')).toBeNull();
@@ -254,7 +388,7 @@ describe('DashboardPage', () => {
     renderDashboard();
 
     expect(
-      await screen.findByRole('heading', { name: 'Trabajos activos' }),
+      await screen.findByRole('heading', { name: 'Tu resumen' }),
     ).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(document.querySelector('[inert]')).toBeNull();
@@ -278,7 +412,7 @@ describe('DashboardPage', () => {
   it('elimina los datos fijos de ejemplo (Laura M., Juan P., Diego P. y la nota de ejemplo)', async () => {
     renderDashboard();
 
-    await screen.findByRole('heading', { name: 'Trabajos activos' });
+    await screen.findByRole('heading', { name: 'Tu resumen' });
 
     expect(screen.queryByText('Laura M.')).not.toBeInTheDocument();
     expect(screen.queryByText('Juan P.')).not.toBeInTheDocument();
@@ -289,82 +423,6 @@ describe('DashboardPage', () => {
     expect(
       screen.queryByText(/Listas con datos de ejemplo/i),
     ).not.toBeInTheDocument();
-  });
-
-  it('renderiza cotizaciones recibidas reales con enlaces y formato ARS para cliente', async () => {
-    const mockQuotations: RecentClientQuotation[] = [
-      {
-        id: 11,
-        serviceRequestId: 101,
-        serviceRequestTitle: 'Reparación de caño de agua',
-        serviceRequestTradeName: 'Plomería',
-        professionalId: 'prof-uuid-99',
-        professionalName: 'Martín Pintos',
-        professionalImageUrl: null,
-        amount: 25000,
-        status: 'SENT',
-        createdAt: '2026-11-04T12:00:00Z',
-        averageRating: 4.3333333,
-        totalReviews: 14,
-        conversationId: null,
-      },
-      {
-        id: 12,
-        serviceRequestId: 102,
-        serviceRequestTitle: 'Revisión eléctrica',
-        serviceRequestTradeName: 'Electricidad',
-        professionalId: 'prof-uuid-88',
-        professionalName: 'Lucas Electricista',
-        professionalImageUrl: null,
-        amount: 18000,
-        status: 'SENT',
-        createdAt: '2026-11-04T12:00:00Z',
-        averageRating: null,
-        totalReviews: 0,
-        conversationId: null,
-      },
-    ];
-    mockGetRecentClientQuotations.mockResolvedValueOnce(mockQuotations);
-
-    renderDashboard();
-
-    expect(await screen.findByText('Martín Pintos')).toBeInTheDocument();
-    expect(
-      screen.getByText('Plomería · Reparación de caño de agua'),
-    ).toBeInTheDocument();
-    expect(screen.getByText('$ 25.000')).toBeInTheDocument();
-
-    // Promedio con muchos decimales (4.3333333) se formatea a 1 decimal con coma
-    expect(screen.getByText('4,3')).toBeInTheDocument();
-    const ratingElement = screen.getByRole('img', {
-      name: 'Calificación 4,3 de 5',
-    });
-    expect(ratingElement).toBeInTheDocument();
-    expect(ratingElement).toHaveClass('text-brand-green-dark');
-    // Las 5 estrellas reflejan el redondeo (4 llenas en verde, 1 vacía)
-    const stars = ratingElement.querySelectorAll('svg');
-    expect(stars).toHaveLength(5);
-    expect(stars[0]).toHaveClass('text-brand-green');
-    expect(stars[3]).toHaveClass('text-brand-green');
-    expect(stars[4]).toHaveClass('text-slate-300');
-
-    // La cotización sin calificación no muestra ningún bloque de estrellas
-    expect(screen.getByText('Lucas Electricista')).toBeInTheDocument();
-    expect(
-      screen.queryByRole('img', { name: /Calificación .* Lucas Electricista/i }),
-    ).not.toBeInTheDocument();
-
-    const profileLink = screen.getByRole('link', {
-      name: 'Ver perfil de Martín Pintos',
-    });
-    expect(profileLink).toHaveAttribute('href', '/profesionales/prof-uuid-99');
-    expect(profileLink).toHaveClass('text-brand-green', 'border-brand-green');
-
-    const misSolicitudesLink = screen.getByRole('link', {
-      name: 'Ver mis solicitudes',
-    });
-    expect(misSolicitudesLink).toHaveAttribute('href', '/solicitudes');
-    expect(misSolicitudesLink).toHaveClass('text-brand-green');
   });
 
   it('renderiza favoritos reales con estrellas y botón de perfil para cliente', async () => {
@@ -441,21 +499,10 @@ describe('DashboardPage', () => {
     expect(allFavoritesLink).toHaveClass('text-brand-green');
   });
 
-  it('muestra estados vacíos de cotizaciones y favoritos con enlaces de acción', async () => {
+  it('muestra el estado vacío de favoritos con enlace de acción', async () => {
     renderDashboard();
 
-    const quotesHeading = await screen.findByRole('heading', {
-      name: 'Cotizaciones recibidas',
-    });
-    const quotesSection = quotesHeading.closest('section')!;
-    expect(
-      await within(quotesSection).findByText('Todavía no recibiste cotizaciones'),
-    ).toBeInTheDocument();
-    expect(
-      within(quotesSection).queryByRole('link', { name: 'Nueva solicitud' }),
-    ).not.toBeInTheDocument();
-
-    const favsHeading = screen.getByRole('heading', { name: 'Favoritos' });
+    const favsHeading = await screen.findByRole('heading', { name: 'Favoritos' });
     const favsSection = favsHeading.closest('section')!;
     expect(
       await within(favsSection).findByText('Todavía no guardaste favoritos'),
@@ -465,7 +512,7 @@ describe('DashboardPage', () => {
     ).toHaveAttribute('href', '/buscar');
   });
 
-  it('renderiza cotizaciones enviadas para profesional con badges de estado y enlace', async () => {
+  it('US 37: el dashboard del profesional lista solo solicitudes urgentes', async () => {
     localStorage.setItem(
       SESSION_STORAGE_KEY,
       JSON.stringify({
@@ -478,164 +525,32 @@ describe('DashboardPage', () => {
         authenticatedAt: Date.now(),
       }),
     );
-
-    const mockSummary: PagedProfessionalQuotationSummary = {
+    vi.mocked(professionalSolicitudService.list).mockResolvedValue({
       content: [
         {
-          id: 45,
-          amount: 32000,
-          estimatedMinutes: 90,
-          status: 'SENT',
-          createdAt: '2026-11-04T10:00:00Z',
-          serviceRequest: {
-            id: 88,
-            title: 'Reparación de filtración de gas',
-            status: 'IN_QUOTATION',
-          },
-          client: {
-            id: 301,
-            fullName: 'Ana Martínez',
-          },
+          id: 88,
+          title: 'Pérdida de gas',
+          description: 'Olor a gas',
+          tradeCode: 'gas',
+          tradeName: 'Gasista',
+          serviceLocation: 'Caballito',
+          distanceKm: 1.2,
+          status: 'OPEN',
+          isUrgent: true,
+          createdAt: '2026-11-13T18:00:00Z',
         },
       ],
       page: 0,
-      size: 3,
+      size: 6,
       totalElements: 1,
       totalPages: 1,
-      isLast: true,
-      hasNext: false,
-    };
-    mockListMyQuotations.mockResolvedValue(mockSummary);
-
-    renderDashboard();
-
-    expect(
-      await screen.findByText('Reparación de filtración de gas'),
-    ).toBeInTheDocument();
-    expect(screen.getByText('Cliente: Ana Martínez')).toBeInTheDocument();
-    expect(screen.getByText('Enviada')).toBeInTheDocument();
-    expect(screen.getByText('$ 32.000')).toBeInTheDocument();
-
-    const quoteLink = screen.getByRole('link', {
-      name: 'Ver cotización de Reparación de filtración de gas',
-    });
-    expect(quoteLink).toHaveAttribute('href', '/solicitudes/88');
-    expect(quoteLink).toHaveClass('text-brand-blue', 'border-brand-blue');
-
-    const allQuotesLink = screen.getByRole('link', {
-      name: 'Ver todas mis cotizaciones',
-    });
-    expect(allQuotesLink).toHaveAttribute('href', '/mis-cotizaciones');
-    expect(allQuotesLink).toHaveClass('text-brand-blue');
-  });
-
-  it('abre directo el detalle de la cotización al ver una cotización aceptada', async () => {
-    const user = userEvent.setup();
-    localStorage.setItem(
-      SESSION_STORAGE_KEY,
-      JSON.stringify({
-        id: 202,
-        fullName: 'Mariano Profesional',
-        email: 'mariano@altoque.com',
-        role: 'PROFESSIONAL',
-        profileCompleted: true,
-        token: 'jwt-token-professional',
-        authenticatedAt: Date.now(),
-      }),
-    );
-
-    mockListMyQuotations.mockResolvedValue({
-      content: [
-        {
-          id: 45,
-          amount: 32000,
-          estimatedMinutes: 90,
-          status: 'ACCEPTED',
-          createdAt: '2026-11-04T10:00:00Z',
-          serviceRequest: {
-            id: 88,
-            title: 'Reparación de filtración de gas',
-            status: 'HIRED',
-          },
-          client: {
-            id: 301,
-            fullName: 'Ana Martínez',
-          },
-        },
-      ],
-      page: 0,
-      size: 3,
-      totalElements: 1,
-      totalPages: 1,
-      isLast: true,
       hasNext: false,
     });
 
-    mockGetMyQuotationDetail.mockResolvedValue({
-      id: 45,
-      amount: 32000,
-      estimatedMinutes: 90,
-      note: 'Llevo los repuestos.',
-      distanceKm: 2,
-      status: 'ACCEPTED',
-      createdAt: '2026-11-04T10:00:00Z',
-      updatedAt: '2026-11-04T10:00:00Z',
-      serviceRequest: {
-        id: 88,
-        title: 'Reparación de filtración de gas',
-        description: 'Pérdida en la cocina',
-        status: 'HIRED',
-        serviceLocation: 'Palermo, CABA',
-        serviceAddressNormalized: null,
-        createdAt: '2026-11-01T10:00:00Z',
-      },
-      client: {
-        id: 301,
-        fullName: 'Ana Martínez',
-        email: 'ana@altoque.com',
-        locationZone: 'Palermo',
-      },
-    });
-
     renderDashboard();
 
-    const quoteButton = await screen.findByRole('button', {
-      name: 'Ver cotización de Reparación de filtración de gas',
-    });
-    await user.click(quoteButton);
-
-    // Un solo clic: el detalle de la cotización, sin cartel ni diálogo intermedios.
-    const dialog = await screen.findByRole('dialog');
-    expect(await within(dialog).findByText('Detalle de Cotización #45')).toBeInTheDocument();
-    expect(within(dialog).getAllByText('Reparación de filtración de gas').length).toBeGreaterThan(0);
-    expect(screen.queryByText('Este servicio ya está activo')).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Cerrar detalle' }));
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-  });
-
-  it('permite reintentar si falla la carga de cotizaciones recientes sin romper favoritos', async () => {
-    const user = userEvent.setup();
-    mockGetRecentClientQuotations
-      .mockRejectedValueOnce(new Error('Falla en el servidor'))
-      .mockResolvedValueOnce([]);
-
-    renderDashboard();
-
-    const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('Falla en el servidor');
-
-    // Favoritos sigue disponible y visible
-    expect(screen.getByRole('heading', { name: 'Favoritos' })).toBeInTheDocument();
-
-    const retryButton = screen.getByRole('button', { name: 'Reintentar' });
-    await user.click(retryButton);
-
-    await waitFor(() => {
-      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    });
-    expect(
-      screen.getByText('Todavía no recibiste cotizaciones'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Pérdida de gas')).toBeInTheDocument();
+    expect(screen.getByTestId('solicitud-urgent-badge')).toBeInTheDocument();
+    expect(professionalSolicitudService.list).toHaveBeenCalledWith(0, 4, { urgentOnly: true });
   });
 });

@@ -5,6 +5,7 @@ import type { ISolicitudService } from './solicitudService';
 import {
   ServiceRequestApiError,
   type CreateServiceRequestRequest,
+  type CreateServiceRequestResponse,
   type InitiateClaimResponse,
   type ServiceConfirmationCodeResponse,
   type ServiceRequest,
@@ -41,6 +42,25 @@ export const INITIAL_MOCK_SOLICITUDES: readonly ServiceRequest[] = [
     paymentId: 9001,
   },
   {
+    id: 14,
+    title: 'Pérdida de gas en la cocina',
+    description: 'Siento olor a gas cerca de la cocina y necesito una revisión urgente.',
+    tradeCode: 'GAS',
+    tradeName: 'Gasista',
+    serviceLocation: 'Caballito, CABA',
+    availability: 'Lo antes posible',
+    status: 'OPEN',
+    isUrgent: true,
+    photos: [],
+    createdAt: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
+    cancelReason: null,
+    cancelledAt: null,
+    confirmationCode: null,
+    confirmedAt: null,
+    claimInitiated: false,
+    claimInitiatedAt: null,
+  },
+  {
     id: 13,
     title: 'Reparación de pérdida de agua en bajo mesada',
     description: 'Pérdida de agua constante en el caño de desagüe.',
@@ -74,9 +94,10 @@ class SolicitudMockServiceImpl implements ISolicitudMockService {
     this.requests = [...requests];
   }
 
-  async create(input: CreateServiceRequestRequest): Promise<ServiceRequest> {
+  async create(input: CreateServiceRequestRequest): Promise<CreateServiceRequestResponse> {
     const newId = Math.max(0, ...this.requests.map((r) => r.id)) + 1;
-    const created: ServiceRequest = {
+    const isUrgent = input.isUrgent === true;
+    const created: CreateServiceRequestResponse = {
       id: newId,
       title: input.title,
       description: input.description,
@@ -85,6 +106,8 @@ class SolicitudMockServiceImpl implements ISolicitudMockService {
       serviceLocation: input.serviceLocation,
       availability: input.availability ?? null,
       status: 'OPEN',
+      isUrgent,
+      notifiedProfessionalsCount: isUrgent ? 2 : 0,
       photos: input.photos.map((p, idx) => ({
         id: `mock-photo-${idx}`,
         imageUrl: URL.createObjectURL(p),
@@ -98,7 +121,11 @@ class SolicitudMockServiceImpl implements ISolicitudMockService {
       claimInitiated: false,
       claimInitiatedAt: null,
     };
-    this.requests = [created, ...this.requests];
+    // El conteo solo viaja en la respuesta del alta; no forma parte de la solicitud guardada.
+    const stored: ServiceRequest = Object.fromEntries(
+      Object.entries(created).filter(([key]) => key !== 'notifiedProfessionalsCount'),
+    ) as unknown as ServiceRequest;
+    this.requests = [stored, ...this.requests];
     return created;
   }
 

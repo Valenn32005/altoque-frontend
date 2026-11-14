@@ -41,6 +41,8 @@ export interface UseNotificationsResult {
   readonly markRead: (notificationId: number) => Promise<void>;
   readonly markAllRead: () => Promise<void>;
   /** Elimina todas las notificaciones de la bandeja. Resuelve `false` si el backend lo rechazó. */
+  /** Elimina una notificación; devuelve true si se eliminó. */
+  readonly deleteOne: (notificationId: number) => Promise<boolean>;
   readonly deleteAll: () => Promise<boolean>;
   readonly refresh: () => void;
   readonly simulateEvent: (type: 'quote' | 'completed' | 'chat' | 'payment') => void;
@@ -238,6 +240,27 @@ export function useNotifications(enabled: boolean): UseNotificationsResult {
     }
   }, [notifications]);
 
+  const deleteOne = useCallback(
+    async (notificationId: number): Promise<boolean> => {
+      const before = notifications;
+      setNotifications((current) => current.filter((item) => item.id !== notificationId));
+      try {
+        await notificationService.delete(notificationId);
+        if (mounted.current) {
+          setError(null);
+        }
+        return true;
+      } catch (cause) {
+        if (mounted.current) {
+          setNotifications(before);
+          setError(toUiError(cause));
+        }
+        return false;
+      }
+    },
+    [notifications],
+  );
+
   const deleteAll = useCallback(async (): Promise<boolean> => {
     const before = notifications;
     setNotifications([]);
@@ -369,6 +392,7 @@ export function useNotifications(enabled: boolean): UseNotificationsResult {
     error,
     markRead,
     markAllRead,
+    deleteOne,
     deleteAll,
     refresh,
     simulateEvent,

@@ -13,6 +13,7 @@ import type { AddressCandidateDTO } from '../../services/geocodingService';
 import { ARGENTINA_PROVINCES, CABA_GEOREF_VALUE } from '../../constants/argentinaProvinces';
 import { SCHEDULE_DAYS, type ScheduleDay } from '../../types/schedule';
 import {
+  IMMEDIATE_AVAILABILITY_LABEL,
   TIME_SLOT_OPTIONS,
   TIME_SLOT_HOURS,
   getTimeSlotHoursLabel,
@@ -105,6 +106,11 @@ export interface SolicitudFormProps {
    * mantienen los textos clásicos.
    */
   readonly mode?: 'create' | 'edit';
+  /**
+   * US 37: variante urgente. Oculta días, franjas y horas, muestra la
+   * disponibilidad fija "Lo antes posible" y el aviso de costos.
+   */
+  readonly urgent?: boolean;
   readonly onSubmit: (values: SolicitudFormValues) => Promise<void>;
 }
 
@@ -142,6 +148,7 @@ export function SolicitudForm({
   onReloadTrades,
   requireLocation = false,
   mode = 'edit',
+  urgent = false,
   onSubmit,
 }: SolicitudFormProps) {
   const isCreateMode = mode === 'create';
@@ -202,7 +209,6 @@ export function SolicitudForm({
 
   const {
     status: locationStatus,
-    errorMessage: locationErrorMessage,
     requestLocation,
   } = useCurrentLocation();
 
@@ -397,12 +403,15 @@ export function SolicitudForm({
       MAX_LOCATION_LENGTH,
       'Las notas de ubicación',
     );
-    nextErrors.preferredDays =
-      preferredDays.length === 0
-        ? 'Elegí al menos un día de la semana.'
-        : undefined;
-    nextErrors.preferredTimeSlots =
-      preferredTimeSlots.length === 0 ? 'Elegí al menos una franja horaria.' : undefined;
+    // US 37: la urgencia no usa días ni franjas, por lo que no se validan.
+    if (!urgent) {
+      nextErrors.preferredDays =
+        preferredDays.length === 0
+          ? 'Elegí al menos un día de la semana.'
+          : undefined;
+      nextErrors.preferredTimeSlots =
+        preferredTimeSlots.length === 0 ? 'Elegí al menos una franja horaria.' : undefined;
+    }
 
     const filesValidation = validateSolicitudFiles(files);
     if (!filesValidation.valid) {
@@ -444,7 +453,7 @@ export function SolicitudForm({
       description: description.trim(),
       tradeCode: tradeCode.length > 0 ? tradeCode : null,
       serviceLocation: serviceLocation.trim(),
-      availability: '',
+      availability: urgent ? IMMEDIATE_AVAILABILITY_LABEL : '',
       photos: files,
       photosChanged,
       serviceLatitude: serviceLatitude !== null && Number.isFinite(serviceLatitude) ? serviceLatitude : null,
@@ -453,9 +462,9 @@ export function SolicitudForm({
       servicePublicLocation,
       serviceLocationNotes: locationNotes.trim() || null,
       locationSource,
-      preferredDaysOfWeek: sortScheduleDays(preferredDays),
-      preferredHours: [...preferredHours].sort((a, b) => a - b),
-      preferredTimeSlots,
+      preferredDaysOfWeek: urgent ? [] : sortScheduleDays(preferredDays),
+      preferredHours: urgent ? [] : [...preferredHours].sort((a, b) => a - b),
+      preferredTimeSlots: urgent ? [] : preferredTimeSlots,
     });
   };
 
@@ -507,58 +516,6 @@ export function SolicitudForm({
         onSubmit={handleSubmit}
         noValidate
       >
-        {requireLocation && (
-          <div
-            data-testid="solicitud-geolocation-status"
-            className={`rounded-md border px-4 py-3 text-sm ${
-              locationStatus === 'ready'
-                ? 'border-brand-green/30 bg-brand-green-tint text-brand-green-dark'
-                : locationStatus === 'loading' || locationStatus === 'idle'
-                  ? 'border-brand-blue/20 bg-brand-blue-tint text-brand-blue-dark'
-                  : 'border-brand-red/30 bg-brand-red-tint text-brand-red'
-            }`}
-          >
-            {locationStatus === 'ready' ? (
-              <p role="status" className="flex items-center gap-2 font-medium">
-                <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                  <path
-                    fillRule="evenodd"
-                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-                Ubicación detectada automáticamente
-              </p>
-            ) : locationStatus === 'loading' || locationStatus === 'idle' ? (
-              <p role="status" className="flex items-center gap-2 font-medium">
-                <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
-                </svg>
-                Obteniendo tu ubicación...
-              </p>
-            ) : (
-              <div role="alert" className="space-y-2">
-                <p className="font-semibold">No pudimos obtener tu ubicación</p>
-                <p>
-                  {locationErrorMessage ??
-                    'Podés continuar con el buscador de direcciones.'}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFieldErrors((current) => ({ ...current, location: undefined }));
-                    void requestLocation();
-                  }}
-                  className="font-semibold text-brand-red underline hover:text-brand-red"
-                >
-                  Reintentar detección de ubicación
-                </button>
-              </div>
-            )}
-          </div>
-        )}
-
         {fieldErrors.location && (
           <p role="alert" className="text-xs font-medium text-brand-red">
             {fieldErrors.location}
@@ -827,6 +784,21 @@ export function SolicitudForm({
             />
           </div>
 
+        {urgent && (
+          <div
+            data-testid="urgent-availability"
+            className="rounded-md border border-brand-line bg-brand-ice px-4 py-3 text-sm"
+          >
+            <p className="font-medium text-brand-ink">Disponibilidad</p>
+            <p className="mt-0.5 font-semibold text-brand-ink">{IMMEDIATE_AVAILABILITY_LABEL}</p>
+            <p className="mt-0.5 text-xs text-brand-muted">
+              Las solicitudes urgentes se atienden de inmediato, por eso no hay que elegir días ni
+              horarios.
+            </p>
+          </div>
+        )}
+
+        {!urgent && (
         <div className="grid gap-4 sm:grid-cols-2">
             <fieldset className="flex flex-col gap-1">
               <legend className="text-sm font-medium text-brand-ink">
@@ -945,6 +917,21 @@ export function SolicitudForm({
               </fieldset>
             )}
           </div>
+        )}
+
+        {urgent && (
+          <div
+            role="note"
+            data-testid="urgent-costs-notice"
+            className="rounded-md border border-brand-red/30 bg-brand-red-tint px-4 py-3 text-sm text-brand-ink"
+          >
+            <p className="font-semibold text-brand-red">Costos de una solicitud urgente</p>
+            <p className="mt-1">
+              Los trabajos urgentes tienen tarifas diferenciadas y la visita técnica se paga por
+              adelantado. Vas a poder revisar las condiciones antes de publicar.
+            </p>
+          </div>
+        )}
 
         <div className="flex justify-end pt-2">
           <Button type="submit" variant="brand" isLoading={isSubmitting}>

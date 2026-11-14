@@ -91,6 +91,8 @@ export interface INotificationService {
   markRead(notificationId: number): Promise<AppNotification>;
   /** Marca todas las propias como leídas; devuelve el nuevo contador. */
   markAllRead(): Promise<number>;
+  /** Elimina una notificación propia de la bandeja. */
+  delete(notificationId: number): Promise<void>;
   /** Elimina todas las notificaciones propias de la bandeja. */
   deleteAll(): Promise<void>;
 }
@@ -128,6 +130,9 @@ export const notificationMockService: INotificationService = {
       readAt: n.readAt ?? now,
     }));
     return 0;
+  },
+  async delete(notificationId: number): Promise<void> {
+    mockState = mockState.filter((n) => n.id !== notificationId);
   },
   async deleteAll(): Promise<void> {
     mockState = [];
@@ -188,6 +193,14 @@ export const notificationRealService: INotificationService = {
       }>(`${NOTIFICATIONS_BASE_PATH}/leidas`);
       const unreadCount = response.data.unreadCount;
       return typeof unreadCount === 'number' ? unreadCount : 0;
+    } catch (error: unknown) {
+      throw mapError(error);
+    }
+  },
+
+  async delete(notificationId: number): Promise<void> {
+    try {
+      await apiClient.delete(`${NOTIFICATIONS_BASE_PATH}/${notificationId}`);
     } catch (error: unknown) {
       throw mapError(error);
     }

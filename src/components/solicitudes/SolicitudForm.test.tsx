@@ -577,3 +577,95 @@ describe('SolicitudForm — carga de fotos', () => {
     expect(screen.queryByText('1/5 seleccionadas')).not.toBeInTheDocument();
   });
 });
+
+describe('SolicitudForm — variante urgente (US 37)', () => {
+  function renderUrgentForm(onSubmit: (values: SolicitudFormValues) => Promise<void>) {
+    return render(
+      <SolicitudForm
+        isSubmitting={false}
+        submitLabel="Publicar solicitud urgente"
+        submittingLabel="Publicando..."
+        requireLocation
+        mode="create"
+        urgent
+        trades={trades}
+        tradesStatus="success"
+        onSubmit={onSubmit}
+      />,
+    );
+  }
+
+  afterEach(() => {
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: undefined,
+    });
+  });
+
+  it('oculta días, franjas y horas y muestra "Lo antes posible"', () => {
+    installGeolocation((success) => success(position(-34.6037, -58.3816)));
+    renderUrgentForm(vi.fn().mockResolvedValue(undefined));
+
+    expect(screen.getByTestId('urgent-availability')).toHaveTextContent('Lo antes posible');
+    expect(screen.queryByTestId('solicitud-preferred-days')).not.toBeInTheDocument();
+    expect(screen.queryByText('Días de la semana')).not.toBeInTheDocument();
+    expect(screen.queryByText('Franja horaria')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Horas específicas/)).not.toBeInTheDocument();
+  });
+
+  it('omite la validación de días y franjas pero conserva la de título, descripción y ubicación', async () => {
+    installGeolocation((success) => success(position(-34.6037, -58.3816)));
+    const user = userEvent.setup();
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    renderUrgentForm(onSubmit);
+
+    await user.click(screen.getByRole('button', { name: 'Publicar solicitud urgente' }));
+
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.getByText('El título es obligatorio.')).toBeInTheDocument();
+    expect(screen.getByText('Buscá y elegí una dirección de las sugerencias.')).toBeInTheDocument();
+    expect(screen.queryByText('Elegí al menos un día de la semana.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Elegí al menos una franja horaria.')).not.toBeInTheDocument();
+  });
+
+  it('envía disponibilidad inmediata sin días ni franjas', async () => {
+    installGeolocation((success) => success(position(-34.6037, -58.3816)));
+    const user = userEvent.setup();
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    renderUrgentForm(onSubmit);
+
+    await user.type(screen.getByLabelText(/^Título/), 'Pérdida de agua');
+    await user.type(
+      screen.getByLabelText(/Descripción del problema/),
+      'El caño bajo la mesada pierde',
+    );
+    await fillAddressViaAutocomplete(user);
+    await user.click(screen.getByRole('button', { name: 'Publicar solicitud urgente' }));
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({
+      availability: 'Lo antes posible',
+      preferredDaysOfWeek: [],
+      preferredTimeSlots: [],
+      preferredHours: [],
+    });
+  });
+
+  it('muestra siempre el aviso de tarifas diferenciadas y pago previo de la visita técnica', () => {
+    installGeolocation((success) => success(position(-34.6037, -58.3816)));
+    renderUrgentForm(vi.fn().mockResolvedValue(undefined));
+
+    const notice = screen.getByTestId('urgent-costs-notice');
+    expect(notice).toHaveTextContent(/tarifas diferenciadas/i);
+    expect(notice).toHaveTextContent(/visita técnica se paga por adelantado/i);
+  });
+
+  it('no muestra el aviso de costos ni la disponibilidad fija en el formulario convencional', () => {
+    installGeolocation((success) => success(position(-34.6037, -58.3816)));
+    renderForm(vi.fn().mockResolvedValue(undefined));
+
+    expect(screen.queryByTestId('urgent-costs-notice')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('urgent-availability')).not.toBeInTheDocument();
+    expect(screen.getByTestId('solicitud-preferred-days')).toBeInTheDocument();
+  });
+});

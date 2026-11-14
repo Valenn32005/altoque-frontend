@@ -81,6 +81,8 @@ export interface ServiceRequestComparisonHeader {
   readonly preferredDate?: string | null;
   readonly preferredTimeSlot?: string | null;
   readonly availability?: string | null;
+  /** US 37: true si la solicitud es urgente. */
+  readonly isUrgent?: boolean;
   readonly createdAt: string;
 }
 

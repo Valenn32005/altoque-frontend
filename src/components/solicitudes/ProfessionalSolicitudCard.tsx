@@ -4,6 +4,7 @@
  * exacta, precio ni fotos. Sí muestra la distancia y el badge de urgencia.
  */
 import { Link } from 'react-router-dom';
+import { UrgentBadge } from './UrgentBadge';
 import type { ProfessionalServiceRequestSummary } from '../../types/professionalSolicitud';
 import {
   formatDistanceBadge,
@@ -51,14 +52,7 @@ export function ProfessionalSolicitudCard({
           </h2>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2">
-          {solicitud.isUrgent && (
-            <span
-              data-testid="solicitud-urgent-badge"
-              className="inline-flex items-center rounded-full border border-brand-red/30 bg-brand-red-tint px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-brand-red"
-            >
-              Urgente
-            </span>
-          )}
+          {solicitud.isUrgent && <UrgentBadge />}
           <SolicitudStatusBadge status={solicitud.status} />
         </div>
       </div>

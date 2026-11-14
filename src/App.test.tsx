@@ -704,7 +704,7 @@ describe('App', () => {
     render(<App />);
 
     expect(
-      await screen.findByRole('heading', { name: 'Trabajos activos' }),
+      await screen.findByRole('heading', { name: 'Tu resumen' }),
     ).toBeInTheDocument();
     expect(
       screen.queryByPlaceholderText('Buscar por oficio o nombre del profesional'),
@@ -750,6 +750,51 @@ describe('App', () => {
       screen.queryByRole('heading', {
         name: 'No tenés permiso para ver esta página',
       }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('US 37: permite a un cliente acceder a /solicitudes/urgente', async () => {
+    setSession('CLIENT');
+
+    renderRoutes('/solicitudes/urgente');
+
+    expect(await screen.findByRole('heading', { name: 'Solicitud urgente' })).toBeInTheDocument();
+  });
+
+  it('US 37: niega a un profesional el acceso a /solicitudes/urgente', async () => {
+    setSession('PROFESSIONAL');
+
+    renderRoutes('/solicitudes/urgente');
+
+    expect(
+      await screen.findByRole('heading', { name: 'No tenés permiso para ver esta página' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Solicitud urgente' })).not.toBeInTheDocument();
+  });
+
+  it('US 37: redirige a /login a un visitante que accede a /solicitudes/urgente', async () => {
+    renderRoutes('/solicitudes/urgente');
+
+    expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Solicitud urgente' })).not.toBeInTheDocument();
+  });
+
+  it('permite a un profesional acceder a /trabajos-activos', async () => {
+    setSession('PROFESSIONAL');
+
+    renderRoutes('/trabajos-activos');
+
+    expect(await screen.findByRole('heading', { name: 'Trabajos activos', level: 1 })).toBeInTheDocument();
+  });
+
+  it('permite a un cliente acceder a /trabajos-activos', async () => {
+    setSession('CLIENT');
+
+    renderRoutes('/trabajos-activos');
+
+    expect(await screen.findByRole('heading', { name: 'Trabajos activos', level: 1 })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'No tenés permiso para ver esta página' }),
     ).not.toBeInTheDocument();
   });
 

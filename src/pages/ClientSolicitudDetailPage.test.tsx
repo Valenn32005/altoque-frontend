@@ -114,6 +114,30 @@ describe('ClientSolicitudDetailPage (US 12 Integration)', () => {
     expect(screen.getByRole('button', { name: /iniciar reclamo/i })).toBeInTheDocument();
   });
 
+  it('US 37: muestra la insignia Urgente y la disponibilidad inmediata en el detalle', async () => {
+    vi.mocked(solicitudService.getMy).mockResolvedValueOnce({
+      ...mockHiredRequest,
+      isUrgent: true,
+    });
+    vi.mocked(quotationService.listForRequest).mockResolvedValueOnce([mockAcceptedQuotation]);
+
+    renderComponent();
+
+    expect(await screen.findByTestId('solicitud-urgent-badge')).toHaveTextContent('Urgente');
+    expect(screen.getByTestId('urgent-availability')).toHaveTextContent('Lo antes posible');
+  });
+
+  it('US 37: no muestra la insignia en una solicitud convencional', async () => {
+    vi.mocked(solicitudService.getMy).mockResolvedValueOnce(mockHiredRequest);
+    vi.mocked(quotationService.listForRequest).mockResolvedValueOnce([mockAcceptedQuotation]);
+
+    renderComponent();
+
+    await screen.findByRole('heading', { name: 'Detalle de la solicitud' });
+    await screen.findByText('Instalación de aire acondicionado split');
+    expect(screen.queryByTestId('solicitud-urgent-badge')).not.toBeInTheDocument();
+  });
+
   it('oculta el panel de confirmación cuando la solicitud no está contratada ni realizada', async () => {
     const openRequest: ServiceRequest = {
       ...mockHiredRequest,

@@ -28,7 +28,9 @@ export function NotificationCard({ notification, onClick, role }: NotificationCa
     : { tint: 'bg-brand-green-tint', text: 'text-brand-green', dark: 'text-brand-green-dark', solid: 'bg-brand-green' };
   const isUnread = notification.readAt === null;
   const isUrgent =
-    Boolean(notification.isUrgent) || notification.type === 'URGENT_REQUEST_ALERT';
+    Boolean(notification.isUrgent) ||
+    notification.type === 'URGENT_REQUEST' ||
+    notification.type === 'URGENT_REQUEST_ALERT';
   const isQuotationAccepted = notification.type === 'QUOTATION_ACCEPTED';
   const isPayment = notification.type === 'PAYMENT_RELEASED';
   const category = getNotificationCategory(notification);

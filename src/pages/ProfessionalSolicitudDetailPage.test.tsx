@@ -125,7 +125,7 @@ function renderPage(id = '7') {
             element={<ProfessionalSolicitudDetailPage />}
           />
           <Route path="/solicitudes" element={<p>Listado de solicitudes</p>} />
-          <Route path="/dashboard" element={<p>Panel de trabajos activos</p>} />
+          <Route path="/trabajos-activos" element={<p>Panel de trabajos activos</p>} />
         </Routes>
       </AuthProvider>
     </MemoryRouter>,
@@ -277,7 +277,7 @@ describe('ProfessionalSolicitudDetailPage', () => {
     ).toBeInTheDocument();
   });
 
-  it('redirige directo al Dashboard cuando el trabajo ya está activo, sin pantalla intermedia', () => {
+  it('redirige directo a Trabajos activos cuando el trabajo ya está activo, sin pantalla intermedia', () => {
     mockedUseProfessionalSolicitudDetail.mockReturnValue(
       createHookResult({ status: 'active-work' }),
     );

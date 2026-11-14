@@ -46,7 +46,7 @@ export function ProfessionalSettlementsPage() {
 
   return (
     <DashboardLayout variant="professional">
-      <PageContainer variant="contained" className="space-y-6">
+      <PageContainer className="space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="font-heading text-2xl font-bold text-brand-ink">Mis liquidaciones</h1>
@@ -63,6 +63,7 @@ export function ProfessionalSettlementsPage() {
           </Link>
         </div>
 
+        <PageContainer variant="contained" className="space-y-6">
         {/* La cabecera ocupa todo el ancho; el aviso y las liquidaciones van en el ancho de lectura, centrados. */}
         <PageContainer variant="reading" className="space-y-6">
         {hasPendingTransfer && (
@@ -207,6 +208,7 @@ export function ProfessionalSettlementsPage() {
             />
           </>
         )}
+        </PageContainer>
         </PageContainer>
       </PageContainer>
     </DashboardLayout>

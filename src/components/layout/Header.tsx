@@ -5,6 +5,7 @@ import { useTheme } from '../../hooks/useTheme';
 import { useAuth } from '../../hooks/useAuth';
 import { toMediaSrc } from '../../utils/mediaUrl';
 import { PageContainer } from '../ui/PageContainer';
+import { LogoAnimado } from '../brand/LogoAnimado';
 
 export type HeaderVariant = 'public' | 'client';
 
@@ -104,7 +105,7 @@ export function Header({ variant = 'public' }: HeaderProps) {
     <header className={`${headerTheme} text-white shadow-md`}>
       <PageContainer padded className="flex items-center justify-between py-4">
         <Link to="/" className="flex flex-none items-center gap-2 transition-opacity hover:opacity-95">
-          <span className="font-heading text-[1.7rem] font-bold leading-none tracking-tight sm:text-3xl">AlToque</span>
+          <LogoAnimado role={isClientTheme ? 'client' : 'professional'} scale={0.66} />
           <span className={`hidden text-sm sm:inline ${softTextTheme}`}>
             Marketplace de Servicios
           </span>

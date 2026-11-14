@@ -178,8 +178,7 @@ describe('ProfessionalQuotationDetailModal (US 23)', () => {
 
     // Un solo clic: cierra el detalle y navega, sin un segundo diálogo de confirmación.
     expect(onClose).toHaveBeenCalledTimes(1);
-    expect(window.location.pathname).toBe('/dashboard');
-    expect(window.location.hash).toBe('#trabajos-activos');
+    expect(window.location.pathname).toBe('/trabajos-activos');
     expect(screen.queryByRole('dialog', { name: /ya está activo/i })).not.toBeInTheDocument();
   });
 

@@ -56,7 +56,7 @@ export function MyFavoritesPage() {
 
   return (
     <DashboardLayout>
-      <PageContainer variant="contained" className="space-y-6">
+      <PageContainer className="space-y-6">
         {/* Volver al inicio */}
         <div>
           <Link
@@ -95,6 +95,7 @@ export function MyFavoritesPage() {
             Buscar profesionales
           </Link>
         </header>
+        <PageContainer variant="contained" className="space-y-6">
 
         {/* Alerta de error global */}
         {error && (
@@ -294,6 +295,7 @@ export function MyFavoritesPage() {
             )}
           </>
         )}
+        </PageContainer>
       </PageContainer>
     </DashboardLayout>
   );

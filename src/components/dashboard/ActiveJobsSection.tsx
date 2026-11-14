@@ -16,6 +16,10 @@ import {
 
 export interface ActiveJobsSectionProps {
   readonly isProfessional: boolean;
+  /** Cantidad máxima de trabajos del profesional a cargar (por defecto 6). */
+  readonly pageSize?: number;
+  /** Oculta visualmente el título cuando la página ya lo muestra. */
+  readonly hideHeading?: boolean;
 }
 
 function formatCurrency(amount: number): string {
@@ -123,10 +127,10 @@ function ClientActiveJobs() {
   );
 }
 
-function ProfessionalActiveJobs() {
+function ProfessionalActiveJobs({ pageSize }: { readonly pageSize: number }) {
   const { quotations, isLoading, error, refetch } = useProfessionalQuotations({
     initialFilter: 'ACCEPTED',
-    pageSize: 6,
+    pageSize,
   });
   const {
     status: completeStatus,
@@ -307,7 +311,11 @@ function ProfessionalActiveJobs() {
   );
 }
 
-export function ActiveJobsSection({ isProfessional }: ActiveJobsSectionProps) {
+export function ActiveJobsSection({
+  isProfessional,
+  pageSize = 6,
+  hideHeading = false,
+}: ActiveJobsSectionProps) {
   return (
     <section
       id="trabajos-activos"
@@ -315,11 +323,14 @@ export function ActiveJobsSection({ isProfessional }: ActiveJobsSectionProps) {
       className="scroll-mt-4 rounded-card border border-brand-line bg-white p-6 shadow-sm"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h2 id="active-jobs-title" className="text-lg font-bold text-brand-ink">
+        <h2
+          id="active-jobs-title"
+          className={hideHeading ? 'sr-only' : 'text-lg font-bold text-brand-ink'}
+        >
           Trabajos activos
         </h2>
       </div>
-      {isProfessional ? <ProfessionalActiveJobs /> : <ClientActiveJobs />}
+      {isProfessional ? <ProfessionalActiveJobs pageSize={pageSize} /> : <ClientActiveJobs />}
     </section>
   );
 }

@@ -20,6 +20,8 @@ export interface ProfessionalRequestFilters {
   readonly tradeCodes?: readonly string[];
   readonly maxDistanceKm?: number;
   readonly minClientRating?: number;
+  /** US 37: devuelve solo las solicitudes urgentes. */
+  readonly urgentOnly?: boolean;
 }
 
 const PROFESSIONAL_REQUESTS_BASE_PATH = '/api/v1/professionals/me/service-requests';

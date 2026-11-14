@@ -142,6 +142,14 @@ describe('ProfessionalSolicitudCard', () => {
     );
   });
 
+  it('usa el badge compartido UrgentBadge con sus estilos', () => {
+    renderCard({ isUrgent: true });
+
+    const badge = screen.getByTestId('solicitud-urgent-badge');
+    expect(badge.className).toContain('bg-brand-red-tint');
+    expect(badge.className).toContain('text-brand-red');
+  });
+
   it('no muestra el badge urgente en solicitudes normales', () => {
     renderCard({ isUrgent: false });
 

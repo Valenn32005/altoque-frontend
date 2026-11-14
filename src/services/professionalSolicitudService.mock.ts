@@ -1,4 +1,7 @@
-import type { IProfessionalSolicitudService } from './professionalSolicitudService';
+import type {
+  IProfessionalSolicitudService,
+  ProfessionalRequestFilters,
+} from './professionalSolicitudService';
 import type {
   ProfessionalServiceRequestDetail,
   ProfessionalServiceRequestPage,
@@ -593,8 +596,13 @@ export const professionalSolicitudMockService: IProfessionalSolicitudMockService
     async list(
       page: number,
       size: number,
+      filters?: ProfessionalRequestFilters,
     ): Promise<ProfessionalServiceRequestPage> {
       validatePagination(page, size);
+      const source =
+        filters?.urgentOnly === true
+          ? requests.filter((request) => request.isUrgent === true)
+          : requests;
 
       const scenario = getProfessionalSolicitudMockScenario();
 
@@ -612,11 +620,11 @@ export const professionalSolicitudMockService: IProfessionalSolicitudMockService
         case 'out-of-range':
           return page >= 1
             ? createOutOfRangePage(size)
-            : createPage(requests, page, size);
+            : createPage(source, page, size);
         case 'multi-page':
         case 'detail-not-found':
         default:
-          return createPage(requests, page, size);
+          return createPage(source, page, size);
       }
     },
 

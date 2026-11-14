@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { CheckCircle2 } from 'lucide-react';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
+import { UrgentBadge } from '../components/solicitudes/UrgentBadge';
 import { SolicitudAcceptedQuotationCard } from '../components/solicitudes/SolicitudAcceptedQuotationCard';
 import { SolicitudConfirmationPanel } from '../components/solicitudes/SolicitudConfirmationPanel';
 import { SolicitudPaymentCard } from '../components/solicitudes/SolicitudPaymentCard';
@@ -140,11 +141,14 @@ export function ClientSolicitudDetailPage() {
                   aria-labelledby="solicitud-work-title"
                   className="rounded-card border border-brand-line bg-white p-6 shadow-sm"
                 >
-                  {solicitud.tradeName && (
-                    <span className="inline-flex items-center rounded-full bg-brand-green-tint px-3 py-1 text-xs font-semibold text-brand-green-dark">
-                      {solicitud.tradeName}
-                    </span>
-                  )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    {solicitud.isUrgent === true && <UrgentBadge />}
+                    {solicitud.tradeName && (
+                      <span className="inline-flex items-center rounded-full bg-brand-green-tint px-3 py-1 text-xs font-semibold text-brand-green-dark">
+                        {solicitud.tradeName}
+                      </span>
+                    )}
+                  </div>
 
                   <h2
                     id="solicitud-work-title"
@@ -153,6 +157,11 @@ export function ClientSolicitudDetailPage() {
                     {solicitud.title}
                   </h2>
                   <p className="mt-1 text-sm text-brand-muted">{solicitud.serviceLocation}</p>
+                  {solicitud.isUrgent === true && (
+                    <p className="mt-1 text-sm font-medium text-brand-ink" data-testid="urgent-availability">
+                      Disponibilidad: Lo antes posible
+                    </p>
+                  )}
 
                   <hr className="my-5 border-brand-line" />
 

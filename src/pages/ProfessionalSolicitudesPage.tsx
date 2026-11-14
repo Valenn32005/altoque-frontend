@@ -2,12 +2,14 @@
  * Panel de solicitudes del profesional (US-4A).
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { MockScenarioSelector } from '../components/solicitudes/MockScenarioSelector';
 import { ProfessionalSolicitudCard } from '../components/solicitudes/ProfessionalSolicitudCard';
 import { SolicitudListErrorState } from '../components/solicitudes/SolicitudListErrorState';
 import { SolicitudListSkeleton } from '../components/solicitudes/SolicitudListSkeleton';
 import { SolicitudOutOfRangeState } from '../components/solicitudes/SolicitudOutOfRangeState';
+import { SolicitudUrgencyTabs } from '../components/solicitudes/SolicitudUrgencyTabs';
 import { SolicitudPagination } from '../components/solicitudes/SolicitudPagination';
 import { SolicitudZoneEmptyState } from '../components/solicitudes/SolicitudZoneEmptyState';
 import { useMyQuotationRequestIds } from '../hooks/useMyQuotationRequestIds';
@@ -33,7 +35,12 @@ import { getProfessionalSolicitudMockScenario } from '../utils/professionalSolic
 const PAGE_SUBTITLE =
   'Solicitudes activas que coinciden con tus oficios y tu radio de cobertura.';
 
+const URGENT_FILTER_PARAM = 'filtro';
+const URGENT_FILTER_VALUE = 'urgentes';
+
 export function ProfessionalSolicitudesPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const urgentOnly = searchParams.get(URGENT_FILTER_PARAM) === URGENT_FILTER_VALUE;
   const {
     status,
     requests,
@@ -49,7 +56,7 @@ export function ProfessionalSolicitudesPage() {
     refetch,
     applyFilters,
     clearFilters,
-  } = useProfessionalSolicitudes();
+  } = useProfessionalSolicitudes(urgentOnly ? { urgentOnly: true } : {});
   const { profile } = useMyProfessionalProfile();
   const { logout } = useAuth();
   const [selectedTradeCodes, setSelectedTradeCodes] = useState<string[]>([]);
@@ -77,6 +84,24 @@ export function ProfessionalSolicitudesPage() {
     useState<ProfessionalServiceRequestSummary | null>(null);
   const [isCancelling, setIsCancelling] = useState(false);
   const [cancelError, setCancelError] = useState<string | null>(null);
+
+  const buildFilters = (urgent: boolean) => ({
+    tradeCodes: selectedTradeCodes,
+    ...(maxDistanceKm ? { maxDistanceKm: Number(maxDistanceKm) } : {}),
+    ...(minClientRating ? { minClientRating: Number(minClientRating) } : {}),
+    ...(urgent ? { urgentOnly: true } : {}),
+  });
+
+  const handleUrgencyTab = (nextUrgentOnly: boolean): void => {
+    if (nextUrgentOnly === urgentOnly) {
+      return;
+    }
+    setSearchParams(
+      nextUrgentOnly ? { [URGENT_FILTER_PARAM]: URGENT_FILTER_VALUE } : {},
+      { replace: true },
+    );
+    applyFilters(buildFilters(nextUrgentOnly));
+  };
 
   const closeCancelDialog = (): void => {
     if (isCancelling) return;
@@ -215,7 +240,7 @@ export function ProfessionalSolicitudesPage() {
         />
       )}
 
-      <PageContainer variant="contained">
+      <PageContainer>
         <header>
           <h1
             ref={headingRef}
@@ -227,6 +252,7 @@ export function ProfessionalSolicitudesPage() {
           <p className="mt-1 text-sm text-brand-muted">{PAGE_SUBTITLE}</p>
         </header>
 
+        <PageContainer variant="contained">
         {quotationFeedback !== null && (
           <p
             role="status"
@@ -236,20 +262,18 @@ export function ProfessionalSolicitudesPage() {
           </p>
         )}
 
+        <SolicitudUrgencyTabs
+          urgentOnly={urgentOnly}
+          onSelect={handleUrgencyTab}
+          disabled={isLoading}
+        />
+
         <form
           aria-label="Filtros de solicitudes"
           className="mt-4 rounded-card border border-brand-line bg-white p-3 shadow-sm"
           onSubmit={(event) => {
             event.preventDefault();
-            applyFilters({
-              tradeCodes: selectedTradeCodes,
-              ...(maxDistanceKm
-                ? { maxDistanceKm: Number(maxDistanceKm) }
-                : {}),
-              ...(minClientRating
-                ? { minClientRating: Number(minClientRating) }
-                : {}),
-            });
+            applyFilters(buildFilters(urgentOnly));
           }}
         >
           {/* Todas las opciones de filtro en el mismo renglón */}
@@ -316,7 +340,11 @@ export function ProfessionalSolicitudesPage() {
                 setSelectedTradeCodes([]);
                 setMaxDistanceKm('');
                 setMinClientRating('');
-                clearFilters();
+                if (urgentOnly) {
+                  applyFilters({ urgentOnly: true });
+                } else {
+                  clearFilters();
+                }
               }}
             >
               Limpiar filtros
@@ -414,6 +442,7 @@ export function ProfessionalSolicitudesPage() {
             onSubmit={handleSubmitQuotation}
           />
         )}
+        </PageContainer>
       </PageContainer>
     </DashboardLayout>
   );

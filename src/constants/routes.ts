@@ -18,6 +18,16 @@ export const DISPONIBILIDAD_PATH = editProfileTabPath('disponibilidad');
 /** Listado de solicitudes: resuelve por rol en `SolicitudesIndexPage`. */
 export const PROFESSIONAL_SOLICITUDES_PATH = '/solicitudes';
 
+/** US 37: creación de solicitud urgente (solo Cliente). */
+export const NEW_URGENT_SOLICITUD_PATH = '/solicitudes/urgente';
+
+/** US 37: listado de solicitudes del profesional con la pestaña "Urgentes" activa. */
+export const PROFESSIONAL_URGENT_SOLICITUDES_PATH = '/solicitudes?filtro=urgentes';
+
+/** Trabajos activos: del profesional (cotización aceptada) o del cliente (solicitud contratada). */
+export const PROFESSIONAL_ACTIVE_JOBS_PATH = '/trabajos-activos';
+export const ACTIVE_JOBS_PATH = PROFESSIONAL_ACTIVE_JOBS_PATH;
+
 /** US 23: listado de cotizaciones realizadas por el profesional autenticado. */
 export const PROFESSIONAL_QUOTATIONS_PATH = '/mis-cotizaciones';
 

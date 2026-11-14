@@ -157,6 +157,23 @@ describe('EditSolicitudPage (US 17)', () => {
     ).toBeInTheDocument();
   });
 
+  it('US 37 (FR-015): editar una solicitud urgente no envía ni altera isUrgent', async () => {
+    mockedGetMy.mockResolvedValueOnce({ ...solicitud, isUrgent: true });
+    mockedUpdate.mockResolvedValueOnce({ ...updatedSolicitud, isUrgent: true });
+    const user = userEvent.setup();
+    renderPage();
+
+    const titleInput = await screen.findByLabelText(/^Título/);
+    await user.clear(titleInput);
+    await user.type(titleInput, 'Título editado');
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+
+    await waitFor(() => expect(mockedUpdate).toHaveBeenCalledTimes(1));
+    const [, input] = mockedUpdate.mock.calls[0];
+    expect(Object.keys(input)).not.toContain('isUrgent');
+    expect(await screen.findByText('Cambios guardados')).toBeInTheDocument();
+  });
+
   it('reemplaza el conjunto de fotos cuando el usuario selecciona archivos nuevas', async () => {
     mockedGetMy.mockResolvedValueOnce(solicitud);
     mockedUpdate.mockResolvedValueOnce(updatedSolicitud);

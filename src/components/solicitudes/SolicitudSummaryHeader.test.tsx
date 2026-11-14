@@ -71,4 +71,21 @@ describe('SolicitudSummaryHeader (US 08 - Referencia 8.0 / 8.3)', () => {
     expect(screen.getByText(/Solicitud #1042 · Cerrado/i)).toBeInTheDocument();
     expect(screen.queryByText(/CLOSED/)).not.toBeInTheDocument();
   });
+
+  it('US 37: muestra la insignia Urgente y la disponibilidad inmediata solo en solicitudes urgentes', () => {
+    const { rerender } = render(
+      <SolicitudSummaryHeader
+        solicitud={{ ...mockSolicitud, isUrgent: true, availability: 'Lo antes posible' }}
+        quotationsCount={1}
+      />,
+    );
+
+    expect(screen.getByTestId('solicitud-urgent-badge')).toHaveTextContent('Urgente');
+    expect(screen.getByText('Lo antes posible')).toBeInTheDocument();
+
+    rerender(<SolicitudSummaryHeader solicitud={mockSolicitud} quotationsCount={1} />);
+
+    expect(screen.queryByTestId('solicitud-urgent-badge')).not.toBeInTheDocument();
+    expect(screen.queryByText('Lo antes posible')).not.toBeInTheDocument();
+  });
 });

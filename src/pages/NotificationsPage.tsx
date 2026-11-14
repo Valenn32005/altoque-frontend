@@ -31,6 +31,15 @@ export function NotificationsPage() {
   const [isConfirmingDeleteAll, setIsConfirmingDeleteAll] = useState(false);
   const [isDeletingAll, setIsDeletingAll] = useState(false);
   const [deleteAllError, setDeleteAllError] = useState<string | null>(null);
+  const [deleteOneError, setDeleteOneError] = useState<string | null>(null);
+
+  const deleteOne = async (notification: AppNotification) => {
+    setDeleteOneError(null);
+    const deleted = await inbox.deleteOne(notification.id);
+    if (!deleted) {
+      setDeleteOneError('No se pudo eliminar la notificación. Intentá nuevamente.');
+    }
+  };
   const hasNotifications = inbox.status === 'success' && inbox.notifications.length > 0;
   const [readFilter, setReadFilter] = useState<ReadFilter>(null);
   // Cada botón se activa y desactiva con un clic; activar uno desactiva el otro.
@@ -65,7 +74,7 @@ export function NotificationsPage() {
 
   return (
     <DashboardLayout>
-      <PageContainer variant="contained" as="section" aria-labelledby="notifications-heading">
+      <PageContainer as="section" aria-labelledby="notifications-heading">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 id="notifications-heading" className="font-heading text-2xl font-bold text-brand-ink">Notificaciones</h1>
@@ -87,6 +96,7 @@ export function NotificationsPage() {
             </button>
           </div>
         </div>
+        <PageContainer variant="contained" className="space-y-6">
         {isConfirmingDeleteAll && (
           <div
             role="alertdialog"
@@ -104,6 +114,7 @@ export function NotificationsPage() {
             </div>
           </div>
         )}
+        {deleteOneError && <p role="alert" className="mb-4 rounded-card bg-white p-4 text-sm font-medium text-brand-red">{deleteOneError}</p>}
         {deleteAllError && <p role="alert" className="mb-4 rounded-card bg-white p-4 text-sm font-medium text-brand-red">{deleteAllError}</p>}
         {inbox.status === 'loading' && <p role="status" className="mx-auto max-w-[800px] rounded-card bg-white p-5 text-center text-sm text-brand-muted">Cargando notificaciones...</p>}
         {inbox.status === 'error' && <div role="alert" className="mx-auto max-w-[800px] rounded-card bg-white p-5 text-center text-sm text-brand-muted">No se pudieron cargar las notificaciones. <button type="button" onClick={inbox.refresh} className="font-semibold text-brand-blue underline">Reintentar</button></div>}
@@ -138,7 +149,7 @@ export function NotificationsPage() {
           <ul className="divide-y divide-brand-line overflow-hidden rounded-card border border-brand-line bg-white">
             {visibleNotifications.map((notification) => {
               const unread = notification.readAt === null;
-              return <li key={notification.id} className={`flex items-start gap-3 p-4 sm:p-5 ${unread ? theme.unreadRow : ''}`}>
+              return <li key={notification.id} className={`relative flex items-start gap-3 p-4 pb-12 sm:p-5 sm:pb-12 ${unread ? theme.unreadRow : ''}`}>
                 <span className="mt-1 text-brand-blue" aria-hidden="true">{notification.type.startsWith('CHAT') ? <MessageCircle size={19} /> : notification.type.startsWith('QUOTATION') ? <FileText size={19} /> : notification.type.startsWith('PAYMENT') ? <Landmark size={19} /> : <Bell size={19} />}</span>
                 <button type="button" onClick={() => void openNotification(notification)} className="min-w-0 flex-1 text-left">
                   <span className="flex items-center gap-2"><span className={`text-sm ${unread ? 'font-bold text-brand-ink' : 'font-semibold text-brand-ink'}`}>{notification.title}</span>{unread && <span className={`rounded-full ${theme.unreadBadge} px-2 py-0.5 text-xs font-bold uppercase tracking-wide`}>No leída</span>}</span>
@@ -146,10 +157,20 @@ export function NotificationsPage() {
                   <time className="mt-2 block text-xs text-brand-muted" dateTime={notification.createdAt}>{dateFormatter.format(new Date(notification.createdAt))}</time>
                 </button>
                 {unread && <button type="button" aria-label={`Marcar como leída: ${notification.title}`} onClick={() => void inbox.markRead(notification.id)} className="rounded-full p-2 text-brand-blue hover:bg-brand-blue-tint"><Check size={18} aria-hidden="true" /></button>}
+                <button
+                  type="button"
+                  aria-label={`Eliminar notificación: ${notification.title}`}
+                  data-testid={`notification-delete-${notification.id}`}
+                  onClick={() => void deleteOne(notification)}
+                  className="absolute bottom-3 right-3 inline-flex items-center rounded-full border border-brand-line bg-white p-2 text-brand-muted transition hover:border-brand-red hover:bg-brand-red-tint hover:text-brand-red focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-red"
+                >
+                  <Trash2 size={16} aria-hidden="true" />
+                </button>
               </li>;
             })}
           </ul>
         )}
+        </PageContainer>
       </PageContainer>
     </DashboardLayout>
   );

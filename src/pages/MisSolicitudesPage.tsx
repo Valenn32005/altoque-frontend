@@ -9,6 +9,8 @@ import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { Button } from '../components/ui/Button';
 import { Alert } from '../components/ui/Alert';
 import { SolicitudStatusBadge } from '../components/solicitudes/SolicitudStatusBadge';
+import { UrgentBadge } from '../components/solicitudes/UrgentBadge';
+import { IMMEDIATE_AVAILABILITY_LABEL } from '../types/solicitud';
 import { CancelSolicitudDialog } from '../components/solicitudes/CancelSolicitudDialog';
 import { useMisSolicitudes } from '../hooks/useMisSolicitudes';
 import { useCancelSolicitud } from '../hooks/useCancelSolicitud';
@@ -142,6 +144,7 @@ export function MisSolicitudesPage() {
                             {request.title}
                           </h2>
                         </Link>
+                        {request.isUrgent === true && <UrgentBadge />}
                         <SolicitudStatusBadge status={request.status} />
                       </div>
                       <p className="mt-1 line-clamp-2 text-sm text-brand-muted">
@@ -156,6 +159,11 @@ export function MisSolicitudesPage() {
                             }`
                           : ''}
                       </p>
+                      {request.isUrgent === true && (
+                        <p className="mt-1 text-xs font-medium text-brand-ink" data-testid="urgent-availability">
+                          Disponibilidad: {IMMEDIATE_AVAILABILITY_LABEL}
+                        </p>
+                      )}
                       {request.cancelReason && (
                         <p className="mt-2 text-xs text-brand-muted" data-testid="cancel-reason-info">
                           Cancelada por: {cancelReasonLabel(request.cancelReason)}

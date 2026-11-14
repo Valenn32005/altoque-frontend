@@ -1,4 +1,5 @@
-import { Eye, Info, Clock, AlertCircle } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Check, Copy, Eye, Info, Clock, AlertCircle } from 'lucide-react';
 import { Button } from '../ui/Button';
 import type { ServiceRequestStatus } from '../../types/solicitud';
 import { SolicitudPaymentCard } from './SolicitudPaymentCard';
@@ -14,6 +15,32 @@ export interface SolicitudConfirmationPanelProps {
   readonly paymentId?: number | null;
 }
 
+/** Copia al portapapeles; si la API moderna no está disponible usa el método clásico. */
+async function copyToClipboard(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Se prueba el método clásico más abajo.
+  }
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    const copied = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    return copied;
+  } catch {
+    return false;
+  }
+}
+
 export function SolicitudConfirmationPanel({
   status,
   confirmationCode,
@@ -24,6 +51,29 @@ export function SolicitudConfirmationPanel({
   paymentId = null,
 }: SolicitudConfirmationPanelProps) {
   const isCompleted = status === 'COMPLETED';
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>('idle');
+  const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (resetTimerRef.current !== null) {
+        clearTimeout(resetTimerRef.current);
+      }
+    },
+    [],
+  );
+
+  const handleCopy = async (): Promise<void> => {
+    if (confirmationCode === null) {
+      return;
+    }
+    const copied = await copyToClipboard(confirmationCode);
+    setCopyState(copied ? 'copied' : 'error');
+    if (resetTimerRef.current !== null) {
+      clearTimeout(resetTimerRef.current);
+    }
+    resetTimerRef.current = setTimeout(() => setCopyState('idle'), 2500);
+  };
 
   return (
     <aside className="space-y-6" aria-label="Confirmación y estado del servicio">
@@ -90,6 +140,31 @@ export function SolicitudConfirmationPanel({
               <p className="mt-2 text-xs font-medium text-brand-green-dark">
                 Código único de este servicio
               </p>
+              {confirmationCode !== null && (
+                <div className="mt-4 flex flex-col items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => void handleCopy()}
+                    data-testid="copy-confirmation-code"
+                    className="inline-flex items-center gap-2 rounded-full border border-brand-green bg-white px-4 py-1.5 text-xs font-bold text-brand-green-dark transition hover:bg-brand-green-tint focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-green"
+                  >
+                    {copyState === 'copied' ? (
+                      <Check className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <Copy className="h-4 w-4" aria-hidden="true" />
+                    )}
+                    {copyState === 'copied' ? 'Código copiado' : 'Copiar código'}
+                  </button>
+                  <span role="status" className="min-h-[1rem] text-xs font-medium">
+                    {copyState === 'copied' && (
+                      <span className="text-brand-green-dark">Ya lo podés pegar donde lo necesites.</span>
+                    )}
+                    {copyState === 'error' && (
+                      <span className="text-brand-red">No se pudo copiar. Seleccionalo y copialo a mano.</span>
+                    )}
+                  </span>
+                </div>
+              )}
             </div>
 
             <div className="mt-4 flex items-start gap-2.5 text-xs text-brand-muted">

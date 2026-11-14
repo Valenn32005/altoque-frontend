@@ -1,6 +1,6 @@
 import { PageContainer } from '../components/ui/PageContainer';
 import { useEffect, useState } from 'react';
-import { Briefcase, ChevronLeft, ChevronRight, Inbox, RefreshCw } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Inbox, RefreshCw, ClipboardList } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { ProfessionalQuotationCard } from '../components/quotations/ProfessionalQuotationCard';
@@ -73,7 +73,7 @@ export function ProfessionalQuotationsPage() {
 
   return (
     <DashboardLayout variant="professional">
-      <PageContainer variant="contained" className="space-y-6">
+      <PageContainer className="space-y-6">
         {/* Header de la sección */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -89,11 +89,12 @@ export function ProfessionalQuotationsPage() {
             to={PROFESSIONAL_SOLICITUDES_PATH}
             className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-blue px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-brand-blue-dark"
           >
-            <Briefcase size={15} aria-hidden="true" />
+            <ClipboardList size={15} aria-hidden="true" />
             <span>Buscar Nuevas Solicitudes</span>
           </Link>
         </div>
 
+        <PageContainer variant="contained" className="space-y-6">
         {/* Filtros por estado */}
         <div className="rounded-card border border-brand-line bg-white p-4 shadow-sm">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -232,6 +233,7 @@ export function ProfessionalQuotationsPage() {
             )}
           </div>
         )}
+        </PageContainer>
       </PageContainer>
 
       {cancelFeedback && (

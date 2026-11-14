@@ -125,9 +125,9 @@ function createHookResult(
   };
 }
 
-function renderPage() {
+function renderPage(entry = '/solicitudes') {
   return render(
-    <MemoryRouter initialEntries={['/solicitudes']}>
+    <MemoryRouter initialEntries={[entry]}>
       <AuthProvider>
         <ProfessionalSolicitudesPage />
       </AuthProvider>
@@ -173,6 +173,44 @@ describe('ProfessionalSolicitudesPage', () => {
       screen.getByRole('status', { name: 'Cargando solicitudes' })
     ).toBeInTheDocument();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  });
+
+  it('US 37: la pestaña Todas está activa por defecto y Urgentes aplica el filtro urgentOnly', () => {
+    const applyFilters = vi.fn();
+    mockedUseProfessionalSolicitudes.mockReturnValue(createHookResult({ applyFilters }));
+    renderPage();
+
+    expect(screen.getByRole('tab', { name: 'Todas' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Urgentes' })).toHaveAttribute('aria-selected', 'false');
+    expect(mockedUseProfessionalSolicitudes).toHaveBeenLastCalledWith({});
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Urgentes' }));
+
+    expect(applyFilters).toHaveBeenCalledWith({ tradeCodes: [], urgentOnly: true });
+    expect(screen.getByRole('tab', { name: 'Urgentes' })).toHaveAttribute('aria-selected', 'true');
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Todas' }));
+    expect(applyFilters).toHaveBeenLastCalledWith({ tradeCodes: [] });
+  });
+
+  it('US 37: abre con la pestaña Urgentes activa desde /solicitudes?filtro=urgentes', () => {
+    mockedUseProfessionalSolicitudes.mockReturnValue(createHookResult());
+    renderPage('/solicitudes?filtro=urgentes');
+
+    expect(screen.getByRole('tab', { name: 'Urgentes' })).toHaveAttribute('aria-selected', 'true');
+    expect(mockedUseProfessionalSolicitudes).toHaveBeenLastCalledWith({ urgentOnly: true });
+  });
+
+  it('US 37: limpiar filtros conserva la pestaña Urgentes', () => {
+    const applyFilters = vi.fn();
+    const clearFilters = vi.fn();
+    mockedUseProfessionalSolicitudes.mockReturnValue(createHookResult({ applyFilters, clearFilters }));
+    renderPage('/solicitudes?filtro=urgentes');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Limpiar filtros' }));
+
+    expect(applyFilters).toHaveBeenCalledWith({ urgentOnly: true });
+    expect(clearFilters).not.toHaveBeenCalled();
   });
 
   it('aplica filtros de cercanía y calificación y permite limpiarlos', () => {

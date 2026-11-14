@@ -1,4 +1,4 @@
-import { DASHBOARD_PATH } from '../constants/routes';
+import { PROFESSIONAL_ACTIVE_JOBS_PATH } from '../constants/routes';
 import type { QuotationStatus } from '../types/quotation';
 
 /** Estados del trabajo que implican que el servicio ya fue contratado. */
@@ -29,8 +29,8 @@ export function isActiveWorkQuotation({
 }
 
 /**
- * Destino de un trabajo activo del profesional: el panel "Trabajos activos" del Dashboard.
+ * Destino de un trabajo activo del profesional: la zona "Trabajos activos".
  * Es el único lugar donde se gestiona un trabajo en curso, así que se navega ahí directo,
  * sin pantallas intermedias.
  */
-export const ACTIVE_WORK_PATH = `${DASHBOARD_PATH}#trabajos-activos`;
+export const ACTIVE_WORK_PATH = PROFESSIONAL_ACTIVE_JOBS_PATH;

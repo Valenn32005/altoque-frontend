@@ -29,6 +29,8 @@ export interface ServiceRequest {
   readonly serviceLocation: string;
   readonly availability: string | null;
   readonly status: ServiceRequestStatus;
+  /** US 37: true si la solicitud se publicó como urgente. */
+  readonly isUrgent?: boolean;
   readonly photos: readonly ServiceRequestPhoto[];
   /** Fecha ISO 8601 informada por el backend. */
   readonly createdAt: string;
@@ -73,6 +75,17 @@ export interface ServiceRequest {
   readonly paymentId?: number | null;
 }
 
+/**
+ * US 37: respuesta de la creación. `notifiedProfessionalsCount` solo viene
+ * poblado en el alta (cantidad de profesionales elegibles alertados).
+ */
+export interface CreateServiceRequestResponse extends ServiceRequest {
+  readonly notifiedProfessionalsCount: number;
+}
+
+/** US 37: disponibilidad fija de toda solicitud urgente. */
+export const IMMEDIATE_AVAILABILITY_LABEL = 'Lo antes posible';
+
 /** US 4B: franjas horarias predefinidas (paridad con el backend). */
 export type ServiceRequestTimeSlot = 'MORNING' | 'AFTERNOON' | 'EVENING';
 
@@ -105,6 +118,8 @@ export const TIME_SLOT_OPTIONS: readonly {
 export type RequestTrade = Trade;
 
 export interface CreateServiceRequestRequest {
+  /** US 37: marca la solicitud como urgente (se envía `is_urgent=true`). */
+  readonly isUrgent?: boolean;
   /** UUID público del profesional destinatario para una oferta directa. */
   readonly targetProfessionalId?: string;
   readonly title: string;

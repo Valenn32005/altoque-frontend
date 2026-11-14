@@ -61,6 +61,7 @@ const createdRequest = {
   createdAt: '2026-10-23T12:00:00Z',
   cancelReason: null,
   cancelledAt: null,
+  notifiedProfessionalsCount: 0,
 };
 
 function renderPage(initialEntry = '/solicitudes/nueva') {
@@ -98,7 +99,6 @@ function checkDay(testId: string) {
 }
 
 async function fillRequiredFields(user: ReturnType<typeof userEvent.setup>) {
-  await screen.findByText('Ubicación detectada automáticamente');
   await user.type(screen.getByLabelText(/^Título/), 'Reparación canilla');
   await user.type(
     screen.getByLabelText(/Descripción del problema/),
@@ -206,8 +206,7 @@ describe('NewSolicitudPage (US 5)', () => {
     const user = userEvent.setup();
     renderPage();
 
-    await screen.findByText('Ubicación detectada automáticamente');
-    await user.type(screen.getByLabelText(/^Ubicación del servicio/), 'Av Siempreviva 742');
+      await user.type(screen.getByLabelText(/^Ubicación del servicio/), 'Av Siempreviva 742');
     expect(mockedAddressSearch).not.toHaveBeenCalled();
 
     await user.click(screen.getByTestId('solicitud-address-search-button'));

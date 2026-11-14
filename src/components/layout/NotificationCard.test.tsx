@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { AppNotification } from '../../types/notification';
 import { NotificationCard } from './NotificationCard';
+import { getNotificationCategory } from '../../utils/notificationUtils';
 
 describe('NotificationCard (US 27 Variantes visuales)', () => {
   it('renderiza la variante de aviso urgente con fondo de alerta, badge URGENTE y punto rojo', () => {
@@ -142,5 +143,23 @@ describe('NotificationCard — cambio de la comisión de la plataforma', () => {
     expect(screen.getByText(/pasó del 10% al 12,5%.*Mensaje de AlToque: Ajuste por mejoras\./)).toBeInTheDocument();
     expect(screen.getByTestId('notification-icon-payment-9')).toBeInTheDocument();
     expect(screen.getByText(/Pagos/)).toBeInTheDocument();
+  });
+
+  it('US 37: reconoce el tipo URGENT_REQUEST que emite el backend, aunque no traiga isUrgent', () => {
+    const fromBackend: AppNotification = {
+      id: 2,
+      type: 'URGENT_REQUEST',
+      title: '¡Nueva solicitud urgente en tu zona!',
+      message: "Se ha publicado una solicitud urgente que coincide con tu oficio y cobertura: 'Pérdida de agua'.",
+      quotationId: null,
+      serviceRequestId: 11,
+      conversationId: null,
+      readAt: null,
+      createdAt: '2026-11-13T03:00:00Z',
+    };
+
+    expect(getNotificationCategory(fromBackend)).toBe('REQUEST_STATUS');
+    render(<NotificationCard notification={fromBackend} onClick={() => undefined} role="PROFESSIONAL" />);
+    expect(screen.getByText('¡Nueva solicitud urgente en tu zona!')).toBeInTheDocument();
   });
 });

@@ -109,6 +109,21 @@ describe('MisSolicitudesPage (US 17)', () => {
     expect(screen.getAllByTestId('not-editable-hint')).toHaveLength(1);
   });
 
+  it('US 37: muestra la insignia Urgente y "Lo antes posible" solo en solicitudes urgentes', async () => {
+    mockedListMy.mockResolvedValueOnce([
+      solicitudOf({ id: 1, title: 'Pérdida de gas', isUrgent: true, availability: 'Lo antes posible' }),
+      solicitudOf({ id: 2, title: 'Pintura' }),
+    ]);
+    renderPage();
+
+    expect(await screen.findByText('Pérdida de gas')).toBeInTheDocument();
+
+    expect(screen.getAllByTestId('solicitud-urgent-badge')).toHaveLength(1);
+    expect(screen.getByTestId('solicitud-urgent-badge')).toHaveTextContent('Urgente');
+    expect(screen.getAllByTestId('urgent-availability')).toHaveLength(1);
+    expect(screen.getByTestId('urgent-availability')).toHaveTextContent('Lo antes posible');
+  });
+
   it('la cabecera ocupa todo el ancho y las solicitudes van en el ancho de lectura, centradas', async () => {
     mockedListMy.mockResolvedValueOnce([solicitudOf({ id: 1, title: 'Cerradura', status: 'OPEN' })]);
     renderPage();

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useCreateSolicitud } from './useCreateSolicitud';
 import { solicitudService } from '../services/solicitudService';
 import { ServiceRequestApiError } from '../types/solicitud';
-import type { CreateServiceRequestRequest, ServiceRequest } from '../types/solicitud';
+import type { CreateServiceRequestRequest, CreateServiceRequestResponse } from '../types/solicitud';
 
 vi.mock('../services/solicitudService', () => ({
   solicitudService: {
@@ -26,6 +26,7 @@ const createdRequest = {
   createdAt: '2026-10-23T12:00:00Z',
   cancelReason: null,
   cancelledAt: null,
+  notifiedProfessionalsCount: 0,
 };
 
 const input: CreateServiceRequestRequest = {
@@ -79,9 +80,9 @@ describe('useCreateSolicitud', () => {
   });
 
   it('ignora envíos concurrentes (anti-doble-click)', async () => {
-    let resolveCreate!: (value: ServiceRequest) => void;
+    let resolveCreate!: (value: CreateServiceRequestResponse) => void;
     mockedCreate.mockImplementationOnce(
-      () => new Promise<ServiceRequest>((resolve) => { resolveCreate = resolve; }),
+      () => new Promise<CreateServiceRequestResponse>((resolve) => { resolveCreate = resolve; }),
     );
 
     const { result } = renderHook(() => useCreateSolicitud());

@@ -7,6 +7,7 @@ import apiClient from './apiClient';
 import {
   ServiceRequestApiError,
   type CreateServiceRequestRequest,
+  type CreateServiceRequestResponse,
   type InitiateClaimRequest,
   type InitiateClaimResponse,
   type ServiceConfirmationCodeResponse,
@@ -33,7 +34,7 @@ const DEFAULT_ERROR_MESSAGES: Record<ServiceRequestErrorCode, string> = {
 };
 
 export interface ISolicitudService {
-  create(input: CreateServiceRequestRequest): Promise<ServiceRequest>;
+  create(input: CreateServiceRequestRequest): Promise<CreateServiceRequestResponse>;
   /** US 17: lista las solicitudes del cliente, más recientes primero. */
   listMy(): Promise<readonly ServiceRequest[]>;
   /** US 17: detalle de una solicitud propia. */
@@ -112,7 +113,7 @@ function mapError(error: unknown): ServiceRequestApiError {
 }
 
 export const solicitudServiceReal: ISolicitudService = {
-  async create(input: CreateServiceRequestRequest): Promise<ServiceRequest> {
+  async create(input: CreateServiceRequestRequest): Promise<CreateServiceRequestResponse> {
     const formData = new FormData();
 
     formData.append('title', input.title);
@@ -124,6 +125,10 @@ export const solicitudServiceReal: ISolicitudService = {
 
     if (input.availability !== undefined) {
       formData.append('availability', input.availability);
+    }
+
+    if (input.isUrgent === true) {
+      formData.append('is_urgent', 'true');
     }
 
     if (input.tradeCode !== null && input.tradeCode.trim().length > 0) {
@@ -176,7 +181,7 @@ export const solicitudServiceReal: ISolicitudService = {
     });
 
     try {
-      const response = await apiClient.post<ServiceRequest>(SOLICITUDES_BASE_PATH, formData, {
+      const response = await apiClient.post<CreateServiceRequestResponse>(SOLICITUDES_BASE_PATH, formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },

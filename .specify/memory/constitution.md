@@ -1,9 +1,8 @@
 <!--
 Sync Impact Report:
-- Version change: 1.1.1 → 1.2.0 (MINOR: Technical stack updated to React 19)
-- Modified principles: None (Principles I-VI remain unchanged).
-- Modified sections:
-  - Technical Stack & Standards: React 18 → React 19, matching the installed dependency and the implementation plan.
+- Version change: 1.2.0 → 1.2.1 (PATCH: corrección de referencia documental)
+- Modified principles: VI. Visual Fidelity & UI Reference Compliance (solo se corrigió la ruta de la referencia base; las reglas visuales no cambiaron).
+- Modified sections: None
 - Added sections: None
 - Removed sections: None
 - Follow-up TODOs: None
@@ -39,12 +38,14 @@ El frontend debe mantener un desacoplamiento estricto entre la capa visual y la 
 - La documentación del repositorio (`README.md`) debe mantenerse actualizada y contener instrucciones claras de instalación, ejecución y verificación.
 
 ### VI. Visual Fidelity & UI Reference Compliance (NON-NEGOTIABLE)
-Toda pantalla, vista y componente del frontend DEBE seguir estrictamente el formato visual, maquetación y diseño definidos en la referencia base (`docs/ui-reference/base.html`):
-- **Layout y Espaciados:** Respetar los contenedores, paddings, margins, grid y márgenes responsivos definidos en la referencia.
+Toda pantalla, vista y componente del frontend DEBE seguir estrictamente el formato visual, maquetación y diseño definidos en las referencias base del proyecto:
+- **Referencia de flujo completo:** `docs/ui-reference/AlToque_flujo_completo_v2.html`.
+- **Referencia del dashboard:** `docs/ui-reference/dashboard-layout.html`.
+- **Layout y Espaciados:** Respetar los contenedores, paddings, margins, grid y márgenes responsivos definidos en las referencias.
 - **Paleta de Colores y Tokens:** Utilizar exclusivamente los tokens de color (`--blue`, `--cyan`, `--ice`, `--ink`, `--muted`, `--line`, variables de identidad de Cliente y Profesional) y sus equivalentes en Tailwind / CSS variables.
 - **Tipografía:** Utilizar exclusivamente las fuentes y pesos especificados (`Poppins` para encabezados y `Figtree` para cuerpo y elementos de interfaz).
-- **Componentes y Estados:** Reutilizar la estructura HTML semántica, estilos de botones, campos de entrada, tarjetas y estados (hover, active, disabled, focus) de la referencia base.
-- **Prohibición de Estilos Desalineados:** Queda terminantemente prohibido introducir estilos ad-hoc o patrones visuales arbitrarios que se aparten del sistema de diseño establecido en dicho archivo de referencia.
+- **Componentes y Estados:** Reutilizar la estructura HTML semántica, estilos de botones, campos de entrada, tarjetas y estados (hover, active, disabled, focus) de las referencias base.
+- **Prohibición de Estilos Desalineados:** Queda terminantemente prohibido introducir estilos ad-hoc o patrones visuales arbitrarios que se aparten del sistema de diseño establecido en dichas referencias.
 
 ## Technical Stack & Standards
 
@@ -61,4 +62,4 @@ Toda pantalla, vista y componente del frontend DEBE seguir estrictamente el form
 - Esta constitución rige todas las decisiones de diseño, especificaciones, planes y código del frontend de AlToque.
 - Cualquier excepción a estos principios debe justificarse explícitamente en la sección de Complexity Tracking del plan de implementación.
 
-**Version**: 1.2.0 | **Ratified**: 2026-10-15 | **Last Amended**: 2026-10-20
+**Version**: 1.2.1 | **Ratified**: 2026-10-15 | **Last Amended**: 2026-11-13

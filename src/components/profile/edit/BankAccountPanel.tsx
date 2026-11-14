@@ -135,7 +135,7 @@ export function BankAccountPanel() {
         <div
           role="status"
           data-testid="bank-account-saved"
-          className="rounded-mark border border-brand-blue/30 bg-brand-blue-tint p-4 text-sm text-brand-blue-dark"
+          className="rounded-card border border-brand-blue/30 bg-brand-blue-tint p-4 text-sm text-brand-blue-dark"
         >
           <p className="font-semibold">Guardamos tu cuenta bancaria.</p>
           {transferredPendingCount !== null && transferredPendingCount > 0 && (
@@ -174,7 +174,7 @@ export function BankAccountPanel() {
               className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${
                 account.isVerified
                   ? 'bg-brand-blue-tint text-brand-blue-dark'
-                  : 'bg-amber-100 text-amber-800'
+                  : 'bg-brand-warning-tint text-brand-warning-ink'
               }`}
             >
               {account.isVerified ? 'Verificada' : 'Sin verificar'}

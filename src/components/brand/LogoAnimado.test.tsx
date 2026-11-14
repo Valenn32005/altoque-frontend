@@ -14,13 +14,13 @@ describe('LogoAnimado', () => {
     expect(logo.querySelector('.alt-logo__word')).toHaveTextContent('AlToque');
   });
 
-  it('permite ocultar el nombre, cambiar de superficie, ciclo y escala', () => {
-    render(<LogoAnimado showWord={false} surface="light" cycleSeconds={10} scale={0.5} />);
+  it('permite ocultar el nombre, cambiar de superficie y escala', () => {
+    render(<LogoAnimado showWord={false} surface="light" scale={0.5} />);
 
     const logo = screen.getByRole('img', { name: 'AlToque' });
     expect(logo.querySelector('.alt-logo__word')).toBeNull();
     expect(logo).toHaveAttribute('data-surface', 'light');
-    expect(logo.style.getPropertyValue('--alt-cycle')).toBe('10s');
+    expect(logo.style.getPropertyValue('--alt-cycle')).toBe('45s');
     expect(logo.style.getPropertyValue('--alt-k')).toBe('0.5');
   });
 });

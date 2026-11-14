@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import {
-  ArrowLeft,
   CheckCircle2,
   Heart,
   Info,
@@ -12,7 +11,6 @@ import { Link } from 'react-router-dom';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { useFavoritesList } from '../hooks/useFavoritesList';
 import { FavoriteCard } from '../components/favorites/FavoriteCard';
-import { DASHBOARD_PATH } from '../constants/routes';
 import { PageContainer } from '../components/ui/PageContainer';
 
 export function MyFavoritesPage() {
@@ -57,22 +55,11 @@ export function MyFavoritesPage() {
   return (
     <DashboardLayout>
       <PageContainer className="space-y-6">
-        {/* Volver al inicio */}
-        <div>
-          <Link
-            to={DASHBOARD_PATH}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-brand-green transition hover:text-brand-green-dark"
-          >
-            <ArrowLeft size={18} aria-hidden="true" />
-            Volver al inicio
-          </Link>
-        </div>
-
         {/* Encabezado */}
         <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="font-heading text-3xl font-bold tracking-tight text-brand-ink">
+              <h1 className="font-heading text-2xl font-bold text-brand-ink">
                 Favoritos
               </h1>
               <span
@@ -101,7 +88,7 @@ export function MyFavoritesPage() {
         {error && (
           <div
             role="alert"
-            className="flex flex-col items-start justify-between gap-4 rounded-xl border border-brand-red/30 bg-brand-red-tint p-4 sm:flex-row sm:items-center"
+            className="flex flex-col items-start justify-between gap-4 rounded-card border border-brand-red/30 bg-brand-red-tint p-4 sm:flex-row sm:items-center"
           >
             <div className="flex items-center gap-3">
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-red-tint text-sm font-bold text-brand-red">
@@ -124,7 +111,7 @@ export function MyFavoritesPage() {
         {lastRemovedName && (
           <div
             role="status"
-            className="flex items-start justify-between gap-4 rounded-xl bg-brand-green-tint px-5 py-4"
+            className="flex items-start justify-between gap-4 rounded-card bg-brand-green-tint px-5 py-4"
           >
             <div className="flex items-start gap-3">
               <CheckCircle2
@@ -165,7 +152,7 @@ export function MyFavoritesPage() {
             </div>
             <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4 p-5">
               {Array.from({ length: 4 }).map((_, index) => (
-                <div key={index} className="space-y-4 rounded-xl border border-brand-line p-4">
+                <div key={index} className="space-y-4 rounded-card border border-brand-line p-4">
                   <div className="flex items-center gap-3">
                     <div className="h-12 w-12 flex-shrink-0 animate-pulse rounded-full bg-brand-line" />
                     <div className="flex-1 space-y-2">
@@ -211,7 +198,7 @@ export function MyFavoritesPage() {
               Buscar profesionales
             </Link>
 
-            <div className="mx-auto mt-8 flex max-w-xl items-start gap-3 rounded-xl bg-brand-ice px-5 py-4 text-left">
+            <div className="mx-auto mt-8 flex max-w-xl items-start gap-3 rounded-card bg-brand-ice px-5 py-4 text-left">
               <Heart
                 size={20}
                 strokeWidth={1.8}

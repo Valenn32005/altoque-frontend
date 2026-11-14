@@ -29,6 +29,8 @@ interface DashboardLayoutProps {
    * todo el alto disponible (por ejemplo el chat).
    */
   fullBleed?: boolean;
+  /** Con `fullBleed`: encabezado que se muestra fuera (encima) de la tarjeta de contenido. */
+  fullBleedHeader?: ReactNode;
   /**
    * Destino de la flecha "Volver" cuando no hay historial al que regresar (por ejemplo,
    * un acceso directo por URL). Por defecto, el Dashboard.
@@ -87,7 +89,7 @@ function RealtimeStatusBanner() {
     <div
       role="status"
       data-testid="chat-stream-status"
-      className="fixed left-1/2 top-2 z-50 -translate-x-1/2 rounded-full border border-amber-200 bg-amber-50 px-4 py-1 text-center text-xs font-medium text-amber-800 shadow-md"
+      className="fixed left-1/2 top-2 z-50 -translate-x-1/2 rounded-full border border-brand-warning-line bg-brand-warning-tint px-4 py-1 text-center text-xs font-medium text-brand-warning-ink shadow-md"
     >
       Reconectando el chat en tiempo real…
     </div>
@@ -104,6 +106,7 @@ export function DashboardLayout({
   children,
   variant = 'auto',
   fullBleed = false,
+  fullBleedHeader,
   backFallbackPath = DASHBOARD_PATH,
 }: DashboardLayoutProps) {
   const { user, logout, switchRole } = useAuth();
@@ -178,7 +181,7 @@ export function DashboardLayout({
               type="button"
               onClick={goBack}
               aria-label="Volver"
-              className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-brand-ice text-brand-muted transition hover:bg-brand-line"
+              className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-brand-ice text-brand-muted transition hover:bg-brand-line focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
             >
               <ArrowLeft size={17} aria-hidden="true" />
             </button>
@@ -188,8 +191,9 @@ export function DashboardLayout({
         </header>
         </div>
         {fullBleed ? (
-          <main className="min-h-0 flex-1 px-4 pb-4">
-            <div className="h-full overflow-hidden rounded-[20px] bg-white shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.45)]">
+          <main className="flex min-h-0 flex-1 flex-col px-4 pb-4 sm:px-8 lg:px-12">
+            {fullBleedHeader}
+            <div className="min-h-0 flex-1 overflow-hidden rounded-[20px] bg-white shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.45)]">
               {children}
             </div>
           </main>

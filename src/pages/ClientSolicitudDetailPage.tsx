@@ -11,6 +11,7 @@ import { useClientSolicitudDetail } from '../hooks/useClientSolicitudDetail';
 import { useAuth } from '../hooks/useAuth';
 import { PageContainer } from '../components/ui/PageContainer';
 import { toMediaSrc } from '../utils/mediaUrl';
+import { Button } from '../components/ui/Button';
 
 function getInitials(name: string): string {
   return name
@@ -98,13 +99,9 @@ export function ClientSolicitudDetailPage() {
               No se pudo cargar la solicitud
             </h2>
             <p className="mt-1 text-sm text-brand-red">{error.message}</p>
-            <button
-              type="button"
-              onClick={refetch}
-              className="mt-4 rounded-xl bg-brand-red px-4 py-2 text-sm font-semibold text-white hover:bg-brand-red/90 transition-colors"
-            >
+            <Button variant="danger" onClick={refetch} className="mt-4">
               Reintentar
-            </button>
+            </Button>
           </div>
         )}
 
@@ -116,7 +113,7 @@ export function ClientSolicitudDetailPage() {
               <div
                 role="status"
                 id="claim-info-section"
-                className="rounded-2xl border border-brand-green/30 bg-brand-green-tint/90 p-4 text-brand-green-dark flex items-start gap-3 shadow-sm"
+                className="rounded-card border border-brand-green/30 bg-brand-green-tint/90 p-4 text-brand-green-dark flex items-start gap-3 shadow-sm"
               >
                 <CheckCircle2 className="h-5 w-5 text-brand-green shrink-0 mt-0.5" />
                 <div>

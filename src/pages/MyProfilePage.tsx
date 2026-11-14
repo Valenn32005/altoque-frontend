@@ -23,7 +23,7 @@ function MyClientProfileView() {
         role="alert"
         className="mx-auto max-w-xl rounded-card border border-brand-line bg-white p-8 text-center shadow-sm"
       >
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-100 text-red-600">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-danger-tint text-brand-danger">
           <AlertTriangle className="h-7 w-7" aria-hidden="true" />
         </div>
         <h2 className="mt-4 font-heading text-xl font-bold text-brand-ink">
@@ -64,7 +64,7 @@ function MyProfessionalProfileView() {
         role="alert"
         className="mx-auto max-w-xl rounded-card border border-brand-line bg-white p-8 text-center shadow-sm"
       >
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-100 text-red-600">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-danger-tint text-brand-danger">
           <AlertTriangle className="h-7 w-7" aria-hidden="true" />
         </div>
         <h2 className="mt-4 font-heading text-xl font-bold text-brand-ink">
@@ -96,7 +96,7 @@ export function MyProfilePage() {
 
   if (user?.role === undefined) {
     return (
-      <div className="mx-auto my-12 max-w-md rounded-xl border border-brand-line bg-white p-8 text-center shadow-sm">
+      <div className="mx-auto my-12 max-w-md rounded-card border border-brand-line bg-white p-8 text-center shadow-sm">
         <h2 className="mb-2 text-xl font-bold text-brand-ink">
           Para ver tu perfil necesitamos que vuelvas a iniciar sesión
         </h2>

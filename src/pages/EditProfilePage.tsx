@@ -192,7 +192,7 @@ function EditProfessionalProfileView() {
                   role="img"
                   aria-label="Cambios sin guardar"
                   title="Cambios sin guardar"
-                  className="ml-1.5 inline-block h-2 w-2 rounded-full bg-amber-500 align-middle"
+                  className="ml-1.5 inline-block h-2 w-2 rounded-full bg-brand-warning align-middle"
                 />
               )}
             </button>

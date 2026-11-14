@@ -67,10 +67,10 @@ export const STATUS_LABELS: Record<ServiceRequestStatus, string> = {
 };
 
 export const STATUS_BADGE_STYLES: Record<ServiceRequestStatus, string> = {
-  OPEN: 'bg-green-100 text-green-800',
-  IN_QUOTATION: 'bg-amber-100 text-amber-800',
-  HIRED: 'bg-blue-100 text-blue-800',
+  OPEN: 'bg-brand-green-tint text-brand-green-dark',
+  IN_QUOTATION: 'bg-brand-warning-tint text-brand-warning-ink',
+  HIRED: 'bg-brand-blue-tint text-brand-blue-dark',
   COMPLETED: 'bg-slate-200 text-slate-700',
-  CANCELLED: 'bg-red-100 text-red-700',
+  CANCELLED: 'bg-brand-danger-tint text-brand-danger-ink',
   CLOSED: 'bg-slate-200 text-slate-700',
 };

@@ -30,7 +30,7 @@ export function NotificationPopover({
   return (
     <div
       data-testid="notification-panel"
-      className="absolute right-0 top-12 z-50 w-84 sm:w-96 rounded-2xl border border-brand-line bg-white shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-100"
+      className="absolute right-0 top-12 z-50 w-84 sm:w-96 rounded-card border border-brand-line bg-white shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-100"
     >
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-brand-line">
@@ -61,7 +61,7 @@ export function NotificationPopover({
             <button
               type="button"
               onClick={onRetry}
-              className="font-semibold text-brand-blue hover:underline"
+              className="font-semibold text-brand-blue hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
             >
               Reintentar
             </button>
@@ -94,7 +94,7 @@ export function NotificationPopover({
           type="button"
           data-testid="notification-view-all-button"
           onClick={onNavigateToHistory}
-          className="rounded-full border border-brand-green px-5 py-1.5 text-xs font-semibold text-brand-green transition hover:bg-brand-green-tint"
+          className="rounded-full border border-brand-green px-5 py-1.5 text-xs font-semibold text-brand-green transition hover:bg-brand-green-tint focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
         >
           Ver todas las notificaciones
         </button>

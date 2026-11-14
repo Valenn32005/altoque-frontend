@@ -33,7 +33,7 @@ function PaymentCardBody({ paymentId }: PaymentCardBodyProps) {
         <div
           role="status"
           aria-label="Cargando el estado del pago"
-          className="h-16 animate-pulse rounded-mark bg-brand-ice"
+          className="h-16 animate-pulse rounded-card bg-brand-ice"
         />
       )}
 
@@ -44,7 +44,7 @@ function PaymentCardBody({ paymentId }: PaymentCardBodyProps) {
             <button
               type="button"
               onClick={reload}
-              className="mt-2 font-semibold text-brand-green-dark underline"
+              className="mt-2 font-semibold text-brand-green-dark underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
             >
               Reintentar
             </button>

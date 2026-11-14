@@ -77,7 +77,7 @@ export function ClientProfileModal({
       />
 
       {/* Modal Dialog Content */}
-      <div className="relative z-10 flex max-h-[92vh] w-full max-w-4xl flex-col rounded-2xl bg-white shadow-2xl overflow-hidden border border-brand-line">
+      <div className="relative z-10 flex max-h-[92vh] w-full max-w-4xl flex-col rounded-card bg-white shadow-2xl overflow-hidden border border-brand-line">
         {/* Modal Header */}
         <header className="flex items-center justify-between border-b border-brand-line bg-brand-soft/50 px-6 py-4">
           <div>
@@ -110,7 +110,7 @@ export function ClientProfileModal({
               type="button"
               aria-label="Cerrar perfil"
               onClick={onClose}
-              className="rounded-full p-2 text-brand-muted hover:bg-brand-soft hover:text-brand-ink transition"
+              className="rounded-full p-2 text-brand-muted hover:bg-brand-soft hover:text-brand-ink transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
             >
               <X size={20} aria-hidden="true" />
             </button>

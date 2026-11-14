@@ -30,7 +30,7 @@ const ERROR_CONFIG: Record<ClientProfileErrorType, (msg?: string | null) => Erro
       'Verificá el enlace desde el cual ingresaste o solicitá nuevamente la referencia de la solicitud o chat.',
     canRetry: false,
     icon: (
-      <svg className="h-8 w-8 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg className="h-8 w-8 text-brand-warning" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -107,7 +107,7 @@ const ERROR_CONFIG: Record<ClientProfileErrorType, (msg?: string | null) => Erro
       'Asegurate de tener conexión a internet o que el backend de AlToque se encuentre activo.',
     canRetry: true,
     icon: (
-      <svg className="h-8 w-8 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg className="h-8 w-8 text-brand-warning" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -167,7 +167,7 @@ export function ClientProfileErrorState({
   return (
     <div
       role="alert"
-      className="mx-auto max-w-xl rounded-xl border border-brand-line bg-white p-6 shadow-md sm:p-8"
+      className="mx-auto max-w-xl rounded-card border border-brand-line bg-white p-6 shadow-md sm:p-8"
     >
       <div className="flex flex-col items-center text-center">
         <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-brand-ice ring-8 ring-brand-line/50">
@@ -206,7 +206,7 @@ export function ClientProfileErrorState({
           ) : (
             <a
               href="/"
-              className="inline-flex items-center justify-center rounded-md border border-brand-line bg-white px-3 py-1.5 text-sm font-medium text-brand-ink transition-colors hover:bg-brand-ice focus:outline-none focus:ring-2 focus:ring-brand-line"
+              className="inline-flex items-center justify-center rounded-lg border border-brand-line bg-white px-3 py-1.5 text-sm font-medium text-brand-ink transition-colors hover:bg-brand-ice focus:outline-none focus:ring-2 focus:ring-brand-line"
             >
               Volver al inicio
             </a>

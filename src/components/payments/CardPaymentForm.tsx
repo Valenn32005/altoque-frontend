@@ -44,7 +44,7 @@ export interface CardPaymentFormProps {
 }
 
 const FIELD_BASE =
-  'w-full rounded-md border px-3 py-2 text-sm text-brand-ink shadow-sm transition-colors placeholder:text-brand-muted focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-brand-ice';
+  'w-full rounded-lg border px-3 py-2 text-sm text-brand-ink shadow-sm transition-colors placeholder:text-brand-muted focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-brand-ice';
 const FIELD_OK = 'border-brand-line focus:border-brand-green focus:ring-brand-green/30';
 const FIELD_ERROR = 'border-brand-red focus:border-brand-red focus:ring-brand-red/30';
 

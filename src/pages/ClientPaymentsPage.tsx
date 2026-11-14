@@ -40,13 +40,13 @@ function EmptyState() {
       <div className="mt-4 flex flex-wrap justify-center gap-3">
         <Link
           to={MIS_SOLICITUDES_PATH}
-          className="inline-flex items-center justify-center rounded-md bg-brand-green px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-green-dark"
+          className="inline-flex items-center justify-center rounded-lg bg-brand-green px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-green-dark"
         >
           Ver mis solicitudes
         </Link>
         <Link
           to="/buscar"
-          className="inline-flex items-center justify-center rounded-md border border-brand-line px-4 py-2 text-sm font-semibold text-brand-ink transition hover:bg-brand-ice"
+          className="inline-flex items-center justify-center rounded-lg border border-brand-line px-4 py-2 text-sm font-semibold text-brand-ink transition hover:bg-brand-ice"
         >
           Buscar profesionales
         </Link>
@@ -70,14 +70,14 @@ export function ClientPaymentsPage() {
         </div>
 
         {/* El título y la descripción ocupan todo el ancho; los pagos van en el ancho de lectura, centrados. */}
-        <PageContainer variant="reading" className="space-y-6">
+        <PageContainer variant="contained" className="space-y-6">
         {downloadError !== null && (
           <div role="alert" data-testid="receipt-download-error">
             <Alert
               variant="error"
               title="No pudimos descargar el comprobante"
               action={
-                <button type="button" onClick={clearError} className="text-sm font-semibold underline">
+                <button type="button" onClick={clearError} className="text-sm font-semibold underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue">
                   Cerrar
                 </button>
               }

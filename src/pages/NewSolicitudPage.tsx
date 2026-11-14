@@ -29,7 +29,7 @@ export function NewSolicitudPage() {
             La solicitud quedó registrada en estado <strong>Abierta</strong>. Podés seguir su
             estado desde Mis solicitudes.
           </p>
-          <p className="mt-4 rounded-mark bg-brand-ice px-4 py-3 text-sm font-semibold text-brand-ink">
+          <p className="mt-4 rounded-card bg-brand-ice px-4 py-3 text-sm font-semibold text-brand-ink">
             {created.title}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">

@@ -160,7 +160,7 @@ export function DeleteAccountSection() {
                 onClick={closeDialog}
                 disabled={isDeleting}
                 aria-label="Cerrar"
-                className="rounded-md p-1 text-brand-muted transition-colors hover:bg-brand-ice hover:text-brand-muted focus:outline-none focus:ring-2 focus:ring-brand-line disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-lg p-1 text-brand-muted transition-colors hover:bg-brand-ice hover:text-brand-muted focus:outline-none focus:ring-2 focus:ring-brand-line disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -192,7 +192,7 @@ export function DeleteAccountSection() {
                 autoComplete="off"
                 autoCapitalize="none"
                 spellCheck={false}
-                className="mt-2 w-full rounded-md border border-brand-line px-3 py-2 text-sm text-brand-ink shadow-sm transition-colors placeholder:text-brand-muted focus:border-brand-red focus:outline-none focus:ring-2 focus:ring-brand-red/30 disabled:cursor-not-allowed disabled:bg-brand-ice"
+                className="mt-2 w-full rounded-lg border border-brand-line px-3 py-2 text-sm text-brand-ink shadow-sm transition-colors placeholder:text-brand-muted focus:border-brand-red focus:outline-none focus:ring-2 focus:ring-brand-red/30 disabled:cursor-not-allowed disabled:bg-brand-ice"
                 placeholder="eliminar"
               />
             </div>

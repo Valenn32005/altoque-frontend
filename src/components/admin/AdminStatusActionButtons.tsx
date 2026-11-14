@@ -86,7 +86,7 @@ export function AdminStatusActionButtons({
             <button
               type="button"
               onClick={onReload}
-              className="inline-flex items-center gap-1 font-semibold text-brand-red hover:underline"
+              className="inline-flex items-center gap-1 font-semibold text-brand-red hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
             >
               <RefreshCw className="h-3 w-3" aria-hidden="true" />
               Recargar
@@ -99,9 +99,9 @@ export function AdminStatusActionButtons({
         <div
           role="region"
           aria-label="Confirmación para desestimar reporte"
-          className="flex flex-wrap items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3"
+          className="flex flex-wrap items-center gap-2 rounded-lg border border-brand-warning-line bg-brand-warning-tint p-3"
         >
-          <span className="text-xs font-medium text-amber-900">
+          <span className="text-xs font-medium text-brand-warning-ink">
             ¿Confirmás que deseás desestimar este reporte sin aplicar medidas?
           </span>
           <div className="flex items-center gap-2 ml-auto">

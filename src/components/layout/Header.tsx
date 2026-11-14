@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Moon, Sun } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Moon, Sun } from 'lucide-react';
+import { useBackNavigation } from '../../hooks/useBackNavigation';
 import { useTheme } from '../../hooks/useTheme';
 import { useAuth } from '../../hooks/useAuth';
 import { toMediaSrc } from '../../utils/mediaUrl';
@@ -28,6 +29,10 @@ export function Header({ variant = 'public' }: HeaderProps) {
     ? 'bg-brand-blue hover:bg-brand-blue-dark'
     : 'bg-brand-green hover:bg-brand-green-dark';
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const { goBack } = useBackNavigation('/');
+  // En la portada y en el login no hay a dónde volver.
+  const showBackArrow = pathname !== '/' && pathname !== '/login';
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSwitchingRole, setIsSwitchingRole] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -104,12 +109,28 @@ export function Header({ variant = 'public' }: HeaderProps) {
   return (
     <header className={`${headerTheme} text-white shadow-md`}>
       <PageContainer padded className="flex items-center justify-between py-4">
-        <Link to="/" className="flex flex-none items-center gap-2 transition-opacity hover:opacity-95">
-          <LogoAnimado role={isClientTheme ? 'client' : 'professional'} scale={0.66} />
-          <span className={`hidden text-sm sm:inline ${softTextTheme}`}>
-            Marketplace de Servicios
-          </span>
-        </Link>
+        <div className="flex min-w-0 items-center gap-3">
+          {showBackArrow && (
+            <button
+              type="button"
+              onClick={goBack}
+              aria-label="Volver"
+              className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+            >
+              <ArrowLeft size={17} aria-hidden="true" />
+            </button>
+          )}
+          <Link to="/" className="flex flex-none items-center gap-2 transition-opacity hover:opacity-95">
+            <LogoAnimado
+              role={isClientTheme ? 'client' : 'professional'}
+              scale={0.66}
+              className="alt-logo--hide-word-xs"
+            />
+            <span className={`hidden text-sm sm:inline ${softTextTheme}`}>
+              Marketplace de Servicios
+            </span>
+          </Link>
+        </div>
         <nav className="flex items-center gap-2 text-sm sm:gap-4">
           <Link to="/" className={`hidden transition-colors sm:inline ${linkHoverTheme}`}>
             Inicio
@@ -129,7 +150,7 @@ export function Header({ variant = 'public' }: HeaderProps) {
             <>
               <Link
                 to="/registro"
-                className={`whitespace-nowrap rounded-full px-3 py-2 font-bold text-white transition-colors sm:px-4 ${primaryCtaTheme}`}
+                className={`hide-below-420 whitespace-nowrap rounded-full px-3 py-2 font-bold text-white transition-colors sm:px-4 ${primaryCtaTheme}`}
               >
                 Crear cuenta
               </Link>
@@ -191,7 +212,7 @@ export function Header({ variant = 'public' }: HeaderProps) {
                         type="button"
                         role="menuitem"
                         onClick={handleLogout}
-                        className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-brand-red transition hover:bg-brand-red-tint"
+                        className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-brand-red transition hover:bg-brand-red-tint focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
                       >
                         Cerrar sesión
                       </button>
@@ -220,7 +241,7 @@ export function Header({ variant = 'public' }: HeaderProps) {
                           role="menuitem"
                           onClick={handleSwitchRole}
                           disabled={isSwitchingRole}
-                          className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-brand-ink transition hover:bg-brand-soft disabled:opacity-60 disabled:cursor-not-allowed"
+                          className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-brand-ink transition hover:bg-brand-soft disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
                         >
                           {isSwitchingRole
                             ? 'Cambiando rol...'
@@ -233,7 +254,7 @@ export function Header({ variant = 'public' }: HeaderProps) {
                         type="button"
                         role="menuitem"
                         onClick={handleLogout}
-                        className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-brand-red transition hover:bg-brand-red-tint"
+                        className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-brand-red transition hover:bg-brand-red-tint focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
                       >
                         Cerrar sesión
                       </button>

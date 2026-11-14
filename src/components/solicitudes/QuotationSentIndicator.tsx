@@ -114,7 +114,7 @@ export function QuotationSentIndicator({
           <Link
             to={chatConversationPath(conversationId)}
             data-testid="professional-quotation-chat-button"
-            className="inline-flex items-center gap-2 rounded-md border border-brand-green bg-white px-4 py-2 text-sm font-semibold text-brand-green transition-colors hover:bg-brand-ice/70"
+            className="inline-flex items-center gap-2 rounded-lg border border-brand-green bg-white px-4 py-2 text-sm font-semibold text-brand-green transition-colors hover:bg-brand-ice/70"
           >
             Chat
           </Link>

@@ -35,7 +35,19 @@ export function ChatPage() {
       : null;
 
   return (
-    <DashboardLayout fullBleed>
+    <DashboardLayout
+      fullBleed
+      fullBleedHeader={
+        <header className="mb-4 flex-shrink-0">
+          <h1 className="font-heading text-2xl font-bold text-brand-ink">
+            Mensajes
+          </h1>
+          <p className="mt-1 text-sm text-brand-muted">
+            Solo ves chats de cotizaciones aceptadas.
+          </p>
+        </header>
+      }
+    >
       <div className="flex h-full min-h-0">
         <aside
           className={`min-h-0 w-full flex-col border-r border-brand-line lg:flex lg:w-[420px] lg:min-w-[360px] ${
@@ -133,13 +145,13 @@ function ConversationThread({
       {status === 'error' && error !== null && (
         <div
           role="alert"
-          className="m-3 rounded-mark border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-800"
+          className="m-3 rounded-card border border-brand-danger-line bg-brand-danger-tint p-3 text-sm font-medium text-brand-danger-ink"
         >
           {error.message}
           <button
             type="button"
             onClick={reload}
-            className="ml-3 font-semibold text-red-700 underline"
+            className="ml-3 font-semibold text-brand-danger-ink underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
           >
             Reintentar
           </button>
@@ -174,7 +186,7 @@ function ConversationThread({
       {sendError !== null && (
         <div
           role="alert"
-          className="border-t border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-800"
+          className="border-t border-brand-danger-line bg-brand-danger-tint px-4 py-2 text-sm font-medium text-brand-danger-ink"
         >
           {sendError.message}
         </div>

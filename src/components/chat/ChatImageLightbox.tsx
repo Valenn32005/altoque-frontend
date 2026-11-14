@@ -65,7 +65,7 @@ export function ChatImageLightbox({
           type="button"
           onClick={onClose}
           aria-label="Cerrar imagen"
-          className="absolute -right-2 -top-2 flex h-9 w-9 items-center justify-center rounded-full bg-white text-brand-ink shadow-md transition hover:bg-brand-ice"
+          className="absolute -right-2 -top-2 flex h-9 w-9 items-center justify-center rounded-full bg-white text-brand-ink shadow-md transition hover:bg-brand-ice focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>

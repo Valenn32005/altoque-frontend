@@ -4,31 +4,18 @@
  * del comprobante PDF. Un pago ajeno o inexistente muestra "no encontrado". Pantalla de cliente.
  */
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Download, RefreshCw } from 'lucide-react';
+import { Download, RefreshCw } from 'lucide-react';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { PaymentStatusBadge } from '../components/payments/PaymentStatusBadge';
 import { ReleaseWindowNotice } from '../components/payments/ReleaseWindowNotice';
 import { Alert } from '../components/ui/Alert';
 import { Button } from '../components/ui/Button';
-import { CLIENT_PAYMENTS_PATH } from '../constants/routes';
 import { useClientPaymentDetail } from '../hooks/useClientPaymentDetail';
 import { useDownloadReceipt } from '../hooks/useDownloadReceipt';
 import { PAYMENT_METHOD_OPTIONS } from '../types/payment';
 import { formatCurrency, formatDateTime } from '../utils/paymentFormat';
 import { parseSolicitudRouteId } from '../utils/solicitudFormat';
 import { PageContainer } from '../components/ui/PageContainer';
-
-function BackLink() {
-  return (
-    <Link
-      to={CLIENT_PAYMENTS_PATH}
-      className="inline-flex items-center gap-1 text-sm font-semibold text-brand-green-dark hover:underline"
-    >
-      <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-      Mis pagos
-    </Link>
-  );
-}
 
 export function ClientPaymentDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -39,9 +26,7 @@ export function ClientPaymentDetailPage() {
   return (
     <DashboardLayout variant="client">
       <PageContainer className="space-y-6">
-        <BackLink />
-
-        {/* La flecha queda a todo el ancho; el pago va en el ancho de lectura, centrado. */}
+        {/* El pago va en el ancho de lectura, centrado. */}
         <PageContainer variant="reading" className="space-y-6">
 
         {status === 'loading' && (
@@ -57,16 +42,10 @@ export function ClientPaymentDetailPage() {
             data-testid="payment-not-found"
             className="rounded-card border border-brand-line bg-white p-8 text-center shadow-sm"
           >
-            <h1 className="font-heading text-lg font-bold text-brand-ink">Pago no encontrado</h1>
+            <h1 className="font-heading text-2xl font-bold text-brand-ink">Pago no encontrado</h1>
             <p className="mt-1 text-sm text-brand-muted">
               El pago que buscás no existe o no está disponible.
             </p>
-            <Link
-              to={CLIENT_PAYMENTS_PATH}
-              className="mt-4 inline-flex items-center justify-center rounded-md bg-brand-green px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-green-dark"
-            >
-              Volver a mis pagos
-            </Link>
           </div>
         )}
 
@@ -145,7 +124,7 @@ export function ClientPaymentDetailPage() {
                     variant="error"
                     title="No pudimos descargar el comprobante"
                     action={
-                      <button type="button" onClick={clearError} className="text-sm font-semibold underline">
+                      <button type="button" onClick={clearError} className="text-sm font-semibold underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue">
                         Cerrar
                       </button>
                     }

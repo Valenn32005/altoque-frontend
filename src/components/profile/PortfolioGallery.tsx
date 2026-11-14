@@ -32,7 +32,7 @@ function PortfolioThumbnail({ work, onOpen }: PortfolioThumbnailProps) {
     <button
       type="button"
       onClick={() => onOpen(work)}
-      className="group overflow-hidden rounded-mark border border-brand-line bg-brand-ice text-left focus:outline-none focus:ring-2 focus:ring-brand-blue"
+      className="group overflow-hidden rounded-card border border-brand-line bg-brand-ice text-left focus:outline-none focus:ring-2 focus:ring-brand-blue"
       aria-label={`Ver proyecto ${displayTitle ?? 'sin título'}`}
     >
       <div className="relative aspect-[4/3] w-full overflow-hidden">
@@ -90,7 +90,7 @@ export function PortfolioGallery({ portfolio }: PortfolioGalleryProps) {
       <h2 className="font-heading text-lg font-bold text-brand-ink">Trabajos previos</h2>
 
       {orderedPortfolio.length === 0 ? (
-        <div className="mt-4 flex flex-col items-center rounded-mark bg-brand-ice px-4 py-8 text-center">
+        <div className="mt-4 flex flex-col items-center rounded-card bg-brand-ice px-4 py-8 text-center">
           <ImageOff className="h-8 w-8 text-brand-muted" aria-hidden="true" />
           <p className="mt-3 font-semibold text-brand-ink">
             Este profesional todavía no cargó proyectos en su portfolio
@@ -133,10 +133,10 @@ export function PortfolioGallery({ portfolio }: PortfolioGalleryProps) {
               <img loading="lazy"
                 src={toMediaSrc(selectedPhoto.imageUrl)}
                 alt={selectedDisplayTitle ?? 'Trabajo del portfolio'}
-                className="max-h-[60vh] w-full rounded-mark object-contain"
+                className="max-h-[60vh] w-full rounded-card object-contain"
               />
             ) : (
-              <div className="flex h-64 w-full items-center justify-center rounded-mark bg-brand-ice text-brand-muted">
+              <div className="flex h-64 w-full items-center justify-center rounded-card bg-brand-ice text-brand-muted">
                 <ImageOff className="h-8 w-8" aria-hidden="true" />
               </div>
             )}

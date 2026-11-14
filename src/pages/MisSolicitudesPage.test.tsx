@@ -124,14 +124,14 @@ describe('MisSolicitudesPage (US 17)', () => {
     expect(screen.getByTestId('urgent-availability')).toHaveTextContent('Lo antes posible');
   });
 
-  it('la cabecera ocupa todo el ancho y las solicitudes van en el ancho de lectura, centradas', async () => {
+  it('la cabecera ocupa todo el ancho y las solicitudes van en el ancho de listado (1200px), centradas', async () => {
     mockedListMy.mockResolvedValueOnce([solicitudOf({ id: 1, title: 'Cerradura', status: 'OPEN' })]);
     renderPage();
 
     const title = screen.getByRole('heading', { name: 'Mis solicitudes' });
-    const card = (await screen.findByText('Cerradura')).closest('.max-w-4xl');
+    const card = (await screen.findByText('Cerradura')).closest('.max-w-\\[1200px\\]');
 
-    expect(title.closest('.max-w-4xl')).toBeNull();
+    expect(title.closest('.max-w-\\[1200px\\]')).toBeNull();
     expect(screen.getByTestId('new-solicitud-link')).toBeInTheDocument();
     expect(card).not.toBeNull();
     expect(card).toHaveClass('mx-auto');

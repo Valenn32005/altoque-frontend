@@ -153,15 +153,15 @@ export function ApplySanctionModal({
       aria-labelledby="apply-sanction-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm overflow-y-auto"
     >
-      <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl border border-brand-line">
+      <div className="w-full max-w-lg rounded-card bg-white p-6 shadow-2xl border border-brand-line">
         {/* Cabecera del modal */}
         <div className="flex items-start justify-between border-b border-brand-line pb-4">
           <div className="flex items-center gap-3">
             <div
-              className={`flex h-10 w-10 items-center justify-center rounded-xl ${
+              className={`flex h-10 w-10 items-center justify-center rounded-card ${
                 sanctionType === 'BAN'
                   ? 'bg-brand-red-tint text-brand-red'
-                  : 'bg-amber-100 text-amber-700'
+                  : 'bg-brand-warning-tint text-brand-warning-ink'
               }`}
             >
               {sanctionType === 'BAN' ? (
@@ -211,9 +211,9 @@ export function ApplySanctionModal({
                 type="button"
                 onClick={() => setSanctionType('RESTRICCION')}
                 aria-pressed={sanctionType === 'RESTRICCION'}
-                className={`flex flex-col items-start p-3 rounded-xl border text-left transition ${
+                className={`flex flex-col items-start p-3 rounded-card border text-left transition ${
                   sanctionType === 'RESTRICCION'
-                    ? 'border-amber-400 bg-amber-50/50 ring-1 ring-amber-400'
+                    ? 'border-brand-warning bg-brand-warning-tint/50 ring-1 ring-brand-warning'
                     : 'border-brand-line hover:bg-brand-ice'
                 }`}
               >
@@ -229,7 +229,7 @@ export function ApplySanctionModal({
                 type="button"
                 onClick={() => setSanctionType('BAN')}
                 aria-pressed={sanctionType === 'BAN'}
-                className={`flex flex-col items-start p-3 rounded-xl border text-left transition ${
+                className={`flex flex-col items-start p-3 rounded-card border text-left transition ${
                   sanctionType === 'BAN'
                     ? 'border-brand-red bg-brand-red-tint/50 ring-1 ring-brand-red'
                     : 'border-brand-line hover:bg-brand-ice'
@@ -247,7 +247,7 @@ export function ApplySanctionModal({
 
           {/* Duración (solo para RESTRICCION) */}
           {sanctionType === 'RESTRICCION' && (
-            <div className="space-y-3 rounded-xl border border-brand-line bg-brand-ice p-3.5">
+            <div className="space-y-3 rounded-card border border-brand-line bg-brand-ice p-3.5">
               <label className="block text-xs font-semibold text-brand-ink">
                 Duración de la restricción
               </label>
@@ -310,7 +310,7 @@ export function ApplySanctionModal({
                   </span>
                 </div>
               ) : (
-                <p className="text-xs text-amber-700">
+                <p className="text-xs text-brand-warning-ink">
                   Debés indicar al menos 1 día, mes o año de duración.
                 </p>
               )}
@@ -319,7 +319,7 @@ export function ApplySanctionModal({
 
           {/* Confirmación explícita (solo para BAN) */}
           {sanctionType === 'BAN' && (
-            <div className="rounded-xl border border-brand-red/30 bg-brand-red-tint/70 p-4 space-y-3">
+            <div className="rounded-card border border-brand-red/30 bg-brand-red-tint/70 p-4 space-y-3">
               <div className="flex items-start gap-2">
                 <AlertOctagon className="h-4 w-4 text-brand-red flex-shrink-0 mt-0.5" aria-hidden="true" />
                 <p className="text-xs text-brand-red">
@@ -361,10 +361,10 @@ export function ApplySanctionModal({
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="Describí los motivos fundados de la medida..."
-              className="w-full rounded-xl border border-brand-line px-3 py-2 text-xs text-brand-ink placeholder:text-brand-muted focus:border-brand-night focus:outline-none focus:ring-1 focus:ring-brand-ink resize-none"
+              className="w-full rounded-card border border-brand-line px-3 py-2 text-xs text-brand-ink placeholder:text-brand-muted focus:border-brand-night focus:outline-none focus:ring-1 focus:ring-brand-ink resize-none"
             />
             {reason.trim().length > 0 && reason.trim().length < 5 && (
-              <p className="mt-1 text-xs text-amber-700">
+              <p className="mt-1 text-xs text-brand-warning-ink">
                 El motivo debe tener al menos 5 caracteres.
               </p>
             )}

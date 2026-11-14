@@ -10,7 +10,7 @@
  */
 import { useCallback, useMemo, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, MessageCircle, MessageSquareOff } from 'lucide-react';
+import { MessageCircle, MessageSquareOff } from 'lucide-react';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { ClientQuotationCard } from '../components/solicitudes/ClientQuotationCard';
 import { ClientQuotationsEmptyState } from '../components/solicitudes/ClientQuotationsEmptyState';
@@ -22,7 +22,6 @@ import { isAcceptAndPayResponse, type AcceptAndPayResponse } from '../types/paym
 import type { QuotationSummary } from '../types/quotation';
 import { parseSolicitudRouteId } from '../utils/solicitudFormat';
 import { CHAT_PATH, clientCheckoutPath, clientPaymentDetailPath } from '../constants/routes';
-import { MIS_SOLICITUDES_PATH } from './MisSolicitudesPage';
 import { PageContainer } from '../components/ui/PageContainer';
 
 /** La contratación solo se permite con la solicitud aún activa. */
@@ -131,17 +130,6 @@ export function ClientQuotationsPage() {
   return (
     <DashboardLayout>
       <PageContainer className="space-y-6">
-        {/* Volver: a todo el ancho, en el costado izquierdo y por encima del cartel de contratación */}
-        <div>
-          <Link
-            to={MIS_SOLICITUDES_PATH}
-            className="inline-flex items-center gap-1 text-sm font-semibold text-brand-green-dark hover:underline"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            Mis solicitudes
-          </Link>
-        </div>
-
         {/* El resto de la pantalla va en el ancho de lectura, centrado. */}
         <PageContainer variant="reading" className="space-y-6">
         {/* Banner de éxito al contratar y pagar */}
@@ -149,7 +137,7 @@ export function ClientQuotationsPage() {
           <div
             role="status"
             data-testid="hire-success-banner"
-            className="rounded-mark border border-brand-green/30 bg-brand-green-tint p-4"
+            className="rounded-card border border-brand-green/30 bg-brand-green-tint p-4"
           >
             <p className="text-sm font-semibold text-brand-green-dark">
               ¡Contratación confirmada! El pago se realizó, la cotización quedó aceptada y las
@@ -165,7 +153,7 @@ export function ClientQuotationsPage() {
               <Link
                 to={`${CHAT_PATH}?conversation=${hiredPayment.conversationId}`}
                 data-testid="hire-chat-link"
-                className="inline-flex items-center gap-2 rounded-md bg-brand-green px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-green-dark"
+                className="inline-flex items-center gap-2 rounded-lg bg-brand-green px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-green-dark"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 Ir al chat
@@ -173,7 +161,7 @@ export function ClientQuotationsPage() {
               <Link
                 to={clientPaymentDetailPath(hiredPayment.paymentId)}
                 data-testid="hire-receipt-link"
-                className="inline-flex items-center gap-2 rounded-md border border-brand-green px-3 py-1.5 text-sm font-semibold text-brand-green-dark hover:bg-brand-green-tint"
+                className="inline-flex items-center gap-2 rounded-lg border border-brand-green px-3 py-1.5 text-sm font-semibold text-brand-green-dark hover:bg-brand-green-tint"
               >
                 Ver comprobante
               </Link>
@@ -203,13 +191,13 @@ export function ClientQuotationsPage() {
             {status === 'error' && error !== null && !isActiveWorkError && (
               <div
                 role="alert"
-                className="mt-6 rounded-mark border border-brand-red/30 bg-brand-red-tint p-4 text-sm font-medium text-brand-red"
+                className="mt-6 rounded-card border border-brand-red/30 bg-brand-red-tint p-4 text-sm font-medium text-brand-red"
               >
                 {error.message}
                 <button
                   type="button"
                   onClick={reload}
-                  className="ml-3 font-semibold text-brand-green-dark hover:underline"
+                  className="ml-3 font-semibold text-brand-green-dark hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
                 >
                   Reintentar
                 </button>
@@ -238,7 +226,7 @@ export function ClientQuotationsPage() {
                 </p>
                 <a
                   href="#presupuestos"
-                  className="mt-4 inline-flex items-center justify-center rounded-md border border-brand-line px-4 py-2 text-sm font-semibold text-brand-ink transition hover:bg-brand-ice"
+                  className="mt-4 inline-flex items-center justify-center rounded-lg border border-brand-line px-4 py-2 text-sm font-semibold text-brand-ink transition hover:bg-brand-ice"
                 >
                   Ver cotizaciones
                 </a>

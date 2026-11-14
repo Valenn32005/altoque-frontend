@@ -118,8 +118,8 @@ export function ClientQuotationCard({
 
             {quotation.averageRating != null ? (
               <div className="mt-0.5 flex items-center gap-1.5 text-xs text-brand-muted">
-                <span className="flex items-center gap-0.5 font-medium text-amber-700">
-                  <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
+                <span className="flex items-center gap-0.5 font-medium text-brand-warning-ink">
+                  <Star className="h-3.5 w-3.5 fill-brand-warning text-brand-warning" aria-hidden="true" />
                   {quotation.averageRating.toFixed(1)}
                 </span>
                 <span>·</span>
@@ -193,7 +193,7 @@ export function ClientQuotationCard({
         <Link
           to={`/profesionales/${quotation.professionalId}`}
           data-testid="view-detail-button"
-          className="inline-flex items-center gap-1.5 rounded-md border border-brand-line bg-white px-3.5 py-1.5 text-xs font-semibold text-brand-ink transition-colors hover:bg-brand-ice focus:outline-none focus:ring-2 focus:ring-brand-blue"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-brand-line bg-white px-3.5 py-1.5 text-xs font-semibold text-brand-ink transition-colors hover:bg-brand-ice focus:outline-none focus:ring-2 focus:ring-brand-blue"
         >
           <User className="h-3.5 w-3.5 text-brand-muted" aria-hidden="true" />
           Ver perfil completo
@@ -205,7 +205,7 @@ export function ClientQuotationCard({
             disabled
             data-testid="client-quotation-chat-locked"
             title="El chat se habilita cuando aceptes la cotización"
-            className="inline-flex items-center gap-1.5 rounded-md border border-brand-line bg-white px-3.5 py-1.5 text-xs font-semibold text-brand-muted opacity-70"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-brand-line bg-white px-3.5 py-1.5 text-xs font-semibold text-brand-muted opacity-70 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
           >
             <Lock className="h-3.5 w-3.5" aria-hidden="true" />
             Chat
@@ -216,7 +216,7 @@ export function ClientQuotationCard({
           <button
             type="button"
             data-testid="accept-quotation-button"
-            className="inline-flex items-center gap-1.5 rounded-md border border-brand-line bg-white px-3.5 py-1.5 text-xs font-semibold text-brand-ink transition-colors hover:bg-brand-ice focus:outline-none focus:ring-2 focus:ring-brand-green disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-brand-line bg-white px-3.5 py-1.5 text-xs font-semibold text-brand-ink transition-colors hover:bg-brand-ice focus:outline-none focus:ring-2 focus:ring-brand-green disabled:cursor-not-allowed disabled:opacity-50"
             disabled={isAccepting}
             onClick={() => onAccept?.(quotation)}
           >
@@ -228,7 +228,7 @@ export function ClientQuotationCard({
           <Link
             to={chatConversationPath(quotation.conversationId)}
             data-testid="client-quotation-chat-button"
-            className="inline-flex items-center gap-1.5 rounded-md border border-brand-green bg-white px-3.5 py-1.5 text-xs font-semibold text-brand-green transition-colors hover:bg-brand-green-tint"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-brand-green bg-white px-3.5 py-1.5 text-xs font-semibold text-brand-green transition-colors hover:bg-brand-green-tint"
           >
             Chat
           </Link>

@@ -20,7 +20,7 @@ function SearchSkeleton() {
       {[1, 2, 3].map((index) => (
         <div
           key={index}
-          className="animate-pulse space-y-4 rounded-xl border border-brand-line bg-white p-5 shadow-sm"
+          className="animate-pulse space-y-4 rounded-card border border-brand-line bg-white p-5 shadow-sm"
         >
           <div className="flex items-start gap-4">
             <div className="h-14 w-14 rounded-full bg-brand-line" />

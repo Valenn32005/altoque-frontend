@@ -88,7 +88,7 @@ export function CredentialDeleteDialog({
             onClick={onConfirm}
             isLoading={isDeleting}
             disabled={isDeleting}
-            className="bg-red-600 hover:bg-red-700 focus:ring-red-500"
+            className="bg-brand-danger hover:bg-brand-danger-ink focus:ring-brand-danger"
           >
             {isDeleting ? 'Eliminando...' : 'Eliminar'}
           </Button>

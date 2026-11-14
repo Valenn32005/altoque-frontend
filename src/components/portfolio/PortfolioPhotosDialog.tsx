@@ -250,7 +250,7 @@ export function PortfolioPhotosDialog({
             type="button"
             aria-label="Cerrar"
             onClick={onClose}
-            className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-brand-ice text-brand-muted transition hover:bg-brand-line"
+            className="flex h-8 w-8 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11 flex-shrink-0 items-center justify-center rounded-full bg-brand-ice text-brand-muted transition hover:bg-brand-line focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -311,7 +311,7 @@ export function PortfolioPhotosDialog({
 
         <footer className="border-t border-brand-line px-6 py-4">
           {isAtPhotoLimit ? (
-            <p role="status" className="text-sm font-medium text-amber-800">
+            <p role="status" className="text-sm font-medium text-brand-warning-ink">
               Límite de {MAX_PHOTOS_PER_WORK} fotos alcanzado para este trabajo.
             </p>
           ) : (
@@ -342,7 +342,7 @@ export function PortfolioPhotosDialog({
                   accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
                   disabled={isInteractionBlocked}
                   onChange={handleFileChange}
-                  className="block w-full cursor-pointer rounded-[10px] border border-brand-line bg-white px-2 py-1.5 text-xs text-brand-ink file:mr-3 file:rounded-md file:border-0 file:bg-brand-ice file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-brand-ink disabled:cursor-not-allowed disabled:opacity-60"
+                  className="block w-full cursor-pointer rounded-[10px] border border-brand-line bg-white px-2 py-1.5 text-xs text-brand-ink file:mr-3 file:rounded-lg file:border-0 file:bg-brand-ice file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-brand-ink disabled:cursor-not-allowed disabled:opacity-60"
                 />
                 <p className="text-xs text-brand-muted">
                   Elegí o arrastrá varias fotos · hasta 5 MB cada una · máximo {MAX_PHOTOS_PER_WORK} fotos por trabajo.

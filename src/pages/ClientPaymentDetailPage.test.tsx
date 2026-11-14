@@ -97,17 +97,16 @@ describe('ClientPaymentDetailPage (US 13)', () => {
     expect(document.body.textContent).not.toContain('13.500,00');
   });
 
-  it('el contenido del pago va en el ancho de lectura, centrado, y la flecha de volver queda a todo el ancho', async () => {
+  it('el contenido del pago va en el ancho de lectura, centrado, sin botón de volver propio', async () => {
     mockedDetail.mockResolvedValueOnce(detail());
     renderPage();
 
     const receipt = await screen.findByTestId('payment-receipt-number');
-    // Enlace de la página (no el de la barra lateral): el único con el texto exacto "Mis pagos" dentro de <main>.
-    const back = within(screen.getByTestId('dashboard-scroll-area')).getByRole('link', { name: 'Mis pagos' });
+    const area = within(screen.getByTestId('dashboard-scroll-area'));
 
     expect(receipt.closest('.max-w-4xl')).not.toBeNull();
     expect(receipt.closest('.max-w-4xl')).toHaveClass('mx-auto');
-    expect(back.closest('.max-w-4xl')).toBeNull();
+    expect(area.queryByRole('link', { name: 'Mis pagos' })).not.toBeInTheDocument();
   });
 
   it('no muestra el ciclo del pago al cliente', async () => {
@@ -161,7 +160,7 @@ describe('ClientPaymentDetailPage (US 13)', () => {
     const notFound = await screen.findByTestId('payment-not-found');
 
     expect(notFound).toHaveTextContent('Pago no encontrado');
-    expect(screen.getByRole('link', { name: 'Volver a mis pagos' })).toHaveAttribute('href', '/mis-pagos');
+    expect(screen.queryByRole('link', { name: 'Volver a mis pagos' })).not.toBeInTheDocument();
     expect(screen.queryByTestId('payment-receipt-number')).not.toBeInTheDocument();
   });
 

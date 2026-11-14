@@ -439,7 +439,7 @@ export function OnboardingWizard({
       );
     if (bankAccount)
       return (
-        <section className="rounded-xl border border-brand-line bg-brand-ice p-5">
+        <section className="rounded-card border border-brand-line bg-brand-ice p-5">
           <h2 className="font-heading text-xl font-bold">Cuenta bancaria vinculada</h2>
           <p className="mt-3">
             {bankAccount.accountType}: {bankAccount.accountIdentifier}
@@ -527,21 +527,21 @@ export function OnboardingWizard({
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <article className="rounded-2xl border border-brand-line bg-brand-ice p-4">
+        <article className="rounded-card border border-brand-line bg-brand-ice p-4">
           <UsersRound className={theme.text} size={22} aria-hidden="true" />
           <h3 className="mt-3 text-sm font-bold text-brand-ink">Comunidad</h3>
           <p className="mt-1 text-xs leading-5 text-brand-muted">
             Tratamos con respeto, respondemos a tiempo y cuidamos la reputación de todos.
           </p>
         </article>
-        <article className="rounded-2xl border border-brand-line bg-brand-ice p-4">
+        <article className="rounded-card border border-brand-line bg-brand-ice p-4">
           <ShieldCheck className={theme.text} size={22} aria-hidden="true" />
           <h3 className="mt-3 text-sm font-bold text-brand-ink">Seguridad</h3>
           <p className="mt-1 text-xs leading-5 text-brand-muted">
             Verificamos identidades y te acompañamos para que coordines con tranquilidad.
           </p>
         </article>
-        <article className="rounded-2xl border border-brand-line bg-brand-ice p-4">
+        <article className="rounded-card border border-brand-line bg-brand-ice p-4">
           <BadgeCheck className={theme.textDark} size={22} aria-hidden="true" />
           <h3 className="mt-3 text-sm font-bold text-brand-ink">Confianza</h3>
           <p className="mt-1 text-xs leading-5 text-brand-muted">
@@ -550,7 +550,7 @@ export function OnboardingWizard({
         </article>
       </div>
 
-      <div className="rounded-2xl border border-brand-line p-4 sm:p-5">
+      <div className="rounded-card border border-brand-line p-4 sm:p-5">
         <h3 className="text-sm font-bold text-brand-ink">Nuestras normas de convivencia</h3>
         <ul className="mt-3 space-y-2.5 text-sm text-brand-muted">
           <li className="flex gap-2.5">
@@ -674,7 +674,7 @@ export function OnboardingWizard({
         onDragOver={handlePhotoDragOver}
         onDragLeave={handlePhotoDragLeave}
         onDrop={handlePhotoDrop}
-        className={`flex flex-col items-center gap-5 rounded-2xl border-2 border-dashed p-6 transition-colors sm:flex-row sm:items-center sm:justify-start ${
+        className={`flex flex-col items-center gap-5 rounded-card border-2 border-dashed p-6 transition-colors sm:flex-row sm:items-center sm:justify-start ${
           isDraggingPhoto ? `${theme.border} ${theme.tintBg}` : 'border-brand-line bg-brand-ice'
         }`}
       >
@@ -715,7 +715,7 @@ export function OnboardingWizard({
               <button
                 type="button"
                 onClick={removeSelectedPhoto}
-                className="inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-bold text-brand-red transition hover:bg-brand-red-tint"
+                className="inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-bold text-brand-red transition hover:bg-brand-red-tint focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
               >
                 <Trash2 size={15} aria-hidden="true" />
                 Quitar
@@ -783,7 +783,7 @@ export function OnboardingWizard({
           <div
             role="status"
             aria-label="Cargando oficios"
-            className="mt-3 flex items-center gap-2 rounded-2xl border border-brand-line bg-brand-ice px-4 py-5 text-sm text-brand-muted"
+            className="mt-3 flex items-center gap-2 rounded-card border border-brand-line bg-brand-ice px-4 py-5 text-sm text-brand-muted"
           >
             <Loader2 size={17} className={`animate-spin ${theme.text}`} aria-hidden="true" />
             Cargando el catálogo de oficios...
@@ -791,12 +791,12 @@ export function OnboardingWizard({
         )}
 
         {tradesState.status === 'error' && (
-          <div className="mt-3 rounded-2xl border border-brand-red/30 bg-brand-red-tint p-4 text-sm text-brand-red">
+          <div className="mt-3 rounded-card border border-brand-red/30 bg-brand-red-tint p-4 text-sm text-brand-red">
             <p>{tradesState.error ?? 'No pudimos cargar los oficios.'}</p>
             <button
               type="button"
               onClick={tradesState.reload}
-              className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold underline underline-offset-2"
+              className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
             >
               <RefreshCw size={14} aria-hidden="true" />
               Reintentar
@@ -805,7 +805,7 @@ export function OnboardingWizard({
         )}
 
         {tradesState.status === 'empty' && (
-          <p className="mt-3 rounded-2xl border border-brand-line bg-brand-ice p-4 text-sm text-brand-muted">
+          <p className="mt-3 rounded-card border border-brand-line bg-brand-ice p-4 text-sm text-brand-muted">
             Todavía no hay oficios disponibles. Reintentá en unos instantes.
           </p>
         )}
@@ -822,7 +822,7 @@ export function OnboardingWizard({
                   aria-checked={isSelected}
                   disabled={busy}
                   onClick={() => toggleTrade(trade.code)}
-                  className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-3 text-left text-sm font-medium transition focus:outline-none focus:ring-2 ${theme.focusRing} focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50 ${
+                  className={`flex items-center gap-2.5 rounded-card border px-3.5 py-3 text-left text-sm font-medium transition focus:outline-none focus:ring-2 ${theme.focusRing} focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50 ${
                     isSelected
                       ? `${theme.border} ${theme.tintBg} ${theme.textDark}`
                       : `border-brand-line bg-white text-brand-ink ${theme.borderHover} hover:bg-brand-ice`
@@ -830,7 +830,7 @@ export function OnboardingWizard({
                 >
                   <span
                     aria-hidden="true"
-                    className={`flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md border ${
+                    className={`flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-lg border ${
                       isSelected ? `${theme.border} ${theme.bg} text-white` : 'border-brand-line bg-white'
                     }`}
                   >
@@ -845,7 +845,7 @@ export function OnboardingWizard({
         {tradeSelectionChanged && selectedTradeCodes.length > 0 && (
           <section
             aria-labelledby="onboarding-declaration-title"
-            className="mt-4 rounded-2xl border border-brand-line bg-brand-ice p-4"
+            className="mt-4 rounded-card border border-brand-line bg-brand-ice p-4"
           >
             <h3 id="onboarding-declaration-title" className="text-sm font-bold text-brand-ink">
               Declaración jurada
@@ -855,7 +855,7 @@ export function OnboardingWizard({
             </p>
             <p
               data-testid="onboarding-declaration-text"
-              className="mt-3 rounded-xl border border-brand-line bg-white p-3 text-sm leading-6 text-brand-ink"
+              className="mt-3 rounded-card border border-brand-line bg-white p-3 text-sm leading-6 text-brand-ink"
             >
               {buildDeclarationText(fullName, getSelectedTrades([...tradesState.trades], selectedTradeCodes))}
             </p>
@@ -1019,7 +1019,7 @@ export function OnboardingWizard({
         role="dialog"
         aria-modal="true"
         aria-labelledby="onboarding-step-title"
-        className={`relative z-10 flex max-h-[94vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-black/5 transition duration-200 ${
+        className={`relative z-10 flex max-h-[94vh] w-full max-w-2xl flex-col overflow-hidden rounded-card bg-white shadow-2xl ring-1 ring-black/5 transition duration-200 ${
           isClosing ? 'translate-y-2 scale-[0.98] opacity-0' : 'translate-y-0 scale-100 opacity-100'
         }`}
       >
@@ -1062,7 +1062,7 @@ export function OnboardingWizard({
           {submittedErrorMessage && (
             <div
               role="alert"
-              className="mb-5 flex items-start gap-2.5 rounded-xl border border-brand-red/30 bg-brand-red-tint px-3.5 py-3 text-sm text-brand-red"
+              className="mb-5 flex items-start gap-2.5 rounded-card border border-brand-red/30 bg-brand-red-tint px-3.5 py-3 text-sm text-brand-red"
             >
               <AlertCircle size={18} className="mt-0.5 flex-shrink-0" aria-hidden="true" />
               <p>{submittedErrorMessage}</p>

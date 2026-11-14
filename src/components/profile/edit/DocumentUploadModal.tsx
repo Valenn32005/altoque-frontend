@@ -253,7 +253,7 @@ export function DocumentUploadModal({
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
-            className={`rounded-md border-2 border-dashed p-3 transition-colors ${
+            className={`rounded-lg border-2 border-dashed p-3 transition-colors ${
               isDragging
                 ? 'border-brand-blue bg-brand-blue-tint'
                 : 'border-brand-line bg-brand-ice/60'
@@ -274,7 +274,7 @@ export function DocumentUploadModal({
               accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
               onChange={handleFileChange}
               disabled={activeUploading}
-              className="mt-2 block w-full text-sm text-brand-muted file:mr-4 file:rounded-md file:border-0 file:bg-brand-blue-tint file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-blue hover:file:bg-brand-blue-tint disabled:opacity-50"
+              className="mt-2 block w-full text-sm text-brand-muted file:mr-4 file:rounded-lg file:border-0 file:bg-brand-blue-tint file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-blue hover:file:bg-brand-blue-tint disabled:opacity-50"
             />
             <p className="mt-2 text-xs text-brand-muted">
               Arrastrá el archivo acá, pegalo con Ctrl+V o elegilo desde tu dispositivo.
@@ -282,7 +282,7 @@ export function DocumentUploadModal({
           </div>
 
           {selectedFile && !validationError && (
-            <div className="rounded-md border border-brand-green/30 bg-brand-green-tint p-3 text-xs text-brand-green-dark">
+            <div className="rounded-lg border border-brand-green/30 bg-brand-green-tint p-3 text-xs text-brand-green-dark">
               Archivo seleccionado:{' '}
               <span className="font-semibold">{selectedFile.name}</span> (
               {(selectedFile.size / 1024).toFixed(1)} KB)

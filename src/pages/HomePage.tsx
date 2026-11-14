@@ -67,7 +67,7 @@ function HeroSection() {
           </p>
 
           {/* Cotización 1 */}
-          <div className="bg-white rounded-2xl p-4 mt-3 border border-brand-line">
+          <div className="bg-white rounded-card p-4 mt-3 border border-brand-line">
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 rounded-full bg-brand-green flex items-center justify-center flex-none font-bold text-sm text-white">
                 JP
@@ -101,7 +101,7 @@ function HeroSection() {
           </div>
 
           {/* Cotización 2 */}
-          <div className="bg-white rounded-2xl p-4 mt-3 border border-brand-line">
+          <div className="bg-white rounded-card p-4 mt-3 border border-brand-line">
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 rounded-full bg-brand-green flex items-center justify-center flex-none font-bold text-sm text-white">
                 LM
@@ -456,7 +456,7 @@ function MoneySection() {
                     index === 2
                       ? 'bg-brand-green'
                       : index === 1
-                        ? 'bg-amber-400'
+                        ? 'bg-brand-warning'
                         : 'bg-brand-paper'
                   }`}
                 />

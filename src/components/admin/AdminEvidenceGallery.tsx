@@ -78,7 +78,7 @@ export function AdminEvidenceGallery({
 
   if (evidences.length === 0) {
     return (
-      <div className="rounded-xl border border-brand-line bg-white p-6 text-center shadow-sm">
+      <div className="rounded-card border border-brand-line bg-white p-6 text-center shadow-sm">
         <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-brand-ice text-brand-muted">
           <ImageIcon className="h-5 w-5" aria-hidden="true" />
         </div>
@@ -111,7 +111,7 @@ export function AdminEvidenceGallery({
                 role="status"
                 aria-busy="true"
                 aria-label={`Cargando evidencia ${evidence.originalFilename}`}
-                className="flex flex-col rounded-xl border border-brand-line bg-white p-3 shadow-sm animate-pulse"
+                className="flex flex-col rounded-card border border-brand-line bg-white p-3 shadow-sm animate-pulse"
               >
                 <div className="h-36 w-full rounded-lg bg-brand-line" />
                 <div className="mt-2.5 h-3.5 w-3/4 rounded bg-brand-line" />
@@ -125,7 +125,7 @@ export function AdminEvidenceGallery({
               <div
                 key={evidence.id}
                 role="alert"
-                className="flex flex-col justify-between rounded-xl border border-brand-red/30 bg-brand-red-tint/60 p-4 shadow-sm text-center min-h-[160px]"
+                className="flex flex-col justify-between rounded-card border border-brand-red/30 bg-brand-red-tint/60 p-4 shadow-sm text-center min-h-[160px]"
               >
                 <div className="flex flex-col items-center gap-1.5">
                   <AlertTriangle className="h-6 w-6 text-brand-red" aria-hidden="true" />
@@ -155,7 +155,7 @@ export function AdminEvidenceGallery({
           return (
             <div
               key={evidence.id}
-              className="group flex flex-col rounded-xl border border-brand-line bg-white p-3 shadow-sm transition hover:border-brand-line hover:shadow-md"
+              className="group flex flex-col rounded-card border border-brand-line bg-white p-3 shadow-sm transition hover:border-brand-line hover:shadow-md"
             >
               <button
                 type="button"
@@ -171,7 +171,7 @@ export function AdminEvidenceGallery({
                   />
                 )}
                 <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 transition-opacity group-hover:opacity-100">
-                  <span className="inline-flex items-center gap-1 rounded-md bg-brand-ice/90 px-2.5 py-1 text-xs font-semibold text-brand-ink shadow">
+                  <span className="inline-flex items-center gap-1 rounded-lg bg-brand-ice/90 px-2.5 py-1 text-xs font-semibold text-brand-ink shadow">
                     <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
                     Ampliar
                   </span>
@@ -202,7 +202,7 @@ export function AdminEvidenceGallery({
           aria-labelledby="evidence-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
         >
-          <div className="flex max-h-[92vh] w-full max-w-4xl flex-col rounded-2xl bg-white shadow-2xl overflow-hidden border border-brand-night">
+          <div className="flex max-h-[92vh] w-full max-w-4xl flex-col rounded-card bg-white shadow-2xl overflow-hidden border border-brand-night">
             {/* Cabecera del visor */}
             <div className="flex items-center justify-between border-b border-brand-line bg-brand-night px-6 py-4 text-white">
               <div className="min-w-0 pr-4">

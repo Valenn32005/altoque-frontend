@@ -205,7 +205,7 @@ export function WeeklyScheduleEditor({
                           dayOfWeek: event.target.value as ScheduleDay,
                         })
                       }
-                      className="w-full rounded-md border border-brand-line bg-white px-3 py-2 text-sm text-brand-ink shadow-sm focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/40 disabled:cursor-not-allowed disabled:bg-brand-ice"
+                      className="w-full rounded-lg border border-brand-line bg-white px-3 py-2 text-sm text-brand-ink shadow-sm focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/40 disabled:cursor-not-allowed disabled:bg-brand-ice"
                     >
                       {SCHEDULE_DAYS.map((day) => (
                         <option key={day.value} value={day.value}>
@@ -228,7 +228,7 @@ export function WeeklyScheduleEditor({
                       onChange={(event) =>
                         updateSlot(index, { startTime: event.target.value })
                       }
-                      className="w-full rounded-md border border-brand-line bg-white px-3 py-2 text-sm text-brand-ink shadow-sm focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/40 disabled:cursor-not-allowed disabled:bg-brand-ice"
+                      className="w-full rounded-lg border border-brand-line bg-white px-3 py-2 text-sm text-brand-ink shadow-sm focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/40 disabled:cursor-not-allowed disabled:bg-brand-ice"
                     />
                   </div>
 
@@ -245,7 +245,7 @@ export function WeeklyScheduleEditor({
                       onChange={(event) =>
                         updateSlot(index, { endTime: event.target.value })
                       }
-                      className="w-full rounded-md border border-brand-line bg-white px-3 py-2 text-sm text-brand-ink shadow-sm focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/40 disabled:cursor-not-allowed disabled:bg-brand-ice"
+                      className="w-full rounded-lg border border-brand-line bg-white px-3 py-2 text-sm text-brand-ink shadow-sm focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/40 disabled:cursor-not-allowed disabled:bg-brand-ice"
                     />
                   </div>
 

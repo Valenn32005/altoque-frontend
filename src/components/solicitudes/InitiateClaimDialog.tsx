@@ -61,7 +61,7 @@ export function InitiateClaimDialog({
       aria-labelledby="claim-dialog-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-night/40 backdrop-blur-sm"
     >
-      <div className="relative w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl border border-brand-line animate-in fade-in zoom-in-95 duration-150">
+      <div className="relative w-full max-w-lg rounded-card bg-white p-6 shadow-xl border border-brand-line animate-in fade-in zoom-in-95 duration-150">
         <div className="flex items-center justify-between pb-3">
           <h2 id="claim-dialog-title" className="font-heading text-xl font-bold text-brand-ink">
             Iniciar reclamo
@@ -71,7 +71,7 @@ export function InitiateClaimDialog({
             onClick={onClose}
             disabled={isSubmitting}
             aria-label="Cerrar modal"
-            className="rounded-full p-1.5 text-brand-muted hover:bg-brand-ice hover:text-brand-muted transition-colors disabled:opacity-50"
+            className="rounded-full p-1.5 text-brand-muted hover:bg-brand-ice hover:text-brand-muted transition-colors disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
           >
             <X className="h-5 w-5" />
           </button>
@@ -103,11 +103,11 @@ export function InitiateClaimDialog({
               onChange={(e) => setReason(e.target.value)}
               placeholder="Describí con detalle el motivo de tu disconformidad..."
               disabled={isSubmitting}
-              className="w-full rounded-xl border border-brand-line p-3 text-sm text-brand-ink placeholder:text-brand-muted focus:border-brand-green focus:outline-none focus:ring-1 focus:ring-brand-green disabled:bg-brand-ice"
+              className="w-full rounded-card border border-brand-line p-3 text-sm text-brand-ink placeholder:text-brand-muted focus:border-brand-green focus:outline-none focus:ring-1 focus:ring-brand-green disabled:bg-brand-ice"
             />
           </div>
 
-          <div className="flex items-start gap-3 rounded-xl bg-brand-ice p-3 text-xs text-brand-muted border border-brand-line">
+          <div className="flex items-start gap-3 rounded-card bg-brand-ice p-3 text-xs text-brand-muted border border-brand-line">
             <Info className="h-4 w-4 text-brand-muted shrink-0 mt-0.5" />
             <p>
               No compartas el código. Mientras la disputa esté abierta, el trabajo no podrá marcarse
@@ -118,7 +118,7 @@ export function InitiateClaimDialog({
           {errorMessage && (
             <div
               role="alert"
-              className="rounded-xl border border-brand-red/30 bg-brand-red-tint p-3 text-xs font-medium text-brand-red"
+              className="rounded-card border border-brand-red/30 bg-brand-red-tint p-3 text-xs font-medium text-brand-red"
             >
               {errorMessage}
             </div>
@@ -130,7 +130,7 @@ export function InitiateClaimDialog({
               variant="outline"
               onClick={onClose}
               disabled={isSubmitting}
-              className="rounded-xl px-5 py-2.5 text-sm font-semibold"
+              className="rounded-card px-5 py-2.5 text-sm font-semibold"
             >
               Cancelar
             </Button>
@@ -138,7 +138,7 @@ export function InitiateClaimDialog({
               type="submit"
               variant="brand"
               disabled={isSubmitting}
-              className="rounded-xl px-5 py-2.5 text-sm font-semibold"
+              className="rounded-card px-5 py-2.5 text-sm font-semibold"
             >
               {isSubmitting ? 'Enviando reclamo...' : 'Enviar reclamo'}
             </Button>

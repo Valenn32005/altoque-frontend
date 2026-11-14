@@ -25,7 +25,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 gap-3">
             {/* Identidad de marca y título */}
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-night text-amber-400 border border-brand-night">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-night text-brand-warning border border-brand-night">
                 <ShieldAlert className="h-6 w-6" aria-hidden="true" />
               </div>
               <div className="flex flex-col">
@@ -50,7 +50,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                 <Link
                   to="/admin"
                   aria-current={isPanelActive ? 'page' : undefined}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                     isPanelActive
                       ? 'bg-brand-night text-white border border-brand-night shadow-sm'
                       : 'text-slate-300 hover:bg-brand-night/60 hover:text-white'
@@ -62,7 +62,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                 <Link
                   to={ADMIN_REPORTS_PATH}
                   aria-current={isReportsActive ? 'page' : undefined}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                     isReportsActive
                       ? 'bg-brand-night text-white border border-brand-night shadow-sm'
                       : 'text-slate-300 hover:bg-brand-night/60 hover:text-white'
@@ -74,7 +74,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                 <Link
                   to={ADMIN_BUGS_PATH}
                   aria-current={isBugsActive ? 'page' : undefined}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                     isBugsActive
                       ? 'bg-brand-night text-white border border-brand-night shadow-sm'
                       : 'text-slate-300 hover:bg-brand-night/60 hover:text-white'
@@ -86,7 +86,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                 <Link
                   to={ADMIN_SETTINGS_PATH}
                   aria-current={isSettingsActive ? 'page' : undefined}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                     isSettingsActive
                       ? 'bg-brand-night text-white border border-brand-night shadow-sm'
                       : 'text-slate-300 hover:bg-brand-night/60 hover:text-white'
@@ -110,7 +110,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                 <button
                   type="button"
                   onClick={() => logout()}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-brand-night bg-brand-night px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-brand-red/40 hover:text-brand-red hover:border-brand-red transition-colors focus:outline-none focus:ring-2 focus:ring-brand-red"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-brand-night bg-brand-night px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-brand-red/40 hover:text-brand-red hover:border-brand-red transition-colors focus:outline-none focus:ring-2 focus:ring-brand-red"
                 >
                   <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Cerrar sesión</span>

@@ -12,8 +12,8 @@ export const SETTLEMENT_STATUS_LABELS: Readonly<Record<SettlementStatus, string>
 
 export const SETTLEMENT_STATUS_BADGE_STYLES: Readonly<Record<SettlementStatus, string>> = {
   TRANSFERRED: 'bg-brand-blue-tint text-brand-blue-dark',
-  PENDING_TRANSFER: 'bg-amber-100 text-amber-800',
-  PENDING: 'bg-amber-100 text-amber-800',
+  PENDING_TRANSFER: 'bg-brand-warning-tint text-brand-warning-ink',
+  PENDING: 'bg-brand-warning-tint text-brand-warning-ink',
 };
 
 export interface SettlementStatusBadgeProps {

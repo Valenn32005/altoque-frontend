@@ -208,7 +208,7 @@ export function ReportUserModal({
                 aria-label="Cerrar modal"
                 disabled={isSubmitting}
                 onClick={handleClose}
-                className="rounded-full p-1 text-brand-muted hover:bg-brand-ice hover:text-brand-ink transition disabled:opacity-50"
+                className="rounded-full p-1 text-brand-muted hover:bg-brand-ice hover:text-brand-ink transition disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>

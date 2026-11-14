@@ -90,7 +90,7 @@ export function BugReportModal({ isOpen, onClose }: BugReportModalProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="bug-report-title"
-        className="w-full max-w-lg rounded-2xl bg-white p-6 text-left shadow-xl"
+        className="w-full max-w-lg rounded-card bg-white p-6 text-left shadow-xl"
       >
         <div className="flex items-start justify-between gap-4">
           <h2
@@ -104,7 +104,7 @@ export function BugReportModal({ isOpen, onClose }: BugReportModalProps) {
             type="button"
             onClick={handleClose}
             aria-label="Cerrar"
-            className="rounded p-1 text-brand-muted hover:text-brand-ink"
+            className="rounded p-1 text-brand-muted hover:text-brand-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>

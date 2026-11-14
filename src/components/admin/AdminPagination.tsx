@@ -108,7 +108,7 @@ export function AdminPagination({
               onClick={() => onPageChange(item)}
               aria-current={isCurrent ? 'page' : undefined}
               aria-label={`Página ${displayPage}`}
-              className={`min-w-[2.25rem] rounded-md px-3 py-1.5 text-xs sm:text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-brand-ink disabled:opacity-50 disabled:cursor-not-allowed ${
+              className={`min-w-[2.25rem] rounded-lg px-3 py-1.5 text-xs sm:text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-brand-ink disabled:opacity-50 disabled:cursor-not-allowed ${
                 isCurrent
                   ? 'bg-brand-night text-white shadow-sm'
                   : 'text-brand-ink hover:bg-brand-line/70'

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Navigate, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import type { UserRole } from '../../types/auth';
+import { Button } from '../ui/Button';
 
 export interface ProtectedRouteProps {
   allowedRoles?: readonly UserRole[];
@@ -55,20 +56,16 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
     };
 
     return (
-      <div className="mx-auto my-12 max-w-md rounded-xl border border-brand-line bg-white p-8 text-center shadow-sm">
+      <div className="mx-auto my-12 max-w-md rounded-card border border-brand-line bg-white p-8 text-center shadow-sm">
         <h2 className="mb-2 text-xl font-bold text-brand-ink">
           Para ver tu perfil necesitamos que vuelvas a iniciar sesión
         </h2>
         <p className="mb-6 text-sm text-brand-muted">
           Para acceder a esta sección se requiere actualizar los datos de tu sesión activa.
         </p>
-        <button
-          type="button"
-          onClick={handleReLogin}
-          className="w-full rounded-lg bg-brand-blue px-4 py-2.5 font-bold text-white transition-colors hover:bg-brand-blue-dark"
-        >
+        <Button onClick={handleReLogin} className="w-full">
           Iniciar sesión
-        </button>
+        </Button>
       </div>
     );
   }
@@ -79,7 +76,7 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
 
   if (allowedRoles && !allowedRoles.includes(user.role)) {
     return (
-      <div className="mx-auto my-12 max-w-md rounded-xl border border-brand-line bg-white p-8 text-center shadow-sm">
+      <div className="mx-auto my-12 max-w-md rounded-card border border-brand-line bg-white p-8 text-center shadow-sm">
         <h2 className="mb-2 text-xl font-bold text-brand-ink">
           No tenés permiso para ver esta página
         </h2>

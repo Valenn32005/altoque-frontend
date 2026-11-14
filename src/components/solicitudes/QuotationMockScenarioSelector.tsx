@@ -42,7 +42,7 @@ export function QuotationMockScenarioSelector({
         id="quotation-mock-scenario-selector"
         value={value}
         onChange={handleChange}
-        className="rounded-md border border-brand-line bg-white px-3 py-1.5 text-sm text-brand-ink focus:outline-none focus:ring-2 focus:ring-brand-blue"
+        className="rounded-lg border border-brand-line bg-white px-3 py-1.5 text-sm text-brand-ink focus:outline-none focus:ring-2 focus:ring-brand-blue"
       >
         {QUOTATION_MOCK_SCENARIO_OPTIONS.map((option) => (
           <option key={option.value} value={option.value}>

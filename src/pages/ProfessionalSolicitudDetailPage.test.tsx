@@ -171,8 +171,8 @@ describe('ProfessionalSolicitudDetailPage', () => {
         }),
       ).toBeInTheDocument();
       expect(
-        screen.getByRole('link', { name: '← Volver al listado' }),
-      ).toHaveAttribute('href', '/mis-cotizaciones');
+        screen.queryByRole('link', { name: /Volver al listado/ }),
+      ).not.toBeInTheDocument();
       expect(
         screen.queryByRole('button', { name: 'Reintentar' }),
       ).not.toBeInTheDocument();
@@ -208,24 +208,6 @@ describe('ProfessionalSolicitudDetailPage', () => {
       );
     }
 
-    it('"Volver al listado" devuelve a la pantalla desde la que se entró, no a Solicitudes en tu zona', () => {
-      renderFrom(['/dashboard', '/solicitudes/7'], 1);
-
-      fireEvent.click(screen.getByRole('link', { name: '← Volver al listado' }));
-
-      expect(screen.getByText('Pantalla Dashboard')).toBeInTheDocument();
-      expect(screen.queryByText('Pantalla Solicitudes en tu zona')).not.toBeInTheDocument();
-    });
-
-    it('sin historial (acceso directo por URL) "Volver al listado" lleva a Mis cotizaciones', () => {
-      renderFrom(['/solicitudes/7'], 0);
-
-      fireEvent.click(screen.getByRole('link', { name: '← Volver al listado' }));
-
-      expect(screen.getByText('Pantalla Mis cotizaciones')).toBeInTheDocument();
-      expect(screen.queryByText('Pantalla Solicitudes en tu zona')).not.toBeInTheDocument();
-    });
-
     it('la flecha del header vuelve al origen y, sin historial, cae en Mis cotizaciones', () => {
       const first = renderFrom(['/dashboard', '/solicitudes/7'], 1);
       fireEvent.click(screen.getByRole('button', { name: 'Volver' }));
@@ -238,7 +220,7 @@ describe('ProfessionalSolicitudDetailPage', () => {
     });
   });
 
-  it('muestra el esqueleto durante la carga y mantiene Volver al listado', () => {
+  it('muestra el esqueleto durante la carga y no muestra el botón Volver al listado', () => {
     mockedUseProfessionalSolicitudDetail.mockReturnValue(
       createHookResult({ status: 'loading' }),
     );
@@ -249,8 +231,8 @@ describe('ProfessionalSolicitudDetailPage', () => {
       screen.getByRole('status', { name: 'Cargando solicitud' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('link', { name: '← Volver al listado' }),
-    ).toBeInTheDocument();
+        screen.queryByRole('link', { name: /Volver al listado/ }),
+      ).not.toBeInTheDocument();
   });
 
   it('muestra el mensaje de 404 sin reintento', () => {
@@ -273,8 +255,8 @@ describe('ProfessionalSolicitudDetailPage', () => {
       screen.queryByRole('button', { name: 'Reintentar' }),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole('link', { name: '← Volver al listado' }),
-    ).toBeInTheDocument();
+        screen.queryByRole('link', { name: /Volver al listado/ }),
+      ).not.toBeInTheDocument();
   });
 
   it('redirige directo a Trabajos activos cuando el trabajo ya está activo, sin pantalla intermedia', () => {
@@ -322,8 +304,8 @@ describe('ProfessionalSolicitudDetailPage', () => {
 
       expect(screen.getByRole('alert')).toHaveTextContent(`Mensaje de ${code}`);
       expect(
-        screen.getByRole('link', { name: '← Volver al listado' }),
-      ).toBeInTheDocument();
+        screen.queryByRole('link', { name: /Volver al listado/ }),
+      ).not.toBeInTheDocument();
 
       fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
 
@@ -395,8 +377,8 @@ describe('ProfessionalSolicitudDetailPage', () => {
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('link', { name: '← Volver al listado' }),
-    ).toHaveAttribute('href', '/mis-cotizaciones');
+        screen.queryByRole('link', { name: /Volver al listado/ }),
+      ).not.toBeInTheDocument();
   });
 
   it('no expone datos privados ni acciones prohibidas', () => {
@@ -729,8 +711,8 @@ describe('ProfessionalSolicitudDetailPage', () => {
       screen.getByText('La solicitud ya no está disponible'),
     ).toBeInTheDocument();
     expect(
-      screen.getAllByRole('link', { name: /Volver al listado/ }).length,
-    ).toBeGreaterThan(0);
+      screen.queryByRole('link', { name: /Volver al listado/ }),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: 'Enviar cotización' }),
     ).not.toBeInTheDocument();

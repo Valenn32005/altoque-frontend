@@ -139,7 +139,7 @@ export function DirectChargeSection({
                 disabled={isSaving}
                 aria-invalid={error !== null}
                 placeholder="0,00"
-                className="w-full max-w-xs rounded-md border border-brand-line bg-white px-3 py-2 text-sm text-brand-ink focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/30 disabled:opacity-60"
+                className="w-full max-w-xs rounded-lg border border-brand-line bg-white px-3 py-2 text-sm text-brand-ink focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/30 disabled:opacity-60"
               />
             </div>
             <p className="mt-1 text-xs text-brand-muted">

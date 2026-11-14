@@ -504,7 +504,7 @@ export function SolicitudForm({
     <>
       {apiError && (
         <div className="mt-4" role="alert">
-          <div className="rounded-md border border-brand-red/30 bg-brand-red-tint px-4 py-3 text-sm font-medium text-brand-red">
+          <div className="rounded-lg border border-brand-red/30 bg-brand-red-tint px-4 py-3 text-sm font-medium text-brand-red">
             {apiError}
           </div>
         </div>
@@ -557,7 +557,7 @@ export function SolicitudForm({
               setDescription(event.target.value);
               setFieldErrors((current) => ({ ...current, description: undefined }));
             }}
-            className={`w-full rounded-md border px-3 py-2 text-sm text-brand-ink shadow-sm transition-colors placeholder:text-brand-muted focus:outline-none focus:ring-2 focus:ring-offset-0 disabled:cursor-not-allowed disabled:bg-brand-ice ${
+            className={`w-full rounded-lg border px-3 py-2 text-sm text-brand-ink shadow-sm transition-colors placeholder:text-brand-muted focus:outline-none focus:ring-2 focus:ring-offset-0 disabled:cursor-not-allowed disabled:bg-brand-ice ${
               fieldErrors.description
                 ? 'border-brand-red focus:border-brand-red focus:ring-brand-red/30'
                 : 'border-brand-line focus:border-brand-blue focus:ring-brand-blue'
@@ -582,7 +582,7 @@ export function SolicitudForm({
             value={tradeCode ?? ''}
             disabled={isSubmitting || tradesStatus === 'loading'}
             onChange={(event) => setTradeCode(event.target.value)}
-            className="w-full rounded-md border border-brand-line px-3 py-2 text-sm text-brand-ink shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-blue focus:ring-offset-0 disabled:cursor-not-allowed disabled:bg-brand-ice"
+            className="w-full rounded-lg border border-brand-line px-3 py-2 text-sm text-brand-ink shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-blue focus:ring-offset-0 disabled:cursor-not-allowed disabled:bg-brand-ice"
           >
             <option value="">Sin oficio específico</option>
             {trades.map((trade) => (
@@ -601,7 +601,7 @@ export function SolicitudForm({
                 <button
                   type="button"
                   onClick={onReloadTrades}
-                  className="ml-2 font-semibold text-brand-blue hover:underline"
+                  className="ml-2 font-semibold text-brand-blue hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
                 >
                   Reintentar
                 </button>
@@ -640,7 +640,7 @@ export function SolicitudForm({
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
             aria-disabled={isSubmitting}
-            className={`rounded-md border-2 border-dashed p-2 transition-colors ${
+            className={`rounded-lg border-2 border-dashed p-2 transition-colors ${
               isDragging
                 ? 'border-brand-blue bg-brand-blue-tint'
                 : 'border-brand-line bg-brand-ice/60'
@@ -654,7 +654,7 @@ export function SolicitudForm({
               accept=".jpg,.jpeg,.png,image/jpeg,image/png"
               disabled={isSubmitting}
               onChange={handleFileChange}
-              className="block w-full cursor-pointer rounded-md border border-brand-line bg-white p-2 text-sm text-brand-ink file:mr-3 file:rounded-md file:border-0 file:bg-brand-blue-tint file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-brand-blue disabled:cursor-not-allowed disabled:opacity-60"
+              className="block w-full cursor-pointer rounded-lg border border-brand-line bg-white p-2 text-sm text-brand-ink file:mr-3 file:rounded-lg file:border-0 file:bg-brand-blue-tint file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-brand-blue disabled:cursor-not-allowed disabled:opacity-60"
             />
             <p className="mt-2 text-xs text-brand-muted">
               Arrastrá una foto acá, pegala con Ctrl+V o elegí un archivo.
@@ -730,7 +730,7 @@ export function SolicitudForm({
                       setProvince(event.target.value);
                       setSelectedCandidate(null);
                     }}
-                    className="w-full rounded-md border border-brand-line bg-white px-3 py-2 text-sm text-brand-ink shadow-sm transition-colors focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue focus:ring-offset-0 disabled:cursor-not-allowed disabled:bg-brand-ice"
+                    className="w-full rounded-lg border border-brand-line bg-white px-3 py-2 text-sm text-brand-ink shadow-sm transition-colors focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue focus:ring-offset-0 disabled:cursor-not-allowed disabled:bg-brand-ice"
                   >
                     {ARGENTINA_PROVINCES.map((option) => (
                       <option key={option.value} value={option.value}>
@@ -787,7 +787,7 @@ export function SolicitudForm({
         {urgent && (
           <div
             data-testid="urgent-availability"
-            className="rounded-md border border-brand-line bg-brand-ice px-4 py-3 text-sm"
+            className="rounded-lg border border-brand-line bg-brand-ice px-4 py-3 text-sm"
           >
             <p className="font-medium text-brand-ink">Disponibilidad</p>
             <p className="mt-0.5 font-semibold text-brand-ink">{IMMEDIATE_AVAILABILITY_LABEL}</p>
@@ -808,7 +808,7 @@ export function SolicitudForm({
                 </span>
               </legend>
               <div
-                className="grid grid-cols-2 gap-1 rounded-md border border-brand-line px-3 py-2"
+                className="grid grid-cols-2 gap-1 rounded-lg border border-brand-line px-3 py-2"
                 data-testid="solicitud-preferred-days"
               >
                 {SCHEDULE_DAYS.map((option) => (
@@ -847,7 +847,7 @@ export function SolicitudForm({
                   *
                 </span>
               </legend>
-              <div className="flex flex-col gap-1 rounded-md border border-brand-line px-3 py-2">
+              <div className="flex flex-col gap-1 rounded-lg border border-brand-line px-3 py-2">
                 {TIME_SLOT_OPTIONS.map((option) => (
                   <label
                     key={option.value}
@@ -883,7 +883,7 @@ export function SolicitudForm({
                   Horas específicas (opcional)
                 </legend>
                 <div
-                  className="flex flex-wrap gap-2 rounded-md border border-brand-line px-3 py-2"
+                  className="flex flex-wrap gap-2 rounded-lg border border-brand-line px-3 py-2"
                   data-testid="solicitud-preferred-hours"
                 >
                   {[...new Set(preferredTimeSlots.flatMap((slot) => TIME_SLOT_HOURS[slot]))]
@@ -923,7 +923,7 @@ export function SolicitudForm({
           <div
             role="note"
             data-testid="urgent-costs-notice"
-            className="rounded-md border border-brand-red/30 bg-brand-red-tint px-4 py-3 text-sm text-brand-ink"
+            className="rounded-lg border border-brand-red/30 bg-brand-red-tint px-4 py-3 text-sm text-brand-ink"
           >
             <p className="font-semibold text-brand-red">Costos de una solicitud urgente</p>
             <p className="mt-1">

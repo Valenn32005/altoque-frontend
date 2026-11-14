@@ -409,7 +409,7 @@ export function ClientProfileEditForm({
                 onChange={handlePhotoFileChange}
                 disabled={isSubmitting}
                 aria-describedby="client-photo-file-note"
-                className="block w-full text-sm text-brand-muted file:mr-4 file:rounded-md file:border-0 file:bg-brand-green-tint file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-green hover:file:bg-brand-green-tint disabled:opacity-50"
+                className="block w-full text-sm text-brand-muted file:mr-4 file:rounded-lg file:border-0 file:bg-brand-green-tint file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-green hover:file:bg-brand-green-tint disabled:opacity-50"
               />
               <p id="client-photo-file-note" className="text-xs text-brand-muted">
                 JPG, JPEG, PNG o WEBP de hasta 5 MB. También podés pegar con Ctrl+V o arrastrar la
@@ -471,7 +471,7 @@ export function ClientProfileEditForm({
             readOnly
             value={email}
             aria-describedby="client-email-note"
-            className="w-full rounded-md border border-brand-line bg-brand-ice px-3 py-2 text-sm text-brand-muted shadow-sm cursor-not-allowed"
+            className="w-full rounded-lg border border-brand-line bg-brand-ice px-3 py-2 text-sm text-brand-muted shadow-sm cursor-not-allowed"
           />
           <p id="client-email-note" className="text-xs text-brand-muted">
             Es el email con el que ingresás; no se puede cambiar desde acá.

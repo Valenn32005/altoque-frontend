@@ -70,7 +70,7 @@ export function ReviewsList({ reviews, ratingSummary }: ReviewsListProps) {
           )}
         </div>
       ) : (
-        <div className="mt-4 flex flex-col items-center rounded-mark bg-brand-ice px-4 py-8 text-center">
+        <div className="mt-4 flex flex-col items-center rounded-card bg-brand-ice px-4 py-8 text-center">
           <MessageSquareOff className="h-8 w-8 text-brand-muted" aria-hidden="true" />
           <p className="mt-3 font-semibold text-brand-ink">
             Profesional sin calificaciones registradas

@@ -1,10 +1,9 @@
-import { ArrowLeft, Star } from 'lucide-react';
+import { Star } from 'lucide-react';
 import type { QuotationSummary } from '../../types/quotation';
 import { toMediaSrc } from '../../utils/mediaUrl';
 
 export interface ClientQuotationDetailViewProps {
   readonly quotation: QuotationSummary;
-  readonly onBack: () => void;
   readonly onAccept?: (quotation: QuotationSummary) => void;
   readonly isAccepting?: boolean;
 }
@@ -43,7 +42,6 @@ function formatPlazo(minutes: number): string {
 
 export function ClientQuotationDetailView({
   quotation,
-  onBack,
   onAccept,
   isAccepting = false,
 }: ClientQuotationDetailViewProps) {
@@ -52,15 +50,6 @@ export function ClientQuotationDetailView({
 
   return (
     <div className="space-y-4">
-      <button
-        type="button"
-        onClick={onBack}
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-blue hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 rounded"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Volver a las cotizaciones
-      </button>
-
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         {/* Columna Izquierda: Perfil y Antecedentes del Profesional (8.2) */}
         <section
@@ -90,8 +79,8 @@ export function ClientQuotationDetailView({
 
               <div className="mt-1 flex items-center gap-1.5 text-sm text-brand-muted">
                 {quotation.averageRating != null ? (
-                  <span className="flex items-center gap-0.5 font-medium text-amber-700">
-                    <Star className="h-4 w-4 fill-amber-400 text-amber-400" aria-hidden="true" />
+                  <span className="flex items-center gap-0.5 font-medium text-brand-warning-ink">
+                    <Star className="h-4 w-4 fill-brand-warning text-brand-warning" aria-hidden="true" />
                     {quotation.averageRating.toFixed(1)}
                   </span>
                 ) : (
@@ -138,7 +127,7 @@ export function ClientQuotationDetailView({
             <button
               type="button"
               data-testid="detail-accept-quotation-button"
-              className="mt-6 w-full rounded-md border border-brand-line bg-white py-2.5 text-sm font-bold text-brand-ink transition-colors hover:bg-brand-ice focus:outline-none focus:ring-2 focus:ring-brand-green disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-6 w-full rounded-lg border border-brand-line bg-white py-2.5 text-sm font-bold text-brand-ink transition-colors hover:bg-brand-ice focus:outline-none focus:ring-2 focus:ring-brand-green disabled:cursor-not-allowed disabled:opacity-50"
               disabled={isAccepting}
               onClick={() => onAccept?.(quotation)}
             >

@@ -24,7 +24,7 @@ export function ReviewCard({ review }: ReviewCardProps) {
     isLong && !isExpanded ? `${comment.slice(0, TRUNCATE_LENGTH).trimEnd()}…` : comment;
 
   return (
-    <article className="rounded-mark border border-brand-line bg-white p-4">
+    <article className="rounded-card border border-brand-line bg-white p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="font-semibold text-brand-ink">{review.clientName}</p>

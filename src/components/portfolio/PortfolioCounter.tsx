@@ -31,7 +31,7 @@ export function PortfolioCounter({
           </p>
         </div>
         {isFull && (
-          <p className="rounded-full bg-amber-50 px-3 py-1 text-sm font-semibold text-amber-800">
+          <p className="rounded-full bg-brand-warning-tint px-3 py-1 text-sm font-semibold text-brand-warning-ink">
             Límite de {maxWorks} trabajos alcanzado
           </p>
         )}

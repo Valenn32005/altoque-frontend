@@ -92,7 +92,7 @@ export function NotificationBell() {
         aria-expanded={isOpen}
         data-testid="notification-bell-button"
         onClick={handleToggle}
-        className="relative flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-brand-ice text-brand-muted transition hover:bg-brand-line"
+        className="relative flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-brand-ice text-brand-muted transition hover:bg-brand-line focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
       >
         <Bell size={18} aria-hidden="true" />
         {unreadCount > 0 && (

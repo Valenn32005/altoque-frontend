@@ -21,7 +21,7 @@ export interface AdminReportsTableProps {
 function getStatusBadgeStyle(status: ReportStatus): string {
   switch (status) {
     case 'PENDIENTE':
-      return 'bg-amber-100 text-amber-900 border-amber-200';
+      return 'bg-brand-warning-tint text-brand-warning-ink border-brand-warning-line';
     case 'REVISADO':
       return 'bg-brand-green-tint text-brand-green-dark border-brand-green/30';
     case 'DESESTIMADO':
@@ -41,7 +41,7 @@ export function AdminReportsTable({
     return (
       <div
         role="alert"
-        className="rounded-xl border border-brand-red/30 bg-brand-red-tint p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+        className="rounded-card border border-brand-red/30 bg-brand-red-tint p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
       >
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-red-tint text-brand-red">
@@ -76,7 +76,7 @@ export function AdminReportsTable({
         role="status"
         aria-busy="true"
         aria-label="Cargando reportes"
-        className="overflow-hidden rounded-xl border border-brand-line bg-white shadow-sm"
+        className="overflow-hidden rounded-card border border-brand-line bg-white shadow-sm"
       >
         <div className="divide-y divide-brand-line animate-pulse">
           <div className="bg-brand-ice px-6 py-4">
@@ -104,7 +104,7 @@ export function AdminReportsTable({
       <div
         role="region"
         aria-label="Sin reportes"
-        className="rounded-xl border border-brand-line bg-white p-12 text-center shadow-sm"
+        className="rounded-card border border-brand-line bg-white p-12 text-center shadow-sm"
       >
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-ice text-brand-muted">
           <Inbox className="h-6 w-6" aria-hidden="true" />
@@ -120,7 +120,7 @@ export function AdminReportsTable({
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-brand-line bg-white shadow-sm">
+    <div className="overflow-hidden rounded-card border border-brand-line bg-white shadow-sm">
       <div className="overflow-x-auto">
         <table className="min-w-full divide-y divide-brand-line text-left text-sm">
           <thead className="bg-brand-ice text-xs font-semibold uppercase tracking-wider text-brand-muted">
@@ -221,7 +221,7 @@ export function AdminReportsTable({
                       {report.reasons.map((reason) => (
                         <span
                           key={reason}
-                          className="inline-flex items-center rounded-md border border-brand-line bg-brand-ice px-2 py-0.5 text-xs font-medium text-brand-ink"
+                          className="inline-flex items-center rounded-lg border border-brand-line bg-brand-ice px-2 py-0.5 text-xs font-medium text-brand-ink"
                         >
                           {REPORT_REASON_LABELS[reason] || reason}
                         </span>
@@ -244,7 +244,7 @@ export function AdminReportsTable({
                   <td className="whitespace-nowrap px-6 py-4 text-right">
                     <Link
                       to={`/admin/reportes/${report.id}`}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-brand-line bg-white px-3 py-1.5 text-xs font-semibold text-brand-ink shadow-sm hover:bg-brand-ice hover:text-brand-ink focus:outline-none focus:ring-2 focus:ring-brand-ink transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-brand-line bg-white px-3 py-1.5 text-xs font-semibold text-brand-ink shadow-sm hover:bg-brand-ice hover:text-brand-ink focus:outline-none focus:ring-2 focus:ring-brand-ink transition-colors"
                     >
                       <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Ver detalle</span>

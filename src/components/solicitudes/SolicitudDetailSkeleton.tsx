@@ -55,7 +55,7 @@ export function SolicitudDetailSkeleton({
         {Array.from({ length: 3 }, (_, index) => (
           <div
             key={index}
-            className="aspect-[4/3] w-full rounded-mark bg-brand-line"
+            className="aspect-[4/3] w-full rounded-card bg-brand-line"
           />
         ))}
       </div>

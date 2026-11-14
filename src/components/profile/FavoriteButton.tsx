@@ -67,7 +67,7 @@ export function FavoriteButton({
       : 'gap-2 rounded-full border px-4 py-2 text-sm font-semibold';
 
   const stateStyles = isFavorite
-    ? 'border-brand-red/30 bg-red-50 text-brand-red hover:bg-brand-red-tint'
+    ? 'border-brand-red/30 bg-brand-danger-tint text-brand-red hover:bg-brand-red-tint'
     : 'border-brand-line bg-white text-brand-muted hover:border-brand-red/40 hover:bg-brand-red-tint hover:text-brand-red';
 
   const disabledStyles = isToggling ? 'opacity-70 cursor-not-allowed' : '';

@@ -65,7 +65,7 @@ export function WalletCheckout(props: WalletCheckoutProps) {
         Checkout de billetera virtual
       </h2>
 
-      <div className="flex min-h-[110px] flex-col justify-between rounded-mark bg-gradient-to-br from-brand-green to-brand-green-dark p-5 text-white shadow-sm">
+      <div className="flex min-h-[110px] flex-col justify-between rounded-card bg-gradient-to-br from-brand-green to-brand-green-dark p-5 text-white shadow-sm">
         <div className="text-xs font-medium uppercase tracking-[0.15em] opacity-75">Tu billetera</div>
         <div data-testid="wallet-customer-name" className="text-lg font-semibold">
           {props.customerName}
@@ -77,16 +77,16 @@ export function WalletCheckout(props: WalletCheckoutProps) {
         <div
           role="status"
           aria-label="Cargando saldo"
-          className="animate-pulse rounded-mark bg-brand-ice p-5 text-sm text-brand-muted"
+          className="animate-pulse rounded-card bg-brand-ice p-5 text-sm text-brand-muted"
         >
           Cargando saldo…
         </div>
       ) : null}
 
       {props.walletStatus === 'error' ? (
-        <div role="alert" className="rounded-mark border border-brand-red/30 bg-brand-red-tint p-4 text-sm text-brand-red">
+        <div role="alert" className="rounded-card border border-brand-red/30 bg-brand-red-tint p-4 text-sm text-brand-red">
           {props.walletError ?? 'No pudimos cargar tu saldo.'}
-          <button type="button" onClick={props.onRetryWallet} className="ml-3 font-semibold underline">
+          <button type="button" onClick={props.onRetryWallet} className="ml-3 font-semibold underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue">
             Reintentar
           </button>
         </div>
@@ -94,7 +94,7 @@ export function WalletCheckout(props: WalletCheckoutProps) {
 
       {props.walletStatus === 'success' && props.wallet ? (
         <>
-          <div className="rounded-mark border border-brand-line bg-brand-ice/50 p-4">
+          <div className="rounded-card border border-brand-line bg-brand-ice/50 p-4">
             <div className="text-sm font-medium text-brand-muted">Saldo disponible</div>
             <div
               data-testid="wallet-balance"
@@ -104,7 +104,7 @@ export function WalletCheckout(props: WalletCheckoutProps) {
             </div>
           </div>
 
-          <section aria-label="Recargar billetera" className="space-y-3 rounded-mark border border-brand-line p-4">
+          <section aria-label="Recargar billetera" className="space-y-3 rounded-card border border-brand-line p-4">
             <h3 className="font-semibold text-brand-ink">Recargar saldo</h3>
             <div className="flex flex-wrap gap-2">
               {QUICK_TOP_UPS.map((quickAmount) => (
@@ -135,7 +135,7 @@ export function WalletCheckout(props: WalletCheckoutProps) {
                 onChange={(event) => setCustomAmount(event.target.value)}
                 aria-invalid={customInvalid ? true : undefined}
                 aria-describedby={customInvalid ? 'wallet-custom-amount-error' : undefined}
-                className="min-w-0 flex-1 rounded-md border border-brand-line px-3 py-2 text-sm focus:border-brand-green focus:outline-none focus:ring-2 focus:ring-brand-green/30"
+                className="min-w-0 flex-1 rounded-lg border border-brand-line px-3 py-2 text-sm focus:border-brand-green focus:outline-none focus:ring-2 focus:ring-brand-green/30"
               />
               <Button
                 type="button"
@@ -154,13 +154,13 @@ export function WalletCheckout(props: WalletCheckoutProps) {
           </section>
 
           {!hasEnough ? (
-            <p role="alert" className="rounded-mark bg-amber-50 p-3 text-sm text-amber-900">
+            <p role="alert" className="rounded-card bg-brand-warning-tint p-3 text-sm text-brand-warning-ink">
               No te alcanza el saldo para pagar {formatCurrency(props.amount)}. Podés recargar o elegir
               otro medio de pago.
             </p>
           ) : null}
 
-          <dl className="rounded-mark border border-brand-line bg-brand-ice/50 p-4 text-sm">
+          <dl className="rounded-card border border-brand-line bg-brand-ice/50 p-4 text-sm">
             <div className="flex justify-between gap-4">
               <dt className="font-medium text-brand-muted">Costo de visita</dt>
               <dd data-testid="wallet-service-total" className="font-semibold">

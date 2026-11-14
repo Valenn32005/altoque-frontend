@@ -281,7 +281,7 @@ export function FloatingSidebar({
     'bg-brand-red text-white shadow-[0_4px_12px_rgba(0,0,0,0.1)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.4)]';
   const urgentIdleItem = 'bg-brand-red-tint text-brand-red hover:bg-brand-red hover:text-white';
   const focusRing = 'focus-visible:ring-brand-blue';
-  const itemBase = `relative flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 ${focusRing}`;
+  const itemBase = `relative flex h-11 w-full items-center gap-3 rounded-card px-3 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 ${focusRing}`;
   const labelClass = 'overflow-hidden whitespace-nowrap';
 
   return (
@@ -425,7 +425,7 @@ export function FloatingSidebar({
               aria-haspopup="menu"
               aria-expanded={isMenuOpen}
               aria-label={`Menú de ${fullName}`}
-              className={`flex w-full items-center gap-3 rounded-xl p-1 text-left transition focus:outline-none focus-visible:ring-2 ${focusRing} ${idleItem}`}
+              className={`flex w-full items-center gap-3 rounded-card p-1 text-left transition focus:outline-none focus-visible:ring-2 ${focusRing} ${idleItem}`}
             >
               <span
                 className={`flex h-9 w-9 flex-none items-center justify-center overflow-hidden rounded-full text-sm font-bold ${accentTint} ${accentText}`}

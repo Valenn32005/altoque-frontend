@@ -5,9 +5,9 @@ export interface StatusBadgeProps {
 }
 
 const statusConfig: Record<StatusBadgeProps['status'], { bg: string; text: string; dot: string }> = {
-  UP: { bg: 'bg-green-100', text: 'text-green-800', dot: 'bg-green-500' },
-  DOWN: { bg: 'bg-red-100', text: 'text-red-800', dot: 'bg-red-500' },
-  PENDING: { bg: 'bg-yellow-100', text: 'text-yellow-800', dot: 'bg-yellow-500' },
+  UP: { bg: 'bg-brand-green-tint', text: 'text-brand-green-dark', dot: 'bg-brand-green' },
+  DOWN: { bg: 'bg-brand-danger-tint', text: 'text-brand-danger-ink', dot: 'bg-brand-danger' },
+  PENDING: { bg: 'bg-brand-warning-tint', text: 'text-brand-warning-ink', dot: 'bg-brand-warning' },
 };
 
 const defaultLabels: Record<StatusBadgeProps['status'], string> = {

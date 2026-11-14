@@ -142,7 +142,7 @@ export function ChangeProfessionDialog({
           />
 
           {selectedTrades.length > 0 && (
-            <p className="rounded-md border border-brand-line bg-brand-ice p-3 text-sm text-brand-ink">
+            <p className="rounded-lg border border-brand-line bg-brand-ice p-3 text-sm text-brand-ink">
               {declarationText}
             </p>
           )}

@@ -37,13 +37,6 @@ export function ChatConversationList({
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-white">
-      <header className="flex-shrink-0 px-5 pb-3 pt-5">
-        <h1 className="font-heading text-xl font-bold text-brand-ink">Mensajes</h1>
-        <p className="mt-1 text-xs text-brand-muted">
-          Solo ves chats de cotizaciones aceptadas.
-        </p>
-      </header>
-
       <div className="min-h-0 flex-1 overflow-y-auto">
         {status === 'loading' && (
           <p className="px-5 py-8 text-center text-sm text-brand-muted">
@@ -54,13 +47,13 @@ export function ChatConversationList({
         {status === 'error' && error !== null && (
           <div
             role="alert"
-            className="mx-4 rounded-mark border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-800"
+            className="mx-4 rounded-card border border-brand-danger-line bg-brand-danger-tint p-3 text-sm font-medium text-brand-danger-ink"
           >
             {error.message}
             <button
               type="button"
               onClick={onRetry}
-              className="ml-2 font-semibold text-red-700 underline"
+              className="ml-2 font-semibold text-brand-danger-ink underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
             >
               Reintentar
             </button>

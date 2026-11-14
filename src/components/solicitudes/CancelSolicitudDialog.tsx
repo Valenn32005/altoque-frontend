@@ -99,7 +99,7 @@ export function CancelSolicitudDialog({
 
         {apiError && (
           <div role="alert" className="mt-3">
-            <div className="rounded-md border border-brand-red/30 bg-brand-red-tint px-3 py-2 text-sm font-medium text-brand-red">
+            <div className="rounded-lg border border-brand-red/30 bg-brand-red-tint px-3 py-2 text-sm font-medium text-brand-red">
               {apiError}
             </div>
           </div>
@@ -115,7 +115,7 @@ export function CancelSolicitudDialog({
             <label
               key={option.value}
               htmlFor={`cancel-reason-${index}`}
-              className="flex cursor-pointer items-center gap-2 rounded-md border border-brand-line px-3 py-2 text-sm transition-colors hover:bg-brand-ice"
+              className="flex cursor-pointer items-center gap-2 rounded-lg border border-brand-line px-3 py-2 text-sm transition-colors hover:bg-brand-ice"
             >
               <input
                 id={`cancel-reason-${index}`}
@@ -137,7 +137,7 @@ export function CancelSolicitudDialog({
             <label htmlFor="cancel-other-reason" className="mb-1 block text-sm font-medium text-brand-ink">¿Cuál es el motivo?</label>
             <textarea id="cancel-other-reason" value={otherReason} maxLength={500} rows={3}
               disabled={isSubmitting} onChange={(event) => { setOtherReason(event.target.value); setOtherReasonError(null); }}
-              className="w-full rounded-md border border-brand-line px-3 py-2 text-sm" />
+              className="w-full rounded-lg border border-brand-line px-3 py-2 text-sm" />
             {otherReasonError && <p role="alert" className="mt-1 text-xs font-medium text-brand-red">{otherReasonError}</p>}
           </div>
         )}

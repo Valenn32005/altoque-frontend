@@ -19,7 +19,7 @@ export function ReleaseWindowNotice({ status, hasOpenDispute }: ReleaseWindowNot
     <div
       role="status"
       data-testid="dispute-banner"
-      className="rounded-mark border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900"
+      className="rounded-card border border-brand-warning-line bg-brand-warning-tint p-4 text-sm text-brand-warning-ink"
     >
       <p className="font-semibold">En reclamo</p>
       <p className="mt-1">

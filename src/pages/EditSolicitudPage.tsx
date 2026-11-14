@@ -4,7 +4,7 @@
  * solicitud tiene una cotización aceptada (HIRED), fue completada o cancelada.
  */
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { Button } from '../components/ui/Button';
 import { Alert } from '../components/ui/Alert';
@@ -93,13 +93,10 @@ export function EditSolicitudPage() {
         <PageContainer>
           <h1 className="font-heading text-2xl font-bold text-brand-ink">Editar solicitud</h1>
           <div className="mt-6 max-w-4xl" role="alert">
-            <div className="rounded-mark border border-brand-red/30 bg-brand-red-tint px-4 py-3 text-sm font-medium text-brand-red">
+            <div className="rounded-card border border-brand-red/30 bg-brand-red-tint px-4 py-3 text-sm font-medium text-brand-red">
               {error?.message ?? 'No pudimos cargar la solicitud.'}
             </div>
           </div>
-          <Link to="/solicitudes" className="mt-4 inline-block" data-testid="back-to-requests">
-            <Button variant="outline">Volver a mis solicitudes</Button>
-          </Link>
         </PageContainer>
       </DashboardLayout>
     );
@@ -115,9 +112,6 @@ export function EditSolicitudPage() {
               {nonEditableReason(solicitud.status)}
             </Alert>
           </div>
-          <Link to="/solicitudes" className="mt-4 inline-block" data-testid="back-to-requests">
-            <Button variant="outline">Volver a mis solicitudes</Button>
-          </Link>
         </PageContainer>
       </DashboardLayout>
     );

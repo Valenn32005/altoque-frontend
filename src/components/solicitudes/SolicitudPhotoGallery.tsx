@@ -28,7 +28,7 @@ function SolicitudPhotoItem({ photo, alt }: SolicitudPhotoItemProps) {
       <div
         role="img"
         aria-label="No se pudo cargar la imagen"
-        className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 rounded-mark bg-brand-ice px-4 text-center text-sm text-brand-muted"
+        className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 rounded-card bg-brand-ice px-4 text-center text-sm text-brand-muted"
       >
         <span aria-hidden="true">⚠</span>
         <span>No se pudo cargar la imagen.</span>
@@ -43,7 +43,7 @@ function SolicitudPhotoItem({ photo, alt }: SolicitudPhotoItemProps) {
       loading="lazy"
       decoding="async"
       onError={() => setHasError(true)}
-      className="aspect-[4/3] w-full rounded-mark border border-brand-line object-cover"
+      className="aspect-[4/3] w-full rounded-card border border-brand-line object-cover"
     />
   );
 }

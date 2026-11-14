@@ -131,7 +131,7 @@ function CommissionRateForm({ commissionRate, onSaved }: CommissionRateFormProps
           }
           disabled={isSaving}
           placeholder="Ej. Ajustamos la comisión para sumar nuevas funciones de pago."
-          className={`w-full rounded-md border px-3 py-2 text-sm text-brand-ink shadow-sm transition-colors placeholder:text-brand-muted focus:outline-none focus:ring-2 focus:ring-offset-0 disabled:cursor-not-allowed disabled:bg-brand-ice ${
+          className={`w-full rounded-lg border px-3 py-2 text-sm text-brand-ink shadow-sm transition-colors placeholder:text-brand-muted focus:outline-none focus:ring-2 focus:ring-offset-0 disabled:cursor-not-allowed disabled:bg-brand-ice ${
             messageError
               ? 'border-brand-red focus:border-brand-red focus:ring-brand-red/30'
               : 'border-brand-line focus:border-brand-blue focus:ring-brand-blue'
@@ -190,7 +190,7 @@ export function AdminSettingsPage() {
 
         <section
           aria-labelledby="commission-heading"
-          className="max-w-xl rounded-xl border border-brand-line bg-white p-6 shadow-sm"
+          className="max-w-xl rounded-card border border-brand-line bg-white p-6 shadow-sm"
         >
           <h2 id="commission-heading" className="font-heading text-lg font-bold text-brand-ink">
             Comisión de la plataforma

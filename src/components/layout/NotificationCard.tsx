@@ -162,7 +162,7 @@ export function NotificationCard({ notification, onClick, role }: NotificationCa
       <div className="min-w-0 flex-1 pr-4">
         <div className="flex items-center gap-1.5 flex-wrap">
           {isUrgent && (
-            <span className="rounded bg-rose-100 px-1.5 py-0.5 text-xs font-bold uppercase tracking-wide text-rose-600">
+            <span className="rounded bg-brand-danger-tint px-1.5 py-0.5 text-xs font-bold uppercase tracking-wide text-brand-danger">
               Urgente
             </span>
           )}

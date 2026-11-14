@@ -88,7 +88,7 @@ export function DashboardQuickActions({ isProfessional }: DashboardQuickActionsP
             className="group flex items-start gap-3 rounded-card border border-brand-line bg-white p-4 shadow-sm transition hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
           >
             <span
-              className={`flex h-10 w-10 flex-none items-center justify-center rounded-xl transition ${accent}`}
+              className={`flex h-10 w-10 flex-none items-center justify-center rounded-card transition ${accent}`}
             >
               <Icon size={20} aria-hidden="true" />
             </span>

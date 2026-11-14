@@ -47,17 +47,17 @@ export function ActiveSanctionCard({
     <div
       role="region"
       aria-label="Sanción activa vigente"
-      className={`rounded-2xl border p-5 shadow-sm transition ${
+      className={`rounded-card border p-5 shadow-sm transition ${
         isBan
           ? 'border-brand-red/30 bg-brand-red-tint/70'
-          : 'border-amber-300 bg-amber-50/70'
+          : 'border-brand-warning-line bg-brand-warning-tint/70'
       }`}
     >
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-start gap-3">
           <div
-            className={`flex h-10 w-10 items-center justify-center rounded-xl flex-shrink-0 ${
-              isBan ? 'bg-brand-red-tint text-brand-red' : 'bg-amber-100 text-amber-700'
+            className={`flex h-10 w-10 items-center justify-center rounded-card flex-shrink-0 ${
+              isBan ? 'bg-brand-red-tint text-brand-red' : 'bg-brand-warning-tint text-brand-warning-ink'
             }`}
           >
             {isBan ? (
@@ -76,7 +76,7 @@ export function ActiveSanctionCard({
                 className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${
                   isBan
                     ? 'bg-brand-red text-white'
-                    : 'bg-amber-200 text-amber-900'
+                    : 'bg-brand-warning-line text-brand-warning-ink'
                 }`}
               >
                 {isBan ? 'Baneo permanente' : 'Restricción temporal'}
@@ -107,7 +107,7 @@ export function ActiveSanctionCard({
               Levantar sanción
             </Button>
           ) : (
-            <div className="flex flex-col gap-2 rounded-xl border border-brand-line bg-white p-3 shadow-md">
+            <div className="flex flex-col gap-2 rounded-card border border-brand-line bg-white p-3 shadow-md">
               <span className="text-xs font-semibold text-brand-ink">
                 ¿Confirmás que querés levantar la sanción a {userName}?
               </span>

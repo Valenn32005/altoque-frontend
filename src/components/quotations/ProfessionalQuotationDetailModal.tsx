@@ -14,6 +14,7 @@ import { ACTIVE_WORK_PATH, isActiveWorkQuotation } from '../../utils/quotationWo
 import { useProfessionalQuotationDetail } from '../../hooks/useProfessionalQuotationDetail';
 import { UserAvatar } from '../ui/UserAvatar';
 import { QuotationStatusBadge } from './QuotationStatusBadge';
+import { Button } from '../ui/Button';
 
 export interface ProfessionalQuotationDetailModalProps {
   readonly quotationId: number | null;
@@ -106,7 +107,7 @@ export function ProfessionalQuotationDetailModal({
     >
       <div
         ref={modalRef}
-        className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+        className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-card bg-white shadow-2xl"
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-brand-line px-6 py-4">
@@ -126,7 +127,7 @@ export function ProfessionalQuotationDetailModal({
             type="button"
             aria-label="Cerrar detalle"
             onClick={onClose}
-            className="rounded-full p-1.5 text-brand-muted transition hover:bg-brand-soft hover:text-brand-ink"
+            className="rounded-full p-1.5 text-brand-muted transition hover:bg-brand-soft hover:text-brand-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
           >
             <X size={20} aria-hidden="true" />
           </button>
@@ -151,8 +152,8 @@ export function ProfessionalQuotationDetailModal({
             <div
               className={
                 isActiveWorkError
-                  ? 'rounded-xl border border-brand-green/30 bg-brand-green-tint p-5 text-center'
-                  : 'rounded-xl border border-rose-200 bg-rose-50 p-5 text-center'
+                  ? 'rounded-card border border-brand-green/30 bg-brand-green-tint p-5 text-center'
+                  : 'rounded-card border border-brand-danger-line bg-brand-danger-tint p-5 text-center'
               }
             >
               {isActiveWorkError ? (
@@ -176,14 +177,10 @@ export function ProfessionalQuotationDetailModal({
                 </>
               ) : (
                 <>
-                  <p className="text-sm font-semibold text-rose-700">{error}</p>
-                  <button
-                    type="button"
-                    onClick={refetch}
-                    className="mt-3 rounded-full bg-rose-600 px-4 py-1.5 text-xs font-bold text-white transition hover:bg-rose-700"
-                  >
+                  <p className="text-sm font-semibold text-brand-danger-ink">{error}</p>
+                  <Button variant="danger" size="xs" shape="pill" onClick={refetch} className="mt-3">
                     Reintentar
-                  </button>
+                  </Button>
                 </>
               )}
             </div>
@@ -192,7 +189,7 @@ export function ProfessionalQuotationDetailModal({
           {!isLoading && !error && quotation && (
             <div className="space-y-6">
               {/* Resumen principal */}
-              <div className="grid grid-cols-1 gap-4 rounded-xl bg-brand-ice/60 p-4 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 rounded-card bg-brand-ice/60 p-4 sm:grid-cols-3">
                 <div className="flex flex-col">
                   <span className="text-xs text-brand-muted">Monto Presupuestado</span>
                   <div className="mt-1 flex items-center gap-1 font-heading text-xl font-bold text-brand-ink">
@@ -329,13 +326,9 @@ export function ProfessionalQuotationDetailModal({
 
         {/* Footer */}
         <div className="flex justify-end border-t border-brand-line bg-brand-soft/50 px-6 py-3">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-full border border-brand-line bg-white px-5 py-2 text-xs font-bold text-brand-ink transition hover:bg-brand-soft"
-          >
+          <Button variant="outline" size="xs" shape="pill" onClick={onClose}>
             Cerrar
-          </button>
+          </Button>
         </div>
       </div>
     </div>

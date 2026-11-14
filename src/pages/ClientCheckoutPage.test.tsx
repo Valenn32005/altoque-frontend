@@ -11,6 +11,8 @@ import { AuthProvider } from '../context/AuthContext';
 import { SESSION_STORAGE_KEY } from '../services/apiClient';
 import { paymentService } from '../services/paymentService';
 import { walletService } from '../services/walletService';
+import { chatService } from '../services/chatService';
+import { solicitudService } from '../services/solicitudService';
 import { useClientQuotations } from '../hooks/useClientQuotations';
 import type { UseClientQuotationsResult } from '../hooks/useClientQuotations';
 import {
@@ -32,6 +34,15 @@ vi.mock('../services/walletService', () => ({
   walletService: { getWallet: vi.fn(), topUp: vi.fn() },
 }));
 
+vi.mock('../services/chatService', () => ({
+  chatService: { sendMessage: vi.fn() },
+}));
+vi.mock('../services/solicitudService', () => ({
+  solicitudService: { getMy: vi.fn() },
+}));
+
+const mockedSendMessage = vi.mocked(chatService.sendMessage);
+const mockedGetMy = vi.mocked(solicitudService.getMy);
 const mockedUseClientQuotations = vi.mocked(useClientQuotations);
 const mockedAcceptAndPay = vi.mocked(paymentService.acceptAndPay);
 const mockedGetWallet = vi.mocked(walletService.getWallet);
@@ -155,6 +166,13 @@ describe('ClientCheckoutPage — página de pago (US 13)', () => {
       }),
     );
     mockedUseClientQuotations.mockReturnValue(quotationsResult());
+    mockedGetMy.mockResolvedValue({
+      serviceAddressNormalized: 'Av. Siempre Viva 742, CABA',
+      serviceLocationNotes: 'Timbre 3B',
+      serviceLatitude: -34.6,
+      serviceLongitude: -58.4,
+    } as Awaited<ReturnType<typeof solicitudService.getMy>>);
+    mockedSendMessage.mockResolvedValue({} as Awaited<ReturnType<typeof chatService.sendMessage>>);
     mockedGetWallet.mockResolvedValue({ balance: 100000, currency: 'ARS' });
     mockedTopUp.mockResolvedValue({ balance: 110000, currency: 'ARS' });
   });
@@ -164,7 +182,7 @@ describe('ClientCheckoutPage — página de pago (US 13)', () => {
       renderPage();
 
       expect(screen.getByRole('heading', { level: 1, name: 'Contratar y pagar' })).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: '← Volver' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: '← Volver' })).not.toBeInTheDocument();
       expect(screen.getByTestId('checkout-breadcrumb')).toHaveTextContent('Juan García › Pago');
       expect(screen.getByTestId('test-environment-notice')).toHaveTextContent('Entorno de pruebas');
       expect(screen.getByTestId('checkout-service')).toHaveTextContent('Instalación de aire acondicionado');
@@ -204,15 +222,6 @@ describe('ClientCheckoutPage — página de pago (US 13)', () => {
       expect(screen.getByLabelText('Número de tarjeta')).toBeInTheDocument();
       expect(screen.getByRole('radio', { name: /APRO/ })).toBeChecked();
       expect(screen.getByRole('button', { name: CARD_PAY })).toBeInTheDocument();
-    });
-
-    it('"← Volver" regresa a la lista de cotizaciones sin llamar al servicio', async () => {
-      renderPage();
-
-      await userEvent.click(screen.getByRole('button', { name: '← Volver' }));
-
-      expect(screen.getByTestId('list-location')).toHaveTextContent(LIST_PATH);
-      expect(mockedAcceptAndPay).not.toHaveBeenCalled();
     });
 
     it('no usa clases azules ni teal en la página', () => {
@@ -365,6 +374,34 @@ describe('ClientCheckoutPage — página de pago (US 13)', () => {
       expect(await screen.findByRole('button', { name: /Procesando pago/ })).toBeDisabled();
       expect(mockedAcceptAndPay).toHaveBeenCalledTimes(1);
       resolvePayment(approved);
+      await screen.findByTestId('list-stub');
+    });
+
+    it('al aprobarse el pago envía al profesional la dirección y el enlace de Google Maps por el chat abierto', async () => {
+      const user = userEvent.setup();
+      mockedAcceptAndPay.mockResolvedValueOnce(approved);
+      renderPage();
+
+      await fillValidCard(user);
+      await user.click(screen.getByRole('button', { name: CARD_PAY }));
+
+      await waitFor(() => expect(mockedSendMessage).toHaveBeenCalledTimes(1));
+      const [conversationId, text] = mockedSendMessage.mock.calls[0];
+      expect(conversationId).toBe(approved.conversationId);
+      expect(text).toContain('Av. Siempre Viva 742, CABA');
+      expect(text).toContain('Aclaraciones: Timbre 3B');
+      expect(text).toContain('https://www.google.com/maps/search/?api=1&query=-34.6,-58.4');
+    });
+
+    it('si falla el envío del mensaje igual completa la contratación', async () => {
+      const user = userEvent.setup();
+      mockedAcceptAndPay.mockResolvedValueOnce(approved);
+      mockedSendMessage.mockRejectedValueOnce(new Error('chat caído'));
+      renderPage();
+
+      await fillValidCard(user);
+      await user.click(screen.getByRole('button', { name: CARD_PAY }));
+
       await screen.findByTestId('list-stub');
     });
 

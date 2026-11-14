@@ -18,9 +18,9 @@ export function ClientProfileLoadingSkeleton() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
         <div className="h-20 w-20 rounded-full bg-brand-line sm:h-24 sm:w-24" />
         <div className="flex-1 space-y-2.5">
-          <div className="h-7 w-48 rounded-md bg-brand-line" />
-          <div className="h-4 w-32 rounded-md bg-brand-ice" />
-          <div className="h-4 w-40 rounded-md bg-brand-ice" />
+          <div className="h-7 w-48 rounded-lg bg-brand-line" />
+          <div className="h-4 w-32 rounded-lg bg-brand-ice" />
+          <div className="h-4 w-40 rounded-lg bg-brand-ice" />
         </div>
       </div>
 

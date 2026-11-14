@@ -47,7 +47,7 @@ export function ClientReviewsList({
         <h3 className="text-base font-semibold text-brand-ink">
           Comentarios y calificaciones de profesionales
         </h3>
-        <span className="inline-flex items-center gap-1 text-xs font-medium text-brand-blue bg-brand-blue-tint border border-brand-blue/20 rounded-md px-2.5 py-1">
+        <span className="inline-flex items-center gap-1 text-xs font-medium text-brand-blue bg-brand-blue-tint border border-brand-blue/20 rounded-lg px-2.5 py-1">
           <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
             <path
               strokeLinecap="round"
@@ -109,7 +109,7 @@ export function ClientReviewsList({
                       <svg
                         key={s}
                         className={`h-4 w-4 ${
-                          s <= review.rating ? 'text-amber-400 fill-amber-400' : 'text-gray-200 fill-gray-200'
+                          s <= review.rating ? 'text-brand-warning fill-brand-warning' : 'text-gray-200 fill-gray-200'
                         }`}
                         viewBox="0 0 20 20"
                         aria-hidden="true"
@@ -136,7 +136,7 @@ export function ClientReviewsList({
         <div className="mt-3 flex justify-center">
           <button
             type="button"
-            className="inline-flex items-center gap-1.5 rounded-md border border-brand-blue/20 bg-brand-blue-tint px-3 py-1.5 text-sm font-medium text-brand-blue transition-colors hover:bg-brand-blue-tint"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-brand-blue/20 bg-brand-blue-tint px-3 py-1.5 text-sm font-medium text-brand-blue transition-colors hover:bg-brand-blue-tint focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
             onClick={() => setShowAll(true)}
             aria-expanded={false}
           >
@@ -149,7 +149,7 @@ export function ClientReviewsList({
         <div className="mt-3 flex justify-center">
           <button
             type="button"
-            className="rounded-md border border-brand-line bg-brand-ice px-3 py-1.5 text-sm font-medium text-brand-muted transition-colors hover:bg-brand-ice"
+            className="rounded-lg border border-brand-line bg-brand-ice px-3 py-1.5 text-sm font-medium text-brand-muted transition-colors hover:bg-brand-ice focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
             onClick={() => setShowAll(false)}
             aria-expanded={true}
           >

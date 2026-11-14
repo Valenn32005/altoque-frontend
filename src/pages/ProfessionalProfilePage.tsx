@@ -50,7 +50,7 @@ export function ProfessionalProfilePage() {
       {isOwnProfile && profile.active === false && (
         <p
           role="status"
-          className="rounded-mark border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900"
+          className="rounded-card border border-brand-warning-line bg-brand-warning-tint px-4 py-3 text-sm font-medium text-brand-warning-ink"
         >
           Tu perfil está inactivo. Los clientes no pueden verlo hasta que actives tu
           disponibilidad.
@@ -70,7 +70,7 @@ export function ProfessionalProfilePage() {
       {user?.role === 'CLIENT' && profile.id && (
         <Link
           to={`/solicitudes/nueva?profesional=${encodeURIComponent(profile.id)}`}
-          className="inline-flex w-fit items-center justify-center gap-2 rounded-md bg-brand-green px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-green-dark focus:outline-none focus:ring-2 focus:ring-brand-green focus:ring-offset-2"
+          className="inline-flex w-fit items-center justify-center gap-2 rounded-lg bg-brand-green px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-green-dark focus:outline-none focus:ring-2 focus:ring-brand-green focus:ring-offset-2"
         >
           Enviar oferta de trabajo
         </Link>

@@ -32,7 +32,7 @@ export function SpecialtiesList({ specialties }: SpecialtiesListProps) {
                 {items.map((specialty) => (
                   <li
                     key={specialty.id}
-                    className="rounded-mark bg-brand-ice px-3 py-2 text-sm text-brand-ink"
+                    className="rounded-card bg-brand-ice px-3 py-2 text-sm text-brand-ink"
                   >
                     {specialty.name}
                   </li>

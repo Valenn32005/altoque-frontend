@@ -50,10 +50,10 @@ export function ChatMessageBubble({
       className={`flex ${message.mine ? 'justify-end' : 'justify-start'}`}
     >
       <div
-        className={`max-w-[78%] rounded-2xl px-4 py-2.5 text-sm shadow-sm sm:max-w-[70%] ${
+        className={`max-w-[78%] rounded-card px-4 py-2.5 text-sm shadow-sm sm:max-w-[70%] ${
           message.mine
-            ? 'rounded-br-md bg-brand-green text-white'
-            : 'rounded-bl-md border border-brand-line bg-white text-brand-ink'
+            ? 'rounded-br-lg bg-brand-green text-white'
+            : 'rounded-bl-lg border border-brand-line bg-white text-brand-ink'
         }`}
       >
         {isImage && attachment !== null ? (
@@ -62,7 +62,7 @@ export function ChatMessageBubble({
             data-testid="chat-message-image"
             onClick={() => onOpenImage?.(attachment)}
             aria-label={`Ampliar imagen enviada por ${authorLabel}`}
-            className="block overflow-hidden rounded-xl focus:outline-none focus:ring-2 focus:ring-white/70"
+            className="block overflow-hidden rounded-card focus:outline-none focus:ring-2 focus:ring-white/70"
           >
             <img
               src={toMediaSrc(attachment.imageUrl)}

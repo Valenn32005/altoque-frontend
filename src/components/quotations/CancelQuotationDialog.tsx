@@ -78,15 +78,14 @@ export function CancelQuotationDialog({
         )}
 
         <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-          <button
+          <Button
             ref={keepButtonRef}
-            type="button"
+            variant="outline"
             onClick={onClose}
             disabled={isSubmitting}
-            className="inline-flex items-center justify-center rounded-md border border-brand-line px-4 py-2 text-sm font-medium text-brand-ink transition hover:bg-brand-ice disabled:cursor-not-allowed disabled:opacity-50"
           >
             Volver
-          </button>
+          </Button>
           <Button variant="danger" onClick={onConfirm} isLoading={isSubmitting}>
             Cancelar cotización
           </Button>

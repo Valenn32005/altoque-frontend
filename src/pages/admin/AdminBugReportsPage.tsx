@@ -104,7 +104,7 @@ export function AdminBugReportsPage() {
         {error && (
           <div
             role="alert"
-            className="flex items-center justify-between gap-3 rounded-xl border border-brand-red/30 bg-brand-red-tint p-4 text-sm text-brand-red"
+            className="flex items-center justify-between gap-3 rounded-card border border-brand-red/30 bg-brand-red-tint p-4 text-sm text-brand-red"
           >
             <span>{error}</span>
             <Button type="button" variant="outline" size="sm" onClick={() => void load()}>
@@ -118,11 +118,11 @@ export function AdminBugReportsPage() {
             Cargando bugs…
           </p>
         ) : bugs.length === 0 && !error ? (
-          <p className="rounded-xl border border-brand-line bg-white p-10 text-center text-sm text-brand-muted">
+          <p className="rounded-card border border-brand-line bg-white p-10 text-center text-sm text-brand-muted">
             No hay bugs reportados.
           </p>
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-brand-line bg-white shadow-sm">
+          <div className="overflow-x-auto rounded-card border border-brand-line bg-white shadow-sm">
             <table className="min-w-full divide-y divide-brand-line text-sm">
               <thead className="bg-brand-ice text-left text-xs font-semibold uppercase text-brand-muted">
                 <tr>
@@ -165,7 +165,7 @@ export function AdminBugReportsPage() {
                         aria-label={`Estado del bug ${bug.id}`}
                         value={bug.status}
                         onChange={(e) => void handleStatusChange(bug, e.target.value as BugReportStatus)}
-                        className="rounded-md border border-brand-line bg-white px-2 py-1 text-sm"
+                        className="rounded-lg border border-brand-line bg-white px-2 py-1 text-sm"
                       >
                         {STATUSES.map((s) => (
                           <option key={s} value={s}>

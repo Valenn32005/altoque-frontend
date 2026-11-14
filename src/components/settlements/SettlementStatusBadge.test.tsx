@@ -9,8 +9,8 @@ import {
 
 const CASES: readonly [SettlementStatus, string, string][] = [
   ['TRANSFERRED', 'Transferida', 'bg-brand-blue-tint text-brand-blue-dark'],
-  ['PENDING_TRANSFER', 'Sin transferir', 'bg-amber-100 text-amber-800'],
-  ['PENDING', 'Pendiente', 'bg-amber-100 text-amber-800'],
+  ['PENDING_TRANSFER', 'Sin transferir', 'bg-brand-warning-tint text-brand-warning-ink'],
+  ['PENDING', 'Pendiente', 'bg-brand-warning-tint text-brand-warning-ink'],
 ];
 
 describe('SettlementStatusBadge (colores de profesional: tabla del spec)', () => {

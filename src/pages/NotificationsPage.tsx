@@ -17,6 +17,7 @@ import { useAuth } from '../hooks/useAuth';
 import type { AppNotification } from '../types/notification';
 import { EmptyState } from '../components/ui/EmptyState';
 import { PageContainer } from '../components/ui/PageContainer';
+import { Button } from '../components/ui/Button';
 
 /** Filtro por estado de lectura: `null` muestra leídas y no leídas. */
 type ReadFilter = 'UNREAD' | 'READ' | null;
@@ -81,19 +82,19 @@ export function NotificationsPage() {
             <p className="mt-1 text-sm text-brand-muted">Historial de tus notificaciones recibidas.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={() => void inbox.markAllRead()} disabled={inbox.unreadCount === 0 || inbox.status === 'loading'} className="rounded-full border border-brand-line bg-white px-4 py-2 text-sm font-semibold text-brand-blue disabled:cursor-not-allowed disabled:opacity-50">Marcar todas como leídas</button>
-            <button
-              type="button"
+            <Button variant="outline" shape="pill" onClick={() => void inbox.markAllRead()} disabled={inbox.unreadCount === 0 || inbox.status === 'loading'}>Marcar todas como leídas</Button>
+            <Button
+              variant="outline-danger"
+              shape="pill"
               onClick={() => {
                 setDeleteAllError(null);
                 setIsConfirmingDeleteAll(true);
               }}
               disabled={!hasNotifications || isConfirmingDeleteAll || isDeletingAll}
-              className="inline-flex items-center gap-1.5 rounded-full border border-brand-line bg-white px-4 py-2 text-sm font-semibold text-brand-red disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Trash2 size={16} aria-hidden="true" />
               Eliminar todas
-            </button>
+            </Button>
           </div>
         </div>
         <PageContainer variant="contained" className="space-y-6">
@@ -109,15 +110,15 @@ export function NotificationsPage() {
               <p id="delete-all-description" className="mt-0.5 text-sm text-brand-muted">Se van a borrar de tu bandeja, leídas y no leídas. Esta acción no se puede deshacer.</p>
             </div>
             <div className="flex items-center gap-2">
-              <button type="button" onClick={() => setIsConfirmingDeleteAll(false)} disabled={isDeletingAll} className="rounded-full border border-brand-line bg-white px-4 py-2 text-sm font-semibold text-brand-ink disabled:cursor-not-allowed disabled:opacity-50">Cancelar</button>
-              <button type="button" onClick={() => void confirmDeleteAll()} disabled={isDeletingAll} className="rounded-full bg-brand-red px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">{isDeletingAll ? 'Eliminando…' : 'Sí, eliminar todas'}</button>
+              <Button variant="outline" shape="pill" onClick={() => setIsConfirmingDeleteAll(false)} disabled={isDeletingAll}>Cancelar</Button>
+              <Button variant="danger" shape="pill" onClick={() => void confirmDeleteAll()} disabled={isDeletingAll}>{isDeletingAll ? 'Eliminando…' : 'Sí, eliminar todas'}</Button>
             </div>
           </div>
         )}
         {deleteOneError && <p role="alert" className="mb-4 rounded-card bg-white p-4 text-sm font-medium text-brand-red">{deleteOneError}</p>}
         {deleteAllError && <p role="alert" className="mb-4 rounded-card bg-white p-4 text-sm font-medium text-brand-red">{deleteAllError}</p>}
-        {inbox.status === 'loading' && <p role="status" className="mx-auto max-w-[800px] rounded-card bg-white p-5 text-center text-sm text-brand-muted">Cargando notificaciones...</p>}
-        {inbox.status === 'error' && <div role="alert" className="mx-auto max-w-[800px] rounded-card bg-white p-5 text-center text-sm text-brand-muted">No se pudieron cargar las notificaciones. <button type="button" onClick={inbox.refresh} className="font-semibold text-brand-blue underline">Reintentar</button></div>}
+        {inbox.status === 'loading' && <p role="status" className="rounded-card bg-white p-5 text-center text-sm text-brand-muted">Cargando notificaciones...</p>}
+        {inbox.status === 'error' && <div role="alert" className="rounded-card bg-white p-5 text-center text-sm text-brand-muted">No se pudieron cargar las notificaciones. <button type="button" onClick={inbox.refresh} className="font-semibold text-brand-blue underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue rounded">Reintentar</button></div>}
         {inbox.status === 'success' && inbox.notifications.length === 0 && (
           <EmptyState
             icon={Bell}
@@ -151,12 +152,12 @@ export function NotificationsPage() {
               const unread = notification.readAt === null;
               return <li key={notification.id} className={`relative flex items-start gap-3 p-4 pb-12 sm:p-5 sm:pb-12 ${unread ? theme.unreadRow : ''}`}>
                 <span className="mt-1 text-brand-blue" aria-hidden="true">{notification.type.startsWith('CHAT') ? <MessageCircle size={19} /> : notification.type.startsWith('QUOTATION') ? <FileText size={19} /> : notification.type.startsWith('PAYMENT') ? <Landmark size={19} /> : <Bell size={19} />}</span>
-                <button type="button" onClick={() => void openNotification(notification)} className="min-w-0 flex-1 text-left">
+                <button type="button" onClick={() => void openNotification(notification)} className="min-w-0 flex-1 rounded text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue">
                   <span className="flex items-center gap-2"><span className={`text-sm ${unread ? 'font-bold text-brand-ink' : 'font-semibold text-brand-ink'}`}>{notification.title}</span>{unread && <span className={`rounded-full ${theme.unreadBadge} px-2 py-0.5 text-xs font-bold uppercase tracking-wide`}>No leída</span>}</span>
                   <span className="mt-1 block text-sm text-brand-muted">{notification.message}</span>
                   <time className="mt-2 block text-xs text-brand-muted" dateTime={notification.createdAt}>{dateFormatter.format(new Date(notification.createdAt))}</time>
                 </button>
-                {unread && <button type="button" aria-label={`Marcar como leída: ${notification.title}`} onClick={() => void inbox.markRead(notification.id)} className="rounded-full p-2 text-brand-blue hover:bg-brand-blue-tint"><Check size={18} aria-hidden="true" /></button>}
+                {unread && <button type="button" aria-label={`Marcar como leída: ${notification.title}`} onClick={() => void inbox.markRead(notification.id)} className="rounded-full p-2 text-brand-blue hover:bg-brand-blue-tint focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"><Check size={18} aria-hidden="true" /></button>}
                 <button
                   type="button"
                   aria-label={`Eliminar notificación: ${notification.title}`}

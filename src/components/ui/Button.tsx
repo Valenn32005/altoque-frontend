@@ -1,9 +1,12 @@
 import React from 'react';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'brand' | 'brand-blue' | 'secondary' | 'outline' | 'danger';
-  size?: 'sm' | 'md' | 'lg';
+  variant?: 'primary' | 'brand' | 'brand-blue' | 'secondary' | 'outline' | 'outline-danger' | 'danger';
+  size?: 'xs' | 'sm' | 'md' | 'lg';
+  /** `pill`: bordes totalmente redondeados (acciones compactas y de tarjetas). */
+  shape?: 'rounded' | 'pill';
   isLoading?: boolean;
+  ref?: React.Ref<HTMLButtonElement>;
 }
 
 const variantClasses: Record<NonNullable<ButtonProps['variant']>, string> = {
@@ -12,18 +15,27 @@ const variantClasses: Record<NonNullable<ButtonProps['variant']>, string> = {
   'brand-blue': 'bg-brand-blue text-white hover:bg-brand-blue-dark focus:ring-brand-blue',
   secondary: 'bg-brand-night text-white hover:bg-brand-night/90 focus:ring-brand-ink',
   outline: 'border border-brand-line text-brand-ink hover:bg-brand-ice focus:ring-brand-line',
+  'outline-danger':
+    'border border-brand-line bg-white text-brand-red hover:bg-brand-red-tint focus:ring-brand-red',
   danger: 'bg-brand-red text-white hover:bg-brand-red/90 focus:ring-brand-red',
 };
 
 const sizeClasses: Record<NonNullable<ButtonProps['size']>, string> = {
+  xs: 'px-4 py-1.5 text-xs',
   sm: 'px-3 py-1.5 text-sm',
   md: 'px-4 py-2 text-sm',
   lg: 'px-6 py-3 text-base',
 };
 
+const shapeClasses: Record<NonNullable<ButtonProps['shape']>, string> = {
+  rounded: 'rounded-lg',
+  pill: 'rounded-full',
+};
+
 export function Button({
   variant = 'primary',
   size = 'md',
+  shape = 'rounded',
   isLoading = false,
   className = '',
   disabled,
@@ -32,7 +44,7 @@ export function Button({
 }: ButtonProps) {
   return (
     <button
-      className={`inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 ${shapeClasses[shape]} font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
       disabled={disabled || isLoading}
       {...rest}
     >

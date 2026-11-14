@@ -19,12 +19,12 @@ export function SolicitudListErrorState({
   return (
     <div
       role="alert"
-      className="mt-6 rounded-card border border-red-200 bg-red-50 p-6 text-center"
+      className="mt-6 rounded-card border border-brand-danger-line bg-brand-danger-tint p-6 text-center"
     >
-      <h2 className="font-heading text-lg font-bold text-red-800">
+      <h2 className="font-heading text-lg font-bold text-brand-danger-ink">
         No pudimos cargar las solicitudes
       </h2>
-      <p className="mt-2 text-sm text-red-700">{error.message}</p>
+      <p className="mt-2 text-sm text-brand-danger-ink">{error.message}</p>
       <div className="mt-4">
         <Button
           variant="danger"

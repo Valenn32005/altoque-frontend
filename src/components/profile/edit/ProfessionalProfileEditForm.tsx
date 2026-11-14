@@ -68,7 +68,7 @@ function PortfolioLink({ count }: { count: number }) {
   const inRouter = useInRouterContext();
   const label = `Mi Portfolio (${count} de ${MAX_PORTFOLIO_WORKS} trabajos)`;
   const className =
-    'inline-flex items-center justify-center rounded-md border border-brand-line bg-white px-4 py-2 text-sm font-medium text-brand-ink shadow-sm hover:bg-brand-ice focus:outline-none focus:ring-2 focus:ring-brand-blue focus:ring-offset-2 transition-colors';
+    'inline-flex items-center justify-center rounded-lg border border-brand-line bg-white px-4 py-2 text-sm font-medium text-brand-ink shadow-sm hover:bg-brand-ice focus:outline-none focus:ring-2 focus:ring-brand-blue focus:ring-offset-2 transition-colors';
 
   if (inRouter) {
     return (
@@ -611,7 +611,7 @@ export function ProfessionalProfileEditForm({
                 onChange={handlePhotoFileChange}
                 disabled={isSubmitting}
                 aria-describedby="pro-photo-file-note"
-                className="block w-full text-sm text-brand-muted file:mr-4 file:rounded-md file:border-0 file:bg-brand-blue-tint file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-blue hover:file:bg-brand-blue-tint disabled:opacity-50"
+                className="block w-full text-sm text-brand-muted file:mr-4 file:rounded-lg file:border-0 file:bg-brand-blue-tint file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-blue hover:file:bg-brand-blue-tint disabled:opacity-50"
               />
               <p id="pro-photo-file-note" className="text-xs text-brand-muted">
                 JPG, JPEG, PNG o WEBP de hasta 5 MB. También podés pegar con Ctrl+V o arrastrar la
@@ -670,7 +670,7 @@ export function ProfessionalProfileEditForm({
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             placeholder="Contá brevemente tu experiencia, especialidad y forma de trabajo."
-            className="w-full rounded-md border border-brand-line px-3 py-2 text-sm text-brand-ink shadow-sm focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue"
+            className="w-full rounded-lg border border-brand-line px-3 py-2 text-sm text-brand-ink shadow-sm focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue"
           />
           <p className="mt-1 text-xs text-brand-muted">
             Se muestra en tu ficha pública y en las cotizaciones que enviás. Máximo 1000 caracteres.
@@ -817,7 +817,7 @@ export function ProfessionalProfileEditForm({
           {!canDeleteSpecialty && specialties.length > 0 && (
             <div
               role="alert"
-              className="rounded-md border border-amber-200 bg-amber-50 p-2.5 text-xs font-medium text-amber-800"
+              className="rounded-lg border border-brand-warning-line bg-brand-warning-tint p-2.5 text-xs font-medium text-brand-warning-ink"
             >
               Debés conservar al menos una especialidad.
             </div>
@@ -830,7 +830,7 @@ export function ProfessionalProfileEditForm({
               {specialties.map((spec) => (
                 <li
                   key={spec.id}
-                  className="flex items-center justify-between rounded-md border border-brand-line bg-white px-3 py-2 text-sm shadow-sm"
+                  className="flex items-center justify-between rounded-lg border border-brand-line bg-white px-3 py-2 text-sm shadow-sm"
                 >
                   <div>
                     <span className="font-medium text-brand-ink">{spec.name}</span>
@@ -862,7 +862,7 @@ export function ProfessionalProfileEditForm({
                 value={newSpecialtyTradeCode}
                 onChange={(event) => setNewSpecialtyTradeCode(event.target.value)}
                 disabled={isSubmitting || !(profile?.trades.some((trade) => trade.code))}
-                className="w-full rounded-md border border-brand-line bg-white px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-brand-line bg-white px-3 py-2 text-sm"
               >
                 {(profile?.trades ?? []).filter((trade) => trade.code).map((trade) => (
                   <option key={trade.code} value={trade.code ?? ''}>{trade.name}</option>
@@ -878,7 +878,7 @@ export function ProfessionalProfileEditForm({
                 maxLength={100}
                 disabled={isSubmitting}
                 placeholder="Ej.: Instalación de bombas presurizadoras"
-                className="w-full rounded-md border border-brand-line px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-brand-line px-3 py-2 text-sm"
               />
             </label>
             <Button

@@ -17,10 +17,10 @@ export interface NotificationTheme {
 }
 
 const CLIENT_THEME: NotificationTheme = {
-  unreadRow: 'bg-emerald-50/70',
-  unreadTitle: 'text-emerald-900',
-  unreadBadge: 'bg-emerald-100 text-emerald-900',
-  accentIcon: 'text-emerald-700',
+  unreadRow: 'bg-brand-green-tint/70',
+  unreadTitle: 'text-brand-green-dark',
+  unreadBadge: 'bg-brand-green-tint text-brand-green-dark',
+  accentIcon: 'text-brand-green-dark',
   chatIcon: 'text-brand-green',
 };
 

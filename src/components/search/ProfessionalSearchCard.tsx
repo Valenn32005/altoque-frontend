@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { MapPin } from 'lucide-react';
 import type { ProfessionalSummaryItem } from '../../types/search';
 import { toMediaSrc } from '../../utils/mediaUrl';
+import { Button } from '../ui/Button';
 
 export interface ProfessionalSearchCardProps {
   professional: ProfessionalSummaryItem;
@@ -43,7 +44,7 @@ function StarRating({ rating }: { rating: number }) {
   const rounded = Math.round(rating * 2) / 2;
 
   return (
-    <div className="flex items-center gap-0.5 text-amber-400" aria-label={`Calificación ${rating} de 5`}>
+    <div className="flex items-center gap-0.5 text-brand-warning" aria-label={`Calificación ${rating} de 5`}>
       {[1, 2, 3, 4, 5].map((starIndex) => {
         const isFull = rounded >= starIndex;
         const isHalf = rounded === starIndex - 0.5;
@@ -122,7 +123,7 @@ export function ProfessionalSearchCard({ professional }: ProfessionalSearchCardP
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       aria-label={`Ver perfil de ${professional.fullName}`}
-      className="group relative flex h-full cursor-pointer flex-col gap-4 rounded-xl border border-brand-line bg-white p-5 shadow-[0_2px_8px_rgba(0,0,0,0.05)] transition hover:border-brand-blue hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2"
+      className="group relative flex h-full cursor-pointer flex-col gap-4 rounded-card border border-brand-line bg-white p-5 shadow-[0_2px_8px_rgba(0,0,0,0.05)] transition hover:border-brand-blue hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2"
     >
       {/* Columna Izquierda: Avatar y datos */}
       <div className="flex min-w-0 flex-1 items-start gap-4">
@@ -234,14 +235,9 @@ export function ProfessionalSearchCard({ professional }: ProfessionalSearchCardP
           <p className="font-heading text-xl font-bold text-brand-ink">{visitCostText}</p>
         </div>
 
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-hidden="true"
-          className="inline-flex items-center rounded-full bg-brand-green px-4 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-brand-green-dark"
-        >
+        <Button variant="brand" size="xs" shape="pill" tabIndex={-1} aria-hidden="true">
           Ver perfil
-        </button>
+        </Button>
       </div>
     </article>
   );

@@ -24,6 +24,9 @@ import { useAcceptAndPay } from '../hooks/useAcceptAndPay';
 import { useAuth } from '../hooks/useAuth';
 import { useClientQuotations } from '../hooks/useClientQuotations';
 import { useWallet } from '../hooks/useWallet';
+import { chatService } from '../services/chatService';
+import { solicitudService } from '../services/solicitudService';
+import { buildServiceLocationMessage } from '../utils/serviceLocationMessage';
 import {
   PAYMENT_ERROR_MESSAGES,
   shouldReuseIdempotencyKey,
@@ -90,11 +93,22 @@ export function ClientCheckoutPage() {
       if (requestId === null || quotation === null) return;
       const result = await pay(requestId, quotation.id, paymentMethodCode);
       if (result !== null) {
+        // Al abrirse el chat, el cliente le envía al profesional la dirección y el enlace de Maps.
+        // Un fallo acá no debe afectar la contratación ya aprobada.
+        try {
+          const full = await solicitudService.getMy(requestId).catch(() => null);
+          const text = buildServiceLocationMessage(full ?? serviceRequest ?? {});
+          if (text !== null) {
+            await chatService.sendMessage(result.conversationId, text);
+          }
+        } catch {
+          // El cliente puede reenviar la dirección manualmente desde el chat.
+        }
         // El pago aprobado viaja en el estado de navegación (nunca en la URL ni datos de tarjeta).
         navigate(clientQuotationListPath(requestId), { state: { hiredPayment: result } });
       }
     },
-    [navigate, pay, quotation, requestId],
+    [navigate, pay, quotation, requestId, serviceRequest],
   );
 
   const payLabel = (idleLabel: string): string =>
@@ -121,13 +135,13 @@ export function ClientCheckoutPage() {
       return (
         <div
           role="alert"
-          className="rounded-mark border border-brand-red/30 bg-brand-red-tint p-4 text-sm font-medium text-brand-red"
+          className="rounded-card border border-brand-red/30 bg-brand-red-tint p-4 text-sm font-medium text-brand-red"
         >
           {error.message}
           <button
             type="button"
             onClick={reload}
-            className="ml-3 font-semibold text-brand-green-dark underline"
+            className="ml-3 font-semibold text-brand-green-dark underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
           >
             Reintentar
           </button>
@@ -147,7 +161,7 @@ export function ClientCheckoutPage() {
           <button
             type="button"
             onClick={goBackToList}
-            className="mt-4 inline-flex items-center justify-center rounded-md bg-brand-green px-4 py-2 text-sm font-semibold text-white hover:bg-brand-green-dark focus:outline-none focus:ring-2 focus:ring-brand-green focus:ring-offset-2"
+            className="mt-4 inline-flex items-center justify-center rounded-lg bg-brand-green px-4 py-2 text-sm font-semibold text-white hover:bg-brand-green-dark focus:outline-none focus:ring-2 focus:ring-brand-green focus:ring-offset-2"
           >
             Volver y actualizar
           </button>
@@ -157,7 +171,7 @@ export function ClientCheckoutPage() {
 
     if (visitCost === null || visitCost <= 0) {
       return (
-        <div role="alert" className="rounded-mark border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+        <div role="alert" className="rounded-card border border-brand-warning-line bg-brand-warning-tint p-4 text-sm text-brand-warning-ink">
           Esta cotización no tiene un costo de visita válido. Pedile al profesional que actualice su perfil y envíe una nueva cotización.
         </div>
       );
@@ -170,13 +184,13 @@ export function ClientCheckoutPage() {
             <div
               role="alert"
               data-testid="checkout-conflict"
-              className="rounded-mark border border-brand-red/30 bg-brand-red-tint p-4 text-sm font-medium text-brand-red"
+              className="rounded-card border border-brand-red/30 bg-brand-red-tint p-4 text-sm font-medium text-brand-red"
             >
               {currentError.message}
               <button
                 type="button"
                 onClick={goBackToList}
-                className="ml-3 font-semibold text-brand-green-dark underline"
+                className="ml-3 font-semibold text-brand-green-dark underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
               >
                 Volver y actualizar
               </button>
@@ -191,7 +205,7 @@ export function ClientCheckoutPage() {
             {/* El selector queda siempre visible: se puede cambiar de medio hasta confirmar el pago. */}
             <div role="radiogroup" aria-labelledby="payment-method-title" className="space-y-2">
               <label
-                className={`flex cursor-pointer items-start gap-3 rounded-mark border p-3 text-sm transition ${
+                className={`flex cursor-pointer items-start gap-3 rounded-card border p-3 text-sm transition ${
                   view === 'methods'
                     ? 'border-brand-green bg-brand-green-tint'
                     : 'border-brand-line bg-white hover:bg-brand-ice'
@@ -216,7 +230,7 @@ export function ClientCheckoutPage() {
                 </span>
               </label>
               <label
-                className={`flex cursor-pointer items-start gap-3 rounded-mark border p-3 text-sm transition ${
+                className={`flex cursor-pointer items-start gap-3 rounded-card border p-3 text-sm transition ${
                   view === 'wallet'
                     ? 'border-brand-green bg-brand-green-tint'
                     : 'border-brand-line bg-white hover:bg-brand-ice'
@@ -290,14 +304,6 @@ export function ClientCheckoutPage() {
     <DashboardLayout>
       <PageContainer data-testid="client-checkout-page" className="space-y-6">
         <header className="space-y-2">
-          <button
-            type="button"
-            onClick={goBackToList}
-            disabled={isPaying}
-            className="text-sm font-semibold text-brand-green-dark hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-green disabled:opacity-50"
-          >
-            ← Volver
-          </button>
           <p data-testid="checkout-breadcrumb" className="text-sm text-brand-muted">
             {isAvailable && quotation !== null
               ? `${quotation.professionalName} › ${view === 'wallet' ? 'Billetera virtual' : 'Pago'}`

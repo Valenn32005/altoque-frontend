@@ -229,7 +229,7 @@ describe('EditSolicitudPage (US 17)', () => {
       await screen.findByText('La solicitud ya no puede editarse'),
     ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Guardar cambios' })).not.toBeInTheDocument();
-    expect(screen.getByTestId('back-to-requests')).toBeInTheDocument();
+    expect(screen.queryByTestId('back-to-requests')).not.toBeInTheDocument();
   });
 
   it('US 13: bloquea la edición de una solicitud CLOSED con su motivo', async () => {
@@ -278,6 +278,6 @@ describe('EditSolicitudPage (US 17)', () => {
     expect(
       await screen.findByText('La solicitud solicitada no existe.'),
     ).toBeInTheDocument();
-    expect(screen.getByTestId('back-to-requests')).toBeInTheDocument();
+    expect(screen.queryByTestId('back-to-requests')).not.toBeInTheDocument();
   });
 });

@@ -831,8 +831,8 @@ describe('App', () => {
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('link', { name: '← Volver al listado' }),
-    ).toHaveAttribute('href', '/mis-cotizaciones');
+        screen.queryByRole('link', { name: /Volver al listado/ }),
+      ).not.toBeInTheDocument();
   });
 
   it('permite el acceso de un cliente a /solicitudes/:id y muestra su detalle', async () => {

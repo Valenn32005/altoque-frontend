@@ -228,7 +228,7 @@ export function CredentialFormModal({
               id="credential-type-select"
               value={type}
               onChange={(e) => setType(e.target.value as CredentialType)}
-              className="w-full rounded-md border border-brand-line bg-white px-3 py-2 text-sm text-brand-ink shadow-sm focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/40"
+              className="w-full rounded-lg border border-brand-line bg-white px-3 py-2 text-sm text-brand-ink shadow-sm focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/40"
             >
               {VALID_CREDENTIAL_TYPES.map((t) => (
                 <option key={t} value={t}>
@@ -313,7 +313,7 @@ export function CredentialFormModal({
           />
 
           {/* Leyenda legal obligatoria */}
-          <div className="rounded-md border border-brand-line bg-brand-ice p-3 text-xs text-brand-muted">
+          <div className="rounded-lg border border-brand-line bg-brand-ice p-3 text-xs text-brand-muted">
             <p>
               AlToque permite cargar y almacenar documentación técnica, pero no verifica su
               autenticidad ni realiza consultas o cruzamientos con organismos públicos externos

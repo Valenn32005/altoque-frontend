@@ -30,8 +30,8 @@ export function ProfileSkeleton({ className = '' }: ProfileSkeletonProps) {
         <div className="animate-pulse rounded-card border border-brand-line bg-white p-6 shadow-sm">
           <div className="h-5 w-32 rounded bg-brand-line" />
           <div className="mt-5 space-y-3">
-            <div className="h-10 w-full rounded-mark bg-brand-line" />
-            <div className="h-10 w-full rounded-mark bg-brand-line" />
+            <div className="h-10 w-full rounded-card bg-brand-line" />
+            <div className="h-10 w-full rounded-card bg-brand-line" />
           </div>
         </div>
 
@@ -44,8 +44,8 @@ export function ProfileSkeleton({ className = '' }: ProfileSkeletonProps) {
         <div className="animate-pulse rounded-card border border-brand-line bg-white p-6 shadow-sm">
           <div className="h-5 w-40 rounded bg-brand-line" />
           <div className="mt-5 space-y-3">
-            <div className="h-16 w-full rounded-mark bg-brand-line" />
-            <div className="h-16 w-full rounded-mark bg-brand-line" />
+            <div className="h-16 w-full rounded-card bg-brand-line" />
+            <div className="h-16 w-full rounded-card bg-brand-line" />
           </div>
         </div>
       </div>
@@ -53,9 +53,9 @@ export function ProfileSkeleton({ className = '' }: ProfileSkeletonProps) {
       <div className="animate-pulse rounded-card border border-brand-line bg-white p-6 shadow-sm">
         <div className="h-5 w-36 rounded bg-brand-line" />
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="aspect-[4/3] rounded-mark bg-brand-line" />
-          <div className="aspect-[4/3] rounded-mark bg-brand-line" />
-          <div className="aspect-[4/3] rounded-mark bg-brand-line" />
+          <div className="aspect-[4/3] rounded-card bg-brand-line" />
+          <div className="aspect-[4/3] rounded-card bg-brand-line" />
+          <div className="aspect-[4/3] rounded-card bg-brand-line" />
         </div>
       </div>
     </div>

@@ -56,6 +56,15 @@
   --c-page: 247 242 241;
   --c-soft: 243 238 237;
   --c-surface: 255 255 255;
+  /* Estados: advertencia (ámbar) y peligro (rojo). tint = fondo, line = borde, ink = texto. */
+  --c-warning: 217 119 6;
+  --c-warning-tint: 255 247 224;
+  --c-warning-line: 252 211 77;
+  --c-warning-ink: 120 53 15;
+  --c-danger: 217 45 32;
+  --c-danger-tint: 253 233 231;
+  --c-danger-line: 252 165 165;
+  --c-danger-ink: 153 27 27;
 }
 
 /* Tema oscuro: se activa con la clase `dark` en <html> (ver hooks/useTheme.ts). */
@@ -78,6 +87,14 @@
   --c-page: 15 20 24;
   --c-soft: 30 37 44;
   --c-surface: 23 29 35;
+  --c-warning: 245 158 11;
+  --c-warning-tint: 58 42 10;
+  --c-warning-line: 120 84 14;
+  --c-warning-ink: 252 211 77;
+  --c-danger: 242 103 92;
+  --c-danger-tint: 58 27 25;
+  --c-danger-line: 120 45 42;
+  --c-danger-ink: 252 165 165;
 
   /* Variables de las vistas de registro y verificación */
   --ice: #0F1418;
@@ -93,6 +110,11 @@
   --field: #171D23;
   --page: #0F1418;
   --soft: #1E252C;
+}
+
+/* Oculta acciones secundarias de la cabecera cuando no entran en pantallas muy angostas (320 px). */
+@media (max-width: 420px) {
+  .hide-below-420 { display: none; }
 }
 
 @layer base {

@@ -85,7 +85,7 @@ export function MisSolicitudesPage() {
         </div>
 
         {/* La cabecera ocupa todo el ancho; las solicitudes van en el ancho de lectura, centradas. */}
-        <PageContainer variant="reading">
+        <PageContainer variant="contained">
         {status === 'loading' && (
           <div className="mt-8 rounded-card border border-brand-line bg-white p-8 text-center text-sm text-brand-muted shadow-sm">
             Cargando tus solicitudes...
@@ -94,12 +94,12 @@ export function MisSolicitudesPage() {
 
         {status === 'error' && error && (
           <div className="mt-6" role="alert">
-            <div className="rounded-mark border border-brand-red/30 bg-brand-red-tint p-4 text-sm font-medium text-brand-red">
+            <div className="rounded-card border border-brand-red/30 bg-brand-red-tint p-4 text-sm font-medium text-brand-red">
               {error.message}
               <button
                 type="button"
                 onClick={reload}
-                className="ml-3 font-semibold text-brand-green-dark hover:underline"
+                className="ml-3 font-semibold text-brand-green-dark hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
               >
                 Reintentar
               </button>

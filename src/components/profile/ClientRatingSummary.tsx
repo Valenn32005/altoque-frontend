@@ -21,7 +21,7 @@ export function ClientRatingSummary({
                 key={starIndex}
                 className={`h-5 w-5 ${
                   hasReviews && starIndex <= roundedRating
-                    ? 'text-amber-400 fill-amber-400'
+                    ? 'text-brand-warning fill-brand-warning'
                     : 'text-gray-300 fill-gray-200'
                 }`}
                 viewBox="0 0 20 20"

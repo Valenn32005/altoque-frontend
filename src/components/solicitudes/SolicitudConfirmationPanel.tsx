@@ -82,8 +82,8 @@ export function SolicitudConfirmationPanel({
         <div className="flex items-center justify-between">
           <h2 className="font-heading text-base font-bold text-brand-ink">Estado del trabajo</h2>
           {claimInitiated ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 border border-amber-200/60">
-              <AlertCircle className="h-3.5 w-3.5 text-amber-600" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-warning-tint px-3 py-1 text-xs font-semibold text-brand-warning-ink border border-brand-warning-line/60">
+              <AlertCircle className="h-3.5 w-3.5 text-brand-warning" />
               En disputa
             </span>
           ) : isCompleted ? (
@@ -109,7 +109,7 @@ export function SolicitudConfirmationPanel({
               El trabajo no puede marcarse como realizado mientras la disputa esté abierta.
             </p>
 
-            <div className="mt-5 rounded-2xl bg-brand-ice p-6 text-center">
+            <div className="mt-5 rounded-card bg-brand-ice p-6 text-center">
               <p className="text-base font-bold text-brand-ink">
                 Código de confirmación no disponible
               </p>
@@ -130,7 +130,7 @@ export function SolicitudConfirmationPanel({
               <span>Solo vos podés verlo</span>
             </div>
 
-            <div className="mt-4 rounded-2xl bg-brand-green-tint/80 border border-brand-green/80 p-6 text-center">
+            <div className="mt-4 rounded-card bg-brand-green-tint/80 border border-brand-green/80 p-6 text-center">
               <p
                 className="font-mono text-3xl sm:text-4xl font-extrabold tracking-[0.25em] text-brand-green-dark"
                 data-testid="confirmation-code-display"
@@ -193,7 +193,7 @@ export function SolicitudConfirmationPanel({
             <div className="mt-5">
               <Button
                 variant="brand"
-                className="w-full rounded-xl py-2.5 text-sm font-semibold"
+                className="w-full rounded-card py-2.5 text-sm font-semibold"
                 onClick={onViewClaim}
               >
                 Ver reclamo
@@ -209,7 +209,7 @@ export function SolicitudConfirmationPanel({
             <div className="mt-5">
               <Button
                 variant="outline"
-                className="w-full rounded-xl py-2.5 text-sm font-semibold"
+                className="w-full rounded-card py-2.5 text-sm font-semibold"
                 onClick={onOpenClaimModal}
                 disabled={isCompleted}
                 aria-describedby={isCompleted ? 'claim-coming-soon' : undefined}
@@ -220,7 +220,7 @@ export function SolicitudConfirmationPanel({
                 <p
                   id="claim-coming-soon"
                   data-testid="claim-coming-soon"
-                  className="mt-2 text-center text-xs font-semibold text-amber-800"
+                  className="mt-2 text-center text-xs font-semibold text-brand-warning-ink"
                 >
                   Próximamente: el reclamo sobre un trabajo finalizado estará disponible pronto.
                 </p>

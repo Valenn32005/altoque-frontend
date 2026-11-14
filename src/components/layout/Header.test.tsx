@@ -118,6 +118,24 @@ describe('Header · estructura y navegación', () => {
     expect(screen.getByRole('banner')).toHaveClass('bg-brand-blue');
   });
 
+  it('no muestra la flecha de volver en la portada ni en el login', () => {
+    const { unmount } = renderHeader('/');
+    expect(screen.queryByRole('button', { name: 'Volver' })).not.toBeInTheDocument();
+    unmount();
+
+    renderHeader('/login');
+    expect(screen.queryByRole('button', { name: 'Volver' })).not.toBeInTheDocument();
+  });
+
+  it('muestra la flecha de volver en las demás pantallas públicas y, sin historial, lleva a la portada', async () => {
+    const user = userEvent.setup();
+    renderHeader('/registro');
+
+    await user.click(screen.getByRole('button', { name: 'Volver' }));
+
+    expect(await screen.findByText('marcador-inicio')).toBeInTheDocument();
+  });
+
   it('aplica el verde de la identidad de cliente con variant="client"', () => {
     renderHeader('/mi-perfil/editar', 'client');
 

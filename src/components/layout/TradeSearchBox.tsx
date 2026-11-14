@@ -267,7 +267,7 @@ export function TradeSearchBox({ placeholder }: TradeSearchBoxProps) {
         <button
           type="submit"
           aria-label="Buscar"
-          className="absolute left-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-brand-muted transition hover:text-brand-muted"
+          className="absolute left-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-brand-muted transition hover:text-brand-ink [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11 [@media(pointer:coarse)]:left-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
         >
           <Search size={16} aria-hidden="true" />
         </button>
@@ -294,14 +294,14 @@ export function TradeSearchBox({ placeholder }: TradeSearchBoxProps) {
             setActiveIndex(-1);
           }}
           onKeyDown={handleKeyDown}
-          className="h-10 w-full rounded-full border border-brand-line bg-brand-ice pl-10 pr-9 text-sm text-brand-ink outline-none transition placeholder:text-brand-muted hover:bg-white focus:border-brand-green focus:bg-white focus:ring-2 focus:ring-brand-green/20"
+          className="h-10 [@media(pointer:coarse)]:h-11 w-full rounded-full border border-brand-line bg-brand-ice pl-10 pr-10 text-sm text-brand-ink outline-none transition placeholder:text-brand-muted hover:bg-white focus:border-brand-green focus:bg-white focus:ring-2 focus:ring-brand-green/20"
         />
         {hasTerm && (
           <button
             type="button"
             onClick={handleClear}
             aria-label="Limpiar búsqueda"
-            className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-brand-muted transition hover:bg-brand-line hover:text-brand-muted"
+            className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-brand-muted transition hover:bg-brand-line hover:text-brand-ink [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11 [@media(pointer:coarse)]:right-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
           >
             <X size={14} aria-hidden="true" />
           </button>
@@ -314,7 +314,7 @@ export function TradeSearchBox({ placeholder }: TradeSearchBoxProps) {
           role="listbox"
           aria-label="Sugerencias de búsqueda"
           aria-busy={isSearchingNames}
-          className="absolute left-0 right-0 top-full z-30 mt-2 max-h-80 overflow-y-auto rounded-2xl border border-brand-line bg-white p-1.5 shadow-lg"
+          className="absolute left-0 right-0 top-full z-30 mt-2 max-h-80 overflow-y-auto rounded-card border border-brand-line bg-white p-1.5 shadow-lg"
         >
           {options.map((option, index) => (
             <li
@@ -328,7 +328,7 @@ export function TradeSearchBox({ placeholder }: TradeSearchBoxProps) {
                 choose(option);
               }}
               onMouseEnter={() => setActiveIndex(index)}
-              className={`flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-sm text-brand-ink ${
+              className={`flex cursor-pointer items-center gap-3 rounded-card px-3 py-2 text-sm text-brand-ink ${
                 index === activeIndex ? 'bg-brand-green-tint' : ''
               }`}
             >

@@ -36,7 +36,7 @@ export function CredentialsCard({ credentials }: CredentialsCardProps) {
             return (
               <li
                 key={credential.id}
-                className="rounded-mark border border-brand-line bg-brand-ice p-4"
+                className="rounded-card border border-brand-line bg-brand-ice p-4"
               >
                 <div className="flex items-start gap-3 min-w-0">
                   <Icon

@@ -11,6 +11,7 @@ import { quotationService } from '../services/quotationService';
 import { toQuotationUiError, type ProfessionalQuotationSummary } from '../types/quotation';
 import { PROFESSIONAL_SOLICITUDES_PATH } from '../constants/routes';
 import { useProfessionalQuotations } from '../hooks/useProfessionalQuotations';
+import { Button } from '../components/ui/Button';
 
 export function ProfessionalQuotationsPage() {
   const {
@@ -111,19 +112,15 @@ export function ProfessionalQuotationsPage() {
 
         {/* Estados de error */}
         {!isLoading && error && (
-          <div className="rounded-card border border-rose-200 bg-rose-50 p-6 text-center shadow-sm">
-            <h3 className="font-heading text-base font-bold text-rose-800">
+          <div className="rounded-card border border-brand-danger-line bg-brand-danger-tint p-6 text-center shadow-sm">
+            <h3 className="font-heading text-base font-bold text-brand-danger-ink">
               No pudimos cargar tus cotizaciones
             </h3>
-            <p className="mt-1 text-sm text-rose-600">{error}</p>
-            <button
-              type="button"
-              onClick={refetch}
-              className="mt-4 inline-flex items-center gap-2 rounded-full bg-rose-600 px-5 py-2 text-xs font-bold text-white transition hover:bg-rose-700"
-            >
+            <p className="mt-1 text-sm text-brand-danger">{error}</p>
+            <Button variant="danger" size="xs" shape="pill" onClick={refetch} className="mt-4">
               <RefreshCw size={14} aria-hidden="true" />
               <span>Reintentar</span>
-            </button>
+            </Button>
           </div>
         )}
 
@@ -152,7 +149,7 @@ export function ProfessionalQuotationsPage() {
         {!isLoading && !error && quotations.length === 0 && (
           <div
             data-testid="quotations-empty-state"
-            className="mx-auto max-w-[800px] rounded-card border border-brand-line bg-white px-6 py-6 text-center shadow-sm"
+            className="rounded-card border border-brand-line bg-white px-6 py-6 text-center shadow-sm"
           >
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-ice text-brand-blue">
               <Inbox size={28} aria-hidden="true" />
@@ -205,7 +202,7 @@ export function ProfessionalQuotationsPage() {
 
             {/* Paginación */}
             {pagination && pagination.totalPages > 1 && (
-              <div className="flex items-center justify-between border-t border-brand-line/60 bg-white p-4 rounded-xl">
+              <div className="flex items-center justify-between border-t border-brand-line/60 bg-white p-4 rounded-card">
                 <span className="text-xs text-brand-muted">
                   Página {pagination.page + 1} de {pagination.totalPages} ({pagination.totalElements} cotizaciones en total)
                 </span>

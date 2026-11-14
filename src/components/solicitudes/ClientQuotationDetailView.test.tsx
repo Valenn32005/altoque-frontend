@@ -25,12 +25,11 @@ describe('ClientQuotationDetailView (US 08 - Referencia 8.2)', () => {
     render(
       <ClientQuotationDetailView
         quotation={mockQuotation}
-        onBack={vi.fn()}
         onAccept={vi.fn()}
       />,
     );
 
-    expect(screen.getByText('Volver a las cotizaciones')).toBeInTheDocument();
+    expect(screen.queryByText('Volver a las cotizaciones')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Valeria Ortiz' })).toBeInTheDocument();
     expect(screen.getByText('4.9')).toBeInTheDocument();
     expect(screen.getByText(/62 trabajos completados/i)).toBeInTheDocument();
@@ -49,25 +48,11 @@ describe('ClientQuotationDetailView (US 08 - Referencia 8.2)', () => {
     ).toBeInTheDocument();
   });
 
-  it('dispara onBack al presionar Volver a las cotizaciones', () => {
-    const handleBack = vi.fn();
-    render(
-      <ClientQuotationDetailView
-        quotation={mockQuotation}
-        onBack={handleBack}
-      />,
-    );
-
-    fireEvent.click(screen.getByText('Volver a las cotizaciones'));
-    expect(handleBack).toHaveBeenCalledTimes(1);
-  });
-
   it('dispara onAccept al presionar Aceptar cotización', () => {
     const handleAccept = vi.fn();
     render(
       <ClientQuotationDetailView
         quotation={mockQuotation}
-        onBack={vi.fn()}
         onAccept={handleAccept}
       />,
     );

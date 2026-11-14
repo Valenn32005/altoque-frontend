@@ -171,7 +171,7 @@ export function ProfessionalSettlementsPage() {
                   ) : item.status === 'PENDING' ? (
                     <div
                       data-testid="settlement-awaiting-release-info"
-                      className="mt-4 rounded-mark border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"
+                      className="mt-4 rounded-card border border-brand-warning-line bg-brand-warning-tint p-3 text-xs text-brand-warning-ink"
                     >
                       El cliente ya pagó este trabajo. El cobro queda pendiente hasta que se libere el pago y se
                       genere tu liquidación.
@@ -179,7 +179,7 @@ export function ProfessionalSettlementsPage() {
                   ) : (
                     <div
                       data-testid="settlement-pending-info"
-                      className="mt-4 rounded-mark border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"
+                      className="mt-4 rounded-card border border-brand-warning-line bg-brand-warning-tint p-3 text-xs text-brand-warning-ink"
                     >
                       Todavía no se transfirió: necesitamos tu CBU o alias para depositarte este cobro.{' '}
                       <Link to={PROFESSIONAL_BANK_ACCOUNT_PATH} className="font-semibold underline">

@@ -91,7 +91,7 @@ export function TradeFilterDropdown({
             id={listId}
             role="group"
             aria-label="Seleccionar oficios"
-            className="absolute z-20 mt-1 max-h-60 w-full min-w-56 overflow-y-auto rounded-xl border border-brand-line bg-white p-2 shadow-lg"
+            className="absolute z-20 mt-1 max-h-60 w-full min-w-56 overflow-y-auto rounded-card border border-brand-line bg-white p-2 shadow-lg"
           >
             {trades.length === 0 && (
               <p className="px-2 py-1 text-xs text-brand-muted">
@@ -137,7 +137,7 @@ export function TradeFilterDropdown({
           <button
             type="button"
             onClick={onClear}
-            className="text-xs font-medium text-brand-muted transition hover:text-brand-ink"
+            className="text-xs font-medium text-brand-muted transition hover:text-brand-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
           >
             Limpiar oficios
           </button>

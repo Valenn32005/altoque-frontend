@@ -59,7 +59,7 @@ export function SolicitudAcceptedQuotationCard({
         </span>
       </div>
 
-      <div className="mt-4 rounded-xl bg-brand-ice p-4">
+      <div className="mt-4 rounded-card bg-brand-ice p-4">
         <div className="grid grid-cols-2 gap-4 border-b border-brand-line/60 pb-4">
           <div>
             <p className="text-xs text-brand-muted">Importe acordado</p>
@@ -91,7 +91,7 @@ export function SolicitudAcceptedQuotationCard({
           </div>
 
           <Link to={chatUrl} data-testid="open-chat-link">
-            <Button variant="outline" className="rounded-xl px-4 py-2 text-sm font-semibold">
+            <Button variant="outline" className="rounded-card px-4 py-2 text-sm font-semibold">
               Abrir chat
             </Button>
           </Link>

@@ -239,7 +239,7 @@ export function QuotationFormDialog({
 
         {apiError !== null && apiError !== undefined && (
           <div role="alert" className="mt-3">
-            <div className="rounded-md border border-brand-red/30 bg-brand-red-tint px-3 py-2 text-sm font-medium text-brand-red">
+            <div className="rounded-lg border border-brand-red/30 bg-brand-red-tint px-3 py-2 text-sm font-medium text-brand-red">
               {apiError}
             </div>
             {isRetryable && (

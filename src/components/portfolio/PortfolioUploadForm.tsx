@@ -429,7 +429,7 @@ export function PortfolioUploadForm({
           JPG, PNG, JPEG o WEBP · hasta 5 MB por archivo · máximo {MAX_PHOTOS_PER_WORK} fotos
         </span>
         {isAtLimit && (
-          <span className="mt-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
+          <span className="mt-1 rounded-full bg-brand-warning-tint px-3 py-1 text-xs font-semibold text-brand-warning-ink">
             Límite de {MAX_PORTFOLIO_WORKS} trabajos alcanzado
           </span>
         )}

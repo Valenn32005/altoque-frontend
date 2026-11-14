@@ -124,7 +124,7 @@ export function BankAccountForm({
             return (
               <label
                 key={option.value}
-                className={`flex cursor-pointer items-center gap-2 rounded-mark border px-4 py-2 text-sm font-semibold transition ${
+                className={`flex cursor-pointer items-center gap-2 rounded-card border px-4 py-2 text-sm font-semibold transition ${
                   selected
                     ? 'border-brand-blue bg-brand-blue-tint text-brand-blue-dark'
                     : 'border-brand-line bg-white text-brand-ink hover:bg-brand-ice'

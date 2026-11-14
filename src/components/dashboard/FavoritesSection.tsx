@@ -53,7 +53,7 @@ export function FavoritesSection() {
       )}
 
       {!isLoading && error && (
-        <div role="alert" className="py-6 text-center text-sm text-rose-600">
+        <div role="alert" className="py-6 text-center text-sm text-brand-danger">
           <p className="mb-3">{error}</p>
           <button
             type="button"

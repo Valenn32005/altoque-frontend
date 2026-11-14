@@ -63,7 +63,7 @@ export function DashboardMetricsRow({
               className="flex h-full items-center gap-3 rounded-card border border-brand-line bg-white p-4 shadow-sm transition hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
             >
               <span
-                className={`flex h-10 w-10 flex-none items-center justify-center rounded-xl ${iconClasses(tone, accent)}`}
+                className={`flex h-10 w-10 flex-none items-center justify-center rounded-card ${iconClasses(tone, accent)}`}
               >
                 <Icon size={20} aria-hidden="true" />
               </span>

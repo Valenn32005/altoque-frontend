@@ -10,6 +10,7 @@ import { useAddressSearch } from '../../hooks/useAddressSearch';
 import { GEOCODING_MIN_QUERY_LENGTH } from '../../services/geocodingService';
 import type { AddressCandidateDTO } from '../../services/geocodingService';
 import { dedupeLocationSegments } from '../../utils/solicitudFormat';
+import { Button } from '../ui/Button';
 
 export interface AddressAutocompleteInputProps {
   readonly id: string;
@@ -165,21 +166,20 @@ export function AddressAutocompleteInput({
           }}
           onBlur={closeList}
           onKeyDown={handleKeyDown}
-          className={`w-full rounded-md border px-3 py-2 text-sm text-brand-ink shadow-sm transition-colors placeholder:text-brand-muted focus:outline-none focus:ring-2 focus:ring-offset-0 disabled:cursor-not-allowed disabled:bg-brand-ice ${
+          className={`w-full rounded-lg border px-3 py-2 text-sm text-brand-ink shadow-sm transition-colors placeholder:text-brand-muted focus:outline-none focus:ring-2 focus:ring-offset-0 disabled:cursor-not-allowed disabled:bg-brand-ice ${
             error
               ? 'border-brand-red focus:border-brand-red focus:ring-brand-red/30'
               : 'border-brand-line focus:border-brand-blue focus:ring-brand-blue'
           }`}
         />
-        <button
-          type="button"
+        <Button
           data-testid="solicitud-address-search-button"
           disabled={!canSearch || status === 'loading'}
           onClick={runSearch}
-          className="shrink-0 rounded-md bg-brand-blue px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-blue-dark disabled:cursor-not-allowed disabled:opacity-60"
+          className="shrink-0"
         >
           Buscar
-        </button>
+        </Button>
       </div>
       {error ? (
         <p role="alert" className="text-xs font-medium text-brand-red">
@@ -194,7 +194,7 @@ export function AddressAutocompleteInput({
           role="listbox"
           aria-label="Sugerencias de dirección"
           data-testid="solicitud-address-suggestions"
-          className="mt-1 max-h-60 overflow-y-auto rounded-md border border-brand-line bg-white shadow-sm"
+          className="mt-1 max-h-60 overflow-y-auto rounded-lg border border-brand-line bg-white shadow-sm"
         >
           {status === 'loading' && (
             <li className="px-3 py-2 text-sm text-brand-muted" role="status">

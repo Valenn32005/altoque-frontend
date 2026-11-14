@@ -1,4 +1,5 @@
 import React from 'react';
+import { AlertTriangle, CheckCircle2, Info, XOctagon, type LucideIcon } from 'lucide-react';
 
 export type AlertVariant = 'info' | 'success' | 'warning' | 'error';
 
@@ -14,26 +15,26 @@ export interface AlertProps {
   className?: string;
 }
 
-const variantConfig: Record<AlertVariant, { container: string; title: string; icon: string }> = {
+const variantConfig: Record<AlertVariant, { container: string; title: string; icon: LucideIcon }> = {
   info: {
-    container: 'border-blue-200 bg-blue-50 text-blue-800',
-    title: 'text-blue-900',
-    icon: 'ℹ️',
+    container: 'border-brand-blue/30 bg-brand-blue-tint text-brand-blue-dark',
+    title: 'text-brand-blue-dark',
+    icon: Info,
   },
   success: {
-    container: 'border-green-200 bg-green-50 text-green-800',
-    title: 'text-green-900',
-    icon: '✅',
+    container: 'border-brand-green/30 bg-brand-green-tint text-brand-green-dark',
+    title: 'text-brand-green-dark',
+    icon: CheckCircle2,
   },
   warning: {
-    container: 'border-yellow-200 bg-yellow-50 text-yellow-800',
-    title: 'text-yellow-900',
-    icon: '⚠️',
+    container: 'border-brand-warning-line bg-brand-warning-tint text-brand-warning-ink',
+    title: 'text-brand-warning-ink',
+    icon: AlertTriangle,
   },
   error: {
-    container: 'border-red-200 bg-red-50 text-red-800',
-    title: 'text-red-900',
-    icon: '⛔',
+    container: 'border-brand-danger-line bg-brand-danger-tint text-brand-danger-ink',
+    title: 'text-brand-danger-ink',
+    icon: XOctagon,
   },
 };
 
@@ -51,9 +52,7 @@ export function Alert({
       role={variant === 'error' ? 'alert' : 'status'}
       className={`flex items-start gap-3 rounded-lg border p-3 text-sm ${config.container} ${className}`}
     >
-      <span aria-hidden="true" className="text-base leading-5">
-        {config.icon}
-      </span>
+      <config.icon aria-hidden="true" className="mt-0.5 h-4 w-4 flex-shrink-0" />
       <div className="flex-1">
         {title && <p className={`font-semibold ${config.title}`}>{title}</p>}
         <div className={title ? 'mt-0.5' : undefined}>{children}</div>

@@ -37,7 +37,7 @@ export function AdminSummaryCards(props: AdminSummaryCardsProps) {
     return (
       <div
         role="alert"
-        className="rounded-xl border border-brand-red/30 bg-brand-red-tint p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+        className="rounded-card border border-brand-red/30 bg-brand-red-tint p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
       >
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-red-tint text-brand-red">
@@ -77,7 +77,7 @@ export function AdminSummaryCards(props: AdminSummaryCardsProps) {
         {[1, 2, 3, 4, 5, 6].map((key) => (
           <div
             key={key}
-            className="rounded-xl border border-brand-line bg-white p-6 shadow-sm animate-pulse"
+            className="rounded-card border border-brand-line bg-white p-6 shadow-sm animate-pulse"
           >
             <div className="flex items-center justify-between">
               <div className="h-4 w-28 bg-brand-line rounded" />
@@ -95,7 +95,7 @@ export function AdminSummaryCards(props: AdminSummaryCardsProps) {
   return (
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {/* Tarjeta: Total de Clientes */}
-      <div className="rounded-xl border border-brand-line bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
+      <div className="rounded-card border border-brand-line bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
         <div className="flex items-center justify-between">
           <span className="text-sm font-semibold text-brand-muted">Clientes</span>
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-ice text-brand-ink">
@@ -108,7 +108,7 @@ export function AdminSummaryCards(props: AdminSummaryCardsProps) {
       </div>
 
       {/* Tarjeta: Total de Profesionales */}
-      <div className="rounded-xl border border-brand-line bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
+      <div className="rounded-card border border-brand-line bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
         <div className="flex items-center justify-between">
           <span className="text-sm font-semibold text-brand-muted">Profesionales</span>
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-ice text-brand-ink">
@@ -121,7 +121,7 @@ export function AdminSummaryCards(props: AdminSummaryCardsProps) {
       </div>
 
       {/* Tarjeta: Solicitudes publicadas */}
-      <div className="rounded-xl border border-brand-line bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
+      <div className="rounded-card border border-brand-line bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
         <div className="flex items-center justify-between">
           <span className="text-sm font-semibold text-brand-muted">Solicitudes publicadas</span>
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-ice text-brand-ink">
@@ -134,7 +134,7 @@ export function AdminSummaryCards(props: AdminSummaryCardsProps) {
       </div>
 
       {/* Tarjeta: Trabajos completados */}
-      <div className="rounded-xl border border-brand-line bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
+      <div className="rounded-card border border-brand-line bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
         <div className="flex items-center justify-between">
           <span className="text-sm font-semibold text-brand-muted">Trabajos completados</span>
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-ice text-brand-ink">
@@ -147,7 +147,7 @@ export function AdminSummaryCards(props: AdminSummaryCardsProps) {
       </div>
 
       {/* Tarjeta: Volumen financiero */}
-      <div className="rounded-xl border border-brand-line bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
+      <div className="rounded-card border border-brand-line bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
         <div className="flex items-center justify-between">
           <span className="text-sm font-semibold text-brand-muted">Volumen transaccionado</span>
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-ice text-brand-ink">
@@ -161,16 +161,16 @@ export function AdminSummaryCards(props: AdminSummaryCardsProps) {
 
       {/* Tarjeta: Reportes pendientes */}
       <div
-        className={`rounded-xl border p-6 shadow-sm transition-shadow hover:shadow-md ${
+        className={`rounded-card border p-6 shadow-sm transition-shadow hover:shadow-md ${
           hasPendingReports
-            ? 'border-amber-300 bg-amber-50/60 ring-1 ring-amber-300'
+            ? 'border-brand-warning-line bg-brand-warning-tint/60 ring-1 ring-brand-warning-line'
             : 'border-brand-line bg-white'
         }`}
       >
         <div className="flex items-center justify-between">
           <span
             className={`text-sm font-semibold ${
-              hasPendingReports ? 'text-amber-900' : 'text-brand-muted'
+              hasPendingReports ? 'text-brand-warning-ink' : 'text-brand-muted'
             }`}
           >
             Reportes pendientes
@@ -178,7 +178,7 @@ export function AdminSummaryCards(props: AdminSummaryCardsProps) {
           <div
             className={`flex h-10 w-10 items-center justify-center rounded-lg ${
               hasPendingReports
-                ? 'bg-amber-100 text-amber-700'
+                ? 'bg-brand-warning-tint text-brand-warning-ink'
                 : 'bg-brand-ice text-brand-ink'
             }`}
           >
@@ -188,13 +188,13 @@ export function AdminSummaryCards(props: AdminSummaryCardsProps) {
         <div className="mt-4 flex items-baseline gap-2">
           <p
             className={`font-heading text-3xl font-extrabold tracking-tight ${
-              hasPendingReports ? 'text-amber-900' : 'text-brand-ink'
+              hasPendingReports ? 'text-brand-warning-ink' : 'text-brand-ink'
             }`}
           >
             {numberFormatter.format(summary.pendingReports)}
           </p>
           {hasPendingReports && (
-            <span className="inline-flex items-center rounded-full bg-amber-200/80 px-2 py-0.5 text-xs font-semibold text-amber-900">
+            <span className="inline-flex items-center rounded-full bg-brand-warning-line/80 px-2 py-0.5 text-xs font-semibold text-brand-warning-ink">
               Requieren atención
             </span>
           )}

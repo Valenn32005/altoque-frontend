@@ -11,7 +11,7 @@ const STATUS_CONFIG: Record<
 > = {
   SENT: {
     label: 'Enviada',
-    badgeClass: 'bg-amber-100 text-amber-800 border-amber-300',
+    badgeClass: 'bg-brand-warning-tint text-brand-warning-ink border-brand-warning-line',
   },
   ACCEPTED: {
     label: 'Aceptada',
@@ -23,7 +23,7 @@ const STATUS_CONFIG: Record<
   },
   REJECTED: {
     label: 'Rechazada',
-    badgeClass: 'bg-rose-100 text-rose-800 border-rose-300',
+    badgeClass: 'bg-brand-danger-tint text-brand-danger-ink border-brand-danger-line',
   },
   CANCELLED: {
     label: 'Cancelada',

@@ -3,7 +3,7 @@
  * de cotización (US-4B).
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Navigate, useParams } from 'react-router-dom';
 import { User } from 'lucide-react';
 import { Alert } from '../components/ui/Alert';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
@@ -20,7 +20,6 @@ import { CancelQuotationDialog } from '../components/quotations/CancelQuotationD
 import { quotationService } from '../services/quotationService';
 import { PROFESSIONAL_QUOTATIONS_PATH } from '../constants/routes';
 import { ACTIVE_WORK_PATH } from '../utils/quotationWorkState';
-import { useBackNavigation } from '../hooks/useBackNavigation';
 import { useAuth } from '../hooks/useAuth';
 import { useProfessionalSolicitudDetail } from '../hooks/useProfessionalSolicitudDetail';
 import { SOLICITUD_NOT_AVAILABLE_MESSAGE } from '../hooks/useProfessionalSolicitudDetail';
@@ -105,7 +104,6 @@ export function ProfessionalSolicitudDetailPage() {
   const { status, solicitud, error, retry, refresh } =
     useProfessionalSolicitudDetail(solicitudId);
   const { user, logout } = useAuth();
-  const { onBackLinkClick } = useBackNavigation(PROFESSIONAL_QUOTATIONS_PATH);
 
   const [scenario, setScenario] = useState<ProfessionalSolicitudMockScenario>(
     getProfessionalSolicitudMockScenario,
@@ -313,14 +311,6 @@ export function ProfessionalSolicitudDetailPage() {
   return (
     <DashboardLayout variant="professional" backFallbackPath={PROFESSIONAL_QUOTATIONS_PATH}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link
-          to={PROFESSIONAL_QUOTATIONS_PATH}
-          onClick={onBackLinkClick}
-          className="text-sm font-semibold text-brand-blue hover:underline"
-        >
-          ← Volver al listado
-        </Link>
-
         {isMockEnabled && (
           <div className="flex flex-wrap items-center justify-end gap-3">
             <MockScenarioSelector
@@ -365,7 +355,7 @@ export function ProfessionalSolicitudDetailPage() {
       {status === 'error' && error !== null && (
         <section className="rounded-card border border-brand-red/30 bg-brand-red-tint p-6 text-center">
           <div role="alert">
-            <h1 className="font-heading text-lg font-bold text-brand-red">
+            <h1 className="font-heading text-2xl font-bold text-brand-red">
               No pudimos cargar la solicitud
             </h1>
             <p className="mt-2 text-sm text-brand-red">{error.message}</p>
@@ -385,15 +375,6 @@ export function ProfessionalSolicitudDetailPage() {
           {quotationNotFound && (
             <Alert variant="error" title="La solicitud ya no está disponible">
               <p>{dialogError ?? 'No pudimos encontrar la solicitud para cotizar.'}</p>
-              <p className="mt-2">
-                <Link
-                  to={PROFESSIONAL_QUOTATIONS_PATH}
-          onClick={onBackLinkClick}
-                  className="font-semibold underline"
-                >
-                  Volver al listado
-                </Link>
-              </p>
             </Alert>
           )}
 

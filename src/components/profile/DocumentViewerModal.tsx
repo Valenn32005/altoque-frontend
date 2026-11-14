@@ -92,7 +92,7 @@ export function DocumentViewerModal({
             type="button"
             onClick={onClose}
             aria-label="Cerrar visor"
-            className="rounded-md p-1.5 text-brand-muted hover:text-brand-muted focus:outline-none focus:ring-2 focus:ring-brand-blue"
+            className="rounded-lg p-1.5 text-brand-muted hover:text-brand-muted focus:outline-none focus:ring-2 focus:ring-brand-blue"
           >
             <span className="text-xl leading-none" aria-hidden="true">
               &times;
@@ -136,7 +136,7 @@ export function DocumentViewerModal({
                     <a
                       href={blobUrl}
                       download={`${title || 'comprobante'}.pdf`}
-                      className="inline-flex items-center justify-center rounded-md bg-brand-blue px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-blue-dark focus:outline-none focus:ring-2 focus:ring-brand-blue"
+                      className="inline-flex items-center justify-center rounded-lg bg-brand-blue px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-blue-dark focus:outline-none focus:ring-2 focus:ring-brand-blue"
                     >
                       Descargar documento
                     </a>

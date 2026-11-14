@@ -82,12 +82,12 @@ function ClientActiveJobs() {
       <RefreshOnFocus onRefresh={reload} />
       {status === 'loading' && <LoadingState />}
       {status === 'error' && error !== null && (
-        <div role="alert" className="py-6 text-center text-sm text-rose-600">
+        <div role="alert" className="py-6 text-center text-sm text-brand-danger">
           <p className="mb-3">{error.message}</p>
           <button
             type="button"
             onClick={reload}
-            className="inline-flex items-center justify-center rounded-full border border-brand-line px-4 py-1.5 text-xs font-semibold text-brand-ink transition hover:bg-brand-ice"
+            className="inline-flex items-center justify-center rounded-full border border-brand-line px-4 py-1.5 text-xs font-semibold text-brand-ink transition hover:bg-brand-ice focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
           >
             Reintentar
           </button>
@@ -219,7 +219,7 @@ function ProfessionalActiveJobs({ pageSize }: { readonly pageSize: number }) {
       )}
       {isLoading && <LoadingState />}
       {!isLoading && error !== null && (
-        <div role="alert" className="py-6 text-center text-sm text-rose-600">
+        <div role="alert" className="py-6 text-center text-sm text-brand-danger">
           <p className="mb-3">{error}</p>
           <button
             type="button"

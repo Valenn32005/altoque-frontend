@@ -21,7 +21,7 @@ export function CardVisual({ number, name, expiry }: CardVisualProps) {
   return (
     <div
       aria-hidden="true"
-      className="mx-auto flex aspect-[85.6/54] w-full max-w-[380px] flex-col justify-between rounded-mark bg-gradient-to-br from-brand-green to-brand-green-dark p-5 text-white shadow-sm"
+      className="mx-auto flex aspect-[85.6/54] w-full max-w-[380px] flex-col justify-between rounded-card bg-gradient-to-br from-brand-green to-brand-green-dark p-5 text-white shadow-sm"
     >
       <div className="text-xs font-medium uppercase tracking-[0.15em] opacity-75">
         Tarjeta de crédito/débito

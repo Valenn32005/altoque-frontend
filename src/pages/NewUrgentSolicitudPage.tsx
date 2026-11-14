@@ -78,7 +78,7 @@ export function NewUrgentSolicitudPage() {
           <h1 className="mt-3 font-heading text-2xl font-bold text-brand-ink">
             Solicitud urgente publicada
           </h1>
-          <p className="mt-3 rounded-mark bg-brand-ice px-4 py-3 text-sm font-semibold text-brand-ink">
+          <p className="mt-3 rounded-card bg-brand-ice px-4 py-3 text-sm font-semibold text-brand-ink">
             {created.title}
           </p>
           <p className="mt-3 text-sm text-brand-muted">
@@ -111,7 +111,7 @@ export function NewUrgentSolicitudPage() {
         <PageContainer variant="reading">
         {status === 'error' && error && pendingValues && (
           <div role="alert" data-testid="urgent-error" className="mt-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-brand-red/30 bg-brand-red-tint px-4 py-3 text-sm font-medium text-brand-red">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-brand-red/30 bg-brand-red-tint px-4 py-3 text-sm font-medium text-brand-red">
               <span>{error.message}</span>
               <Button
                 type="button"

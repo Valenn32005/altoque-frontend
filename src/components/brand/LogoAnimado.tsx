@@ -1,10 +1,19 @@
 import './logo-animado.css';
 
+/** Cada cuánto cae el rayo, en segundos (fijo). */
+export const LOGO_CYCLE_SECONDS = 45;
+
+/**
+ * Reloj compartido: todas las instancias (y los remontajes al cambiar de pantalla) toman la fase
+ * del mismo instante de arranque, así el rayo cae cada 45 s sin reiniciarse al navegar. Arranca
+ * con la caída ya terminada (10 % del ciclo) para que no caiga apenas se carga la app.
+ */
+const CLOCK_START_MS = Date.now();
+const INITIAL_PHASE_S = LOGO_CYCLE_SECONDS * 0.1;
+
 export interface LogoAnimadoProps {
   /** Color de marca: verde (cliente) o azul (profesional). */
   readonly role?: 'client' | 'professional';
-  /** Cada cuánto cae el rayo, en segundos (10–15 recomendado). */
-  readonly cycleSeconds?: number;
   /** Escala del logo: 1 es el tamaño original (ficha de 64 px). */
   readonly scale?: number;
   /** `dark`: sobre fondos de color (ficha blanca); `light`: sobre fondos claros (ficha de color). */
@@ -19,13 +28,13 @@ export interface LogoAnimadoProps {
 /** Logo de AlToque con rayo animado; es el único logo de la aplicación. */
 export function LogoAnimado({
   role = 'client',
-  cycleSeconds = 12,
   scale = 1,
   surface = 'dark',
   showWord = true,
   wordPx,
   className = '',
 }: LogoAnimadoProps) {
+  const phase = (((Date.now() - CLOCK_START_MS) / 1000 + INITIAL_PHASE_S) % LOGO_CYCLE_SECONDS).toFixed(3);
   return (
     <span
       role="img"
@@ -35,7 +44,8 @@ export function LogoAnimado({
       data-role={role}
       data-surface={surface}
       style={{
-        ['--alt-cycle' as string]: `${cycleSeconds}s`,
+        ['--alt-cycle' as string]: `${LOGO_CYCLE_SECONDS}s`,
+        ['--alt-delay' as string]: `-${phase}s`,
         ['--alt-k' as string]: String(scale),
         ...(wordPx !== undefined ? { ['--alt-word-px' as string]: `${wordPx}px` } : {}),
       }}

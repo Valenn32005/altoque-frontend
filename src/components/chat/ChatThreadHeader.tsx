@@ -50,7 +50,7 @@ export function ChatThreadHeader({ conversation, onBack }: ChatThreadHeaderProps
         type="button"
         onClick={onBack}
         aria-label="Volver a los chats"
-        className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-brand-muted transition hover:bg-brand-soft lg:hidden"
+        className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-brand-muted transition hover:bg-brand-soft lg:hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
       >
         <ArrowLeft className="h-5 w-5" aria-hidden="true" />
       </button>

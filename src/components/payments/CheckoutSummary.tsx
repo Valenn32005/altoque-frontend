@@ -74,7 +74,7 @@ export function CheckoutSummary({
       </dl>
 
       {walletAmount !== undefined ? (
-        <dl className="mt-3 rounded-mark border border-brand-line bg-brand-ice/50 p-3 text-sm">
+        <dl className="mt-3 rounded-card border border-brand-line bg-brand-ice/50 p-3 text-sm">
           <div className="flex justify-between gap-3"><dt>Saldo disponible</dt><dd>{walletStatus === 'success' && walletBalance !== undefined ? formatCurrency(walletBalance) : walletStatus === 'loading' ? 'Cargando…' : 'No disponible'}</dd></div>
           <div className="mt-2 flex justify-between gap-3"><dt>Costo de visita a pagar</dt><dd>{formatCurrency(walletAmount)}</dd></div>
           {walletStatus === 'success' && walletBalance !== undefined && walletBalance >= walletAmount ? <div className="mt-2 flex justify-between gap-3"><dt>Saldo luego del pago</dt><dd>{formatCurrency(walletBalance - walletAmount)}</dd></div> : null}

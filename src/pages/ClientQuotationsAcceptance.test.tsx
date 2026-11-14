@@ -3,7 +3,7 @@
  * cliente: "Contratar" navega a la página de pago (ya no abre un diálogo) y, al volver
  * con el pago aprobado, se muestra el banner con comprobante, chat y detalle del pago.
  */
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -167,20 +167,15 @@ describe('ClientQuotationsPage — contratar y pagar (US 13)', () => {
     expect(screen.getByTestId('hire-receipt-link')).toHaveAttribute('href', '/mis-pagos/777');
   });
 
-  it('la flecha "Mis solicitudes" va primero, a todo el ancho y en verde; el cartel de contratación queda debajo', () => {
+  it('no muestra un botón propio para volver a Mis solicitudes y el cartel va en el ancho de lectura', () => {
     renderPage({ pathname: '/solicitudes/2003/presupuestos', state: { hiredPayment: approved } });
 
-    const back = screen.getByRole('link', { name: 'Mis solicitudes' });
     const banner = screen.getByTestId('hire-success-banner');
 
-    // El cartel viene después de la flecha en el documento.
-    expect(back.compareDocumentPosition(banner) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    // La flecha queda fuera del contenedor de lectura (pegada al costado izquierdo); el cartel dentro.
-    expect(back.closest('.max-w-4xl')).toBeNull();
+    expect(
+      within(screen.getByTestId('dashboard-scroll-area')).queryByRole('link', { name: 'Mis solicitudes' }),
+    ).not.toBeInTheDocument();
     expect(banner.closest('.max-w-4xl')).not.toBeNull();
-    // Pantalla de cliente: verde de marca, sin azul.
-    expect(back.className).toContain('text-brand-green-dark');
-    expect(back.className).not.toMatch(/blue/);
   });
 
   it('sin pago en el estado de navegación no muestra el banner', () => {

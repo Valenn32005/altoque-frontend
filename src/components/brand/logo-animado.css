@@ -4,7 +4,8 @@
  * (ficha blanca, texto blanco); "light" es para fondos claros (ficha de color, texto oscuro).
  */
 .alt-logo {
-  --alt-cycle: 12s;
+  --alt-cycle: 45s;
+  --alt-delay: 0s;
   --alt-k: 1;
   --c: #178052;
   position: relative;
@@ -25,16 +26,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  animation: alt-hit var(--alt-cycle) linear infinite;
+  animation: alt-hit var(--alt-cycle) var(--alt-delay) linear infinite;
 }
 .alt-logo__tile svg { width: calc(36px * var(--alt-k)); height: calc(36px * var(--alt-k)); }
-.alt-logo__bolt { fill: var(--c); stroke: var(--c); animation: alt-icon var(--alt-cycle) linear infinite; }
+.alt-logo__bolt { fill: var(--c); stroke: var(--c); animation: alt-icon var(--alt-cycle) var(--alt-delay) linear infinite; }
 .alt-logo__word {
   font-size: var(--alt-word-px, calc(44px * var(--alt-k)));
   font-weight: 700;
   color: #fff;
   letter-spacing: -0.5px;
-  animation: alt-jolt var(--alt-cycle) linear infinite;
+  animation: alt-jolt var(--alt-cycle) var(--alt-delay) linear infinite;
 }
 .alt-logo__strike {
   position: absolute;
@@ -46,7 +47,7 @@
   pointer-events: none;
   z-index: 50;
   filter: drop-shadow(0 0 8px #fff);
-  animation: alt-fall var(--alt-cycle) linear infinite;
+  animation: alt-fall var(--alt-cycle) var(--alt-delay) linear infinite;
 }
 
 /* Superficie clara: ficha de color con rayo blanco y texto oscuro. */
@@ -62,6 +63,11 @@
 @keyframes alt-icon { 0%,3%{fill:var(--c)} 3.6%,6%{fill:#FDE047} 10%{fill:var(--c)} 100%{fill:var(--c)} }
 @keyframes alt-icon-light { 0%,3%{fill:#fff} 3.6%,6%{fill:#FDE047} 10%{fill:#fff} 100%{fill:#fff} }
 @keyframes alt-jolt { 0%,3%{transform:translateX(0)} 3.8%{transform:translateX(-4px)} 4.6%{transform:translateX(4px)} 5.4%{transform:translateX(-3px)} 6.4%{transform:translateX(0)} 100%{transform:translateX(0)} }
+
+/* En pantallas muy angostas el nombre se oculta y queda solo la ficha (evita pisar los botones). */
+@media (max-width: 420px) {
+  .alt-logo--hide-word-xs .alt-logo__word { display: none; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .alt-logo__tile, .alt-logo__bolt, .alt-logo__word, .alt-logo__strike { animation: none; }

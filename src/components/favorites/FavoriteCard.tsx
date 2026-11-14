@@ -45,7 +45,7 @@ export function FavoriteCard({
   };
 
   return (
-    <article className="flex h-full flex-col gap-4 rounded-xl border border-brand-line bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.05)] transition hover:shadow-md">
+    <article className="flex h-full flex-col gap-4 rounded-card border border-brand-line bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.05)] transition hover:shadow-md">
       {/* Arriba: avatar, nombre y oficios */}
       <div className="flex min-w-0 items-start gap-3">
         {profileImageUrl ? (
@@ -136,7 +136,7 @@ export function FavoriteCard({
           aria-busy={isRemoving}
           aria-label={`Quitar a ${fullName} de favoritos`}
           title={`Quitar a ${fullName} de favoritos`}
-          className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-full text-brand-red transition hover:bg-brand-red-tint focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-red disabled:cursor-not-allowed disabled:opacity-50"
+          className="ml-auto inline-flex h-8 w-8 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11 items-center justify-center rounded-full text-brand-red transition hover:bg-brand-red-tint focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-red disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isRemoving ? (
             <span className="h-4 w-4 animate-spin rounded-full border-2 border-brand-red border-t-transparent" />

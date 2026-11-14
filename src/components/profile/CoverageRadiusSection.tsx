@@ -136,7 +136,7 @@ export function CoverageRadiusSection({
         </p>
       )}
       {!geolocation.isSupported && (
-        <p className="text-xs font-medium text-amber-700">
+        <p className="text-xs font-medium text-brand-warning-ink">
           Tu navegador no soporta geolocalización.
         </p>
       )}

@@ -254,8 +254,8 @@ describe('NotificationsPage', () => {
       render(<MemoryRouter><NotificationsPage /></MemoryRouter>);
 
       const row = screen.getByText('Nuevo mensaje').closest('li') as HTMLElement;
-      expect(row.className).toMatch(/bg-emerald-50/);
-      expect(screen.getByText('No leída').className).toMatch(/text-emerald-900/);
+      expect(row.className).toMatch(/bg-brand-green-tint/);
+      expect(screen.getByText('No leída').className).toMatch(/text-brand-green-dark/);
     });
   });
 });

@@ -33,6 +33,14 @@ module.exports = {
           'blue-tint': 'rgb(var(--c-blue-tint) / <alpha-value>)',
           page: 'rgb(var(--c-page) / <alpha-value>)',
           soft: 'rgb(var(--c-soft) / <alpha-value>)',
+          warning: 'rgb(var(--c-warning) / <alpha-value>)',
+          'warning-tint': 'rgb(var(--c-warning-tint) / <alpha-value>)',
+          'warning-line': 'rgb(var(--c-warning-line) / <alpha-value>)',
+          'warning-ink': 'rgb(var(--c-warning-ink) / <alpha-value>)',
+          danger: 'rgb(var(--c-danger) / <alpha-value>)',
+          'danger-tint': 'rgb(var(--c-danger-tint) / <alpha-value>)',
+          'danger-line': 'rgb(var(--c-danger-line) / <alpha-value>)',
+          'danger-ink': 'rgb(var(--c-danger-ink) / <alpha-value>)',
           // Superficie oscura fija (barras, fondos de overlay): no cambia con el tema.
           night: '#2B3137',
           // Blanco fijo para botones sobre fondos de color: no cambia con el tema.
@@ -41,7 +49,7 @@ module.exports = {
       },
       borderRadius: {
         'card': '18px',
-        'mark': '15px',
+        'mark': '18px', // alias heredado de 'card'
       },
     },
   },

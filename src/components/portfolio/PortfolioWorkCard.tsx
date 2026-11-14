@@ -358,7 +358,7 @@ export function PortfolioWorkCard({
             aria-label="Editar textos"
             disabled={isInteractionBlocked}
             onClick={startEditingDescription}
-            className="rounded-full p-1.5 text-brand-muted transition hover:bg-brand-ice hover:text-brand-blue disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-full p-1.5 text-brand-muted transition hover:bg-brand-ice hover:text-brand-blue disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
           >
             <Pencil className="h-4 w-4" aria-hidden="true" />
           </button>

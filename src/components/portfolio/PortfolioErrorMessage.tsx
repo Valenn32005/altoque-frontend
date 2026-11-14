@@ -40,7 +40,7 @@ export function PortfolioErrorMessage({ error, onRetry }: PortfolioErrorMessageP
         <button
           type="button"
           onClick={onRetry}
-          className="font-semibold underline underline-offset-2 hover:text-brand-red"
+          className="font-semibold underline underline-offset-2 hover:text-brand-red focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
         >
           Reintentar
         </button>

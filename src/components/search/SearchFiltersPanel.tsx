@@ -3,6 +3,13 @@ import { DistanceSlider } from '../ui/DistanceSlider';
 import { FilterChip } from '../ui/FilterChip';
 import { FilterSelect } from '../ui/FilterSelect';
 import {
+  FILTER_FIELD_CLASS,
+  FilterBar,
+  FilterBarActions,
+  FilterField,
+  FilterFields,
+} from '../ui/FilterBar';
+import {
   MAX_VISIT_COST_INTEGER_DIGITS,
   parseMoneyAmount,
   sanitizeMoneyInput,
@@ -179,22 +186,19 @@ export function SearchFiltersPanel({
   const isApplyDisabled = !isValid;
 
   return (
-    <aside
-      aria-label="Panel de filtros de búsqueda"
-      className="rounded-card border border-brand-line bg-white p-3 shadow-sm"
-    >
+    <aside aria-label="Panel de filtros de búsqueda">
+      <FilterBar>
       <form onSubmit={handleSubmit} noValidate>
-        {/* Contenedor en fila horizontal para desktop y stack vertical en mobile */}
-        <div className="flex flex-col gap-3 xl:flex-row xl:flex-nowrap xl:items-center xl:justify-between">
+        <FilterFields>
           {/* 1. Selector de Profesión */}
-          <div className="w-full sm:w-auto">
+          <FilterField label="Categoría / Oficio">
             <FilterSelect
               id="search-trade-select"
               label="Categoría / Oficio"
+              variant="field"
               value={draftFilters.tradeCode}
               onChange={handleTradeChange}
               disabled={tradesStatus === 'loading'}
-              className="w-full sm:w-auto"
             >
               <option value="">Seleccioná una categoría</option>
               {trades.map((trade) => (
@@ -203,34 +207,32 @@ export function SearchFiltersPanel({
                 </option>
               ))}
             </FilterSelect>
-          </div>
+          </FilterField>
 
           {/* 2. Radio máximo de proximidad (slider): al moverlo se pide la ubicación (US 19B) */}
-          <div className="w-full sm:w-80 xl:w-52 xl:flex-shrink-0">
-            <DistanceSlider
-              id="search-distance-slider"
-              label="Distancia máxima"
-              value={draftFilters.maxDistanceKm ?? 0}
-              min={0}
-              max={100}
-              step={5}
-              onChange={(value) => {
-                void handleDistanceChange(value);
-              }}
-              unlimitedLabel="Sin límite de distancia"
-              tone="green"
-            />
-          </div>
+          <DistanceSlider
+            id="search-distance-slider"
+            label="Distancia máxima"
+            value={draftFilters.maxDistanceKm ?? 0}
+            min={0}
+            max={100}
+            step={5}
+            onChange={(value) => {
+              void handleDistanceChange(value);
+            }}
+            unlimitedLabel="Sin límite de distancia"
+            tone="green"
+          />
 
           {/* 3. Costo de visita máximo: se escribe el importe, hasta el tope que puede fijar un profesional */}
-          <div className="w-full sm:w-auto">
+          <FilterField label="Costo máximo de visita">
             <label htmlFor="search-visit-cost-input" className="sr-only">
               Costo de visita máximo
             </label>
             <div className="relative">
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-brand-muted"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-brand-muted"
               >
                 $
               </span>
@@ -244,37 +246,19 @@ export function SearchFiltersPanel({
                 onChange={handleMaxCostChange}
                 aria-invalid={errors.maxVisitCost ? true : undefined}
                 aria-describedby={errors.maxVisitCost ? 'search-visit-cost-error' : undefined}
-                className="w-full rounded-full border border-brand-line bg-white py-1.5 pl-7 pr-3.5 text-xs font-semibold text-brand-ink transition placeholder:font-medium placeholder:text-brand-muted hover:bg-brand-ice focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-1 sm:w-52 xl:w-44"
+                className={`${FILTER_FIELD_CLASS} pl-7 placeholder:font-normal placeholder:text-brand-muted focus-visible:ring-brand-green`}
               />
             </div>
-          </div>
+          </FilterField>
 
-          {/* 4. Pill "Con documentación" (toggle interactivo) */}
-          <div>
-            <FilterChip
-              onClick={handleToggleDocumentPill}
-              active={Boolean(draftFilters.hasDocument)}
-              tone="green"
-            >
-              Con documentación
-            </FilterChip>
-          </div>
-
-          {/* 5. Pill "Perfil verificado" (deshabilitado según Figma) */}
-          <div>
-            <FilterChip disabled aria-disabled="true" active={false} tone="green">
-              Perfil verificado
-            </FilterChip>
-          </div>
-
-          {/* 6. Selector de Ordenar por */}
-          <div className="w-full sm:w-auto">
+          {/* 4. Selector de Ordenar por */}
+          <FilterField label="Ordenar por">
             <FilterSelect
               id="search-sort-select"
               label="Ordenar por"
+              variant="field"
               value={currentSortKey}
               onChange={handleSortChange}
-              className="w-full sm:w-auto"
             >
               <option value="">Ordenar por</option>
               <option value="rating_desc">Mayor calificación</option>
@@ -282,19 +266,49 @@ export function SearchFiltersPanel({
               <option value="visitCost_desc">Mayor costo</option>
               <option value="distance_asc">Más cercanos</option>
             </FilterSelect>
-          </div>
+          </FilterField>
 
-        </div>
+          {/* 5. Pills de documentación y perfil verificado (este último deshabilitado según Figma) */}
+          <FilterField label="Más filtros" className="sm:col-span-2 lg:col-span-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <FilterChip
+                onClick={handleToggleDocumentPill}
+                active={Boolean(draftFilters.hasDocument)}
+                tone="green"
+                className="h-10 px-4"
+              >
+                Con documentación
+              </FilterChip>
+              <FilterChip
+                disabled
+                aria-disabled="true"
+                active={false}
+                tone="green"
+                className="h-10 px-4"
+              >
+                Perfil verificado
+              </FilterChip>
+            </div>
+          </FilterField>
+        </FilterFields>
 
-        {/* Botones Aplicar y Limpiar filtros: en su propio renglón, centrados y uno al lado del otro */}
-        <div className="mt-4 flex items-center justify-center gap-3">
-          <FilterChip type="submit" active tone="green" disabled={isApplyDisabled}>
-            Aplicar filtros
-          </FilterChip>
-          <FilterChip onClick={resetFilters} active tone="red">
+        {/* Acciones al pie de la tarjeta */}
+        <FilterBarActions>
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="rounded-lg px-3 py-2 text-sm font-semibold text-brand-red transition hover:bg-brand-red-tint focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-red"
+          >
             Limpiar filtros
-          </FilterChip>
-        </div>
+          </button>
+          <button
+            type="submit"
+            disabled={isApplyDisabled}
+            className="rounded-lg bg-brand-green px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Aplicar filtros
+          </button>
+        </FilterBarActions>
 
         {/* Mensaje de error de rango si aplica */}
         {errors.minVisitCost && (
@@ -373,6 +387,7 @@ export function SearchFiltersPanel({
           </label>
         </div>
       </form>
+      </FilterBar>
     </aside>
   );
 }

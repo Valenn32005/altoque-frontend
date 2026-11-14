@@ -26,7 +26,12 @@ import { TradeFilterDropdown } from '../components/solicitudes/TradeFilterDropdo
 import type { ProfessionalServiceRequestSummary } from '../types/professionalSolicitud';
 import type { CreateQuotationRequest } from '../types/quotation';
 import { PageContainer } from '../components/ui/PageContainer';
-import { FilterChip } from '../components/ui/FilterChip';
+import {
+  FilterBar,
+  FilterBarActions,
+  FilterField,
+  FilterFields,
+} from '../components/ui/FilterBar';
 import { FilterSelect } from '../components/ui/FilterSelect';
 import { getSolicitudTitle } from '../utils/solicitudFormat';
 import type { ProfessionalSolicitudMockScenario } from '../utils/professionalSolicitudMockScenario';
@@ -262,40 +267,41 @@ export function ProfessionalSolicitudesPage() {
           </p>
         )}
 
-        <SolicitudUrgencyTabs
-          urgentOnly={urgentOnly}
-          onSelect={handleUrgencyTab}
-          disabled={isLoading}
-        />
-
-        <form
-          aria-label="Filtros de solicitudes"
-          className="mt-4 rounded-card border border-brand-line bg-white p-3 shadow-sm"
-          onSubmit={(event) => {
-            event.preventDefault();
-            applyFilters(buildFilters(urgentOnly));
-          }}
+        <FilterBar
+          className="mt-4"
+          header={
+            <SolicitudUrgencyTabs
+              urgentOnly={urgentOnly}
+              onSelect={handleUrgencyTab}
+              disabled={isLoading}
+            />
+          }
         >
-          {/* Todas las opciones de filtro en el mismo renglón */}
-          <div className="flex flex-col gap-3 lg:flex-row lg:flex-nowrap lg:items-start lg:justify-center lg:gap-12">
-            <div className="w-full lg:w-72 lg:flex-shrink-0">
-              <TradeFilterDropdown
-                trades={(profile?.trades ?? []).flatMap((trade) =>
-                  trade.code ? [{ code: trade.code, name: trade.name }] : []
-                )}
-                selectedCodes={selectedTradeCodes}
-                loading={!profile}
-                onToggle={(code) =>
-                  setSelectedTradeCodes((current) =>
-                    current.includes(code)
-                      ? current.filter((selected) => selected !== code)
-                      : [...current, code]
-                  )
-                }
-                onClear={() => setSelectedTradeCodes([])}
-              />
-            </div>
-            <div className="w-full lg:w-72 lg:flex-shrink-0">
+          <form
+            aria-label="Filtros de solicitudes"
+            onSubmit={(event) => {
+              event.preventDefault();
+              applyFilters(buildFilters(urgentOnly));
+            }}
+          >
+            <FilterFields>
+              <FilterField label="Oficios">
+                <TradeFilterDropdown
+                  trades={(profile?.trades ?? []).flatMap((trade) =>
+                    trade.code ? [{ code: trade.code, name: trade.name }] : []
+                  )}
+                  selectedCodes={selectedTradeCodes}
+                  loading={!profile}
+                  onToggle={(code) =>
+                    setSelectedTradeCodes((current) =>
+                      current.includes(code)
+                        ? current.filter((selected) => selected !== code)
+                        : [...current, code]
+                    )
+                  }
+                  onClear={() => setSelectedTradeCodes([])}
+                />
+              </FilterField>
               <DistanceSlider
                 id="professional-max-distance"
                 label="Cercanía máxima (km)"
@@ -308,49 +314,51 @@ export function ProfessionalSolicitudesPage() {
                   setMaxDistanceKm(value > 0 ? String(value) : '')
                 }
               />
-            </div>
-            <div className="w-full lg:w-auto">
-              <FilterSelect
-                id="professional-min-client-rating"
-                label="Calificación mínima del cliente"
-                tone="blue"
-                value={minClientRating}
-                onChange={(event) => setMinClientRating(event.target.value)}
-                className="w-full lg:w-auto"
-              >
-                <option value="">Calificación mínima del cliente</option>
-                {[1, 2, 3, 4, 5].map((rating) => (
-                  <option key={rating} value={rating}>
-                    {rating} estrellas
-                  </option>
-                ))}
-              </FilterSelect>
-            </div>
-          </div>
+              <FilterField label="Calificación mínima del cliente">
+                <FilterSelect
+                  id="professional-min-client-rating"
+                  label="Calificación mínima del cliente"
+                  tone="blue"
+                  variant="field"
+                  value={minClientRating}
+                  onChange={(event) => setMinClientRating(event.target.value)}
+                >
+                  <option value="">Calificación mínima del cliente</option>
+                  {[1, 2, 3, 4, 5].map((rating) => (
+                    <option key={rating} value={rating}>
+                      {rating} estrellas
+                    </option>
+                  ))}
+                </FilterSelect>
+              </FilterField>
+            </FilterFields>
 
-          {/* Aplicar y limpiar, en su propio renglón y centrados */}
-          <div className="mt-4 flex items-center justify-center gap-3">
-            <FilterChip type="submit" active tone="blue">
-              Aplicar filtros
-            </FilterChip>
-            <FilterChip
-              active
-              tone="red"
-              onClick={() => {
-                setSelectedTradeCodes([]);
-                setMaxDistanceKm('');
-                setMinClientRating('');
-                if (urgentOnly) {
-                  applyFilters({ urgentOnly: true });
-                } else {
-                  clearFilters();
-                }
-              }}
-            >
-              Limpiar filtros
-            </FilterChip>
-          </div>
-        </form>
+            <FilterBarActions>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedTradeCodes([]);
+                  setMaxDistanceKm('');
+                  setMinClientRating('');
+                  if (urgentOnly) {
+                    applyFilters({ urgentOnly: true });
+                  } else {
+                    clearFilters();
+                  }
+                }}
+                className="rounded-lg px-3 py-2 text-sm font-semibold text-brand-red transition hover:bg-brand-red-tint focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-red"
+              >
+                Limpiar filtros
+              </button>
+              <button
+                type="submit"
+                className="rounded-lg bg-brand-blue px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2"
+              >
+                Aplicar filtros
+              </button>
+            </FilterBarActions>
+          </form>
+        </FilterBar>
 
         {status === 'loading' && <SolicitudListSkeleton />}
 

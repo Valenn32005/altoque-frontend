@@ -185,7 +185,7 @@ export function FloatingSidebar({
           key: 'solicitudes',
           to: PROFESSIONAL_SOLICITUDES_PATH,
           label: 'Solicitudes',
-          icon: ClipboardList,
+          icon: Search,
           isActive: solicitudesActive,
         },
         {

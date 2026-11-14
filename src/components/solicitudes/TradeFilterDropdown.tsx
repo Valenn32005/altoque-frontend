@@ -5,6 +5,7 @@
  */
 import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown, X } from 'lucide-react';
+import { FILTER_FIELD_CLASS } from '../ui/FilterBar';
 
 export interface TradeFilterOption {
   readonly code: string;
@@ -71,7 +72,7 @@ export function TradeFilterDropdown({
           aria-haspopup="true"
           disabled={disabled || loading}
           onClick={() => setOpen((current) => !current)}
-          className="flex w-full items-center justify-between gap-2 rounded-full border border-brand-line bg-white py-1.5 pl-3.5 pr-3 text-left text-xs font-semibold text-brand-ink transition hover:bg-brand-ice focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60"
+          className={`${FILTER_FIELD_CLASS} flex items-center justify-between gap-2 text-left focus-visible:ring-brand-blue`}
         >
           <span>
             {loading

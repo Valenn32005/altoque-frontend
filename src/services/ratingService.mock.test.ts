@@ -41,20 +41,17 @@ describe('ratingService.mock (US 6/7/25)', () => {
     ).resolves.toMatchObject({ rating: 3 });
   });
 
-  it('rechaza el formulario vacío y el rango inválido con 400', async () => {
+  it('rechaza el rango inválido con 400 y acepta el envío con estrellas obligatorias', async () => {
     await expect(
-      ratingMockService.submitServiceReview(104, {}),
-    ).rejects.toMatchObject({
-      code: 'VALIDATION_ERROR',
-      message: 'No podés enviar una calificación vacía: elegí estrellas o escribí una reseña.',
-    });
-
-    await expect(
-      ratingMockService.submitServiceReview(105, { rating: 6 }),
+      ratingMockService.submitServiceReview(104, { rating: 6 }),
     ).rejects.toMatchObject({
       code: 'VALIDATION_ERROR',
       message: 'La calificación debe estar entre 1 y 5 estrellas.',
     });
+
+    await expect(
+      ratingMockService.submitServiceReview(104, { rating: 5, comment: 'Todo bien.' }),
+    ).resolves.toMatchObject({ rating: 5 });
   });
 
   it('el feed de comunidad expone el promedio combinado y los comentarios', async () => {

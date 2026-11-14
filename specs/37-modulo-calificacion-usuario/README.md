@@ -42,9 +42,18 @@ decisiones de UI.
   flechas y anuncio por lector de pantalla sin JavaScript extra.
 - **"Cerrado"**: igual que en el backend, se consideran `COMPLETED` (visita
   confirmada, US 11/12) y `CLOSED` (post-liquidación de pago).
-- **Validación local espeja al backend**: formulario vacío →
-  "No podés enviar una calificación vacía: elegí estrellas o escribí una
-  reseña."; el contador `x/500` y el `maxLength` impiden pasarse de caracteres.
+- **Validación local espeja al backend**: las estrellas son obligatorias (1 a 5)
+  y la reseña opcional (máx. 500, contador `x/500`). El modal no permite publicar
+  sin estrellas ("La calificación por estrellas es obligatoria.") y el botón
+  "Publicar" queda deshabilitado hasta elegir 1 a 5.
+- **Modal obligatorio**: en el flujo de pendientes el modal es no
+  cerrable (`dismissible={false}`), centrado con overlay difuminado
+  (`backdrop-blur-sm`), foco atrapado y sin ESC/cancelar; el envío exige estrellas.
+- **Apertura automática por pendientes**: `usePendingReviews` consume
+  `GET /api/v1/reviews/pending` y los eventos SSE `pending-review` /
+  `rating-submitted`; al haber servicio cerrado y parte sin calificar, se abre
+  el modal (cliente en `MisSolicitudesPage`, profesional en
+  `ProfessionalClientRatingActions`), uno por vez en orden cronológico.
 - **Errores**: `toRatingUiError` traduce 400/403/404/409/5xx a mensajes en
   es-AR; los 409 por duplicado ("Ya calificaste...", "Ya dejaste tu
   comentario...") se distinguen del 409 por servicio no cerrado.

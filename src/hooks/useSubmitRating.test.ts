@@ -61,11 +61,11 @@ describe('useSubmitRating (US 6/7/25)', () => {
 
     await act(async () => {
       await result.current.submit('client', 8, { rating: 4 });
-      await result.current.submit('community', 8, { comment: 'Para colegas' });
+      await result.current.submit('community', 8, { rating: 3, comment: 'Para colegas' });
     });
 
     expect(mockedSubmitClient).toHaveBeenCalledWith(8, { rating: 4 });
-    expect(mockedSubmitCommunity).toHaveBeenCalledWith(8, { comment: 'Para colegas' });
+    expect(mockedSubmitCommunity).toHaveBeenCalledWith(8, { rating: 3, comment: 'Para colegas' });
   });
 
   it('expone el error del backend sin lanzar', async () => {

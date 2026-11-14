@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { RatingModal } from './RatingModal';
 import { Button } from '../ui/Button';
 import { useSubmitRating } from '../../hooks/useSubmitRating';
+import { usePendingReviews } from '../../hooks/usePendingReviews';
 import { ratingService } from '../../services/ratingService';
 import { emitRealtimeToast } from '../../services/realtimeEvents';
 import type { RatingVariant, SubmitRatingPayload } from '../../types/rating';
@@ -21,6 +22,7 @@ export function ProfessionalClientRatingActions({
   const [rated, setRated] = useState<ReadonlySet<string>>(new Set());
   const [notice, setNotice] = useState<string | null>(null);
   const { submit, status, error, reset } = useSubmitRating();
+  const { pending, status: pendingStatus } = usePendingReviews();
   const reviewable = serviceRequestStatus === 'COMPLETED' || serviceRequestStatus === 'CLOSED';
 
   const open = async (kind: Exclude<RatingVariant, 'service'>) => {
@@ -55,6 +57,26 @@ export function ProfessionalClientRatingActions({
     });
   };
 
+  // Apertura automática al cerrar el servicio cuando falta calificar (US 6/7/25).
+  useEffect(() => {
+    if (pendingStatus !== 'success') {
+      return;
+    }
+    const openable = pending.find(
+      (entry) => entry.serviceRequestId === serviceRequestId && entry.role === 'PROFESSIONAL',
+    );
+    if (openable === undefined) {
+      return;
+    }
+    if (!reviewable) {
+      return;
+    }
+    if (rated.has('client')) {
+      return;
+    }
+    void open('client');
+  }, [pendingStatus, pending, serviceRequestId, reviewable, rated]);
+
   return (
     <div className="mt-3 space-y-2" data-testid={`client-rating-actions-${serviceRequestId}`}>
       <div className="flex flex-wrap gap-2">
@@ -72,7 +94,7 @@ export function ProfessionalClientRatingActions({
         contextText={`Vas a calificar a ${clientName} por el servicio finalizado.`}
         visibilityNotice={variant === 'client' ? 'La reseña será pública en el perfil del cliente.' : 'El comentario será visible solo para profesionales.'}
         submitLabel={variant === 'client' ? 'Publicar reseña' : 'Enviar calificación'}
-        cancelLabel={variant === 'community' ? 'Omitir' : 'Cancelar'}
+        dismissible={false}
         isSubmitting={status === 'submitting'}
         apiError={error?.message ?? null}
         onCancel={() => { setVariant(null); reset(); }}

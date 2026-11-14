@@ -10,6 +10,7 @@ import apiClient from './apiClient';
 import { ratingMockService } from './ratingService.mock';
 import type {
   CommunityReviewsResponse,
+  PendingReviewDto,
   RatingVariant,
   ReviewCreatedResponse,
   ReviewStatusResponse,
@@ -48,15 +49,15 @@ function assertValidPayload(payload: SubmitRatingPayload): void {
   const hasRating = typeof payload.rating === 'number';
   const hasComment = typeof payload.comment === 'string';
 
-  if (!hasRating && !hasComment) {
+  if (!hasRating) {
     throw new RatingApiError(
-      'No podés enviar una calificación vacía: elegí estrellas o escribí una reseña.',
+      'La calificación por estrellas es obligatoria.',
       'VALIDATION_ERROR',
       400,
     );
   }
 
-  if (hasRating && (!Number.isInteger(payload.rating) || (payload.rating as number) < 1 || (payload.rating as number) > 5)) {
+  if (!Number.isInteger(payload.rating) || payload.rating < 1 || payload.rating > 5) {
     throw new RatingApiError(
       'La calificación debe estar entre 1 y 5 estrellas.',
       'VALIDATION_ERROR',
@@ -198,6 +199,20 @@ export const ratingRealService: IRatingService = {
           'UNKNOWN',
           response.status,
         );
+      }
+      return response.data;
+    } catch (error: unknown) {
+      throw toRatingApiError(error);
+    }
+  },
+
+  async getPendingReviews(): Promise<readonly PendingReviewDto[]> {
+    try {
+      const response = await apiClient.get<readonly PendingReviewDto[]>(
+        '/api/v1/reviews/pending',
+      );
+      if (!Array.isArray(response.data)) {
+        return [];
       }
       return response.data;
     } catch (error: unknown) {

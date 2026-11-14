@@ -42,6 +42,9 @@ export interface IRatingService {
 
   /** US 25: reputación del cliente para la comunidad profesional. */
   getClientCommunityReviews(clientId: number): Promise<CommunityReviewsResponse>;
+
+  /** Calificaciones pendientes de registrar por el usuario autenticado (US 6 / US 7). */
+  getPendingReviews(): Promise<readonly PendingReviewDto[]>;
 }
 
 /** Entrada de la distribución de calificaciones por estrella (5 a 1). */
@@ -100,9 +103,18 @@ export interface CommunityReviewsResponse {
 
 export const RATING_MAX_COMMENT_LENGTH = 500;
 
-/** Payload de publicación: estrellas y reseña son opcionales e independientes. */
+/** Calificación pendiente de registrar por el usuario autenticado. */
+export interface PendingReviewDto {
+  readonly serviceRequestId: number;
+  readonly serviceTitle: string;
+  readonly role: 'CLIENT' | 'PROFESSIONAL';
+  readonly targetName: string;
+  readonly closedAt?: string | null;
+}
+
+/** Payload de publicación: estrellas obligatorias (1 a 5) y reseña opcional (≤ 500). */
 export interface SubmitRatingPayload {
-  readonly rating?: number;
+  readonly rating: number;
   readonly comment?: string;
 }
 

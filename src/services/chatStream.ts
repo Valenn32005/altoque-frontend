@@ -22,13 +22,27 @@ export interface NotificationsReadEvent {
   readonly conversationId: number;
 }
 
+export interface PendingReviewStreamEvent {
+  readonly serviceRequestId: number;
+  readonly serviceTitle?: string;
+  readonly role?: 'CLIENT' | 'PROFESSIONAL';
+  readonly targetName?: string;
+}
+
+export interface RatingSubmittedStreamEvent {
+  readonly serviceRequestId: number;
+  readonly role?: string;
+}
+
 export type ChatStreamEvent =
   | { readonly type: 'connected'; readonly reconnected: boolean }
   | { readonly type: 'disconnected' }
   | { readonly type: 'chat-message'; readonly payload: ChatMessage }
   | { readonly type: 'notification'; readonly payload: AppNotification }
   | { readonly type: 'presence'; readonly payload: ChatPresenceEvent }
-  | { readonly type: 'notifications-read'; readonly payload: NotificationsReadEvent };
+  | { readonly type: 'notifications-read'; readonly payload: NotificationsReadEvent }
+  | { readonly type: 'pending-review'; readonly payload: PendingReviewStreamEvent }
+  | { readonly type: 'rating-submitted'; readonly payload: RatingSubmittedStreamEvent };
 
 type ChatStreamListener = (event: ChatStreamEvent) => void;
 
@@ -101,6 +115,24 @@ function isNotificationsReadEvent(
   return typeof (value as Record<string, unknown>).conversationId === 'number';
 }
 
+function isPendingReviewStreamEvent(
+  value: unknown,
+): value is PendingReviewStreamEvent {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+  return typeof (value as Record<string, unknown>).serviceRequestId === 'number';
+}
+
+function isRatingSubmittedStreamEvent(
+  value: unknown,
+): value is RatingSubmittedStreamEvent {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+  return typeof (value as Record<string, unknown>).serviceRequestId === 'number';
+}
+
 function handleEvent(eventName: string, raw: string): void {
   switch (eventName) {
     case 'chat-message': {
@@ -128,6 +160,20 @@ function handleEvent(eventName: string, raw: string): void {
       const payload = parseEvent(raw, isNotificationsReadEvent);
       if (payload !== null) {
         emit({ type: 'notifications-read', payload });
+      }
+      break;
+    }
+    case 'pending-review': {
+      const payload = parseEvent(raw, isPendingReviewStreamEvent);
+      if (payload !== null) {
+        emit({ type: 'pending-review', payload });
+      }
+      break;
+    }
+    case 'rating-submitted': {
+      const payload = parseEvent(raw, isRatingSubmittedStreamEvent);
+      if (payload !== null) {
+        emit({ type: 'rating-submitted', payload });
       }
       break;
     }

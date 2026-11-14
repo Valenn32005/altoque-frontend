@@ -7,6 +7,7 @@ import type {
   CommunityReviewEntry,
   CommunityReviewsResponse,
   IRatingService,
+  PendingReviewDto,
   RatingDistributionEntry,
   RatingSummaryDto,
   ReviewCreatedResponse,
@@ -31,10 +32,20 @@ const storedByVariant: Record<
   community: new Map(),
 };
 
+let mockPendingReviews: PendingReviewDto[] = [];
+
 const COMMUNITY_CLIENT_PROFILE = {
   clientId: 1001,
   clientName: 'Mariana Gómez',
 };
+
+export function setMockPendingReviews(list: readonly PendingReviewDto[]): void {
+  mockPendingReviews = [...list];
+}
+
+export function resetMockPendingReviews(): void {
+  mockPendingReviews = [];
+}
 
 function buildDistribution(entries: StoredReview[]): RatingDistributionEntry[] {
   const counts = new Map<number, number>([
@@ -138,17 +149,17 @@ function publish(
 
   const comment = payload.comment?.trim() ?? null;
   if (
-    payload.rating === undefined &&
-    (comment === null || comment.length === 0)
+    payload.rating === undefined ||
+    typeof payload.rating !== 'number'
   ) {
     throw new RatingApiError(
-      'No podés enviar una calificación vacía: elegí estrellas o escribí una reseña.',
+      'La calificación por estrellas es obligatoria.',
       'VALIDATION_ERROR',
       400,
     );
   }
 
-  if (payload.rating !== undefined && (payload.rating < 1 || payload.rating > 5)) {
+  if (payload.rating < 1 || payload.rating > 5) {
     throw new RatingApiError(
       'La calificación debe estar entre 1 y 5 estrellas.',
       'VALIDATION_ERROR',
@@ -166,10 +177,16 @@ function publish(
 
   const createdAt = new Date().toISOString();
   storedByVariant[variant].set(requestId, {
-    rating: payload.rating ?? null,
+    rating: payload.rating,
     comment,
     createdAt,
   });
+
+  if (variant === 'service' || variant === 'client') {
+    mockPendingReviews = mockPendingReviews.filter(
+      (item) => item.serviceRequestId !== requestId,
+    );
+  }
 
   return {
     reviewId: `${variant}-${requestId}`,
@@ -227,5 +244,8 @@ export const ratingMockService: IRatingService = {
       ratingSummary: buildSummary('community'),
       comentarios,
     };
+  },
+  async getPendingReviews(): Promise<readonly PendingReviewDto[]> {
+    return [...mockPendingReviews];
   },
 };

@@ -169,7 +169,7 @@ describe('DashboardPage', () => {
       'href',
       '/buscar',
     );
-    expect(screen.getByRole('img', { name: 'AlToque' })).toHaveClass('bg-brand-green');
+    expect(screen.getByRole('img', { name: 'AlToque' })).toHaveAttribute('data-role', 'client');
     expect(
       screen.getByRole('button', { name: 'Menú de Carlos Gómez' }),
     ).toBeInTheDocument();
@@ -258,6 +258,26 @@ describe('DashboardPage', () => {
     expect(screen.queryByRole('heading', { name: 'Tu resumen', level: 2 })).toBeInTheDocument();
   });
 
+  it('el Cliente ve actualizado el resumen al volver a la pestaña (una solicitud que pasó a trabajo activo)', async () => {
+    const base = {
+      description: 'd', tradeCode: null, tradeName: null, serviceLocation: 'x', availability: null,
+      photos: [], createdAt: '2026-11-01T10:00:00Z', cancelReason: null, cancelledAt: null,
+    };
+    mockListMySolicitudes
+      .mockResolvedValueOnce([{ ...base, id: 1, title: 'A', status: 'OPEN' }])
+      .mockResolvedValue([{ ...base, id: 1, title: 'A', status: 'HIRED' }]);
+
+    renderDashboard();
+
+    await waitFor(() => expect(screen.getByTestId('dashboard-metric-open')).toHaveTextContent('1'));
+    expect(screen.getByTestId('dashboard-metric-hired')).toHaveTextContent('0');
+
+    window.dispatchEvent(new Event('focus'));
+
+    await waitFor(() => expect(screen.getByTestId('dashboard-metric-open')).toHaveTextContent('0'));
+    expect(screen.getByTestId('dashboard-metric-hired')).toHaveTextContent('1');
+  });
+
   it('el dashboard del Cliente ya no incluye el contenedor "Cotizaciones recibidas"', async () => {
     renderDashboard();
 
@@ -303,8 +323,8 @@ describe('DashboardPage', () => {
     expect(screen.getByRole('button', { name: 'Notificaciones' })).toBeInTheDocument();
 
     const logo = screen.getByRole('img', { name: 'AlToque' });
-    expect(logo).toHaveClass('bg-brand-blue');
-    expect(logo).not.toHaveClass('bg-brand-green');
+    expect(logo).toHaveAttribute('data-role', 'professional');
+    expect(logo).toHaveClass('alt-logo');
     expect(
       screen.getByRole('button', { name: 'Menú de Mariano Profesional' }).querySelector('span'),
     ).toHaveClass('text-brand-blue');

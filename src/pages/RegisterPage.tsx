@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { LogoAnimado } from '../components/brand/LogoAnimado';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { ClientRegistrationFlow } from '../components/auth/ClientRegistrationFlow';
@@ -46,12 +47,7 @@ const ROLE_INFO: Record<RegistrationRole, RoleInfo> = {
 function Logo({ inverted = false }: { inverted?: boolean }) {
   return (
     <div className={inverted ? 'logo inv' : 'logo'}>
-      <span className="mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24">
-          <path d="M13 2 4 14h7l-1 8 9-12h-7z" />
-        </svg>
-      </span>
-      AlToque
+      <LogoAnimado role="professional" surface={inverted ? 'dark' : 'light'} scale={0.6} />
     </div>
   );
 }

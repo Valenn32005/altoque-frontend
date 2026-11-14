@@ -1,6 +1,7 @@
 import { AlertTriangle, ClipboardList, FileText, Hammer } from 'lucide-react';
 import { PROFESSIONAL_ACTIVE_JOBS_PATH, PROFESSIONAL_SOLICITUDES_PATH } from '../../constants/routes';
 import { useMisSolicitudes } from '../../hooks/useMisSolicitudes';
+import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
 import { useReceivedQuotationsCount } from '../../hooks/useReceivedQuotationsCount';
 import {
   DashboardAttentionList,
@@ -15,8 +16,10 @@ function plural(count: number, singular: string, pluralForm: string): string {
 
 /** Zona resumen del dashboard del cliente: métricas y pendientes de las demás zonas. */
 export function ClientOverview() {
-  const { status, requests } = useMisSolicitudes();
-  const isLoading = status === 'loading';
+  const { status, requests, reload } = useMisSolicitudes();
+  useRefreshOnFocus(reload);
+  // Solo la primera carga muestra el esqueleto: los refrescos al volver a la pestaña son silenciosos.
+  const isLoading = status === 'loading' && requests.length === 0;
   const openRequestIds = requests
     .filter((request) => request.status === 'OPEN' || request.status === 'IN_QUOTATION')
     .map((request) => request.id);

@@ -1,0 +1,66 @@
+/*
+ * Logo AlToque con rayo que cae (basado en logo-animado-altoque/).
+ * --alt-k escala todo el logo (1 = tamaño original). data-surface="dark" es para fondos de color
+ * (ficha blanca, texto blanco); "light" es para fondos claros (ficha de color, texto oscuro).
+ */
+.alt-logo {
+  --alt-cycle: 12s;
+  --alt-k: 1;
+  --c: #178052;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(14px * var(--alt-k));
+  font-family: 'Poppins', sans-serif;
+  line-height: 1;
+}
+.alt-logo[data-role='professional'] { --c: #035c97; }
+
+.alt-logo__tile {
+  width: calc(64px * var(--alt-k));
+  height: calc(64px * var(--alt-k));
+  flex: none;
+  border-radius: calc(16px * var(--alt-k));
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: alt-hit var(--alt-cycle) linear infinite;
+}
+.alt-logo__tile svg { width: calc(36px * var(--alt-k)); height: calc(36px * var(--alt-k)); }
+.alt-logo__bolt { fill: var(--c); stroke: var(--c); animation: alt-icon var(--alt-cycle) linear infinite; }
+.alt-logo__word {
+  font-size: var(--alt-word-px, calc(44px * var(--alt-k)));
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.5px;
+  animation: alt-jolt var(--alt-cycle) linear infinite;
+}
+.alt-logo__strike {
+  position: absolute;
+  left: calc(10px * var(--alt-k));
+  top: calc(-60px * var(--alt-k));
+  width: calc(44px * var(--alt-k));
+  height: calc(90px * var(--alt-k));
+  opacity: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 0 8px #fff);
+  animation: alt-fall var(--alt-cycle) linear infinite;
+}
+
+/* Superficie clara: ficha de color con rayo blanco y texto oscuro. */
+.alt-logo[data-surface='light'] .alt-logo__tile { background: var(--c); animation-name: alt-hit-light; }
+.alt-logo[data-surface='light'] .alt-logo__bolt { fill: #fff; stroke: #fff; animation-name: alt-icon-light; }
+.alt-logo[data-surface='light'] .alt-logo__word { color: #0f172a; }
+.alt-logo[data-surface='light'] .alt-logo__strike { filter: drop-shadow(0 0 6px rgba(253, 224, 71, 0.9)); }
+
+@keyframes alt-fall { 0%{opacity:0;transform:translateY(-40px)} 2%{opacity:0;transform:translateY(-40px)} 3%{opacity:1;transform:translateY(0)} 4.5%{opacity:.2} 6%{opacity:1} 9%{opacity:0} 100%{opacity:0} }
+@keyframes alt-hit { 0%,3%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,255,255,0)} 3.6%{transform:scale(1.16);box-shadow:0 0 34px 10px rgba(255,255,255,.9)} 8%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,255,255,0)} 100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,255,255,0)} }
+@keyframes alt-hit-light { 0%,3%{transform:scale(1);box-shadow:0 0 0 0 rgba(253,224,71,0)} 3.6%{transform:scale(1.16);box-shadow:0 0 24px 6px rgba(253,224,71,.85)} 8%{transform:scale(1);box-shadow:0 0 0 0 rgba(253,224,71,0)} 100%{transform:scale(1);box-shadow:0 0 0 0 rgba(253,224,71,0)} }
+@keyframes alt-icon { 0%,3%{fill:var(--c)} 3.6%,6%{fill:#FDE047} 10%{fill:var(--c)} 100%{fill:var(--c)} }
+@keyframes alt-icon-light { 0%,3%{fill:#fff} 3.6%,6%{fill:#FDE047} 10%{fill:#fff} 100%{fill:#fff} }
+@keyframes alt-jolt { 0%,3%{transform:translateX(0)} 3.8%{transform:translateX(-4px)} 4.6%{transform:translateX(4px)} 5.4%{transform:translateX(-3px)} 6.4%{transform:translateX(0)} 100%{transform:translateX(0)} }
+
+@media (prefers-reduced-motion: reduce) {
+  .alt-logo__tile, .alt-logo__bolt, .alt-logo__word, .alt-logo__strike { animation: none; }
+}

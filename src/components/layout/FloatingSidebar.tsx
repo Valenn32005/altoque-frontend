@@ -18,7 +18,6 @@ import {
   Search,
   Sun,
   Wallet,
-  Zap,
 } from 'lucide-react';
 import {
   CHAT_PATH,
@@ -33,6 +32,7 @@ import {
   PROFESSIONAL_SOLICITUDES_PATH,
 } from '../../constants/routes';
 import { useTheme } from '../../hooks/useTheme';
+import { LogoAnimado } from '../brand/LogoAnimado';
 import { toMediaSrc } from '../../utils/mediaUrl';
 
 const EXPANDED_STORAGE_KEY = 'al_toque_sidebar_expanded';
@@ -300,24 +300,14 @@ export function FloatingSidebar({
             className={`flex items-center ${isExpanded ? 'justify-between' : 'flex-col gap-2'}`}
           >
             <div className="flex items-center gap-2.5 overflow-hidden">
-              <div
-                role="img"
-                aria-label="AlToque"
-                title="AlToque"
-                className={`flex h-11 w-11 flex-none items-center justify-center rounded-xl ${
-                  isProfessional ? 'bg-brand-blue' : 'bg-brand-green'
-                } text-white`}
-              >
-                <Zap size={22} fill="currentColor" aria-hidden="true" />
-              </div>
-              {isExpanded && (
-                <span
-                  className="font-heading text-xl font-bold tracking-tight"
-                  aria-hidden="true"
-                >
-                  AlToque
-                </span>
-              )}
+              <LogoAnimado
+                role={isProfessional ? 'professional' : 'client'}
+                surface="light"
+                scale={0.69}
+                showWord={isExpanded}
+                wordPx={20}
+                className="!gap-2.5"
+              />
             </div>
             <button
               type="button"

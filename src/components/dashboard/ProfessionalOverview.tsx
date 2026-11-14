@@ -7,6 +7,7 @@ import {
   professionalSolicitudDetailPath,
 } from '../../constants/routes';
 import { useDirectOffers } from '../../hooks/useDirectOffers';
+import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
 import { useProfessionalQuotations } from '../../hooks/useProfessionalQuotations';
 import { useProfessionalSettlements } from '../../hooks/useProfessionalSettlements';
 import { useUrgentSolicitudes } from '../../hooks/useUrgentSolicitudes';
@@ -37,6 +38,15 @@ export function ProfessionalOverview() {
   const urgent = useUrgentSolicitudes();
   const settlements = useProfessionalSettlements();
   const directOffers = useDirectOffers();
+
+  useRefreshOnFocus(() => {
+    void active.refetch();
+    void allQuotations.refetch();
+    void cancelledQuotations.refetch();
+    void completedQuotations.refetch();
+    void urgent.refetch();
+    void directOffers.refetch();
+  });
 
   // Mismo criterio que la zona "Trabajos activos": cotización aceptada y solicitud contratada.
   const activeJobsCount = active.quotations.filter(

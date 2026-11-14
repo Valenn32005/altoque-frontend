@@ -616,6 +616,16 @@ describe('DashboardLayout — barra lateral flotante', () => {
     document.documentElement.classList.remove('dark');
   });
 
+  it('el logo de la barra lateral muestra el nombre (con su temblor) solo al desplegarla', async () => {
+    renderLayout();
+    const sidebar = screen.getByTestId('floating-sidebar');
+    expect(sidebar.querySelector('.alt-logo__word')).toBeNull();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Expandir barra lateral' }));
+
+    expect(sidebar.querySelector('.alt-logo__word')).toHaveTextContent('AlToque');
+  });
+
   it('arranca colapsada y se expande y colapsa con el botón de la cabecera', async () => {
     renderLayout();
     const sidebar = screen.getByTestId('floating-sidebar');

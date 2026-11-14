@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { LogoAnimado } from '../brand/LogoAnimado';
 import {
   AlertCircle,
   ArrowLeft,
@@ -17,7 +18,6 @@ import {
   Trash2,
   UserRound,
   UsersRound,
-  Zap,
 } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
@@ -1026,9 +1026,12 @@ export function OnboardingWizard({
         <header className="flex-shrink-0 border-b border-brand-line px-5 pb-4 pt-5 sm:px-7">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-2.5">
-              <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${theme.bg} text-white shadow-sm`}>
-                <Zap size={19} fill="currentColor" aria-hidden="true" />
-              </span>
+              <LogoAnimado
+                role={isProfessional ? 'professional' : 'client'}
+                surface="light"
+                scale={0.56}
+                showWord={false}
+              />
               <div>
                 <p className="font-heading text-base font-bold leading-none text-brand-ink">AlToque</p>
                 <p className="mt-1 text-xs font-medium text-brand-muted">Completá tu perfil</p>

@@ -299,7 +299,8 @@ export function FloatingSidebar({
           <div
             className={`flex items-center ${isExpanded ? 'justify-between' : 'flex-col gap-2'}`}
           >
-            <div className="flex items-center gap-2.5 overflow-hidden">
+            {/* Sin overflow-hidden: el rayo del logo cae desde afuera de la barra. */}
+            <div className="relative z-20 flex items-center gap-2.5">
               <LogoAnimado
                 role={isProfessional ? 'professional' : 'client'}
                 surface="light"

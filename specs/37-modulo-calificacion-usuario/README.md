@@ -14,6 +14,7 @@ decisiones de UI.
 | Hook de reputación | `src/hooks/useClientCommunityReviews.ts` | Feed US 25 por `clientId` |
 | Input de estrellas | `src/components/ratings/StarRatingInput.tsx` | Radios nativos 1–5, accesible por teclado |
 | Modal | `src/components/ratings/RatingModal.tsx` | Estrellas + reseña ≤500 con contador, aviso de visibilidad |
+| Gate global | `src/components/ratings/PendingReviewGate.tsx` | Abre el modal de pendientes en cualquier pantalla del Cliente |
 | Bloque de reputación | `src/components/ratings/ClientReputationBlock.tsx` | Promedio, distribución y comentarios de colegas (US 25) |
 
 ## Integraciones
@@ -49,11 +50,26 @@ decisiones de UI.
 - **Modal obligatorio**: en el flujo de pendientes el modal es no
   cerrable (`dismissible={false}`), centrado con overlay difuminado
   (`backdrop-blur-sm`), foco atrapado y sin ESC/cancelar; el envío exige estrellas.
-- **Apertura automática por pendientes**: `usePendingReviews` consume
-  `GET /api/v1/reviews/pending` y los eventos SSE `pending-review` /
-  `rating-submitted`; al haber servicio cerrado y parte sin calificar, se abre
-  el modal (cliente en `MisSolicitudesPage`, profesional en
-  `ProfessionalClientRatingActions`), uno por vez en orden cronológico.
+- **Apertura automática global del Cliente**: `PendingReviewGate`
+  (`src/components/ratings/PendingReviewGate.tsx`) se monta una sola vez en
+  `AppLayout`, fuera de las rutas, y sólo actúa con sesión `CLIENT`. Consulta
+  `GET /api/v1/reviews/pending` al iniciar sesión/abrir la app (sin pasar por
+  "Mis solicitudes") y escucha los eventos SSE `pending-review` /
+  `rating-submitted` para abrir/cerrar el modal en cualquier pantalla. El
+  profesional conserva su apertura local en `ProfessionalClientRatingActions`.
+- **Cola y anti-duplicados**: el gate muestra una pendiente por vez en orden
+  cronológico y deduplica por `serviceRequestId + role`; un `Set` de IDs
+  calificados evita reabrirlo si el evento SSE y el chequeo inicial llegan
+  juntos. Al publicar se quita de la cola y se avisa por el bus local
+  (`emitRatingSubmitted`) para sincronizar otras vistas aunque el SSE esté caído.
+- **Cierre sin calificar**: el modal global es descartable ("Ahora no"); el
+  descarte vale sólo para la sesión actual de la app. Al reabrir o volver a
+  iniciar sesión la pendiente se consulta de nuevo, y sigue disponible desde el
+  botón "Calificar" de "Mis solicitudes".
+- **Sin polling**: `usePendingReviews` reconsulta al recuperar foco/visibilidad
+  de la pestaña y al reconectar el stream SSE (`connected` con
+  `reconnected: true`). Se eligió SSE + resync por evento porque el proyecto ya
+  tiene esa infraestructura (chat/notificaciones) y evita tráfico periódico.
 - **Errores**: `toRatingUiError` traduce 400/403/404/409/5xx a mensajes en
   es-AR; los 409 por duplicado ("Ya calificaste...", "Ya dejaste tu
   comentario...") se distinguen del 409 por servicio no cerrado.

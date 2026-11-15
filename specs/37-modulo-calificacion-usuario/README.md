@@ -15,6 +15,7 @@ decisiones de UI.
 | Input de estrellas | `src/components/ratings/StarRatingInput.tsx` | Radios nativos 1–5, accesible por teclado |
 | Modal | `src/components/ratings/RatingModal.tsx` | Estrellas + reseña ≤500 con contador, aviso de visibilidad |
 | Gate global | `src/components/ratings/PendingReviewGate.tsx` | Abre el modal de pendientes en cualquier pantalla del Cliente |
+| Prompt profesional | `src/components/ratings/ProfessionalReviewPrompt.tsx` | Abre la calificación del cliente justo después de validar el código |
 | Bloque de reputación | `src/components/ratings/ClientReputationBlock.tsx` | Promedio, distribución y comentarios de colegas (US 25) |
 
 ## Integraciones
@@ -24,9 +25,12 @@ decisiones de UI.
   consulta el estado (`GET .../review`) para detectar duplicados y conocer el
   nombre del profesional. Éxito → toast global vía el bus
   `emitRealtimeToast`.
-- **US 7** — `ProfessionalSolicitudDetailPage`: botón "Calificar cliente"
-  habilitado solo con estado `COMPLETED`/`CLOSED` y cotización propia
-  `ACCEPTED`. Reseña pública en el perfil del cliente.
+- **US 7** — al confirmar el código de finalización desde "Trabajos activos"
+  (`ActiveJobsSection`), `ProfessionalReviewPrompt` abre automáticamente el
+  modal "Calificar cliente" para ese trabajo, sin navegar. En "Mis
+  cotizaciones", `ProfessionalClientRatingActions` mantiene los botones
+  manuales y la apertura automática para pendientes que queden al volver a la
+  app. Reseña pública en el perfil del cliente.
 - **US 25** — misma página: botón "Calificar para colegas" (mismas
   habilitaciones), con modal que avisa que el comentario **solo lo ven otros
   profesionales**. Además, `QuotationFormDialog` muestra el bloque de

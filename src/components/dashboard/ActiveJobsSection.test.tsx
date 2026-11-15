@@ -38,6 +38,30 @@ vi.mock('../../hooks/useCompleteServiceRequest', () => ({
   useCompleteServiceRequest: vi.fn(),
 }));
 
+// La calificación posterior al código tiene sus propios tests: acá verificamos
+// que se dispare con el trabajo y el cliente correctos.
+vi.mock('../ratings/ProfessionalReviewPrompt', () => ({
+  ProfessionalReviewPrompt: ({
+    serviceRequestId,
+    serviceTitle,
+    clientName,
+    onClose,
+  }: {
+    serviceRequestId: number;
+    serviceTitle: string;
+    clientName: string;
+    onClose: () => void;
+  }) => (
+    <div role="dialog" aria-label="Calificar cliente">
+      <p>{`Calificar a ${clientName} por ${serviceTitle}`}</p>
+      <p>{`Solicitud ${serviceRequestId}`}</p>
+      <button type="button" onClick={onClose}>
+        Cerrar reseña
+      </button>
+    </div>
+  ),
+}));
+
 const mockedUseMisSolicitudes = vi.mocked(useMisSolicitudes);
 const mockedUseProfessionalQuotations = vi.mocked(useProfessionalQuotations);
 const mockedUseCompleteServiceRequest = vi.mocked(useCompleteServiceRequest);
@@ -287,8 +311,12 @@ describe('ActiveJobsSection', () => {
     );
 
     expect(complete).toHaveBeenCalledWith(9, '482913');
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByText('Trabajo finalizado')).toBeInTheDocument();
+
+    // Tras validar el código se abre la calificación del cliente.
+    const ratingDialog = screen.getByRole('dialog', { name: 'Calificar cliente' });
+    expect(ratingDialog).toHaveTextContent('Calificar a Ana Martínez por Trabajo aceptado');
+    expect(ratingDialog).toHaveTextContent('Solicitud 9');
     expect(screen.queryByRole('link', { name: 'Ver trabajo' })).not.toBeInTheDocument();
     expect(refetch).toHaveBeenCalled();
   });

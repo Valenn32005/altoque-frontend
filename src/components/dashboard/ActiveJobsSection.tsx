@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Alert } from '../ui/Alert';
 import { UserAvatar } from '../ui/UserAvatar';
 import { ProfessionalQuotationDetailModal } from '../quotations/ProfessionalQuotationDetailModal';
+import { ProfessionalReviewPrompt } from '../ratings/ProfessionalReviewPrompt';
 import { CompleteServiceDialog } from '../solicitudes/CompleteServiceDialog';
 import { useCompleteServiceRequest } from '../../hooks/useCompleteServiceRequest';
 import { useMisSolicitudes } from '../../hooks/useMisSolicitudes';
@@ -137,6 +138,13 @@ function ProfessionalActiveJobs() {
   const [selectedJob, setSelectedJob] = useState<{
     readonly id: number;
     readonly title: string;
+    readonly clientName: string;
+  } | null>(null);
+  // Trabajo recién finalizado: dispara la calificación del cliente (US 7).
+  const [ratingJob, setRatingJob] = useState<{
+    readonly serviceRequestId: number;
+    readonly title: string;
+    readonly clientName: string;
   } | null>(null);
   // Trabajo cuyo detalle (la cotización aceptada) se está consultando.
   const [detailJob, setDetailJob] = useState<{
@@ -155,9 +163,13 @@ function ProfessionalActiveJobs() {
       !completedJobIds.has(quotation.serviceRequest.id),
   );
 
-  const openDialog = (jobId: number, title: string): void => {
+  const openDialog = (
+    jobId: number,
+    title: string,
+    clientName: string,
+  ): void => {
     resetComplete();
-    setSelectedJob({ id: jobId, title });
+    setSelectedJob({ id: jobId, title, clientName });
   };
 
   const closeDialog = (): void => {
@@ -184,6 +196,12 @@ function ProfessionalActiveJobs() {
       `El trabajo "${selectedJob.title}" quedó marcado como realizado.`,
     );
     setSelectedJob(null);
+    // Tras validar el código, el Profesional califica al Cliente de inmediato.
+    setRatingJob({
+      serviceRequestId: result.serviceRequestId,
+      title: selectedJob.title,
+      clientName: selectedJob.clientName,
+    });
     void refetch();
   };
 
@@ -262,6 +280,7 @@ function ProfessionalActiveJobs() {
                     openDialog(
                       job.serviceRequest.id,
                       getSolicitudTitle(job.serviceRequest.title),
+                      job.client.fullName,
                     )
                   }
                   className="inline-flex items-center justify-center rounded-full bg-brand-green px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-brand-green-dark"
@@ -301,6 +320,15 @@ function ProfessionalActiveJobs() {
           onSubmit={(code) => {
             void handleComplete(code);
           }}
+        />
+      )}
+
+      {ratingJob !== null && (
+        <ProfessionalReviewPrompt
+          serviceRequestId={ratingJob.serviceRequestId}
+          serviceTitle={ratingJob.title}
+          clientName={ratingJob.clientName}
+          onClose={() => setRatingJob(null)}
         />
       )}
     </>

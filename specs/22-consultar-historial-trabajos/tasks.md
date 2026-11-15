@@ -1,0 +1,197 @@
+---
+
+description: "Task list for US 22 — Consultar historial de trabajos y liquidaciones"
+---
+
+# Tasks: US 22 — Consultar Historial de Trabajos y Liquidaciones
+
+**Input**: Design documents from `specs/22-consultar-historial-trabajos/` (`spec.md`, `plan.md`, `research.md`, `data-model.md`, `contracts/`, `quickstart.md`).
+
+**Prerequisites**: `spec.md`, `plan.md`, `research.md`, `data-model.md`, `contracts/work-history-api.md`, `contracts/ui-contracts.md`.
+
+**Tests**: Tests are colocated alongside components, hooks, and services matching the AlToque constitution and conventions.
+
+**Organization**: Tasks are grouped by phase and user story to enable independent implementation and testing.
+
+## Format: `- [ ] [ID] [P?] [Story?] Description with file path`
+
+- **[P]**: Can run in parallel (different files, no dependencies)
+- **[Story]**: Maps task to user stories from `spec.md` ([US1], [US2], [US3], [US4])
+
+---
+
+## Phase 1: Setup (Shared Infrastructure)
+
+**Purpose**: Route declarations and core TypeScript DTO interfaces.
+
+- [x] T001 Define route constants `PROFESSIONAL_WORK_HISTORY_PATH = '/mis-trabajos'` and `professionalWorkSettlementPath(serviceRequestId: number)` helper in `src/constants/routes.ts`
+- [x] T002 [P] Create DTOs and type definitions (`WorkHistoryStatus`, `ProfessionalWorkHistoryItemDTO`, `PagedProfessionalWorkHistoryDTO`, `WorkSettlementSummaryDTO`, `WorkFinancialSummaryDTO`, `DatePeriodFilter`, `WorkHistoryQueryParams`) in `src/types/workHistory.ts` quoting field constraints verbatim from backend contracts
+
+---
+
+## Phase 2: Foundational (Blocking Prerequisites)
+
+**Purpose**: Core API service, mock service, layout routing, and sidebar navigation required by all user stories.
+
+**⚠️ CRITICAL**: Must be complete before user story UI implementation begins.
+
+- [x] T003 [P] Implement `workHistoryService.ts` in `src/services/workHistoryService.ts` providing `getWorkHistory` and `getFinancialSummary` via `apiClient` with `WorkHistoryApiError` handling
+- [x] T004 [P] Implement in-memory mock service `workHistoryService.mock.ts` in `src/services/workHistoryService.mock.ts` simulating jobs (`#SRV-2072`, `#SRV-2080`, `#SRV-2045`, `#SRV-2038`, `#SRV-2029`) and wire the `VITE_ENABLE_MOCK_API` switch in `src/services/workHistoryService.ts`
+- [x] T005 [P] Create unit and mock tests in `src/services/workHistoryService.test.ts` and `src/services/workHistoryService.mock.test.ts`
+- [x] T006 Register routes `/mis-trabajos` and `/mis-trabajos/:id/liquidacion` protected by `<ProtectedRoute allowedRoles={['PROFESSIONAL']}>` and add `PROFESSIONAL_WORK_HISTORY_PATH` to `isDashboard` layout condition in `src/App.tsx`
+- [x] T007 [P] Add "Historial de trabajos" navigation item for professional role in `src/components/layout/FloatingSidebar.tsx` linking to `PROFESSIONAL_WORK_HISTORY_PATH`
+
+**Checkpoint**: Foundation ready — user story implementation can proceed.
+
+---
+
+## Phase 3: User Story 1 - Listado e Historial de Trabajos por Estado (Priority: P1) 🎯 MVP
+
+**Goal**: El profesional autenticado puede visualizar el listado de sus trabajos divididos en pestañas por estado ("En curso" / `HIRED` y "Completados" / `COMPLETED`), con contadores dinámicos, identificador `#SRV-...`, cliente, fecha, descripción y botón de acción "Ver liquidación →".
+
+**Independent Test**: Navegar a `/mis-trabajos` con rol profesional activo y comprobar que se renderizan las pestañas "En curso" y "Completados" con sus contadores, conmutando entre ellas y mostrando los trabajos correspondientes.
+
+### Tests for User Story 1
+
+- [x] T008 [P] [US1] Create unit tests for `useWorkHistory` hook in `src/hooks/useWorkHistory.test.ts` verifying tab selection, counter calculations, and data fetching
+- [x] T010 [P] [US1] Create component tests for `WorkHistoryCard` in `src/components/workHistory/WorkHistoryCard.test.tsx` verifying status badge, `#SRV-XXXX` format, client, date, and liquidation button callback
+
+### Implementation for User Story 1
+
+- [x] T009 [US1] Implement `useWorkHistory` hook in `src/hooks/useWorkHistory.ts` managing active tab (`HIRED` vs `COMPLETED`), counts per state, and pagination
+- [x] T011 [US1] Implement `WorkHistoryCard` component in `src/components/workHistory/WorkHistoryCard.tsx` conforming to prototype `us-22-1.png` and `us-22-2.png`
+- [x] T012 [P] [US1] Implement `WorkHistorySummaryCard` component in `src/components/workHistory/WorkHistorySummaryCard.tsx` for sidebar activity summary ("Tu actividad, al día") with reload action
+- [x] T013 [US1] Implement `ProfessionalWorkHistoryPage` in `src/pages/ProfessionalWorkHistoryPage.tsx` with `DashboardLayout variant="professional"`, state tabs, job list, and sidebar
+- [x] T014 [US1] Create integration tests for `ProfessionalWorkHistoryPage` in `src/pages/ProfessionalWorkHistoryPage.test.tsx` testing tab switching, item rendering, and navigation triggers
+
+**Checkpoint**: User Story 1 is fully functional and delivers an MVP for consulting jobs by status.
+
+---
+
+## Phase 4: User Story 2 - Consulta del Detalle Financiero de Liquidación por Servicio (Priority: P1)
+
+**Goal**: Al pulsar "Ver liquidación →", el profesional accede a la liquidación del servicio específico (`/mis-trabajos/:id/liquidacion`), visualizando el total cobrado y el desglose de visita técnica y monto de cierre (con leyendas claras si está en curso o completado), con resumen lateral del servicio y botón de retorno.
+
+**Independent Test**: Navegar a `/mis-trabajos/:id/liquidacion` para trabajos completados y en curso (con y sin visita arancelada) y verificar el renderizado del total cobrado, desglose y navegación de retorno.
+
+### Tests for User Story 2
+
+- [x] T015 [P] [US2] Create unit tests for `useWorkFinancialSummary` hook in `src/hooks/useWorkFinancialSummary.test.ts` verifying financial summary retrieval and error handling
+- [x] T020 [P] [US2] Create integration tests for `WorkSettlementDetailPage` in `src/pages/WorkSettlementDetailPage.test.tsx` covering all financial breakdown variants (completed with/without visit, in-progress with/without visit) and return button
+
+### Implementation for User Story 2
+
+- [x] T016 [US2] Implement `useWorkFinancialSummary` hook in `src/hooks/useWorkFinancialSummary.ts` fetching `WorkFinancialSummaryDTO` and service details
+- [x] T017 [P] [US2] Implement `ServiceSettlementHeroCard` in `src/components/settlements/ServiceSettlementHeroCard.tsx` displaying total amount in ARS and status pill (`✓ Servicio completado` / `• En curso · Aún no hay cobro de cierre`) conforming to `us-22-6.png` through `us-22-10.png`
+- [x] T018 [P] [US2] Implement `ServiceSettlementBreakdownCard` in `src/components/settlements/ServiceSettlementBreakdownCard.tsx` detailing technical visit ($0 or amount) and closing payment (pending or amount)
+- [x] T019 [US2] Implement `WorkSettlementDetailPage` in `src/pages/WorkSettlementDetailPage.tsx` with `DashboardLayout variant="professional"`, hero card, breakdown card, service context sidebar, and "Volver al historial" button
+
+**Checkpoint**: User Story 2 is complete. Direct per-job liquidation details are accessible in one click from the history.
+
+---
+
+## Phase 5: User Story 3 - Filtrado por Rango o Período de Tiempo (Priority: P2)
+
+**Goal**: El profesional puede filtrar el historial de trabajos por período de tiempo ("Este mes" o "Rango personalizado" con fechas "Desde" y "Hasta") desde la barra de filtros superior.
+
+**Independent Test**: Abrir modal de período en `/mis-trabajos`, seleccionar un rango personalizado válido, aplicar el filtro y comprobar que la lista y contadores se actualizan según las fechas seleccionadas.
+
+### Tests for User Story 3
+
+- [x] T021 [P] [US3] Create unit tests for date period utilities in `src/utils/workHistoryDate.test.ts` testing month boundaries, date validation `from <= to`, and formatted label generation
+- [x] T023 [P] [US3] Create component tests for `DatePeriodFilterModal` in `src/components/workHistory/DatePeriodFilterModal.test.tsx` testing radio selection, date inputs, validation messages, and callbacks
+
+### Implementation for User Story 3
+
+- [x] T022 [US3] Implement date period utilities in `src/utils/workHistoryDate.ts` (`getCurrentMonthBounds`, `validateDateRange`, `formatPeriodLabel`)
+- [x] T024 [US3] Implement `DatePeriodFilterModal` in `src/components/workHistory/DatePeriodFilterModal.tsx` conforming to mockup `us-22-3.png` with radio options, date inputs, validation, and action buttons
+- [x] T025 [US3] Integrate `DatePeriodFilterModal` and period trigger bar into `ProfessionalWorkHistoryPage.tsx` connecting state with `useWorkHistory`
+
+**Checkpoint**: User Story 3 is complete. The professional can filter job history across custom date periods.
+
+---
+
+## Phase 6: User Story 4 - Visualización de Estados Vacíos, Errores y Acceso Seguro (Priority: P3)
+
+**Goal**: Presentar estados visuales amigables cuando no existan trabajos bajo el período seleccionado o ante fallos de conexión, y garantizar la protección de rutas para rol profesional.
+
+**Independent Test**: Establecer un período sin resultados y verificar el estado vacío con botones de recuperación ("Restablecer este mes" / "Cambiar período"); simular fallo de red y verificar el estado de error con reintento.
+
+### Tests for User Story 4
+
+- [x] T029 [P] [US4] Add tests in `src/pages/ProfessionalWorkHistoryPage.test.tsx` for empty state reset action, network error retry flow, and access restriction for non-professional roles
+
+### Implementation for User Story 4
+
+- [x] T026 [P] [US4] Implement `WorkHistoryEmptyState` in `src/components/workHistory/WorkHistoryEmptyState.tsx` conforming to mockup `us-22-4.png` with "Restablecer este mes" and "Cambiar período" buttons
+- [x] T027 [P] [US4] Implement `WorkHistoryErrorState` in `src/components/workHistory/WorkHistoryErrorState.tsx` conforming to mockup `us-22-5.png` with "Reintentar" button and sidebar context alert
+- [x] T028 [US4] Integrate `WorkHistoryEmptyState` and `WorkHistoryErrorState` into `ProfessionalWorkHistoryPage.tsx` and `WorkSettlementDetailPage.tsx`
+
+**Checkpoint**: User Story 4 is complete. All edge cases, empty states, and network errors are robustly handled.
+
+---
+
+## Phase 7: Polish & Cross-Cutting Concerns
+
+**Purpose**: Validation, linting, typechecking, and global suite verification.
+
+- [x] T030 [P] Validate all end-to-end scenarios described in `specs/22-consultar-historial-trabajos/quickstart.md`
+- [x] T031 Execute `npm run typecheck` and `npm run lint` ensuring zero errors and zero warnings
+- [x] T032 Execute full test suite `npm run test` ensuring all tests pass cleanly
+
+---
+
+## Dependencies & Execution Order
+
+### Phase Dependencies
+
+- **Setup (Phase 1)**: Can start immediately.
+- **Foundational (Phase 2)**: Depends on Phase 1 completion — BLOCKS all user stories.
+- **User Story 1 (Phase 3)**: Depends on Phase 2. Delivers the MVP.
+- **User Story 2 (Phase 4)**: Depends on Phase 2 and US1 types/routes. Can run in parallel with US3/US4.
+- **User Story 3 (Phase 5)**: Depends on Phase 3 (`ProfessionalWorkHistoryPage`).
+- **User Story 4 (Phase 6)**: Depends on Phase 3 and Phase 4.
+- **Polish (Phase 7)**: Depends on completion of all user story phases.
+
+### User Story Dependencies
+
+```mermaid
+flowchart TD
+  Setup["Phase 1: Setup"] --> Foundational["Phase 2: Foundational"]
+  Foundational --> US1["Phase 3: User Story 1 (P1 - MVP)"]
+  Foundational --> US2["Phase 4: User Story 2 (P1 - Liquidaciones)"]
+  US1 --> US3["Phase 5: User Story 3 (P2 - Filtros)"]
+  US1 --> US4["Phase 6: User Story 4 (P3 - Vacíos y Errores)"]
+  US2 --> US4
+  US3 --> Polish["Phase 7: Polish & Verification"]
+  US4 --> Polish
+```
+
+### Parallel Opportunities
+
+- **Phase 1**: T001 and T002 can run in parallel.
+- **Phase 2**: T003, T004, T005, and T007 can run in parallel.
+- **Phase 3 (US1)**: Tests T008, T010 and component T012 can run in parallel before page integration T013.
+- **Phase 4 (US2)**: Components T017, T018 and tests T015, T020 can run in parallel before page integration T019.
+- **Phase 5 (US3)**: Utilities test T021 and modal test T023 can run in parallel with utilities implementation T022.
+- **Phase 6 (US4)**: Empty state T026 and error state T027 can be built in parallel.
+
+---
+
+## Implementation Strategy
+
+### MVP First (User Story 1 Only)
+
+1. Complete Phase 1 (Setup: routes, types).
+2. Complete Phase 2 (Foundational: service, mock, layout, sidebar).
+3. Complete Phase 3 (User Story 1: hook, card, summary, history page).
+4. **STOP and VALIDATE**: Verify `/mis-trabajos` renders tabs "En curso" / "Completados" with real/mock data.
+
+### Incremental Delivery
+
+1. Foundation ready (Phases 1 & 2)
+2. Add US 1: Historial de trabajos por estado (MVP)
+3. Add US 2: Detalle de liquidación financiera por servicio
+4. Add US 3: Filtro por rango y período de tiempo
+5. Add US 4: Manejo de estados vacíos, errores y reintento
+6. Polish: Verificación de tipos, linter y suite completa

@@ -58,6 +58,13 @@ export const clientPaymentDetailPath = (paymentId: number): string =>
 /** US 13: liquidaciones del profesional (bruto, comisión, neto y estado de la transferencia). */
 export const PROFESSIONAL_SETTLEMENTS_PATH = '/mis-liquidaciones';
 
+/** US 22: historial de trabajos del profesional (En curso / Completados). */
+export const PROFESSIONAL_WORK_HISTORY_PATH = '/mis-trabajos';
+
+/** US 22: detalle de liquidación financiera de un servicio específico. */
+export const professionalWorkSettlementPath = (serviceRequestId: number): string =>
+  `${PROFESSIONAL_WORK_HISTORY_PATH}/${serviceRequestId}/liquidacion`;
+
 /** US 13: cuenta bancaria vinculada del profesional. */
 export const PROFESSIONAL_BANK_ACCOUNT_PATH = editProfileTabPath('cuenta-bancaria');
 

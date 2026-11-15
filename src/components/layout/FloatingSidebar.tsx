@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ClipboardList,
+  Clock,
   FileText,
   Heart,
   House,
@@ -28,6 +29,7 @@ import {
   PROFESSIONAL_QUOTATIONS_PATH,
   PROFESSIONAL_SETTLEMENTS_PATH,
   PROFESSIONAL_SOLICITUDES_PATH,
+  PROFESSIONAL_WORK_HISTORY_PATH,
 } from '../../constants/routes';
 import { useTheme } from '../../hooks/useTheme';
 import { toMediaSrc } from '../../utils/mediaUrl';
@@ -188,6 +190,13 @@ export function FloatingSidebar({
           label: 'Mis cotizaciones',
           icon: FileText,
           isActive: path.startsWith(PROFESSIONAL_QUOTATIONS_PATH),
+        },
+        {
+          key: 'work-history',
+          to: PROFESSIONAL_WORK_HISTORY_PATH,
+          label: 'Historial de trabajos',
+          icon: Clock,
+          isActive: path.startsWith(PROFESSIONAL_WORK_HISTORY_PATH),
         },
         notifications,
         {

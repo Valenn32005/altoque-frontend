@@ -1,0 +1,147 @@
+import { Link, useParams } from 'react-router-dom';
+import { DashboardLayout } from '../components/layout/DashboardLayout';
+import { PageContainer } from '../components/ui/PageContainer';
+import { ServiceSettlementHeroCard } from '../components/settlements/ServiceSettlementHeroCard';
+import { ServiceSettlementBreakdownCard } from '../components/settlements/ServiceSettlementBreakdownCard';
+import { PROFESSIONAL_WORK_HISTORY_PATH } from '../constants/routes';
+import { useWorkFinancialSummary } from '../hooks/useWorkFinancialSummary';
+import { formatWorkDate } from '../../src/utils/workHistoryDate';
+
+export function WorkSettlementDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const serviceRequestId = id ? parseInt(id, 10) : 0;
+
+  const { status, data, serviceDetail, error, reload } = useWorkFinancialSummary(serviceRequestId);
+
+  const isCompleted = data?.status === 'COMPLETED';
+  const totalAmount = isCompleted
+    ? data?.totalCharged ?? 0
+    : data?.visitCharge ?? 0;
+
+  const statusLabel = isCompleted ? 'Completado' : 'En curso';
+  const formattedDate = serviceDetail?.workDate ? formatWorkDate(serviceDetail.workDate) : '';
+
+  return (
+    <DashboardLayout variant="professional">
+      <PageContainer variant="contained" className="space-y-6">
+        <div>
+          <nav className="text-xs font-bold uppercase tracking-wider text-brand-blue">
+            PROFESIONAL / MIS TRABAJOS
+          </nav>
+          <h1 className="mt-1 font-heading text-3xl font-bold text-brand-ink">
+            Liquidación del servicio
+          </h1>
+          <p className="mt-1 text-sm text-brand-muted">
+            Consultá lo cobrado por la visita y al concluir el trabajo.
+          </p>
+        </div>
+
+        {status === 'loading' && (
+          <div role="status" aria-label="Cargando liquidación" className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            <div className="space-y-4 lg:col-span-2">
+              <div className="h-44 animate-pulse rounded-2xl border border-brand-line bg-white" />
+              <div className="h-64 animate-pulse rounded-2xl border border-brand-line bg-white" />
+            </div>
+            <div className="h-64 animate-pulse rounded-2xl border border-brand-line bg-white" />
+          </div>
+        )}
+
+        {status === 'error' && (
+          <div className="rounded-2xl border border-brand-line bg-white p-8 text-center shadow-sm">
+            <h3 className="font-heading text-xl font-bold text-brand-ink">
+              No pudimos cargar la liquidación
+            </h3>
+            <p className="mx-auto mt-2 max-w-md text-sm text-brand-muted">
+              {error ?? 'Ocurrió un error inesperado al consultar el detalle.'}
+            </p>
+            <div className="mt-6 flex justify-center gap-3">
+              <button
+                type="button"
+                onClick={reload}
+                className="rounded-xl bg-brand-blue px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+              >
+                Reintentar
+              </button>
+              <Link
+                to={PROFESSIONAL_WORK_HISTORY_PATH}
+                className="rounded-xl border border-brand-line bg-white px-6 py-2.5 text-sm font-semibold text-brand-ink transition hover:bg-slate-50"
+              >
+                Volver al historial
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {status === 'success' && data && (
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            {/* Columna principal */}
+            <div className="space-y-6 lg:col-span-2">
+              <ServiceSettlementHeroCard status={data.status} amount={totalAmount} />
+
+              <ServiceSettlementBreakdownCard
+                summary={data}
+                workDate={serviceDetail?.workDate}
+              />
+
+              <div>
+                <Link
+                  to={PROFESSIONAL_WORK_HISTORY_PATH}
+                  className="inline-flex w-full items-center justify-center rounded-xl border border-brand-line bg-white py-3 text-center text-sm font-semibold text-brand-ink transition hover:bg-slate-50 shadow-sm"
+                >
+                  Volver al historial
+                </Link>
+              </div>
+            </div>
+
+            {/* Columna lateral */}
+            <div className="space-y-4 lg:col-span-1">
+              <div className="rounded-2xl border border-brand-line bg-white p-6 shadow-sm">
+                <span
+                  className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                    isCompleted
+                      ? 'bg-emerald-50 text-emerald-700'
+                      : 'bg-blue-50 text-brand-blue'
+                  }`}
+                >
+                  {statusLabel}
+                </span>
+
+                <h3 className="mt-3 font-heading text-xl font-bold text-brand-ink">
+                  {serviceDetail?.title ?? `Servicio #${data.serviceRequestId}`}
+                </h3>
+
+                <p className="mt-1 font-mono text-xs font-medium text-brand-muted">
+                  #SRV-{data.serviceRequestId}
+                </p>
+
+                {serviceDetail?.description && (
+                  <p className="mt-2 text-sm text-brand-muted">
+                    {serviceDetail.description}
+                  </p>
+                )}
+
+                <div className="mt-4 border-t border-slate-100 pt-3 text-xs text-brand-muted space-y-1">
+                  {serviceDetail?.clientName && (
+                    <p>
+                      Cliente: <strong className="font-semibold text-brand-ink">{serviceDetail.clientName}</strong>
+                    </p>
+                  )}
+                  {formattedDate && <p>Fecha: {formattedDate}</p>}
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-blue-100 bg-blue-50/60 p-5">
+                <h4 className="font-heading text-sm font-bold text-brand-ink">
+                  Liquidación por servicio
+                </h4>
+                <p className="mt-1 text-xs leading-relaxed text-brand-muted">
+                  Este detalle muestra solo los importes cobrados por este trabajo. No mezcla los cobros de otros servicios.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+      </PageContainer>
+    </DashboardLayout>
+  );
+}

@@ -5,7 +5,7 @@
 ## 1. Contratos de Rutas (`src/constants/routes.ts`)
 
 ```typescript
-/** US 22: Historial de trabajos del profesional (Completados; Enmienda 2026-11-15: sin En curso). */
+/** US 22: Historial de trabajos del profesional (terminados: COMPLETED + CLOSED; Enmienda 2, 2026-11-15). */
 export const PROFESSIONAL_WORK_HISTORY_PATH = '/mis-trabajos';
 
 /** US 22: Detalle de liquidación financiera de un servicio específico. */
@@ -86,7 +86,7 @@ export interface WorkHistoryCardProps {
 ```
 
 - Muestra:
-  - Badge de estado: `Completado` (verde / azul institucional). *(Enmienda 2026-11-15: la vista ya no muestra En curso)*
+  - Badge de estado: `Completado` (verde / azul institucional) o `Pagado` (CLOSED, pago ya liberado). *(Enmienda 2, 2026-11-15)*
   - Identificador: `#SRV-${item.serviceRequestId}`
   - Título y descripción
   - `Cliente: ${item.clientName} · ${formatDate(item.workDate)}`

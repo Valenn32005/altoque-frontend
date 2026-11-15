@@ -10,7 +10,15 @@ export interface WorkHistoryCardProps {
 
 export function WorkHistoryCard({ item, onActionClick }: WorkHistoryCardProps) {
   const isHired = item.status === 'HIRED';
-  const statusLabel = isHired ? 'En curso' : 'Completado';
+  const isClosed = item.status === 'CLOSED';
+  // Enmienda 2 (2026-11-15): CLOSED es un trabajo finalizado con pago ya
+  // liberado; se muestra como "Pagado" con un verde más oscuro que "Completado".
+  const statusLabel = isHired ? 'En curso' : isClosed ? 'Pagado' : 'Completado';
+  const badgeClass = isHired
+    ? 'bg-blue-50 text-brand-blue'
+    : isClosed
+      ? 'bg-emerald-100 text-emerald-800'
+      : 'bg-emerald-50 text-emerald-700';
   const formattedDate = formatWorkDate(item.workDate);
   const settlementPath = professionalWorkSettlementPath(item.serviceRequestId);
 
@@ -21,13 +29,10 @@ export function WorkHistoryCard({ item, onActionClick }: WorkHistoryCardProps) {
     >
       <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
         <span
-          className={`inline-flex items-center rounded-full px-2.5 py-0.5 ${
-            isHired
-              ? 'bg-blue-50 text-brand-blue'
-              : 'bg-emerald-50 text-emerald-700'
-          }`}
+          className={`inline-flex items-center rounded-full px-2.5 py-0.5 ${badgeClass}`}
         >
-          {statusLabel}
+          {isClosed && <span aria-hidden="true" className="mr-1">✓</span>}
+          <span>{statusLabel}</span>
         </span>
         <span className="text-brand-muted">·</span>
         <span className="font-mono text-brand-muted">#SRV-{item.serviceRequestId}</span>

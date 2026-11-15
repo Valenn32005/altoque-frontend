@@ -54,12 +54,11 @@ export function useWorkHistory(initialPeriod?: DatePeriodFilter): UseWorkHistory
       setError(null);
 
       try {
-        // Enmienda 2026-11-15: el historial del profesional lista únicamente
-        // trabajos completados (el backend rechaza otros estados con 400).
+        // Enmienda 2 (2026-11-15): sin filtro de estado; el backend lista los
+        // trabajos terminados (COMPLETED + CLOSED) cuando se omite `status`.
         const response = await workHistoryService.getWorkHistory({
           page,
           size: 20,
-          status: 'COMPLETED',
           from: periodFilter.from,
           to: periodFilter.to,
         });

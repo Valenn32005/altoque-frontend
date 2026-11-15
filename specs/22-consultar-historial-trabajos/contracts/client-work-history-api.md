@@ -4,7 +4,7 @@
 
 ## `GET /api/v1/clients/me/service-requests/history`
 
-Consulta los trabajos terminados del cliente autenticado: sus propias solicitudes en estado `COMPLETED` con cotización `ACCEPTED` de algún profesional. Sin parámetro `status` (fijado a `COMPLETED`).
+Consulta los trabajos terminados del cliente autenticado: sus propias solicitudes en estados `COMPLETED` (pago pendiente de liberar) y `CLOSED` (pago ya liberado) con cotización `ACCEPTED` de algún profesional. Sin parámetro `status`. *(Enmienda 2, 2026-11-15)*
 
 ## Query params (todos opcionales)
 

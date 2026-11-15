@@ -7,15 +7,19 @@
 /**
  * Estados posibles de un trabajo en el historial del profesional.
  * Coincide con los estados de ServiceRequest aceptados en el backend:
- * - 'HIRED': Trabajo contratado en curso (mostrado como 'En curso' en la UI)
- * - 'COMPLETED': Trabajo concluido y conforme
+ * - 'HIRED': Trabajo contratado en curso (mostrado como 'En curso' en la UI;
+ *   ya no se lista en el historial, pero el contrato de liquidación lo usa)
+ * - 'COMPLETED': Trabajo concluido, pago pendiente de liberar ('Completado')
+ * - 'CLOSED': Trabajo concluido con pago ya liberado ('Pagado')
  */
-export type WorkHistoryStatus = 'HIRED' | 'COMPLETED';
+export type WorkHistoryStatus = 'HIRED' | 'COMPLETED' | 'CLOSED';
 
 /**
  * Filtro de estado seleccionado en la UI del historial.
+ * Acepta únicamente los estados terminados; cualquier otro valor (p. ej.
+ * 'HIRED') es rechazado por el backend con 400.
  */
-export type WorkHistoryStatusFilter = 'COMPLETED';
+export type WorkHistoryStatusFilter = 'COMPLETED' | 'CLOSED';
 
 /**
  * Ítem del historial de trabajos del profesional (US 22 - contrato §1).
@@ -63,8 +67,9 @@ export interface WorkSettlementSummaryDTO {
  * (US 13) o {@code null} cuando aún no existe; {@code directChargeAmount} es
  * el cobro por fuera declarado por el profesional o {@code null};
  * {@code totalCharged} es el monto total cobrado al final tras la conclusión
- * del servicio (solo para trabajos completados; {@code null} para trabajos en
- * curso).
+ * del servicio (para trabajos finalizados: COMPLETED, pago pendiente de
+ * liberar, y CLOSED, pago ya liberado — Enmienda 2, 2026-11-15; {@code null}
+ * para trabajos en curso).
  */
 export interface WorkFinancialSummaryDTO {
   readonly serviceRequestId: number;
@@ -180,7 +185,9 @@ export function isWorkFinancialSummary(
   const candidate = value as Record<string, unknown>;
   return (
     typeof candidate.serviceRequestId === 'number' &&
-    (candidate.status === 'HIRED' || candidate.status === 'COMPLETED') &&
+    (candidate.status === 'HIRED' ||
+      candidate.status === 'COMPLETED' ||
+      candidate.status === 'CLOSED') &&
     (candidate.visitCharge === null ||
       typeof candidate.visitCharge === 'number') &&
     (candidate.directChargeAmount === null ||

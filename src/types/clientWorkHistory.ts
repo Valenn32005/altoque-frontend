@@ -7,9 +7,10 @@ export type { DatePeriodFilter, DateFilterType } from './workHistory';
 
 /**
  * Estado de un trabajo en el historial del cliente.
- * El endpoint no acepta parámetro `status`: siempre devuelve `COMPLETED`.
+ * El endpoint no acepta parámetro `status`: devuelve los trabajos terminados
+ * `COMPLETED` (pago pendiente de liberar) y `CLOSED` (pago ya liberado).
  */
-export type ClientWorkHistoryStatus = 'COMPLETED';
+export type ClientWorkHistoryStatus = 'COMPLETED' | 'CLOSED';
 
 /**
  * Ítem del historial de trabajos terminados del cliente (contrato §Respuesta 200).

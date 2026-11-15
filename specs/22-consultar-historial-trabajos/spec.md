@@ -32,6 +32,8 @@ El profesional puede filtrar la lista de trabajos del historial por rango o per�
 ## User Scenarios & Testing *(mandatory)*
 
 > **Enmienda (2026-11-15)** — User input: "Ok un cambio tanto en el front como en el back, solo vamos a filtrar por trabajos terminados y no por trabajos en progreso, y ademas para el cliente hay que agregar el historial de trabajos terminados para clientes". Desde esta enmienda: el historial del profesional lista únicamente trabajos Completados (sin pestaña "En curso") y se agrega el historial de trabajos terminados para clientes (User Story 5).
+>
+> **Enmienda 2 (2026-11-15)** — User input: "cuando un trabajo esta finalizado pero todavia no cobro pq hay un tiempo para que se libere el pago, cuando se libera ese pago se refleja bien el monto cobrado total?". Al liberarse el pago, el backend marca la solicitud como `CLOSED`; el historial y la liquidación deben seguir mostrándola. Desde esta enmienda: el historial (profesional y cliente) lista trabajos `Completado` (pago pendiente de liberar) y `Pagado` (CLOSED, pago ya liberado), con badge diferenciado, y la vista de liquidación es accesible para `CLOSED` mostrando el monto cobrado total.
 
 ### User Story 1 - Listado de Trabajos Completados (Priority: P1) *(enmendada 2026-11-15)*
 
@@ -39,15 +41,15 @@ Como Profesional autenticado, quiero consultar una vista con el historial de mis
 
 **Why this priority**: Es la funcionalidad troncal y punto de entrada para que el profesional tenga visibilidad integral de su actividad operativa en la plataforma.
 
-**Enmienda 2026-11-15**: "solo vamos a filtrar por trabajos terminados y no por trabajos en progreso". La vista ya no presenta pestañas ni trabajos En curso: lista únicamente trabajos Completados.
+**Enmienda 2026-11-15**: "solo vamos a filtrar por trabajos terminados y no por trabajos en progreso". La vista ya no presenta pestañas ni trabajos En curso: lista únicamente trabajos Completados. **Enmienda 2, 2026-11-15**: además lista los trabajos `Pagado` (CLOSED, pago ya liberado), que antes desaparecían del historial al acreditarse el pago.
 
 **Independent Test**:
 - Puede probarse navegando a la sección de historial de trabajos con una sesión de profesional activa, comprobando que se listan únicamente los trabajos completados con sus datos clave (título, descripción, cliente, fecha e identificador `#SRV-...`), con su contador y el filtro por período.
 
 **Acceptance Scenarios**:
 
-1. **Given** un profesional con trabajos registrados en estado en curso y completado, **When** accede a la sección "Historial de trabajos", **Then** el sistema presenta un listado únicamente con los trabajos en estado Completado, con la cantidad correspondiente (ej. `3 trabajos completados`), y ningún trabajo En curso aparece.
-2. **Given** el profesional en el historial de trabajos, **When** visualiza la lista, **Then** cada tarjeta de trabajo exhibe: badge de estado `Completado`, identificador único del servicio (ej. `#SRV-2072`), título del trabajo, descripción resumida del servicio, nombre del cliente solicitante, fecha asociada y el botón de acción "Ver liquidación →".
+1. **Given** un profesional con trabajos registrados en estado en curso, completado y pagado (CLOSED), **When** accede a la sección "Historial de trabajos", **Then** el sistema presenta un listado únicamente con los trabajos en estado Completado y Pagado, con la cantidad correspondiente (ej. `3 trabajos completados`), y ningún trabajo En curso aparece. *(Enmienda 2, 2026-11-15)*
+2. **Given** el profesional en el historial de trabajos, **When** visualiza la lista, **Then** cada tarjeta de trabajo exhibe: badge de estado (`Completado` para COMPLETED o `Pagado` para CLOSED), identificador único del servicio (ej. `#SRV-2072`), título del trabajo, descripción resumida del servicio, nombre del cliente solicitante, fecha asociada y el botón de acción "Ver liquidación →". *(Enmienda 2, 2026-11-15)*
 3. **Given** el profesional en el historial de trabajos, **When** observa el panel lateral de resumen ("Tu actividad, al día"), **Then** visualiza el consolidado del período actual (cantidad de trabajos completados) y dispone de una acción para "Actualizar historial".
 
 ---
@@ -122,7 +124,7 @@ Como Cliente autenticado, quiero consultar el historial de mis trabajos terminad
 
 **Acceptance Scenarios**:
 
-1. **Given** un cliente con solicitudes en estados en curso y completado, **When** accede al historial de trabajos, **Then** el sistema lista únicamente sus solicitudes en estado Completado con el contador correspondiente (ej. `2 trabajos completados`), y ninguna solicitud En curso aparece.
+1. **Given** un cliente con solicitudes en estados en curso, completado y pagado (CLOSED), **When** accede al historial de trabajos, **Then** el sistema lista únicamente sus solicitudes en estado Completado y Pagado con el contador correspondiente (ej. `2 trabajos completados`), y ninguna solicitud En curso aparece. *(Enmienda 2, 2026-11-15)*
 2. **Given** el cliente en el historial, **When** visualiza la lista, **Then** cada tarjeta exhibe: badge `Completado`, identificador del servicio (ej. `#SRV-2072`), título, descripción resumida, nombre del profesional que realizó el trabajo y fecha.
 3. **Given** el cliente en el historial, **When** presiona la acción de una tarjeta, **Then** el sistema lo redirige al detalle de pago de ese trabajo (análogo al "Ver liquidación →" del profesional).
 4. **Given** un cliente autenticado, **When** consulta el historial, **Then** no visualiza solicitudes de otros clientes ni solicitudes en otros estados.
@@ -140,10 +142,10 @@ Como Cliente autenticado, quiero consultar el historial de mis trabajos terminad
 ### Functional Requirements
 
 - **FR-001**: El sistema DEBE ofrecer una vista de "Historial de trabajos" accesible exclusivamente para usuarios autenticados con rol Profesional.
-- **FR-002**: La vista de historial DEBE listar únicamente los trabajos en estado Completado (`COMPLETED`); los trabajos En curso (`HIRED`) no se muestran. *(Enmienda 2026-11-15)*
+- **FR-002**: La vista de historial DEBE listar únicamente los trabajos terminados: `Completado` (`COMPLETED`, pago pendiente de liberar) y `Pagado` (`CLOSED`, pago ya liberado); los trabajos En curso (`HIRED`) no se muestran. *(Enmiendas 2026-11-15)*
 - **FR-003**: El encabezado de la vista DEBE mostrar la cantidad de trabajos completados encontrados para el período actual (ej. `3 trabajos completados`). *(Enmienda 2026-11-15)*
 - **FR-004**: Cada tarjeta de trabajo en el listado DEBE mostrar:
-  - Badge visual identificador del estado actual (`Completado`). *(Enmienda 2026-11-15)*
+  - Badge visual identificador del estado actual (`Completado` o `Pagado`). *(Enmiendas 2026-11-15)*
   - Código identificador del servicio (formato `#SRV-XXXX`).
   - Título o nombre del servicio.
   - Descripción breve o alcance de la tarea.
@@ -165,7 +167,7 @@ Como Cliente autenticado, quiero consultar el historial de mis trabajos terminad
 - **FR-013**: Ante fallos en la obtención de datos, el sistema DEBE mostrar un estado de error con el botón `"Reintentar"`, preservando el estado y período seleccionados por el usuario.
 - **FR-014**: La barra lateral del historial DEBE mostrar una tarjeta informativa de resumen mensual (`Tu actividad, al día`) con el recuento de trabajos y el botón `"Actualizar historial"`.
 - **FR-015**: El sistema DEBE ofrecer una vista de "Historial de trabajos" para el Cliente autenticado, que liste únicamente sus propias solicitudes en estado Completado. *(Enmienda 2026-11-15)*
-- **FR-016**: Cada tarjeta del historial del cliente DEBE mostrar: badge `Completado`, código del servicio (formato `#SRV-XXXX`), título, descripción breve, nombre del profesional que realizó el trabajo y fecha. *(Enmienda 2026-11-15)*
+- **FR-016**: Cada tarjeta del historial del cliente DEBE mostrar: badge (`Completado` para COMPLETED o `Pagado` para CLOSED), código del servicio (formato `#SRV-XXXX`), título, descripción breve, nombre del profesional que realizó el trabajo y fecha. *(Enmiendas 2026-11-15)*
 - **FR-017**: Cada tarjeta del historial del cliente DEBE incluir una acción directa hacia el detalle de pago de ese trabajo. *(Enmienda 2026-11-15)*
 - **FR-018**: El historial del cliente DEBE soportar el filtro por período temporal (mes en curso o rango personalizado), igual que el historial del profesional. *(Enmienda 2026-11-15)*
 - **FR-019**: El sistema DEBE garantizar que un Cliente solo consulte sus propios trabajos terminados. *(Enmienda 2026-11-15)*

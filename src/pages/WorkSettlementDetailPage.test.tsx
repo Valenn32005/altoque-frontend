@@ -50,6 +50,15 @@ const sampleHistoryPage: PagedProfessionalWorkHistoryDTO = {
       workDate: '2026-11-13',
       hasFinancialSummary: true,
     },
+    {
+      serviceRequestId: 2016,
+      title: 'Colocación de cerámicos en baño',
+      description: 'Reemplazo e implantado de cerámicos.',
+      clientName: 'Hernán Suárez',
+      status: 'CLOSED',
+      workDate: '2026-11-06',
+      hasFinancialSummary: true,
+    },
   ],
   page: 0,
   size: 20,
@@ -77,6 +86,19 @@ const hiredSummary: WorkFinancialSummaryDTO = {
   settlement: null,
   directChargeAmount: null,
   totalCharged: null,
+};
+
+const closedSummary: WorkFinancialSummaryDTO = {
+  serviceRequestId: 2016,
+  status: 'CLOSED',
+  visitCharge: 5000,
+  settlement: {
+    netAmount: 40000,
+    status: 'TRANSFERRED',
+    transferredAt: '2026-11-07T12:00:00Z',
+  },
+  directChargeAmount: null,
+  totalCharged: 45000,
 };
 
 function renderComponent(id: number) {
@@ -136,5 +158,25 @@ describe('WorkSettlementDetailPage', () => {
     expect(
       screen.getByText(/El importe se mostrará cuando se complete el servicio/),
     ).toBeInTheDocument();
+  });
+
+  it('trata un trabajo pagado (CLOSED) como finalizado en la liquidación', async () => {
+    mockedGetFinancialSummary.mockResolvedValueOnce(closedSummary);
+
+    renderComponent(2016);
+
+    await waitFor(() => {
+      expect(screen.getByText('TOTAL COBRADO POR EL SERVICIO')).toBeInTheDocument();
+    });
+
+    expect(screen.getByText(/\$ 45\.000/)).toBeInTheDocument();
+    expect(screen.getByText(/✓ Servicio completado/)).toBeInTheDocument();
+    expect(screen.queryByText(/• En curso/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/TOTAL COBRADO HASTA EL MOMENTO/)).not.toBeInTheDocument();
+
+    // Desglose final (no pendiente) y badge "Pagado" en el panel lateral.
+    expect(screen.queryByText('Pendiente de finalización')).not.toBeInTheDocument();
+    expect(screen.getByText(/\$ 40\.000/)).toBeInTheDocument();
+    expect(screen.getByText('Pagado')).toBeInTheDocument();
   });
 });

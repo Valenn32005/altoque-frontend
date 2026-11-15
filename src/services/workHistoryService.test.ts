@@ -60,6 +60,19 @@ const sampleSummary: WorkFinancialSummaryDTO = {
   totalCharged: 60000,
 };
 
+const closedSummary: WorkFinancialSummaryDTO = {
+  serviceRequestId: 2016,
+  status: 'CLOSED',
+  visitCharge: 5000,
+  settlement: {
+    netAmount: 40000,
+    status: 'TRANSFERRED',
+    transferredAt: '2026-11-07T12:00:00Z',
+  },
+  directChargeAmount: null,
+  totalCharged: 45000,
+};
+
 describe('workHistoryRealService', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -141,6 +154,14 @@ describe('workHistoryRealService', () => {
         `${WORK_FINANCIAL_SUMMARY_BASE_PATH}/2045/financial-summary`,
       );
       expect(result).toEqual(sampleSummary);
+    });
+
+    it('acepta el resumen financiero de un trabajo CLOSED (pago liberado) — Enmienda 2', async () => {
+      mockedGet.mockResolvedValueOnce({ data: closedSummary });
+
+      const result = await workHistoryRealService.getFinancialSummary(2016);
+
+      expect(result).toEqual(closedSummary);
     });
 
     it('mapea 404 a RESOURCE_NOT_FOUND', async () => {

@@ -24,6 +24,16 @@ const completedItemWithoutPayment: ClientWorkHistoryItemDTO = {
   paymentId: null,
 };
 
+const closedItemWithPayment: ClientWorkHistoryItemDTO = {
+  serviceRequestId: 2067,
+  title: 'Reparación de puerta de placard',
+  description: 'Cambio de riel y puertas de placard.',
+  professionalName: 'Facundo Ríos',
+  status: 'CLOSED',
+  workDate: '2026-10-20',
+  paymentId: 899,
+};
+
 describe('ClientWorkHistoryCard', () => {
   it('renderiza la tarjeta de un trabajo completado con su pago', () => {
     render(
@@ -58,6 +68,28 @@ describe('ClientWorkHistoryCard', () => {
 
     const action = screen.getByRole('button', { name: /Ver pago/i });
     expect(action).toBeDisabled();
+  });
+
+  it('renderiza la tarjeta de un trabajo pagado (CLOSED) con badge "Pagado"', () => {
+    render(
+      <MemoryRouter>
+        <ClientWorkHistoryCard item={closedItemWithPayment} />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText('Pagado')).toBeInTheDocument();
+    expect(screen.queryByText('Completado')).not.toBeInTheDocument();
+    expect(screen.getByText('#SRV-2067')).toBeInTheDocument();
+    expect(screen.getByText(/Facundo Ríos/)).toBeInTheDocument();
+    expect(screen.getByText(/20 oct 2026/)).toBeInTheDocument();
+
+    // Estilo distinguible: verde más oscuro con check (Enmienda 2, 2026-11-15).
+    const badge = screen.getByText('Pagado').parentElement as HTMLElement;
+    expect(badge).toHaveClass('bg-emerald-100');
+    expect(badge).toHaveClass('text-emerald-800');
+
+    const link = screen.getByRole('link', { name: /Ver pago/i });
+    expect(link).toHaveAttribute('href', '/mis-pagos/899');
   });
 
   it('invoca el callback onActionClick cuando se proporciona', () => {

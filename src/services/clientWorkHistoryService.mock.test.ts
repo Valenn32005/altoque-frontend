@@ -15,9 +15,14 @@ describe('clientWorkHistoryMockService', () => {
     expect(result.totalElements).toBe(MOCK_CLIENT_WORK_HISTORY_ITEMS.length);
   });
 
-  it('devuelve solo trabajos COMPLETED con professionalName y paymentId', async () => {
+  it('devuelve solo trabajos terminados (COMPLETED o CLOSED, sin HIRED) con professionalName y paymentId — Enmienda 2, 2026-11-15', async () => {
     const result = await clientWorkHistoryMockService.getWorkHistory();
-    expect(result.content.every((item) => item.status === 'COMPLETED')).toBe(true);
+    expect(
+      result.content.every(
+        (item) => item.status === 'COMPLETED' || item.status === 'CLOSED',
+      ),
+    ).toBe(true);
+    expect(result.content.some((item) => item.status === 'CLOSED')).toBe(true);
     expect(result.content.every((item) => typeof item.professionalName === 'string')).toBe(true);
     expect(
       result.content.some((item) => item.paymentId === null) &&

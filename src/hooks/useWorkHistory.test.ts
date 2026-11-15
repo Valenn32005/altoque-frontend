@@ -63,11 +63,13 @@ describe('useWorkHistory', () => {
     expect(result.current.counts).toEqual({ completed: 2 });
     expect(result.current.totalElements).toBe(2);
 
-    // Sin pestañas: una sola consulta por carga, siempre COMPLETED.
+    // Sin pestañas: una sola consulta por carga, sin filtro de estado
+    // (Enmienda 2: el backend lista los terminados COMPLETED + CLOSED).
     expect(mockedGetWorkHistory).toHaveBeenCalledTimes(1);
     expect(mockedGetWorkHistory).toHaveBeenCalledWith(
-      expect.objectContaining({ status: 'COMPLETED', page: 0 }),
+      expect.objectContaining({ page: 0 }),
     );
+    expect(mockedGetWorkHistory.mock.calls[0][0]).not.toHaveProperty('status');
     expect('activeTab' in result.current).toBe(false);
   });
 
@@ -84,7 +86,6 @@ describe('useWorkHistory', () => {
     await waitFor(() => {
       expect(mockedGetWorkHistory).toHaveBeenCalledWith(
         expect.objectContaining({
-          status: 'COMPLETED',
           from: '2026-10-01',
           to: '2026-10-31',
         }),
@@ -105,7 +106,7 @@ describe('useWorkHistory', () => {
 
     await waitFor(() => {
       expect(mockedGetWorkHistory).toHaveBeenCalledWith(
-        expect.objectContaining({ status: 'COMPLETED', page: 2 }),
+        expect.objectContaining({ page: 2 }),
       );
     });
 
@@ -126,7 +127,6 @@ describe('useWorkHistory', () => {
 
     expect(mockedGetWorkHistory).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        status: 'COMPLETED',
         page: 0,
         from: '2026-10-01',
         to: '2026-10-31',

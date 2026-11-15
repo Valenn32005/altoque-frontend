@@ -94,8 +94,13 @@ describe('ProfessionalWorkHistoryPage', () => {
     // Ningún trabajo En curso aparece en el listado.
     expect(screen.queryByText('Instalación de grifería')).not.toBeInTheDocument();
 
+    // Enmienda 2 (2026-11-15): sin filtro de estado; el backend lista los
+    // terminados (COMPLETED + CLOSED).
     expect(mockedGetWorkHistory).toHaveBeenCalledWith(
-      expect.objectContaining({ status: 'COMPLETED', page: 0 }),
+      expect.not.objectContaining({ status: expect.anything() }),
+    );
+    expect(mockedGetWorkHistory).toHaveBeenCalledWith(
+      expect.objectContaining({ page: 0 }),
     );
   });
 

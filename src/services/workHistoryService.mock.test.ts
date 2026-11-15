@@ -17,15 +17,32 @@ describe('workHistoryMockService', () => {
     expect(result.totalElements).toBe(MOCK_WORK_HISTORY_ITEMS.length);
   });
 
-  it('contiene únicamente trabajos completados (enmienda 2026-11-15)', () => {
+  it('contiene únicamente trabajos terminados (COMPLETED o CLOSED, sin HIRED) — Enmienda 2, 2026-11-15', () => {
     expect(MOCK_WORK_HISTORY_ITEMS.length).toBeGreaterThan(0);
-    expect(MOCK_WORK_HISTORY_ITEMS.every((item) => item.status === 'COMPLETED')).toBe(true);
+    expect(
+      MOCK_WORK_HISTORY_ITEMS.every(
+        (item) => item.status === 'COMPLETED' || item.status === 'CLOSED',
+      ),
+    ).toBe(true);
+    expect(MOCK_WORK_HISTORY_ITEMS.some((item) => item.status === 'CLOSED')).toBe(true);
+    expect(MOCK_WORK_HISTORY_ITEMS.some((item) => item.status === 'COMPLETED')).toBe(true);
   });
 
   it('filtra por estado COMPLETED (completados)', async () => {
     const result = await workHistoryMockService.getWorkHistory({ status: 'COMPLETED' });
-    expect(result.content).toHaveLength(MOCK_WORK_HISTORY_ITEMS.length);
     expect(result.content.every((item) => item.status === 'COMPLETED')).toBe(true);
+    expect(result.content).toHaveLength(
+      MOCK_WORK_HISTORY_ITEMS.filter((item) => item.status === 'COMPLETED').length,
+    );
+  });
+
+  it('filtra por estado CLOSED (pagados)', async () => {
+    const result = await workHistoryMockService.getWorkHistory({ status: 'CLOSED' });
+    expect(result.content.every((item) => item.status === 'CLOSED')).toBe(true);
+    expect(result.content).toHaveLength(
+      MOCK_WORK_HISTORY_ITEMS.filter((item) => item.status === 'CLOSED').length,
+    );
+    expect(result.content.length).toBeGreaterThan(0);
   });
 
   it('pagina los resultados con page y size', async () => {
@@ -34,7 +51,7 @@ describe('workHistoryMockService', () => {
     expect(result.size).toBe(2);
     expect(result.content).toHaveLength(2);
     expect(result.totalElements).toBe(MOCK_WORK_HISTORY_ITEMS.length);
-    expect(result.totalPages).toBe(3);
+    expect(result.totalPages).toBe(4);
   });
 
   it('filtra por rango de fechas (from y to)', async () => {
@@ -65,6 +82,14 @@ describe('workHistoryMockService', () => {
     const summary = await workHistoryMockService.getFinancialSummary(2072);
     expect(summary.status).toBe('COMPLETED');
     expect(summary.totalCharged).not.toBeNull();
+  });
+
+  it('devuelve detalle financiero CLOSED con liquidación y total cobrado (Enmienda 2)', async () => {
+    const summary = await workHistoryMockService.getFinancialSummary(2016);
+    expect(summary.status).toBe('CLOSED');
+    expect(summary.settlement).not.toBeNull();
+    expect(summary.totalCharged).not.toBeNull();
+    expect(summary.totalCharged).toBeGreaterThan(0);
   });
 
   it('lanza RESOURCE_NOT_FOUND para un servicio inexistente', async () => {

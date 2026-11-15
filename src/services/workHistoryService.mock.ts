@@ -10,8 +10,9 @@ import {
 } from '../types/workHistory';
 
 /**
- * Enmienda 2026-11-15: el historial del profesional lista únicamente
- * trabajos completados; todos los datos simulados son `COMPLETED`.
+ * Enmienda 2 (2026-11-15): el historial del profesional lista trabajos
+ * terminados: `COMPLETED` (pago pendiente de liberar) y `CLOSED` (pago ya
+ * liberado); sin `HIRED`.
  */
 export const MOCK_WORK_HISTORY_ITEMS: readonly ProfessionalWorkHistoryItemDTO[] = [
   {
@@ -57,6 +58,24 @@ export const MOCK_WORK_HISTORY_ITEMS: readonly ProfessionalWorkHistoryItemDTO[] 
     clientName: 'Sofía Méndez',
     status: 'COMPLETED',
     workDate: '2026-11-03',
+    hasFinancialSummary: true,
+  },
+  {
+    serviceRequestId: 2016,
+    title: 'Colocación de cerámicos en baño',
+    description: 'Reemplazo e implantado de cerámicos.',
+    clientName: 'Hernán Suárez',
+    status: 'CLOSED',
+    workDate: '2026-11-06',
+    hasFinancialSummary: true,
+  },
+  {
+    serviceRequestId: 2009,
+    title: 'Pintura de fachada',
+    description: 'Pintura completa de fachada y revoque.',
+    clientName: 'Rocío Álvarez',
+    status: 'CLOSED',
+    workDate: '2026-11-15',
     hasFinancialSummary: true,
   },
 ];
@@ -121,6 +140,30 @@ export const MOCK_FINANCIAL_SUMMARIES: Record<number, WorkFinancialSummaryDTO> =
     },
     directChargeAmount: null,
     totalCharged: 85000,
+  },
+  2016: {
+    serviceRequestId: 2016,
+    status: 'CLOSED',
+    visitCharge: 5000,
+    settlement: {
+      netAmount: 40000,
+      status: 'TRANSFERRED',
+      transferredAt: '2026-11-07T12:00:00Z',
+    },
+    directChargeAmount: null,
+    totalCharged: 45000,
+  },
+  2009: {
+    serviceRequestId: 2009,
+    status: 'CLOSED',
+    visitCharge: null,
+    settlement: {
+      netAmount: 35000,
+      status: 'TRANSFERRED',
+      transferredAt: '2026-11-15T09:00:00Z',
+    },
+    directChargeAmount: null,
+    totalCharged: 35000,
   },
 };
 

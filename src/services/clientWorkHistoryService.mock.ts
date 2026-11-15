@@ -61,6 +61,15 @@ export const MOCK_CLIENT_WORK_HISTORY_ITEMS: readonly ClientWorkHistoryItemDTO[]
     paymentId: 860,
   },
   {
+    serviceRequestId: 2067,
+    title: 'Reparación de puerta de placard',
+    description: 'Cambio de riel y puertas de placard.',
+    professionalName: 'Facundo Ríos',
+    status: 'CLOSED',
+    workDate: '2026-10-20',
+    paymentId: 899,
+  },
+  {
     serviceRequestId: 2012,
     title: 'Clase de apoyo de matemática',
     description: 'Apoyo semanal para examen final.',

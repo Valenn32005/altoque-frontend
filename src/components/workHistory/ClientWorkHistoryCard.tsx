@@ -21,8 +21,21 @@ export function ClientWorkHistoryCard({
       className="rounded-2xl border border-brand-line bg-white p-6 shadow-sm transition hover:shadow-md"
     >
       <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-        <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-emerald-700">
-          Completado
+        {/* Enmienda 2 (2026-11-15): CLOSED es un trabajo finalizado con pago ya
+            liberado; se muestra como "Pagado" con un verde más oscuro. */}
+        <span
+          className={`inline-flex items-center rounded-full px-2.5 py-0.5 ${
+            item.status === 'CLOSED'
+              ? 'bg-emerald-100 text-emerald-800'
+              : 'bg-emerald-50 text-emerald-700'
+          }`}
+        >
+          {item.status === 'CLOSED' && (
+            <span aria-hidden="true" className="mr-1">
+              ✓
+            </span>
+          )}
+          <span>{item.status === 'CLOSED' ? 'Pagado' : 'Completado'}</span>
         </span>
         <span className="text-brand-muted">·</span>
         <span className="font-mono text-brand-muted">#SRV-{item.serviceRequestId}</span>

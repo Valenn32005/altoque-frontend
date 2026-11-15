@@ -9,7 +9,7 @@
 
 ### `GET /api/v1/professionals/me/service-requests/history`
 
-Consulta los trabajos del profesional autenticado en estado `COMPLETED` (Completado). *(Enmienda 2026-11-15: ya no incluye `HIRED`/En curso.)*
+Consulta los trabajos del profesional autenticado en estados `COMPLETED` (Completado, pago pendiente de liberar) y `CLOSED` (Pagado, pago ya liberado). *(Enmienda 2, 2026-11-15: ya no incluye `HIRED`/En curso; incluye CLOSED.)*
 
 #### Query Parameters
 
@@ -17,7 +17,7 @@ Consulta los trabajos del profesional autenticado en estado `COMPLETED` (Complet
 | :--- | :--- | :---: | :--- | :--- |
 | `page` | number | No | `page >= 0` (default `0`) | Índice de página base 0 |
 | `size` | number | No | `1 <= size <= 50` (default `20`) | Cantidad de ítems por página |
-| `status` | string | No | Solo se admite `COMPLETED` | Filtra por estado. Cualquier otro valor (p. ej. `HIRED`) se rechaza con 400. Si se omite, lista los completados. *(Enmienda 2026-11-15)* |
+| `status` | string | No | `COMPLETED` \| `CLOSED` | Filtra por estado. Cualquier otro valor (p. ej. `HIRED`) se rechaza con 400. Si se omite, lista los terminados (ambos estados). *(Enmienda 2, 2026-11-15)* |
 | `from` | string | No | Formato `YYYY-MM-DD` | Fecha inicial del rango (inclusive) |
 | `to` | string | No | Formato `YYYY-MM-DD` (debe ser `>= from`) | Fecha final del rango (inclusive) |
 

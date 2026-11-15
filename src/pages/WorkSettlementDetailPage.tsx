@@ -13,12 +13,20 @@ export function WorkSettlementDetailPage() {
 
   const { status, data, serviceDetail, error, reload } = useWorkFinancialSummary(serviceRequestId);
 
-  const isCompleted = data?.status === 'COMPLETED';
+  // Enmienda 2 (2026-11-15): CLOSED es un trabajo finalizado con pago ya
+  // liberado; la liquidación se presenta igual que para COMPLETED (total
+  // cobrado por el servicio y desglose final, sin montos pendientes).
+  const isCompleted =
+    data?.status === 'COMPLETED' || data?.status === 'CLOSED';
   const totalAmount = isCompleted
     ? data?.totalCharged ?? 0
     : data?.visitCharge ?? 0;
 
-  const statusLabel = isCompleted ? 'Completado' : 'En curso';
+  const statusLabel = !isCompleted
+    ? 'En curso'
+    : data?.status === 'CLOSED'
+      ? 'Pagado'
+      : 'Completado';
   const formattedDate = serviceDetail?.workDate ? formatWorkDate(serviceDetail.workDate) : '';
 
   return (
@@ -76,10 +84,19 @@ export function WorkSettlementDetailPage() {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             {/* Columna principal */}
             <div className="space-y-6 lg:col-span-2">
-              <ServiceSettlementHeroCard status={data.status} amount={totalAmount} />
+              {/* El héroe y el desglose solo distinguen finalizado vs en curso;
+                  para CLOSED se les presenta el estado finalizado equivalente. */}
+              <ServiceSettlementHeroCard
+                status={data.status === 'CLOSED' ? 'COMPLETED' : data.status}
+                amount={totalAmount}
+              />
 
               <ServiceSettlementBreakdownCard
-                summary={data}
+                summary={
+                  data.status === 'CLOSED'
+                    ? { ...data, status: 'COMPLETED' }
+                    : data
+                }
                 workDate={serviceDetail?.workDate}
               />
 
@@ -98,9 +115,11 @@ export function WorkSettlementDetailPage() {
               <div className="rounded-2xl border border-brand-line bg-white p-6 shadow-sm">
                 <span
                   className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                    isCompleted
-                      ? 'bg-emerald-50 text-emerald-700'
-                      : 'bg-blue-50 text-brand-blue'
+                    data.status === 'CLOSED'
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : isCompleted
+                        ? 'bg-emerald-50 text-emerald-700'
+                        : 'bg-blue-50 text-brand-blue'
                   }`}
                 >
                   {statusLabel}

@@ -235,3 +235,34 @@ flowchart TD
 - **T037–T042 (unidad B, RED→GREEN)**: types/service/mock/hook/card/summary/page del cliente en espejo del profesional, ruta `/mi-historial` (`CLIENT_WORK_HISTORY_PATH`) con `ProtectedRoute CLIENT`, entrada en sidebar del rol CLIENT, y `isDashboard` actualizado en `App.tsx`. Reutilizados: `DatePeriodFilter`/`DateFilterType` (reexport), `getCurrentMonthPeriod`, `formatWorkDate`, `parseApiError`, `DatePeriodFilterModal`, `WorkHistoryEmptyState`, `WorkHistoryErrorState` (lectura, con `"COMPLETED"` fijo). Summary card propia (`ClientWorkHistorySummaryCard`); `WorkHistorySummaryCard` del profesional redujo sus props a `completedCount`.
 - **T043**: `npm run lint` limpio → `npm run typecheck` limpio → `npm run test`: 280 archivos / 2739 tests, todo en verde. Spot check: `ClientWorkHistoryPage.test.tsx` 5/5.
 - **Backend espejo**: contrato implementado en `Backend_AlToque` commit `9d60ad4` (`GET /api/v1/clients/me/service-requests/history`).
+
+---
+
+## Phase 8: Amendment 2 (2026-11-15) — Incluir Pagado (CLOSED) en el historial y la liquidación
+
+**Purpose**: Entrada de usuario: "cuando un trabajo esta finalizado pero todavia no cobro pq hay un tiempo para que se libere el pago, cuando se libera ese pago se refleja bien el monto cobrado total?". Verificado: al liberarse el pago la solicitud pasa a `CLOSED` y desaparecía del historial y de la liquidación. El historial (profesional y cliente) lista `Completado` (COMPLETED) + `Pagado` (CLOSED) con badge diferenciado; la liquidación sigue accesible para CLOSED.
+
+### Backend parity (solo referencia)
+
+- [x] TB-B1 Backend: historial y liquidación admiten CLOSED (detalles en `specs/022-profesional-historial-trabajos/tasks.md`, Fase de Enmienda 2).
+
+### Historial profesional
+
+- [x] T044 [US1] RED→GREEN: `src/types/workHistory.ts` — `WorkHistoryStatus` incluye `'CLOSED'`; badge de `WorkHistoryCard` muestra `Pagado` para CLOSED; `WorkSettlementDetailPage` trata CLOSED como completado (encabezado "TOTAL COBRADO POR EL SERVICIO") + tests
+- [x] T045 [US1] `src/services/workHistoryService.mock.ts`: agregar ítems CLOSED (con liquidación) + tests
+
+### Historial del cliente
+
+- [x] T046 [US5] RED→GREEN: `src/types/clientWorkHistory.ts` y `ClientWorkHistoryCard` — badge `Pagado` para CLOSED; mock del cliente con ítems CLOSED + tests
+
+### Verificación de la enmienda
+
+- [x] T047 Suite completa: `npm run lint` → `npm run typecheck` → `npm run test`
+
+### Notas de Implementación de la Enmienda 2 (2026-11-15)
+
+- **T044–T046 (RED→GREEN)**: `WorkHistoryStatus` gana `'CLOSED'` y `WorkHistoryStatusFilter = 'COMPLETED' | 'CLOSED'`; `isWorkFinancialSummary` acepta CLOSED (era el único guard que lo rechazaba). Badges: `Completado` (emerald-50/700) y `Pagado` (emerald-100/800 con ✓) en `WorkHistoryCard` y `ClientWorkHistoryCard`. `WorkSettlementDetailPage` trata CLOSED como finalizado (encabezado "TOTAL COBRADO POR EL SERVICIO", pill "✓ Servicio completado · Importes cobrados", badge lateral "Pagado"); `ServiceSettlementHeroCard`/`BreakdownCard` no se tocan — la página normaliza el estado al pasarles datos (decisión del orquestador). Mocks: profesional agrega CLOSED 2016 (visit 5000 + settlement 40000 + totalCharged 45000) y 2009 (settlement 35000); cliente agrega CLOSED 2067 (paymentId 899); invariantes "solo terminados (COMPLETED | CLOSED), sin HIRED".
+- **Gap cerrado (superficie derivada autorizada por el orquestador)**: `useWorkHistory.ts` enviaba `status: 'COMPLETED'`, lo que excluía los CLOSED del listado profesional; se quitó el parámetro (el backend lista ambos terminados por defecto) con aserción negativa `not.toHaveProperty('status')` en el test.
+- **Ajuste inline del orquestador**: `ProfessionalWorkHistoryPage.test.tsx` dejaba de exigir `status: 'COMPLETED'` en la consulta (misma razón que el gap del hook).
+- **T047**: `npm run lint` limpio → `npm run typecheck` limpio → `npm run test`: 280 archivos / 2745 tests, todo en verde.
+- **Backend espejo**: `Backend_AlToque` commit `5795751` (historial y liquidación admiten CLOSED).

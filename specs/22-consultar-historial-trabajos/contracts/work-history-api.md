@@ -100,7 +100,8 @@ Consulta el detalle financiero específico de un trabajo del profesional autenti
   "visitCharge": 8000.00,
   "settlement": null,
   "directChargeAmount": null,
-  "totalCharged": null
+  "totalCharged": null,
+  "paymentStatus": "PENDING_RELEASE"
 }
 ```
 

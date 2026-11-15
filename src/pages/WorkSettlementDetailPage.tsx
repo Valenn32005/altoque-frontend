@@ -22,6 +22,19 @@ export function WorkSettlementDetailPage() {
     ? data?.totalCharged ?? 0
     : data?.visitCharge ?? 0;
 
+  // Enmienda 3 (2026-11-15): distingue si el pago está retenido/pendiente de
+  // liberación o reembolsado para no mostrar un $0 sin contexto.
+  const isPendingRelease =
+    isCompleted &&
+    !data?.settlement &&
+    (data?.paymentStatus === 'RETAINED' ||
+      data?.paymentStatus === 'PENDING_RELEASE');
+
+  const isRefunded =
+    isCompleted &&
+    !data?.settlement &&
+    data?.paymentStatus === 'REFUNDED';
+
   const statusLabel = !isCompleted
     ? 'En curso'
     : data?.status === 'CLOSED'
@@ -84,11 +97,56 @@ export function WorkSettlementDetailPage() {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             {/* Columna principal */}
             <div className="space-y-6 lg:col-span-2">
+              {isPendingRelease && (
+                <div
+                  role="status"
+                  aria-label="Aviso de pago pendiente de liberación"
+                  className="rounded-2xl border border-amber-200 bg-amber-50/80 p-5 text-amber-900"
+                >
+                  <div className="flex items-start gap-3">
+                    <span className="text-xl leading-none" aria-hidden="true">
+                      ⏳
+                    </span>
+                    <div>
+                      <h4 className="font-heading text-sm font-bold text-amber-900">
+                        Pago pendiente de liberación
+                      </h4>
+                      <p className="mt-1 text-xs leading-relaxed text-amber-800">
+                        El trabajo fue completado y el pago está en custodia. La acreditación es automática una vez cumplido el plazo de liberación de fondos.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {isRefunded && (
+                <div
+                  role="status"
+                  aria-label="Aviso de pago reembolsado"
+                  className="rounded-2xl border border-rose-200 bg-rose-50/80 p-5 text-rose-900"
+                >
+                  <div className="flex items-start gap-3">
+                    <span className="text-xl leading-none" aria-hidden="true">
+                      ↩️
+                    </span>
+                    <div>
+                      <h4 className="font-heading text-sm font-bold text-rose-900">
+                        Pago reembolsado
+                      </h4>
+                      <p className="mt-1 text-xs leading-relaxed text-rose-800">
+                        El pago asociado a este servicio fue reembolsado al cliente.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {/* El héroe y el desglose solo distinguen finalizado vs en curso;
                   para CLOSED se les presenta el estado finalizado equivalente. */}
               <ServiceSettlementHeroCard
                 status={data.status === 'CLOSED' ? 'COMPLETED' : data.status}
                 amount={totalAmount}
+                isPendingRelease={isPendingRelease}
               />
 
               <ServiceSettlementBreakdownCard

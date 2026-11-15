@@ -21,6 +21,20 @@ export function ServiceSettlementBreakdownCard({
   const conclusionAmount =
     (summary.settlement?.netAmount ?? 0) + (summary.directChargeAmount ?? 0);
 
+  // Enmienda 3 (2026-11-15): si el pago está retenido o pendiente de liberación
+  // no se muestra un $0 sin contexto, sino la leyenda explicativa con la
+  // aclaración de acreditación automática.
+  const isPendingRelease =
+    isCompleted &&
+    summary.settlement === null &&
+    (summary.paymentStatus === 'RETAINED' ||
+      summary.paymentStatus === 'PENDING_RELEASE');
+
+  const isRefunded =
+    isCompleted &&
+    summary.settlement === null &&
+    summary.paymentStatus === 'REFUNDED';
+
   return (
     <div
       data-testid="service-settlement-breakdown-card"
@@ -53,14 +67,34 @@ export function ServiceSettlementBreakdownCard({
           </span>
 
           {isCompleted ? (
-            <>
-              <div className="mt-1 font-heading text-2xl font-bold text-brand-ink">
-                {formatCurrency(conclusionAmount)}
-              </div>
-              <p className="mt-1 text-xs text-brand-muted">
-                {`Cobrado${formattedWorkDate ? ` · ${formattedWorkDate}` : ''}`}
-              </p>
-            </>
+            isPendingRelease ? (
+              <>
+                <div className="mt-1 font-heading text-lg font-bold text-amber-700">
+                  Pago pendiente de liberación
+                </div>
+                <p className="mt-1 text-xs text-brand-muted">
+                  Acreditación automática al liberarse el pago.
+                </p>
+              </>
+            ) : isRefunded ? (
+              <>
+                <div className="mt-1 font-heading text-lg font-bold text-rose-700">
+                  Pago reembolsado
+                </div>
+                <p className="mt-1 text-xs text-brand-muted">
+                  El pago asociado a este trabajo fue reembolsado al cliente.
+                </p>
+              </>
+            ) : (
+              <>
+                <div className="mt-1 font-heading text-2xl font-bold text-brand-ink">
+                  {formatCurrency(conclusionAmount)}
+                </div>
+                <p className="mt-1 text-xs text-brand-muted">
+                  {`Cobrado${formattedWorkDate ? ` · ${formattedWorkDate}` : ''}`}
+                </p>
+              </>
+            )
           ) : (
             <>
               <div className="mt-1 font-heading text-lg font-bold text-brand-ink">
@@ -76,7 +110,11 @@ export function ServiceSettlementBreakdownCard({
 
       <p className="mt-4 text-xs text-brand-muted">
         {isCompleted
-          ? 'Total cobrado = visita técnica + cobro al concluir.'
+          ? isPendingRelease
+            ? 'El monto total se actualizará con la acreditación automática una vez liberado el pago.'
+            : isRefunded
+              ? 'El servicio no registra cobros liquidados debido al reembolso.'
+              : 'Total cobrado = visita técnica + cobro al concluir.'
           : 'El total actual incluye únicamente cobros ya realizados.'}
       </p>
     </div>

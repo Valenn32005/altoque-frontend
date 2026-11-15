@@ -34,6 +34,8 @@ El profesional puede filtrar la lista de trabajos del historial por rango o per�
 > **Enmienda (2026-11-15)** — User input: "Ok un cambio tanto en el front como en el back, solo vamos a filtrar por trabajos terminados y no por trabajos en progreso, y ademas para el cliente hay que agregar el historial de trabajos terminados para clientes". Desde esta enmienda: el historial del profesional lista únicamente trabajos Completados (sin pestaña "En curso") y se agrega el historial de trabajos terminados para clientes (User Story 5).
 >
 > **Enmienda 2 (2026-11-15)** — User input: "cuando un trabajo esta finalizado pero todavia no cobro pq hay un tiempo para que se libere el pago, cuando se libera ese pago se refleja bien el monto cobrado total?". Al liberarse el pago, el backend marca la solicitud como `CLOSED`; el historial y la liquidación deben seguir mostrándola. Desde esta enmienda: el historial (profesional y cliente) lista trabajos `Completado` (pago pendiente de liberar) y `Pagado` (CLOSED, pago ya liberado), con badge diferenciado, y la vista de liquidación es accesible para `CLOSED` mostrando el monto cobrado total.
+>
+> **Enmienda 3 (2026-11-15)** — User input: "Es mucho trabajo poner lo de pago pendiente de liberacion? Si hacelo". Mientras el pago está retenido, la liquidación muestra `$ 0` sin explicar la causa. Desde esta enmienda: la vista de liquidación muestra la leyenda "Pago pendiente de liberación" (con la aclaración de acreditación automática) cuando el trabajo está completado y el pago aún no se liberó, apoyándose en el nuevo campo `paymentStatus` del backend.
 
 ### User Story 1 - Listado de Trabajos Completados (Priority: P1) *(enmendada 2026-11-15)*
 
@@ -172,6 +174,7 @@ Como Cliente autenticado, quiero consultar el historial de mis trabajos terminad
 - **FR-018**: El historial del cliente DEBE soportar el filtro por período temporal (mes en curso o rango personalizado), igual que el historial del profesional. *(Enmienda 2026-11-15)*
 - **FR-019**: El sistema DEBE garantizar que un Cliente solo consulte sus propios trabajos terminados. *(Enmienda 2026-11-15)*
 - **FR-020**: Cuando no existan trabajos completados para el período, el historial del cliente DEBE mostrar el estado vacío con `"Restablecer este mes"` y `"Cambiar período"`; ante fallos, el estado de error con `"Reintentar"` preservando el período elegido. *(Enmienda 2026-11-15)*
+- **FR-021**: Cuando el trabajo está completado y el pago aún no se liberó (`paymentStatus` `RETAINED`/`PENDING_RELEASE`), la vista de liquidación DEBE mostrar la leyenda `"Pago pendiente de liberación"` con la aclaración de acreditación automática, en lugar de un `$ 0` sin contexto. *(Enmienda 3, 2026-11-15)*
 
 ### Key Entities
 

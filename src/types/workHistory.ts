@@ -69,7 +69,10 @@ export interface WorkSettlementSummaryDTO {
  * {@code totalCharged} es el monto total cobrado al final tras la conclusión
  * del servicio (para trabajos finalizados: COMPLETED, pago pendiente de
  * liberar, y CLOSED, pago ya liberado — Enmienda 2, 2026-11-15; {@code null}
- * para trabajos en curso).
+ * para trabajos en curso); {@code paymentStatus} es el estado del pago
+ * asociado ('RETAINED', 'PENDING_RELEASE', 'CREDITED', 'REFUNDED') o
+ * {@code null} si no hubo pago — permite a la vista distinguir un $0 por pago
+ * pendiente de liberar de un trabajo sin cobros (Enmienda 3, 2026-11-15).
  */
 export interface WorkFinancialSummaryDTO {
   readonly serviceRequestId: number;
@@ -78,6 +81,7 @@ export interface WorkFinancialSummaryDTO {
   readonly settlement: WorkSettlementSummaryDTO | null;
   readonly directChargeAmount: number | null;
   readonly totalCharged: number | null;
+  readonly paymentStatus?: string | null;
 }
 
 /**
@@ -193,6 +197,9 @@ export function isWorkFinancialSummary(
     (candidate.directChargeAmount === null ||
       typeof candidate.directChargeAmount === 'number') &&
     (candidate.totalCharged === null ||
-      typeof candidate.totalCharged === 'number')
+      typeof candidate.totalCharged === 'number') &&
+    (candidate.paymentStatus === undefined ||
+      candidate.paymentStatus === null ||
+      typeof candidate.paymentStatus === 'string')
   );
 }

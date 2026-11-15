@@ -92,18 +92,16 @@ export const MOCK_FINANCIAL_SUMMARIES: Record<number, WorkFinancialSummaryDTO> =
     },
     directChargeAmount: null,
     totalCharged: 50000,
+    paymentStatus: 'CREDITED',
   },
   2080: {
     serviceRequestId: 2080,
     status: 'COMPLETED',
     visitCharge: null,
-    settlement: {
-      netAmount: 28000,
-      status: 'TRANSFERRED',
-      transferredAt: '2026-11-14T16:00:00Z',
-    },
+    settlement: null,
     directChargeAmount: null,
-    totalCharged: 28000,
+    totalCharged: 0,
+    paymentStatus: 'PENDING_RELEASE',
   },
   2045: {
     serviceRequestId: 2045,
@@ -116,6 +114,7 @@ export const MOCK_FINANCIAL_SUMMARIES: Record<number, WorkFinancialSummaryDTO> =
     },
     directChargeAmount: null,
     totalCharged: 60000,
+    paymentStatus: 'CREDITED',
   },
   2038: {
     serviceRequestId: 2038,
@@ -128,6 +127,7 @@ export const MOCK_FINANCIAL_SUMMARIES: Record<number, WorkFinancialSummaryDTO> =
     },
     directChargeAmount: null,
     totalCharged: 35000,
+    paymentStatus: 'CREDITED',
   },
   2029: {
     serviceRequestId: 2029,
@@ -140,6 +140,7 @@ export const MOCK_FINANCIAL_SUMMARIES: Record<number, WorkFinancialSummaryDTO> =
     },
     directChargeAmount: null,
     totalCharged: 85000,
+    paymentStatus: 'CREDITED',
   },
   2016: {
     serviceRequestId: 2016,
@@ -152,6 +153,7 @@ export const MOCK_FINANCIAL_SUMMARIES: Record<number, WorkFinancialSummaryDTO> =
     },
     directChargeAmount: null,
     totalCharged: 45000,
+    paymentStatus: 'CREDITED',
   },
   2009: {
     serviceRequestId: 2009,
@@ -164,6 +166,7 @@ export const MOCK_FINANCIAL_SUMMARIES: Record<number, WorkFinancialSummaryDTO> =
     },
     directChargeAmount: null,
     totalCharged: 35000,
+    paymentStatus: 'CREDITED',
   },
 };
 

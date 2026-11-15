@@ -164,6 +164,24 @@ describe('workHistoryRealService', () => {
       expect(result).toEqual(closedSummary);
     });
 
+    it('acepta el resumen financiero con paymentStatus (Enmienda 3, 2026-11-15)', async () => {
+      const pendingSummary: WorkFinancialSummaryDTO = {
+        serviceRequestId: 2045,
+        status: 'COMPLETED',
+        visitCharge: null,
+        settlement: null,
+        directChargeAmount: null,
+        totalCharged: 0,
+        paymentStatus: 'PENDING_RELEASE',
+      };
+      mockedGet.mockResolvedValueOnce({ data: pendingSummary });
+
+      const result = await workHistoryRealService.getFinancialSummary(2045);
+
+      expect(result).toEqual(pendingSummary);
+      expect(result.paymentStatus).toBe('PENDING_RELEASE');
+    });
+
     it('mapea 404 a RESOURCE_NOT_FOUND', async () => {
       mockedGet.mockRejectedValueOnce({
         isAxiosError: true,

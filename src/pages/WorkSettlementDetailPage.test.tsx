@@ -101,6 +101,36 @@ const closedSummary: WorkFinancialSummaryDTO = {
   totalCharged: 45000,
 };
 
+const pendingReleaseSummary: WorkFinancialSummaryDTO = {
+  serviceRequestId: 2045,
+  status: 'COMPLETED',
+  visitCharge: null,
+  settlement: null,
+  directChargeAmount: null,
+  totalCharged: 0,
+  paymentStatus: 'PENDING_RELEASE',
+};
+
+const retainedSummary: WorkFinancialSummaryDTO = {
+  serviceRequestId: 2045,
+  status: 'COMPLETED',
+  visitCharge: 8000,
+  settlement: null,
+  directChargeAmount: null,
+  totalCharged: 8000,
+  paymentStatus: 'RETAINED',
+};
+
+const refundedSummary: WorkFinancialSummaryDTO = {
+  serviceRequestId: 2045,
+  status: 'COMPLETED',
+  visitCharge: null,
+  settlement: null,
+  directChargeAmount: null,
+  totalCharged: 0,
+  paymentStatus: 'REFUNDED',
+};
+
 function renderComponent(id: number) {
   return render(
     <MemoryRouter initialEntries={[`/mis-trabajos/${id}/liquidacion`]}>
@@ -178,5 +208,53 @@ describe('WorkSettlementDetailPage', () => {
     expect(screen.queryByText('Pendiente de finalización')).not.toBeInTheDocument();
     expect(screen.getByText(/\$ 40\.000/)).toBeInTheDocument();
     expect(screen.getByText('Pagado')).toBeInTheDocument();
+  });
+
+  it('muestra leyenda "Pago pendiente de liberación" y aclaración de acreditación automática cuando el pago está retenido (PENDING_RELEASE)', async () => {
+    mockedGetFinancialSummary.mockResolvedValueOnce(pendingReleaseSummary);
+
+    renderComponent(2045);
+
+    await waitFor(() => {
+      expect(screen.getByText('TOTAL COBRADO POR EL SERVICIO')).toBeInTheDocument();
+    });
+
+    const pendingLegends = screen.getAllByText(/Pago pendiente de liberación/i);
+    expect(pendingLegends.length).toBeGreaterThan(0);
+    expect(
+      screen.getByText(/La acreditación es automática una vez cumplido el plazo de liberación de fondos/i),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Acreditación automática al liberarse el pago/i)).toBeInTheDocument();
+    expect(screen.queryByText('Pendiente de finalización')).not.toBeInTheDocument();
+  });
+
+  it('muestra leyenda "Pago pendiente de liberación" cuando paymentStatus es RETAINED', async () => {
+    mockedGetFinancialSummary.mockResolvedValueOnce(retainedSummary);
+
+    renderComponent(2045);
+
+    await waitFor(() => {
+      expect(screen.getByText('TOTAL COBRADO POR EL SERVICIO')).toBeInTheDocument();
+    });
+
+    const pendingLegends = screen.getAllByText(/Pago pendiente de liberación/i);
+    expect(pendingLegends.length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/\$ 8\.000/).length).toBe(2);
+  });
+
+  it('muestra leyenda "Pago reembolsado" cuando el pago fue devuelto al cliente (REFUNDED)', async () => {
+    mockedGetFinancialSummary.mockResolvedValueOnce(refundedSummary);
+
+    renderComponent(2045);
+
+    await waitFor(() => {
+      expect(screen.getByText('TOTAL COBRADO POR EL SERVICIO')).toBeInTheDocument();
+    });
+
+    const refundedLegends = screen.getAllByText(/Pago reembolsado/i);
+    expect(refundedLegends.length).toBeGreaterThan(0);
+    expect(
+      screen.getByText(/El pago asociado a este servicio fue reembolsado al cliente/i),
+    ).toBeInTheDocument();
   });
 });

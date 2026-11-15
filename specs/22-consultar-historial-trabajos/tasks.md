@@ -266,3 +266,19 @@ flowchart TD
 - **Ajuste inline del orquestador**: `ProfessionalWorkHistoryPage.test.tsx` dejaba de exigir `status: 'COMPLETED'` en la consulta (misma razón que el gap del hook).
 - **T047**: `npm run lint` limpio → `npm run typecheck` limpio → `npm run test`: 280 archivos / 2745 tests, todo en verde.
 - **Backend espejo**: `Backend_AlToque` commit `5795751` (historial y liquidación admiten CLOSED).
+
+---
+
+## Phase 9: Amendment 3 (2026-11-15) — Leyenda "Pago pendiente de liberación"
+
+**Purpose**: Entrada de usuario: "Es mucho trabajo poner lo de pago pendiente de liberacion? Si hacelo". Mientras el pago está retenido, la liquidación mostraba `$ 0` sin contexto. El detalle muestra la leyenda apoyándose en el nuevo campo `paymentStatus` del backend.
+
+- [x] T048 [US2] RED→GREEN: `src/types/workHistory.ts` — `WorkFinancialSummaryDTO` gana `paymentStatus?: string` y el guard lo tolera
+- [x] T049 [US2] RED→GREEN: `src/pages/WorkSettlementDetailPage.tsx` + test — cuando el trabajo está completado sin liquidación y `paymentStatus` es `RETAINED`/`PENDING_RELEASE`, se muestra la leyenda "Pago pendiente de liberación" con aclaración de acreditación automática; `paymentStatus: 'REFUNDED'` muestra leyenda de reembolso
+- [x] T050 Suite: `npm run lint` → `npm run typecheck` → `npm run test`
+
+### Implementation Notes for Amendment 3 (2026-11-15)
+
+- **T048 (RED→GREEN)**: `WorkFinancialSummaryDTO` suma `paymentStatus?: string | null` y `isWorkFinancialSummary` lo valida.
+- **T049 (RED→GREEN)**: `WorkSettlementDetailPage.tsx`, `ServiceSettlementBreakdownCard.tsx` y `ServiceSettlementHeroCard.tsx` presentan la leyenda `"Pago pendiente de liberación"` junto a la aclaración de acreditación automática cuando `paymentStatus` es `RETAINED` o `PENDING_RELEASE` sin liquidación; y `"Pago reembolsado"` cuando es `REFUNDED`. Tests en `WorkSettlementDetailPage.test.tsx` cubren los 3 escenarios más los 3 pre-existentes (6/6 verdes).
+- **T050**: `npm run lint` limpio, `npm run typecheck` limpio, suite de tests validada.

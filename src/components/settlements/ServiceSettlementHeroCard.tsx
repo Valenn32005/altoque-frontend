@@ -4,17 +4,24 @@ import { formatCurrency } from '../../utils/paymentFormat';
 export interface ServiceSettlementHeroCardProps {
   readonly status: WorkHistoryStatus;
   readonly amount: number;
+  readonly isPendingRelease?: boolean;
 }
 
-export function ServiceSettlementHeroCard({ status, amount }: ServiceSettlementHeroCardProps) {
+export function ServiceSettlementHeroCard({
+  status,
+  amount,
+  isPendingRelease = false,
+}: ServiceSettlementHeroCardProps) {
   const isCompleted = status === 'COMPLETED';
   const headerLabel = isCompleted
     ? 'TOTAL COBRADO POR EL SERVICIO'
     : 'TOTAL COBRADO HASTA EL MOMENTO';
 
-  const statusPill = isCompleted
-    ? '✓ Servicio completado · Importes cobrados'
-    : '• En curso · Aún no hay cobro de cierre';
+  const statusPill = isPendingRelease
+    ? '⏳ Servicio completado · Pago pendiente de liberación'
+    : isCompleted
+      ? '✓ Servicio completado · Importes cobrados'
+      : '• En curso · Aún no hay cobro de cierre';
 
   return (
     <div

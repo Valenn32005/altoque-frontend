@@ -36,11 +36,19 @@ const reviewCreated = {
   },
 };
 
-function renderPrompt(onClose = vi.fn()) {
+function renderPrompt(
+  onClose = vi.fn(),
+  overrides: {
+    readonly tradeName?: string | null;
+    readonly completedAt?: string | null;
+  } = {},
+) {
   render(
     <ProfessionalReviewPrompt
       serviceRequestId={9}
       serviceTitle="Trabajo aceptado"
+      tradeName={overrides.tradeName}
+      completedAt={overrides.completedAt}
       clientName="Ana Martínez"
       onClose={onClose}
     />,
@@ -73,6 +81,20 @@ describe('ProfessionalReviewPrompt (US 7)', () => {
     ).toBeInTheDocument();
     expect(within(dialog).getByLabelText(/Reseña \(opcional\)/)).toBeInTheDocument();
     expect(mockedGetClientReviewStatus).toHaveBeenCalledWith(9);
+  });
+
+  it('muestra la tarjeta con el trabajo, el oficio y la fecha de finalización', async () => {
+    renderPrompt(vi.fn(), {
+      tradeName: 'Electricidad',
+      completedAt: '2026-01-10T15:00:00Z',
+    });
+
+    const dialog = await screen.findByRole('dialog', { name: /calificar cliente/i });
+    const jobCard = within(dialog).getByTestId('rating-job-card');
+    expect(jobCard).toHaveTextContent('Trabajo aceptado');
+    expect(jobCard).toHaveTextContent('Electricidad');
+    expect(jobCard).toHaveTextContent('#9');
+    expect(jobCard).toHaveTextContent('10/01/2026');
   });
 
   it('publica la calificación del cliente y se cierra', async () => {

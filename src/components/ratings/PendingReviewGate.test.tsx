@@ -118,7 +118,12 @@ describe('PendingReviewGate (US 6)', () => {
 
   it('abre el modal automáticamente al iniciar sesión con una pendiente', async () => {
     mockedGetPendingReviews.mockResolvedValue([
-      pendingOf({ serviceRequestId: 1, targetName: 'Juan Pérez' }),
+      pendingOf({
+        serviceRequestId: 1,
+        targetName: 'Juan Pérez',
+        serviceTitle: 'Cerradura',
+        tradeName: 'Cerrajería',
+      }),
     ]);
 
     render(<PendingReviewGate />);
@@ -127,6 +132,11 @@ describe('PendingReviewGate (US 6)', () => {
       name: /calificar profesional/i,
     });
     expect(within(dialog).getByText(/Vas a calificar a Juan Pérez/)).toBeInTheDocument();
+    const jobCard = within(dialog).getByTestId('rating-job-card');
+    expect(jobCard).toHaveTextContent('Cerradura');
+    expect(jobCard).toHaveTextContent('Cerrajería');
+    expect(jobCard).toHaveTextContent('#1');
+    expect(jobCard).toHaveTextContent('10/01/2026');
     // Modal obligatorio: no hay opción de cerrar sin calificar.
     expect(
       within(dialog).queryByRole('button', { name: /ahora no|cancelar|cerrar/i }),
@@ -180,6 +190,8 @@ describe('PendingReviewGate (US 6)', () => {
 
     const firstDialog = await screen.findByRole('dialog');
     expect(within(firstDialog).getByText(/Vas a calificar a Juan Pérez/)).toBeInTheDocument();
+    expect(within(firstDialog).getByTestId('rating-job-card')).toHaveTextContent('Cerradura');
+    expect(within(firstDialog).getByTestId('rating-job-card')).toHaveTextContent('#1');
     expect(screen.getAllByRole('dialog')).toHaveLength(1);
 
     await user.click(
@@ -189,8 +201,13 @@ describe('PendingReviewGate (US 6)', () => {
       within(firstDialog).getByRole('button', { name: /publicar calificación/i }),
     );
 
-    const secondDialog = await screen.findByRole('dialog');
-    expect(within(secondDialog).getByText(/Vas a calificar a Ana Gómez/)).toBeInTheDocument();
+    await screen.findByText(/Vas a calificar a Ana Gómez/, undefined, {
+      timeout: 3000,
+    });
+    const secondDialog = screen.getByRole('dialog');
+    // Cada modal muestra la referencia de su propio trabajo.
+    expect(within(secondDialog).getByTestId('rating-job-card')).toHaveTextContent('Pintura');
+    expect(within(secondDialog).getByTestId('rating-job-card')).toHaveTextContent('#2');
     expect(screen.getAllByRole('dialog')).toHaveLength(1);
     expect(mockedSubmitServiceReview).toHaveBeenNthCalledWith(1, 1, { rating: 5 });
   });
@@ -283,8 +300,11 @@ describe('PendingReviewGate (US 6)', () => {
       within(firstDialog).getByRole('button', { name: /publicar calificación/i }),
     );
 
-    const secondDialog = await screen.findByRole('dialog');
-    expect(within(secondDialog).getByText(/Vas a calificar a Ana Gómez/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Vas a calificar a Ana Gómez/, undefined, {
+        timeout: 3000,
+      }),
+    ).toBeInTheDocument();
   });
 
   it('mantiene el modal abierto y muestra el error cuando falla la red', async () => {

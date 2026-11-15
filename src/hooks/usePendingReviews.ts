@@ -117,9 +117,10 @@ export function usePendingReviews(options: UsePendingReviewsOptions = {}) {
         const dto: PendingReviewDto = {
           serviceRequestId: payload.serviceRequestId,
           serviceTitle: payload.serviceTitle ?? '',
+          tradeName: payload.tradeName ?? null,
           role: payload.role ?? 'CLIENT',
           targetName: payload.targetName ?? '',
-          closedAt: null,
+          closedAt: payload.completedAt ?? null,
         };
         setPending((current) => {
           const index = current.findIndex(
@@ -128,13 +129,16 @@ export function usePendingReviews(options: UsePendingReviewsOptions = {}) {
           if (index < 0) {
             return sortChronologically([...current, dto]);
           }
-          // El evento no trae `closedAt`: conservamos el de la carga inicial
-          // para no alterar el orden de la cola.
+          // El evento puede no traer todos los datos: conservamos los de la
+          // carga inicial para no perder la referencia del trabajo ni alterar
+          // el orden de la cola.
           const next = [...current];
           next[index] = {
             ...next[index],
             serviceTitle: dto.serviceTitle || next[index].serviceTitle,
+            tradeName: dto.tradeName ?? next[index].tradeName,
             targetName: dto.targetName || next[index].targetName,
+            closedAt: dto.closedAt ?? next[index].closedAt,
           };
           return next;
         });

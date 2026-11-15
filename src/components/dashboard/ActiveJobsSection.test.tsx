@@ -44,17 +44,23 @@ vi.mock('../ratings/ProfessionalReviewPrompt', () => ({
   ProfessionalReviewPrompt: ({
     serviceRequestId,
     serviceTitle,
+    tradeName,
+    completedAt,
     clientName,
     onClose,
   }: {
     serviceRequestId: number;
     serviceTitle: string;
+    tradeName?: string | null;
+    completedAt?: string | null;
     clientName: string;
     onClose: () => void;
   }) => (
     <div role="dialog" aria-label="Calificar cliente">
       <p>{`Calificar a ${clientName} por ${serviceTitle}`}</p>
       <p>{`Solicitud ${serviceRequestId}`}</p>
+      <p>{`Oficio ${tradeName ?? 'sin oficio'}`}</p>
+      <p>{`Finalizado ${completedAt ?? 'sin fecha'}`}</p>
       <button type="button" onClick={onClose}>
         Cerrar reseña
       </button>
@@ -261,6 +267,8 @@ describe('ActiveJobsSection', () => {
     const complete = vi.fn().mockResolvedValue({
       serviceRequestId: 9,
       status: 'COMPLETED',
+      tradeName: 'Electricidad',
+      completedAt: '2026-01-10T15:00:00Z',
     });
     mockedUseProfessionalQuotations.mockReturnValue({
       quotations: [
@@ -317,6 +325,8 @@ describe('ActiveJobsSection', () => {
     const ratingDialog = screen.getByRole('dialog', { name: 'Calificar cliente' });
     expect(ratingDialog).toHaveTextContent('Calificar a Ana Martínez por Trabajo aceptado');
     expect(ratingDialog).toHaveTextContent('Solicitud 9');
+    expect(ratingDialog).toHaveTextContent('Oficio Electricidad');
+    expect(ratingDialog).toHaveTextContent('Finalizado 2026-01-10T15:00:00Z');
     expect(screen.queryByRole('link', { name: 'Ver trabajo' })).not.toBeInTheDocument();
     expect(refetch).toHaveBeenCalled();
   });

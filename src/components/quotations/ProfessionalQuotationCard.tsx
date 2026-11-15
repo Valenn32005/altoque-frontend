@@ -130,6 +130,9 @@ export function ProfessionalQuotationCard({
       <ProfessionalClientRatingActions
         serviceRequestId={quotation.serviceRequest.id}
         serviceRequestStatus={quotation.serviceRequest.status}
+        serviceRequestTitle={quotation.serviceRequest.title}
+        serviceTradeName={quotation.serviceRequest.tradeName}
+        serviceCompletedAt={quotation.serviceRequest.confirmedAt}
         clientName={quotation.client.fullName}
       />
     </div>

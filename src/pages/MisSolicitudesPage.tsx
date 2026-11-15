@@ -376,6 +376,13 @@ export function MisSolicitudesPage() {
           <RatingModal
             title="Calificar profesional"
             contextText={`Vas a calificar a ${ratingModalData.professionalName} por el servicio ${ratingModalData.request.title}.`}
+            job={{
+              serviceRequestId: ratingModalData.request.id,
+              title: ratingModalData.request.title,
+              tradeName: ratingModalData.request.tradeName,
+              completedAt: ratingModalData.request.confirmedAt,
+              tone: 'client',
+            }}
             visibilityNotice="Tu calificación y reseña van a ser públicas en el perfil del profesional."
             isSubmitting={ratingSubmitStatus === 'submitting'}
             apiError={ratingSubmitError?.message ?? null}

@@ -58,6 +58,9 @@ describe('ProfessionalClientRatingActions (US 7)', () => {
       <ProfessionalClientRatingActions
         serviceRequestId={1}
         serviceRequestStatus="COMPLETED"
+        serviceRequestTitle="Cambio de tablero"
+        serviceTradeName="Electricidad"
+        serviceCompletedAt="2026-01-10T15:00:00Z"
         clientName="Ana Gómez"
       />,
     );
@@ -71,5 +74,28 @@ describe('ProfessionalClientRatingActions (US 7)', () => {
       within(dialog).getByRole('group', { name: /calificación.*obligatorio/i }),
     ).toBeInTheDocument();
     expect(within(dialog).getByLabelText(/Reseña \(opcional\)/)).toBeInTheDocument();
+    const jobCard = within(dialog).getByTestId('rating-job-card');
+    expect(jobCard).toHaveTextContent('Cambio de tablero');
+    expect(jobCard).toHaveTextContent('Electricidad');
+    expect(jobCard).toHaveTextContent('10/01/2026');
+  });
+
+  it('mantiene la tarjeta con sólo el título cuando faltan los datos opcionales', async () => {
+    const user = userEvent.setup();
+    render(
+      <ProfessionalClientRatingActions
+        serviceRequestId={1}
+        serviceRequestStatus="COMPLETED"
+        serviceRequestTitle="Cambio de tablero"
+        clientName="Ana Gómez"
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: /calificar cliente/i }));
+
+    const dialog = await screen.findByRole('dialog');
+    const jobCard = within(dialog).getByTestId('rating-job-card');
+    expect(jobCard).toHaveTextContent('Cambio de tablero');
+    expect(jobCard).not.toHaveTextContent(/undefined|null|Fecha no disponible/i);
   });
 });

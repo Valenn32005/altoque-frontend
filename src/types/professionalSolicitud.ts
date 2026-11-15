@@ -63,6 +63,10 @@ export interface ProfessionalServiceRequestDetail
 export interface ServiceCompletionResponse {
   readonly serviceRequestId: number;
   readonly status: string;
+  /** Oficio/categoría del trabajo finalizado; ausente si no tiene uno. */
+  readonly tradeName?: string | null;
+  /** Instante de conformidad del cliente al validar el código. */
+  readonly completedAt?: string | null;
 }
 
 export function isServiceCompletionResponse(

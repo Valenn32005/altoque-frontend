@@ -25,8 +25,10 @@ export interface NotificationsReadEvent {
 export interface PendingReviewStreamEvent {
   readonly serviceRequestId: number;
   readonly serviceTitle?: string;
+  readonly tradeName?: string;
   readonly role?: 'CLIENT' | 'PROFESSIONAL';
   readonly targetName?: string;
+  readonly completedAt?: string;
 }
 
 export interface RatingSubmittedStreamEvent {

@@ -323,7 +323,13 @@ describe('MisSolicitudesPage — calificación del profesional (US 6)', () => {
   it('abre el modal, publica la calificación y deshabilita el botón', async () => {
     const user = userEvent.setup();
     mockedListMy.mockResolvedValueOnce([
-      solicitudOf({ id: 1, title: 'Cerradura', status: 'COMPLETED' }),
+      solicitudOf({
+        id: 1,
+        title: 'Cerradura',
+        status: 'COMPLETED',
+        tradeName: 'Cerrajería',
+        confirmedAt: '2026-01-10T15:00:00Z',
+      }),
     ]);
     mockedListMy.mockResolvedValue([
       solicitudOf({ id: 1, title: 'Cerradura', status: 'CLOSED' }),
@@ -361,6 +367,11 @@ describe('MisSolicitudesPage — calificación del profesional (US 6)', () => {
 
     const dialog = await screen.findByRole('dialog', { name: /calificar profesional/i });
     expect(within(dialog).getByText(/Vas a calificar a Juan Pérez/)).toBeInTheDocument();
+    const jobCard = within(dialog).getByTestId('rating-job-card');
+    expect(jobCard).toHaveTextContent('Cerradura');
+    expect(jobCard).toHaveTextContent('Cerrajería');
+    expect(jobCard).toHaveTextContent('#1');
+    expect(jobCard).toHaveTextContent('10/01/2026');
     // Cliente: estrellas obligatorias, comentario opcional.
     expect(
       within(dialog).getByRole('group', { name: /calificación.*obligatorio/i }),

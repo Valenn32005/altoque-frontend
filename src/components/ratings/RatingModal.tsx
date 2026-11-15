@@ -13,6 +13,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent, KeyboardEvent } from 'react';
 import { Button } from '../ui/Button';
 import { StarRatingInput } from './StarRatingInput';
+import { RatingJobCard, type RatingJobInfo } from './RatingJobCard';
 import type { SubmitRatingPayload } from '../../types/rating';
 import { RATING_MAX_COMMENT_LENGTH } from '../../types/rating';
 
@@ -21,6 +22,11 @@ export interface RatingModalProps {
   readonly title: string;
   /** Contexto de a quién se califica, ej. "Vas a calificar a Juan Pérez por...". */
   readonly contextText: string;
+  /**
+   * Referencia del trabajo que se está calificando. Se muestra como tarjeta
+   * debajo del contexto para evitar calificaciones cruzadas.
+   */
+  readonly job?: RatingJobInfo | null;
   /** Aviso de visibilidad de la reseña (pública o solo para colegas). */
   readonly visibilityNotice: string;
   readonly isSubmitting: boolean;
@@ -39,6 +45,7 @@ export const MANDATORY_RATING_MESSAGE = 'La calificación por estrellas es oblig
 export function RatingModal({
   title,
   contextText,
+  job,
   visibilityNotice,
   isSubmitting,
   apiError,
@@ -181,6 +188,8 @@ export function RatingModal({
         <p id="rating-dialog-context" className="mt-2 text-sm text-brand-muted">
           {contextText}
         </p>
+
+        {job !== null && job !== undefined && <RatingJobCard {...job} />}
 
         {isSubmitting && (
           <p role="status" className="mt-3 text-sm font-medium text-brand-muted">

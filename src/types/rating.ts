@@ -107,8 +107,11 @@ export const RATING_MAX_COMMENT_LENGTH = 500;
 export interface PendingReviewDto {
   readonly serviceRequestId: number;
   readonly serviceTitle: string;
+  /** Oficio/categoría del trabajo; ausente si la solicitud no tiene uno. */
+  readonly tradeName?: string | null;
   readonly role: 'CLIENT' | 'PROFESSIONAL';
   readonly targetName: string;
+  /** Instante de finalización/cierre del trabajo. */
   readonly closedAt?: string | null;
 }
 

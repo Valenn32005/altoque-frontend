@@ -145,6 +145,8 @@ function ProfessionalActiveJobs() {
     readonly serviceRequestId: number;
     readonly title: string;
     readonly clientName: string;
+    readonly tradeName: string | null;
+    readonly completedAt: string | null;
   } | null>(null);
   // Trabajo cuyo detalle (la cotización aceptada) se está consultando.
   const [detailJob, setDetailJob] = useState<{
@@ -201,6 +203,8 @@ function ProfessionalActiveJobs() {
       serviceRequestId: result.serviceRequestId,
       title: selectedJob.title,
       clientName: selectedJob.clientName,
+      tradeName: result.tradeName ?? null,
+      completedAt: result.completedAt ?? null,
     });
     void refetch();
   };
@@ -327,6 +331,8 @@ function ProfessionalActiveJobs() {
         <ProfessionalReviewPrompt
           serviceRequestId={ratingJob.serviceRequestId}
           serviceTitle={ratingJob.title}
+          tradeName={ratingJob.tradeName}
+          completedAt={ratingJob.completedAt}
           clientName={ratingJob.clientName}
           onClose={() => setRatingJob(null)}
         />

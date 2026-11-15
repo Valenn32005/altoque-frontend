@@ -112,6 +112,13 @@ export function PendingReviewGate() {
       key={active.serviceRequestId}
       title="Calificar profesional"
       contextText={`Vas a calificar a ${targetName} por el servicio ${serviceTitle}.`}
+      job={{
+        serviceRequestId: active.serviceRequestId,
+        title: active.serviceTitle || 'Servicio finalizado',
+        tradeName: active.tradeName,
+        completedAt: active.closedAt,
+        tone: 'client',
+      }}
       visibilityNotice="Tu calificación y reseña van a ser públicas en el perfil del profesional."
       submitLabel="Publicar calificación"
       dismissible={false}

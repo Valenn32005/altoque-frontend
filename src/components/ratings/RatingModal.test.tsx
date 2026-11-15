@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { RatingModal } from './RatingModal';
@@ -130,6 +130,37 @@ describe('RatingModal (US 6/7/25)', () => {
     expect(screen.queryByRole('button', { name: /cancelar/i })).not.toBeInTheDocument();
     await user.keyboard('{Escape}');
     expect(onCancel).not.toHaveBeenCalled();
+  });
+
+  it('muestra la tarjeta del trabajo debajo del contexto', () => {
+    render(
+      <RatingModal
+        {...baseProps}
+        job={{
+          serviceRequestId: 42,
+          title: 'Reparación de canaleta',
+          tradeName: 'Plomería',
+          completedAt: '2026-01-10T15:00:00Z',
+          tone: 'client',
+        }}
+      />,
+    );
+
+    const dialog = screen.getByRole('dialog', { name: /calificar profesional/i });
+    const context = within(dialog).getByText(/Vas a calificar a Juan Pérez/);
+    const card = within(dialog).getByTestId('rating-job-card');
+    expect(card).toHaveTextContent('Reparación de canaleta');
+    expect(card).toHaveTextContent('Plomería');
+    expect(card).toHaveTextContent('10/01/2026');
+    expect(
+      context.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it('no muestra la tarjeta cuando el modal no recibe un trabajo', () => {
+    render(<RatingModal {...baseProps} />);
+
+    expect(screen.queryByTestId('rating-job-card')).not.toBeInTheDocument();
   });
 
   it('muestra el error del backend con botón Reintentar', async () => {

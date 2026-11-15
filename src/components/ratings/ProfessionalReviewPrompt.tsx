@@ -16,6 +16,10 @@ import type { SubmitRatingPayload } from '../../types/rating';
 export interface ProfessionalReviewPromptProps {
   readonly serviceRequestId: number;
   readonly serviceTitle: string;
+  /** Oficio/categoría del trabajo finalizado. */
+  readonly tradeName?: string | null;
+  /** Instante de finalización confirmado por el cliente. */
+  readonly completedAt?: string | null;
   readonly clientName: string;
   readonly onClose: () => void;
 }
@@ -23,6 +27,8 @@ export interface ProfessionalReviewPromptProps {
 export function ProfessionalReviewPrompt({
   serviceRequestId,
   serviceTitle,
+  tradeName,
+  completedAt,
   clientName,
   onClose,
 }: ProfessionalReviewPromptProps) {
@@ -107,6 +113,13 @@ export function ProfessionalReviewPrompt({
     <RatingModal
       title="Calificar cliente"
       contextText={`Vas a calificar a ${clientName} por el servicio ${serviceTitle}.`}
+      job={{
+        serviceRequestId,
+        title: serviceTitle,
+        tradeName,
+        completedAt,
+        tone: 'professional',
+      }}
       visibilityNotice="La reseña será pública en el perfil del cliente."
       submitLabel="Publicar reseña"
       dismissible={false}

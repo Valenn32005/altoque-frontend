@@ -14,6 +14,7 @@ decisiones de UI.
 | Hook de reputación | `src/hooks/useClientCommunityReviews.ts` | Feed US 25 por `clientId` |
 | Input de estrellas | `src/components/ratings/StarRatingInput.tsx` | Radios nativos 1–5, accesible por teclado |
 | Modal | `src/components/ratings/RatingModal.tsx` | Estrellas + reseña ≤500 con contador, aviso de visibilidad |
+| Tarjeta del trabajo | `src/components/ratings/RatingJobCard.tsx` | Título, ID, oficio y fecha de finalización del trabajo que se califica |
 | Gate global | `src/components/ratings/PendingReviewGate.tsx` | Abre el modal de pendientes en cualquier pantalla del Cliente |
 | Prompt profesional | `src/components/ratings/ProfessionalReviewPrompt.tsx` | Abre la calificación del cliente justo después de validar el código |
 | Bloque de reputación | `src/components/ratings/ClientReputationBlock.tsx` | Promedio, distribución y comentarios de colegas (US 25) |
@@ -78,6 +79,17 @@ decisiones de UI.
 - **Errores**: `toRatingUiError` traduce 400/403/404/409/5xx a mensajes en
   es-AR; los 409 por duplicado ("Ya calificaste...", "Ya dejaste tu
   comentario...") se distinguen del 409 por servicio no cerrado.
+- **Referencia del trabajo**: ambos roles ven, debajo del texto "Vas a
+  calificar a…", una tarjeta con el título (obligatorio), el ID visible
+  (`#solicitud`), el oficio y la fecha de finalización en formato es-AR. Los
+  campos opcionales ausentes se omiten sin filas vacías ni `undefined`/`null`;
+  los títulos largos se truncan a dos líneas manteniendo el texto completo en
+  el DOM. El acento usa verde para Cliente y azul para Profesional.
+- **Origen de los datos**: `PendingReviewDTO` y el evento SSE `pending-review`
+  incluyen `tradeName` y la fecha de cierre; `ServiceCompletionResponseDTO`
+  devuelve `tradeName`/`completedAt` para la apertura inmediata del Profesional;
+  `ServiceRequestSummaryDTO` los expone en "Mis cotizaciones". El modal no
+  depende de la pantalla: cada apertura recibe su propio trabajo.
 - **Invisibilidad de la US 25**: el comentario de comunidad solo se publica
   por el endpoint `/community` y solo se consume desde
   `ClientReputationBlock` (vistas de profesional). Ninguna vista del cliente

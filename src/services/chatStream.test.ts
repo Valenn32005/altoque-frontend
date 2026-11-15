@@ -151,6 +151,16 @@ describe('chatStream (US 16)', () => {
     source.emit('notification', notification);
     source.emit('presence', { userId: 10, online: false });
     source.emit('notifications-read', { conversationId: 15 });
+    source.emit('pending-review', {
+      serviceRequestId: 21,
+      serviceTitle: 'Cerradura',
+      role: 'CLIENT',
+      targetName: 'Juan Pérez',
+    });
+    source.emit('rating-submitted', {
+      serviceRequestId: 21,
+      role: 'CLIENT',
+    });
 
     expect(events).toContainEqual({ type: 'chat-message', payload: message });
     expect(events).toContainEqual({ type: 'notification', payload: notification });
@@ -161,6 +171,19 @@ describe('chatStream (US 16)', () => {
     expect(events).toContainEqual({
       type: 'notifications-read',
       payload: { conversationId: 15 },
+    });
+    expect(events).toContainEqual({
+      type: 'pending-review',
+      payload: {
+        serviceRequestId: 21,
+        serviceTitle: 'Cerradura',
+        role: 'CLIENT',
+        targetName: 'Juan Pérez',
+      },
+    });
+    expect(events).toContainEqual({
+      type: 'rating-submitted',
+      payload: { serviceRequestId: 21, role: 'CLIENT' },
     });
   });
 

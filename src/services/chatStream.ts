@@ -235,6 +235,8 @@ function openSource(): void {
     'notification',
     'presence',
     'notifications-read',
+    'pending-review',
+    'rating-submitted',
   ]) {
     next.addEventListener(eventName, (event) => {
       const data = (event as MessageEvent).data;

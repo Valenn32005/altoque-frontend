@@ -36,7 +36,6 @@ import { ratingService } from '../services/ratingService';
 
 const mockedReviewStatus = vi.mocked(ratingService.getServiceReviewStatus);
 const mockedSubmitReview = vi.mocked(ratingService.submitServiceReview);
-const mockedGetPendingReviews = vi.mocked(ratingService.getPendingReviews);
 
 const mockedListMy = vi.mocked(solicitudService.listMy);
 const mockedCancel = vi.mocked(solicitudService.cancel);
@@ -302,8 +301,6 @@ describe('MisSolicitudesPage — calificación del profesional (US 6)', () => {
     mockedListMy.mockReset();
     mockedReviewStatus.mockReset();
     mockedSubmitReview.mockReset();
-    mockedGetPendingReviews.mockReset();
-    mockedGetPendingReviews.mockResolvedValue([]);
   });
 
   it('habilita el botón de calificar solo con el servicio cerrado', async () => {
@@ -399,64 +396,6 @@ describe('MisSolicitudesPage — calificación del profesional (US 6)', () => {
     expect(within(screen.getByTestId('rating-notice-1')).getByRole('status')).toHaveTextContent('Ya calificaste este servicio');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByTestId('rate-professional-1')).toHaveTextContent('Calificado');
-  });
-
-  it('abre el modal automáticamente cuando la calificación está pendiente', async () => {
-    mockedListMy.mockResolvedValueOnce([
-      solicitudOf({ id: 1, title: 'Cerradura', status: 'CLOSED' }),
-    ]);
-    mockedListMy.mockResolvedValue([
-      solicitudOf({ id: 1, title: 'Cerradura', status: 'CLOSED' }),
-    ]);
-    mockedGetPendingReviews.mockResolvedValue([
-      {
-        serviceRequestId: 1,
-        serviceTitle: 'Cerradura',
-        role: 'CLIENT',
-        targetName: 'Juan Pérez',
-        closedAt: '2026-01-10T10:00:00Z',
-      },
-    ]);
-    renderPage();
-    expect(await screen.findByText('Cerradura')).toBeInTheDocument();
-
-    const dialog = await screen.findByRole('dialog', { name: /calificar profesional/i });
-    expect(within(dialog).getByText(/Vas a calificar a Juan Pérez/)).toBeInTheDocument();
-    // Modal obligatorio: no tiene botón Cancelar.
-    expect(within(dialog).queryByRole('button', { name: /cancelar/i })).not.toBeInTheDocument();
-  });
-
-  it('abre un solo modal a la vez con varios servicios pendientes', async () => {
-    mockedListMy.mockResolvedValueOnce([
-      solicitudOf({ id: 2, title: 'Pintura', status: 'CLOSED' }),
-      solicitudOf({ id: 1, title: 'Cerradura', status: 'CLOSED' }),
-    ]);
-    mockedListMy.mockResolvedValue([
-      solicitudOf({ id: 2, title: 'Pintura', status: 'CLOSED' }),
-      solicitudOf({ id: 1, title: 'Cerradura', status: 'CLOSED' }),
-    ]);
-    mockedGetPendingReviews.mockResolvedValue([
-      {
-        serviceRequestId: 2,
-        serviceTitle: 'Pintura',
-        role: 'CLIENT',
-        targetName: 'Ana Gómez',
-        closedAt: '2026-01-11T10:00:00Z',
-      },
-      {
-        serviceRequestId: 1,
-        serviceTitle: 'Cerradura',
-        role: 'CLIENT',
-        targetName: 'Juan Pérez',
-        closedAt: '2026-01-10T10:00:00Z',
-      },
-    ]);
-    renderPage();
-    expect(await screen.findByText('Pintura')).toBeInTheDocument();
-
-    const dialog = await screen.findByRole('dialog', { name: /calificar profesional/i });
-    expect(within(dialog).getByText(/Vas a calificar a Juan Pérez/)).toBeInTheDocument();
-    expect(within(dialog).queryByText(/Ana Gómez/)).not.toBeInTheDocument();
   });
 
   it('muestra el error del backend dentro del modal', async () => {

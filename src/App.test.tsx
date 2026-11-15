@@ -31,6 +31,19 @@ vi.mock('./services/health', () => ({
   },
 }));
 
+vi.mock('./services/ratingService', () => ({
+  ratingService: {
+    getPendingReviews: vi.fn().mockResolvedValue([]),
+    getServiceReviewStatus: vi.fn(),
+    submitServiceReview: vi.fn(),
+    getClientReviewStatus: vi.fn(),
+    submitClientReview: vi.fn(),
+    getCommunityReviewStatus: vi.fn(),
+    submitCommunityReview: vi.fn(),
+    getClientCommunityReviews: vi.fn(),
+  },
+}));
+
 vi.mock('./services/favoritesService', () => ({
   favoritesService: {
     getFavorites: vi.fn().mockResolvedValue({

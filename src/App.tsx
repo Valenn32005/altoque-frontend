@@ -15,6 +15,7 @@ import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { AuthProvider } from './context/AuthContext';
 import { ProtectedRoute } from './components/routing/ProtectedRoute';
+import { PendingReviewGate } from './components/ratings/PendingReviewGate';
 import { useAuth } from './hooks/useAuth';
 import {
   ADMIN_SETTINGS_PATH,
@@ -460,32 +461,35 @@ function AppLayout() {
   const headerVariant =
     isProfileRoute && user?.role === 'CLIENT' ? 'client' : 'public';
 
-  if (isDashboard || isPortfolio || isAdmin) {
-    return <AppRoutes />;
-  }
-
-  if (isAuthenticatedProfileScreen) {
-    return (
+  const content =
+    isDashboard || isPortfolio || isAdmin ? (
+      <AppRoutes />
+    ) : isAuthenticatedProfileScreen ? (
       <DashboardLayout>
         <AppRoutes />
       </DashboardLayout>
+    ) : (
+      <div className="flex min-h-screen flex-col bg-white">
+        <Header variant={headerVariant} />
+        {isHome ? (
+          <main className="w-full flex-1 overflow-x-hidden">
+            <AppRoutes />
+          </main>
+        ) : (
+          <PageContainer as="main" padded className="flex-1 py-8">
+            <AppRoutes />
+          </PageContainer>
+        )}
+        <Footer />
+      </div>
     );
-  }
 
   return (
-    <div className="flex min-h-screen flex-col bg-white">
-      <Header variant={headerVariant} />
-      {isHome ? (
-        <main className="w-full flex-1 overflow-x-hidden">
-          <AppRoutes />
-        </main>
-      ) : (
-        <PageContainer as="main" padded className="flex-1 py-8">
-          <AppRoutes />
-        </PageContainer>
-      )}
-      <Footer />
-    </div>
+    <>
+      {content}
+      {/* Global: el Cliente puede calificar desde cualquier pantalla (US 6). */}
+      <PendingReviewGate />
+    </>
   );
 }
 

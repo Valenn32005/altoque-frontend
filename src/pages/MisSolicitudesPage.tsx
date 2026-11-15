@@ -3,7 +3,7 @@
  * estado, edición (bloqueada fuera de estados activos) y baja con motivo
  * predefinido.
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { Button } from '../components/ui/Button';
@@ -14,9 +14,11 @@ import { RatingModal } from '../components/ratings/RatingModal';
 import { useMisSolicitudes } from '../hooks/useMisSolicitudes';
 import { useCancelSolicitud } from '../hooks/useCancelSolicitud';
 import { useSubmitRating } from '../hooks/useSubmitRating';
-import { usePendingReviews } from '../hooks/usePendingReviews';
 import { ratingService } from '../services/ratingService';
-import { emitRealtimeToast } from '../services/realtimeEvents';
+import {
+  emitRatingSubmitted,
+  emitRealtimeToast,
+} from '../services/realtimeEvents';
 import { clientQuotationListPath } from '../constants/routes';
 import {
   isEditableStatus,
@@ -47,7 +49,6 @@ function formatDate(isoDate: string): string {
 
 export function MisSolicitudesPage() {
   const { status, requests, error, reload } = useMisSolicitudes();
-  const { pending: pendingReviews, status: pendingStatus } = usePendingReviews();
   const {
     cancel,
     status: cancelStatus,
@@ -127,6 +128,8 @@ export function MisSolicitudesPage() {
         setRatedRequestIds((current) => new Set(current).add(request.id));
         setRatingModalData(null);
         resetRatingSubmit();
+        // Sincroniza el gate global aunque el SSE esté caído.
+        emitRatingSubmitted({ serviceRequestId: request.id, role: 'CLIENT' });
         emitRealtimeToast({
           title: 'Calificación publicada',
           message: `Gracias por calificar a ${ratingModalData.professionalName}.`,
@@ -138,33 +141,6 @@ export function MisSolicitudesPage() {
     },
     [ratingModalData, reload, resetRatingSubmit, submitRating],
   );
-
-  // Apertura automática del modal de calificación cuando el servicio quedó
-  // cerrado y la calificación está pendiente (US 6): un modal por vez, en orden
-  // cronológico.
-  useEffect(() => {
-    if (pendingStatus !== 'success' || ratingModalData !== null) {
-      return;
-    }
-    const openable = pendingReviews
-      .filter((entry) => entry.role === 'CLIENT')
-      .filter((entry) => !ratedRequestIds.has(entry.serviceRequestId))
-      .sort((a, b) => {
-        const aTime = a.closedAt ? new Date(a.closedAt).getTime() : 0;
-        const bTime = b.closedAt ? new Date(b.closedAt).getTime() : 0;
-        return aTime - bTime || a.serviceRequestId - b.serviceRequestId;
-      })[0];
-    if (openable === undefined) {
-      return;
-    }
-    const request =
-      requests.find((item) => item.id === openable.serviceRequestId) ??
-      pendingRequestFallback(openable.serviceRequestId, openable.serviceTitle);
-    setRatingModalData({
-      request,
-      professionalName: openable.targetName,
-    });
-  }, [pendingStatus, pendingReviews, ratedRequestIds, requests, ratingModalData]);
 
   const openCancelDialog = (request: ServiceRequest) => {
     setTargetToCancel(request);
@@ -418,23 +394,3 @@ function cancelReasonLabel(reason: ServiceRequestCancelReason): string {
   return CANCEL_REASON_OPTIONS.find((option) => option.value === reason)?.label ?? reason;
 }
 
-/** Solicitud mínima para abrir el modal cuando la lista aún no la refleja. */
-function pendingRequestFallback(
-  id: number,
-  title: string,
-): ServiceRequest {
-  return {
-    id,
-    title,
-    description: '',
-    tradeCode: null,
-    tradeName: null,
-    serviceLocation: '',
-    availability: 'Matutino',
-    status: 'CLOSED',
-    photos: [],
-    createdAt: new Date().toISOString(),
-    cancelReason: null,
-    cancelledAt: null,
-  };
-}

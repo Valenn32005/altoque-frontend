@@ -42,7 +42,7 @@ export function StarRatingInput({
       data-testid={`star-rating-${name}`}
     >
       <legend className="text-sm font-medium text-brand-ink">
-        Estrellas (opcional)
+        Estrellas
       </legend>
       <div className="mt-2 flex items-center gap-1">
         {[1, 2, 3, 4, 5].map((starIndex) => {

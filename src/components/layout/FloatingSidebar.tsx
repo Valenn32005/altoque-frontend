@@ -23,6 +23,7 @@ import {
 import {
   CHAT_PATH,
   CLIENT_PAYMENTS_PATH,
+  CLIENT_WORK_HISTORY_PATH,
   DASHBOARD_PATH,
   FAVORITES_PATH,
   NOTIFICATIONS_PATH,
@@ -244,6 +245,13 @@ export function FloatingSidebar({
           label: 'Mis pagos',
           icon: Receipt,
           isActive: path.startsWith(CLIENT_PAYMENTS_PATH),
+        },
+        {
+          key: 'client-work-history',
+          to: CLIENT_WORK_HISTORY_PATH,
+          label: 'Historial de trabajos',
+          icon: Clock,
+          isActive: path.startsWith(CLIENT_WORK_HISTORY_PATH),
         },
       ];
 

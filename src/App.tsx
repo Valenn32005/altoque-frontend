@@ -22,6 +22,7 @@ import {
   ADMIN_BUGS_PATH,
   CHAT_PATH,
   CLIENT_PAYMENTS_PATH,
+  CLIENT_WORK_HISTORY_PATH,
   NOTIFICATIONS_PATH,
   DASHBOARD_PATH,
   DISPONIBILIDAD_PATH,
@@ -125,6 +126,9 @@ const ProfessionalSettlementsPage = lazy(() =>
 );
 const ProfessionalWorkHistoryPage = lazy(() =>
   import('./pages/ProfessionalWorkHistoryPage').then((module) => ({ default: module.ProfessionalWorkHistoryPage })),
+);
+const ClientWorkHistoryPage = lazy(() =>
+  import('./pages/ClientWorkHistoryPage').then((module) => ({ default: module.ClientWorkHistoryPage })),
 );
 const WorkSettlementDetailPage = lazy(() =>
   import('./pages/WorkSettlementDetailPage').then((module) => ({ default: module.WorkSettlementDetailPage })),
@@ -388,6 +392,14 @@ export function AppRoutes() {
           }
         />
         <Route
+          path={CLIENT_WORK_HISTORY_PATH}
+          element={
+            <ProtectedRoute allowedRoles={['CLIENT']}>
+              <ClientWorkHistoryPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/mi-perfil/editar"
           element={
             <ProtectedRoute>
@@ -496,7 +508,9 @@ function AppLayout() {
     location.pathname.startsWith(CLIENT_PAYMENTS_PATH) ||
     location.pathname.startsWith(PROFESSIONAL_SETTLEMENTS_PATH) ||
     // US 22: historial de trabajos y liquidaciones por servicio del profesional.
-    location.pathname.startsWith(PROFESSIONAL_WORK_HISTORY_PATH);
+    location.pathname.startsWith(PROFESSIONAL_WORK_HISTORY_PATH) ||
+    // US 22 (enmienda 2026-11-15): historial de trabajos terminados del cliente.
+    location.pathname.startsWith(CLIENT_WORK_HISTORY_PATH);
   const isPortfolio = location.pathname === '/mi-portfolio';
   const isAuthenticatedProfileScreen =
     Boolean(user) &&

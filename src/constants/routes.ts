@@ -61,6 +61,9 @@ export const PROFESSIONAL_SETTLEMENTS_PATH = '/mis-liquidaciones';
 /** US 22: historial de trabajos del profesional (En curso / Completados). */
 export const PROFESSIONAL_WORK_HISTORY_PATH = '/mis-trabajos';
 
+/** US 22 (enmienda 2026-11-15): historial de trabajos terminados del cliente. */
+export const CLIENT_WORK_HISTORY_PATH = '/mi-historial';
+
 /** US 22: detalle de liquidación financiera de un servicio específico. */
 export const professionalWorkSettlementPath = (serviceRequestId: number): string =>
   `${PROFESSIONAL_WORK_HISTORY_PATH}/${serviceRequestId}/liquidacion`;

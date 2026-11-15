@@ -22,9 +22,18 @@ describe('StarRatingInput (US 6/7/25)', () => {
       <StarRatingInput name="rating-test" value={null} onChange={vi.fn()} />,
     );
 
-    expect(screen.getByRole('group', { name: /calificación por estrellas/i })).toBeInTheDocument();
+    const group = screen.getByRole('group', {
+      name: /calificación.*obligatorio/i,
+    });
+    expect(group).toBeInTheDocument();
+    expect(group).toHaveTextContent('Calificación');
+    expect(group).toHaveTextContent('*');
+    expect(group).not.toHaveTextContent(/opcional/i);
+
     for (const stars of [1, 2, 3, 4, 5]) {
-      expect(screen.getByRole('radio', { name: radioName(stars) })).toBeInTheDocument();
+      const radio = screen.getByRole('radio', { name: radioName(stars) });
+      expect(radio).toBeInTheDocument();
+      expect(radio).toHaveAttribute('aria-required', 'true');
     }
   });
 

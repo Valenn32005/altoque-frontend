@@ -24,6 +24,18 @@ describe('RatingModal (US 6/7/25)', () => {
     );
   });
 
+  it('marca las estrellas como obligatorias y deja la reseña como opcional', () => {
+    render(<RatingModal {...baseProps} />);
+
+    const ratingGroup = screen.getByRole('group', {
+      name: /calificación.*obligatorio/i,
+    });
+    expect(ratingGroup).toHaveTextContent('Calificación');
+    expect(ratingGroup).toHaveTextContent('*');
+    expect(ratingGroup).not.toHaveTextContent(/opcional/i);
+    expect(screen.getByLabelText(/Reseña \(opcional\)/)).toBeInTheDocument();
+  });
+
   it('tiene el overlay difuminado y centrado', () => {
     render(<RatingModal {...baseProps} />);
 

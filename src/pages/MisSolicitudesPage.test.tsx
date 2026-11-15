@@ -361,6 +361,11 @@ describe('MisSolicitudesPage — calificación del profesional (US 6)', () => {
 
     const dialog = await screen.findByRole('dialog', { name: /calificar profesional/i });
     expect(within(dialog).getByText(/Vas a calificar a Juan Pérez/)).toBeInTheDocument();
+    // Cliente: estrellas obligatorias, comentario opcional.
+    expect(
+      within(dialog).getByRole('group', { name: /calificación.*obligatorio/i }),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByLabelText(/Reseña \(opcional\)/)).toBeInTheDocument();
 
     await user.click(within(dialog).getByRole('radio', { name: /5 estrellas/ }));
     await user.type(within(dialog).getByLabelText(/Reseña \(opcional\)/), 'Excelente trabajo.');

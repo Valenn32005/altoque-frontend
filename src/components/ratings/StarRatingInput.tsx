@@ -38,11 +38,14 @@ export function StarRatingInput({
   return (
     <fieldset
       className="mt-1"
-      aria-label="Calificación por estrellas"
       data-testid={`star-rating-${name}`}
     >
       <legend className="text-sm font-medium text-brand-ink">
-        Estrellas
+        Calificación
+        <span className="ml-0.5 text-brand-red" aria-hidden="true">
+          *
+        </span>
+        <span className="sr-only"> (obligatorio)</span>
       </legend>
       <div className="mt-2 flex items-center gap-1">
         {[1, 2, 3, 4, 5].map((starIndex) => {
@@ -63,6 +66,7 @@ export function StarRatingInput({
                 disabled={disabled}
                 onChange={handleChange}
                 aria-label={STAR_LABELS[starIndex]}
+                aria-required="true"
                 className="peer sr-only"
               />
               <svg

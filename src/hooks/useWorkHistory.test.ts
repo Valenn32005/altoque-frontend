@@ -2,7 +2,11 @@ import { renderHook, act, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useWorkHistory } from './useWorkHistory';
 import { workHistoryService } from '../services/workHistoryService';
-import { WorkHistoryApiError, type PagedProfessionalWorkHistoryDTO } from '../types/workHistory';
+import {
+  WorkHistoryApiError,
+  type DatePeriodFilter,
+  type PagedProfessionalWorkHistoryDTO,
+} from '../types/workHistory';
 
 vi.mock('../services/workHistoryService', () => ({
   workHistoryService: {
@@ -12,24 +16,6 @@ vi.mock('../services/workHistoryService', () => ({
 }));
 
 const mockedGetWorkHistory = vi.mocked(workHistoryService.getWorkHistory);
-
-const hiredPage: PagedProfessionalWorkHistoryDTO = {
-  content: [
-    {
-      serviceRequestId: 2072,
-      title: 'Instalación de grifería',
-      description: 'Colocación de grifería monocomando en cocina.',
-      clientName: 'Martín Ríos',
-      status: 'HIRED',
-      workDate: '2026-11-13',
-      hasFinancialSummary: true,
-    },
-  ],
-  page: 0,
-  size: 20,
-  totalElements: 1,
-  totalPages: 1,
-};
 
 const completedPage: PagedProfessionalWorkHistoryDTO = {
   content: [
@@ -61,35 +47,52 @@ const completedPage: PagedProfessionalWorkHistoryDTO = {
 describe('useWorkHistory', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockedGetWorkHistory.mockResolvedValue(completedPage);
   });
 
-  it('inicia en estado de carga y carga trabajos en curso por defecto', async () => {
-    mockedGetWorkHistory.mockImplementation(async (params) => {
-      if (params?.status === 'HIRED') return hiredPage;
-      if (params?.status === 'COMPLETED') return completedPage;
-      return hiredPage;
-    });
-
+  it('carga únicamente los trabajos completados con una única consulta', async () => {
     const { result } = renderHook(() => useWorkHistory());
 
     expect(result.current.status).toBe('loading');
-    expect(result.current.activeTab).toBe('HIRED');
 
     await waitFor(() => {
       expect(result.current.status).toBe('success');
     });
 
-    expect(result.current.items).toEqual(hiredPage.content);
-    expect(result.current.counts).toEqual({ hired: 1, completed: 2 });
+    expect(result.current.items).toEqual(completedPage.content);
+    expect(result.current.counts).toEqual({ completed: 2 });
+    expect(result.current.totalElements).toBe(2);
+
+    // Sin pestañas: una sola consulta por carga, siempre COMPLETED.
+    expect(mockedGetWorkHistory).toHaveBeenCalledTimes(1);
+    expect(mockedGetWorkHistory).toHaveBeenCalledWith(
+      expect.objectContaining({ status: 'COMPLETED', page: 0 }),
+    );
+    expect('activeTab' in result.current).toBe(false);
   });
 
-  it('permite conmutar a la pestaña de completados', async () => {
-    mockedGetWorkHistory.mockImplementation(async (params) => {
-      if (params?.status === 'HIRED') return hiredPage;
-      if (params?.status === 'COMPLETED') return completedPage;
-      return completedPage;
-    });
+  it('aplica el filtro por período inicial cuando se proporciona', async () => {
+    const initialPeriod: DatePeriodFilter = {
+      type: 'custom_range',
+      from: '2026-10-01',
+      to: '2026-10-31',
+      label: '1 oct – 31 oct 2026',
+    };
 
+    renderHook(() => useWorkHistory(initialPeriod));
+
+    await waitFor(() => {
+      expect(mockedGetWorkHistory).toHaveBeenCalledWith(
+        expect.objectContaining({
+          status: 'COMPLETED',
+          from: '2026-10-01',
+          to: '2026-10-31',
+        }),
+      );
+    });
+  });
+
+  it('reinicia la paginación y vuelve a consultar al cambiar el período', async () => {
     const { result } = renderHook(() => useWorkHistory());
 
     await waitFor(() => {
@@ -97,13 +100,38 @@ describe('useWorkHistory', () => {
     });
 
     act(() => {
-      result.current.setActiveTab('COMPLETED');
+      result.current.setPage(2);
     });
 
     await waitFor(() => {
-      expect(result.current.activeTab).toBe('COMPLETED');
-      expect(result.current.items).toEqual(completedPage.content);
+      expect(mockedGetWorkHistory).toHaveBeenCalledWith(
+        expect.objectContaining({ status: 'COMPLETED', page: 2 }),
+      );
     });
+
+    const customPeriod: DatePeriodFilter = {
+      type: 'custom_range',
+      from: '2026-10-01',
+      to: '2026-10-31',
+      label: '1 oct – 31 oct 2026',
+    };
+
+    act(() => {
+      result.current.setPeriodFilter(customPeriod);
+    });
+
+    await waitFor(() => {
+      expect(result.current.periodFilter).toEqual(customPeriod);
+    });
+
+    expect(mockedGetWorkHistory).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        status: 'COMPLETED',
+        page: 0,
+        from: '2026-10-01',
+        to: '2026-10-31',
+      }),
+    );
   });
 
   it('gestiona errores de red y permite reintentar', async () => {
@@ -119,12 +147,6 @@ describe('useWorkHistory', () => {
 
     expect(result.current.error).toBe('Error de red');
 
-    // Ahora simular que el reintento es exitoso
-    mockedGetWorkHistory.mockImplementation(async (params) => {
-      if (params?.status === 'HIRED') return hiredPage;
-      return completedPage;
-    });
-
     act(() => {
       result.current.reload();
     });
@@ -133,6 +155,6 @@ describe('useWorkHistory', () => {
       expect(result.current.status).toBe('success');
     });
 
-    expect(result.current.items).toEqual(hiredPage.content);
+    expect(result.current.items).toEqual(completedPage.content);
   });
 });

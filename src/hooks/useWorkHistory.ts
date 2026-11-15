@@ -3,7 +3,6 @@ import { workHistoryService } from '../services/workHistoryService';
 import type {
   DatePeriodFilter,
   ProfessionalWorkHistoryItemDTO,
-  WorkHistoryStatusFilter,
 } from '../types/workHistory';
 import { getCurrentMonthPeriod } from '../utils/workHistoryDate';
 
@@ -12,12 +11,9 @@ export interface UseWorkHistoryResult {
   readonly items: readonly ProfessionalWorkHistoryItemDTO[];
   readonly totalElements: number;
   readonly totalPages: number;
-  readonly activeTab: WorkHistoryStatusFilter;
-  readonly setActiveTab: (tab: WorkHistoryStatusFilter) => void;
   readonly periodFilter: DatePeriodFilter;
   readonly setPeriodFilter: (filter: DatePeriodFilter) => void;
   readonly counts: {
-    readonly hired: number;
     readonly completed: number;
   };
   readonly error: string | null;
@@ -26,11 +22,7 @@ export interface UseWorkHistoryResult {
   readonly setPage: (page: number) => void;
 }
 
-export function useWorkHistory(
-  initialTab: WorkHistoryStatusFilter = 'HIRED',
-  initialPeriod?: DatePeriodFilter,
-): UseWorkHistoryResult {
-  const [activeTab, setActiveTabState] = useState<WorkHistoryStatusFilter>(initialTab);
+export function useWorkHistory(initialPeriod?: DatePeriodFilter): UseWorkHistoryResult {
   const [periodFilter, setPeriodFilterState] = useState<DatePeriodFilter>(
     () => initialPeriod ?? getCurrentMonthPeriod(),
   );
@@ -40,18 +32,13 @@ export function useWorkHistory(
   const [items, setItems] = useState<readonly ProfessionalWorkHistoryItemDTO[]>([]);
   const [totalElements, setTotalElements] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
-  const [counts, setCounts] = useState<{ hired: number; completed: number }>({ hired: 0, completed: 0 });
+  const [counts, setCounts] = useState<{ completed: number }>({ completed: 0 });
   const [error, setError] = useState<string | null>(null);
 
   const [reloadTrigger, setReloadTrigger] = useState(0);
 
   const reload = useCallback(() => {
     setReloadTrigger((prev) => prev + 1);
-  }, []);
-
-  const setActiveTab = useCallback((tab: WorkHistoryStatusFilter) => {
-    setActiveTabState(tab);
-    setPage(0);
   }, []);
 
   const setPeriodFilter = useCallback((newFilter: DatePeriodFilter) => {
@@ -67,42 +54,22 @@ export function useWorkHistory(
       setError(null);
 
       try {
-        const otherTab: WorkHistoryStatusFilter = activeTab === 'HIRED' ? 'COMPLETED' : 'HIRED';
-
-        const [activeResponse, otherResponse] = await Promise.all([
-          workHistoryService.getWorkHistory({
-            page,
-            size: 20,
-            status: activeTab,
-            from: periodFilter.from,
-            to: periodFilter.to,
-          }),
-          workHistoryService.getWorkHistory({
-            page: 0,
-            size: 1,
-            status: otherTab,
-            from: periodFilter.from,
-            to: periodFilter.to,
-          }),
-        ]);
+        // Enmienda 2026-11-15: el historial del profesional lista únicamente
+        // trabajos completados (el backend rechaza otros estados con 400).
+        const response = await workHistoryService.getWorkHistory({
+          page,
+          size: 20,
+          status: 'COMPLETED',
+          from: periodFilter.from,
+          to: periodFilter.to,
+        });
 
         if (isCancelled) return;
 
-        setItems(activeResponse.content);
-        setTotalElements(activeResponse.totalElements);
-        setTotalPages(activeResponse.totalPages);
-
-        if (activeTab === 'HIRED') {
-          setCounts({
-            hired: activeResponse.totalElements,
-            completed: otherResponse.totalElements,
-          });
-        } else {
-          setCounts({
-            hired: otherResponse.totalElements,
-            completed: activeResponse.totalElements,
-          });
-        }
+        setItems(response.content);
+        setTotalElements(response.totalElements);
+        setTotalPages(response.totalPages);
+        setCounts({ completed: response.totalElements });
 
         setStatus('success');
       } catch (err: unknown) {
@@ -118,15 +85,13 @@ export function useWorkHistory(
     return () => {
       isCancelled = true;
     };
-  }, [activeTab, periodFilter, page, reloadTrigger]);
+  }, [periodFilter, page, reloadTrigger]);
 
   return {
     status,
     items,
     totalElements,
     totalPages,
-    activeTab,
-    setActiveTab,
     periodFilter,
     setPeriodFilter,
     counts,

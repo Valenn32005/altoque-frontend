@@ -27,33 +27,6 @@ vi.mock('../hooks/useAuth', () => ({
 
 const mockedGetWorkHistory = vi.mocked(workHistoryService.getWorkHistory);
 
-const hiredPage: PagedProfessionalWorkHistoryDTO = {
-  content: [
-    {
-      serviceRequestId: 2072,
-      title: 'Instalación de grifería',
-      description: 'Colocación de grifería monocomando en cocina.',
-      clientName: 'Martín Ríos',
-      status: 'HIRED',
-      workDate: '2026-11-13',
-      hasFinancialSummary: true,
-    },
-    {
-      serviceRequestId: 2080,
-      title: 'Revisión de calefón',
-      description: 'Diagnóstico de encendido y control de seguridad.',
-      clientName: 'Lucía Torres',
-      status: 'HIRED',
-      workDate: '2026-11-14',
-      hasFinancialSummary: true,
-    },
-  ],
-  page: 0,
-  size: 20,
-  totalElements: 2,
-  totalPages: 1,
-};
-
 const completedPage: PagedProfessionalWorkHistoryDTO = {
   content: [
     {
@@ -93,14 +66,10 @@ const completedPage: PagedProfessionalWorkHistoryDTO = {
 describe('ProfessionalWorkHistoryPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockedGetWorkHistory.mockImplementation(async (params) => {
-      if (params?.status === 'HIRED') return hiredPage;
-      if (params?.status === 'COMPLETED') return completedPage;
-      return hiredPage;
-    });
+    mockedGetWorkHistory.mockResolvedValue(completedPage);
   });
 
-  it('renderiza el título, subtítulo y pestañas con contadores', async () => {
+  it('muestra un único listado con los trabajos completados y su contador', async () => {
     render(
       <MemoryRouter>
         <ProfessionalWorkHistoryPage />
@@ -113,37 +82,21 @@ describe('ProfessionalWorkHistoryPage', () => {
     ).toBeInTheDocument();
 
     await waitFor(() => {
-      expect(screen.getByRole('tab', { name: /En curso \(2\)/i })).toBeInTheDocument();
-      expect(screen.getByRole('tab', { name: /Completados \(3\)/i })).toBeInTheDocument();
-    });
-
-    expect(screen.getByText('Instalación de grifería')).toBeInTheDocument();
-    expect(screen.getByText('Revisión de calefón')).toBeInTheDocument();
-  });
-
-  it('permite alternar entre pestañas y actualiza los ítems visibles', async () => {
-    const user = userEvent.setup();
-
-    render(
-      <MemoryRouter>
-        <ProfessionalWorkHistoryPage />
-      </MemoryRouter>,
-    );
-
-    await waitFor(() => {
-      expect(screen.getByText('Instalación de grifería')).toBeInTheDocument();
-    });
-
-    const completedTab = screen.getByRole('tab', { name: /Completados \(3\)/i });
-    await user.click(completedTab);
-
-    await waitFor(() => {
       expect(screen.getByText('Cambio de válvula de agua')).toBeInTheDocument();
-      expect(screen.getByText('Destapación de pileta')).toBeInTheDocument();
-      expect(screen.getByText('Reparación de termotanque')).toBeInTheDocument();
     });
 
+    expect(screen.getByText('3 trabajos completados')).toBeInTheDocument();
+    expect(screen.getByText('Destapación de pileta')).toBeInTheDocument();
+    expect(screen.getByText('Reparación de termotanque')).toBeInTheDocument();
+
+    // Sin pestañas de estado (enmienda 2026-11-15): lista única.
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+    // Ningún trabajo En curso aparece en el listado.
     expect(screen.queryByText('Instalación de grifería')).not.toBeInTheDocument();
+
+    expect(mockedGetWorkHistory).toHaveBeenCalledWith(
+      expect.objectContaining({ status: 'COMPLETED', page: 0 }),
+    );
   });
 
   it('abre el modal de filtrado al hacer clic en "Cambiar período"', async () => {
@@ -156,7 +109,7 @@ describe('ProfessionalWorkHistoryPage', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText('Instalación de grifería')).toBeInTheDocument();
+      expect(screen.getByText('Cambio de válvula de agua')).toBeInTheDocument();
     });
 
     const changePeriodButton = screen.getByRole('button', { name: /Cambiar período/i });
@@ -209,13 +162,13 @@ describe('ProfessionalWorkHistoryPage', () => {
       expect(screen.getByText('No pudimos cargar tu historial')).toBeInTheDocument();
     });
 
-    mockedGetWorkHistory.mockResolvedValue(hiredPage);
+    mockedGetWorkHistory.mockResolvedValue(completedPage);
 
     const retryButton = screen.getByRole('button', { name: /Reintentar/i });
     await user.click(retryButton);
 
     await waitFor(() => {
-      expect(screen.getByText('Instalación de grifería')).toBeInTheDocument();
+      expect(screen.getByText('Cambio de válvula de agua')).toBeInTheDocument();
     });
   });
 });

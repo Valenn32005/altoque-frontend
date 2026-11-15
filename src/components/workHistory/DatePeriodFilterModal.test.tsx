@@ -17,10 +17,9 @@ describe('DatePeriodFilterModal', () => {
       <DatePeriodFilterModal
         isOpen={false}
         currentFilter={initialFilter}
-        activeStatusTab="HIRED"
         onApply={vi.fn()}
         onClose={vi.fn()}
-      />,
+      />
     );
 
     expect(container.firstChild).toBeNull();
@@ -34,20 +33,23 @@ describe('DatePeriodFilterModal', () => {
       <DatePeriodFilterModal
         isOpen={true}
         currentFilter={initialFilter}
-        activeStatusTab="COMPLETED"
         onApply={handleApply}
         onClose={handleClose}
-      />,
+      />
     );
 
-    expect(screen.getByText('¿Qué período querés consultar?')).toBeInTheDocument();
+    expect(
+      screen.getByText('¿Qué período querés consultar?')
+    ).toBeInTheDocument();
     expect(screen.getByText(/Completados/)).toBeInTheDocument();
 
-    const applyButton = screen.getByRole('button', { name: /Aplicar período/i });
+    const applyButton = screen.getByRole('button', {
+      name: /Aplicar período/i,
+    });
     fireEvent.click(applyButton);
 
     expect(handleApply).toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'current_month' }),
+      expect.objectContaining({ type: 'current_month' })
     );
   });
 
@@ -59,10 +61,9 @@ describe('DatePeriodFilterModal', () => {
       <DatePeriodFilterModal
         isOpen={true}
         currentFilter={initialFilter}
-        activeStatusTab="HIRED"
         onApply={handleApply}
         onClose={vi.fn()}
-      />,
+      />
     );
 
     const customRadio = screen.getByLabelText(/Rango personalizado/i);
@@ -77,7 +78,9 @@ describe('DatePeriodFilterModal', () => {
     await user.clear(toInput);
     await user.type(toInput, '2026-11-01');
 
-    const applyButton = screen.getByRole('button', { name: /Aplicar período/i });
+    const applyButton = screen.getByRole('button', {
+      name: /Aplicar período/i,
+    });
     await user.click(applyButton);
 
     expect(screen.getByText(/no puede ser posterior/i)).toBeInTheDocument();
@@ -96,7 +99,7 @@ describe('DatePeriodFilterModal', () => {
         type: 'custom_range',
         from: '2026-10-01',
         to: '2026-10-31',
-      }),
+      })
     );
   });
 });

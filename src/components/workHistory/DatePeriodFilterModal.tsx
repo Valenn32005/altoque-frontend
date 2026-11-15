@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import type { DatePeriodFilter, WorkHistoryStatusFilter } from '../../types/workHistory';
+import type { DatePeriodFilter } from '../../types/workHistory';
 import {
   formatCustomPeriodLabel,
   getCurrentMonthPeriod,
@@ -10,7 +10,6 @@ import {
 export interface DatePeriodFilterModalProps {
   readonly isOpen: boolean;
   readonly currentFilter: DatePeriodFilter;
-  readonly activeStatusTab: WorkHistoryStatusFilter;
   readonly onApply: (newFilter: DatePeriodFilter) => void;
   readonly onClose: () => void;
 }
@@ -18,13 +17,12 @@ export interface DatePeriodFilterModalProps {
 export function DatePeriodFilterModal({
   isOpen,
   currentFilter,
-  activeStatusTab,
   onApply,
   onClose,
 }: DatePeriodFilterModalProps) {
-  const [selectedType, setSelectedType] = useState<'current_month' | 'custom_range'>(
-    currentFilter.type,
-  );
+  const [selectedType, setSelectedType] = useState<
+    'current_month' | 'custom_range'
+  >(currentFilter.type);
   const [fromDate, setFromDate] = useState(currentFilter.from ?? '');
   const [toDate, setToDate] = useState(currentFilter.to ?? '');
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -41,7 +39,7 @@ export function DatePeriodFilterModal({
   if (!isOpen) return null;
 
   const monthLabel = getMonthAndYearLabel();
-  const statusLabel = activeStatusTab === 'HIRED' ? 'En curso' : 'Completados';
+  const statusLabel = 'Completados';
 
   const handleApply = () => {
     if (selectedType === 'current_month') {
@@ -72,20 +70,26 @@ export function DatePeriodFilterModal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
     >
       <div className="relative w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl sm:p-8">
-        <h2 id="period-modal-title" className="font-heading text-2xl font-bold text-brand-ink">
+        <h2
+          id="period-modal-title"
+          className="font-heading text-2xl font-bold text-brand-ink"
+        >
           ¿Qué período querés consultar?
         </h2>
         <p className="mt-1 text-sm text-brand-muted">
-          El filtro se aplica al estado seleccionado: <span className="font-semibold text-brand-ink">{statusLabel}</span>.
+          El filtro se aplica al estado seleccionado:{' '}
+          <span className="font-semibold text-brand-ink">{statusLabel}</span>.
         </p>
 
         <div className="mt-6 space-y-4">
           {/* Opción 1: Este mes */}
-          <label className={`flex cursor-pointer items-center justify-between rounded-xl border p-4 transition ${
-            selectedType === 'current_month'
-              ? 'border-brand-blue bg-blue-50/30'
-              : 'border-brand-line hover:border-slate-300'
-          }`}>
+          <label
+            className={`flex cursor-pointer items-center justify-between rounded-xl border p-4 transition ${
+              selectedType === 'current_month'
+                ? 'border-brand-blue bg-blue-50/30'
+                : 'border-brand-line hover:border-slate-300'
+            }`}
+          >
             <span className="text-sm font-semibold text-brand-ink">
               Este mes · {monthLabel}
             </span>
@@ -103,11 +107,13 @@ export function DatePeriodFilterModal({
           </label>
 
           {/* Opción 2: Rango personalizado */}
-          <div className={`rounded-xl border p-4 transition ${
-            selectedType === 'custom_range'
-              ? 'border-brand-blue bg-blue-50/30'
-              : 'border-brand-line'
-          }`}>
+          <div
+            className={`rounded-xl border p-4 transition ${
+              selectedType === 'custom_range'
+                ? 'border-brand-blue bg-blue-50/30'
+                : 'border-brand-line'
+            }`}
+          >
             <label className="flex cursor-pointer items-center justify-between">
               <span className="text-sm font-semibold text-brand-ink">
                 Rango personalizado
@@ -126,7 +132,10 @@ export function DatePeriodFilterModal({
               <div className="mt-4 space-y-3 pt-2">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="modal-from-date" className="block text-xs font-semibold text-brand-muted">
+                    <label
+                      htmlFor="modal-from-date"
+                      className="block text-xs font-semibold text-brand-muted"
+                    >
                       Desde
                     </label>
                     <input
@@ -141,7 +150,10 @@ export function DatePeriodFilterModal({
                     />
                   </div>
                   <div>
-                    <label htmlFor="modal-to-date" className="block text-xs font-semibold text-brand-muted">
+                    <label
+                      htmlFor="modal-to-date"
+                      className="block text-xs font-semibold text-brand-muted"
+                    >
                       Hasta
                     </label>
                     <input
@@ -158,9 +170,13 @@ export function DatePeriodFilterModal({
                 </div>
 
                 {validationError ? (
-                  <p className="text-xs font-semibold text-red-600">{validationError}</p>
+                  <p className="text-xs font-semibold text-red-600">
+                    {validationError}
+                  </p>
                 ) : (
-                  <p className="text-xs text-brand-muted">Incluye trabajos dentro de ambas fechas.</p>
+                  <p className="text-xs text-brand-muted">
+                    Incluye trabajos dentro de ambas fechas.
+                  </p>
                 )}
               </div>
             )}

@@ -17,16 +17,24 @@ describe('workHistoryMockService', () => {
     expect(result.totalElements).toBe(MOCK_WORK_HISTORY_ITEMS.length);
   });
 
-  it('filtra por estado HIRED (en curso)', async () => {
-    const result = await workHistoryMockService.getWorkHistory({ status: 'HIRED' });
-    expect(result.content).toHaveLength(2);
-    expect(result.content.every((item) => item.status === 'HIRED')).toBe(true);
+  it('contiene únicamente trabajos completados (enmienda 2026-11-15)', () => {
+    expect(MOCK_WORK_HISTORY_ITEMS.length).toBeGreaterThan(0);
+    expect(MOCK_WORK_HISTORY_ITEMS.every((item) => item.status === 'COMPLETED')).toBe(true);
   });
 
   it('filtra por estado COMPLETED (completados)', async () => {
     const result = await workHistoryMockService.getWorkHistory({ status: 'COMPLETED' });
-    expect(result.content).toHaveLength(3);
+    expect(result.content).toHaveLength(MOCK_WORK_HISTORY_ITEMS.length);
     expect(result.content.every((item) => item.status === 'COMPLETED')).toBe(true);
+  });
+
+  it('pagina los resultados con page y size', async () => {
+    const result = await workHistoryMockService.getWorkHistory({ page: 1, size: 2 });
+    expect(result.page).toBe(1);
+    expect(result.size).toBe(2);
+    expect(result.content).toHaveLength(2);
+    expect(result.totalElements).toBe(MOCK_WORK_HISTORY_ITEMS.length);
+    expect(result.totalPages).toBe(3);
   });
 
   it('filtra por rango de fechas (from y to)', async () => {
@@ -51,6 +59,12 @@ describe('workHistoryMockService', () => {
   it('obtiene el detalle financiero para un servicio existente', async () => {
     const summary = await workHistoryMockService.getFinancialSummary(2045);
     expect(summary).toEqual(MOCK_FINANCIAL_SUMMARIES[2045]);
+  });
+
+  it('devuelve detalle financiero completado para los trabajos convertidos', async () => {
+    const summary = await workHistoryMockService.getFinancialSummary(2072);
+    expect(summary.status).toBe('COMPLETED');
+    expect(summary.totalCharged).not.toBeNull();
   });
 
   it('lanza RESOURCE_NOT_FOUND para un servicio inexistente', async () => {

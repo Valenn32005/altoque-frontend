@@ -1,7 +1,6 @@
 export interface WorkHistorySummaryCardProps {
   readonly monthLabel: string;
   readonly periodDescription: string;
-  readonly hiredCount: number;
   readonly completedCount: number;
   readonly onRefresh?: () => void;
 }
@@ -9,7 +8,6 @@ export interface WorkHistorySummaryCardProps {
 export function WorkHistorySummaryCard({
   monthLabel,
   periodDescription,
-  hiredCount,
   completedCount,
   onRefresh,
 }: WorkHistorySummaryCardProps) {
@@ -25,10 +23,8 @@ export function WorkHistorySummaryCard({
 
         <div className="mt-4 space-y-1.5 text-sm">
           <p className="text-brand-ink">
-            <span className="font-semibold">{hiredCount}</span> {hiredCount === 1 ? 'trabajo en curso' : 'trabajos en curso'}
-          </p>
-          <p className="text-brand-ink">
-            <span className="font-semibold">{completedCount}</span> {completedCount === 1 ? 'trabajo completado' : 'trabajos completados'}
+            <span className="font-semibold">{completedCount}</span>{' '}
+            {completedCount === 1 ? 'trabajo completado' : 'trabajos completados'}
           </p>
         </div>
 

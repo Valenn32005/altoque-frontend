@@ -1,19 +1,15 @@
-import type { WorkHistoryStatusFilter } from '../../types/workHistory';
-
 export interface WorkHistoryEmptyStateProps {
   readonly periodLabel: string;
-  readonly statusTab: WorkHistoryStatusFilter;
   readonly onResetToCurrentMonth: () => void;
   readonly onChangePeriod: () => void;
 }
 
 export function WorkHistoryEmptyState({
   periodLabel,
-  statusTab,
   onResetToCurrentMonth,
   onChangePeriod,
 }: WorkHistoryEmptyStateProps) {
-  const statusText = statusTab === 'HIRED' ? 'en curso' : 'completados';
+  const statusText = 'completados';
 
   return (
     <div
@@ -24,7 +20,8 @@ export function WorkHistoryEmptyState({
         No hay trabajos en este período
       </h3>
       <p className="mx-auto mt-2 max-w-md text-sm text-brand-muted">
-        No encontramos trabajos {statusText} para el período ({periodLabel}). Probá con otro período o restablecé el mes actual.
+        No encontramos trabajos {statusText} para el período ({periodLabel}).
+        Probá con otro período o restablecé el mes actual.
       </p>
 
       <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">

@@ -9,13 +9,17 @@ import {
   type WorkHistoryQueryParams,
 } from '../types/workHistory';
 
+/**
+ * Enmienda 2026-11-15: el historial del profesional lista únicamente
+ * trabajos completados; todos los datos simulados son `COMPLETED`.
+ */
 export const MOCK_WORK_HISTORY_ITEMS: readonly ProfessionalWorkHistoryItemDTO[] = [
   {
     serviceRequestId: 2072,
     title: 'Instalación de grifería',
     description: 'Colocación de grifería monocomando en cocina.',
     clientName: 'Martín Ríos',
-    status: 'HIRED',
+    status: 'COMPLETED',
     workDate: '2026-11-13',
     hasFinancialSummary: true,
   },
@@ -24,7 +28,7 @@ export const MOCK_WORK_HISTORY_ITEMS: readonly ProfessionalWorkHistoryItemDTO[] 
     title: 'Revisión de calefón',
     description: 'Diagnóstico de encendido y control de seguridad.',
     clientName: 'Lucía Torres',
-    status: 'HIRED',
+    status: 'COMPLETED',
     workDate: '2026-11-14',
     hasFinancialSummary: true,
   },
@@ -60,19 +64,27 @@ export const MOCK_WORK_HISTORY_ITEMS: readonly ProfessionalWorkHistoryItemDTO[] 
 export const MOCK_FINANCIAL_SUMMARIES: Record<number, WorkFinancialSummaryDTO> = {
   2072: {
     serviceRequestId: 2072,
-    status: 'HIRED',
+    status: 'COMPLETED',
     visitCharge: 8000,
-    settlement: null,
+    settlement: {
+      netAmount: 42000,
+      status: 'TRANSFERRED',
+      transferredAt: '2026-11-13T14:30:00Z',
+    },
     directChargeAmount: null,
-    totalCharged: null,
+    totalCharged: 50000,
   },
   2080: {
     serviceRequestId: 2080,
-    status: 'HIRED',
+    status: 'COMPLETED',
     visitCharge: null,
-    settlement: null,
+    settlement: {
+      netAmount: 28000,
+      status: 'TRANSFERRED',
+      transferredAt: '2026-11-14T16:00:00Z',
+    },
     directChargeAmount: null,
-    totalCharged: null,
+    totalCharged: 28000,
   },
   2045: {
     serviceRequestId: 2045,

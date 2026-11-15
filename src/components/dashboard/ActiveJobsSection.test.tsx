@@ -262,6 +262,61 @@ describe('ActiveJobsSection', () => {
     ).toBeInTheDocument();
   });
 
+  it('no abre la calificación si el código es inválido o la finalización falla', async () => {
+    const complete = vi.fn().mockResolvedValue(null);
+    mockedUseProfessionalQuotations.mockReturnValue({
+      quotations: [
+        {
+          id: 5,
+          amount: 25000,
+          estimatedMinutes: 60,
+          status: 'ACCEPTED',
+          createdAt: '2026-11-04T10:00:00Z',
+          serviceRequest: {
+            id: 9,
+            title: 'Trabajo aceptado',
+            status: 'HIRED',
+          },
+          client: { id: 3, fullName: 'Ana Martínez' },
+        },
+      ],
+      pagination: null,
+      filter: 'ACCEPTED',
+      setFilter: vi.fn(),
+      setPage: vi.fn(),
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+    });
+    mockedUseCompleteServiceRequest.mockReturnValue({
+      status: 'idle',
+      error: null,
+      completion: null,
+      complete,
+      reset: vi.fn(),
+    });
+
+    renderSection(true);
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Marcar como finalizado' }),
+    );
+    const dialog = screen.getByRole('dialog');
+    await userEvent.type(
+      within(dialog).getByLabelText(/Código de confirmación/),
+      '000000',
+    );
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Marcar como finalizado' }),
+    );
+
+    expect(complete).toHaveBeenCalledWith(9, '000000');
+    expect(
+      screen.queryByRole('dialog', { name: 'Calificar cliente' }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText('Trabajo finalizado')).not.toBeInTheDocument();
+  });
+
   it('abre el formulario de código y quita el trabajo al finalizarlo', async () => {
     const refetch = vi.fn().mockResolvedValue(undefined);
     const complete = vi.fn().mockResolvedValue({

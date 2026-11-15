@@ -4,6 +4,7 @@ import { Alert } from '../ui/Alert';
 import { UserAvatar } from '../ui/UserAvatar';
 import { ProfessionalQuotationDetailModal } from '../quotations/ProfessionalQuotationDetailModal';
 import { ProfessionalReviewPrompt } from '../ratings/ProfessionalReviewPrompt';
+import { suppressRatingPrompt } from '../ratings/ratingPromptSuppression';
 import { CompleteServiceDialog } from '../solicitudes/CompleteServiceDialog';
 import { useCompleteServiceRequest } from '../../hooks/useCompleteServiceRequest';
 import { useMisSolicitudes } from '../../hooks/useMisSolicitudes';
@@ -199,6 +200,8 @@ function ProfessionalActiveJobs() {
     );
     setSelectedJob(null);
     // Tras validar el código, el Profesional califica al Cliente de inmediato.
+    // Suprimimos el gate global para este trabajo antes de montar el modal.
+    suppressRatingPrompt(result.serviceRequestId, 'PROFESSIONAL');
     setRatingJob({
       serviceRequestId: result.serviceRequestId,
       title: selectedJob.title,

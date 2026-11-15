@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProfessionalReviewPrompt } from './ProfessionalReviewPrompt';
+import { resetRatingPromptSession } from './ratingPromptSuppression';
 import { ratingService } from '../../services/ratingService';
 import { RatingApiError } from '../../types/rating';
 
@@ -58,6 +59,7 @@ function renderPrompt(
 
 describe('ProfessionalReviewPrompt (US 7)', () => {
   beforeEach(() => {
+    resetRatingPromptSession();
     mockedGetClientReviewStatus.mockReset();
     mockedSubmitClientReview.mockReset();
     mockedGetClientReviewStatus.mockResolvedValue({
@@ -95,6 +97,20 @@ describe('ProfessionalReviewPrompt (US 7)', () => {
     expect(jobCard).toHaveTextContent('Electricidad');
     expect(jobCard).toHaveTextContent('#9');
     expect(jobCard).toHaveTextContent('10/01/2026');
+  });
+
+  it('permite omitir el modal sin publicar la reseña', async () => {
+    const user = userEvent.setup();
+    const onClose = renderPrompt();
+    const dialog = await screen.findByRole('dialog');
+
+    await user.click(
+      within(dialog).getByRole('button', { name: /omitir por ahora/i }),
+    );
+
+    expect(onClose).toHaveBeenCalled();
+    expect(mockedSubmitClientReview).not.toHaveBeenCalled();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('publica la calificación del cliente y se cierra', async () => {

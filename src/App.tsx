@@ -487,7 +487,7 @@ function AppLayout() {
   return (
     <>
       {content}
-      {/* Global: el Cliente puede calificar desde cualquier pantalla (US 6). */}
+      {/* Global: Cliente y Profesional pueden calificar desde cualquier pantalla. */}
       <PendingReviewGate />
     </>
   );

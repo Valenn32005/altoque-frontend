@@ -1,14 +1,20 @@
 /**
- * Tests del gate global de calificaciones pendientes del Cliente (US 6).
+ * Tests del gate global de calificaciones pendientes (US 6 / US 7).
  *
- * Cubre: apertura automática en cualquier pantalla, sólo para rol CLIENT,
- * cola de a uno, deduplicación por ID, descarte por sesión, sincronización por
- * SSE/bus local y errores de red sin bloquear la app.
+ * Cubre: apertura automática en cualquier pantalla para ambos roles, cola de a
+ * uno, deduplicación por ID, descarte por sesión, supresión del modal inmediato,
+ * sincronización por SSE/bus local y errores de red sin bloquear la app.
  */
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PendingReviewGate } from './PendingReviewGate';
+import {
+  activateLocalRatingPrompt,
+  deactivateLocalRatingPrompt,
+  resetRatingPromptSession,
+  suppressRatingPrompt,
+} from './ratingPromptSuppression';
 import { useAuth } from '../../hooks/useAuth';
 import { ratingService } from '../../services/ratingService';
 import {
@@ -28,6 +34,7 @@ vi.mock('../../services/ratingService', () => ({
   ratingService: {
     getPendingReviews: vi.fn(),
     submitServiceReview: vi.fn(),
+    submitClientReview: vi.fn(),
   },
 }));
 
@@ -39,6 +46,7 @@ vi.mock('../../services/chatStream', () => ({
 const mockedUseAuth = vi.mocked(useAuth);
 const mockedGetPendingReviews = vi.mocked(ratingService.getPendingReviews);
 const mockedSubmitServiceReview = vi.mocked(ratingService.submitServiceReview);
+const mockedSubmitClientReview = vi.mocked(ratingService.submitClientReview);
 const mockedSubscribeChatStream = vi.mocked(subscribeChatStream);
 
 function authOf(role: 'CLIENT' | 'PROFESSIONAL'): AuthContextType {
@@ -102,10 +110,12 @@ let streamListener: ((event: ChatStreamEvent) => void) | null;
 describe('PendingReviewGate (US 6)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    resetRatingPromptSession();
     streamListener = null;
     mockedUseAuth.mockReturnValue(authOf('CLIENT'));
     mockedGetPendingReviews.mockResolvedValue([]);
     mockedSubmitServiceReview.mockResolvedValue(reviewCreated);
+    mockedSubmitClientReview.mockResolvedValue(reviewCreated);
     mockedSubscribeChatStream.mockImplementation(
       (listener: (event: ChatStreamEvent) => void) => {
         streamListener = listener;
@@ -159,13 +169,189 @@ describe('PendingReviewGate (US 6)', () => {
     expect(screen.getByRole('dialog')).toBe(dialog);
   });
 
-  it('no consulta ni muestra nada para el rol Profesional', async () => {
+  it('abre el modal automáticamente para el Profesional con la referencia del cliente', async () => {
     mockedUseAuth.mockReturnValue(authOf('PROFESSIONAL'));
+    mockedGetPendingReviews.mockResolvedValue([
+      pendingOf({
+        serviceRequestId: 11,
+        role: 'PROFESSIONAL',
+        targetName: 'Ana Martínez',
+        serviceTitle: 'Pintura de living',
+        tradeName: 'Pintura',
+        closedAt: '2026-01-10T15:00:00Z',
+      }),
+    ]);
 
     render(<PendingReviewGate />);
 
-    await waitFor(() => expect(mockedSubscribeChatStream).not.toHaveBeenCalled());
-    expect(mockedGetPendingReviews).not.toHaveBeenCalled();
+    const dialog = await screen.findByRole('dialog', {
+      name: /calificar cliente/i,
+    });
+    expect(within(dialog).getByText(/Vas a calificar a Ana Martínez/)).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole('group', { name: /calificación.*obligatorio/i }),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByLabelText(/Reseña \(opcional\)/)).toBeInTheDocument();
+
+    const jobCard = within(dialog).getByTestId('rating-job-card');
+    expect(jobCard).toHaveTextContent('Pintura de living');
+    expect(jobCard).toHaveTextContent('Pintura');
+    expect(jobCard).toHaveTextContent('#11');
+    expect(jobCard).toHaveTextContent('10/01/2026');
+
+    // El Profesional puede omitir; se le recordará en la próxima apertura.
+    expect(
+      within(dialog).getByRole('button', { name: /omitir por ahora/i }),
+    ).toBeInTheDocument();
+  });
+
+  it('el Profesional puede omitir y avanza a la siguiente pendiente', async () => {
+    const user = userEvent.setup();
+    mockedUseAuth.mockReturnValue(authOf('PROFESSIONAL'));
+    mockedGetPendingReviews.mockResolvedValue([
+      pendingOf({
+        serviceRequestId: 12,
+        role: 'PROFESSIONAL',
+        targetName: 'Ana Martínez',
+        serviceTitle: 'Pintura',
+        closedAt: '2026-01-11T10:00:00Z',
+      }),
+      pendingOf({
+        serviceRequestId: 11,
+        role: 'PROFESSIONAL',
+        targetName: 'Juan Pérez',
+        serviceTitle: 'Cerradura',
+        closedAt: '2026-01-10T10:00:00Z',
+      }),
+    ]);
+
+    render(<PendingReviewGate />);
+
+    const firstDialog = await screen.findByRole('dialog');
+    expect(within(firstDialog).getByText(/Vas a calificar a Juan Pérez/)).toBeInTheDocument();
+
+    await user.click(
+      within(firstDialog).getByRole('button', { name: /omitir por ahora/i }),
+    );
+
+    await screen.findByText(/Vas a calificar a Ana Martínez/, undefined, {
+      timeout: 3000,
+    });
+    const secondDialog = screen.getByRole('dialog');
+    expect(within(secondDialog).getByTestId('rating-job-card')).toHaveTextContent(
+      'Pintura',
+    );
+
+    await user.click(
+      within(secondDialog).getByRole('button', { name: /omitir por ahora/i }),
+    );
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+  });
+
+  it('la pendiente omitida reaparece al volver a ingresar', async () => {
+    const user = userEvent.setup();
+    mockedUseAuth.mockReturnValue(authOf('PROFESSIONAL'));
+    mockedGetPendingReviews.mockResolvedValue([
+      pendingOf({
+        serviceRequestId: 11,
+        role: 'PROFESSIONAL',
+        targetName: 'Ana Martínez',
+        serviceTitle: 'Pintura',
+      }),
+    ]);
+
+    const { unmount } = render(<PendingReviewGate />);
+    const dialog = await screen.findByRole('dialog');
+    await user.click(
+      within(dialog).getByRole('button', { name: /omitir por ahora/i }),
+    );
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    // Simula recargar/volver a abrir la app: se limpia el estado de sesión.
+    unmount();
+    resetRatingPromptSession();
+    render(<PendingReviewGate />);
+
+    expect(
+      await screen.findByRole('dialog', { name: /calificar cliente/i }),
+    ).toBeInTheDocument();
+  });
+
+  it('publica la reseña del cliente cuando califica el Profesional', async () => {
+    const user = userEvent.setup();
+    mockedUseAuth.mockReturnValue(authOf('PROFESSIONAL'));
+    mockedGetPendingReviews.mockResolvedValue([
+      pendingOf({
+        serviceRequestId: 11,
+        role: 'PROFESSIONAL',
+        targetName: 'Ana Martínez',
+        serviceTitle: 'Pintura',
+      }),
+    ]);
+
+    render(<PendingReviewGate />);
+    const dialog = await screen.findByRole('dialog');
+
+    await user.click(within(dialog).getByRole('radio', { name: /5 estrellas/i }));
+    await user.click(
+      within(dialog).getByRole('button', { name: /publicar reseña/i }),
+    );
+
+    await waitFor(() => {
+      expect(mockedSubmitClientReview).toHaveBeenCalledWith(11, { rating: 5 });
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+  });
+
+  it('pausa la cola mientras hay un modal local abierto', async () => {
+    mockedUseAuth.mockReturnValue(authOf('PROFESSIONAL'));
+    mockedGetPendingReviews.mockResolvedValue([
+      pendingOf({
+        serviceRequestId: 11,
+        role: 'PROFESSIONAL',
+        targetName: 'Ana Martínez',
+        serviceTitle: 'Pintura',
+      }),
+    ]);
+
+    render(<PendingReviewGate />);
+    await screen.findByRole('dialog');
+
+    act(() => {
+      activateLocalRatingPrompt();
+    });
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    act(() => {
+      deactivateLocalRatingPrompt();
+    });
+    expect(
+      await screen.findByRole('dialog', { name: /calificar cliente/i }),
+    ).toBeInTheDocument();
+  });
+
+  it('no abre un modal para un trabajo suprimido por el prompt inmediato', async () => {
+    mockedUseAuth.mockReturnValue(authOf('PROFESSIONAL'));
+    suppressRatingPrompt(11, 'PROFESSIONAL');
+    mockedGetPendingReviews.mockResolvedValue([
+      pendingOf({
+        serviceRequestId: 11,
+        role: 'PROFESSIONAL',
+        targetName: 'Ana Martínez',
+        serviceTitle: 'Pintura',
+      }),
+    ]);
+
+    render(<PendingReviewGate />);
+
+    await waitFor(() => expect(mockedGetPendingReviews).toHaveBeenCalledTimes(1));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 

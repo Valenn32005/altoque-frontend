@@ -15,7 +15,8 @@ decisiones de UI.
 | Input de estrellas | `src/components/ratings/StarRatingInput.tsx` | Radios nativos 1–5, accesible por teclado |
 | Modal | `src/components/ratings/RatingModal.tsx` | Estrellas + reseña ≤500 con contador, aviso de visibilidad |
 | Tarjeta del trabajo | `src/components/ratings/RatingJobCard.tsx` | Título, ID, oficio y fecha de finalización del trabajo que se califica |
-| Gate global | `src/components/ratings/PendingReviewGate.tsx` | Abre el modal de pendientes en cualquier pantalla del Cliente |
+| Gate global | `src/components/ratings/PendingReviewGate.tsx` | Abre el modal de pendientes en cualquier pantalla para Cliente y Profesional |
+| Supresión de sesión | `src/components/ratings/ratingPromptSuppression.ts` | Evita modales duplicados y recuerda omisiones hasta la próxima apertura |
 | Prompt profesional | `src/components/ratings/ProfessionalReviewPrompt.tsx` | Abre la calificación del cliente justo después de validar el código |
 | Bloque de reputación | `src/components/ratings/ClientReputationBlock.tsx` | Promedio, distribución y comentarios de colegas (US 25) |
 
@@ -55,13 +56,20 @@ decisiones de UI.
 - **Modal obligatorio**: en el flujo de pendientes el modal es no
   cerrable (`dismissible={false}`), centrado con overlay difuminado
   (`backdrop-blur-sm`), foco atrapado y sin ESC/cancelar; el envío exige estrellas.
-- **Apertura automática global del Cliente**: `PendingReviewGate`
+- **Apertura automática global para ambos roles**: `PendingReviewGate`
   (`src/components/ratings/PendingReviewGate.tsx`) se monta una sola vez en
-  `AppLayout`, fuera de las rutas, y sólo actúa con sesión `CLIENT`. Consulta
-  `GET /api/v1/reviews/pending` al iniciar sesión/abrir la app (sin pasar por
-  "Mis solicitudes") y escucha los eventos SSE `pending-review` /
+  `AppLayout`, fuera de las rutas. Consulta `GET /api/v1/reviews/pending` al
+  iniciar sesión/abrir la app y escucha los eventos SSE `pending-review` /
   `rating-submitted` para abrir/cerrar el modal en cualquier pantalla. El
-  profesional conserva su apertura local en `ProfessionalClientRatingActions`.
+  Cliente califica al profesional con modal obligatorio; el Profesional califica
+  al cliente con opción "Omitir por ahora". Si omite, la pendiente vuelve a
+  aparecer en la próxima apertura/inicio de sesión.
+- **Sin duplicados entre modal inmediato y gate**: al validar el código,
+  `ProfessionalReviewPrompt` suprime su `serviceRequestId` y pausa la cola
+  global mientras está montado. `ratingPromptSuppression.ts` mantiene ese
+  estado de sesión y permite mostrar el siguiente pendiente al cerrar o enviar.
+  La apertura automática duplicada de `ProfessionalClientRatingActions` se
+  retiró; "Mis cotizaciones" conserva sus botones manuales.
 - **Cola y anti-duplicados**: el gate muestra una pendiente por vez en orden
   cronológico y deduplica por `serviceRequestId + role`; un `Set` de IDs
   calificados evita reabrirlo si el evento SSE y el chequeo inicial llegan

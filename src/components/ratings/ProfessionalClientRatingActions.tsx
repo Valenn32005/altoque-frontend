@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react';
 import { RatingModal } from './RatingModal';
+import {
+  activateLocalRatingPrompt,
+  deactivateLocalRatingPrompt,
+  suppressRatingPrompt,
+} from './ratingPromptSuppression';
 import { Button } from '../ui/Button';
 import { useSubmitRating } from '../../hooks/useSubmitRating';
 import { usePendingReviews } from '../../hooks/usePendingReviews';
@@ -31,7 +36,7 @@ export function ProfessionalClientRatingActions({
   const [rated, setRated] = useState<ReadonlySet<string>>(new Set());
   const [notice, setNotice] = useState<string | null>(null);
   const { submit, status, error, reset } = useSubmitRating();
-  const { pending, status: pendingStatus } = usePendingReviews();
+  const { pending } = usePendingReviews();
   const reviewable = serviceRequestStatus === 'COMPLETED' || serviceRequestStatus === 'CLOSED';
 
   // La pendiente del backend es la fuente más completa (título, oficio y
@@ -56,11 +61,27 @@ export function ProfessionalClientRatingActions({
         setNotice(kind === 'client' ? 'Ya publicaste la reseña de este servicio.' : 'Ya compartiste tu comentario con la comunidad.');
         return;
       }
+      if (kind === 'client') {
+        // El gate global ya se encarga de la apertura automática: evitamos
+        // que muestre otro modal para el mismo trabajo.
+        suppressRatingPrompt(serviceRequestId, 'PROFESSIONAL');
+      }
       setVariant(kind);
     } catch (cause) {
       setNotice(cause instanceof Error ? cause.message : 'No pudimos consultar el estado de la calificación.');
     }
   };
+
+  // Pausa la cola global mientras el modal manual está abierto.
+  useEffect(() => {
+    if (variant === null) {
+      return;
+    }
+    activateLocalRatingPrompt();
+    return () => {
+      deactivateLocalRatingPrompt();
+    };
+  }, [variant]);
 
   const publish = async (payload: SubmitRatingPayload) => {
     if (!variant) return;
@@ -69,6 +90,9 @@ export function ProfessionalClientRatingActions({
     const published = variant;
     setRated((previous) => new Set(previous).add(published));
     setVariant(null);
+    if (published === 'client') {
+      suppressRatingPrompt(serviceRequestId, 'PROFESSIONAL');
+    }
     reset();
     emitRealtimeToast({
       title: published === 'client' ? 'Reseña publicada' : 'Calificación enviada',
@@ -76,26 +100,6 @@ export function ProfessionalClientRatingActions({
       conversationId: null,
     });
   };
-
-  // Apertura automática al cerrar el servicio cuando falta calificar (US 6/7/25).
-  useEffect(() => {
-    if (pendingStatus !== 'success') {
-      return;
-    }
-    const openable = pending.find(
-      (entry) => entry.serviceRequestId === serviceRequestId && entry.role === 'PROFESSIONAL',
-    );
-    if (openable === undefined) {
-      return;
-    }
-    if (!reviewable) {
-      return;
-    }
-    if (rated.has('client')) {
-      return;
-    }
-    void open('client');
-  }, [pendingStatus, pending, serviceRequestId, reviewable, rated]);
 
   return (
     <div className="mt-3 space-y-2" data-testid={`client-rating-actions-${serviceRequestId}`}>
@@ -121,7 +125,8 @@ export function ProfessionalClientRatingActions({
         }}
         visibilityNotice={variant === 'client' ? 'La reseña será pública en el perfil del cliente.' : 'El comentario será visible solo para profesionales.'}
         submitLabel={variant === 'client' ? 'Publicar reseña' : 'Enviar calificación'}
-        dismissible={false}
+        cancelLabel={variant === 'client' ? 'Omitir por ahora' : 'Cancelar'}
+        dismissible
         isSubmitting={status === 'submitting'}
         apiError={error?.message ?? null}
         onCancel={() => { setVariant(null); reset(); }}

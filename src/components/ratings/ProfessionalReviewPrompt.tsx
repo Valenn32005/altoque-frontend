@@ -8,6 +8,11 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { RatingModal } from './RatingModal';
+import {
+  activateLocalRatingPrompt,
+  deactivateLocalRatingPrompt,
+  suppressRatingPrompt,
+} from './ratingPromptSuppression';
 import { useSubmitRating } from '../../hooks/useSubmitRating';
 import { ratingService } from '../../services/ratingService';
 import { emitRealtimeToast } from '../../services/realtimeEvents';
@@ -43,6 +48,17 @@ export function ProfessionalReviewPrompt({
     reset();
     onCloseRef.current();
   }, [reset]);
+
+  // El gate global no debe abrir otro modal para este mismo trabajo mientras
+  // dure la sesión: si el Profesional omite, se le recordará al volver. Además
+  // pausamos la cola global mientras este modal local esté montado.
+  useEffect(() => {
+    activateLocalRatingPrompt();
+    suppressRatingPrompt(serviceRequestId, 'PROFESSIONAL');
+    return () => {
+      deactivateLocalRatingPrompt();
+    };
+  }, [serviceRequestId]);
 
   useEffect(() => {
     let active = true;
@@ -122,10 +138,11 @@ export function ProfessionalReviewPrompt({
       }}
       visibilityNotice="La reseña será pública en el perfil del cliente."
       submitLabel="Publicar reseña"
-      dismissible={false}
+      cancelLabel="Omitir por ahora"
+      dismissible
       isSubmitting={status === 'submitting'}
       apiError={error?.message ?? null}
-      onCancel={() => undefined}
+      onCancel={close}
       onSubmit={publish}
     />
   );

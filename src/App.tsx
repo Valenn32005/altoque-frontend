@@ -23,6 +23,7 @@ import {
   ADMIN_BUGS_PATH,
   CHAT_PATH,
   CLIENT_PAYMENTS_PATH,
+  CLIENT_WORK_HISTORY_PATH,
   NOTIFICATIONS_PATH,
   DASHBOARD_PATH,
   DISPONIBILIDAD_PATH,
@@ -34,6 +35,7 @@ import {
   PROFESSIONAL_ACTIVE_JOBS_PATH,
   PROFESSIONAL_QUOTATIONS_PATH,
   PROFESSIONAL_SETTLEMENTS_PATH,
+  PROFESSIONAL_WORK_HISTORY_PATH,
   TERMS_AND_CONDITIONS_PATH,
 } from './constants/routes';
 import { PageContainer } from './components/ui/PageContainer';
@@ -129,6 +131,15 @@ const ClientPaymentDetailPage = lazy(() =>
 );
 const ProfessionalSettlementsPage = lazy(() =>
   import('./pages/ProfessionalSettlementsPage').then((module) => ({ default: module.ProfessionalSettlementsPage })),
+);
+const ProfessionalWorkHistoryPage = lazy(() =>
+  import('./pages/ProfessionalWorkHistoryPage').then((module) => ({ default: module.ProfessionalWorkHistoryPage })),
+);
+const ClientWorkHistoryPage = lazy(() =>
+  import('./pages/ClientWorkHistoryPage').then((module) => ({ default: module.ClientWorkHistoryPage })),
+);
+const WorkSettlementDetailPage = lazy(() =>
+  import('./pages/WorkSettlementDetailPage').then((module) => ({ default: module.WorkSettlementDetailPage })),
 );
 const MyPortfolioPage = lazy(() =>
   import('./pages/MyPortfolioPage').then((module) => ({ default: module.MyPortfolioPage })),
@@ -392,6 +403,30 @@ export function AppRoutes() {
           }
         />
         <Route
+          path={PROFESSIONAL_WORK_HISTORY_PATH}
+          element={
+            <ProtectedRoute allowedRoles={['PROFESSIONAL']}>
+              <ProfessionalWorkHistoryPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={`${PROFESSIONAL_WORK_HISTORY_PATH}/:id/liquidacion`}
+          element={
+            <ProtectedRoute allowedRoles={['PROFESSIONAL']}>
+              <WorkSettlementDetailPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={CLIENT_WORK_HISTORY_PATH}
+          element={
+            <ProtectedRoute allowedRoles={['CLIENT']}>
+              <ClientWorkHistoryPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/mi-perfil/editar"
           element={
             <ProtectedRoute>
@@ -499,7 +534,11 @@ function AppLayout() {
     location.pathname.startsWith(NOTIFICATIONS_PATH) ||
     // US 13: pagos del cliente y liquidaciones y cuenta bancaria del profesional.
     location.pathname.startsWith(CLIENT_PAYMENTS_PATH) ||
-    location.pathname.startsWith(PROFESSIONAL_SETTLEMENTS_PATH);
+    location.pathname.startsWith(PROFESSIONAL_SETTLEMENTS_PATH) ||
+    // US 22: historial de trabajos y liquidaciones por servicio del profesional.
+    location.pathname.startsWith(PROFESSIONAL_WORK_HISTORY_PATH) ||
+    // US 22 (enmienda 2026-11-15): historial de trabajos terminados del cliente.
+    location.pathname.startsWith(CLIENT_WORK_HISTORY_PATH);
   const isPortfolio = location.pathname === '/mi-portfolio';
   const isAuthenticatedProfileScreen =
     Boolean(user) &&

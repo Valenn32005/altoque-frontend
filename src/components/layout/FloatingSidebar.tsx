@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ClipboardList,
+  Clock,
   FileText,
   Hammer,
   Heart,
@@ -22,6 +23,7 @@ import {
 import {
   CHAT_PATH,
   CLIENT_PAYMENTS_PATH,
+  CLIENT_WORK_HISTORY_PATH,
   DASHBOARD_PATH,
   FAVORITES_PATH,
   NEW_URGENT_SOLICITUD_PATH,
@@ -30,6 +32,7 @@ import {
   PROFESSIONAL_QUOTATIONS_PATH,
   PROFESSIONAL_SETTLEMENTS_PATH,
   PROFESSIONAL_SOLICITUDES_PATH,
+  PROFESSIONAL_WORK_HISTORY_PATH,
 } from '../../constants/routes';
 import { useTheme } from '../../hooks/useTheme';
 import { LogoAnimado } from '../brand/LogoAnimado';
@@ -202,6 +205,13 @@ export function FloatingSidebar({
           icon: FileText,
           isActive: path.startsWith(PROFESSIONAL_QUOTATIONS_PATH),
         },
+        {
+          key: 'work-history',
+          to: PROFESSIONAL_WORK_HISTORY_PATH,
+          label: 'Historial de trabajos',
+          icon: Clock,
+          isActive: path.startsWith(PROFESSIONAL_WORK_HISTORY_PATH),
+        },
         notifications,
         {
           key: 'settlements',
@@ -263,6 +273,13 @@ export function FloatingSidebar({
           label: 'Mis pagos',
           icon: Receipt,
           isActive: path.startsWith(CLIENT_PAYMENTS_PATH),
+        },
+        {
+          key: 'client-work-history',
+          to: CLIENT_WORK_HISTORY_PATH,
+          label: 'Historial de trabajos',
+          icon: Clock,
+          isActive: path.startsWith(CLIENT_WORK_HISTORY_PATH),
         },
       ];
 

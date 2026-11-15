@@ -4,7 +4,7 @@ import type {
   DatePeriodFilter,
   ProfessionalWorkHistoryItemDTO,
 } from '../types/workHistory';
-import { getCurrentMonthPeriod } from '../utils/workHistoryDate';
+import { getAllPeriod } from '../utils/workHistoryDate';
 
 export interface UseWorkHistoryResult {
   readonly status: 'idle' | 'loading' | 'success' | 'error';
@@ -24,7 +24,7 @@ export interface UseWorkHistoryResult {
 
 export function useWorkHistory(initialPeriod?: DatePeriodFilter): UseWorkHistoryResult {
   const [periodFilter, setPeriodFilterState] = useState<DatePeriodFilter>(
-    () => initialPeriod ?? getCurrentMonthPeriod(),
+    () => initialPeriod ?? getAllPeriod(),
   );
   const [page, setPage] = useState(0);
 

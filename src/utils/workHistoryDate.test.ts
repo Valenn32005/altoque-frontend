@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   formatCustomPeriodLabel,
+  describePeriod,
   formatWorkDate,
+  getAllPeriod,
   getCurrentMonthPeriod,
   getMonthAndYearLabel,
   validateDateRange,
@@ -44,5 +46,16 @@ describe('workHistoryDate utilities', () => {
 
     const missing = validateDateRange('', '2026-11-30');
     expect(missing.isValid).toBe(false);
+  });
+
+  it('el período "todos" no limita fechas y se describe sin rango', () => {
+    const all = getAllPeriod();
+    expect(all.type).toBe('all');
+    expect(all.from).toBeUndefined();
+    expect(all.to).toBeUndefined();
+    expect(describePeriod(all)).toBe('Mostrando todos los trabajos finalizados.');
+    expect(describePeriod(getCurrentMonthPeriod(new Date(2026, 10, 15)))).toContain(
+      'Mostrando del 1 nov',
+    );
   });
 });

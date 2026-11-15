@@ -56,7 +56,7 @@ describe('useClientWorkHistory', () => {
     vi.clearAllMocks();
   });
 
-  it('inicia en estado de carga y carga la página 0 con el mes en curso', async () => {
+  it('inicia en estado de carga y carga la página 0 sin filtro de fechas (todo el historial)', async () => {
     mockedGetWorkHistory.mockResolvedValueOnce(firstPage);
 
     const { result } = renderHook(() => useClientWorkHistory());
@@ -73,10 +73,10 @@ describe('useClientWorkHistory', () => {
     expect(mockedGetWorkHistory).toHaveBeenCalledWith(
       expect.objectContaining({ page: 0, size: 20 }),
     );
-    // El filtro del mes en curso envía from/to (no status: siempre COMPLETED)
+    // Por defecto se muestra el historial completo: sin from/to ni status.
     const callParams = mockedGetWorkHistory.mock.calls[0][0];
-    expect(callParams?.from).toBeDefined();
-    expect(callParams?.to).toBeDefined();
+    expect(callParams?.from).toBeUndefined();
+    expect(callParams?.to).toBeUndefined();
     expect(callParams).not.toHaveProperty('status');
   });
 

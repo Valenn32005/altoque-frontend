@@ -87,7 +87,7 @@ export interface WorkFinancialSummaryDTO {
 /**
  * Tipo de filtro de fecha aplicado.
  */
-export type DateFilterType = 'current_month' | 'custom_range';
+export type DateFilterType = 'all' | 'current_month' | 'custom_range';
 
 /**
  * Modelo de filtro por período temporal.

@@ -8,6 +8,7 @@ import { WorkHistoryErrorState } from '../components/workHistory/WorkHistoryErro
 import { DatePeriodFilterModal } from '../components/workHistory/DatePeriodFilterModal';
 import { useClientWorkHistory } from '../hooks/useClientWorkHistory';
 import {
+  describePeriod,
   getCurrentMonthPeriod,
   getMonthAndYearLabel,
 } from '../utils/workHistoryDate';
@@ -28,7 +29,7 @@ export function ClientWorkHistoryPage() {
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
 
   const monthLabel = getMonthAndYearLabel();
-  const periodDescription = `Mostrando del ${periodFilter.label}.`;
+  const periodDescription = describePeriod(periodFilter);
   const sectionCountLabel = `${totalElements} ${
     totalElements === 1 ? 'trabajo completado' : 'trabajos completados'
   }`;

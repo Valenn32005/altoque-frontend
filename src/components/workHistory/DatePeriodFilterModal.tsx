@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import type { DatePeriodFilter } from '../../types/workHistory';
 import {
   formatCustomPeriodLabel,
+  getAllPeriod,
   getCurrentMonthPeriod,
   getMonthAndYearLabel,
   validateDateRange,
@@ -21,7 +22,7 @@ export function DatePeriodFilterModal({
   onClose,
 }: DatePeriodFilterModalProps) {
   const [selectedType, setSelectedType] = useState<
-    'current_month' | 'custom_range'
+    'all' | 'current_month' | 'custom_range'
   >(currentFilter.type);
   const [fromDate, setFromDate] = useState(currentFilter.from ?? '');
   const [toDate, setToDate] = useState(currentFilter.to ?? '');
@@ -42,6 +43,11 @@ export function DatePeriodFilterModal({
   const statusLabel = 'Completados';
 
   const handleApply = () => {
+    if (selectedType === 'all') {
+      onApply(getAllPeriod());
+      return;
+    }
+
     if (selectedType === 'current_month') {
       onApply(getCurrentMonthPeriod());
       return;
@@ -82,6 +88,30 @@ export function DatePeriodFilterModal({
         </p>
 
         <div className="mt-6 space-y-4">
+          {/* Opción 0: Todos los trabajos */}
+          <label
+            className={`flex cursor-pointer items-center justify-between rounded-xl border p-4 transition ${
+              selectedType === 'all'
+                ? 'border-brand-blue bg-blue-50/30'
+                : 'border-brand-line hover:border-slate-300'
+            }`}
+          >
+            <span className="text-sm font-semibold text-brand-ink">
+              Todos los trabajos
+            </span>
+            <input
+              type="radio"
+              name="periodType"
+              value="all"
+              checked={selectedType === 'all'}
+              onChange={() => {
+                setSelectedType('all');
+                setValidationError(null);
+              }}
+              className="h-4 w-4 text-brand-blue focus:ring-brand-blue"
+            />
+          </label>
+
           {/* Opción 1: Este mes */}
           <label
             className={`flex cursor-pointer items-center justify-between rounded-xl border p-4 transition ${

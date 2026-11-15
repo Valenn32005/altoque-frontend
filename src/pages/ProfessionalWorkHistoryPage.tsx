@@ -8,18 +8,28 @@ import { WorkHistoryErrorState } from '../components/workHistory/WorkHistoryErro
 import { DatePeriodFilterModal } from '../components/workHistory/DatePeriodFilterModal';
 import { useWorkHistory } from '../hooks/useWorkHistory';
 import {
+  describePeriod,
   getCurrentMonthPeriod,
   getMonthAndYearLabel,
 } from '../utils/workHistoryDate';
 
 export function ProfessionalWorkHistoryPage() {
-  const { status, items, periodFilter, setPeriodFilter, counts, reload } =
-    useWorkHistory();
+  const {
+    status,
+    items,
+    periodFilter,
+    setPeriodFilter,
+    counts,
+    reload,
+    page,
+    setPage,
+    totalPages,
+  } = useWorkHistory();
 
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
 
   const monthLabel = getMonthAndYearLabel();
-  const periodDescription = `Mostrando del ${periodFilter.label}.`;
+  const periodDescription = describePeriod(periodFilter);
   const sectionCountLabel = `${counts.completed} ${
     counts.completed === 1 ? 'trabajo completado' : 'trabajos completados'
   }`;
@@ -95,6 +105,30 @@ export function ProfessionalWorkHistoryPage() {
                     <WorkHistoryCard key={item.serviceRequestId} item={item} />
                   ))}
                 </div>
+
+                {totalPages > 1 && (
+                  <div className="flex items-center justify-between pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setPage(page - 1)}
+                      disabled={page === 0}
+                      className="rounded-xl border border-brand-line bg-white px-4 py-2 text-sm font-semibold text-brand-ink transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      ← Anterior
+                    </button>
+                    <span className="text-sm text-brand-muted">
+                      Página {page + 1} de {totalPages}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setPage(page + 1)}
+                      disabled={page >= totalPages - 1}
+                      className="rounded-xl border border-brand-line bg-white px-4 py-2 text-sm font-semibold text-brand-ink transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      Siguiente →
+                    </button>
+                  </div>
+                )}
               </>
             )}
           </div>

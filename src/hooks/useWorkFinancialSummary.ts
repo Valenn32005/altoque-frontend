@@ -13,6 +13,37 @@ export interface UseWorkFinancialSummaryResult {
   readonly reload: () => void;
 }
 
+const HISTORY_SEARCH_PAGE_SIZE = 50;
+const HISTORY_SEARCH_MAX_PAGES = 20;
+
+/**
+ * Busca el trabajo en el historial recorriendo las páginas necesarias (el
+ * título, el cliente y la fecha no vienen en el detalle financiero). Un error
+ * de la búsqueda no bloquea la liquidación: devuelve null.
+ */
+async function findHistoryItem(
+  serviceRequestId: number,
+): Promise<ProfessionalWorkHistoryItemDTO | null> {
+  try {
+    for (let page = 0; page < HISTORY_SEARCH_MAX_PAGES; page += 1) {
+      const result = await workHistoryService.getWorkHistory({
+        page,
+        size: HISTORY_SEARCH_PAGE_SIZE,
+      });
+      const found = result.content.find((item) => item.serviceRequestId === serviceRequestId);
+      if (found) {
+        return found;
+      }
+      if (page >= result.totalPages - 1) {
+        return null;
+      }
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export function useWorkFinancialSummary(serviceRequestId: number): UseWorkFinancialSummaryResult {
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('loading');
   const [data, setData] = useState<WorkFinancialSummaryDTO | null>(null);
@@ -32,22 +63,17 @@ export function useWorkFinancialSummary(serviceRequestId: number): UseWorkFinanc
       setError(null);
 
       try {
-        const [summary, historyPage] = await Promise.all([
+        const [summary, found] = await Promise.all([
           workHistoryService.getFinancialSummary(serviceRequestId),
-          Promise.resolve()
-            .then(() => workHistoryService.getWorkHistory())
-            .catch(() => null),
+          findHistoryItem(serviceRequestId),
         ]);
 
         if (isCancelled) return;
 
         setData(summary);
 
-        if (historyPage) {
-          const found = historyPage.content.find((item) => item.serviceRequestId === serviceRequestId);
-          if (found) {
-            setServiceDetail(found);
-          }
+        if (found) {
+          setServiceDetail(found);
         }
 
         setStatus('success');

@@ -31,6 +31,22 @@ const SHORT_MONTH_NAMES = [
 ];
 
 /**
+ * Período sin límites: muestra el historial completo (valor por defecto).
+ */
+export function getAllPeriod(): DatePeriodFilter {
+  return { type: 'all', label: 'Todos los trabajos' };
+}
+
+/**
+ * Texto descriptivo del período activo para el panel lateral.
+ */
+export function describePeriod(period: DatePeriodFilter): string {
+  return period.type === 'all'
+    ? 'Mostrando todos los trabajos finalizados.'
+    : `Mostrando del ${period.label}.`;
+}
+
+/**
  * Devuelve el primer y último día del mes en curso en formato YYYY-MM-DD y la etiqueta legible.
  */
 export function getCurrentMonthPeriod(referenceDate: Date = new Date()): DatePeriodFilter {

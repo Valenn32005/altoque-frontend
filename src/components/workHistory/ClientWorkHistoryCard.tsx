@@ -54,7 +54,7 @@ export function ClientWorkHistoryCard({
       <div className="mt-3 flex items-center gap-2 text-xs text-brand-muted">
         <span>
           Profesional:{' '}
-          <strong className="font-medium text-brand-ink">{item.professionalName}</strong>
+          <strong className="font-medium text-brand-ink">{item.professionalName || 'No disponible'}</strong>
         </span>
         <span>·</span>
         <span>{formattedDate}</span>

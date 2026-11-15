@@ -10,9 +10,8 @@
  * - Muestra una pendiente por vez, en orden cronológico.
  * - Al publicar se quita de la cola y se avisa por el bus local para que otras
  *   vistas (Mis solicitudes) se sincronicen aunque el SSE esté caído.
- * - Si el Cliente lo cierra sin calificar, se oculta solo para esta sesión de
- *   la app: vuelve a aparecer al próximo inicio de sesión/apertura y sigue
- *   disponible desde "Mis solicitudes".
+ * - El modal es OBLIGATORIO: no se puede cerrar con "Ahora no", ESC ni click
+ *   afuera. El Cliente debe calificar para continuar usando la app.
  */
 import { useCallback, useEffect, useState } from 'react';
 import { RatingModal } from './RatingModal';
@@ -26,16 +25,11 @@ import {
 } from '../../services/realtimeEvents';
 import type { SubmitRatingPayload } from '../../types/rating';
 
-export const PENDING_REVIEW_DISMISS_LABEL = 'Ahora no';
-
 export function PendingReviewGate() {
   const { user, isAuthenticated } = useAuth();
   const isClient = isAuthenticated && user?.role === 'CLIENT';
   const { pending, remove } = usePendingReviews({ enabled: isClient });
   const { submit, status, error, reset } = useSubmitRating();
-  const [dismissedIds, setDismissedIds] = useState<ReadonlySet<number>>(
-    new Set(),
-  );
   const [ratedIds, setRatedIds] = useState<ReadonlySet<number>>(new Set());
 
   // Aseguramos el canal SSE aunque la pantalla actual no monte DashboardLayout.
@@ -45,31 +39,42 @@ export function PendingReviewGate() {
     }
   }, [isClient]);
 
-  // Un cambio de usuario (login/logout/cambio de rol) reinicia el descarte:
-  // las pendientes reales siguen en backend y deben volver a mostrarse.
+  // Un cambio de usuario (login/logout/cambio de rol) reinicia los IDs ya
+  // calificados: las pendientes reales siguen en backend y deben mostrarse.
   const userId = user?.id;
   const userRole = user?.role;
   useEffect(() => {
-    setDismissedIds(new Set());
     setRatedIds(new Set());
     reset();
   }, [userId, userRole, reset]);
 
   const active = pending.find(
     (entry) =>
-      entry.role === 'CLIENT' &&
-      !dismissedIds.has(entry.serviceRequestId) &&
-      !ratedIds.has(entry.serviceRequestId),
+      entry.role === 'CLIENT' && !ratedIds.has(entry.serviceRequestId),
   );
 
-  const dismissActive = useCallback(() => {
-    if (active === undefined) {
+  // Si otra sesión/dispositivo ya calificó este trabajo, el backend responde
+  // DUPLICATE. Sin esto el modal obligatorio quedaría bloqueado en un error
+  // que el Cliente no puede resolver desde acá.
+  useEffect(() => {
+    if (active === undefined || status !== 'error' || error?.code !== 'DUPLICATE') {
       return;
     }
     const serviceRequestId = active.serviceRequestId;
-    setDismissedIds((current) => new Set(current).add(serviceRequestId));
+    setRatedIds((current) => new Set(current).add(serviceRequestId));
+    remove(serviceRequestId, 'CLIENT');
+    emitRatingSubmitted({ serviceRequestId, role: 'CLIENT' });
+    emitRealtimeToast({
+      title: 'Ya calificaste este servicio',
+      message: 'La calificación ya estaba registrada. Continuamos con el siguiente.',
+      conversationId: null,
+    });
     reset();
-  }, [active, reset]);
+  }, [active, error, remove, reset, status]);
+
+  const ignoreCancel = useCallback(() => {
+    // El modal es obligatorio: no se puede cerrar sin calificar.
+  }, []);
 
   const submitActive = useCallback(
     (payload: SubmitRatingPayload) => {
@@ -109,11 +114,10 @@ export function PendingReviewGate() {
       contextText={`Vas a calificar a ${targetName} por el servicio ${serviceTitle}.`}
       visibilityNotice="Tu calificación y reseña van a ser públicas en el perfil del profesional."
       submitLabel="Publicar calificación"
-      cancelLabel={PENDING_REVIEW_DISMISS_LABEL}
-      dismissible
+      dismissible={false}
       isSubmitting={status === 'submitting'}
       apiError={error?.message ?? null}
-      onCancel={dismissActive}
+      onCancel={ignoreCancel}
       onSubmit={submitActive}
     />
   );

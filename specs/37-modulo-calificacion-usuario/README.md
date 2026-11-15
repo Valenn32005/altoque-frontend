@@ -62,10 +62,11 @@ decisiones de UI.
   calificados evita reabrirlo si el evento SSE y el chequeo inicial llegan
   juntos. Al publicar se quita de la cola y se avisa por el bus local
   (`emitRatingSubmitted`) para sincronizar otras vistas aunque el SSE esté caído.
-- **Cierre sin calificar**: el modal global es descartable ("Ahora no"); el
-  descarte vale sólo para la sesión actual de la app. Al reabrir o volver a
-  iniciar sesión la pendiente se consulta de nuevo, y sigue disponible desde el
-  botón "Calificar" de "Mis solicitudes".
+- **Modal obligatorio**: el gate global no se puede cerrar sin calificar (sin
+  "Ahora no", sin ESC y sin click afuera). Las estrellas siguen siendo
+  obligatorias y la reseña opcional. Si el backend responde `DUPLICATE` porque
+  otra sesión ya calificó, el gate descarta esa pendiente y avanza a la
+  siguiente en lugar de quedar bloqueado en un error irresoluble.
 - **Sin polling**: `usePendingReviews` reconsulta al recuperar foco/visibilidad
   de la pestaña y al reconectar el stream SSE (`connected` con
   `reconnected: true`). Se eligió SSE + resync por evento porque el proyecto ya

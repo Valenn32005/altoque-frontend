@@ -17,6 +17,7 @@ import {
 } from '../../services/chatStream';
 import { emitRatingSubmitted } from '../../services/realtimeEvents';
 import type { AuthContextType } from '../../context/AuthContext';
+import { RatingApiError } from '../../types/rating';
 import type { PendingReviewDto } from '../../types/rating';
 
 vi.mock('../../hooks/useAuth', () => ({
@@ -126,10 +127,26 @@ describe('PendingReviewGate (US 6)', () => {
       name: /calificar profesional/i,
     });
     expect(within(dialog).getByText(/Vas a calificar a Juan Pérez/)).toBeInTheDocument();
+    // Modal obligatorio: no hay opción de cerrar sin calificar.
     expect(
-      within(dialog).getByRole('button', { name: /ahora no/i }),
-    ).toBeInTheDocument();
+      within(dialog).queryByRole('button', { name: /ahora no|cancelar|cerrar/i }),
+    ).not.toBeInTheDocument();
     expect(mockedGetPendingReviews).toHaveBeenCalledTimes(1);
+  });
+
+  it('no se cierra con ESC ni con click afuera', async () => {
+    const user = userEvent.setup();
+    mockedGetPendingReviews.mockResolvedValue([
+      pendingOf({ serviceRequestId: 1 }),
+    ]);
+
+    render(<PendingReviewGate />);
+    const dialog = await screen.findByRole('dialog');
+
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByTestId('rating-overlay'));
+
+    expect(screen.getByRole('dialog')).toBe(dialog);
   });
 
   it('no consulta ni muestra nada para el rol Profesional', async () => {
@@ -243,29 +260,31 @@ describe('PendingReviewGate (US 6)', () => {
     });
   });
 
-  it('al cerrar sin calificar no vuelve a abrirse en la misma sesión', async () => {
+  it('si el backend responde duplicado avanza con la siguiente pendiente', async () => {
     const user = userEvent.setup();
     mockedGetPendingReviews.mockResolvedValue([
-      pendingOf({ serviceRequestId: 9, targetName: 'Juan Pérez' }),
+      pendingOf({ serviceRequestId: 1, targetName: 'Juan Pérez' }),
+      pendingOf({
+        serviceRequestId: 2,
+        targetName: 'Ana Gómez',
+        closedAt: '2026-01-11T10:00:00Z',
+      }),
     ]);
+    mockedSubmitServiceReview.mockRejectedValue(
+      new RatingApiError('Ya calificaste este servicio.', 'DUPLICATE', 409),
+    );
 
-    const { rerender } = render(<PendingReviewGate />);
-    const dialog = await screen.findByRole('dialog');
-    await user.click(within(dialog).getByRole('button', { name: /ahora no/i }));
+    render(<PendingReviewGate />);
+    const firstDialog = await screen.findByRole('dialog');
+    await user.click(
+      within(firstDialog).getByRole('radio', { name: /5 estrellas/i }),
+    );
+    await user.click(
+      within(firstDialog).getByRole('button', { name: /publicar calificación/i }),
+    );
 
-    await waitFor(() => {
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    });
-
-    act(() => {
-      streamListener?.({
-        type: 'pending-review',
-        payload: { serviceRequestId: 9, role: 'CLIENT' },
-      });
-    });
-    rerender(<PendingReviewGate />);
-
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    const secondDialog = await screen.findByRole('dialog');
+    expect(within(secondDialog).getByText(/Vas a calificar a Ana Gómez/)).toBeInTheDocument();
   });
 
   it('mantiene el modal abierto y muestra el error cuando falla la red', async () => {

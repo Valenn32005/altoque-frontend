@@ -9,6 +9,8 @@ export interface QuotationCardItem {
   readonly quotationId: number;
   readonly professionalName: string;
   readonly amount: number;
+  /** Duración estimada en minutos (fuente principal para el formato del plazo). */
+  readonly estimatedMinutes?: number | null;
   readonly estimatedDays: number;
   /** `null` cuando el profesional todavía no tiene reseñas. */
   readonly rating: number | null;

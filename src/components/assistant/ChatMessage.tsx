@@ -1,5 +1,6 @@
 import { AlertCircle, RotateCw } from 'lucide-react';
 import { type AssistantChatMessage } from '../../types/assistantChat';
+import { normalizeAssistantText } from '../../utils/assistantText';
 import { QuotationCard } from './QuotationCard';
 
 export interface ChatMessageProps {
@@ -19,6 +20,9 @@ export function ChatMessage({
   const hasError = message.status === 'error';
   const hasCards =
     Boolean(message.quotationCards && message.quotationCards.length > 0);
+  const content = isUser
+    ? message.content
+    : normalizeAssistantText(message.content);
 
   return (
     <div
@@ -32,7 +36,7 @@ export function ChatMessage({
             : 'rounded-bl-sm border border-brand-line/70 bg-slate-100 text-brand-ink'
         }`}
       >
-        <p className="whitespace-pre-wrap">{message.content}</p>
+        <p className="whitespace-pre-wrap">{content}</p>
 
         {/* Tarjetas de cotizaciones recomendadas (solo asistente) */}
         {!isUser && hasCards && (

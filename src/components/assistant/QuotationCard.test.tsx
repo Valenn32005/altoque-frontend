@@ -59,4 +59,40 @@ describe('QuotationCard', () => {
 
     expect(onSelect).toHaveBeenCalledWith(42);
   });
+
+  it('formats the estimated time in hours when under one day', () => {
+    const quotation = { ...sampleQuotation, estimatedMinutes: 960, estimatedDays: 1 };
+    render(<QuotationCard quotation={quotation} />);
+
+    expect(screen.getByText('16 hs')).toBeInTheDocument();
+  });
+
+  it('formats the estimated time in days when one day or more', () => {
+    const quotation = { ...sampleQuotation, estimatedMinutes: 4320, estimatedDays: 3 };
+    render(<QuotationCard quotation={quotation} />);
+
+    expect(screen.getByText('3 días')).toBeInTheDocument();
+  });
+
+  it('hides actions in mock mode because mock quotation ids do not exist', () => {
+    vi.stubEnv('VITE_ENABLE_MOCK_API', 'true');
+    try {
+      render(
+        <QuotationCard
+          quotation={sampleQuotation}
+          onSelectQuotation={vi.fn()}
+          onAcceptQuotation={vi.fn()}
+        />
+      );
+
+      expect(
+        screen.queryByRole('button', { name: /Ver detalle de la cotización/i }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: /Aceptar propuesta/i }),
+      ).not.toBeInTheDocument();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });

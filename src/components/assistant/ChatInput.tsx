@@ -43,6 +43,7 @@ export function ChatInput({
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
         disabled={isProcessing}
+        maxLength={1000}
         rows={1}
         className="max-h-28 min-h-[42px] flex-1 resize-none rounded-xl border border-brand-line bg-slate-50/50 px-3.5 py-2.5 text-sm text-brand-ink placeholder:text-brand-muted/70 focus:border-emerald-700 focus:bg-white focus:outline-none focus:ring-1 focus:ring-emerald-700 disabled:opacity-60"
       />

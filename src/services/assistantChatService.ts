@@ -5,6 +5,7 @@ import {
   AssistantChatApiError,
   type AssistantChatPayload,
   type AssistantChatResponse,
+  type QuotationCardItem,
 } from '../types/assistantChat';
 
 export interface AssistantChatService {
@@ -12,6 +13,73 @@ export interface AssistantChatService {
     requestId: number,
     payload: AssistantChatPayload
   ): Promise<AssistantChatResponse>;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+/**
+ * US-39: valida cada tarjeta antes de entregarla a la UI. Un proveedor
+ * compatible podría devolver campos faltantes o con otro tipo; se descartan
+ * las tarjetas inválidas en lugar de romper el renderizado.
+ */
+function parseQuotationCard(value: unknown): QuotationCardItem | null {
+  if (!isRecord(value)) {
+    return null;
+  }
+
+  const { quotationId, professionalName, amount, estimatedDays, rating } = value;
+  if (typeof quotationId !== 'number' || !Number.isFinite(quotationId)) {
+    return null;
+  }
+  if (typeof professionalName !== 'string' || !professionalName.trim()) {
+    return null;
+  }
+  if (typeof amount !== 'number' || !Number.isFinite(amount)) {
+    return null;
+  }
+  if (typeof estimatedDays !== 'number' || !Number.isFinite(estimatedDays)) {
+    return null;
+  }
+
+  const estimatedMinutes = value.estimatedMinutes;
+  return {
+    quotationId,
+    professionalName: professionalName.trim(),
+    amount,
+    ...(typeof estimatedMinutes === 'number' && Number.isFinite(estimatedMinutes)
+      ? { estimatedMinutes }
+      : {}),
+    estimatedDays,
+    rating: typeof rating === 'number' && Number.isFinite(rating) ? rating : null,
+    hasDocumentation: value.hasDocumentation === true,
+  };
+}
+
+/**
+ * US-39: la respuesta debe tener un `reply` de texto no vacío. Si el proveedor
+ * devuelve otra forma (por ejemplo un objeto de error), se informa como error
+ * del asistente en lugar de mostrar contenido vacío.
+ */
+function parseAssistantResponse(data: unknown): AssistantChatResponse {
+  if (!isRecord(data) || typeof data.reply !== 'string' || !data.reply.trim()) {
+    throw new AssistantChatApiError(
+      'El asistente devolvió una respuesta inválida',
+      502,
+      'INVALID_RESPONSE'
+    );
+  }
+
+  const rawCards = Array.isArray(data.quotationCards) ? data.quotationCards : [];
+  const quotationCards = rawCards
+    .map(parseQuotationCard)
+    .filter((card): card is QuotationCardItem => card !== null);
+
+  return {
+    reply: data.reply.trim(),
+    quotationCards,
+  };
 }
 
 export const assistantChatServiceReal: AssistantChatService = {
@@ -32,10 +100,7 @@ export const assistantChatServiceReal: AssistantChatService = {
         `/api/v1/clients/me/service-requests/${requestId}/assistant/chat`,
         payload
       );
-      return {
-        reply: response.data.reply,
-        quotationCards: response.data.quotationCards ?? [],
-      };
+      return parseAssistantResponse(response.data);
     } catch (err: unknown) {
       if (err instanceof AssistantChatApiError) {
         throw err;

@@ -90,6 +90,56 @@ describe('assistantChatServiceReal', () => {
     expect(res.quotationCards).toEqual([]);
   });
 
+  it('rejects a response without a valid reply', async () => {
+    vi.mocked(apiClient.post).mockResolvedValueOnce({
+      data: { reply: '   ' },
+      status: 200,
+    });
+
+    await expect(
+      assistantChatServiceReal.sendMessage(10, {
+        message: 'Hola',
+        conversationHistory: [],
+      })
+    ).rejects.toMatchObject({
+      name: 'AssistantChatApiError',
+      statusCode: 502,
+      code: 'INVALID_RESPONSE',
+    });
+  });
+
+  it('discards malformed quotation cards but keeps valid ones', async () => {
+    vi.mocked(apiClient.post).mockResolvedValueOnce({
+      data: {
+        reply: 'Te recomiendo a Juan',
+        quotationCards: [
+          { quotationId: '101', professionalName: 'Inválida' },
+          {
+            quotationId: 102,
+            professionalName: 'Juan Pérez',
+            amount: 10000,
+            estimatedMinutes: 960,
+            estimatedDays: 1,
+            rating: 4.8,
+            hasDocumentation: true,
+          },
+        ],
+      },
+      status: 200,
+    });
+
+    const res = await assistantChatServiceReal.sendMessage(10, {
+      message: 'Hola',
+      conversationHistory: [],
+    });
+
+    expect(res.quotationCards).toHaveLength(1);
+    expect(res.quotationCards?.[0]).toMatchObject({
+      quotationId: 102,
+      estimatedMinutes: 960,
+    });
+  });
+
   it('transforms 503 error into AssistantChatApiError', async () => {
     const axiosError = new axios.AxiosError('Service Unavailable');
     axiosError.response = {

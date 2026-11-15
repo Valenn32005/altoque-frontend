@@ -36,6 +36,7 @@ export function ClientSolicitudDetailPage() {
     solicitud,
     acceptedQuotation,
     activeQuotationsCount,
+    quotationsLoadFailed,
     error,
     claimStatus,
     claimError,
@@ -246,6 +247,24 @@ export function ClientSolicitudDetailPage() {
         {/* Asistente de cotizaciones (US-39) */}
         {requestId > 0 && (
           <>
+            {quotationsLoadFailed && canHireFromAssistant && (
+              <div
+                role="status"
+                data-testid="assistant-quotations-retry"
+                className="rounded-mark border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+              >
+                <span>
+                  No pudimos cargar las cotizaciones para el asistente.
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void refetch()}
+                  className="ml-2 font-semibold text-emerald-800 hover:underline"
+                >
+                  Reintentar
+                </button>
+              </div>
+            )}
             <AssistantChatTrigger
               activeQuotationsCount={activeQuotationsCount}
               isRequestOpen={canHireFromAssistant}

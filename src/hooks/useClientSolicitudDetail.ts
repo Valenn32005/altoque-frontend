@@ -17,6 +17,8 @@ export interface UseClientSolicitudDetailResult {
   readonly acceptedQuotation: QuotationSummary | null;
   /** Cantidad de cotizaciones vigentes (SENT) para el asistente contextual (US-39). */
   readonly activeQuotationsCount: number;
+  /** US-39: true si falló la carga de cotizaciones (distinto de "no hay"). */
+  readonly quotationsLoadFailed: boolean;
   readonly error: ServiceRequestUiError | null;
   readonly claimStatus: SubmitClaimStatus;
   readonly claimError: ServiceRequestUiError | null;
@@ -50,6 +52,7 @@ export function useClientSolicitudDetail(requestId: number): UseClientSolicitudD
   const [solicitud, setSolicitud] = useState<ServiceRequest | null>(null);
   const [acceptedQuotation, setAcceptedQuotation] = useState<QuotationSummary | null>(null);
   const [activeQuotationsCount, setActiveQuotationsCount] = useState<number>(0);
+  const [quotationsLoadFailed, setQuotationsLoadFailed] = useState<boolean>(false);
   const [error, setError] = useState<ServiceRequestUiError | null>(null);
 
   const [claimStatus, setClaimStatus] = useState<SubmitClaimStatus>('idle');
@@ -78,6 +81,7 @@ export function useClientSolicitudDetail(requestId: number): UseClientSolicitudD
     setStatus('loading');
     setError(null);
     setActiveQuotationsCount(0);
+    setQuotationsLoadFailed(false);
 
     try {
       const requestData = await solicitudService.getMy(requestId);
@@ -88,6 +92,7 @@ export function useClientSolicitudDetail(requestId: number): UseClientSolicitudD
       try {
         const quotes = await quotationService.listForRequest(requestId);
         if (isMounted.current) {
+          setQuotationsLoadFailed(false);
           setActiveQuotationsCount(quotes.filter((q) => q.status === 'SENT').length);
           if (
             requestData.status === 'HIRED' ||
@@ -104,6 +109,9 @@ export function useClientSolicitudDetail(requestId: number): UseClientSolicitudD
         if (isMounted.current) {
           setAcceptedQuotation(null);
           setActiveQuotationsCount(0);
+          // Distinguir "no hay cotizaciones" de "no se pudieron cargar" permite
+          // ofrecer un reintento en lugar de ocultar el asistente sin explicación.
+          setQuotationsLoadFailed(true);
         }
       }
 
@@ -164,6 +172,7 @@ export function useClientSolicitudDetail(requestId: number): UseClientSolicitudD
     solicitud,
     acceptedQuotation,
     activeQuotationsCount,
+    quotationsLoadFailed,
     error,
     claimStatus,
     claimError,

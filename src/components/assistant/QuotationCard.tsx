@@ -8,6 +8,28 @@ export interface QuotationCardProps {
   readonly onAcceptQuotation?: (quotationId: number) => void;
 }
 
+/**
+ * US-39: muestra el plazo en la unidad más natural para el cliente. Se prioriza
+ * `estimatedMinutes` (dato exacto); `estimatedDays` queda como respaldo.
+ */
+function formatEstimatedTime(quotation: QuotationCardItem): string {
+  const minutes = quotation.estimatedMinutes;
+  if (typeof minutes === 'number' && Number.isFinite(minutes) && minutes > 0) {
+    if (minutes >= 1440) {
+      const days = Math.round(minutes / 1440);
+      return `${days} ${days === 1 ? 'día' : 'días'}`;
+    }
+    if (minutes >= 60) {
+      const hours = Math.round(minutes / 60);
+      return `${hours} hs`;
+    }
+    return `${minutes} min`;
+  }
+
+  const days = quotation.estimatedDays;
+  return `${days} ${days === 1 ? 'día' : 'días'}`;
+}
+
 export function QuotationCard({
   quotation,
   onSelectQuotation,
@@ -17,10 +39,15 @@ export function QuotationCard({
     quotationId,
     professionalName,
     amount,
-    estimatedDays,
     rating,
     hasDocumentation,
   } = quotation;
+
+  // En modo mock las cotizaciones son ficticias (IDs que no existen en el
+  // backend), así que las acciones de navegación/contratación se ocultan.
+  const isMockMode = import.meta.env.VITE_ENABLE_MOCK_API === 'true';
+  const showActions =
+    !isMockMode && Boolean(onSelectQuotation || onAcceptQuotation);
 
   return (
     <div
@@ -38,9 +65,7 @@ export function QuotationCard({
               {rating !== null ? rating.toFixed(1) : 'Sin reseñas'}
             </span>
             <span>•</span>
-            <span>
-              {estimatedDays} {estimatedDays === 1 ? 'día' : 'días'}
-            </span>
+            <span>{formatEstimatedTime(quotation)}</span>
           </div>
         </div>
 
@@ -65,26 +90,30 @@ export function QuotationCard({
         )}
       </div>
 
-      <div className="mt-3 flex flex-col gap-1.5 pt-2 border-t border-brand-line/60">
-        <button
-          type="button"
-          onClick={() => onSelectQuotation?.(quotationId)}
-          className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-800 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-900 active:scale-[0.98]"
-        >
-          <span>Ver detalle de la cotización</span>
-          <ArrowRight className="h-3.5 w-3.5" />
-        </button>
+      {showActions && (
+        <div className="mt-3 flex flex-col gap-1.5 pt-2 border-t border-brand-line/60">
+          {onSelectQuotation && (
+            <button
+              type="button"
+              onClick={() => onSelectQuotation(quotationId)}
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-800 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-900 active:scale-[0.98]"
+            >
+              <span>Ver detalle de la cotización</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          )}
 
-        {onAcceptQuotation && (
-          <button
-            type="button"
-            onClick={() => onAcceptQuotation(quotationId)}
-            className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand-green-dark px-3 py-1.5 text-xs font-semibold text-white transition hover:opacity-90 active:scale-[0.98]"
-          >
-            <span>Aceptar propuesta</span>
-          </button>
-        )}
-      </div>
+          {onAcceptQuotation && (
+            <button
+              type="button"
+              onClick={() => onAcceptQuotation(quotationId)}
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand-green-dark px-3 py-1.5 text-xs font-semibold text-white transition hover:opacity-90 active:scale-[0.98]"
+            >
+              <span>Aceptar propuesta</span>
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -42,6 +42,23 @@ describe('ChatMessage', () => {
     expect(screen.getByText('Martín Fierro')).toBeInTheDocument();
   });
 
+  it('renders assistant markdown as plain text', () => {
+    const assistantMsg: AssistantChatMessage = {
+      id: 'm4',
+      role: 'assistant',
+      content: '**Juan Pérez** es la opción más económica.\n- Plazo: 2 días',
+      status: 'delivered',
+      timestamp: Date.now(),
+    };
+
+    render(<ChatMessage message={assistantMsg} />);
+
+    expect(
+      screen.getByText(/Juan Pérez es la opción más económica/)
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/\*\*/)).not.toBeInTheDocument();
+  });
+
   it('renders error indicator and triggers onRetry callback', () => {
     const errorMsg: AssistantChatMessage = {
       id: 'm3',

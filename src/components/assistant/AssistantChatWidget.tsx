@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, type KeyboardEvent } from 'react';
 import { X, Sparkles, AlertCircle, RotateCw } from 'lucide-react';
 import { useAssistantChat } from '../../hooks/useAssistantChat';
 import { ChatMessage } from './ChatMessage';
@@ -36,6 +36,9 @@ export function AssistantChatWidget({
   } = useAssistantChat(requestId);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const previouslyFocusedRef = useRef<HTMLElement | null>(null);
+  const wasOpenRef = useRef(false);
 
   // Auto-scroll al final del hilo cuando cambian los mensajes o el estado de tipeo
   useEffect(() => {
@@ -51,10 +54,74 @@ export function AssistantChatWidget({
     }
   }, [isOpen, resetChat]);
 
+  /**
+   * Accesibilidad (US-39): al abrir se guarda el elemento que tenía el foco y se
+   * enfoca el input; al cerrar se restaura el foco en el disparador.
+   */
+  useEffect(() => {
+    if (isOpen) {
+      if (!wasOpenRef.current) {
+        previouslyFocusedRef.current =
+          typeof document !== 'undefined'
+            ? (document.activeElement as HTMLElement | null)
+            : null;
+        wasOpenRef.current = true;
+        panelRef.current
+          ?.querySelector<HTMLTextAreaElement>('textarea')
+          ?.focus();
+      }
+      return;
+    }
+
+    if (wasOpenRef.current) {
+      previouslyFocusedRef.current?.focus?.();
+      previouslyFocusedRef.current = null;
+      wasOpenRef.current = false;
+    }
+  }, [isOpen]);
+
   // Manejo de cierre con reset del historial en memoria
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     resetChat();
     onClose();
+  }, [resetChat, onClose]);
+
+  /**
+   * Accesibilidad (US-39): Escape cierra el panel y Tab queda atrapado dentro
+   * del diálogo mientras está abierto.
+   */
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape') {
+      event.stopPropagation();
+      handleClose();
+      return;
+    }
+    if (event.key !== 'Tab') {
+      return;
+    }
+
+    const panel = panelRef.current;
+    if (!panel) {
+      return;
+    }
+    const focusable = Array.from(
+      panel.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), textarea:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )
+    );
+    if (focusable.length === 0) {
+      return;
+    }
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
   };
 
   if (!isOpen) {
@@ -63,9 +130,11 @@ export function AssistantChatWidget({
 
   return (
     <div
+      ref={panelRef}
       role="dialog"
       aria-labelledby="assistant-widget-title"
       aria-modal="true"
+      onKeyDown={handleKeyDown}
       className="fixed bottom-24 right-4 z-50 flex h-[580px] w-[92vw] max-w-[390px] flex-col overflow-hidden rounded-2xl border border-brand-line/80 bg-white shadow-2xl transition-all sm:right-6"
     >
       {/* Header con estilo acorde a prototipo (bg verde oscuro AlToque) */}
@@ -102,7 +171,13 @@ export function AssistantChatWidget({
       </div>
 
       {/* Área de mensajes con scroll */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-white">
+      <div
+        role="log"
+        aria-live="polite"
+        aria-relevant="additions"
+        aria-label="Conversación con el asistente"
+        className="flex-1 overflow-y-auto p-4 space-y-3 bg-white"
+      >
         {messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center text-xs text-brand-muted px-4 space-y-2">
             <p className="leading-relaxed">

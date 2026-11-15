@@ -14,6 +14,10 @@ export interface UseAssistantChatResult {
   resetChat: () => void;
 }
 
+/** US-39: topes alineados con la validación del backend. */
+const MAX_HISTORY_MESSAGES = 20;
+const MAX_HISTORY_CONTENT_LENGTH = 4000;
+
 export function useAssistantChat(requestId: number): UseAssistantChatResult {
   const [messages, setMessages] = useState<AssistantChatMessage[]>([]);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
@@ -48,12 +52,14 @@ export function useAssistantChat(requestId: number): UseAssistantChatResult {
         timestamp: Date.now(),
       };
 
-      // Construir historial previo a partir de los mensajes entregados
+      // Construir historial previo a partir de los mensajes entregados. Se
+      // recortan cantidad y longitud para no superar los límites del backend.
       const previousHistory: HistoryMessageItem[] = messages
         .filter((msg) => msg.status === 'delivered')
+        .slice(-MAX_HISTORY_MESSAGES)
         .map((msg) => ({
           role: msg.role,
-          content: msg.content,
+          content: msg.content.slice(0, MAX_HISTORY_CONTENT_LENGTH),
         }));
 
       setMessages((prev) => [...prev, optimisticUserMessage]);

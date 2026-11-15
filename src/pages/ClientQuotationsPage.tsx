@@ -67,6 +67,14 @@ export function ClientQuotationsPage() {
   }, [searchParams]);
   const highlightedItemRef = useRef<HTMLLIElement | null>(null);
 
+  // US-39: si el asistente enlaza una cotización, se muestra sin filtros para
+  // que el ítem resaltado siempre esté presente en el listado.
+  useEffect(() => {
+    if (highlightedQuotationId !== null) {
+      setStatusFilter('ALL');
+    }
+  }, [highlightedQuotationId, setStatusFilter]);
+
   /**
    * Pago aprobado por la página de pago, recibido en el estado de navegación (nunca en la
    * URL): habilita el banner con comprobante y chat. Se valida su forma antes de usarlo.

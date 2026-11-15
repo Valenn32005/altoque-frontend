@@ -441,6 +441,7 @@ describe('App', () => {
       solicitud: null,
       acceptedQuotation: null,
       activeQuotationsCount: 0,
+      quotationsLoadFailed: false,
       error: null,
       claimStatus: 'idle',
       claimError: null,

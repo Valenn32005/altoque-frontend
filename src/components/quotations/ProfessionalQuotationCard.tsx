@@ -5,6 +5,7 @@ import type { ProfessionalQuotationSummary } from '../../types/quotation';
 import { QuotationStatusBadge } from './QuotationStatusBadge';
 import { UserAvatar } from '../ui/UserAvatar';
 import { isActiveWorkQuotation } from '../../utils/quotationWorkState';
+import { ProfessionalClientRatingActions } from '../ratings/ProfessionalClientRatingActions';
 
 export interface ProfessionalQuotationCardProps {
   readonly quotation: ProfessionalQuotationSummary;
@@ -126,6 +127,14 @@ export function ProfessionalQuotationCard({
           </button>
         </div>
       </div>
+      <ProfessionalClientRatingActions
+        serviceRequestId={quotation.serviceRequest.id}
+        serviceRequestStatus={quotation.serviceRequest.status}
+        serviceRequestTitle={quotation.serviceRequest.title}
+        serviceTradeName={quotation.serviceRequest.tradeName}
+        serviceCompletedAt={quotation.serviceRequest.confirmedAt}
+        clientName={quotation.client.fullName}
+      />
     </div>
   );
 }

@@ -12,11 +12,18 @@ export interface RealtimeToast {
   readonly conversationId: number | null;
 }
 
+export interface RatingSubmittedEvent {
+  readonly serviceRequestId: number;
+  readonly role?: 'CLIENT' | 'PROFESSIONAL';
+}
+
 type ToastListener = (toast: RealtimeToast) => void;
 type ChatOpenedListener = (conversationId: number) => void;
+type RatingSubmittedListener = (event: RatingSubmittedEvent) => void;
 
 const toastListeners = new Set<ToastListener>();
 const chatOpenedListeners = new Set<ChatOpenedListener>();
+const ratingSubmittedListeners = new Set<RatingSubmittedListener>();
 
 let toastSequence = 0;
 let activeConversationId: number | null = null;
@@ -53,5 +60,23 @@ export function subscribeChatOpened(listener: ChatOpenedListener): () => void {
   chatOpenedListeners.add(listener);
   return () => {
     chatOpenedListeners.delete(listener);
+  };
+}
+
+/**
+ * Avisa localmente que el usuario ya calificó un servicio. Complementa al
+ * evento SSE `rating-submitted`: si el stream está caído, los demás
+ * consumidores de pendientes (por ejemplo el gate global) se enteran igual.
+ */
+export function emitRatingSubmitted(event: RatingSubmittedEvent): void {
+  ratingSubmittedListeners.forEach((listener) => listener(event));
+}
+
+export function subscribeRatingSubmitted(
+  listener: RatingSubmittedListener,
+): () => void {
+  ratingSubmittedListeners.add(listener);
+  return () => {
+    ratingSubmittedListeners.delete(listener);
   };
 }

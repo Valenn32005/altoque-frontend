@@ -485,6 +485,10 @@ export interface ProfessionalQuotationSummaryServiceRequest {
   readonly id: number;
   readonly title: string;
   readonly status: string;
+  /** Oficio/categoría del trabajo; ausente si la solicitud no tiene uno. */
+  readonly tradeName?: string | null;
+  /** Instante de finalización confirmado por el cliente. */
+  readonly confirmedAt?: string | null;
 }
 
 export interface ProfessionalQuotationSummaryClient {

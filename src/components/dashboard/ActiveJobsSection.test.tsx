@@ -38,6 +38,36 @@ vi.mock('../../hooks/useCompleteServiceRequest', () => ({
   useCompleteServiceRequest: vi.fn(),
 }));
 
+// La calificación posterior al código tiene sus propios tests: acá verificamos
+// que se dispare con el trabajo y el cliente correctos.
+vi.mock('../ratings/ProfessionalReviewPrompt', () => ({
+  ProfessionalReviewPrompt: ({
+    serviceRequestId,
+    serviceTitle,
+    tradeName,
+    completedAt,
+    clientName,
+    onClose,
+  }: {
+    serviceRequestId: number;
+    serviceTitle: string;
+    tradeName?: string | null;
+    completedAt?: string | null;
+    clientName: string;
+    onClose: () => void;
+  }) => (
+    <div role="dialog" aria-label="Calificar cliente">
+      <p>{`Calificar a ${clientName} por ${serviceTitle}`}</p>
+      <p>{`Solicitud ${serviceRequestId}`}</p>
+      <p>{`Oficio ${tradeName ?? 'sin oficio'}`}</p>
+      <p>{`Finalizado ${completedAt ?? 'sin fecha'}`}</p>
+      <button type="button" onClick={onClose}>
+        Cerrar reseña
+      </button>
+    </div>
+  ),
+}));
+
 const mockedUseMisSolicitudes = vi.mocked(useMisSolicitudes);
 const mockedUseProfessionalQuotations = vi.mocked(useProfessionalQuotations);
 const mockedUseCompleteServiceRequest = vi.mocked(useCompleteServiceRequest);
@@ -232,11 +262,68 @@ describe('ActiveJobsSection', () => {
     ).toBeInTheDocument();
   });
 
+  it('no abre la calificación si el código es inválido o la finalización falla', async () => {
+    const complete = vi.fn().mockResolvedValue(null);
+    mockedUseProfessionalQuotations.mockReturnValue({
+      quotations: [
+        {
+          id: 5,
+          amount: 25000,
+          estimatedMinutes: 60,
+          status: 'ACCEPTED',
+          createdAt: '2026-11-04T10:00:00Z',
+          serviceRequest: {
+            id: 9,
+            title: 'Trabajo aceptado',
+            status: 'HIRED',
+          },
+          client: { id: 3, fullName: 'Ana Martínez' },
+        },
+      ],
+      pagination: null,
+      filter: 'ACCEPTED',
+      setFilter: vi.fn(),
+      setPage: vi.fn(),
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+    });
+    mockedUseCompleteServiceRequest.mockReturnValue({
+      status: 'idle',
+      error: null,
+      completion: null,
+      complete,
+      reset: vi.fn(),
+    });
+
+    renderSection(true);
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Marcar como finalizado' }),
+    );
+    const dialog = screen.getByRole('dialog');
+    await userEvent.type(
+      within(dialog).getByLabelText(/Código de confirmación/),
+      '000000',
+    );
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Marcar como finalizado' }),
+    );
+
+    expect(complete).toHaveBeenCalledWith(9, '000000');
+    expect(
+      screen.queryByRole('dialog', { name: 'Calificar cliente' }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText('Trabajo finalizado')).not.toBeInTheDocument();
+  });
+
   it('abre el formulario de código y quita el trabajo al finalizarlo', async () => {
     const refetch = vi.fn().mockResolvedValue(undefined);
     const complete = vi.fn().mockResolvedValue({
       serviceRequestId: 9,
       status: 'COMPLETED',
+      tradeName: 'Electricidad',
+      completedAt: '2026-01-10T15:00:00Z',
     });
     mockedUseProfessionalQuotations.mockReturnValue({
       quotations: [
@@ -287,8 +374,14 @@ describe('ActiveJobsSection', () => {
     );
 
     expect(complete).toHaveBeenCalledWith(9, '482913');
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByText('Trabajo finalizado')).toBeInTheDocument();
+
+    // Tras validar el código se abre la calificación del cliente.
+    const ratingDialog = screen.getByRole('dialog', { name: 'Calificar cliente' });
+    expect(ratingDialog).toHaveTextContent('Calificar a Ana Martínez por Trabajo aceptado');
+    expect(ratingDialog).toHaveTextContent('Solicitud 9');
+    expect(ratingDialog).toHaveTextContent('Oficio Electricidad');
+    expect(ratingDialog).toHaveTextContent('Finalizado 2026-01-10T15:00:00Z');
     expect(screen.queryByRole('link', { name: 'Ver trabajo' })).not.toBeInTheDocument();
     expect(refetch).toHaveBeenCalled();
   });

@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { Alert } from '../ui/Alert';
 import { UserAvatar } from '../ui/UserAvatar';
 import { ProfessionalQuotationDetailModal } from '../quotations/ProfessionalQuotationDetailModal';
+import { ProfessionalReviewPrompt } from '../ratings/ProfessionalReviewPrompt';
+import { suppressRatingPrompt } from '../ratings/ratingPromptSuppression';
 import { CompleteServiceDialog } from '../solicitudes/CompleteServiceDialog';
 import { useCompleteServiceRequest } from '../../hooks/useCompleteServiceRequest';
 import { useMisSolicitudes } from '../../hooks/useMisSolicitudes';
@@ -141,6 +143,15 @@ function ProfessionalActiveJobs({ pageSize }: { readonly pageSize: number }) {
   const [selectedJob, setSelectedJob] = useState<{
     readonly id: number;
     readonly title: string;
+    readonly clientName: string;
+  } | null>(null);
+  // Trabajo recién finalizado: dispara la calificación del cliente (US 7).
+  const [ratingJob, setRatingJob] = useState<{
+    readonly serviceRequestId: number;
+    readonly title: string;
+    readonly clientName: string;
+    readonly tradeName: string | null;
+    readonly completedAt: string | null;
   } | null>(null);
   // Trabajo cuyo detalle (la cotización aceptada) se está consultando.
   const [detailJob, setDetailJob] = useState<{
@@ -159,9 +170,13 @@ function ProfessionalActiveJobs({ pageSize }: { readonly pageSize: number }) {
       !completedJobIds.has(quotation.serviceRequest.id),
   );
 
-  const openDialog = (jobId: number, title: string): void => {
+  const openDialog = (
+    jobId: number,
+    title: string,
+    clientName: string,
+  ): void => {
     resetComplete();
-    setSelectedJob({ id: jobId, title });
+    setSelectedJob({ id: jobId, title, clientName });
   };
 
   const closeDialog = (): void => {
@@ -188,6 +203,16 @@ function ProfessionalActiveJobs({ pageSize }: { readonly pageSize: number }) {
       `El trabajo "${selectedJob.title}" quedó marcado como realizado.`,
     );
     setSelectedJob(null);
+    // Tras validar el código, el Profesional califica al Cliente de inmediato.
+    // Suprimimos el gate global para este trabajo antes de montar el modal.
+    suppressRatingPrompt(result.serviceRequestId, 'PROFESSIONAL');
+    setRatingJob({
+      serviceRequestId: result.serviceRequestId,
+      title: selectedJob.title,
+      clientName: selectedJob.clientName,
+      tradeName: result.tradeName ?? null,
+      completedAt: result.completedAt ?? null,
+    });
     void refetch();
   };
 
@@ -266,6 +291,7 @@ function ProfessionalActiveJobs({ pageSize }: { readonly pageSize: number }) {
                     openDialog(
                       job.serviceRequest.id,
                       getSolicitudTitle(job.serviceRequest.title),
+                      job.client.fullName,
                     )
                   }
                   className="inline-flex items-center justify-center rounded-full bg-brand-green px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-brand-green-dark"
@@ -305,6 +331,17 @@ function ProfessionalActiveJobs({ pageSize }: { readonly pageSize: number }) {
           onSubmit={(code) => {
             void handleComplete(code);
           }}
+        />
+      )}
+
+      {ratingJob !== null && (
+        <ProfessionalReviewPrompt
+          serviceRequestId={ratingJob.serviceRequestId}
+          serviceTitle={ratingJob.title}
+          tradeName={ratingJob.tradeName}
+          completedAt={ratingJob.completedAt}
+          clientName={ratingJob.clientName}
+          onClose={() => setRatingJob(null)}
         />
       )}
     </>

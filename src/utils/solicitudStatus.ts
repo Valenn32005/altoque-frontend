@@ -74,3 +74,23 @@ export const STATUS_BADGE_STYLES: Record<ServiceRequestStatus, string> = {
   CANCELLED: 'bg-brand-danger-tint text-brand-danger-ink',
   CLOSED: 'bg-slate-200 text-slate-700',
 };
+
+/**
+ * US 6: solo con el servicio cerrado (COMPLETED: visita confirmada, o CLOSED:
+ * post-liquidación) el cliente puede calificar al profesional.
+ */
+export const REVIEWABLE_STATUSES: readonly ServiceRequestStatus[] = [
+  'COMPLETED',
+  'CLOSED',
+];
+
+export function isReviewableStatus(status: ServiceRequestStatus): boolean {
+  return REVIEWABLE_STATUSES.includes(status);
+}
+
+/** Aviso para el botón de calificar deshabilitado fuera de los estados cerrados. */
+export function ratingAvailabilityHint(status: ServiceRequestStatus): string {
+  return status === 'COMPLETED' || status === 'CLOSED'
+    ? 'Podés calificar este servicio.'
+    : 'Podrás calificar al profesional cuando el servicio esté cerrado.';
+}

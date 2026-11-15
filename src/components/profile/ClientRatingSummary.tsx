@@ -1,11 +1,13 @@
 export interface ClientRatingSummaryProps {
   averageRating: number;
   totalReviewsCount: number;
+  ratingDistribution?: { rating: number; count: number }[];
 }
 
 export function ClientRatingSummary({
   averageRating,
   totalReviewsCount,
+  ratingDistribution = [],
 }: ClientRatingSummaryProps) {
   const hasReviews = totalReviewsCount > 0 && averageRating > 0;
   const roundedRating = Math.round(averageRating);
@@ -54,6 +56,19 @@ export function ClientRatingSummary({
           )}
         </div>
       </div>
+      {ratingDistribution.length > 0 && (
+        <div className="mt-4 space-y-1" aria-label="Distribución de calificaciones">
+          {[5, 4, 3, 2, 1].map((rating) => {
+            const count = ratingDistribution.find((entry) => entry.rating === rating)?.count ?? 0;
+            const percentage = totalReviewsCount > 0 ? Math.min(100, (count / totalReviewsCount) * 100) : 0;
+            return <div key={rating} className="flex items-center gap-2 text-xs">
+              <span className="w-8">{rating} ★</span>
+              <div className="h-1.5 flex-1 overflow-hidden rounded bg-brand-muted/20"><div className="h-full bg-amber-400" style={{ width: `${percentage}%` }} /></div>
+              <span className="w-4 text-right">{count}</span>
+            </div>;
+          })}
+        </div>
+      )}
     </div>
   );
 }

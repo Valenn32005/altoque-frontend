@@ -195,3 +195,43 @@ flowchart TD
 4. Add US 3: Filtro por rango y período de tiempo
 5. Add US 4: Manejo de estados vacíos, errores y reintento
 6. Polish: Verificación de tipos, linter y suite completa
+
+---
+
+## Phase 7: Amendment (2026-11-15) — Solo Completados + Historial de trabajos terminados del cliente
+
+**Purpose**: Enmienda del usuario ("solo vamos a filtrar por trabajos terminados y no por trabajos en progreso, y ademas para el cliente hay que agregar el historial de trabajos terminados para clientes"). Spec enmendada: US1 reescrita (lista única Completados, sin pestañas) y US5 agregada (historial de trabajos terminados del cliente). Contratos actualizados: `contracts/work-history-api.md` y nuevo `contracts/client-work-history-api.md`.
+
+### Backend parity (solo referencia)
+
+- [ ] TA-B1 Backend: historial profesional fijado a `COMPLETED` (detalles en `specs/022-profesional-historial-trabajos/tasks.md`, fase de enmienda).
+
+### Solo Completados (US1 enmendada)
+
+- [x] T033 [US1] RED: actualizar `src/hooks/useWorkHistory.test.ts` — sin pestañas ni contador `hired`: lista única `COMPLETED`, contador único, sin segunda consulta del "otro estado"
+- [x] T034 [US1] GREEN: simplificar `src/hooks/useWorkHistory.ts` (lista única COMPLETED) y ajustar `src/types/workHistory.ts` (mantener `WorkHistoryStatus` con `HIRED` solo para el contrato de liquidación); no enviar `status` al servicio
+- [x] T035 [P] [US1] Actualizar `src/pages/ProfessionalWorkHistoryPage.tsx` a lista única "Completados" (quitar tabs) + `ProfessionalWorkHistoryPage.test.tsx`
+- [x] T036 [P] [US1] Actualizar `src/services/workHistoryService.mock.ts` (datos solo `COMPLETED`) y `src/services/workHistoryService.mock.test.ts`
+
+### Historial de trabajos terminados del cliente (US5)
+
+- [x] T037 [US5] RED: `src/services/clientWorkHistoryService.test.ts` (+ mock) para `GET /api/v1/clients/me/service-requests/history` según `contracts/client-work-history-api.md`
+- [x] T038 [US5] Tipos y type guards en `src/types/clientWorkHistory.ts` + implementar `src/services/clientWorkHistoryService.ts` (+ `.mock.ts`) con switch `VITE_ENABLE_MOCK_API`
+- [x] T039 [US5] Hook `src/hooks/useClientWorkHistory.ts` + tests (lista única COMPLETED, período, paginación, error/vacío)
+- [x] T040 [P] [US5] Card `src/components/workHistory/ClientWorkHistoryCard.tsx` (badge Completado, `#SRV-XXXX`, título, descripción, profesional, fecha, acción "Ver pago →") + tests
+- [x] T041 [US5] Ruta `/mi-historial` (constante `CLIENT_WORK_HISTORY_PATH` en `src/constants/routes.ts`), `ProtectedRoute allowedRoles={['CLIENT']}` en `src/App.tsx` y entrada "Historial de trabajos" en el menú cliente de `src/components/layout/FloatingSidebar.tsx`
+- [x] T042 [US5] Página `src/pages/ClientWorkHistoryPage.tsx` reutilizando `DatePeriodFilterModal`, `WorkHistoryEmptyState`, `WorkHistoryErrorState`, `WorkHistorySummaryCard` + tests
+
+### Verificación de la enmienda
+
+- [x] T043 Suite completa: `npm run lint` → `npm run typecheck` → `npm run test`
+
+---
+
+## Notas de Implementación de la Enmienda (2026-11-15)
+
+- **T033–T036 (unidad A, RED→GREEN)**: hook sin pestañas, consulta única `status: 'COMPLETED'`, `counts: { completed }`; página con contador "N trabajos completados"; mock 100% COMPLETED (items 2072/2080 convertidos con resumen financiero consistente). `WorkHistoryCard` no se tocó (badge ya funciona para COMPLETED; manejo de HIRED conservado para el contrato de liquidación).
+- **Follow-up del orquestador (post-unidad A)**: `WorkHistoryStatusFilter` reducido a `'COMPLETED'`; se eliminaron los props hoy muertos `activeStatusTab` (DatePeriodFilterModal) y `statusTab` (WorkHistoryEmptyState) junto con sus condicionales de etiqueta; actualizados los 2 renders de prueba del modal y los pasajes desde ambas páginas. `WorkHistoryStatus = 'HIRED' | 'COMPLETED'` se conserva (contrato de liquidación).
+- **T037–T042 (unidad B, RED→GREEN)**: types/service/mock/hook/card/summary/page del cliente en espejo del profesional, ruta `/mi-historial` (`CLIENT_WORK_HISTORY_PATH`) con `ProtectedRoute CLIENT`, entrada en sidebar del rol CLIENT, y `isDashboard` actualizado en `App.tsx`. Reutilizados: `DatePeriodFilter`/`DateFilterType` (reexport), `getCurrentMonthPeriod`, `formatWorkDate`, `parseApiError`, `DatePeriodFilterModal`, `WorkHistoryEmptyState`, `WorkHistoryErrorState` (lectura, con `"COMPLETED"` fijo). Summary card propia (`ClientWorkHistorySummaryCard`); `WorkHistorySummaryCard` del profesional redujo sus props a `completedCount`.
+- **T043**: `npm run lint` limpio → `npm run typecheck` limpio → `npm run test`: 280 archivos / 2739 tests, todo en verde. Spot check: `ClientWorkHistoryPage.test.tsx` 5/5.
+- **Backend espejo**: contrato implementado en `Backend_AlToque` commit `9d60ad4` (`GET /api/v1/clients/me/service-requests/history`).

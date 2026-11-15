@@ -9,7 +9,7 @@
 
 ### `GET /api/v1/professionals/me/service-requests/history`
 
-Consulta los trabajos del profesional autenticado en estados `HIRED` (En curso) o `COMPLETED` (Completado).
+Consulta los trabajos del profesional autenticado en estado `COMPLETED` (Completado). *(Enmienda 2026-11-15: ya no incluye `HIRED`/En curso.)*
 
 #### Query Parameters
 
@@ -17,7 +17,7 @@ Consulta los trabajos del profesional autenticado en estados `HIRED` (En curso) 
 | :--- | :--- | :---: | :--- | :--- |
 | `page` | number | No | `page >= 0` (default `0`) | Índice de página base 0 |
 | `size` | number | No | `1 <= size <= 50` (default `20`) | Cantidad de ítems por página |
-| `status` | string | No | `HIRED` \| `COMPLETED` | Filtra por un estado específico. Si se omite, devuelve ambos. |
+| `status` | string | No | Solo se admite `COMPLETED` | Filtra por estado. Cualquier otro valor (p. ej. `HIRED`) se rechaza con 400. Si se omite, lista los completados. *(Enmienda 2026-11-15)* |
 | `from` | string | No | Formato `YYYY-MM-DD` | Fecha inicial del rango (inclusive) |
 | `to` | string | No | Formato `YYYY-MM-DD` (debe ser `>= from`) | Fecha final del rango (inclusive) |
 
@@ -31,7 +31,7 @@ Consulta los trabajos del profesional autenticado en estados `HIRED` (En curso) 
       "title": "Instalación de grifería",
       "description": "Colocación de grifería monocomando en cocina.",
       "clientName": "Martín Ríos",
-      "status": "HIRED",
+      "status": "COMPLETED",
       "workDate": "2026-11-13",
       "hasFinancialSummary": true
     },
@@ -96,7 +96,7 @@ Consulta el detalle financiero específico de un trabajo del profesional autenti
 ```json
 {
   "serviceRequestId": 2072,
-  "status": "HIRED",
+  "status": "COMPLETED",
   "visitCharge": 8000.00,
   "settlement": null,
   "directChargeAmount": null,
@@ -108,7 +108,7 @@ Consulta el detalle financiero específico de un trabajo del profesional autenti
 ```json
 {
   "serviceRequestId": 2080,
-  "status": "HIRED",
+  "status": "COMPLETED",
   "visitCharge": null,
   "settlement": null,
   "directChargeAmount": null,

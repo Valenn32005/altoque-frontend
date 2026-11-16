@@ -67,6 +67,8 @@ export interface ProfessionalProfile {
   readonly coverageRadiusKm?: number | null;
   readonly acceptsUrgent?: boolean | null;
   readonly visitCost?: number | null;
+  /** US 34: true cuando el backend confirmó la identidad del profesional. */
+  readonly identityVerified?: boolean | null;
   readonly trades: readonly Trade[];
   readonly specialties: readonly Specialty[];
   readonly credentials: readonly Credential[];

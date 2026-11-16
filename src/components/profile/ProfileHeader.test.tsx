@@ -107,4 +107,22 @@ describe('ProfileHeader', () => {
     expect(screen.getByTestId('report-user-btn')).toBeInTheDocument();
     expect(screen.getByText('Reportar Mariano Rodríguez (prof-123)')).toBeInTheDocument();
   });
+
+  it.each([
+    [true, true],
+    [false, false],
+    [null, false],
+    [undefined, false],
+  ])('badge de identidad con identityVerified=%s', (value, visible) => {
+    render(
+      <ProfileHeader
+        fullName="Mariano Rodríguez"
+        profileImageUrl={null}
+        trades={trades}
+        ratingSummary={ratingSummary}
+        identityVerified={value}
+      />,
+    );
+    expect(Boolean(screen.queryByLabelText('Cuenta con identidad verificada'))).toBe(visible);
+  });
 });

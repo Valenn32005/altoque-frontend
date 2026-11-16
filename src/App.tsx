@@ -24,6 +24,7 @@ import {
   CHAT_PATH,
   CLIENT_PAYMENTS_PATH,
   CLIENT_WORK_HISTORY_PATH,
+  IDENTITY_VERIFICATION_PATH,
   NOTIFICATIONS_PATH,
   DASHBOARD_PATH,
   DISPONIBILIDAD_PATH,
@@ -140,6 +141,11 @@ const ClientWorkHistoryPage = lazy(() =>
 );
 const WorkSettlementDetailPage = lazy(() =>
   import('./pages/WorkSettlementDetailPage').then((module) => ({ default: module.WorkSettlementDetailPage })),
+);
+const IdentityVerificationPage = lazy(() =>
+  import('./pages/IdentityVerificationPage').then((module) => ({
+    default: module.IdentityVerificationPage,
+  })),
 );
 const MyPortfolioPage = lazy(() =>
   import('./pages/MyPortfolioPage').then((module) => ({ default: module.MyPortfolioPage })),
@@ -452,6 +458,14 @@ export function AppRoutes() {
         />
         <Route path="/mi-portfolio" element={<MyPortfolioPage />} />
         <Route
+          path={IDENTITY_VERIFICATION_PATH}
+          element={
+            <ProtectedRoute allowedRoles={['PROFESSIONAL']}>
+              <IdentityVerificationPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path={CHAT_PATH}
           element={
             <ProtectedRoute allowedRoles={['CLIENT', 'PROFESSIONAL']}>
@@ -538,7 +552,9 @@ function AppLayout() {
     // US 22: historial de trabajos y liquidaciones por servicio del profesional.
     location.pathname.startsWith(PROFESSIONAL_WORK_HISTORY_PATH) ||
     // US 22 (enmienda 2026-11-15): historial de trabajos terminados del cliente.
-    location.pathname.startsWith(CLIENT_WORK_HISTORY_PATH);
+    location.pathname.startsWith(CLIENT_WORK_HISTORY_PATH) ||
+    // US 34: verificación de identidad del profesional.
+    location.pathname === IDENTITY_VERIFICATION_PATH;
   const isPortfolio = location.pathname === '/mi-portfolio';
   const isAuthenticatedProfileScreen =
     Boolean(user) &&

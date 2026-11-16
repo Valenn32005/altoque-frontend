@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import type { ReactNode } from 'react';
+import { IdentityVerifiedBadge } from './IdentityVerifiedBadge';
 import { useNavigate, useInRouterContext } from 'react-router-dom';
 import { SpecialtiesList } from './SpecialtiesList';
 import { CredentialsCard } from './CredentialsCard';
@@ -12,6 +14,8 @@ export interface ProfessionalProfileCardProps {
   profile: ProfessionalProfileOwnResponse;
   onBack?: () => void;
   onEdit?: () => void;
+  /** US 34: banner de verificación de identidad, entre los oficios y los datos de contacto. */
+  identityBanner?: ReactNode;
 }
 
 function getInitials(fullName: string): string {
@@ -85,6 +89,7 @@ export function ProfessionalProfileCard({
   profile,
   onBack,
   onEdit,
+  identityBanner,
 }: ProfessionalProfileCardProps) {
   const [imgError, setImgError] = useState(false);
 
@@ -152,6 +157,7 @@ export function ProfessionalProfileCard({
                 <span className="inline-flex items-center rounded-full bg-brand-blue-tint px-2.5 py-0.5 text-xs font-semibold text-brand-blue-dark">
                   Rol Profesional
                 </span>
+                <IdentityVerifiedBadge identityVerified={profile.identityVerified} />
                 {profile.active ? (
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-green-tint px-3 py-1 text-xs font-semibold text-brand-green-dark">
                     <span className="h-2 w-2 rounded-full bg-brand-green" aria-hidden="true" />
@@ -184,6 +190,8 @@ export function ProfessionalProfileCard({
             <EditButton onEdit={onEdit} />
           </div>
         </div>
+
+        {identityBanner}
 
         {/* Datos de contacto, disponibilidad y cobertura */}
         <dl className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3 rounded-lg border border-brand-line bg-brand-ice/70 p-4">

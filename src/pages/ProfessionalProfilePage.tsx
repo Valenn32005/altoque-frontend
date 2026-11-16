@@ -65,6 +65,7 @@ export function ProfessionalProfilePage() {
         trades={profile.trades}
         ratingSummary={profile.ratingSummary}
         visitCost={profile.visitCost}
+        identityVerified={profile.identityVerified}
         onBackClick={handleBack}
       />
       {user?.role === 'CLIENT' && profile.id && (

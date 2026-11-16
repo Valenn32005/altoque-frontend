@@ -3,6 +3,7 @@ import type { RatingSummary, Trade } from '../../types/professional';
 import { toMediaSrc } from '../../utils/mediaUrl';
 import { FavoriteButton } from './FavoriteButton';
 import { ReportUserButton } from '../reports/ReportUserButton';
+import { IdentityVerifiedBadge } from './IdentityVerifiedBadge';
 
 export interface ProfileHeaderProps {
   professionalId?: string;
@@ -12,6 +13,8 @@ export interface ProfileHeaderProps {
   trades: readonly Trade[];
   ratingSummary: RatingSummary;
   visitCost?: number | null;
+  /** US 34: distinción pública de identidad verificada. */
+  identityVerified?: boolean | null;
   onContactClick?: () => void;
   onBackClick?: () => void;
 }
@@ -33,6 +36,7 @@ export function ProfileHeader({
   trades,
   ratingSummary,
   visitCost,
+  identityVerified,
   onContactClick,
   onBackClick,
 }: ProfileHeaderProps) {
@@ -62,9 +66,12 @@ export function ProfileHeader({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
-              <h1 className="font-heading text-2xl font-bold text-brand-ink sm:text-3xl">
-                {fullName}
-              </h1>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="font-heading text-2xl font-bold text-brand-ink sm:text-3xl">
+                  {fullName}
+                </h1>
+                <IdentityVerifiedBadge identityVerified={identityVerified} />
+              </div>
 
               <div className="mt-3 flex flex-wrap gap-2">
                 {trades.map((trade) => (

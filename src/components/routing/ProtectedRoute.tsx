@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Navigate, Outlet, useNavigate } from 'react-router-dom';
+import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import type { UserRole } from '../../types/auth';
 import { Button } from '../ui/Button';
@@ -12,6 +12,7 @@ export interface ProtectedRouteProps {
 export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) {
   const { user, isAuthenticated, isInitializing, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   if (isInitializing) {
     return (
@@ -46,7 +47,8 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
   }
 
   if (!isAuthenticated || !user) {
-    return <Navigate to="/login" replace />;
+    // US 34 (FR-004): se conserva la ruta pedida para volver tras iniciar sesión.
+    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   }
 
   if (user.role === undefined) {

@@ -87,6 +87,15 @@ vi.mock('../hooks/useMyClientProfile', () => ({
   useMyClientProfile: () => mockClientHookState,
 }));
 
+let mockIdentityStatus: { status: string; attemptsRemaining: number } | null = {
+  status: 'NO_VERIFICADA',
+  attemptsRemaining: 3,
+};
+
+vi.mock('../hooks/useIdentityVerification', () => ({
+  useIdentityVerification: () => ({ status: mockIdentityStatus, isLoading: false }),
+}));
+
 vi.mock('../hooks/useMyProfessionalProfile', () => ({
   useMyProfessionalProfile: () => mockProfessionalHookState,
 }));
@@ -159,6 +168,76 @@ describe('MyProfilePage', () => {
     expect(screen.getAllByText('Electricidad').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('Instalaciones monofásicas')).toBeInTheDocument();
     expect(screen.getAllByText('Disponible para recibir solicitudes').length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('muestra la tarjeta de verificación de identidad solo al Profesional (US 34)', () => {
+    mockAuthUser = {
+      id: 201,
+      fullName: 'Esteban Quito',
+      email: 'esteban@altoque.com',
+      role: 'PROFESSIONAL',
+      token: 'jwt-pro',
+    };
+    const { unmount } = render(
+      <MemoryRouter>
+        <MyProfilePage />
+      </MemoryRouter>,
+    );
+    expect(
+      screen.getByRole('heading', { name: '¿Todavía no verificaste tu identidad?' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Verificar identidad' })).toHaveAttribute(
+      'href',
+      '/verificar-identidad',
+    );
+    unmount();
+
+    mockAuthUser = { ...mockAuthUser, role: 'CLIENT' };
+    render(
+      <MemoryRouter>
+        <MyProfilePage />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByText('¿Todavía no verificaste tu identidad?')).not.toBeInTheDocument();
+  });
+
+  it('refleja el estado pendiente de revisión en la tarjeta (US 34)', () => {
+    mockAuthUser = {
+      id: 201,
+      fullName: 'Esteban Quito',
+      email: 'esteban@altoque.com',
+      role: 'PROFESSIONAL',
+      token: 'jwt-pro',
+    };
+    mockIdentityStatus = { status: 'PENDIENTE_DE_REVISION', attemptsRemaining: 0 };
+    render(
+      <MemoryRouter>
+        <MyProfilePage />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText(/pendiente de revisión por un administrador/)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Verificar identidad' })).not.toBeInTheDocument();
+    mockIdentityStatus = { status: 'NO_VERIFICADA', attemptsRemaining: 3 };
+  });
+
+  it('con identidad verificada oculta el banner y deja solo el badge (US 34)', () => {
+    mockAuthUser = {
+      id: 201,
+      fullName: 'Esteban Quito',
+      email: 'esteban@altoque.com',
+      role: 'PROFESSIONAL',
+      token: 'jwt-pro',
+    };
+    mockIdentityStatus = { status: 'VERIFICADA', attemptsRemaining: 2 };
+    mockProfessionalHookState.profile = { ...mockProfessionalProfile, identityVerified: true };
+    render(
+      <MemoryRouter>
+        <MyProfilePage />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByText('¿Todavía no verificaste tu identidad?')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Cuenta con identidad verificada')).toBeInTheDocument();
+    mockIdentityStatus = { status: 'NO_VERIFICADA', attemptsRemaining: 3 };
   });
 
   it('muestra skeleton de carga mientras se obtienen los datos del cliente', () => {

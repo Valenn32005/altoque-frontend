@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { LoginForm } from '../components/auth/LoginForm';
 import { GoogleLoginButton } from '../components/auth/GoogleLoginButton';
 import { RoleSelectorModal } from '../components/auth/RoleSelectorModal';
@@ -7,13 +7,14 @@ import { Alert } from '../components/ui/Alert';
 import { useAuth } from '../hooks/useAuth';
 import { authService, formatSanctionDate } from '../services/authService';
 import { SANCTION_NOTICE_STORAGE_KEY } from '../services/apiClient';
-import { DASHBOARD_PATH } from '../constants/routes';
+import { DASHBOARD_PATH, IDENTITY_VERIFICATION_PATH } from '../constants/routes';
 import { isAuthServiceError } from '../types/auth';
 import type { StatusFeedback } from '../types/auth';
 
 export function LoginPage() {
   const { user, isAuthenticated, isInitializing, pendingRoleSelection } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [googleError, setGoogleError] = useState<string | null>(null);
   // El correo de Google no tiene cuenta: el login no la crea, se invita a registrarse.
   const [googleAccountMissing, setGoogleAccountMissing] = useState(false);
@@ -70,7 +71,16 @@ export function LoginPage() {
 
   const resolveTarget = () => {
     const stored = authService.getStoredSession();
-    return (stored?.role ?? user?.role) === 'ADMIN' ? '/admin' : DASHBOARD_PATH;
+    const role = stored?.role ?? user?.role;
+    if (role === 'ADMIN') {
+      return '/admin';
+    }
+    // US 34 (FR-004): tras iniciar sesión el Profesional vuelve a la verificación.
+    const from = (location.state as { from?: unknown } | null)?.from;
+    if (role === 'PROFESSIONAL' && from === IDENTITY_VERIFICATION_PATH) {
+      return IDENTITY_VERIFICATION_PATH;
+    }
+    return DASHBOARD_PATH;
   };
 
   // FR-014: un usuario con sesión activa no debe permanecer en /login.

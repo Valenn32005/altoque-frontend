@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { ImageIcon } from 'lucide-react';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { AdminPagination } from '../../components/admin/AdminPagination';
@@ -20,8 +21,15 @@ type Filter = 'TODOS' | BugReportStatus;
 
 const dateFormatter = new Intl.DateTimeFormat('es-AR', { dateStyle: 'short', timeStyle: 'short' });
 
+/** Filtro inicial desde `?estado=`; un valor desconocido cae en "Todos". */
+function filterFromParam(raw: string | null): Filter {
+  const candidate = raw?.toUpperCase();
+  return STATUSES.find((status) => status === candidate) ?? 'TODOS';
+}
+
 export function AdminBugReportsPage() {
-  const [filter, setFilter] = useState<Filter>('TODOS');
+  const [searchParams] = useSearchParams();
+  const [filter, setFilter] = useState<Filter>(() => filterFromParam(searchParams.get('estado')));
   const [page, setPage] = useState(0);
   const [bugs, setBugs] = useState<BugReport[]>([]);
   const [totalPages, setTotalPages] = useState(0);

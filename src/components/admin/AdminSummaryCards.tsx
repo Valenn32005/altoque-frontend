@@ -1,4 +1,7 @@
+import { Link } from 'react-router-dom';
 import {
+  ArrowRight,
+  Bug,
   Users,
   Briefcase,
   AlertTriangle,
@@ -7,9 +10,17 @@ import {
   CheckCircle2,
   Wallet,
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { useAdminSummary } from '../../hooks/useAdminSummary';
 import type { AdminDashboardSummary } from '../../types/admin';
 import { Button } from '../ui/Button';
+import { ADMIN_BUGS_PATH, ADMIN_REPORTS_PATH } from '../../constants/routes';
+
+/** Destino de la tarjeta de reportes: bandeja filtrada por estado pendiente. */
+export const ADMIN_PENDING_REPORTS_HREF = `${ADMIN_REPORTS_PATH}?estado=PENDIENTE`;
+
+/** Destino de la tarjeta de bugs: bandeja filtrada por estado pendiente. */
+export const ADMIN_PENDING_BUGS_HREF = `${ADMIN_BUGS_PATH}?estado=PENDIENTE`;
 
 export interface AdminSummaryCardsProps {
   summary?: AdminDashboardSummary | null;
@@ -74,7 +85,7 @@ export function AdminSummaryCards(props: AdminSummaryCardsProps) {
         aria-label="Cargando métricas del panel"
         className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
       >
-        {[1, 2, 3, 4, 5, 6].map((key) => (
+        {[1, 2, 3, 4, 5, 6, 7].map((key) => (
           <div
             key={key}
             className="rounded-card border border-brand-line bg-white p-6 shadow-sm animate-pulse"
@@ -89,8 +100,6 @@ export function AdminSummaryCards(props: AdminSummaryCardsProps) {
       </div>
     );
   }
-
-  const hasPendingReports = summary.pendingReports > 0;
 
   return (
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -159,47 +168,80 @@ export function AdminSummaryCards(props: AdminSummaryCardsProps) {
         </p>
       </div>
 
-      {/* Tarjeta: Reportes pendientes */}
-      <div
-        className={`rounded-card border p-6 shadow-sm transition-shadow hover:shadow-md ${
-          hasPendingReports
-            ? 'border-brand-warning-line bg-brand-warning-tint/60 ring-1 ring-brand-warning-line'
-            : 'border-brand-line bg-white'
-        }`}
-      >
-        <div className="flex items-center justify-between">
-          <span
-            className={`text-sm font-semibold ${
-              hasPendingReports ? 'text-brand-warning-ink' : 'text-brand-muted'
-            }`}
-          >
-            Reportes pendientes
-          </span>
-          <div
-            className={`flex h-10 w-10 items-center justify-center rounded-lg ${
-              hasPendingReports
-                ? 'bg-brand-warning-tint text-brand-warning-ink'
-                : 'bg-brand-ice text-brand-ink'
-            }`}
-          >
-            <AlertTriangle className="h-5 w-5" aria-hidden="true" />
-          </div>
-        </div>
-        <div className="mt-4 flex items-baseline gap-2">
-          <p
-            className={`font-heading text-3xl font-extrabold tracking-tight ${
-              hasPendingReports ? 'text-brand-warning-ink' : 'text-brand-ink'
-            }`}
-          >
-            {numberFormatter.format(summary.pendingReports)}
-          </p>
-          {hasPendingReports && (
-            <span className="inline-flex items-center rounded-full bg-brand-warning-line/80 px-2 py-0.5 text-xs font-semibold text-brand-warning-ink">
-              Requieren atención
-            </span>
-          )}
+      {/* Tarjetas "pendientes": enlazan a su bandeja filtrada por estado PENDIENTE. */}
+      <PendingLinkCard
+        to={ADMIN_PENDING_REPORTS_HREF}
+        label="Reportes pendientes"
+        linkLabel="Ver reportes pendientes"
+        count={summary.pendingReports}
+        icon={AlertTriangle}
+      />
+      <PendingLinkCard
+        to={ADMIN_PENDING_BUGS_HREF}
+        label="Bugs pendientes"
+        linkLabel="Ver bugs pendientes"
+        count={summary.pendingBugReports ?? 0}
+        icon={Bug}
+      />
+    </div>
+  );
+}
+
+interface PendingLinkCardProps {
+  readonly to: string;
+  readonly label: string;
+  readonly linkLabel: string;
+  readonly count: number;
+  readonly icon: LucideIcon;
+}
+
+/** Tarjeta de pendientes clicable; se resalta en amarillo cuando hay pendientes. */
+function PendingLinkCard({ to, label, linkLabel, count, icon: Icon }: PendingLinkCardProps) {
+  const hasPending = count > 0;
+  return (
+    <Link
+      to={to}
+      aria-label={`${label}: ${numberFormatter.format(count)}. ${linkLabel}`}
+      className={`group relative block cursor-pointer rounded-card border p-6 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 ${
+        hasPending
+          ? 'border-brand-warning-line bg-brand-warning-tint/60 ring-1 ring-brand-warning-line hover:border-brand-warning-ink/40'
+          : 'border-brand-line bg-white hover:border-brand-muted'
+      }`}
+    >
+      <div className="flex items-center justify-between">
+        <span
+          className={`text-sm font-semibold ${
+            hasPending ? 'text-brand-warning-ink' : 'text-brand-muted'
+          }`}
+        >
+          {label}
+        </span>
+        <div
+          className={`flex h-10 w-10 items-center justify-center rounded-lg ${
+            hasPending ? 'bg-brand-warning-tint text-brand-warning-ink' : 'bg-brand-ice text-brand-ink'
+          }`}
+        >
+          <Icon className="h-5 w-5" aria-hidden="true" />
         </div>
       </div>
-    </div>
+      <div className="mt-4 flex items-baseline gap-2">
+        <p
+          className={`font-heading text-3xl font-extrabold tracking-tight ${
+            hasPending ? 'text-brand-warning-ink' : 'text-brand-ink'
+          }`}
+        >
+          {numberFormatter.format(count)}
+        </p>
+        {hasPending && (
+          <span className="inline-flex items-center rounded-full bg-brand-warning-line/80 px-2 py-0.5 text-xs font-semibold text-brand-warning-ink">
+            Requieren atención
+          </span>
+        )}
+      </div>
+      <ArrowRight
+        className="absolute bottom-4 right-4 h-4 w-4 text-brand-muted opacity-60 transition group-hover:translate-x-0.5 group-hover:opacity-100 group-focus-visible:opacity-100"
+        aria-hidden="true"
+      />
+    </Link>
   );
 }

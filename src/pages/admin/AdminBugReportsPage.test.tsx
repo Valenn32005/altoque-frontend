@@ -54,6 +54,28 @@ describe('AdminBugReportsPage', () => {
     expect(screen.getByLabelText('Estado del bug 7')).toHaveValue('PENDIENTE');
   });
 
+  it('inicializa el filtro desde ?estado=PENDIENTE al montar', async () => {
+    render(
+      <MemoryRouter initialEntries={['/admin/bugs?estado=PENDIENTE']}>
+        <AdminBugReportsPage />
+      </MemoryRouter>,
+    );
+    await screen.findByText('El botón de pagar no responde');
+    expect(vi.mocked(adminService.getBugReports).mock.calls[0][0]).toMatchObject({
+      status: 'PENDIENTE',
+    });
+  });
+
+  it('un ?estado= desconocido cae en "Todos"', async () => {
+    render(
+      <MemoryRouter initialEntries={['/admin/bugs?estado=XYZ']}>
+        <AdminBugReportsPage />
+      </MemoryRouter>,
+    );
+    await screen.findByText('El botón de pagar no responde');
+    expect(vi.mocked(adminService.getBugReports).mock.calls[0][0]?.status).toBeUndefined();
+  });
+
   it('cambia el estado a En revisión', async () => {
     const user = userEvent.setup();
     vi.mocked(adminService.updateBugReportStatus).mockResolvedValue({ ...bug, status: 'EN_REVISION' });

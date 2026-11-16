@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import {
   AdminReportsFilter,
@@ -8,8 +9,24 @@ import { AdminReportsTable } from '../../components/admin/AdminReportsTable';
 import { AdminPagination } from '../../components/admin/AdminPagination';
 import { useAdminReports } from '../../hooks/useAdminReports';
 
+const VALID_STATUS_PARAMS: readonly AdminReportsFilterStatus[] = [
+  'TODOS',
+  'PENDIENTE',
+  'REVISADO',
+  'DESESTIMADO',
+];
+
+/** Filtro inicial desde `?estado=`; un valor desconocido cae en "Todos". */
+function statusFromParam(raw: string | null): AdminReportsFilterStatus {
+  const candidate = raw?.toUpperCase();
+  return VALID_STATUS_PARAMS.find((value) => value === candidate) ?? 'TODOS';
+}
+
 export function AdminReportsPage() {
-  const [status, setStatus] = useState<AdminReportsFilterStatus>('TODOS');
+  const [searchParams] = useSearchParams();
+  const [status, setStatus] = useState<AdminReportsFilterStatus>(() =>
+    statusFromParam(searchParams.get('estado')),
+  );
   const [page, setPage] = useState<number>(0);
 
   const { reports, totalElements, totalPages, isLoading, error, retry } = useAdminReports(

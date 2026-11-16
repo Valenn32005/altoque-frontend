@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { AdminSummaryCards } from './AdminSummaryCards';
 
@@ -13,6 +14,14 @@ vi.mock('../../hooks/useAdminSummary', () => ({
   }),
 }));
 
+function renderCards(props: Parameters<typeof AdminSummaryCards>[0]) {
+  return render(
+    <MemoryRouter>
+      <AdminSummaryCards {...props} />
+    </MemoryRouter>,
+  );
+}
+
 describe('AdminSummaryCards', () => {
   it('renderiza las tres tarjetas con valores numéricos formateados', () => {
     const summary = {
@@ -24,7 +33,7 @@ describe('AdminSummaryCards', () => {
       transactedVolume: 150000,
     };
 
-    render(<AdminSummaryCards summary={summary} isLoading={false} error={null} />);
+    renderCards({ summary: summary, isLoading: false, error: null });
 
     expect(screen.getByText('Clientes')).toBeInTheDocument();
     expect(screen.getByText('1.250')).toBeInTheDocument();
@@ -33,7 +42,7 @@ describe('AdminSummaryCards', () => {
     expect(screen.getByText('340')).toBeInTheDocument();
 
     expect(screen.getByText('Reportes pendientes')).toBeInTheDocument();
-    expect(screen.getByText('0')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Reportes pendientes/i })).toHaveTextContent('0');
     expect(screen.queryByText('Requieren atención')).not.toBeInTheDocument();
   });
 
@@ -47,14 +56,14 @@ describe('AdminSummaryCards', () => {
       transactedVolume: 150000,
     };
 
-    render(<AdminSummaryCards summary={summary} isLoading={false} error={null} />);
+    renderCards({ summary: summary, isLoading: false, error: null });
 
     expect(screen.getByText('7')).toBeInTheDocument();
     expect(screen.getByText('Requieren atención')).toBeInTheDocument();
   });
 
   it('muestra estado de carga tipo skeleton con role status y aria-busy', () => {
-    render(<AdminSummaryCards summary={null} isLoading={true} error={null} />);
+    renderCards({ summary: null, isLoading: true, error: null });
 
     const skeletonContainer = screen.getByRole('status', { name: /Cargando métricas/i });
     expect(skeletonContainer).toBeInTheDocument();
@@ -65,14 +74,12 @@ describe('AdminSummaryCards', () => {
     const user = userEvent.setup();
     const mockRetry = vi.fn();
 
-    render(
-      <AdminSummaryCards
-        summary={null}
-        isLoading={false}
-        error="Error de conexión al servidor"
-        onRetry={mockRetry}
-      />,
-    );
+    renderCards({
+      summary: null,
+      isLoading: false,
+      error: 'Error de conexión al servidor',
+      onRetry: mockRetry,
+    });
 
     const alert = screen.getByRole('alert');
     expect(alert).toBeInTheDocument();
@@ -83,5 +90,66 @@ describe('AdminSummaryCards', () => {
     await user.click(retryBtn);
 
     expect(mockRetry).toHaveBeenCalledTimes(1);
+  });
+
+  describe('tarjetas clicables', () => {
+    const summary = {
+      totalClients: 100,
+      totalProfessionals: 50,
+      pendingReports: 7,
+      publishedRequests: 30,
+      completedJobs: 12,
+      transactedVolume: 150000,
+    };
+
+    it('la tarjeta de reportes pendientes es un enlace a la bandeja filtrada por PENDIENTE', () => {
+      renderCards({ summary, isLoading: false, error: null });
+
+      const link = screen.getByRole('link', { name: /Reportes pendientes/i });
+      expect(link).toHaveAttribute('href', '/admin/reportes?estado=PENDIENTE');
+      expect(link).toHaveTextContent('7');
+      expect(link).toHaveTextContent('Requieren atención');
+    });
+
+    it('sigue siendo enlace aunque no haya reportes pendientes', () => {
+      renderCards({
+        summary: { ...summary, pendingReports: 0 },
+        isLoading: false,
+        error: null,
+      });
+
+      expect(screen.getByRole('link', { name: /Reportes pendientes/i })).toHaveAttribute(
+        'href',
+        '/admin/reportes?estado=PENDIENTE',
+      );
+    });
+
+    it('la tarjeta de bugs pendientes es un enlace a la bandeja de bugs filtrada por PENDIENTE', () => {
+      renderCards({ summary: { ...summary, pendingBugReports: 4 }, isLoading: false, error: null });
+
+      const link = screen.getByRole('link', { name: /Bugs pendientes/i });
+      expect(link).toHaveAttribute('href', '/admin/bugs?estado=PENDIENTE');
+      expect(link).toHaveTextContent('4');
+      expect(link).toHaveTextContent('Requieren atención');
+    });
+
+    it('la tarjeta de bugs muestra 0 y sigue siendo enlace si el backend no informa el conteo', () => {
+      renderCards({ summary, isLoading: false, error: null });
+
+      const link = screen.getByRole('link', { name: /Bugs pendientes/i });
+      expect(link).toHaveAttribute('href', '/admin/bugs?estado=PENDIENTE');
+      expect(link).toHaveTextContent('0');
+    });
+
+    it('las tarjetas sin pantalla destino en el router admin quedan estáticas (sin enlace)', () => {
+      renderCards({ summary, isLoading: false, error: null });
+
+      expect(screen.getAllByRole('link')).toHaveLength(2);
+      expect(screen.getByText('Clientes')).toBeInTheDocument();
+      expect(screen.getByText('Profesionales')).toBeInTheDocument();
+      expect(screen.getByText('Solicitudes publicadas')).toBeInTheDocument();
+      expect(screen.getByText('Trabajos completados')).toBeInTheDocument();
+      expect(screen.getByText('Volumen transaccionado')).toBeInTheDocument();
+    });
   });
 });

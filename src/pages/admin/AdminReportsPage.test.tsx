@@ -117,6 +117,30 @@ describe('AdminReportsPage', () => {
     expect(screen.getByRole('button', { name: 'Página 2' })).toBeInTheDocument();
   });
 
+  it('inicializa el filtro desde ?estado=PENDIENTE al montar', async () => {
+    render(
+      <MemoryRouter initialEntries={['/admin/reportes?estado=PENDIENTE']}>
+        <AdminReportsPage />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => expect(adminService.getReports).toHaveBeenCalled());
+    expect(vi.mocked(adminService.getReports).mock.calls[0][0]).toMatchObject({
+      status: 'PENDIENTE',
+    });
+  });
+
+  it('un ?estado= desconocido cae en "Todos"', async () => {
+    render(
+      <MemoryRouter initialEntries={['/admin/reportes?estado=XYZ']}>
+        <AdminReportsPage />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => expect(adminService.getReports).toHaveBeenCalled());
+    expect(vi.mocked(adminService.getReports).mock.calls[0][0]?.status).toBeUndefined();
+  });
+
   it('actualiza el listado al cambiar el filtro y vuelve a la página 0', async () => {
     const user = userEvent.setup();
 

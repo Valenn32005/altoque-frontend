@@ -32,10 +32,7 @@ vi.mock('../services/ratingService', () => ({
   },
 }));
 
-import { ratingService } from '../services/ratingService';
 
-const mockedReviewStatus = vi.mocked(ratingService.getServiceReviewStatus);
-const mockedSubmitReview = vi.mocked(ratingService.submitServiceReview);
 
 const mockedListMy = vi.mocked(solicitudService.listMy);
 const mockedCancel = vi.mocked(solicitudService.cancel);
@@ -299,7 +296,7 @@ describe('MisSolicitudesPage (US 17)', () => {
   });
 });
 
-describe('MisSolicitudesPage — calificación del profesional (US 6)', () => {
+describe('MisSolicitudesPage — sin calificación manual', () => {
   beforeEach(() => {
     localStorage.clear();
     localStorage.setItem(
@@ -314,11 +311,9 @@ describe('MisSolicitudesPage — calificación del profesional (US 6)', () => {
       }),
     );
     mockedListMy.mockReset();
-    mockedReviewStatus.mockReset();
-    mockedSubmitReview.mockReset();
   });
 
-  it('habilita el botón de calificar solo con el servicio cerrado', async () => {
+  it('no ofrece botón ni texto de calificar en ningún estado (lo maneja el modal automático)', async () => {
     mockedListMy.mockResolvedValueOnce([
       solicitudOf({ id: 1, title: 'Cerradura', status: 'COMPLETED' }),
       solicitudOf({ id: 2, title: 'Pintura', status: 'CLOSED' }),
@@ -329,133 +324,7 @@ describe('MisSolicitudesPage — calificación del profesional (US 6)', () => {
 
     expect(await screen.findByText('Cerradura')).toBeInTheDocument();
 
-    expect(screen.getByTestId('rate-professional-1')).toBeEnabled();
-    expect(screen.getByTestId('rate-professional-2')).toBeEnabled();
-    expect(screen.getByTestId('rate-professional-3')).toBeDisabled();
-    expect(screen.getByTestId('rate-professional-4')).toBeDisabled();
-  });
-
-  it('abre el modal, publica la calificación y deshabilita el botón', async () => {
-    const user = userEvent.setup();
-    mockedListMy.mockResolvedValueOnce([
-      solicitudOf({
-        id: 1,
-        title: 'Cerradura',
-        status: 'COMPLETED',
-        tradeName: 'Cerrajería',
-        confirmedAt: '2026-01-10T15:00:00Z',
-      }),
-    ]);
-    mockedListMy.mockResolvedValue([
-      solicitudOf({ id: 1, title: 'Cerradura', status: 'CLOSED' }),
-    ]);
-    mockedReviewStatus.mockResolvedValue({
-      alreadyRated: false,
-      reviewId: null,
-      rating: null,
-      comment: null,
-      createdAt: null,
-      professionalName: 'Juan Pérez',
-    });
-    mockedSubmitReview.mockResolvedValue({
-      reviewId: '12',
-      rating: 5,
-      comment: 'Excelente trabajo.',
-      createdAt: '2026-01-01T00:00:00Z',
-      resumen: {
-        averageRating: 5,
-        totalReviews: 1,
-        hasReviews: true,
-        ratingDistribution: [
-          { rating: 5, count: 1 },
-          { rating: 4, count: 0 },
-          { rating: 3, count: 0 },
-          { rating: 2, count: 0 },
-          { rating: 1, count: 0 },
-        ],
-      },
-    });
-    renderPage();
-    expect(await screen.findByText('Cerradura')).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Calificar profesional por Cerradura' }));
-
-    const dialog = await screen.findByRole('dialog', { name: /calificar profesional/i });
-    expect(within(dialog).getByText(/Vas a calificar a Juan Pérez/)).toBeInTheDocument();
-    const jobCard = within(dialog).getByTestId('rating-job-card');
-    expect(jobCard).toHaveTextContent('Cerradura');
-    expect(jobCard).toHaveTextContent('Cerrajería');
-    expect(jobCard).toHaveTextContent('#1');
-    expect(jobCard).toHaveTextContent('10/01/2026');
-    // Cliente: estrellas obligatorias, comentario opcional.
-    expect(
-      within(dialog).getByRole('group', { name: /calificación.*obligatorio/i }),
-    ).toBeInTheDocument();
-    expect(within(dialog).getByLabelText(/Reseña \(opcional\)/)).toBeInTheDocument();
-
-    await user.click(within(dialog).getByRole('radio', { name: /5 estrellas/ }));
-    await user.type(within(dialog).getByLabelText(/Reseña \(opcional\)/), 'Excelente trabajo.');
-    await user.click(within(dialog).getByRole('button', { name: /publicar calificación/i }));
-
-    await waitFor(() => {
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    });
-    expect(screen.getByTestId('rate-professional-1')).toHaveTextContent('Calificado');
-    expect(screen.getByTestId('rate-professional-1')).toBeDisabled();
-    expect(mockedSubmitReview).toHaveBeenCalledWith(1, { rating: 5, comment: 'Excelente trabajo.' });
-  });
-
-  it('avisa cuando el servicio ya está calificado sin abrir el modal', async () => {
-    const user = userEvent.setup();
-    mockedListMy.mockResolvedValueOnce([
-      solicitudOf({ id: 1, title: 'Cerradura', status: 'CLOSED' }),
-    ]);
-    mockedReviewStatus.mockResolvedValue({
-      alreadyRated: true,
-      reviewId: '12',
-      rating: 4,
-      comment: null,
-      createdAt: '2026-01-01T00:00:00Z',
-      professionalName: 'Juan Pérez',
-    });
-    renderPage();
-    expect(await screen.findByText('Cerradura')).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Calificar profesional por Cerradura' }));
-
-    expect(await screen.findByTestId('rating-notice-1')).toBeInTheDocument();
-    expect(within(screen.getByTestId('rating-notice-1')).getByRole('status')).toHaveTextContent('Ya calificaste este servicio');
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(screen.getByTestId('rate-professional-1')).toHaveTextContent('Calificado');
-  });
-
-  it('muestra el error del backend dentro del modal', async () => {
-    const user = userEvent.setup();
-    mockedListMy.mockResolvedValueOnce([
-      solicitudOf({ id: 1, title: 'Cerradura', status: 'COMPLETED' }),
-    ]);
-    mockedReviewStatus.mockResolvedValue({
-      alreadyRated: false,
-      reviewId: null,
-      rating: null,
-      comment: null,
-      createdAt: null,
-      professionalName: 'Juan Pérez',
-    });
-    mockedSubmitReview.mockRejectedValue(
-      new Error('Ya calificaste este servicio.'),
-    );
-    renderPage();
-    expect(await screen.findByText('Cerradura')).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Calificar profesional por Cerradura' }));
-    const dialog = await screen.findByRole('dialog');
-    await user.click(within(dialog).getByRole('radio', { name: /5 estrellas/ }));
-    await user.click(within(dialog).getByRole('button', { name: /publicar calificación/i }));
-
-    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
-      'Ya calificaste este servicio.',
-    );
-    expect(screen.queryByRole('dialog')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /calificar/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/calificar/i)).not.toBeInTheDocument();
   });
 });

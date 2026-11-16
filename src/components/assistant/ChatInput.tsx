@@ -35,7 +35,7 @@ export function ChatInput({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="relative flex items-end gap-2 border-t border-brand-line/70 bg-white p-3">
+    <form onSubmit={handleSubmit} className="relative flex flex-shrink-0 items-end gap-2 border-t border-brand-line/70 bg-white p-3">
       <textarea
         aria-label="Mensaje para el asistente"
         value={text}

@@ -1,5 +1,6 @@
 import { MessageSquare, X } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import { useFooterOffset } from '../../hooks/useFooterOffset';
 
 export interface AssistantChatTriggerProps {
   /** Cantidad de cotizaciones vigentes (SENT) de la solicitud. */
@@ -17,6 +18,7 @@ export function AssistantChatTrigger({
   onToggle,
 }: AssistantChatTriggerProps) {
   const { user } = useAuth();
+  const footerOffset = useFooterOffset();
 
   // El trigger solo es visible para usuarios autenticados con rol CLIENT,
   // en solicitudes abiertas que posean al menos 1 cotización vigente (SENT).
@@ -33,7 +35,8 @@ export function AssistantChatTrigger({
       onClick={onToggle}
       aria-label={isOpen ? 'Cerrar asistente de cotizaciones' : 'Abrir asistente de cotizaciones'}
       aria-expanded={isOpen}
-      className="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-800 text-white shadow-xl transition-all duration-200 hover:bg-emerald-900 hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:ring-offset-2"
+      style={{ bottom: `${24 + footerOffset}px` }}
+      className="fixed right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-800 text-white shadow-xl transition-[bottom,transform] duration-200 hover:bg-emerald-900 hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:ring-offset-2"
     >
       {isOpen ? (
         <X className="h-6 w-6 transition-transform" />

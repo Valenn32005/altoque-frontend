@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, type KeyboardEvent } from 'react';
 import { X, Sparkles, AlertCircle, RotateCw } from 'lucide-react';
 import { useAssistantChat } from '../../hooks/useAssistantChat';
+import { useFooterOffset } from '../../hooks/useFooterOffset';
 import { ChatMessage } from './ChatMessage';
 import { ChatInput } from './ChatInput';
 import { TypingIndicator } from './TypingIndicator';
@@ -36,15 +37,28 @@ export function AssistantChatWidget({
   } = useAssistantChat(requestId);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const previouslyFocusedRef = useRef<HTMLElement | null>(null);
   const wasOpenRef = useRef(false);
 
-  // Auto-scroll al final del hilo cuando cambian los mensajes o el estado de tipeo
+  const footerOffset = useFooterOffset();
+
+  // Auto-scroll al final del hilo cuando cambian los mensajes o el estado de tipeo.
+  // El scroll se acota al contenedor de mensajes para no mover la página.
   useEffect(() => {
-    if (isOpen && typeof messagesEndRef.current?.scrollIntoView === 'function') {
-      messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
+    if (!isOpen) {
+      return;
     }
+    const container = messagesContainerRef.current;
+    if (!container) {
+      return;
+    }
+    // requestAnimationFrame asegura que el DOM ya reflejó los nuevos mensajes.
+    const raf = requestAnimationFrame(() => {
+      container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+    });
+    return () => cancelAnimationFrame(raf);
   }, [messages, isProcessing, isOpen]);
 
   // Cerrar por cualquier vía (X del panel o botón flotante) limpia la conversación.
@@ -135,10 +149,11 @@ export function AssistantChatWidget({
       aria-labelledby="assistant-widget-title"
       aria-modal="true"
       onKeyDown={handleKeyDown}
-      className="fixed bottom-24 right-4 z-50 flex h-[580px] w-[92vw] max-w-[390px] flex-col overflow-hidden rounded-2xl border border-brand-line/80 bg-white shadow-2xl transition-all sm:right-6"
+      style={{ bottom: `${96 + footerOffset}px` }}
+      className="fixed right-4 z-50 flex h-[580px] w-[92vw] max-w-[390px] flex-col overflow-hidden rounded-2xl border border-brand-line/80 bg-white shadow-2xl transition-[bottom,opacity,transform] sm:right-6"
     >
       {/* Header con estilo acorde a prototipo (bg verde oscuro AlToque) */}
-      <div className="flex items-center justify-between bg-emerald-800 px-4 py-3 text-white">
+      <div className="flex flex-shrink-0 items-center justify-between bg-emerald-800 px-4 py-3 text-white">
         <div className="flex items-center gap-2">
           <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-700/80">
             <Sparkles className="h-4 w-4 text-emerald-200" />
@@ -164,7 +179,7 @@ export function AssistantChatWidget({
       </div>
 
       {/* Pill indicador contextual del prototipo */}
-      <div className="border-b border-brand-line/60 bg-slate-50/70 px-4 py-2">
+      <div className="flex-shrink-0 border-b border-brand-line/60 bg-slate-50/70 px-4 py-2">
         <span className="inline-block rounded-full bg-slate-200/80 px-2.5 py-0.5 text-[11px] font-medium text-brand-ink">
           Solo cotizaciones de esta solicitud
         </span>
@@ -172,11 +187,12 @@ export function AssistantChatWidget({
 
       {/* Área de mensajes con scroll */}
       <div
+        ref={messagesContainerRef}
         role="log"
         aria-live="polite"
         aria-relevant="additions"
         aria-label="Conversación con el asistente"
-        className="flex-1 overflow-y-auto p-4 space-y-3 bg-white"
+        className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3 bg-white"
       >
         {messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center text-xs text-brand-muted px-4 space-y-2">
@@ -225,7 +241,7 @@ export function AssistantChatWidget({
 
       {/* Sugerencias rápidas (quick prompts) cuando hay pocos mensajes */}
       {messages.length <= 2 && !isProcessing && (
-        <div className="flex flex-col gap-1.5 px-3 pb-2 pt-1">
+        <div className="flex flex-shrink-0 flex-col gap-1.5 px-3 pb-2 pt-1">
           {QUICK_SUGGESTIONS.map((suggestion) => (
             <button
               key={suggestion}

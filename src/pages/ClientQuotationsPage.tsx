@@ -10,7 +10,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, MessageCircle, MessageSquareOff } from 'lucide-react';
+import { MessageCircle, MessageSquareOff } from 'lucide-react';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { ClientQuotationCard } from '../components/solicitudes/ClientQuotationCard';
 import { ClientQuotationsEmptyState } from '../components/solicitudes/ClientQuotationsEmptyState';
@@ -24,7 +24,6 @@ import { isAcceptAndPayResponse, type AcceptAndPayResponse } from '../types/paym
 import type { QuotationSummary } from '../types/quotation';
 import { parseSolicitudRouteId } from '../utils/solicitudFormat';
 import { CHAT_PATH, clientCheckoutPath, clientPaymentDetailPath, clientQuotationDetailPath } from '../constants/routes';
-import { MIS_SOLICITUDES_PATH } from './MisSolicitudesPage';
 import { PageContainer } from '../components/ui/PageContainer';
 
 /** La contratación solo se permite con la solicitud aún activa. */

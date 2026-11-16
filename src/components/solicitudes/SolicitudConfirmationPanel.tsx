@@ -3,6 +3,7 @@ import { Check, Copy, Eye, Info, Clock, AlertCircle } from 'lucide-react';
 import { Button } from '../ui/Button';
 import type { ServiceRequestStatus } from '../../types/solicitud';
 import { SolicitudPaymentCard } from './SolicitudPaymentCard';
+import { DisputeProtectedPaymentCard } from '../disputes/DisputeProtectedPaymentCard';
 
 export interface SolicitudConfirmationPanelProps {
   readonly status: ServiceRequestStatus;
@@ -13,6 +14,11 @@ export interface SolicitudConfirmationPanelProps {
   readonly onViewClaim?: () => void;
   /** US 13: pago asociado (null/ausente si la solicitud no tiene pago). */
   readonly paymentId?: number | null;
+  /** US 14: Elegibilidad y plazos de reclamo */
+  readonly hoursRemaining?: number | null;
+  readonly minutesRemaining?: number | null;
+  readonly formattedDeadline?: string | null;
+  readonly isDisputeExpired?: boolean;
 }
 
 /** Copia al portapapeles; si la API moderna no está disponible usa el método clásico. */
@@ -49,6 +55,10 @@ export function SolicitudConfirmationPanel({
   onOpenClaimModal,
   onViewClaim,
   paymentId = null,
+  hoursRemaining = null,
+  minutesRemaining = null,
+  formattedDeadline = null,
+  isDisputeExpired = false,
 }: SolicitudConfirmationPanelProps) {
   const isCompleted = status === 'COMPLETED';
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>('idle');
@@ -182,6 +192,9 @@ export function SolicitudConfirmationPanel({
       {/* US 13: estado del pago */}
       <SolicitudPaymentCard paymentId={paymentId} />
 
+      {/* US 14: Protección de pago garantizada */}
+      <DisputeProtectedPaymentCard />
+
       {/* Tarjeta inferior: Reclamo o información de disputa */}
       <div className="rounded-card border border-brand-line bg-white p-6 shadow-sm">
         {claimInitiated ? (
@@ -200,31 +213,66 @@ export function SolicitudConfirmationPanel({
               </Button>
             </div>
           </div>
-        ) : (
+        ) : isDisputeExpired ? (
           <div>
-            <h3 className="font-heading text-base font-bold text-brand-ink">¿No estás conforme?</h3>
-            <p className="mt-2 text-sm text-brand-muted">
-              No compartas el código de confirmación. Si hubo un problema con el trabajo, podés iniciar un reclamo.
-            </p>
+            <div className="rounded-card bg-brand-warning-tint/60 border border-brand-warning-line p-4 text-xs">
+              <p className="font-bold text-brand-warning-ink">El plazo para reclamar terminó</p>
+              <p className="mt-1 text-brand-muted">
+                Pasaron más de 48 h desde que marcaste el servicio como realizado.
+                {formattedDeadline ? ` El plazo venció el ${formattedDeadline}.` : ''}
+              </p>
+            </div>
             <div className="mt-5">
               <Button
                 variant="outline"
-                className="w-full rounded-card py-2.5 text-sm font-semibold"
-                onClick={onOpenClaimModal}
-                disabled={isCompleted}
-                aria-describedby={isCompleted ? 'claim-coming-soon' : undefined}
+                className="w-full rounded-card py-2.5 text-sm font-semibold opacity-50 cursor-not-allowed"
+                disabled
               >
                 Iniciar reclamo
               </Button>
-              {isCompleted && (
-                <p
-                  id="claim-coming-soon"
-                  data-testid="claim-coming-soon"
-                  className="mt-2 text-center text-xs font-semibold text-brand-warning-ink"
-                >
-                  Próximamente: el reclamo sobre un trabajo finalizado estará disponible pronto.
-                </p>
-              )}
+            </div>
+          </div>
+        ) : isCompleted ? (
+          <div>
+            <div className="rounded-card bg-brand-green-tint/60 border border-brand-green/40 p-4 text-xs">
+              <p className="font-bold text-brand-green-dark">Todavía podés iniciar un reclamo</p>
+              <p className="mt-1 text-brand-muted">
+                {hoursRemaining !== null ? (
+                  <>
+                    Te quedan {hoursRemaining} h {minutesRemaining !== null ? `${minutesRemaining} min` : ''}.
+                  </>
+                ) : (
+                  'Plazo vigente de reclamo (48 h).'
+                )}{' '}
+                {formattedDeadline ? `Podés reclamar hasta el ${formattedDeadline}.` : ''}
+              </p>
+            </div>
+            <div className="mt-5">
+              <Button
+                variant="brand"
+                className="w-full rounded-card py-2.5 text-sm font-semibold"
+                onClick={onOpenClaimModal}
+              >
+                Iniciar reclamo
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div>
+            <div className="rounded-card bg-brand-green-tint/40 border border-brand-green/20 p-4 text-xs">
+              <p className="font-bold text-brand-green-dark">¿Necesitás ayuda con este servicio?</p>
+              <p className="mt-1 text-brand-muted">
+                Podés solicitar la revisión de un mediador mientras el servicio esté Pendiente.
+              </p>
+            </div>
+            <div className="mt-5">
+              <Button
+                variant="brand"
+                className="w-full rounded-card py-2.5 text-sm font-semibold"
+                onClick={onOpenClaimModal}
+              >
+                Iniciar reclamo
+              </Button>
             </div>
           </div>
         )}

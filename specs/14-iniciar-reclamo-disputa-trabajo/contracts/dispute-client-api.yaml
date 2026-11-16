@@ -1,0 +1,109 @@
+openapi: 3.0.3
+info:
+  title: AlToque Frontend - Dispute Client Contracts
+  version: 1.0.0
+paths:
+  /api/v1/client/service-requests/{requestId}/dispute-eligibility:
+    get:
+      summary: Consulta de elegibilidad para iniciar reclamo
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisputeEligibility'
+  /api/v1/client/service-requests/{requestId}/disputes:
+    post:
+      summary: Apertura de reclamo con motivo y fotos
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [reason, description, photos]
+              properties:
+                reason:
+                  type: string
+                description:
+                  type: string
+                photos:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobDisputeDetail'
+  /api/v1/disputes/{disputeId}:
+    get:
+      summary: Consulta del detalle y seguimiento del reclamo
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobDisputeDetail'
+components:
+  schemas:
+    DisputeEligibility:
+      type: object
+      properties:
+        serviceRequestId:
+          type: integer
+        canDispute:
+          type: boolean
+        reasonNotEligible:
+          type: string
+        serviceStatus:
+          type: string
+        hoursRemaining:
+          type: integer
+    JobDisputeDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        serviceRequestId:
+          type: integer
+        clientUserId:
+          type: integer
+        clientName:
+          type: string
+        professionalId:
+          type: integer
+        professionalName:
+          type: string
+        reason:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+        serviceStatus:
+          type: string
+        paymentStatus:
+          type: string
+        photos:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              fileUrl:
+                type: string
+              fileName:
+                type: string
+              contentType:
+                type: string
+              fileSizeBytes:
+                type: integer
+              createdAt:
+                type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string

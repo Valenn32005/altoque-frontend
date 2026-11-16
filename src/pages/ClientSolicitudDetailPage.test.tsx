@@ -303,6 +303,39 @@ describe('ClientSolicitudDetailPage (US 12 Integration)', () => {
       expect(screen.queryByTestId('release-window-notice')).not.toBeInTheDocument();
       expect(quotationService.listForRequest).toHaveBeenCalledWith(12);
     });
+    it('muestra el trigger del asistente cuando la solicitud está abierta y tiene cotizaciones vigentes', async () => {
+      vi.mocked(solicitudService.getMy).mockResolvedValueOnce({
+        ...mockHiredRequest,
+        status: 'OPEN',
+      });
+      vi.mocked(quotationService.listForRequest).mockResolvedValueOnce([
+        { ...mockAcceptedQuotation, status: 'SENT', conversationId: null },
+      ]);
+
+      renderComponent();
+
+      const triggerBtn = await screen.findByRole('button', {
+        name: /Abrir asistente de cotizaciones/i,
+      });
+      expect(triggerBtn).toBeInTheDocument();
+
+      await userEvent.click(triggerBtn);
+
+      expect(await screen.findByRole('dialog')).toBeInTheDocument();
+      expect(screen.getByText('Asistente de cotizaciones')).toBeInTheDocument();
+    });
+
+    it('oculta el trigger del asistente cuando la solicitud ya está contratada o no tiene cotizaciones vigentes', async () => {
+      vi.mocked(solicitudService.getMy).mockResolvedValueOnce(mockHiredRequest);
+      vi.mocked(quotationService.listForRequest).mockResolvedValueOnce([mockAcceptedQuotation]);
+
+      renderComponent();
+
+      expect(await screen.findByTestId('confirmation-code-display')).toHaveTextContent('739124');
+      expect(
+        screen.queryByRole('button', { name: /Abrir asistente de cotizaciones/i }),
+      ).not.toBeInTheDocument();
+    });
   });
 });
 

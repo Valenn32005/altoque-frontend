@@ -37,6 +37,7 @@ function createHookResult(
     status: 'success',
     quotations: quotes,
     rawQuotations: overrides.rawQuotations ?? quotes,
+    activeQuotationsCount: quotes.filter((q) => q.status === 'SENT').length,
     serviceRequest: {
       id: 1042,
       title: 'Instalación de aire acondicionado split',
@@ -103,14 +104,34 @@ describe('ClientQuotationsDetail (US 08 - listado sin vista de detalle)', () => 
     expect(screen.queryByText('Volver a las cotizaciones')).not.toBeInTheDocument();
   });
 
-  it('ignora el query param cotizacion y mantiene el listado', () => {
+  it('resalta y desplaza hasta la cotización indicada por el query param', () => {
+    mockedUseClientQuotations.mockReturnValue(createHookResult());
+    const scrollIntoView = vi.fn();
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrollIntoView;
+
+    try {
+      renderPage('/solicitudes/1042/presupuestos?cotizacion=10421');
+
+      const item = screen.getByTestId('quotation-item-10421');
+      expect(item).toHaveAttribute('data-highlighted', 'true');
+      expect(item.className).toMatch(/ring-brand-green/);
+      // El listado se mantiene visible: la vista de detalle es el propio listado.
+      expect(screen.getByRole('heading', { name: 'Cotizaciones recibidas' })).toBeInTheDocument();
+      expect(screen.getByText(/178\.000/)).toBeInTheDocument();
+      expect(scrollIntoView).toHaveBeenCalled();
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
+
+  it('no resalta nada si el query param apunta a una cotización inexistente', () => {
     mockedUseClientQuotations.mockReturnValue(createHookResult());
 
-    renderPage('/solicitudes/1042/presupuestos?cotizacion=10421');
+    renderPage('/solicitudes/1042/presupuestos?cotizacion=99999');
 
-    expect(screen.getByRole('heading', { name: 'Cotizaciones recibidas' })).toBeInTheDocument();
-    expect(screen.getByText(/178\.000/)).toBeInTheDocument();
-    expect(screen.queryByText('Volver a las cotizaciones')).not.toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Su cotización' })).not.toBeInTheDocument();
+    expect(screen.getByTestId('quotation-item-10421')).not.toHaveAttribute(
+      'data-highlighted',
+    );
   });
 });

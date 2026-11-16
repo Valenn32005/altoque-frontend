@@ -8,20 +8,23 @@
  * - 8.2: Vista de detalle ampliada en 2 columnas con antecedentes/reseñas y cotización.
  * - 8.3: Estado vacío con icono Hourglass cuando no hay cotizaciones.</p>
  */
-import { useCallback, useMemo, useState } from 'react';
-import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { MessageCircle, MessageSquareOff } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, MessageCircle, MessageSquareOff } from 'lucide-react';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { ClientQuotationCard } from '../components/solicitudes/ClientQuotationCard';
 import { ClientQuotationsEmptyState } from '../components/solicitudes/ClientQuotationsEmptyState';
 import { ClientQuotationSortFilter } from '../components/solicitudes/ClientQuotationSortFilter';
 import { SolicitudSummaryHeader } from '../components/solicitudes/SolicitudSummaryHeader';
+import { AssistantChatTrigger } from '../components/assistant/AssistantChatTrigger';
+import { AssistantChatWidget } from '../components/assistant/AssistantChatWidget';
 import { useClientQuotations } from '../hooks/useClientQuotations';
 import { useSolicitudDetail } from '../hooks/useSolicitudDetail';
 import { isAcceptAndPayResponse, type AcceptAndPayResponse } from '../types/payment';
 import type { QuotationSummary } from '../types/quotation';
 import { parseSolicitudRouteId } from '../utils/solicitudFormat';
-import { CHAT_PATH, clientCheckoutPath, clientPaymentDetailPath } from '../constants/routes';
+import { CHAT_PATH, clientCheckoutPath, clientPaymentDetailPath, clientQuotationDetailPath } from '../constants/routes';
+import { MIS_SOLICITUDES_PATH } from './MisSolicitudesPage';
 import { PageContainer } from '../components/ui/PageContainer';
 
 /** La contratación solo se permite con la solicitud aún activa. */
@@ -35,6 +38,7 @@ export function ClientQuotationsPage() {
     status,
     quotations,
     rawQuotations,
+    activeQuotationsCount,
     serviceRequest: headerFromQuotations,
     error,
     reload,
@@ -47,6 +51,29 @@ export function ClientQuotationsPage() {
   const { solicitud: detailSolicitud } = useSolicitudDetail(requestId ?? 0);
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
+
+  /**
+   * US-39: el asistente enlaza con `?cotizacion=<id>`. El listado es la vista de detalle,
+   * así que se resalta y se desplaza hasta la cotización señalada en lugar de ignorarla.
+   */
+  const highlightedQuotationId = useMemo(() => {
+    const raw = searchParams.get('cotizacion');
+    if (raw === null) {
+      return null;
+    }
+    const parsed = Number(raw);
+    return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+  }, [searchParams]);
+  const highlightedItemRef = useRef<HTMLLIElement | null>(null);
+
+  // US-39: si el asistente enlaza una cotización, se muestra sin filtros para
+  // que el ítem resaltado siempre esté presente en el listado.
+  useEffect(() => {
+    if (highlightedQuotationId !== null) {
+      setStatusFilter('ALL');
+    }
+  }, [highlightedQuotationId, setStatusFilter]);
 
   /**
    * Pago aprobado por la página de pago, recibido en el estado de navegación (nunca en la
@@ -56,10 +83,18 @@ export function ClientQuotationsPage() {
     const state = location.state as { hiredPayment?: unknown } | null;
     return isAcceptAndPayResponse(state?.hiredPayment) ? state.hiredPayment : null;
   });
+  const [isAssistantOpen, setIsAssistantOpen] = useState(false);
 
   const requestStatus =
     headerFromQuotations?.status ?? detailSolicitud?.status ?? null;
   const canHire = requestStatus === null || HIRABLE_STATUSES.has(requestStatus);
+
+  /**
+   * US-39: el asistente solo opera sobre cotizaciones vigentes (SENT) y solicitudes
+   * abiertas. Así no aparece en trabajos ya contratados/cerrados ni cuando todas
+   * las cotizaciones fueron rechazadas o canceladas.
+   */
+  const canUseAssistant = canHire && activeQuotationsCount > 0;
 
   const isActiveWorkError =
     status === 'error' &&
@@ -121,6 +156,17 @@ export function ClientQuotationsPage() {
     (quotation) =>
       quotation.status === 'ACCEPTED' && quotation.conversationId != null,
   );
+
+  // Desplaza la vista hasta la cotización señalada por el asistente (US-39).
+  useEffect(() => {
+    if (highlightedQuotationId === null) {
+      return;
+    }
+    highlightedItemRef.current?.scrollIntoView?.({
+      behavior: 'smooth',
+      block: 'center',
+    });
+  }, [highlightedQuotationId, quotations.length]);
 
   // Un trabajo ya activo se ve en el detalle de la solicitud: se va directo, sin pantalla intermedia.
   if (requestId !== null && isActiveWorkError) {
@@ -258,14 +304,27 @@ export function ClientQuotationsPage() {
                     aria-label="Cotizaciones recibidos"
                     className="space-y-4"
                   >
-                    {quotations.map((quotation) => (
-                      <li key={quotation.id}>
-                        <ClientQuotationCard
-                          quotation={quotation}
-                          onAccept={canHire ? handleHire : undefined}
-                        />
-                      </li>
-                    ))}
+                    {quotations.map((quotation) => {
+                      const isHighlighted = quotation.id === highlightedQuotationId;
+                      return (
+                        <li
+                          key={quotation.id}
+                          data-testid={`quotation-item-${quotation.id}`}
+                          data-highlighted={isHighlighted ? 'true' : undefined}
+                          ref={isHighlighted ? highlightedItemRef : undefined}
+                          className={
+                            isHighlighted
+                              ? 'scroll-mt-24 rounded-card ring-2 ring-brand-green'
+                              : undefined
+                          }
+                        >
+                          <ClientQuotationCard
+                            quotation={quotation}
+                            onAccept={canHire ? handleHire : undefined}
+                          />
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
               </section>
@@ -282,6 +341,34 @@ export function ClientQuotationsPage() {
               </div>
             )}
         </>
+
+        {/* Asistente de cotizaciones (US-39) */}
+        {requestId !== null && (
+          <>
+            <AssistantChatTrigger
+              activeQuotationsCount={activeQuotationsCount}
+              isRequestOpen={canHire}
+              isOpen={isAssistantOpen}
+              onToggle={() => setIsAssistantOpen((prev) => !prev)}
+            />
+            {canUseAssistant && (
+              <AssistantChatWidget
+                requestId={requestId}
+                isOpen={isAssistantOpen}
+                onClose={() => setIsAssistantOpen(false)}
+                onSelectQuotation={(quotationId) =>
+                  navigate(clientQuotationDetailPath(requestId, quotationId))
+                }
+                onAcceptQuotation={
+                  canHire
+                    ? (quotationId) =>
+                        navigate(clientCheckoutPath(requestId, quotationId))
+                    : undefined
+                }
+              />
+            )}
+          </>
+        )}
 
         </PageContainer>
       </PageContainer>

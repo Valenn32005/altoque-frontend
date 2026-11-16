@@ -65,6 +65,22 @@ describe('useClientSolicitudDetail', () => {
     expect(quotationService.listForRequest).toHaveBeenCalledWith(12);
   });
 
+  it('marca quotationsLoadFailed cuando falla la carga de cotizaciones', async () => {
+    vi.mocked(solicitudService.getMy).mockResolvedValueOnce(mockRequest);
+    vi.mocked(quotationService.listForRequest).mockRejectedValueOnce(
+      new Error('network down'),
+    );
+
+    const { result } = renderHook(() => useClientSolicitudDetail(12));
+
+    await waitFor(() => {
+      expect(result.current.status).toBe('success');
+    });
+
+    expect(result.current.quotationsLoadFailed).toBe(true);
+    expect(result.current.activeQuotationsCount).toBe(0);
+  });
+
   it('permite enviar un reclamo exitosamente y actualiza claimInitiated', async () => {
     vi.mocked(solicitudService.getMy).mockResolvedValueOnce(mockRequest);
     vi.mocked(quotationService.listForRequest).mockResolvedValueOnce([mockQuotation]);

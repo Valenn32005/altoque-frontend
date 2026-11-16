@@ -110,4 +110,18 @@ describe('WorkHistoryCard', () => {
 
     expect(handleActionClick).toHaveBeenCalledWith(2072);
   });
+
+  it('ofrece el enlace al detalle del trabajo (/solicitudes/:id) en cualquier estado', () => {
+    for (const item of [hiredItem, completedItem, closedItem]) {
+      const { unmount } = render(
+        <MemoryRouter>
+          <WorkHistoryCard item={item} />
+        </MemoryRouter>,
+      );
+      expect(
+        screen.getByRole('link', { name: /Ver detalle del trabajo/i }),
+      ).toHaveAttribute('href', `/solicitudes/${item.serviceRequestId}`);
+      unmount();
+    }
+  });
 });

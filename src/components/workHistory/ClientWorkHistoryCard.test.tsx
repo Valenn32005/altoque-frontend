@@ -109,4 +109,18 @@ describe('ClientWorkHistoryCard', () => {
 
     expect(handleActionClick).toHaveBeenCalledWith(2072);
   });
+
+  it('ofrece el enlace al detalle del trabajo (/solicitudes/:id) con y sin pago', () => {
+    for (const item of [completedItemWithPayment, completedItemWithoutPayment, closedItemWithPayment]) {
+      const { unmount } = render(
+        <MemoryRouter>
+          <ClientWorkHistoryCard item={item} />
+        </MemoryRouter>,
+      );
+      expect(
+        screen.getByRole('link', { name: /Ver detalle del trabajo/i }),
+      ).toHaveAttribute('href', `/solicitudes/${item.serviceRequestId}`);
+      unmount();
+    }
+  });
 });

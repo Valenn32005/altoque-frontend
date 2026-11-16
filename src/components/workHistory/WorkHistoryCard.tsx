@@ -1,5 +1,8 @@
 import { Link } from 'react-router-dom';
-import { professionalWorkSettlementPath } from '../../constants/routes';
+import {
+  professionalSolicitudDetailPath,
+  professionalWorkSettlementPath,
+} from '../../constants/routes';
 import type { ProfessionalWorkHistoryItemDTO } from '../../types/workHistory';
 import { formatWorkDate } from '../../utils/workHistoryDate';
 
@@ -54,7 +57,14 @@ export function WorkHistoryCard({ item, onActionClick }: WorkHistoryCardProps) {
         <span>{formattedDate}</span>
       </div>
 
-      <div className="mt-4 pt-2">
+      <div className="mt-4 grid gap-2 pt-2 sm:grid-cols-2">
+        <Link
+          to={professionalSolicitudDetailPath(item.serviceRequestId)}
+          onClick={() => onActionClick?.(item.serviceRequestId)}
+          className="inline-flex w-full items-center justify-center rounded-xl border border-brand-line bg-white py-2.5 text-center text-sm font-semibold text-brand-ink transition hover:border-brand-blue hover:bg-brand-blue-tint/20 focus:outline-none focus:ring-2 focus:ring-brand-blue/20"
+        >
+          Ver detalle del trabajo
+        </Link>
         <Link
           to={settlementPath}
           onClick={() => onActionClick?.(item.serviceRequestId)}

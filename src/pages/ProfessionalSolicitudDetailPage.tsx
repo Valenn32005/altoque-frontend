@@ -23,6 +23,7 @@ import { PROFESSIONAL_QUOTATIONS_PATH } from '../constants/routes';
 import { ACTIVE_WORK_PATH } from '../utils/quotationWorkState';
 import { useAuth } from '../hooks/useAuth';
 import { useProfessionalSolicitudDetail } from '../hooks/useProfessionalSolicitudDetail';
+import { useMyProfileVisitCost } from '../hooks/useMyProfileVisitCost';
 import { SOLICITUD_NOT_AVAILABLE_MESSAGE } from '../hooks/useProfessionalSolicitudDetail';
 import { useSubmitQuotation } from '../hooks/useSubmitQuotation';
 import type {
@@ -104,6 +105,7 @@ export function ProfessionalSolicitudDetailPage() {
   const solicitudId = parseSolicitudRouteId(id);
   const { status, solicitud, error, retry, refresh } =
     useProfessionalSolicitudDetail(solicitudId);
+  const profileVisitCost = useMyProfileVisitCost(solicitud?.isUrgent === true);
   const { user, logout } = useAuth();
 
   const [scenario, setScenario] = useState<ProfessionalSolicitudMockScenario>(
@@ -559,6 +561,8 @@ export function ProfessionalSolicitudDetailPage() {
       {isDialogOpen && solicitud !== null && (
         <QuotationFormDialog
           requestTitle={getSolicitudTitle(solicitud.title)}
+          isUrgent={solicitud.isUrgent === true}
+          defaultVisitCost={profileVisitCost}
           isSubmitting={submitStatus === 'submitting'}
           apiError={dialogError}
           isRetryable={isRetryableQuotationError(dialogErrorCode)}

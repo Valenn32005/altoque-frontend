@@ -182,3 +182,74 @@ describe('QuotationFormDialog (US 4B)', () => {
     expect(onCancel).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('QuotationFormDialog — solicitud urgente (TPGDSI-129)', () => {
+  it('no muestra el costo de visita en solicitudes normales ni lo envía', async () => {
+    const user = userEvent.setup();
+    const { onSubmit } = renderDialog();
+
+    expect(screen.queryByLabelText(/Costo de visita/)).not.toBeInTheDocument();
+    await user.type(screen.getByLabelText(/Costo estimado/), '15000');
+    await user.type(screen.getByLabelText(/Tiempo estimado/), '1');
+    await user.click(screen.getByRole('button', { name: 'Confirmar envío' }));
+
+    expect(onSubmit).toHaveBeenCalledWith({ amount: 15000, estimatedMinutes: 60 });
+  });
+
+  it('muestra el campo prellenado con el costo del perfil y la nota aclaratoria', () => {
+    renderDialog({ isUrgent: true, defaultVisitCost: 8000 });
+
+    expect(screen.getByLabelText(/Costo de visita/)).toHaveValue('8000');
+    expect(
+      screen.getByText('Podés ajustar tu tarifa de visita para esta urgencia.'),
+    ).toBeInTheDocument();
+  });
+
+  it('envía el costo de visita editado junto con la cotización', async () => {
+    const user = userEvent.setup();
+    const { onSubmit } = renderDialog({ isUrgent: true, defaultVisitCost: 8000 });
+
+    await user.type(screen.getByLabelText(/Costo estimado/), '15000');
+    await user.clear(screen.getByLabelText(/Costo de visita/));
+    await user.type(screen.getByLabelText(/Costo de visita/), '12500.50');
+    await user.type(screen.getByLabelText(/Tiempo estimado/), '2');
+    await user.click(screen.getByRole('button', { name: 'Confirmar envío' }));
+
+    expect(onSubmit).toHaveBeenCalledWith({
+      amount: 15000,
+      estimatedMinutes: 120,
+      visitCost: 12500.5,
+    });
+  });
+
+  it('exige el costo de visita cuando el perfil no tiene uno', async () => {
+    const user = userEvent.setup();
+    const { onSubmit } = renderDialog({ isUrgent: true, defaultVisitCost: null });
+
+    await user.type(screen.getByLabelText(/Costo estimado/), '15000');
+    await user.type(screen.getByLabelText(/Tiempo estimado/), '1');
+    await user.click(screen.getByRole('button', { name: 'Confirmar envío' }));
+
+    expect(screen.getByText('El costo de visita es requerido')).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['0', 'El costo de visita debe ser mayor a cero'],
+    ['-5', 'El costo de visita debe ser mayor a cero'],
+    ['abc', 'El costo de visita debe ser un número válido'],
+    ['10.123', 'El costo de visita admite hasta 2 decimales'],
+  ])('rechaza el valor "%s" sin enviar', async (value, message) => {
+    const user = userEvent.setup();
+    const { onSubmit } = renderDialog({ isUrgent: true, defaultVisitCost: null });
+
+    await user.type(screen.getByLabelText(/Costo estimado/), '15000');
+    await user.type(screen.getByLabelText(/Costo de visita/), value);
+    await user.type(screen.getByLabelText(/Tiempo estimado/), '1');
+    await user.click(screen.getByRole('button', { name: 'Confirmar envío' }));
+
+    expect(screen.getByText(message)).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+});
+

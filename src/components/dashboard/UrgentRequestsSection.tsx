@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { URGENT_VISIBLE_COUNT, useUrgentSolicitudes } from '../../hooks/useUrgentSolicitudes';
+import {
+  URGENT_VISIBLE_COUNT,
+  useUrgentSolicitudes,
+} from '../../hooks/useUrgentSolicitudes';
 import { useSubmitQuotation } from '../../hooks/useSubmitQuotation';
 import { useMyQuotationRequestIds } from '../../hooks/useMyQuotationRequestIds';
 import { useAuth } from '../../hooks/useAuth';
 import { QuotationFormDialog } from '../solicitudes/QuotationFormDialog';
+import { useMyProfileVisitCost } from '../../hooks/useMyProfileVisitCost';
 import { getSolicitudTitle } from '../../utils/solicitudFormat';
 import type { ProfessionalServiceRequestSummary } from '../../types/professionalSolicitud';
 import type { CreateQuotationRequest } from '../../types/quotation';
@@ -13,12 +17,16 @@ import { PROFESSIONAL_URGENT_SOLICITUDES_PATH } from '../../constants/routes';
 
 /** US 37: solicitudes urgentes del feed del profesional (solo urgentes). */
 export function UrgentRequestsSection() {
-  const { requests, totalElements, isLoading, error, refetch } = useUrgentSolicitudes();
-  const visibleRequests = requests.slice(0, URGENT_VISIBLE_COUNT);
-  const previewRequest = requests[URGENT_VISIBLE_COUNT];
-  const remainingCount = Math.max(totalElements - URGENT_VISIBLE_COUNT, 0);
+  const { requests: loadedRequests, totalElements, isLoading, error, refetch } =
+    useUrgentSolicitudes();
   const { logout } = useAuth();
   const { sentRequestIds, markSent } = useMyQuotationRequestIds();
+  // Las urgentes que el profesional ya cotizó salen del contenedor.
+  const requests = loadedRequests.filter((request) => !sentRequestIds.has(request.id));
+  const visibleRequests = requests.slice(0, URGENT_VISIBLE_COUNT);
+  const previewRequest = requests[URGENT_VISIBLE_COUNT];
+  const notLoadedCount = Math.max(totalElements - loadedRequests.length, 0);
+  const remainingCount = Math.max(requests.length + notLoadedCount - URGENT_VISIBLE_COUNT, 0);
   const {
     status: submitStatus,
     error: submitError,
@@ -29,6 +37,7 @@ export function UrgentRequestsSection() {
   const [quotingRequest, setQuotingRequest] =
     useState<ProfessionalServiceRequestSummary | null>(null);
   const quotingRequestRef = useRef<ProfessionalServiceRequestSummary | null>(null);
+  const profileVisitCost = useMyProfileVisitCost(quotingRequest !== null);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const closeDialog = useCallback(() => {
@@ -145,8 +154,7 @@ export function UrgentRequestsSection() {
             <ProfessionalSolicitudCard
               key={request.id}
               solicitud={request}
-              hasSentQuotation={sentRequestIds.has(request.id)}
-              onQuote={sentRequestIds.has(request.id) ? undefined : handleOpenQuotation}
+              onQuote={handleOpenQuotation}
             />
           ))}
           {remainingCount > 0 && (
@@ -176,6 +184,8 @@ export function UrgentRequestsSection() {
       {quotingRequest !== null && (
         <QuotationFormDialog
           requestTitle={getSolicitudTitle(quotingRequest.title)}
+          isUrgent
+          defaultVisitCost={profileVisitCost}
           isSubmitting={submitStatus === 'submitting'}
           apiError={submitError?.message ?? null}
           isRetryable={

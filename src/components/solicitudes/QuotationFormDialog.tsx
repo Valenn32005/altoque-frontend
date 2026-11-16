@@ -15,6 +15,10 @@ const NOTE_MAX_LENGTH = 2000;
 
 export interface QuotationFormDialogProps {
   readonly requestTitle: string;
+  /** TPGDSI-129: en urgencias el profesional define el costo de visita. */
+  readonly isUrgent?: boolean;
+  /** Costo de visita del perfil, para prellenar el campo (editable). */
+  readonly defaultVisitCost?: number | null;
   readonly isSubmitting: boolean;
   readonly apiError?: string | null;
   readonly isRetryable?: boolean;
@@ -24,6 +28,7 @@ export interface QuotationFormDialogProps {
 
 interface FieldErrors {
   amount?: string;
+  visitCost?: string;
   estimatedMinutes?: string;
   note?: string;
 }
@@ -33,27 +38,27 @@ function countDecimals(value: string): number {
   return separatorIndex === -1 ? 0 : value.length - separatorIndex - 1;
 }
 
-function validateAmount(raw: string): string | undefined {
+function validateAmount(raw: string, label = 'El costo'): string | undefined {
   const trimmed = raw.trim();
   if (trimmed.length === 0) {
-    return 'El costo es requerido';
+    return `${label} es requerido`;
   }
 
   const parsed = Number(trimmed);
   if (!Number.isFinite(parsed)) {
-    return 'El costo debe ser un número válido';
+    return `${label} debe ser un número válido`;
   }
 
   if (countDecimals(trimmed) > 2) {
-    return 'El costo admite hasta 2 decimales';
+    return `${label} admite hasta 2 decimales`;
   }
 
   if (parsed <= 0) {
-    return 'El costo debe ser mayor a cero';
+    return `${label} debe ser mayor a cero`;
   }
 
   if (!/^\d+(\.\d{1,2})?$/.test(trimmed)) {
-    return 'El costo debe ser un número válido';
+    return `${label} debe ser un número válido`;
   }
 
   return undefined;
@@ -89,6 +94,8 @@ function validateNote(raw: string): string | undefined {
 
 export function QuotationFormDialog({
   requestTitle,
+  isUrgent = false,
+  defaultVisitCost = null,
   isSubmitting,
   apiError,
   isRetryable = false,
@@ -98,6 +105,10 @@ export function QuotationFormDialog({
   const [amount, setAmount] = useState('');
   const [estimatedMinutes, setEstimatedMinutes] = useState('');
   const [note, setNote] = useState('');
+  const [visitCost, setVisitCost] = useState(
+    defaultVisitCost != null && defaultVisitCost > 0 ? String(defaultVisitCost) : '',
+  );
+  const visitCostTouchedRef = useRef(false);
   const [errors, setErrors] = useState<FieldErrors>({});
 
   const dialogCardRef = useRef<HTMLDivElement | null>(null);
@@ -121,6 +132,14 @@ export function QuotationFormDialog({
     };
   }, []);
 
+  // El costo del perfil puede llegar después de abrir el diálogo: prellena
+  // solo si el profesional todavía no tocó el campo.
+  useEffect(() => {
+    if (!visitCostTouchedRef.current && defaultVisitCost != null && defaultVisitCost > 0) {
+      setVisitCost(String(defaultVisitCost));
+    }
+  }, [defaultVisitCost]);
+
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') {
@@ -138,6 +157,7 @@ export function QuotationFormDialog({
   const validate = (): CreateQuotationRequest | null => {
     const nextErrors: FieldErrors = {
       amount: validateAmount(amount),
+      visitCost: isUrgent ? validateAmount(visitCost, 'El costo de visita') : undefined,
       estimatedMinutes: validateEstimatedMinutes(estimatedMinutes),
       note: validateNote(note),
     };
@@ -146,6 +166,7 @@ export function QuotationFormDialog({
 
     if (
       nextErrors.amount !== undefined ||
+      nextErrors.visitCost !== undefined ||
       nextErrors.estimatedMinutes !== undefined ||
       nextErrors.note !== undefined
     ) {
@@ -157,6 +178,7 @@ export function QuotationFormDialog({
       amount: Number(amount.trim()),
       estimatedMinutes: Math.max(1, Math.round(parseHours(estimatedMinutes) * 60)),
       ...(trimmedNote.length > 0 ? { note: trimmedNote } : {}),
+      ...(isUrgent ? { visitCost: Number(visitCost.trim()) } : {}),
     };
   };
 
@@ -191,6 +213,14 @@ export function QuotationFormDialog({
     setAmount(event.target.value);
     if (errors.amount !== undefined) {
       setErrors((current) => ({ ...current, amount: undefined }));
+    }
+  };
+
+  const handleVisitCostChange = (event: ChangeEvent<HTMLInputElement>): void => {
+    visitCostTouchedRef.current = true;
+    setVisitCost(event.target.value);
+    if (errors.visitCost !== undefined) {
+      setErrors((current) => ({ ...current, visitCost: undefined }));
     }
   };
 
@@ -274,6 +304,27 @@ export function QuotationFormDialog({
               required
             />
           </div>
+
+          {isUrgent && (
+            <div>
+              <Input
+                id="quotation-visit-cost"
+                label="Costo de visita ($)"
+                placeholder="0.00"
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
+                value={visitCost}
+                error={errors.visitCost}
+                disabled={isSubmitting}
+                onChange={handleVisitCostChange}
+                required
+              />
+              <p className="mt-1 text-xs text-brand-muted" data-testid="urgent-visit-cost-note">
+                Podés ajustar tu tarifa de visita para esta urgencia.
+              </p>
+            </div>
+          )}
 
           <Input
             id="quotation-estimated-minutes"

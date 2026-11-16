@@ -26,6 +26,8 @@ export interface CreateQuotationRequest {
   readonly amount: number;
   readonly estimatedMinutes: number;
   readonly note?: string;
+  /** TPGDSI-129: costo de visita propio; solo se envía en solicitudes urgentes. */
+  readonly visitCost?: number;
 }
 
 export interface QuotationResponse {

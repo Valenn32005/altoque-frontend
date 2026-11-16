@@ -551,6 +551,6 @@ describe('DashboardPage', () => {
 
     expect(await screen.findByText('Pérdida de gas')).toBeInTheDocument();
     expect(screen.getByTestId('solicitud-urgent-badge')).toBeInTheDocument();
-    expect(professionalSolicitudService.list).toHaveBeenCalledWith(0, 4, { urgentOnly: true });
+    expect(professionalSolicitudService.list).toHaveBeenCalledWith(0, 20, { urgentOnly: true });
   });
 });

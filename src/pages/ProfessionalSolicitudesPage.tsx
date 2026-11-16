@@ -34,6 +34,7 @@ import {
 } from '../components/ui/FilterBar';
 import { FilterSelect } from '../components/ui/FilterSelect';
 import { getSolicitudTitle } from '../utils/solicitudFormat';
+import { useMyProfileVisitCost } from '../hooks/useMyProfileVisitCost';
 import type { ProfessionalSolicitudMockScenario } from '../utils/professionalSolicitudMockScenario';
 import { getProfessionalSolicitudMockScenario } from '../utils/professionalSolicitudMockScenario';
 
@@ -69,6 +70,7 @@ export function ProfessionalSolicitudesPage() {
   const [minClientRating, setMinClientRating] = useState('');
   const [quotingRequest, setQuotingRequest] =
     useState<ProfessionalServiceRequestSummary | null>(null);
+  const profileVisitCost = useMyProfileVisitCost(quotingRequest?.isUrgent === true);
   const quotingRequestRef = useRef<ProfessionalServiceRequestSummary | null>(
     null
   );
@@ -436,6 +438,8 @@ export function ProfessionalSolicitudesPage() {
         {quotingRequest !== null && (
           <QuotationFormDialog
             requestTitle={getSolicitudTitle(quotingRequest.title)}
+            isUrgent={quotingRequest.isUrgent === true}
+            defaultVisitCost={profileVisitCost}
             isSubmitting={submitStatus === 'submitting'}
             apiError={submitError?.message ?? null}
             isRetryable={

@@ -7,6 +7,12 @@ import { professionalSolicitudService } from '../../services/professionalSolicit
 import { quotationService } from '../../services/quotationService';
 import type { ProfessionalServiceRequestSummary } from '../../types/professionalSolicitud';
 
+vi.mock('../../services/professionalService', () => ({
+  professionalService: {
+    getMyProfile: vi.fn(() => Promise.resolve({ visitCost: 8000 })),
+  },
+}));
+
 vi.mock('../../services/professionalSolicitudService', () => ({
   professionalSolicitudService: { list: vi.fn() },
 }));
@@ -71,8 +77,46 @@ describe('UrgentRequestsSection', () => {
 
     expect(await screen.findByText('Solicitud 1')).toBeInTheDocument();
     expect(screen.queryByText('Solicitud 2')).not.toBeInTheDocument();
-    expect(mockedList).toHaveBeenCalledWith(0, 4, { urgentOnly: true });
+    expect(mockedList).toHaveBeenCalledWith(0, 20, { urgentOnly: true });
     expect(screen.getByRole('heading', { name: 'Solicitudes urgentes' })).toBeInTheDocument();
+  });
+
+  it('no muestra las urgentes que el profesional ya cotizó y repone con las siguientes', async () => {
+    vi.mocked(quotationService.listMyQuotations).mockResolvedValueOnce({
+      content: [{ serviceRequest: { id: 1 } }],
+      page: 0,
+      size: 100,
+      totalElements: 1,
+      totalPages: 1,
+      isLast: true,
+      hasNext: false,
+    } as never);
+    mockedList.mockResolvedValueOnce(
+      page([1, 2, 3, 4].map((id) => ({ ...summary(id, true), createdAt: `2026-11-13T1${5 - id}:00:00Z` }))),
+    );
+    renderSection();
+
+    expect(await screen.findByText('Solicitud 2')).toBeInTheDocument();
+    expect(screen.getByText('Solicitud 3')).toBeInTheDocument();
+    expect(screen.getByText('Solicitud 4')).toBeInTheDocument();
+    expect(screen.queryByText('Solicitud 1')).not.toBeInTheDocument();
+  });
+
+  it('muestra el estado vacío cuando todas las urgentes ya fueron cotizadas', async () => {
+    vi.mocked(quotationService.listMyQuotations).mockResolvedValueOnce({
+      content: [{ serviceRequest: { id: 1 } }],
+      page: 0,
+      size: 100,
+      totalElements: 1,
+      totalPages: 1,
+      isLast: true,
+      hasNext: false,
+    } as never);
+    mockedList.mockResolvedValueOnce(page([summary(1, true)]));
+    renderSection();
+
+    expect(await screen.findByText('No hay solicitudes urgentes por el momento')).toBeInTheDocument();
+    expect(screen.queryByText('Solicitud 1')).not.toBeInTheDocument();
   });
 
   it('el enlace lleva a /solicitudes con la pestaña de urgentes', async () => {
@@ -98,11 +142,17 @@ describe('UrgentRequestsSection', () => {
     await user.click(await screen.findByRole('button', { name: /Enviar cotización para/ }));
     const dialog = await screen.findByRole('dialog');
     await user.type(within(dialog).getByLabelText(/Costo estimado/i), '15000');
+    // TPGDSI-129: el costo de visita viene prellenado con el del perfil y es editable.
+    const visitCostInput = within(dialog).getByLabelText(/Costo de visita/i);
+    await waitFor(() => expect(visitCostInput).toHaveValue('8000'));
+    await user.clear(visitCostInput);
+    await user.type(visitCostInput, '12000');
     await user.type(within(dialog).getByLabelText(/Tiempo estimado/i), '1');
     await user.click(within(dialog).getByRole('button', { name: 'Confirmar envío' }));
 
     await waitFor(() => expect(mockedSubmit).toHaveBeenCalledTimes(1));
     expect(mockedSubmit.mock.calls[0][0]).toBe(1);
+    expect(mockedSubmit.mock.calls[0][1]).toMatchObject({ amount: 15000, visitCost: 12000 });
     expect(await screen.findByText('Cotización enviada correctamente.')).toBeInTheDocument();
   });
 

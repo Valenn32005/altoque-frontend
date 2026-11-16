@@ -6,9 +6,13 @@ import {
   ProfessionalSolicitudApiError,
 } from '../types/professionalSolicitud';
 
-/** 3 tarjetas visibles + 1 de vista previa para la celda "+N". */
+/** 3 tarjetas visibles (+1 de vista previa para la celda "+N"). */
 export const URGENT_VISIBLE_COUNT = 3;
-const URGENT_REQUESTS_PAGE_SIZE = URGENT_VISIBLE_COUNT + 1;
+/**
+ * Se piden más de las visibles: la sección oculta las ya cotizadas por el
+ * profesional y necesita candidatas de reemplazo.
+ */
+export const URGENT_REQUESTS_PAGE_SIZE = 20;
 
 export interface UseUrgentSolicitudesResult {
   readonly requests: readonly ProfessionalServiceRequestSummary[];

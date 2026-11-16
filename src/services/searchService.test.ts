@@ -171,4 +171,39 @@ describe('searchService', () => {
 
     expect(onUnauthorized).not.toHaveBeenCalled();
   });
+
+  it('conserva el promedio y la cantidad reales de la respuesta del backend', async () => {
+    vi.mocked(apiClient.get).mockResolvedValueOnce({
+      data: {
+        ...mockResponse,
+        content: [{ ...mockItem, averageRating: 4.0, reviewsCount: 2 }],
+      },
+    });
+
+    const result = await searchService.searchProfessionals({ tradeCode: 'PINTURA' });
+
+    expect(result.content[0].averageRating).toBe(4.0);
+    expect(result.content[0].reviewsCount).toBe(2);
+  });
+
+  it('normaliza valores ausentes o inválidos sin alterar los válidos', async () => {
+    vi.mocked(apiClient.get).mockResolvedValueOnce({
+      data: {
+        ...mockResponse,
+        content: [
+          {
+            ...mockItem,
+            averageRating: null,
+            reviewsCount: null,
+          },
+        ],
+      },
+    });
+
+    const result = await searchService.searchProfessionals({ tradeCode: 'PINTURA' });
+
+    expect(result.content[0].averageRating).toBe(0);
+    expect(result.content[0].reviewsCount).toBe(0);
+    expect(Number.isNaN(result.content[0].averageRating)).toBe(false);
+  });
 });

@@ -88,6 +88,38 @@ describe('ProfessionalSearchCard', () => {
     expect(screen.getByText('Sin reseñas')).toBeInTheDocument();
   });
 
+  it('representa 4.0 con 2 reseñas y cuatro estrellas llenas', () => {
+    render(
+      <ProfessionalSearchCard
+        professional={{ ...baseProfessional, averageRating: 4.0, reviewsCount: 2 }}
+      />,
+    );
+
+    expect(screen.getByText('4.0')).toBeInTheDocument();
+    expect(screen.getByText('(2 reseñas)')).toBeInTheDocument();
+
+    const ratingGroup = screen.getByLabelText('Calificación 4 de 5');
+    const stars = Array.from(ratingGroup.querySelectorAll('svg'));
+    expect(stars).toHaveLength(5);
+    expect(stars.filter((star) => star.getAttribute('fill') === 'currentColor')).toHaveLength(4);
+  });
+
+  it('sin reseñas muestra 0.0, "Sin reseñas" y las cinco estrellas vacías', () => {
+    render(
+      <ProfessionalSearchCard
+        professional={{ ...baseProfessional, averageRating: 0, reviewsCount: 0 }}
+      />,
+    );
+
+    expect(screen.getByText('0.0')).toBeInTheDocument();
+    expect(screen.getByText('Sin reseñas')).toBeInTheDocument();
+
+    const ratingGroup = screen.getByLabelText('Calificación 0 de 5');
+    const stars = Array.from(ratingGroup.querySelectorAll('svg'));
+    expect(stars).toHaveLength(5);
+    expect(stars.every((star) => star.getAttribute('fill') === 'none')).toBe(true);
+  });
+
   it('muestra la distancia formateada a un decimal cuando distanceKm está presente', () => {
     render(
       <ProfessionalSearchCard

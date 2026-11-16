@@ -95,14 +95,25 @@ export function ProfessionalSearchCard({ professional }: ProfessionalSearchCardP
   const showImage = Boolean(professional.profileImageUrl && !imgError);
   const initials = getInitials(professional.fullName);
 
+  // La reputación proviene del backend. Se evita renderizar NaN o valores
+  // negativos, pero se conservan los promedios válidos tal cual llegan.
+  const averageRating =
+    Number.isFinite(professional.averageRating) && professional.averageRating > 0
+      ? professional.averageRating
+      : 0;
+  const reviewsCount =
+    Number.isFinite(professional.reviewsCount) && professional.reviewsCount > 0
+      ? Math.trunc(professional.reviewsCount)
+      : 0;
+
   const visitCostText =
     professional.visitCost !== null && professional.visitCost !== undefined
       ? formatCurrency(professional.visitCost)
       : 'A convenir';
 
   const reviewsText =
-    professional.reviewsCount > 0
-      ? `(${professional.reviewsCount} ${professional.reviewsCount === 1 ? 'reseña' : 'reseñas'})`
+    reviewsCount > 0
+      ? `(${reviewsCount} ${reviewsCount === 1 ? 'reseña' : 'reseñas'})`
       : 'Sin reseñas';
 
   const handleClick = () => {
@@ -219,9 +230,9 @@ export function ProfessionalSearchCard({ professional }: ProfessionalSearchCardP
 
           {/* Línea 3: Estrellas + N reseñas */}
           <div className="flex items-center gap-1.5 pt-0.5">
-            <StarRating rating={professional.averageRating} />
+            <StarRating rating={averageRating} />
             <span className="text-xs font-semibold text-brand-ink">
-              {professional.averageRating.toFixed(1)}
+              {averageRating.toFixed(1)}
             </span>
             <span className="text-xs text-brand-muted">{reviewsText}</span>
           </div>

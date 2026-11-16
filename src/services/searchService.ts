@@ -8,6 +8,43 @@ import type {
 
 const SEARCH_ENDPOINT = '/api/v1/professionals/search';
 
+/**
+ * Normaliza la calificación de la API al rango visible de estrellas.
+ * Los valores válidos del backend (por ejemplo 4.0) se conservan intactos;
+ * solo se reemplazan valores ausentes, no numéricos o fuera de rango.
+ */
+function normalizeAverageRating(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    return 0;
+  }
+  return Math.min(5, Math.max(0, value));
+}
+
+/**
+ * Normaliza la cantidad de reseñas a un entero no negativo.
+ */
+function normalizeReviewsCount(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
+    return 0;
+  }
+  return Math.trunc(value);
+}
+
+/**
+ * Mapea la respuesta HTTP al modelo del frontend sin descartar la reputación
+ * real que ya calcula el backend.
+ */
+function normalizeSummaryItem(item: ProfessionalSummaryItem): ProfessionalSummaryItem {
+  const averageRating = normalizeAverageRating(item.averageRating);
+  const reviewsCount = normalizeReviewsCount(item.reviewsCount);
+
+  if (averageRating === item.averageRating && reviewsCount === item.reviewsCount) {
+    return item;
+  }
+
+  return { ...item, averageRating, reviewsCount };
+}
+
 export interface SearchServiceContract {
   searchProfessionals(
     filters: ProfessionalSearchFilters,
@@ -91,7 +128,10 @@ export const searchService: SearchServiceContract = {
         SEARCH_ENDPOINT,
         { params },
       );
-      return response.data;
+      return {
+        ...response.data,
+        content: (response.data.content ?? []).map(normalizeSummaryItem),
+      };
     } catch (error: unknown) {
       if (axios.isAxiosError(error) && error.response?.status === 401) {
         if (typeof onUnauthorized === 'function') {

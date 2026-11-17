@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { CheckCircle2 } from 'lucide-react';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { UrgentBadge } from '../components/solicitudes/UrgentBadge';
@@ -8,10 +8,12 @@ import { SolicitudConfirmationPanel } from '../components/solicitudes/SolicitudC
 import { SolicitudPaymentCard } from '../components/solicitudes/SolicitudPaymentCard';
 import { InitiateClaimDialog } from '../components/solicitudes/InitiateClaimDialog';
 import { useClientSolicitudDetail } from '../hooks/useClientSolicitudDetail';
+import { useDisputeEligibility } from '../hooks/useDisputeEligibility';
 import { useAuth } from '../hooks/useAuth';
 import { PageContainer } from '../components/ui/PageContainer';
 import { toMediaSrc } from '../utils/mediaUrl';
 import { Button } from '../components/ui/Button';
+import { clientInitiateClaimPath, clientDisputeDetailPath } from '../constants/routes';
 
 function getInitials(name: string): string {
   return name
@@ -25,6 +27,7 @@ function getInitials(name: string): string {
 export function ClientSolicitudDetailPage() {
   const { id } = useParams<{ id: string }>();
   const requestId = Number(id);
+  const navigate = useNavigate();
   const { user } = useAuth();
   const [isClaimModalOpen, setIsClaimModalOpen] = useState(false);
 
@@ -39,10 +42,17 @@ export function ClientSolicitudDetailPage() {
     submitClaim,
   } = useClientSolicitudDetail(requestId);
 
+  const {
+    hoursRemaining,
+    minutesRemaining,
+    formattedDeadline,
+    isExpired: isDisputeExpired,
+  } = useDisputeEligibility(requestId, solicitud?.confirmedAt ?? null);
+
   const professionalName = acceptedQuotation?.professionalName ?? 'el profesional';
 
   const handleOpenClaimModal = () => {
-    setIsClaimModalOpen(true);
+    navigate(clientInitiateClaimPath(requestId));
   };
 
   const handleCloseClaimModal = () => {
@@ -57,10 +67,7 @@ export function ClientSolicitudDetailPage() {
   };
 
   const handleViewClaim = () => {
-    const element = document.getElementById('claim-info-section');
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
+    navigate(clientDisputeDetailPath(requestId, 87));
   };
 
   return (
@@ -216,6 +223,10 @@ export function ClientSolicitudDetailPage() {
                     onOpenClaimModal={handleOpenClaimModal}
                     onViewClaim={handleViewClaim}
                     paymentId={solicitud.paymentId ?? null}
+                    hoursRemaining={hoursRemaining}
+                    minutesRemaining={minutesRemaining}
+                    formattedDeadline={formattedDeadline}
+                    isDisputeExpired={isDisputeExpired}
                   />
                 )}
                 {/* US 13: una solicitud cerrada muestra el pago acreditado sin el panel de confirmación. */}

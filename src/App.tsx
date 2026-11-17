@@ -100,6 +100,16 @@ const AdminSettingsPage = lazy(() =>
     default: module.AdminSettingsPage,
   }))
 );
+const ClientInitiateClaimPage = lazy(() =>
+  import('./pages/ClientInitiateClaimPage').then((module) => ({
+    default: module.ClientInitiateClaimPage,
+  }))
+);
+const ClientDisputeDetailPage = lazy(() =>
+  import('./pages/ClientDisputeDetailPage').then((module) => ({
+    default: module.ClientDisputeDetailPage,
+  }))
+);
 const AdminReportDetailPage = lazy(() =>
   import('./pages/admin/AdminReportDetailPage').then((module) => ({
     default: module.AdminReportDetailPage,
@@ -375,6 +385,22 @@ export function AppRoutes() {
           element={
             <ProtectedRoute allowedRoles={['CLIENT']}>
               <ClientPaymentDetailPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/solicitudes/:id/reclamo"
+          element={
+            <ProtectedRoute allowedRoles={['CLIENT']}>
+              <ClientInitiateClaimPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/solicitudes/:id/reclamos/:disputeId"
+          element={
+            <ProtectedRoute allowedRoles={['CLIENT']}>
+              <ClientDisputeDetailPage />
             </ProtectedRoute>
           }
         />

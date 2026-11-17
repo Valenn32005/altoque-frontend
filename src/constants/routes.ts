@@ -85,6 +85,16 @@ export const PROFESSIONAL_BANK_ACCOUNT_PATH = editProfileTabPath('cuenta-bancari
 export const clientCheckoutPath = (requestId: number, quotationId: number): string =>
   `/solicitudes/${requestId}/presupuestos/${quotationId}/pago`;
 
+/** US 14: Inicio de reclamo o disputa sobre un servicio. */
+export const clientInitiateClaimPath = (requestId: number): string =>
+  `/solicitudes/${requestId}/reclamo`;
+
+/** US 14: Detalle y seguimiento de un reclamo en curso. */
+export const clientDisputeDetailPath = (
+  requestId: number,
+  disputeId: number,
+): string => `/solicitudes/${requestId}/reclamos/${disputeId}`;
+
 /** Panel de administración: configuración global de la plataforma (comisión). */
 export const ADMIN_SETTINGS_PATH = '/admin/configuracion';
 

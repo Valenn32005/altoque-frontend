@@ -25,7 +25,7 @@ export const SUBSCRIPTION_ERROR_MESSAGES = {
   NETWORK: 'No pudimos conectar con el servidor. Revisá tu conexión e intentá nuevamente.',
   PLANS: 'No pudimos obtener los planes. Intentá nuevamente.',
   SUBSCRIPTION: 'No pudimos obtener tu plan vigente. Intentá nuevamente.',
-  CHECKOUT: 'No pudimos completar la suscripción. Intentá nuevamente.',
+  CHECKOUT: 'No pudimos completar la suscripción. Intentá nuevamente en unos instantes; si el problema persiste, contactá a soporte.',
   CANCEL: 'No pudimos cancelar la renovación. Intentá nuevamente.',
   METRICS: 'No pudimos obtener las métricas. Intentá nuevamente.',
 } as const;

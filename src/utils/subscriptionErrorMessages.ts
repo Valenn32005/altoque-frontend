@@ -32,11 +32,15 @@ export function getSubscriptionErrorMessage(
 ): string {
   if (error instanceof SubscriptionServiceError) {
     if (error.isNetworkError) return SUBSCRIPTION_MESSAGES.NETWORK;
+    if ((error.status !== null && error.status >= 500) || error.code === 'INTERNAL_ERROR') {
+      return fallback;
+    }
     return error.message || fallback;
   }
 
   const { code, message, status } = readSubscriptionErrorBody(error);
   if (status === null) return SUBSCRIPTION_MESSAGES.NETWORK;
+  if (status >= 500 || code === 'INTERNAL_ERROR') return fallback;
   if (message) return message;
 
   switch (code) {

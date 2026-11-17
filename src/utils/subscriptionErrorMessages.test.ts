@@ -39,4 +39,33 @@ describe('getSubscriptionErrorMessage', () => {
     expect(isPlanUpgradeRequiredError(error)).toBe(true);
     expect(getSubscriptionErrorMessage(error)).toBe('Solo Plan Max');
   });
+
+  it('no expone el Internal server error del backend en un 500 del checkout', () => {
+    const fallback = 'No pudimos completar la suscripción. Intentá nuevamente en unos instantes; si el problema persiste, contactá a soporte.';
+    expect(
+      getSubscriptionErrorMessage(
+        new SubscriptionServiceError({
+          status: 500,
+          code: 'INTERNAL_ERROR',
+          message: 'Internal server error',
+        }),
+        fallback,
+      ),
+    ).toBe(fallback);
+    expect(
+      getSubscriptionErrorMessage(
+        { response: { status: 500, data: { error: 'INTERNAL_ERROR', message: 'Internal server error' } } },
+        fallback,
+      ),
+    ).toBe(fallback);
+  });
+
+  it('conserva el mensaje de un rechazo de pago (422/400)', () => {
+    const message = 'Fondos insuficientes en el medio de pago seleccionado (código: FUND)';
+    expect(
+      getSubscriptionErrorMessage(
+        new SubscriptionServiceError({ status: 422, code: 'INSUFFICIENT_FUNDS', message }),
+      ),
+    ).toBe(message);
+  });
 });

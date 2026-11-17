@@ -67,6 +67,8 @@ export interface ProfessionalProfile {
   readonly coverageRadiusKm?: number | null;
   readonly acceptsUrgent?: boolean | null;
   readonly visitCost?: number | null;
+  /** US 30: insignia del plan vigente; `null` en Plan Estándar. */
+  readonly badge?: 'PRO' | 'MAX' | null;
   readonly trades: readonly Trade[];
   readonly specialties: readonly Specialty[];
   readonly credentials: readonly Credential[];

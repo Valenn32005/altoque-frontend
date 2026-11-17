@@ -295,3 +295,21 @@ describe('mapClientRegistrationError', () => {
     );
   });
 });
+
+describe('mapProfessionalRegistrationError — límite de oficios (US 30)', () => {
+  it('lee el código desde error y conserva el message del backend', () => {
+    const message =
+      'El Plan Estándar permite un máximo de 2 oficios activos. Actualizá a Plan Pro o Max para oficios ilimitados.';
+    const mapping = mapProfessionalRegistrationError({
+      error: 'SUBSCRIPTION_LIMIT_EXCEEDED',
+      status: 409,
+      message,
+      fields: [],
+    });
+
+    expect(mapping.code).toBe('SUBSCRIPTION_LIMIT_EXCEEDED');
+    expect(mapping.status).toBe(409);
+    expect(mapping.fieldErrors.trades).toBe(message);
+    expect(mapping.formError).toBeNull();
+  });
+});

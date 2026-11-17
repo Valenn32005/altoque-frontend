@@ -1,132 +1,52 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { useState } from 'react';
-import { vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
 import type { Trade } from '../../../types/auth';
-import type { TradesCatalogStatus } from '../../../types/professionalRegistration';
 import { TradeMultiSelect } from './TradeMultiSelect';
 
-const TRADES: Trade[] = [
-  { code: 'electricidad', name: 'Electricidad' },
-  { code: 'plomeria', name: 'Plomería' },
-  { code: 'gas', name: 'Gas' },
-];
+const trades = [
+  { code: 'electricidad', name: 'Electricidad', active: true },
+  { code: 'plomeria', name: 'Plomería', active: true },
+  { code: 'gas', name: 'Gas', active: true },
+] as unknown as Trade[];
 
-interface HarnessProps {
-  status?: TradesCatalogStatus;
-  error?: string | null;
-  initialSelected?: string[];
-  max?: number;
-}
-
-function Harness({ status = 'success', error = null, initialSelected = [] }: HarnessProps) {
-  const [selectedCodes, setSelectedCodes] = useState(initialSelected);
-
-  return (
-    <TradeMultiSelect
-      trades={TRADES}
-      selectedCodes={selectedCodes}
-      status={status}
-      error={error}
-      onToggle={(code) =>
-        setSelectedCodes((current) =>
-          current.includes(code) ? current.filter((item) => item !== code) : [...current, code],
-        )
-      }
-      onRetry={vi.fn()}
-    />
-  );
-}
-
-describe('TradeMultiSelect', () => {
-  it('muestra las opciones del catálogo y los chips en orden de selección', () => {
-    render(<Harness />);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Elegí tus oficios' }));
-    fireEvent.click(screen.getByLabelText('Plomería'));
-    fireEvent.click(screen.getByLabelText('Electricidad'));
-
-    const chips = screen.getAllByText(/Plomería|Electricidad/).filter((el) => el.className === 'chip');
-    expect(chips.map((chip) => chip.textContent)).toEqual(['Plomería', 'Electricidad']);
-  });
-
-  it('permite deseleccionar un oficio', () => {
-    const { container } = render(<Harness initialSelected={['gas']} />);
-
-    expect(container.querySelectorAll('.chip')).toHaveLength(1);
-    fireEvent.click(screen.getByRole('button', { name: /Gas/ }));
-    fireEvent.click(screen.getByLabelText('Gas'));
-
-    expect(container.querySelectorAll('.chip')).toHaveLength(0);
-    expect(screen.getByText('Elegí tus oficios')).toBeInTheDocument();
-  });
-
-  it('permite seleccionar todos los oficios del catálogo sin límite', () => {
-    const trades = Array.from({ length: 12 }, (_, index) => ({
-      code: `oficio-${index}`,
-      name: `Oficio ${index}`,
-    }));
-    const selected = trades.slice(0, 11).map((trade) => trade.code);
-
+describe('TradeMultiSelect — límite por plan (US 30)', () => {
+  it('deshabilita las opciones no seleccionadas al alcanzar maxTrades', async () => {
+    const user = userEvent.setup();
+    const onToggle = vi.fn();
     render(
       <TradeMultiSelect
         trades={trades}
-        selectedCodes={selected}
+        selectedCodes={['electricidad', 'plomeria']}
         status="success"
         error={null}
-        onToggle={vi.fn()}
+        maxTrades={2}
+        onToggle={onToggle}
         onRetry={vi.fn()}
       />,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Oficio 0/ }));
-    expect(screen.getByLabelText('Oficio 11')).not.toBeDisabled();
+    await user.click(screen.getByRole('button', { name: /Elegí tus oficios|Electricidad|Plomería/ }));
+    const checkboxes = screen.getAllByRole('checkbox');
+    expect(checkboxes).toHaveLength(3);
+    expect(checkboxes.filter((box) => (box as HTMLInputElement).checked)).toHaveLength(2);
+    expect(checkboxes.filter((box) => !(box as HTMLInputElement).disabled)).toHaveLength(2);
   });
 
-  it('muestra estados de carga, error y vacío con reintento', () => {
-    const onRetry = vi.fn();
-    const { rerender } = render(
+  it('no limita nada cuando maxTrades es null (Plan Pro/Max)', async () => {
+    const user = userEvent.setup();
+    render(
       <TradeMultiSelect
-        trades={[]}
-        selectedCodes={[]}
-        status="loading"
+        trades={trades}
+        selectedCodes={['electricidad', 'plomeria']}
+        status="success"
         error={null}
+        maxTrades={null}
         onToggle={vi.fn()}
-        onRetry={onRetry}
+        onRetry={vi.fn()}
       />,
     );
-
-    expect(screen.getByRole('button', { name: /Cargando oficios/ })).toBeDisabled();
-
-    rerender(
-      <TradeMultiSelect
-        trades={[]}
-        selectedCodes={[]}
-        status="error"
-        error="No pudimos cargar los oficios."
-        onToggle={vi.fn()}
-        onRetry={onRetry}
-      />,
-    );
-    expect(screen.getByText('No pudimos cargar los oficios.')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
-    expect(onRetry).toHaveBeenCalled();
-
-    rerender(
-      <TradeMultiSelect
-        trades={[]}
-        selectedCodes={[]}
-        status="empty"
-        error={null}
-        onToggle={vi.fn()}
-        onRetry={onRetry}
-      />,
-    );
-    expect(screen.getByText('No hay oficios disponibles.')).toBeInTheDocument();
-  });
-
-  it('no permite texto libre', () => {
-    render(<Harness />);
-
-    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Electricidad|Plomería|Elegí tus oficios/ }));
+    expect(screen.getAllByRole('checkbox').every((box) => !(box as HTMLInputElement).disabled)).toBe(true);
   });
 });

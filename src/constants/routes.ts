@@ -85,6 +85,10 @@ export const PROFESSIONAL_BANK_ACCOUNT_PATH = editProfileTabPath('cuenta-bancari
 export const clientCheckoutPath = (requestId: number, quotationId: number): string =>
   `/solicitudes/${requestId}/presupuestos/${quotationId}/pago`;
 
+/** US 30: Planes Premium y métricas exclusivas de Plan Max (layout de dashboard). */
+export const PLANS_PATH = '/planes';
+export const METRICS_PATH = '/metricas';
+
 /** Panel de administración: configuración global de la plataforma (comisión). */
 export const ADMIN_SETTINGS_PATH = '/admin/configuracion';
 

@@ -29,6 +29,7 @@ interface ReadError {
   code: string | null;
   status: number | null;
   fields: Array<{ field: string; message: string }>;
+  message: string | null;
   hasError: boolean;
 }
 
@@ -60,16 +61,23 @@ const FIELD_MESSAGES: Record<string, string> = {
 
 function readError(error: unknown): ReadError {
   if (typeof error !== 'object' || error === null) {
-    return { code: null, status: null, fields: [], hasError: false };
+    return { code: null, status: null, fields: [], message: null, hasError: false };
   }
 
   const candidate = error as {
     code?: unknown;
+    error?: unknown;
+    message?: unknown;
     status?: unknown;
     fields?: unknown;
   };
-  const code = typeof candidate.code === 'string' ? candidate.code : null;
+  const rawCode = candidate.code ?? candidate.error;
+  const code = typeof rawCode === 'string' ? rawCode : null;
   const status = typeof candidate.status === 'number' ? candidate.status : null;
+  const message =
+    typeof candidate.message === 'string' && candidate.message.trim().length > 0
+      ? candidate.message
+      : null;
   const fields = Array.isArray(candidate.fields)
     ? candidate.fields
         .filter(
@@ -82,7 +90,7 @@ function readError(error: unknown): ReadError {
         .map((field) => ({ field: field.field, message: field.message }))
     : [];
 
-  return { code, status, fields, hasError: true };
+  return { code, status, fields, message, hasError: true };
 }
 
 function applyFieldErrors(
@@ -124,7 +132,7 @@ export function mapProfessionalRegistrationError(
   error: unknown,
 ): ProfessionalRegistrationErrorMapping {
   const mapping = emptyMapping();
-  const { code, status, fields, hasError } = readError(error);
+  const { code, status, fields, message, hasError } = readError(error);
 
   mapping.code = code;
   mapping.status = status;
@@ -135,6 +143,12 @@ export function mapProfessionalRegistrationError(
   }
 
   switch (code) {
+    case 'SUBSCRIPTION_LIMIT_EXCEEDED':
+      // US 30: el `message` del backend se conserva tal cual, sin reescribirlo.
+      mapping.fieldErrors.trades =
+        message ??
+        'El Plan Estándar permite un máximo de 2 oficios activos. Actualizá a Plan Pro o Max para oficios ilimitados.';
+      break;
     case 'VALIDATION_ERROR': {
       const applied = applyFieldErrors(fields, mapping.fieldErrors);
       if (!applied) {

@@ -8,6 +8,8 @@ export interface TradeMultiSelectProps {
   status: TradesCatalogStatus;
   error: string | null;
   disabled?: boolean;
+  /** US 30: tope del plan; las opciones no seleccionadas se deshabilitan al alcanzarlo. */
+  maxTrades?: number | null;
   onToggle: (code: string) => void;
   onRetry: () => void;
 }
@@ -18,6 +20,7 @@ export function TradeMultiSelect({
   status,
   error,
   disabled = false,
+  maxTrades = null,
   onToggle,
   onRetry,
 }: TradeMultiSelectProps) {
@@ -109,12 +112,15 @@ export function TradeMultiSelect({
         {open &&
           trades.map((trade) => {
             const checked = selectedCodes.includes(trade.code);
+            const isDisabledByPlan =
+              maxTrades !== null && !checked && selectedCodes.length >= maxTrades;
             return (
               <label key={trade.code}>
                 <input
                   type="checkbox"
                   value={trade.code}
                   checked={checked}
+                  disabled={disabled || isDisabledByPlan}
                   onChange={() => onToggle(trade.code)}
                 />
                 {trade.name}

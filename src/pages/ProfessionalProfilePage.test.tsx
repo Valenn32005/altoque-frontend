@@ -426,4 +426,13 @@ describe('ProfessionalProfilePage', () => {
     expect(screen.queryByRole('button', { name: /favoritos/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Reportar/i })).not.toBeInTheDocument();
   });
+
+  it('muestra la insignia del plan en la ficha pública', async () => {
+    mockAuthUser = null;
+    mockedGetProfile.mockResolvedValueOnce({ ...profile, badge: 'MAX' });
+
+    renderPage(profile.id);
+
+    expect(await screen.findByTestId('pro-badge')).toHaveAttribute('aria-label', 'Profesional MAX');
+  });
 });

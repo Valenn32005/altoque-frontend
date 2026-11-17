@@ -144,4 +144,14 @@ describe('ProfessionalSearchCard', () => {
 
     expect(mockNavigate).toHaveBeenCalledWith('/profesionales/f47ac10b-58cc-4372-a567-0e02b2c3d479');
   });
+
+  it('muestra la insignia del plan premium cuando el backend la expone', () => {
+    render(<ProfessionalSearchCard professional={{ ...baseProfessional, badge: 'PRO' }} />);
+    expect(screen.getByTestId('pro-badge')).toHaveAttribute('aria-label', 'Profesional PRO');
+  });
+
+  it('no muestra insignia para el Plan Estándar', () => {
+    render(<ProfessionalSearchCard professional={baseProfessional} />);
+    expect(screen.queryByTestId('pro-badge')).not.toBeInTheDocument();
+  });
 });

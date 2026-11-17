@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
@@ -1137,5 +1138,59 @@ describe('ProfessionalProfileEditForm - zona de cobertura', () => {
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
+  });
+});
+
+describe('ProfessionalProfileEditForm — 409 de límite por plan (US 30, T031)', () => {
+  const BACKEND_MESSAGE =
+    'El Plan Estándar permite un máximo de 2 oficios activos. Actualizá a Plan Pro o Max para oficios ilimitados.';
+
+  it('muestra el message del backend tal cual, conserva la selección y no cierra el diálogo', async () => {
+    const user = userEvent.setup();
+
+    function Wrapper() {
+      const [hook, setHook] = useState(() =>
+        createMockHook({
+          changeTrades: vi.fn(async () => {
+            setHook((current) => ({ ...current, errorMessage: BACKEND_MESSAGE }));
+            return false;
+          }),
+        }),
+      );
+      return <ProfessionalProfileEditForm hook={hook} />;
+    }
+
+    render(
+      <MemoryRouter>
+        <Wrapper />
+      </MemoryRouter>,
+    );
+
+    await user.click(screen.getByRole('button', { name: /Cambiar profesión/i }));
+    const dialog = await screen.findByRole('dialog', { name: /Cambiar profesión/i });
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Electricidad/i })).toBeEnabled();
+    });
+    await user.click(screen.getByRole('button', { name: /Electricidad/i }));
+    await user.click(screen.getByRole('checkbox', { name: 'Plomería' }));
+    await user.click(
+      screen.getByRole('checkbox', {
+        name: /Acepto la declaración jurada con los oficios seleccionados/i,
+      }),
+    );
+    await user.click(screen.getByRole('button', { name: /Firmar y cambiar profesión/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(BACKEND_MESSAGE)).toBeInTheDocument();
+    });
+    expect(dialog).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Electricidad/i }));
+    expect(screen.getByRole('checkbox', { name: 'Plomería' })).toBeChecked();
+    expect(
+      screen.getByRole('checkbox', {
+        name: /Acepto la declaración jurada con los oficios seleccionados/i,
+      }),
+    ).toBeChecked();
   });
 });

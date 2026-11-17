@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, type ReactNode } from 'react';
 import {
   BrowserRouter,
   Link,
@@ -310,8 +310,26 @@ function RootRoute() {
   );
 }
 
+/**
+ * Mientras el onboarding está pendiente (`profileCompleted === false`) el único destino posible
+ * es el dashboard, donde corre el asistente: cualquier otra ruta, escrita a mano o no, vuelve ahí.
+ */
+export function OnboardingGate({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  const { pathname } = useLocation();
+  const isOnboarding =
+    user?.profileCompleted === false && (user.role === 'CLIENT' || user.role === 'PROFESSIONAL');
+  const isDashboard = pathname === DASHBOARD_PATH || pathname.startsWith(`${DASHBOARD_PATH}/`);
+
+  if (isOnboarding && !isDashboard) {
+    return <Navigate to={DASHBOARD_PATH} replace />;
+  }
+  return <>{children}</>;
+}
+
 export function AppRoutes() {
   return (
+    <OnboardingGate>
     <Suspense fallback={<RouteFallback />}>
       <Routes>
         <Route path="/" element={<RootRoute />}>
@@ -505,7 +523,7 @@ export function AppRoutes() {
         <Route
           path={PLANS_PATH}
           element={
-            <ProtectedRoute allowedRoles={['PROFESSIONAL']} requireCompletedProfile>
+            <ProtectedRoute allowedRoles={['PROFESSIONAL']}>
               <PlansPage />
             </ProtectedRoute>
           }
@@ -513,7 +531,7 @@ export function AppRoutes() {
         <Route
           path={`${PLANS_PATH}/pagar/:planCode`}
           element={
-            <ProtectedRoute allowedRoles={['PROFESSIONAL']} requireCompletedProfile>
+            <ProtectedRoute allowedRoles={['PROFESSIONAL']}>
               <SubscriptionCheckoutPage />
             </ProtectedRoute>
           }
@@ -682,6 +700,7 @@ export function AppRoutes() {
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Suspense>
+    </OnboardingGate>
   );
 }
 

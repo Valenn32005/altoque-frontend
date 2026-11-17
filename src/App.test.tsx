@@ -613,7 +613,9 @@ describe('App', () => {
   it('renderiza una página 404 para rutas desconocidas', () => {
     render(
       <MemoryRouter initialEntries={['/ruta-inexistente']}>
-        <AppRoutes />
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
       </MemoryRouter>,
     );
 

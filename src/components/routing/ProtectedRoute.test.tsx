@@ -258,29 +258,4 @@ describe('ProtectedRoute', () => {
     ).toBeInTheDocument();
     expect(screen.queryByText('Contenido Protegido')).not.toBeInTheDocument();
   });
-  it('con requireCompletedProfile redirige al dashboard mientras el onboarding esté pendiente', () => {
-    mockAuthValue = {
-      user: { ...createSession('PROFESSIONAL'), profileCompleted: false },
-      isAuthenticated: true,
-      isInitializing: false,
-      logout: mockLogout,
-    };
-    render(
-      <MemoryRouter initialEntries={['/planes']}>
-        <Routes>
-          <Route
-            path="/planes"
-            element={
-              <ProtectedRoute allowedRoles={['PROFESSIONAL']} requireCompletedProfile>
-                <div>Planes</div>
-              </ProtectedRoute>
-            }
-          />
-          <Route path="/dashboard" element={<div>Dashboard</div>} />
-        </Routes>
-      </MemoryRouter>,
-    );
-    expect(screen.getByText('Dashboard')).toBeInTheDocument();
-    expect(screen.queryByText('Planes')).not.toBeInTheDocument();
-  });
 });

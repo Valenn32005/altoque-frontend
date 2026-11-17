@@ -56,6 +56,7 @@ describe('useClientQuotations (US 19C)', () => {
     await waitFor(() => expect(result.current.status).toBe('success'));
 
     expect(result.current.quotations).toEqual([quotation]);
+    expect(result.current.activeQuotationsCount).toBe(1);
     expect(result.current.error).toBeNull();
     expect(mockedGetServiceRequest).toHaveBeenCalledWith(2003, {
       status: undefined,

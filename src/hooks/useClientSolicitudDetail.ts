@@ -15,6 +15,10 @@ export interface UseClientSolicitudDetailResult {
   readonly status: ClientSolicitudDetailStatus;
   readonly solicitud: ServiceRequest | null;
   readonly acceptedQuotation: QuotationSummary | null;
+  /** Cantidad de cotizaciones vigentes (SENT) para el asistente contextual (US-39). */
+  readonly activeQuotationsCount: number;
+  /** US-39: true si falló la carga de cotizaciones (distinto de "no hay"). */
+  readonly quotationsLoadFailed: boolean;
   readonly error: ServiceRequestUiError | null;
   readonly claimStatus: SubmitClaimStatus;
   readonly claimError: ServiceRequestUiError | null;
@@ -47,6 +51,8 @@ export function useClientSolicitudDetail(requestId: number): UseClientSolicitudD
   const [status, setStatus] = useState<ClientSolicitudDetailStatus>('loading');
   const [solicitud, setSolicitud] = useState<ServiceRequest | null>(null);
   const [acceptedQuotation, setAcceptedQuotation] = useState<QuotationSummary | null>(null);
+  const [activeQuotationsCount, setActiveQuotationsCount] = useState<number>(0);
+  const [quotationsLoadFailed, setQuotationsLoadFailed] = useState<boolean>(false);
   const [error, setError] = useState<ServiceRequestUiError | null>(null);
 
   const [claimStatus, setClaimStatus] = useState<SubmitClaimStatus>('idle');
@@ -74,6 +80,8 @@ export function useClientSolicitudDetail(requestId: number): UseClientSolicitudD
 
     setStatus('loading');
     setError(null);
+    setActiveQuotationsCount(0);
+    setQuotationsLoadFailed(false);
 
     try {
       const requestData = await solicitudService.getMy(requestId);
@@ -81,24 +89,30 @@ export function useClientSolicitudDetail(requestId: number): UseClientSolicitudD
       setSolicitud(requestData);
 
       // Si la solicitud está contratada o finalizada, buscar la cotización aceptada
-      if (
-        requestData.status === 'HIRED' ||
-        requestData.status === 'COMPLETED' ||
-        requestData.status === 'CLOSED'
-      ) {
-        try {
-          const quotes = await quotationService.listForRequest(requestId);
-          if (!isMounted.current) return;
-          const accepted = quotes.find((q) => q.status === 'ACCEPTED') ?? null;
-          setAcceptedQuotation(accepted);
-        } catch {
-          // No bloquea la carga de la solicitud si la lista de cotizaciones falla
-          if (isMounted.current) {
+      try {
+        const quotes = await quotationService.listForRequest(requestId);
+        if (isMounted.current) {
+          setQuotationsLoadFailed(false);
+          setActiveQuotationsCount(quotes.filter((q) => q.status === 'SENT').length);
+          if (
+            requestData.status === 'HIRED' ||
+            requestData.status === 'COMPLETED' ||
+            requestData.status === 'CLOSED'
+          ) {
+            const accepted = quotes.find((q) => q.status === 'ACCEPTED') ?? null;
+            setAcceptedQuotation(accepted);
+          } else {
             setAcceptedQuotation(null);
           }
         }
-      } else {
-        setAcceptedQuotation(null);
+      } catch {
+        if (isMounted.current) {
+          setAcceptedQuotation(null);
+          setActiveQuotationsCount(0);
+          // Distinguir "no hay cotizaciones" de "no se pudieron cargar" permite
+          // ofrecer un reintento en lugar de ocultar el asistente sin explicación.
+          setQuotationsLoadFailed(true);
+        }
       }
 
       setStatus('success');
@@ -157,6 +171,8 @@ export function useClientSolicitudDetail(requestId: number): UseClientSolicitudD
     status,
     solicitud,
     acceptedQuotation,
+    activeQuotationsCount,
+    quotationsLoadFailed,
     error,
     claimStatus,
     claimError,

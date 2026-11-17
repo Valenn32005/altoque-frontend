@@ -93,6 +93,7 @@ function quotationsResult(
     status: 'success',
     quotations: items,
     rawQuotations: items,
+    activeQuotationsCount: items.filter((q) => q.status === 'SENT').length,
     serviceRequest: {
       id: 2003,
       title: 'Instalación de aire acondicionado',

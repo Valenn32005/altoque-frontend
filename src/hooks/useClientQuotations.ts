@@ -20,6 +20,8 @@ export interface UseClientQuotationsResult {
   readonly quotations: readonly QuotationSummary[];
   readonly rawQuotations: readonly QuotationSummary[];
   readonly serviceRequest: ServiceRequestComparisonHeader | null;
+  /** US-39: cotizaciones vigentes (SENT) de la solicitud, para el trigger del asistente. */
+  readonly activeQuotationsCount: number;
   readonly error: QuotationUiError | null;
   readonly reload: () => void;
   readonly sortBy: QuotationSortBy;
@@ -83,6 +85,7 @@ export function useClientQuotations(
     requestId === null ? 'idle' : 'loading',
   );
   const [rawQuotations, setRawQuotations] = useState<readonly QuotationSummary[]>([]);
+  const [activeQuotationsCount, setActiveQuotationsCount] = useState<number>(0);
   const [serviceRequest, setServiceRequest] =
     useState<ServiceRequestComparisonHeader | null>(null);
   const [error, setError] = useState<QuotationUiError | null>(null);
@@ -103,6 +106,7 @@ export function useClientQuotations(
     if (requestId === null) {
       setStatus('idle');
       setRawQuotations([]);
+      setActiveQuotationsCount(0);
       setServiceRequest(null);
       setError(null);
       return;
@@ -137,6 +141,11 @@ export function useClientQuotations(
       }
 
       setRawQuotations(data);
+      // Solo el listado sin filtro permite conocer el total real de cotizaciones
+      // vigentes; con un filtro activo se conserva el último valor conocido.
+      if (statusFilter === 'ALL') {
+        setActiveQuotationsCount(data.filter((q) => q.status === 'SENT').length);
+      }
       setStatus('success');
     } catch (cause: unknown) {
       if (!isMountedRef.current || requestIdRef.current !== currentRequest) {
@@ -144,6 +153,7 @@ export function useClientQuotations(
       }
       setRawQuotations([]);
       setServiceRequest(null);
+      setActiveQuotationsCount(0);
       setError(toQuotationUiError(cause));
       setStatus('error');
     }
@@ -166,6 +176,7 @@ export function useClientQuotations(
     status,
     quotations,
     rawQuotations,
+    activeQuotationsCount,
     serviceRequest,
     error,
     reload,

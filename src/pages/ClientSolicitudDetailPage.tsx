@@ -7,13 +7,20 @@ import { SolicitudAcceptedQuotationCard } from '../components/solicitudes/Solici
 import { SolicitudConfirmationPanel } from '../components/solicitudes/SolicitudConfirmationPanel';
 import { SolicitudPaymentCard } from '../components/solicitudes/SolicitudPaymentCard';
 import { InitiateClaimDialog } from '../components/solicitudes/InitiateClaimDialog';
+import { AssistantChatTrigger } from '../components/assistant/AssistantChatTrigger';
+import { AssistantChatWidget } from '../components/assistant/AssistantChatWidget';
 import { useClientSolicitudDetail } from '../hooks/useClientSolicitudDetail';
 import { useDisputeEligibility } from '../hooks/useDisputeEligibility';
 import { useAuth } from '../hooks/useAuth';
 import { PageContainer } from '../components/ui/PageContainer';
 import { toMediaSrc } from '../utils/mediaUrl';
 import { Button } from '../components/ui/Button';
-import { clientInitiateClaimPath, clientDisputeDetailPath } from '../constants/routes';
+import {
+  clientInitiateClaimPath,
+  clientDisputeDetailPath,
+  clientCheckoutPath,
+  clientQuotationDetailPath,
+} from '../constants/routes';
 
 function getInitials(name: string): string {
   return name
@@ -30,11 +37,14 @@ export function ClientSolicitudDetailPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [isClaimModalOpen, setIsClaimModalOpen] = useState(false);
+  const [isAssistantOpen, setIsAssistantOpen] = useState(false);
 
   const {
     status,
     solicitud,
     acceptedQuotation,
+    activeQuotationsCount,
+    quotationsLoadFailed,
     error,
     claimStatus,
     claimError,
@@ -50,6 +60,12 @@ export function ClientSolicitudDetailPage() {
   } = useDisputeEligibility(requestId, solicitud?.confirmedAt ?? null);
 
   const professionalName = acceptedQuotation?.professionalName ?? 'el profesional';
+
+  /** US-39: desde el asistente solo se acepta si la solicitud admite contratación. */
+  const canHireFromAssistant =
+    solicitud !== null &&
+    (solicitud.status === 'OPEN' || solicitud.status === 'IN_QUOTATION');
+  const canUseAssistant = canHireFromAssistant && activeQuotationsCount > 0;
 
   const handleOpenClaimModal = () => {
     navigate(clientInitiateClaimPath(requestId));
@@ -247,6 +263,52 @@ export function ClientSolicitudDetailPage() {
           onClose={handleCloseClaimModal}
           onSubmit={handleSubmitClaim}
         />
+
+        {/* Asistente de cotizaciones (US-39) */}
+        {requestId > 0 && (
+          <>
+            {quotationsLoadFailed && canHireFromAssistant && (
+              <div
+                role="status"
+                data-testid="assistant-quotations-retry"
+                className="rounded-mark border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+              >
+                <span>
+                  No pudimos cargar las cotizaciones para el asistente.
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void refetch()}
+                  className="ml-2 font-semibold text-emerald-800 hover:underline"
+                >
+                  Reintentar
+                </button>
+              </div>
+            )}
+            <AssistantChatTrigger
+              activeQuotationsCount={activeQuotationsCount}
+              isRequestOpen={canHireFromAssistant}
+              isOpen={isAssistantOpen}
+              onToggle={() => setIsAssistantOpen((prev) => !prev)}
+            />
+            {canUseAssistant && (
+              <AssistantChatWidget
+                requestId={requestId}
+                isOpen={isAssistantOpen}
+                onClose={() => setIsAssistantOpen(false)}
+                onSelectQuotation={(quotationId) =>
+                  navigate(clientQuotationDetailPath(requestId, quotationId))
+                }
+                onAcceptQuotation={
+                  canHireFromAssistant
+                    ? (quotationId) =>
+                        navigate(clientCheckoutPath(requestId, quotationId))
+                    : undefined
+                }
+              />
+            )}
+          </>
+        )}
       </PageContainer>
     </DashboardLayout>
   );

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -38,6 +38,9 @@ function createHookResult(
     status: 'success',
     quotations: quotes,
     rawQuotations: overrides.rawQuotations ?? quotes,
+    activeQuotationsCount:
+      overrides.activeQuotationsCount ??
+      (overrides.rawQuotations ?? quotes).filter((q) => q.status === 'SENT').length,
     serviceRequest: overrides.serviceRequest ?? null,
     error: null,
     reload: vi.fn(),
@@ -210,6 +213,23 @@ describe('ClientQuotationsPage (US 19C, US 08)', () => {
     expect(screen.getByText('Detalle de la solicitud')).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.queryByText('Este servicio ya está activo')).not.toBeInTheDocument();
+  });
+
+  it('US-39: fuerza el filtro ALL cuando el asistente enlaza una cotización', async () => {
+    const setStatusFilter = vi.fn();
+    mockedUseClientQuotations.mockReturnValue(
+      createHookResult({
+        quotations: [quotation],
+        statusFilter: 'SENT',
+        setStatusFilter,
+      }),
+    );
+
+    renderPage('/solicitudes/2003/presupuestos?cotizacion=101');
+
+    await waitFor(() => {
+      expect(setStatusFilter).toHaveBeenCalledWith('ALL');
+    });
   });
 
   it('mantiene el error con reintento cuando el 404 no corresponde a un trabajo activo', () => {

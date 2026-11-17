@@ -39,21 +39,26 @@ export interface CardPaymentFormProps {
   readonly submitLabel: string;
   /** Deshabilita el botón principal (por ejemplo, ante un conflicto de cotización). */
   readonly submitDisabled?: boolean;
+  /** Color de acento: verde (cliente) o azul (profesional). */
+  readonly accent?: 'green' | 'blue';
   /** Recibe SOLO el código del método: ningún dato de tarjeta sale de este componente. */
   readonly onSubmit: (paymentMethodCode: CardResultCode) => void;
 }
 
 const FIELD_BASE =
   'w-full rounded-lg border px-3 py-2 text-sm text-brand-ink shadow-sm transition-colors placeholder:text-brand-muted focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-brand-ice';
-const FIELD_OK = 'border-brand-line focus:border-brand-green focus:ring-brand-green/30';
+const FIELD_OK_GREEN = 'border-brand-line focus:border-brand-green focus:ring-brand-green/30';
+const FIELD_OK_BLUE = 'border-brand-line focus:border-brand-blue focus:ring-brand-blue/30';
 const FIELD_ERROR = 'border-brand-red focus:border-brand-red focus:ring-brand-red/30';
 
 export function CardPaymentForm({
   isSubmitting,
   submitLabel,
   submitDisabled = false,
+  accent = 'green',
   onSubmit,
 }: CardPaymentFormProps) {
+  const FIELD_OK = accent === 'blue' ? FIELD_OK_BLUE : FIELD_OK_GREEN;
   const [number, setNumber] = useState('');
   const [expiry, setExpiry] = useState('');
   const [name, setName] = useState('');
@@ -124,7 +129,7 @@ export function CardPaymentForm({
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4" data-testid="card-payment-form">
-      <CardVisual number={number} name={name} expiry={expiry} />
+      <CardVisual number={number} name={name} expiry={expiry} accent={accent} />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="sm:col-span-2">
@@ -189,9 +194,11 @@ export function CardPaymentForm({
             return (
               <label
                 key={chip.code}
-                className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition focus-within:ring-2 focus-within:ring-brand-green/40 ${
+                className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition focus-within:ring-2 ${accent === 'blue' ? 'focus-within:ring-brand-blue/40' : 'focus-within:ring-brand-green/40'} ${
                   selected
-                    ? 'border-brand-green bg-brand-green-tint text-brand-green-dark'
+                    ? accent === 'blue'
+                      ? 'border-brand-blue bg-brand-blue-tint text-brand-blue-dark'
+                      : 'border-brand-green bg-brand-green-tint text-brand-green-dark'
                     : 'border-brand-line bg-white text-brand-ink hover:bg-brand-ice'
                 }`}
               >
@@ -217,7 +224,7 @@ export function CardPaymentForm({
 
       <Button
         type="submit"
-        variant="brand"
+        variant={accent === 'blue' ? 'brand-blue' : 'brand'}
         size="lg"
         className="w-full"
         isLoading={isSubmitting}

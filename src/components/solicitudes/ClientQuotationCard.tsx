@@ -15,6 +15,7 @@ import {
   formatSolicitudDate,
 } from '../../utils/solicitudFormat';
 import { toMediaSrc } from '../../utils/mediaUrl';
+import { ProfessionalPhoto } from '../plans/ProfessionalPhoto';
 
 const currencyFormatter = new Intl.NumberFormat('es-AR', {
   style: 'currency',
@@ -96,6 +97,7 @@ export function ClientQuotationCard({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         {/* Identidad del profesional */}
         <div className="flex min-w-0 items-start gap-3.5">
+          <ProfessionalPhoto badge={quotation.badge} identityVerified={quotation.identityVerified} size="md">
           {quotation.professionalImageUrl ? (
             <img loading="lazy"
               src={toMediaSrc(quotation.professionalImageUrl)}
@@ -110,6 +112,7 @@ export function ClientQuotationCard({
               {getInitials(quotation.professionalName)}
             </span>
           )}
+          </ProfessionalPhoto>
 
           <div className="min-w-0">
             <h2 className="truncate text-base font-bold text-brand-ink">

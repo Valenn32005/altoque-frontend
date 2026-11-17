@@ -21,6 +21,8 @@ export interface ProfessionalSummaryItem {
   readonly distanceKm?: number | null;
   /** US 30: insignia del plan vigente; `null` en Plan Estándar. */
   readonly badge?: 'PRO' | 'MAX' | null;
+  /** US 34: identidad verificada. */
+  readonly identityVerified?: boolean | null;
 }
 
 export interface ProfessionalSearchFilters {

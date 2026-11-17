@@ -53,6 +53,8 @@ export interface AdminReportUserSummary {
   email: string;
   role?: 'CLIENT' | 'PROFESSIONAL' | 'ADMIN';
   professionalPublicId?: string;
+  /** Plan premium vigente si es profesional ("PRO"/"MAX"). */
+  planBadge?: 'PRO' | 'MAX' | null;
 }
 
 /** Ítem individual devuelto en el listado paginado (`GET /api/v1/admin/reports`). */
@@ -62,6 +64,7 @@ export interface AdminReportListItem {
     id: number;
     fullName: string;
     email: string;
+    planBadge?: 'PRO' | 'MAX' | null;
   };
   reportedUser: AdminReportUserSummary;
   status: ReportStatus;
@@ -172,6 +175,7 @@ export interface AdminDisputeSummary {
   serviceTitle: string;
   clientName: string;
   professionalName: string | null;
+  professionalPlanBadge?: 'PRO' | 'MAX' | null;
   reason: string;
   status: AdminDisputeStatus;
   professionalResponded: boolean;
@@ -200,6 +204,7 @@ export interface AdminDisputeDetail {
   clientName: string;
   professionalId: number;
   professionalName: string | null;
+  professionalPlanBadge?: 'PRO' | 'MAX' | null;
   reason: string;
   clientDescription: string;
   status: AdminDisputeStatus;
@@ -238,6 +243,7 @@ export interface AdminIdentitySummary {
   professionalId: string;
   fullName: string;
   dniMasked: string | null;
+  planBadge?: 'PRO' | 'MAX' | null;
   status: AdminIdentityStatus;
   attemptsUsed: number;
   createdAt: string;

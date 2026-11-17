@@ -71,6 +71,7 @@ export function ProfessionalProfilePage() {
         ratingSummary={profile.ratingSummary}
         visitCost={profile.visitCost}
         identityVerified={profile.identityVerified}
+        badge={profile.badge}
         onBackClick={handleBack}
       />
       {user?.role === 'CLIENT' && profile.id && (

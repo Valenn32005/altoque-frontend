@@ -11,6 +11,7 @@ import type {
 } from '../../types/admin';
 import { ADMIN_DISPUTES_PATH } from '../../constants/routes';
 import { DISPUTE_REASON_LABELS, DISPUTE_STATUS_LABELS } from './AdminDisputesPage';
+import { ProBadge } from '../../components/plans/ProBadge';
 
 const dateFormatter = new Intl.DateTimeFormat('es-AR', { dateStyle: 'short', timeStyle: 'short' });
 const currencyFormatter = new Intl.NumberFormat('es-AR', {
@@ -140,8 +141,9 @@ export function AdminDisputeDetailPage() {
                 </article>
 
                 <article className="rounded-card border border-brand-line bg-white p-5 shadow-sm">
-                  <h2 className="text-sm font-bold text-brand-ink">
+                  <h2 className="flex flex-wrap items-center gap-2 text-sm font-bold text-brand-ink">
                     Descargo de {dispute.professionalName ?? 'el profesional'}
+                    <ProBadge badge={dispute.professionalPlanBadge} />
                   </h2>
                   {dispute.professionalResponse ? (
                     <>

@@ -41,6 +41,10 @@ export interface ConversationSummary {
   readonly counterpartImageUrl?: string | null;
   /** UUID público del profesional cuando la contraparte es profesional. */
   readonly counterpartPublicId?: string | null;
+  /** Plan del profesional cuando la contraparte lo es (US 30). */
+  readonly counterpartBadge?: 'PRO' | 'MAX' | null;
+  /** Identidad verificada del profesional contraparte (US 34). */
+  readonly counterpartIdentityVerified?: boolean | null;
 }
 
 export interface ChatMessage {

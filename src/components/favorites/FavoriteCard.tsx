@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Heart, Star } from 'lucide-react';
 import type { FavoriteProfessionalItem } from '../../types/favorites';
 import { toMediaSrc } from '../../utils/mediaUrl';
+import { ProfessionalPhoto } from '../plans/ProfessionalPhoto';
 
 export interface FavoriteCardProps {
   professional: FavoriteProfessionalItem;
@@ -48,6 +49,7 @@ export function FavoriteCard({
     <article className="flex h-full flex-col gap-4 rounded-card border border-brand-line bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.05)] transition hover:shadow-md">
       {/* Arriba: avatar, nombre y oficios */}
       <div className="flex min-w-0 items-start gap-3">
+        <ProfessionalPhoto badge={professional.badge} identityVerified={professional.identityVerified} size="md">
         {profileImageUrl ? (
           <img
             loading="lazy"
@@ -63,6 +65,7 @@ export function FavoriteCard({
             {initials}
           </div>
         )}
+        </ProfessionalPhoto>
 
         <div className="min-w-0 flex-1">
           <Link

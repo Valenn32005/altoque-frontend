@@ -68,6 +68,10 @@ export interface QuotationSummary {
   /** US 08: total de reseñas o trabajos completados. */
   readonly totalReviews?: number;
   readonly visitCost?: number | null;
+  /** US 30: insignia del plan vigente; `null` en Plan Estándar. */
+  readonly badge?: 'PRO' | 'MAX' | null;
+  /** US 34: identidad verificada. */
+  readonly identityVerified?: boolean | null;
 }
 
 /** US 08: cabecera contextual de la solicitud para comparación de cotizaciones. */
@@ -113,6 +117,10 @@ export interface RecentClientQuotation {
   readonly averageRating?: number | null;
   readonly totalReviews?: number;
   readonly conversationId?: number | null;
+  /** US 30: insignia del plan vigente; `null` en Plan Estándar. */
+  readonly badge?: 'PRO' | 'MAX' | null;
+  /** US 34: identidad verificada. */
+  readonly identityVerified?: boolean | null;
 }
 
 /**

@@ -6,6 +6,7 @@ import { adminService } from '../../services/adminService';
 import type { AdminIdentityDetail, AdminIdentityImageInfo } from '../../types/admin';
 import { ADMIN_IDENTITY_PATH } from '../../constants/routes';
 import { IDENTITY_STATUS_LABELS } from './AdminIdentityVerificationsPage';
+import { ProBadge } from '../../components/plans/ProBadge';
 
 const dateFormatter = new Intl.DateTimeFormat('es-AR', { dateStyle: 'short', timeStyle: 'short' });
 
@@ -141,7 +142,10 @@ export function AdminIdentityVerificationDetailPage() {
         {detail && (
           <>
             <header>
-              <h1 className="font-heading text-2xl font-extrabold text-brand-ink">{detail.fullName}</h1>
+              <h1 className="flex flex-wrap items-center gap-3 font-heading text-2xl font-extrabold text-brand-ink">
+                {detail.fullName}
+                <ProBadge badge={detail.planBadge} />
+              </h1>
               <p className="mt-0.5 text-xs text-brand-muted">
                 DNI {detail.dniMasked ?? '—'} · {IDENTITY_STATUS_LABELS[detail.status]} · {detail.attemptsUsed}{' '}
                 {detail.attemptsUsed === 1 ? 'intento' : 'intentos'} · Solicitada el{' '}

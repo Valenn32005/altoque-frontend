@@ -32,6 +32,10 @@ vi.mock('../services/subscriptionService', () => ({
 
 import { PlansPage } from './PlansPage';
 
+vi.mock('../components/layout/DashboardLayout', () => ({
+  DashboardLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+}));
+
 const plans: SubscriptionPlan[] = [
   {
     code: 'ESTANDAR', name: 'Plan Estándar', monthlyPrice: 0, annualPrice: 0,

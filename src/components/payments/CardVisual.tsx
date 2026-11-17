@@ -12,16 +12,22 @@ export interface CardVisualProps {
   readonly name: string;
   /** Vencimiento ya formateado (`MM/AA`). */
   readonly expiry: string;
+  /** Color de la tarjeta: verde (cliente) o azul (profesional). */
+  readonly accent?: 'green' | 'blue';
 }
 
 const EMPTY_NUMBER = '•••• •••• •••• ••••';
 
-export function CardVisual({ number, name, expiry }: CardVisualProps) {
+export function CardVisual({ number, name, expiry, accent = 'green' }: CardVisualProps) {
+  const gradient =
+    accent === 'blue'
+      ? 'from-brand-blue to-brand-blue-dark'
+      : 'from-brand-green to-brand-green-dark';
   const isEmpty = number.length === 0;
   return (
     <div
       aria-hidden="true"
-      className="mx-auto flex aspect-[85.6/54] w-full max-w-[380px] flex-col justify-between rounded-card bg-gradient-to-br from-brand-green to-brand-green-dark p-5 text-white shadow-sm"
+      className={`mx-auto flex aspect-[85.6/54] w-full max-w-[380px] flex-col justify-between rounded-card bg-gradient-to-br ${gradient} p-5 text-white shadow-sm`}
     >
       <div className="text-xs font-medium uppercase tracking-[0.15em] opacity-75">
         Tarjeta de crédito/débito

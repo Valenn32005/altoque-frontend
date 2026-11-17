@@ -67,4 +67,15 @@ describe('walletRealService', () => {
     mockedGet.mockResolvedValueOnce({ data: { currency: 'ARS' } } as never);
     await expect(walletRealService.getWallet()).rejects.toBeInstanceOf(PaymentApiError);
   });
+
+  it('el profesional usa su propia billetera (saldo y recargas)', async () => {
+    mockedGet.mockResolvedValue({ data: { balance: 100, currency: 'ARS' } });
+    mockedPost.mockResolvedValue({ data: { balance: 5100, currency: 'ARS' } });
+
+    await walletRealService.getWallet('PROFESSIONAL');
+    await walletRealService.topUp(5000, 'PROFESSIONAL');
+
+    expect(mockedGet).toHaveBeenCalledWith('/api/v1/professionals/me/wallet');
+    expect(mockedPost).toHaveBeenCalledWith('/api/v1/professionals/me/wallet/topups', { amount: 5000 });
+  });
 });

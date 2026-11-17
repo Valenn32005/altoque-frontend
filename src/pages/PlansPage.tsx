@@ -1,8 +1,11 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { planCheckoutPath } from '../constants/routes';
 import { Button } from '../components/ui/Button';
+import { DashboardLayout } from '../components/layout/DashboardLayout';
+import { PageContainer } from '../components/ui/PageContainer';
 import { BillingCycleToggle } from '../components/plans/BillingCycleToggle';
 import { PlanCard } from '../components/plans/PlanCard';
-import { CheckoutModal } from '../components/plans/CheckoutModal';
 import { CancelRenewalDialog } from '../components/plans/CancelRenewalDialog';
 import { useSubscriptionPlans } from '../hooks/useSubscriptionPlans';
 import { useMySubscription } from '../hooks/useMySubscription';
@@ -22,11 +25,13 @@ export function PlansPage() {
   const benefits = usePlanBenefits(subscription, plans);
 
   const [cycle, setCycle] = useState<BillingCycle>('MENSUAL');
-  const [checkoutPlan, setCheckoutPlan] = useState<SubscriptionPlan | null>(null);
+  const navigate = useNavigate();
   const [showCancelDialog, setShowCancelDialog] = useState(false);
 
   const isLoading = loadingPlans || loadingSubscription;
   const isCurrent = (plan: SubscriptionPlan) => plan.code === benefits.planCode;
+  const isScheduled = (plan: SubscriptionPlan) => subscription?.scheduledPlanCode === plan.code;
+  const openCheckout = (plan: SubscriptionPlan) => navigate(planCheckoutPath(plan.code, cycle));
   const showSubscriptionDates = subscription !== null && subscription.planCode !== 'ESTANDAR';
   const canCancel =
     showSubscriptionDates &&
@@ -39,7 +44,8 @@ export function PlansPage() {
       : null;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10">
+    <DashboardLayout variant="professional">
+      <PageContainer variant="contained">
       <header className="text-center">
         <h1 className="text-3xl font-extrabold text-brand-ink" data-testid="plans-title">
           Elegí tu Plan Premium
@@ -85,6 +91,22 @@ export function PlansPage() {
         </section>
       )}
 
+      {subscription?.scheduledPlanCode && (
+        <section
+          role="note"
+          data-testid="scheduled-plan"
+          className="mt-4 rounded-card border border-brand-blue/30 bg-brand-blue-tint p-4 text-sm text-brand-ink"
+        >
+          <p className="font-semibold">
+            Tu {subscription.scheduledPlanName} ya está pago y empieza el{' '}
+            {formatDateTime(subscription.scheduledStartDate)}.
+          </p>
+          <p className="mt-1 text-brand-muted">
+            Hasta entonces conservás los beneficios de tu {subscription.planName}.
+          </p>
+        </section>
+      )}
+
       {plansError ? (
         <div className="mt-10 rounded-card border border-brand-danger-line bg-brand-danger-tint p-6 text-center">
           <p className="text-sm text-brand-danger-ink" data-testid="plans-error">
@@ -108,19 +130,11 @@ export function PlansPage() {
               plan={plan}
               cycle={cycle}
               isCurrent={isCurrent(plan)}
-              onSubscribe={setCheckoutPlan}
+              isScheduled={isScheduled(plan)}
+              onSubscribe={openCheckout}
             />
           ))}
         </div>
-      )}
-
-      {checkoutPlan && (
-        <CheckoutModal
-          plan={checkoutPlan}
-          cycle={cycle}
-          onClose={() => setCheckoutPlan(null)}
-          onSuccess={() => void refetch()}
-        />
       )}
 
       {showCancelDialog && subscription && (
@@ -133,6 +147,7 @@ export function PlansPage() {
           }}
         />
       )}
-    </main>
+      </PageContainer>
+    </DashboardLayout>
   );
 }

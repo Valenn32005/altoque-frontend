@@ -28,6 +28,8 @@ export interface FavoriteProfessionalItem {
   ratingSummary?: FavoriteRatingSummary;
   zoneCoverage?: string | null;
   favoritedAt?: string;
+  badge?: 'PRO' | 'MAX' | null;
+  identityVerified?: boolean | null;
 }
 
 export interface PaginatedFavoritesResponse {

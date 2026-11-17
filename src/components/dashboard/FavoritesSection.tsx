@@ -3,6 +3,7 @@ import { Star } from 'lucide-react';
 import { useFavoritesList } from '../../hooks/useFavoritesList';
 import { FAVORITES_PATH } from '../../constants/routes';
 import { toMediaSrc } from '../../utils/mediaUrl';
+import { ProfessionalPhoto } from '../plans/ProfessionalPhoto';
 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -104,6 +105,7 @@ export function FavoritesSection() {
                 className="flex flex-col gap-3 border-b border-brand-line py-2 last:border-0 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="flex items-center gap-3">
+                  <ProfessionalPhoto badge={favorite.badge} identityVerified={favorite.identityVerified} size="sm">
                   {mediaSrc ? (
                     <img loading="lazy"
                       src={mediaSrc}
@@ -118,6 +120,7 @@ export function FavoritesSection() {
                       {getInitials(favorite.fullName)}
                     </span>
                   )}
+                  </ProfessionalPhoto>
                   <div>
                     <h3 className="text-sm font-semibold text-brand-ink">
                       {favorite.fullName}

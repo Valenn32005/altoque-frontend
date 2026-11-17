@@ -20,7 +20,9 @@ export interface UseCheckoutSubscriptionResult {
   checkout: (options: {
     planCode: 'PRO' | 'MAX';
     billingCycle: BillingCycle;
-    paymentMethod: FriendlyPaymentMethod;
+    paymentMethod?: FriendlyPaymentMethod;
+    /** Código técnico del medio de pago (tarjeta de prueba APRO/OTHE/FUND o WALLET). */
+    paymentMethodCode?: 'APRO' | 'OTHE' | 'FUND' | 'WALLET';
   }) => Promise<SubscriptionCheckoutResponse | null>;
   cancelRenewal: () => Promise<CancelRenewalResponse | null>;
   isSubmitting: boolean;
@@ -54,14 +56,16 @@ export function useCheckoutSubscription(): UseCheckoutSubscriptionResult {
     (options: {
       planCode: 'PRO' | 'MAX';
       billingCycle: BillingCycle;
-      paymentMethod: FriendlyPaymentMethod;
+      paymentMethod?: FriendlyPaymentMethod;
+      paymentMethodCode?: 'APRO' | 'OTHE' | 'FUND' | 'WALLET';
     }) =>
       run(
         () =>
           subscriptionService.checkout({
             planCode: options.planCode,
             billingCycle: options.billingCycle,
-            paymentMethodCode: paymentMethodCodeFor(options.paymentMethod),
+            paymentMethodCode:
+              options.paymentMethodCode ?? paymentMethodCodeFor(options.paymentMethod ?? 'card'),
           }),
         SUBSCRIPTION_ERROR_MESSAGES.CHECKOUT,
       ),

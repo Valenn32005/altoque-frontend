@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Button } from '../ui/Button';
 import { CHAT_PATH } from '../../constants/routes';
 import { toMediaSrc } from '../../utils/mediaUrl';
+import { ProfessionalPhoto } from '../plans/ProfessionalPhoto';
 
 export interface SolicitudAcceptedQuotationCardProps {
   readonly amount: number;
@@ -9,6 +10,8 @@ export interface SolicitudAcceptedQuotationCardProps {
   readonly professionalName: string;
   readonly professionalImageUrl?: string | null;
   readonly conversationId?: number | null;
+  readonly badge?: 'PRO' | 'MAX' | null;
+  readonly identityVerified?: boolean | null;
 }
 
 function formatAmount(amount: number): string {
@@ -40,6 +43,8 @@ export function SolicitudAcceptedQuotationCard({
   professionalName,
   professionalImageUrl,
   conversationId,
+  badge,
+  identityVerified,
 }: SolicitudAcceptedQuotationCardProps) {
   const chatUrl = conversationId
     ? `${CHAT_PATH}?conversationId=${conversationId}`
@@ -73,6 +78,7 @@ export function SolicitudAcceptedQuotationCard({
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
+            <ProfessionalPhoto badge={badge} identityVerified={identityVerified} size="sm">
             {professionalImageUrl ? (
               <img loading="lazy"
                 src={toMediaSrc(professionalImageUrl)}
@@ -84,6 +90,7 @@ export function SolicitudAcceptedQuotationCard({
                 {getInitials(professionalName)}
               </div>
             )}
+            </ProfessionalPhoto>
             <div>
               <p className="text-xs text-brand-muted">Profesional contratado</p>
               <p className="text-sm font-bold text-brand-ink">{professionalName}</p>

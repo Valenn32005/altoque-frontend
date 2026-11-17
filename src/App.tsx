@@ -103,6 +103,11 @@ const AdminReportsPage = lazy(() =>
     default: module.AdminReportsPage,
   }))
 );
+const SubscriptionCheckoutPage = lazy(() =>
+  import('./pages/SubscriptionCheckoutPage').then((module) => ({
+    default: module.SubscriptionCheckoutPage,
+  })),
+);
 const AdminIdentityVerificationsPage = lazy(() =>
   import('./pages/admin/AdminIdentityVerificationsPage').then((module) => ({
     default: module.AdminIdentityVerificationsPage,
@@ -506,6 +511,14 @@ export function AppRoutes() {
           }
         />
         <Route
+          path={`${PLANS_PATH}/pagar/:planCode`}
+          element={
+            <ProtectedRoute allowedRoles={['PROFESSIONAL']}>
+              <SubscriptionCheckoutPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path={METRICS_PATH}
           element={
             <ProtectedRoute allowedRoles={['PROFESSIONAL']}>
@@ -701,7 +714,10 @@ function AppLayout() {
     // US 34: verificación de identidad del profesional.
     location.pathname === IDENTITY_VERIFICATION_PATH ||
     // US 15: respuesta del profesional a un reclamo (con su propio DashboardLayout).
-    location.pathname.startsWith('/profesional/disputas/');
+    location.pathname.startsWith('/profesional/disputas/') ||
+    // US 30: planes premium y métricas del profesional (con su propio DashboardLayout).
+    location.pathname.startsWith(PLANS_PATH) ||
+    location.pathname === METRICS_PATH;
   const isPortfolio = location.pathname === '/mi-portfolio';
   const isAuthenticatedProfileScreen =
     Boolean(user) &&

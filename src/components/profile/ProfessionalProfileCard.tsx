@@ -10,6 +10,7 @@ import { PortfolioGallery } from './PortfolioGallery';
 import type { ProfessionalProfileOwnResponse } from '../../types/professional';
 import { toMediaSrc } from '../../utils/mediaUrl';
 import { ProBadge } from '../plans/ProBadge';
+import { ProfessionalPhoto } from '../plans/ProfessionalPhoto';
 
 export interface ProfessionalProfileCardProps {
   profile: ProfessionalProfileOwnResponse;
@@ -131,7 +132,7 @@ export function ProfessionalProfileCard({
       <section className="rounded-card border border-brand-line bg-white p-6 shadow-sm sm:p-8">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
-            <div className="relative flex-shrink-0">
+            <ProfessionalPhoto badge={profile.badge} identityVerified={profile.identityVerified} size="lg">
               {showImage ? (
                 <img loading="lazy"
                   src={toMediaSrc(profile.profileImageUrl!)}
@@ -148,7 +149,7 @@ export function ProfessionalProfileCard({
                   {initials}
                 </div>
               )}
-            </div>
+            </ProfessionalPhoto>
 
             <div className="min-w-0 flex-1 space-y-3">
               <div className="flex flex-wrap items-center gap-2.5">

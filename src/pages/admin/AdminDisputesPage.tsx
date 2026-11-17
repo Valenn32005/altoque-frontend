@@ -7,6 +7,7 @@ import { Button } from '../../components/ui/Button';
 import { adminService } from '../../services/adminService';
 import type { AdminDisputeStatus, AdminDisputeSummary } from '../../types/admin';
 import { ADMIN_DISPUTES_PATH } from '../../constants/routes';
+import { ProBadge } from '../../components/plans/ProBadge';
 
 const PAGE_SIZE = 10;
 
@@ -156,7 +157,10 @@ export function AdminDisputesPage() {
                     </td>
                     <td className="px-4 py-3">
                       <div>Cliente: {dispute.clientName}</div>
-                      <div className="text-xs text-brand-muted">Profesional: {dispute.professionalName ?? '—'}</div>
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs text-brand-muted">
+                        Profesional: {dispute.professionalName ?? '—'}
+                        <ProBadge badge={dispute.professionalPlanBadge} />
+                      </div>
                     </td>
                     <td className="px-4 py-3">{DISPUTE_REASON_LABELS[dispute.reason] ?? dispute.reason}</td>
                     <td className="whitespace-nowrap px-4 py-3">

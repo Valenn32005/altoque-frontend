@@ -43,6 +43,8 @@ export function ChatThreadHeader({ conversation, onBack, onExport }: ChatThreadH
     <ChatAvatar
       name={counterpartName}
       imageUrl={conversation?.counterpartImageUrl ?? null}
+      badge={conversation?.counterpartBadge}
+      identityVerified={conversation?.counterpartIdentityVerified}
     />
   );
 

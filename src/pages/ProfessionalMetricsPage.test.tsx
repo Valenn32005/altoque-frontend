@@ -15,6 +15,10 @@ vi.mock('../services/subscriptionService', () => ({
 
 import { ProfessionalMetricsPage } from './ProfessionalMetricsPage';
 
+vi.mock('../components/layout/DashboardLayout', () => ({
+  DashboardLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+}));
+
 function renderPage() {
   return render(
     <MemoryRouter>

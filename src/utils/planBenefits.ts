@@ -39,7 +39,9 @@ export function derivePlanBenefitBullets(plan: SubscriptionPlan): string[] {
   if (plan.hasEarlyAlerts) bullets.push('Alertas anticipadas de nuevas solicitudes');
   if (plan.hasUrgentPriority) bullets.push('Prioridad máxima en búsquedas y urgencias');
   if (plan.hasMetricsDashboard) bullets.push('Panel de métricas e insights de tu zona');
-  if (plan.badge !== null) bullets.push('Insignia "Profesional PRO" visible en tu perfil');
+  if (plan.badge !== null) {
+    bullets.push(`Insignia "Profesional ${plan.badge}" visible en tu perfil y cotizaciones`);
+  }
 
   return bullets;
 }

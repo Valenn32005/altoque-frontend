@@ -18,7 +18,10 @@ import type { WalletResponse } from '../types/wallet';
 export type WalletStatus = 'loading' | 'success' | 'error';
 
 export function useWallet() {
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
+  // El profesional usa su propia billetera; el cliente, la suya (sin argumento extra).
+  const ownerArgs = user?.role === 'PROFESSIONAL' ? (['PROFESSIONAL'] as const) : ([] as const);
+  const isProfessional = ownerArgs.length > 0;
   const [wallet, setWallet] = useState<WalletResponse | null>(null);
   const [status, setStatus] = useState<WalletStatus>('loading');
   const [error, setError] = useState<PaymentUiError | null>(null);
@@ -44,7 +47,7 @@ export function useWallet() {
       setError(null);
     }
     try {
-      const result = await walletService.getWallet();
+      const result = await walletService.getWallet(...ownerArgs);
       if (mountedRef.current) {
         setWallet(result);
         setStatus('success');
@@ -56,7 +59,7 @@ export function useWallet() {
         setStatus('error');
       }
     }
-  }, [handleError]);
+  }, [handleError, isProfessional]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -76,7 +79,7 @@ export function useWallet() {
         setTopUpError(null);
       }
       try {
-        const result = await walletService.topUp(amount);
+        const result = await walletService.topUp(amount, ...ownerArgs);
         if (mountedRef.current) setWallet(result);
         return result;
       } catch (cause: unknown) {
@@ -88,7 +91,7 @@ export function useWallet() {
         if (mountedRef.current) setIsTopUpLoading(false);
       }
     },
-    [handleError],
+    [handleError, isProfessional],
   );
 
   const dismissTopUpError = useCallback(() => setTopUpError(null), []);

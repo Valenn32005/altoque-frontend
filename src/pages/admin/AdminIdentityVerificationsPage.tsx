@@ -7,6 +7,7 @@ import { Button } from '../../components/ui/Button';
 import { adminService } from '../../services/adminService';
 import type { AdminIdentityStatus, AdminIdentitySummary } from '../../types/admin';
 import { ADMIN_IDENTITY_PATH } from '../../constants/routes';
+import { ProBadge } from '../../components/plans/ProBadge';
 
 const PAGE_SIZE = 10;
 
@@ -124,7 +125,12 @@ export function AdminIdentityVerificationsPage() {
                 {items.map((item) => (
                   <tr key={item.id} className="align-top">
                     <td className="whitespace-nowrap px-4 py-3">{dateFormatter.format(new Date(item.createdAt))}</td>
-                    <td className="px-4 py-3 font-medium text-brand-ink">{item.fullName}</td>
+                    <td className="px-4 py-3 font-medium text-brand-ink">
+                      <span className="flex flex-wrap items-center gap-1.5">
+                        {item.fullName}
+                        <ProBadge badge={item.planBadge} />
+                      </span>
+                    </td>
                     <td className="px-4 py-3 font-mono text-xs">{item.dniMasked ?? '—'}</td>
                     <td className="px-4 py-3">{item.attemptsUsed}</td>
                     <td className="px-4 py-3">

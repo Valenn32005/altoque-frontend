@@ -1,4 +1,6 @@
 import { Button } from '../components/ui/Button';
+import { DashboardLayout } from '../components/layout/DashboardLayout';
+import { PageContainer } from '../components/ui/PageContainer';
 import { MetricsPanel } from '../components/metrics/MetricsPanel';
 import { MetricsLockedView } from '../components/metrics/MetricsLockedView';
 import { useProfessionalMetrics } from '../hooks/useProfessionalMetrics';
@@ -8,7 +10,8 @@ export function ProfessionalMetricsPage() {
   const { metrics, isLoading, error, isLocked, retry } = useProfessionalMetrics();
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-10">
+    <DashboardLayout variant="professional">
+      <PageContainer variant="contained">
       <h1 className="text-3xl font-extrabold text-brand-ink" data-testid="metrics-title">
         Métricas e insights
       </h1>
@@ -34,6 +37,7 @@ export function ProfessionalMetricsPage() {
           <MetricsPanel metrics={metrics} />
         ) : null}
       </div>
-    </main>
+      </PageContainer>
+    </DashboardLayout>
   );
 }

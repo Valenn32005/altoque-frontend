@@ -50,6 +50,20 @@ describe('AdminDisputesPage', () => {
     expect(screen.getByRole('link', { name: 'Revisar' })).toHaveAttribute('href', '/admin/disputas/3');
   });
 
+  it('distingue al profesional con plan Max', async () => {
+    vi.mocked(adminService.getDisputes).mockResolvedValue({
+      content: [{ ...dispute, professionalPlanBadge: 'MAX' as const }],
+      page: 0, size: 10, totalElements: 1, totalPages: 1,
+    });
+    render(
+      <MemoryRouter>
+        <AdminDisputesPage />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByTestId('pro-badge')).toHaveAttribute('aria-label', 'Profesional MAX');
+  });
+
   it('filtra por estado consultando al backend', async () => {
     render(
       <MemoryRouter>

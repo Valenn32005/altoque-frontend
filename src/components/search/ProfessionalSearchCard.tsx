@@ -5,6 +5,7 @@ import type { ProfessionalSummaryItem } from '../../types/search';
 import { toMediaSrc } from '../../utils/mediaUrl';
 import { Button } from '../ui/Button';
 import { ProBadge } from '../plans/ProBadge';
+import { ProfessionalPhoto } from '../plans/ProfessionalPhoto';
 
 export interface ProfessionalSearchCardProps {
   professional: ProfessionalSummaryItem;
@@ -140,7 +141,7 @@ export function ProfessionalSearchCard({ professional }: ProfessionalSearchCardP
       {/* Columna Izquierda: Avatar y datos */}
       <div className="flex min-w-0 flex-1 items-start gap-4">
         {/* Avatar */}
-        <div className="flex-shrink-0">
+        <ProfessionalPhoto badge={professional.badge} identityVerified={professional.identityVerified} size="md">
           {showImage ? (
             <img loading="lazy"
               src={toMediaSrc(professional.profileImageUrl!)}
@@ -157,7 +158,7 @@ export function ProfessionalSearchCard({ professional }: ProfessionalSearchCardP
               {initials}
             </div>
           )}
-        </div>
+        </ProfessionalPhoto>
 
         {/* Datos en columna */}
         <div className="min-w-0 flex-1 space-y-1">

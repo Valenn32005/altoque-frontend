@@ -10,6 +10,7 @@ import {
   getReportedPublicProfileLinks,
 } from '../../constants/reports';
 import { Button } from '../ui/Button';
+import { ProBadge } from '../plans/ProBadge';
 
 export interface AdminReportsTableProps {
   reports: AdminReportListItem[];
@@ -178,6 +179,7 @@ export function AdminReportsTable({
                         <Link to={`/admin/reportes/usuario/${report.reportedUser.id}`} className="inline-flex items-center gap-1.5 font-semibold text-brand-ink hover:text-brand-ink hover:underline transition-colors" title="Ver reportes vigentes de esta persona">
                             <span>{report.reportedUser.fullName}</span>
                         </Link>
+                        <ProBadge badge={report.reportedUser.planBadge} />
                         {primaryLink && (
                           <a
                             href={primaryLink.path}
@@ -206,8 +208,9 @@ export function AdminReportsTable({
                   {/* Reportante */}
                   <td className="px-6 py-4">
                     <div className="flex flex-col">
-                      <span className="font-semibold text-brand-ink">
+                      <span className="flex items-center gap-1.5 font-semibold text-brand-ink">
                         {report.reporter.fullName}
+                        <ProBadge badge={report.reporter.planBadge} />
                       </span>
                       <span className="text-xs text-brand-muted truncate max-w-[180px]">
                         {report.reporter.email}

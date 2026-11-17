@@ -222,6 +222,8 @@ export function ClientSolicitudDetailPage() {
                     professionalName={acceptedQuotation.professionalName}
                     professionalImageUrl={acceptedQuotation.professionalImageUrl}
                     conversationId={acceptedQuotation.conversationId}
+                    badge={acceptedQuotation.badge}
+                    identityVerified={acceptedQuotation.identityVerified}
                   />
                 )}
               </div>

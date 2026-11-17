@@ -9,11 +9,13 @@ export interface PlanCardProps {
   readonly plan: SubscriptionPlan;
   readonly cycle: BillingCycle;
   readonly isCurrent: boolean;
+  /** Plan ya pagado que empieza cuando termine el vigente. */
+  readonly isScheduled?: boolean;
   readonly onSubscribe: (plan: SubscriptionPlan) => void;
 }
 
 /** Tarjeta comparativa: nombre, precio del catálogo, beneficios derivados y CTA. */
-export function PlanCard({ plan, cycle, isCurrent, onSubscribe }: PlanCardProps) {
+export function PlanCard({ plan, cycle, isCurrent, isScheduled = false, onSubscribe }: PlanCardProps) {
   const { amount, suffix } = planDisplayPrice(plan, cycle);
   const ctaLabel =
     plan.code === 'ESTANDAR'
@@ -22,7 +24,9 @@ export function PlanCard({ plan, cycle, isCurrent, onSubscribe }: PlanCardProps)
         : 'Plan Estándar'
       : isCurrent
         ? 'Tu Plan Actual'
-        : plan.code === 'MAX'
+        : isScheduled
+          ? 'Programado'
+          : plan.code === 'MAX'
           ? 'Hacete Max'
           : 'Suscribirse';
   const headingId = `plan-${plan.code}-name`;
@@ -63,8 +67,8 @@ export function PlanCard({ plan, cycle, isCurrent, onSubscribe }: PlanCardProps)
         size="lg"
         shape="pill"
         className="mt-6 w-full"
-        disabled={isCurrent || plan.code === 'ESTANDAR'}
-        aria-disabled={isCurrent || plan.code === 'ESTANDAR'}
+        disabled={isCurrent || isScheduled || plan.code === 'ESTANDAR'}
+        aria-disabled={isCurrent || isScheduled || plan.code === 'ESTANDAR'}
         onClick={() => onSubscribe(plan)}
       >
         {ctaLabel}

@@ -1,6 +1,7 @@
 import { Star } from 'lucide-react';
 import type { QuotationSummary } from '../../types/quotation';
 import { toMediaSrc } from '../../utils/mediaUrl';
+import { ProfessionalPhoto } from '../plans/ProfessionalPhoto';
 
 export interface ClientQuotationDetailViewProps {
   readonly quotation: QuotationSummary;
@@ -57,6 +58,7 @@ export function ClientQuotationDetailView({
           className="rounded-card border border-brand-line bg-white p-6 shadow-sm lg:col-span-7"
         >
           <div className="flex items-center gap-4">
+            <ProfessionalPhoto badge={quotation.badge} identityVerified={quotation.identityVerified} size="lg">
             {quotation.professionalImageUrl ? (
               <img
                 src={toMediaSrc(quotation.professionalImageUrl)}
@@ -71,6 +73,7 @@ export function ClientQuotationDetailView({
                 {getInitials(quotation.professionalName)}
               </span>
             )}
+            </ProfessionalPhoto>
 
             <div>
               <h2 className="text-xl font-bold text-brand-ink">

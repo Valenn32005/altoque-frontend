@@ -4,6 +4,7 @@ import { toMediaSrc } from '../../utils/mediaUrl';
 import { FavoriteButton } from './FavoriteButton';
 import { ReportUserButton } from '../reports/ReportUserButton';
 import { IdentityVerifiedBadge } from './IdentityVerifiedBadge';
+import { ProfessionalPhoto } from '../plans/ProfessionalPhoto';
 
 export interface ProfileHeaderProps {
   professionalId?: string;
@@ -15,6 +16,8 @@ export interface ProfileHeaderProps {
   visitCost?: number | null;
   /** US 34: distinción pública de identidad verificada. */
   identityVerified?: boolean | null;
+  /** US 30: insignia del plan vigente. */
+  badge?: 'PRO' | 'MAX' | null;
   onContactClick?: () => void;
   onBackClick?: () => void;
 }
@@ -37,6 +40,7 @@ export function ProfileHeader({
   ratingSummary,
   visitCost,
   identityVerified,
+  badge,
   onContactClick,
   onBackClick,
 }: ProfileHeaderProps) {
@@ -46,7 +50,7 @@ export function ProfileHeader({
   return (
     <section className="rounded-card border border-brand-line bg-white p-6 shadow-sm sm:p-8">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
-        <div className="flex-none">
+        <ProfessionalPhoto badge={badge} identityVerified={identityVerified} size="lg" className="flex-none self-start">
           {profileImageUrl ? (
             <img
               src={toMediaSrc(profileImageUrl)}
@@ -61,7 +65,7 @@ export function ProfileHeader({
               {initials}
             </div>
           )}
-        </div>
+        </ProfessionalPhoto>
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-start justify-between gap-4">

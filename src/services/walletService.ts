@@ -9,6 +9,15 @@ import { parseApiError } from '../utils/apiErrorBody';
 import { isValidMoneyAmount } from '../utils/moneyAmount';
 
 export const CLIENT_WALLET_PATH = '/api/v1/clients/me/wallet';
+/** La suscripción premium se paga con la billetera del profesional (mismo saldo por usuario). */
+export const PROFESSIONAL_WALLET_PATH = '/api/v1/professionals/me/wallet';
+
+/** Rol dueño de la billetera; sin rol se usa la del cliente. */
+export type WalletOwner = 'PROFESSIONAL';
+
+function walletPathFor(role?: WalletOwner): string {
+  return role === 'PROFESSIONAL' ? PROFESSIONAL_WALLET_PATH : CLIENT_WALLET_PATH;
+}
 
 const KNOWN_CODES = new Set<string>(Object.keys(PAYMENT_ERROR_MESSAGES));
 
@@ -45,9 +54,9 @@ function ensureWallet(data: unknown): WalletResponse {
 }
 
 export const walletService = {
-  async getWallet(): Promise<WalletResponse> {
+  async getWallet(role?: WalletOwner): Promise<WalletResponse> {
     try {
-      const response = await apiClient.get<WalletResponse>(CLIENT_WALLET_PATH);
+      const response = await apiClient.get<WalletResponse>(walletPathFor(role));
       return ensureWallet(response.data);
     } catch (error) {
       throw await mapError(error);
@@ -55,12 +64,12 @@ export const walletService = {
   },
 
   /** Recarga la billetera; solo viaja el monto. Devuelve el saldo nuevo que informa el servidor. */
-  async topUp(amount: number): Promise<WalletResponse> {
+  async topUp(amount: number, role?: WalletOwner): Promise<WalletResponse> {
     if (!isValidMoneyAmount(amount)) {
       throw new PaymentApiError(PAYMENT_ERROR_MESSAGES.VALIDATION_ERROR, 'VALIDATION_ERROR', 400);
     }
     try {
-      const response = await apiClient.post<WalletResponse>(`${CLIENT_WALLET_PATH}/topups`, { amount });
+      const response = await apiClient.post<WalletResponse>(`${walletPathFor(role)}/topups`, { amount });
       return ensureWallet(response.data);
     } catch (error) {
       throw await mapError(error);

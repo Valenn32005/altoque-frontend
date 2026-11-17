@@ -6,7 +6,8 @@ export type BillingCycle = 'MENSUAL' | 'ANUAL';
 export type SubscriptionStatus =
   | 'ACTIVE'
   | 'CANCELLED_PENDING_EXPIRATION'
-  | 'EXPIRED';
+  | 'EXPIRED'
+  | 'SCHEDULED';
 export type DemandTrend = 'BAJA' | 'MEDIA' | 'ALTA';
 
 /** Catálogo comercial: `GET /api/v1/subscriptions/plans`. */
@@ -45,12 +46,17 @@ export interface ProfessionalSubscription {
    * `null` cuando el backend no pudo resolver la configuración base.
    */
   readonly effectiveCommissionRate: number | null;
+  /** Plan ya pagado que empieza al terminar el vigente; ausente si no hay cambio programado. */
+  readonly scheduledPlanCode?: PlanCode | null;
+  readonly scheduledPlanName?: string | null;
+  readonly scheduledBillingCycle?: BillingCycle | null;
+  readonly scheduledStartDate?: string | null;
 }
 
 export interface SubscriptionCheckoutRequest {
   readonly planCode: Exclude<PlanCode, 'ESTANDAR'>;
   readonly billingCycle: BillingCycle;
-  readonly paymentMethodCode: 'APRO' | 'WALLET';
+  readonly paymentMethodCode: 'APRO' | 'OTHE' | 'FUND' | 'WALLET';
 }
 
 export interface SubscriptionCheckoutResponse {

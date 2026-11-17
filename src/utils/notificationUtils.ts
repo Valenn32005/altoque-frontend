@@ -34,6 +34,7 @@ export function getNotificationCategory(notification: AppNotification): Notifica
     case 'SERVICE_REQUEST_UPDATED':
     case 'URGENT_REQUEST':
     case 'URGENT_REQUEST_ALERT':
+    case 'NEW_SERVICE_REQUEST':
       return 'REQUEST_STATUS';
     case 'PAYMENT_RELEASED':
     case 'PLATFORM_COMMISSION_UPDATED':

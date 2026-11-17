@@ -505,7 +505,7 @@ export function AppRoutes() {
         <Route
           path={PLANS_PATH}
           element={
-            <ProtectedRoute allowedRoles={['PROFESSIONAL']}>
+            <ProtectedRoute allowedRoles={['PROFESSIONAL']} requireCompletedProfile>
               <PlansPage />
             </ProtectedRoute>
           }
@@ -513,7 +513,7 @@ export function AppRoutes() {
         <Route
           path={`${PLANS_PATH}/pagar/:planCode`}
           element={
-            <ProtectedRoute allowedRoles={['PROFESSIONAL']}>
+            <ProtectedRoute allowedRoles={['PROFESSIONAL']} requireCompletedProfile>
               <SubscriptionCheckoutPage />
             </ProtectedRoute>
           }

@@ -1,15 +1,18 @@
 import type { ReactNode } from 'react';
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { DASHBOARD_PATH } from '../../constants/routes';
 import { useAuth } from '../../hooks/useAuth';
 import type { UserRole } from '../../types/auth';
 import { Button } from '../ui/Button';
 
 export interface ProtectedRouteProps {
   allowedRoles?: readonly UserRole[];
+  /** Redirige al dashboard (donde corre el onboarding) mientras el perfil no esté completo. */
+  requireCompletedProfile?: boolean;
   children?: ReactNode;
 }
 
-export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) {
+export function ProtectedRoute({ allowedRoles, requireCompletedProfile = false, children }: ProtectedRouteProps) {
   const { user, isAuthenticated, isInitializing, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -87,6 +90,10 @@ export function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) 
         </p>
       </div>
     );
+  }
+
+  if (requireCompletedProfile && user.profileCompleted === false) {
+    return <Navigate to={DASHBOARD_PATH} replace />;
   }
 
   return children ? <>{children}</> : <Outlet />;

@@ -215,4 +215,36 @@ describe('ProfessionalProfileCard', () => {
 
     expect(handleBack).toHaveBeenCalledTimes(1);
   });
+
+  it('muestra el badge de identidad verificada solo cuando el backend la confirma (US 34)', () => {
+    const { rerender } = render(
+      <MemoryRouter>
+        <ProfessionalProfileCard profile={{ ...baseProfile, identityVerified: true }} />
+      </MemoryRouter>,
+    );
+    expect(screen.getByLabelText('Cuenta con identidad verificada')).toBeInTheDocument();
+
+    rerender(
+      <MemoryRouter>
+        <ProfessionalProfileCard profile={{ ...baseProfile, identityVerified: false }} />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByLabelText('Cuenta con identidad verificada')).not.toBeInTheDocument();
+  });
+
+  it('renderiza el banner de identidad entre los oficios y los datos de contacto (US 34)', () => {
+    render(
+      <MemoryRouter>
+        <ProfessionalProfileCard
+          profile={baseProfile}
+          identityBanner={<p data-testid="identity-banner">banner</p>}
+        />
+      </MemoryRouter>,
+    );
+    const banner = screen.getByTestId('identity-banner');
+    const phoneLabel = screen.getByText('Teléfono');
+    expect(
+      banner.compareDocumentPosition(phoneLabel) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
 });

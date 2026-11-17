@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProtectedRoute } from './ProtectedRoute';
 import type { UserRole, UserSession } from '../../types/auth';
@@ -82,6 +82,29 @@ describe('ProtectedRoute', () => {
     expect(screen.getByRole('status', { name: 'Cargando' })).toBeInTheDocument();
     expect(screen.queryByText('Página de Login')).not.toBeInTheDocument();
     expect(screen.queryByText('Contenido Protegido')).not.toBeInTheDocument();
+  });
+
+  it('conserva la ruta pedida en el estado al redirigir a /login (US 34, FR-004)', () => {
+    function LoginProbe() {
+      const location = useLocation();
+      return <p>from:{String((location.state as { from?: string } | null)?.from)}</p>;
+    }
+    render(
+      <MemoryRouter initialEntries={['/verificar-identidad']}>
+        <Routes>
+          <Route path="/login" element={<LoginProbe />} />
+          <Route
+            path="/verificar-identidad"
+            element={
+              <ProtectedRoute allowedRoles={['PROFESSIONAL']}>
+                <p>Contenido Protegido</p>
+              </ProtectedRoute>
+            }
+          />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('from:/verificar-identidad')).toBeInTheDocument();
   });
 
   it('redirige a /login cuando no hay sesión activa y ya terminó de inicializar', () => {

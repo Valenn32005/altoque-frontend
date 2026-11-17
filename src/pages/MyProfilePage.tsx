@@ -7,6 +7,7 @@ import { ClientProfileCard } from '../components/profile/ClientProfileCard';
 import { ProfessionalProfileCard } from '../components/profile/ProfessionalProfileCard';
 import { ClientProfileLoadingSkeleton } from '../components/profile/ClientProfileLoadingSkeleton';
 import { ProfileSkeleton } from '../components/profile/ProfileSkeleton';
+import { IdentityVerificationSummaryCard } from '../components/profile/IdentityVerificationSummaryCard';
 import { Button } from '../components/ui/Button';
 
 function MyClientProfileView() {
@@ -86,6 +87,7 @@ function MyProfessionalProfileView() {
     <ProfessionalProfileCard
       profile={profile}
       onEdit={() => navigate('/mi-perfil/editar')}
+      identityBanner={<IdentityVerificationSummaryCard />}
     />
   );
 }

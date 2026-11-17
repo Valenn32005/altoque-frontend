@@ -6,11 +6,13 @@ import {
   Plus,
   Receipt,
   Search,
+  ShieldCheck,
   Wallet,
 } from 'lucide-react';
 import {
   CLIENT_PAYMENTS_PATH,
   DISPONIBILIDAD_PATH,
+  IDENTITY_VERIFICATION_PATH,
   PROFESSIONAL_SETTLEMENTS_PATH,
   PROFESSIONAL_BANK_ACCOUNT_PATH,
 } from '../../constants/routes';
@@ -44,6 +46,12 @@ const CLIENT_ACTIONS: readonly QuickAction[] = [
 ];
 
 const PROFESSIONAL_ACTIONS: readonly QuickAction[] = [
+  {
+    to: IDENTITY_VERIFICATION_PATH,
+    label: 'Verificar identidad',
+    description: 'Validá tu DNI y sumá la distinción a tu perfil.',
+    icon: ShieldCheck,
+  },
   {
     to: PROFESSIONAL_BANK_ACCOUNT_PATH,
     label: 'Mi cuenta bancaria',

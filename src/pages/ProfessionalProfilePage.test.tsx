@@ -426,4 +426,14 @@ describe('ProfessionalProfilePage', () => {
     expect(screen.queryByRole('button', { name: /favoritos/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Reportar/i })).not.toBeInTheDocument();
   });
+
+  it('perfil público: muestra el badge y nunca imágenes ni enlaces del proceso de identidad (US 34)', async () => {
+    mockedGetProfile.mockResolvedValueOnce({ ...profile, identityVerified: true });
+
+    renderPage(profile.id);
+
+    expect(await screen.findByLabelText('Cuenta con identidad verificada')).toBeInTheDocument();
+    expect(screen.queryByAltText(/dni|selfie/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /verificar identidad/i })).not.toBeInTheDocument();
+  });
 });

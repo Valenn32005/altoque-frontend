@@ -1,4 +1,5 @@
 import type { IProfessionalService } from './professionalService';
+import { isMockIdentityVerified } from './identityVerificationService.mock';
 import type { ApiErrorResponse } from '../types/clientProfile';
 import type {
   ChangeProfessionalTradesRequest,
@@ -50,6 +51,7 @@ const INITIAL_PROFESSIONAL_PROFILE: ProfessionalProfileOwnResponse = {
   phone: '+541155554444',
   active: true,
   acceptsUrgent: false,
+  identityVerified: false,
   coverageLatitude: -34.603722,
   coverageLongitude: -58.381592,
   coverageRadiusKm: 12,
@@ -715,6 +717,7 @@ export const professionalMockService: IProfessionalMockService = {
       id: profile.id,
       fullName: profile.fullName,
       profileImageUrl: profile.profileImageUrl,
+      identityVerified: isMockIdentityVerified(),
       trades: profile.trades,
       specialties: profile.specialties,
       credentials: profile.credentials,

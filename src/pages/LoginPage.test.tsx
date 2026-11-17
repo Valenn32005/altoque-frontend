@@ -106,6 +106,31 @@ describe('LoginPage', () => {
     expect(await screen.findByText('marcador-dashboard')).toBeInTheDocument();
   });
 
+  it('vuelve a /verificar-identidad tras iniciar sesión un Profesional (US 34, FR-004)', async () => {
+    mockAuthService.getStoredSession.mockReturnValue({
+      ...storedSession,
+      role: 'PROFESSIONAL',
+      roles: ['PROFESSIONAL'],
+    });
+
+    // LoginPage vive en su propia ruta: al navegar se desmonta, como en la app real.
+    render(
+      <MemoryRouter
+        initialEntries={[{ pathname: '/login', state: { from: '/verificar-identidad' } }]}
+      >
+        <AuthProvider>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path={DASHBOARD_PATH} element={<p>marcador-dashboard</p>} />
+            <Route path="/verificar-identidad" element={<p>marcador-verificacion</p>} />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText('marcador-verificacion')).toBeInTheDocument();
+  });
+
   it('redirige a /admin si ya hay una sesión activa con rol ADMIN', async () => {
     mockAuthService.getStoredSession.mockReturnValue({
       ...storedSession,

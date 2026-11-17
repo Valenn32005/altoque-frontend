@@ -92,4 +92,22 @@ describe('ClientReputationBlock (US 25)', () => {
     });
     expect(mockedFeed).toHaveBeenCalledTimes(2);
   });
+
+  it('no explota cuando el backend devuelve ratingDistribution null sin reseñas', async () => {
+    mockedFeed.mockResolvedValue({
+      ...feed,
+      ratingSummary: { averageRating: null, totalReviews: 0, hasReviews: false, ratingDistribution: null },
+      comentarios: [],
+    });
+
+    render(<ClientReputationBlock clientId={1001} />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('client-reputation-content')).toBeInTheDocument();
+    });
+    expect(screen.getByText('—')).toBeInTheDocument();
+    expect(screen.getByText(/0 calificaciones/)).toBeInTheDocument();
+    expect(screen.getByLabelText('Distribución de calificaciones')).toBeEmptyDOMElement();
+    expect(screen.getByTestId('client-community-empty')).toBeInTheDocument();
+  });
 });

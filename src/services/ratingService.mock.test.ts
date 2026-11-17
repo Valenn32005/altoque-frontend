@@ -24,7 +24,7 @@ describe('ratingService.mock (US 6/7/25)', () => {
     expect(created.comment).toBe('Excelente trabajo.');
     expect(created.resumen.hasReviews).toBe(true);
     expect(created.resumen.ratingDistribution).toHaveLength(5);
-    expect(created.resumen.ratingDistribution[0]).toEqual({ rating: 5, count: 1 });
+    expect(created.resumen.ratingDistribution?.[0]).toEqual({ rating: 5, count: 1 });
   });
 
   it('rechaza duplicados por variante con 409', async () => {

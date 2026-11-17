@@ -55,10 +55,14 @@ export interface RatingDistributionEntry {
 
 /** Resumen de reputación con promedio, cantidad y distribución por estrellas. */
 export interface RatingSummaryDto {
-  readonly averageRating: number;
+  readonly averageRating: number | null;
   readonly totalReviews: number;
   readonly hasReviews: boolean;
-  readonly ratingDistribution: readonly RatingDistributionEntry[];
+  /**
+   * El backend usa el constructor de compatibilidad cuando no hay reseñas y
+   * devuelve `null` en lugar de una lista vacía.
+   */
+  readonly ratingDistribution: readonly RatingDistributionEntry[] | null;
 }
 
 /** Respuesta de una calificación publicada, con el resumen recalculado. */

@@ -20,7 +20,7 @@ describe('QuotationSentIndicator (US 4B)', () => {
       screen.getByRole('heading', { name: /Cotización enviado/ }),
     ).toBeInTheDocument();
     expect(screen.getByText(/15\.000/)).toBeInTheDocument();
-    expect(screen.getByText('120 min')).toBeInTheDocument();
+    expect(screen.getByText('2 hs')).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 

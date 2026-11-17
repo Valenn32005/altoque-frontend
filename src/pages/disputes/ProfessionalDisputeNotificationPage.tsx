@@ -5,12 +5,13 @@ import { DisputeCountdownTimerCard } from '../../components/disputes/DisputeCoun
 import { DisputeRetainedPaymentCard } from '../../components/disputes/DisputeRetainedPaymentCard';
 import { DisputeImpartialReviewCard } from '../../components/disputes/DisputeImpartialReviewCard';
 import { DashboardLayout } from '../../components/layout/DashboardLayout';
+import { PageContainer } from '../../components/ui/PageContainer';
 import {
   PROFESSIONAL_ACTIVE_JOBS_PATH,
   professionalDisputeConfirmationPath,
   professionalDisputeRespondPath,
 } from '../../constants/routes';
-import { ArrowLeft, Clock, AlertTriangle, Image as ImageIcon } from 'lucide-react';
+import { Clock, AlertTriangle, Image as ImageIcon } from 'lucide-react';
 
 export const ProfessionalDisputeNotificationPage: React.FC = () => {
   const { disputeId } = useParams<{ disputeId: string }>();
@@ -43,7 +44,7 @@ export const ProfessionalDisputeNotificationPage: React.FC = () => {
             <p className="mb-6 text-sm text-brand-muted">{error || 'La disputa solicitada no existe o no tenés permisos para verla.'}</p>
             <button
               onClick={() => navigate(PROFESSIONAL_ACTIVE_JOBS_PATH)}
-              className="w-full rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-blue-dark"
+              className="w-full rounded-card bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-blue-dark"
             >
               Volver a mis trabajos
             </button>
@@ -79,91 +80,69 @@ export const ProfessionalDisputeNotificationPage: React.FC = () => {
 
   return (
     <DashboardLayout variant="professional" backFallbackPath={PROFESSIONAL_ACTIVE_JOBS_PATH}>
-      <div className="mx-auto max-w-5xl">
-        {/* Breadcrumb / Top Bar */}
-        <div className="flex items-center gap-2 mb-6 text-xs text-gray-500">
-          <button
-            onClick={() => navigate(-1)}
-            className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-100 transition text-gray-600 mr-2"
-            title="Volver"
-          >
-            <ArrowLeft className="w-4 h-4" />
-          </button>
-          <span className="font-semibold text-gray-700 uppercase tracking-wider">Profesional</span>
-          <span>/</span>
-          <span className="text-gray-500">Centro de Disputas</span>
-        </div>
-
-        {/* Header */}
-        <div className="mb-8 text-left">
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
-            Tenés una nueva disputa
-          </h1>
-          <p className="text-sm text-gray-600 mt-1">
-            Revisá el reclamo de tu cliente y compartí tu versión de lo ocurrido.
-          </p>
-        </div>
+      <PageContainer className="space-y-6">
+        <h1 className="sr-only">Tenés una nueva disputa</h1>
 
         {/* Main Content Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
           {/* Left Column: Disputa Notification Card & Actions */}
           <div className="lg:col-span-2 space-y-6">
-            <div className="bg-white border border-gray-200/90 rounded-2xl p-6 sm:p-7 shadow-sm text-left">
+            <div className="bg-white border border-brand-line rounded-card p-6 sm:p-7 shadow-sm text-left">
               <div className="flex items-center gap-2 mb-3">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wider uppercase bg-blue-100 text-blue-700">
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wider uppercase bg-brand-blue-tint text-brand-blue">
+                  <span className="w-1.5 h-1.5 rounded-full bg-brand-blue"></span>
                   Nueva Notificación
                 </span>
               </div>
 
-              <h2 className="text-xl font-bold text-gray-900 mb-1">
+              <h2 className="text-xl font-bold text-brand-ink mb-1">
                 {dispute.clientName} inició un reclamo
               </h2>
-              <div className="text-xs text-gray-500 mb-5">
+              <div className="text-xs text-brand-muted mb-5">
                 {formatDate(dispute.createdAt)} h
               </div>
 
               {/* Client's Quote */}
-              <div className="bg-gray-50 border-l-4 border-blue-600 p-4 rounded-r-xl mb-4">
-                <p className="text-base text-gray-800 font-medium italic">
+              <div className="bg-brand-ice border-l-4 border-brand-blue p-4 rounded-r-xl mb-4">
+                <p className="text-base text-brand-ink font-medium italic">
                   “{dispute.clientDescription}”
                 </p>
               </div>
 
-              <p className="text-xs text-gray-600 mb-5">
+              <p className="text-xs text-brand-muted mb-5">
                 El servicio pasó a <strong>En disputa</strong>. Podés responder con un descargo, fotos y registros de chat.
               </p>
 
               {/* Client Evidences Box */}
-              <div className="bg-gray-50/80 border border-gray-200/70 rounded-xl p-4 mb-6">
+              <div className="bg-brand-ice border border-brand-line rounded-card p-4 mb-6">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5 text-xs text-gray-700 font-semibold">
-                    <ImageIcon className="w-4 h-4 text-gray-500" />
+                  <div className="flex items-center gap-2.5 text-xs text-brand-ink font-semibold">
+                    <ImageIcon className="w-4 h-4 text-brand-muted" />
                     <span>Evidencias de la clienta</span>
                   </div>
                   {clientPhotosCount > 0 && (
                     <button
                       onClick={() => setShowClientPhotos(!showClientPhotos)}
-                      className="text-xs text-blue-600 hover:text-blue-800 font-semibold underline"
+                      className="text-xs text-brand-blue hover:text-brand-blue-dark font-semibold underline"
                     >
                       {showClientPhotos ? 'Ocultar fotos' : 'Ver fotos'}
                     </button>
                   )}
                 </div>
-                <div className="text-xs text-gray-500 mt-1">
+                <div className="text-xs text-brand-muted mt-1">
                   {clientPhotosCount} {clientPhotosCount === 1 ? 'foto adjunta' : 'fotos adjuntas'} al reclamo
                 </div>
 
                 {showClientPhotos && clientPhotosCount > 0 && (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4 pt-3 border-t border-gray-200">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4 pt-3 border-t border-brand-line">
                     {dispute.clientPhotos.map((photo) => (
-                      <div key={photo.id} className="group relative rounded-lg overflow-hidden border border-gray-200 bg-white">
+                      <div key={photo.id} className="group relative rounded-lg overflow-hidden border border-brand-line bg-white">
                         <img
                           src={photo.fileUrl}
                           alt={photo.fileName}
                           className="w-full h-24 object-cover"
                         />
-                        <div className="p-1.5 text-[10px] text-gray-600 truncate bg-white">
+                        <div className="p-1.5 text-[10px] text-brand-muted truncate bg-white">
                           {photo.fileName}
                         </div>
                       </div>
@@ -175,18 +154,18 @@ export const ProfessionalDisputeNotificationPage: React.FC = () => {
               {/* Primary Action Button */}
               <Link
                 to={professionalDisputeRespondPath(dispute.id)}
-                className="w-full inline-flex items-center justify-center py-3.5 px-6 rounded-xl font-semibold text-sm text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition active:scale-[0.99]"
+                className="w-full inline-flex items-center justify-center py-3.5 px-6 rounded-card font-semibold text-sm text-white bg-brand-blue hover:bg-brand-blue-dark shadow-sm transition active:scale-[0.99]"
               >
                 Responder disputa
               </Link>
             </div>
 
             {/* Bottom 72h Warning Card */}
-            <div className="bg-blue-50/60 border border-blue-100 rounded-2xl p-5 text-left">
-              <h4 className="text-sm font-bold text-gray-900 mb-1">
+            <div className="bg-brand-blue-tint border border-brand-blue/20 rounded-card p-5 text-left">
+              <h4 className="text-sm font-bold text-brand-ink mb-1">
                 Respondé dentro de las 72 h
               </h4>
-              <p className="text-xs text-gray-600 leading-relaxed">
+              <p className="text-xs text-brand-muted leading-relaxed">
                 Si no enviás una respuesta antes del vencimiento, se inhabilita el envío y la disputa pasa a revisión automática / administrador.
               </p>
             </div>
@@ -211,7 +190,7 @@ export const ProfessionalDisputeNotificationPage: React.FC = () => {
             <DisputeImpartialReviewCard />
           </div>
         </div>
-      </div>
+      </PageContainer>
     </DashboardLayout>
   );
 };

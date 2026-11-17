@@ -491,6 +491,8 @@ export interface ProfessionalQuotationSummaryServiceRequest {
   readonly tradeName?: string | null;
   /** Instante de finalización confirmado por el cliente. */
   readonly confirmedAt?: string | null;
+  /** Reclamo vigente cuando la solicitud está en disputa (US 15). */
+  readonly disputeId?: number | null;
 }
 
 export interface ProfessionalQuotationSummaryClient {

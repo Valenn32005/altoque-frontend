@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { X, AlertCircle, ImageIcon } from 'lucide-react';
 import type { LocalDisputeEvidenceFile } from '../../types/dispute';
 
@@ -22,6 +22,7 @@ export const DisputeEvidencePhotoUploader: React.FC<DisputeEvidencePhotoUploader
   disabled = false,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const formatFileSize = (bytes: number): string => {
     const mb = bytes / (1024 * 1024);
@@ -36,27 +37,41 @@ export const DisputeEvidencePhotoUploader: React.FC<DisputeEvidencePhotoUploader
 
     const availableSlots = maxFiles - files.filter((f) => f.isValid).length;
     const filesToProcess = selectedFileList.slice(0, Math.max(availableSlots, 0));
+    const discarded = selectedFileList.length - filesToProcess.length;
+    setNotice(
+      discarded > 0
+        ? `Se agregaron solo ${filesToProcess.length} de ${selectedFileList.length} fotos: el máximo es ${maxFiles}.`
+        : null,
+    );
 
     filesToProcess.forEach((file, index) => {
       const isFormatValid = ALLOWED_TYPES.includes(file.type);
-      const isSizeValid = file.size <= maxSizeMB * 1024 * 1024;
+      const isEmpty = file.size === 0;
+      const isSizeValid = !isEmpty && file.size <= maxSizeMB * 1024 * 1024;
+      const isDuplicate = [...files, ...newFiles].some(
+        (f) => f.isValid && f.name === file.name && f.size === file.size,
+      );
 
       let error: string | undefined;
       if (!isFormatValid) {
         error = 'Formato no permitido. Usá .jpg, .png o .jpeg';
+      } else if (isEmpty) {
+        error = 'El archivo está vacío';
+      } else if (isDuplicate) {
+        error = 'Esta foto ya está adjunta';
       } else if (!isSizeValid) {
         error = `El archivo supera los ${maxSizeMB} MB`;
       }
 
       const currentValidCount = files.filter((f) => f.isValid).length + newFiles.filter((f) => f.isValid).length;
-      const label = currentValidCount === 0 && isFormatValid && isSizeValid ? 'Foto previa' : 'Foto posterior';
+      const label = currentValidCount === 0 && isFormatValid && isSizeValid && !isDuplicate ? 'Foto previa' : 'Foto posterior';
 
       newFiles.push({
         file,
         id: `${file.name}-${Date.now()}-${index}`,
         name: file.name,
         size: file.size,
-        isValid: isFormatValid && isSizeValid,
+        isValid: isFormatValid && isSizeValid && !isDuplicate,
         error,
         label,
       });
@@ -93,18 +108,18 @@ export const DisputeEvidencePhotoUploader: React.FC<DisputeEvidencePhotoUploader
 
       {/* Empty State */}
       {files.length === 0 && (
-        <div className="rounded-xl border border-gray-200 bg-white p-6 text-center space-y-3">
-          <div className="text-sm font-semibold text-gray-700">
+        <div className="rounded-card border border-brand-line bg-white p-6 text-center space-y-3">
+          <div className="text-sm font-semibold text-brand-ink">
             Todavía no adjuntaste evidencias
           </div>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-brand-muted">
             Mostrá el trabajo antes y después de la intervención.
           </p>
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={disabled}
-            className="w-full py-2.5 px-4 border border-blue-600 text-blue-600 rounded-xl text-xs font-semibold hover:bg-blue-50 transition active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full py-2.5 px-4 border border-brand-blue text-brand-blue rounded-card text-xs font-semibold hover:bg-brand-blue-tint transition active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Seleccionar fotos
           </button>
@@ -117,29 +132,29 @@ export const DisputeEvidencePhotoUploader: React.FC<DisputeEvidencePhotoUploader
           {files.map((file) => (
             <div
               key={file.id}
-              className={`flex items-center justify-between p-3 rounded-xl border text-xs transition ${
+              className={`flex items-center justify-between p-3 rounded-card border text-xs transition ${
                 file.isValid
-                  ? 'bg-gray-50/80 border-gray-200'
-                  : 'bg-red-50 border-red-200 text-red-700'
+                  ? 'bg-brand-ice border-brand-line'
+                  : 'bg-brand-red-tint border-brand-red/30 text-brand-red'
               }`}
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 {file.isValid ? (
-                  <ImageIcon className="w-4 h-4 text-gray-400 shrink-0" />
+                  <ImageIcon className="w-4 h-4 text-brand-muted shrink-0" />
                 ) : (
                   <AlertCircle className="w-4 h-4 text-red-500 shrink-0" />
                 )}
                 <div className="min-w-0">
-                  <div className="font-semibold text-gray-800 truncate">
+                  <div className="font-semibold text-brand-ink truncate">
                     {file.name}
                   </div>
-                  <div className="text-[11px] text-gray-500">
+                  <div className="text-[11px] text-brand-muted">
                     {file.isValid ? (
                       <span>
                         {formatFileSize(file.size)} • {file.label || 'Adjunta'}
                       </span>
                     ) : (
-                      <span className="text-red-600 font-medium">
+                      <span className="text-brand-red font-medium">
                         {formatFileSize(file.size)} • {file.error}
                       </span>
                     )}
@@ -151,7 +166,7 @@ export const DisputeEvidencePhotoUploader: React.FC<DisputeEvidencePhotoUploader
                 <button
                   type="button"
                   onClick={() => handleRemoveFile(file.id)}
-                  className="p-1 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-200/50 transition ml-2 shrink-0"
+                  className="p-1 rounded-lg text-brand-muted hover:text-brand-muted hover:bg-brand-ice/50 transition ml-2 shrink-0"
                   title="Eliminar archivo"
                 >
                   <X className="w-4 h-4" />
@@ -162,7 +177,7 @@ export const DisputeEvidencePhotoUploader: React.FC<DisputeEvidencePhotoUploader
 
           {/* Counter and Add button */}
           <div className="pt-2">
-            <div className="text-xs text-blue-600 font-medium mb-3">
+            <div className="text-xs text-brand-blue font-medium mb-3">
               {validFiles.length} de {maxFiles} fotos adjuntas
               {!isLimitReached && (
                 <span> • Podés agregar {remainingSlots} más.</span>
@@ -174,7 +189,7 @@ export const DisputeEvidencePhotoUploader: React.FC<DisputeEvidencePhotoUploader
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={disabled}
-                className="w-full py-2.5 px-4 border border-blue-600 text-blue-600 rounded-xl text-xs font-semibold hover:bg-blue-50 transition active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full py-2.5 px-4 border border-brand-blue text-brand-blue rounded-card text-xs font-semibold hover:bg-brand-blue-tint transition active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Seleccionar fotos
               </button>
@@ -183,7 +198,13 @@ export const DisputeEvidencePhotoUploader: React.FC<DisputeEvidencePhotoUploader
         </div>
       )}
 
-      <div className="text-[11px] text-gray-400">
+      {notice && (
+        <div role="status" className="text-xs font-medium text-brand-warning-ink">
+          {notice}
+        </div>
+      )}
+
+      <div className="text-[11px] text-brand-muted">
         Máximo {maxFiles} archivos. Al alcanzar el límite no se pueden agregar más.
       </div>
     </div>

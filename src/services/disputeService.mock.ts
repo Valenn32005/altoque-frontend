@@ -143,7 +143,7 @@ export const disputeServiceMock: DisputeService = {
         label: idx === 0 ? 'Foto previa' : 'Foto posterior',
         createdAt: new Date().toISOString(),
       })),
-      chatLog: payload.chatLog || null,
+      chatLog: payload.chatLog || (payload.chatFile ? `[Archivo adjunto: ${payload.chatFile.name}]` : null),
       submittedAt: new Date().toISOString(),
       submittedOnTime: true,
     };

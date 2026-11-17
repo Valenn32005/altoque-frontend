@@ -43,6 +43,27 @@ describe('AssistantChatWidget', () => {
     expect(screen.getByText('¿Cuál es la más económica?')).toBeInTheDocument();
   });
 
+  it('permite redimensionar el panel arrastrando el tirador', () => {
+    render(
+      <AssistantChatWidget requestId={1} isOpen={true} onClose={mockOnClose} />
+    );
+    const handle = screen.getByTestId('assistant-resize-handle');
+    const dialog = screen.getByRole('dialog');
+    handle.setPointerCapture = vi.fn();
+    handle.hasPointerCapture = vi.fn().mockReturnValue(false);
+    expect((dialog.getAttribute('style') ?? '')).toContain('390px');
+
+    fireEvent.pointerDown(handle, { pointerId: 1, clientX: 500, clientY: 400 });
+    fireEvent.pointerMove(handle, { pointerId: 1, clientX: 450, clientY: 350 });
+    fireEvent.pointerUp(handle, { pointerId: 1 });
+
+    expect((dialog.getAttribute('style') ?? '')).toContain('440px');
+    expect((dialog.getAttribute('style') ?? '')).toContain('630px');
+
+    fireEvent.doubleClick(handle);
+    expect((dialog.getAttribute('style') ?? '')).toContain('390px');
+  });
+
   it('calls resetChat and onClose when close button is clicked', () => {
     render(
       <AssistantChatWidget requestId={1} isOpen={true} onClose={mockOnClose} />

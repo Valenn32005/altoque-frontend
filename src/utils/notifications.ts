@@ -25,6 +25,16 @@ export function notificationDestination(
       ? PROFESSIONAL_SETTLEMENTS_PATH
       : PROFESSIONAL_BANK_ACCOUNT_PATH;
   }
+  // US 15: el reclamo no se abre con un clic sobre la notificación; se accede con el botón
+  // de acción (ver `notificationAction`).
+  if (notification.type === 'DISPUTE_OPENED') return null;
+  // Resolución del reclamo: el cliente vuelve a su solicitud; el profesional no tiene
+  // una pantalla para el trabajo en disputa, así que la notificación solo informa.
+  if (notification.type === 'DISPUTE_RESOLVED') {
+    return role === 'PROFESSIONAL' || notification.serviceRequestId === null
+      ? null
+      : `/solicitudes/${notification.serviceRequestId}`;
+  }
   if (notification.conversationId !== null) return chatConversationPath(notification.conversationId);
   if (notification.serviceRequestId !== null) {
     return role === 'PROFESSIONAL'
@@ -32,4 +42,25 @@ export function notificationDestination(
       : `/solicitudes/${notification.serviceRequestId}/presupuestos`;
   }
   return null;
+}
+
+export interface NotificationAction {
+  readonly label: string;
+  readonly to: string;
+}
+
+/**
+ * Botón de acción propio de una notificación (distinto del clic sobre la tarjeta).
+ * US 15: el reclamo abierto ofrece "Presentar pruebas", que lleva al formulario de descargo.
+ */
+export function notificationAction(
+  notification: AppNotification,
+  role?: string,
+): NotificationAction | null {
+  if (notification.type !== 'DISPUTE_OPENED' || !notification.deepLink) return null;
+  if (role !== undefined && role !== 'PROFESSIONAL') return null;
+  return {
+    label: 'Presentar pruebas',
+    to: `${notification.deepLink.replace(/\/+$/, '')}/responder`,
+  };
 }

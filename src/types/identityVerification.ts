@@ -30,6 +30,8 @@ export interface IdentityVerificationStatus {
   readonly gestureExpiresAt: string | null;
   readonly canSubmit: boolean;
   readonly blockingReason: IdentityVerificationBlockingReason;
+  /** Cuándo se reinician los intentos usados (cada 24 h); null si no hay intentos vigentes. */
+  readonly attemptsResetAt?: string | null;
 }
 
 export type IdentityVerificationAttemptOutcome =

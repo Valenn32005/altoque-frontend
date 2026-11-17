@@ -34,6 +34,8 @@ import {
   NEW_URGENT_SOLICITUD_PATH,
   PROFESSIONAL_BANK_ACCOUNT_PATH,
   PROFESSIONAL_ACTIVE_JOBS_PATH,
+  ADMIN_DISPUTES_PATH,
+  ADMIN_IDENTITY_PATH,
   PROFESSIONAL_QUOTATIONS_PATH,
   PROFESSIONAL_SETTLEMENTS_PATH,
   PROFESSIONAL_WORK_HISTORY_PATH,
@@ -90,6 +92,26 @@ const AdminReportsPage = lazy(() =>
   import('./pages/admin/AdminReportsPage').then((module) => ({
     default: module.AdminReportsPage,
   }))
+);
+const AdminIdentityVerificationsPage = lazy(() =>
+  import('./pages/admin/AdminIdentityVerificationsPage').then((module) => ({
+    default: module.AdminIdentityVerificationsPage,
+  })),
+);
+const AdminIdentityVerificationDetailPage = lazy(() =>
+  import('./pages/admin/AdminIdentityVerificationDetailPage').then((module) => ({
+    default: module.AdminIdentityVerificationDetailPage,
+  })),
+);
+const AdminDisputesPage = lazy(() =>
+  import('./pages/admin/AdminDisputesPage').then((module) => ({
+    default: module.AdminDisputesPage,
+  })),
+);
+const AdminDisputeDetailPage = lazy(() =>
+  import('./pages/admin/AdminDisputeDetailPage').then((module) => ({
+    default: module.AdminDisputeDetailPage,
+  })),
 );
 const AdminBugReportsPage = lazy(() =>
   import('./pages/admin/AdminBugReportsPage').then((module) => ({
@@ -555,6 +577,38 @@ export function AppRoutes() {
           }
         />
         <Route
+          path={ADMIN_IDENTITY_PATH}
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN']}>
+              <AdminIdentityVerificationsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={`${ADMIN_IDENTITY_PATH}/:id`}
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN']}>
+              <AdminIdentityVerificationDetailPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ADMIN_DISPUTES_PATH}
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN']}>
+              <AdminDisputesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={`${ADMIN_DISPUTES_PATH}/:id`}
+          element={
+            <ProtectedRoute allowedRoles={['ADMIN']}>
+              <AdminDisputeDetailPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path={ADMIN_BUGS_PATH}
           element={
             <ProtectedRoute allowedRoles={['ADMIN']}>
@@ -619,7 +673,9 @@ function AppLayout() {
     // US 22 (enmienda 2026-11-15): historial de trabajos terminados del cliente.
     location.pathname.startsWith(CLIENT_WORK_HISTORY_PATH) ||
     // US 34: verificación de identidad del profesional.
-    location.pathname === IDENTITY_VERIFICATION_PATH;
+    location.pathname === IDENTITY_VERIFICATION_PATH ||
+    // US 15: respuesta del profesional a un reclamo (con su propio DashboardLayout).
+    location.pathname.startsWith('/profesional/disputas/');
   const isPortfolio = location.pathname === '/mi-portfolio';
   const isAuthenticatedProfileScreen =
     Boolean(user) &&

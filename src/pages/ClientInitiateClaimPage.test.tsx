@@ -26,6 +26,13 @@ vi.mock('../services/quotationService', () => ({
   },
 }));
 
+vi.mock('../hooks/useAuth', () => ({
+  useAuth: () => ({
+    user: { id: 501, fullName: 'Lucía Fernández', email: 'lucia@ejemplo.com', role: 'CLIENT', profilePhotoUrl: null },
+    isAuthenticated: true,
+  }),
+}));
+
 describe('ClientInitiateClaimPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -38,7 +45,7 @@ describe('ClientInitiateClaimPage', () => {
       status: 'COMPLETED',
       address: 'Av. Cabildo 2450, Belgrano',
       createdAt: '2026-11-12T10:30:00Z',
-    } as any);
+    } as never);
 
     vi.mocked(quotationService.listForRequest).mockResolvedValue([
       {
@@ -46,7 +53,7 @@ describe('ClientInitiateClaimPage', () => {
         professionalName: 'Nicolás Herrera',
         amount: 45000,
         status: 'ACCEPTED',
-      } as any,
+      } as never,
     ]);
   });
 
@@ -60,8 +67,8 @@ describe('ClientInitiateClaimPage', () => {
     );
 
     expect(await screen.findByText('Iniciar un reclamo')).toBeInTheDocument();
-    expect(screen.getByText('1. Motivo del reclamo *')).toBeInTheDocument();
-    expect(screen.getByText('2. Fotos del problema *')).toBeInTheDocument();
+    expect(screen.getByText(/1\. Motivo del reclamo/)).toBeInTheDocument();
+    expect(screen.getByText(/2\. Fotos del problema/)).toBeInTheDocument();
     expect(screen.getByText('Tu pago está protegido')).toBeInTheDocument();
   });
 
@@ -91,7 +98,7 @@ describe('ClientInitiateClaimPage', () => {
       id: 87,
       serviceRequestId: 2048,
       status: 'OPEN',
-    } as any);
+    } as never);
 
     render(
       <MemoryRouter initialEntries={['/solicitudes/2048/reclamo']}>

@@ -17,6 +17,10 @@ export interface AdminDashboardSummary {
   transactedVolume: number;
   /** Bugs reportados en estado PENDIENTE; ausente en backends anteriores. */
   pendingBugReports?: number;
+  /** Reclamos que esperan decisión del admin; ausente en backends anteriores. */
+  pendingDisputes?: number;
+  /** Verificaciones de identidad que esperan revisión; ausente en backends anteriores. */
+  pendingIdentityVerifications?: number;
 }
 
 /** Estados de resolución de un bug reportado. */
@@ -154,4 +158,124 @@ export interface RevokeSanctionResponse {
   sanctionType: SanctionType;
   revokedAt: string;
   revokedBy: number;
+}
+
+/** Estados de un reclamo entre cliente y profesional. */
+export type AdminDisputeStatus = 'OPEN' | 'RESPONDED' | 'IN_MEDIATION' | 'RESOLVED' | 'CANCELLED';
+
+/** Decisión del administrador: a quién se le entrega el pago retenido. */
+export type AdminDisputeResolution = 'PAY_PROFESSIONAL' | 'REFUND_CLIENT';
+
+export interface AdminDisputeSummary {
+  id: number;
+  serviceRequestId: number;
+  serviceTitle: string;
+  clientName: string;
+  professionalName: string | null;
+  reason: string;
+  status: AdminDisputeStatus;
+  professionalResponded: boolean;
+  retainedAmount: number | null;
+  resolution: AdminDisputeResolution | null;
+  createdAt: string;
+  resolvedAt: string | null;
+}
+
+export interface AdminDisputeEvidence {
+  id: number;
+  fileUrl: string;
+  fileName: string;
+  contentType: string;
+  fileSizeBytes: number;
+  tag: string | null;
+  uploaderRole: 'CLIENT' | 'PROFESSIONAL';
+  createdAt: string;
+}
+
+export interface AdminDisputeDetail {
+  id: number;
+  serviceRequestId: number;
+  serviceTitle: string;
+  clientUserId: number;
+  clientName: string;
+  professionalId: number;
+  professionalName: string | null;
+  reason: string;
+  clientDescription: string;
+  status: AdminDisputeStatus;
+  createdAt: string;
+  responseDeadline: string;
+  clientEvidences: AdminDisputeEvidence[];
+  professionalResponse: {
+    id: number;
+    statement: string;
+    chatLog: string | null;
+    chatLogSource: string | null;
+    createdAt: string;
+    evidences: AdminDisputeEvidence[];
+  } | null;
+  paymentId: number | null;
+  paymentStatus: string | null;
+  retainedAmount: number | null;
+  resolution: AdminDisputeResolution | null;
+  resolutionNote: string | null;
+  resolvedAt: string | null;
+  canResolve: boolean;
+}
+
+export interface AdminDisputesPageResponse {
+  content: AdminDisputeSummary[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+}
+
+export type AdminIdentityStatus = 'NO_VERIFICADA' | 'PENDIENTE_DE_REVISION' | 'VERIFICADA';
+
+export interface AdminIdentitySummary {
+  id: number;
+  professionalId: string;
+  fullName: string;
+  dniMasked: string | null;
+  status: AdminIdentityStatus;
+  attemptsUsed: number;
+  createdAt: string;
+  resolvedAt: string | null;
+}
+
+export interface AdminIdentityImageInfo {
+  kind: 'DNI_FRONT' | 'DNI_BACK' | 'SELFIE';
+  mimeType: string;
+  sizeBytes: number;
+  sharp: boolean;
+}
+
+export interface AdminIdentityAttempt {
+  id: number;
+  gestureExpected: string | null;
+  gestureDetected: string | null;
+  dniMatch: boolean | null;
+  faceSimilarity: number | null;
+  faceMatch: boolean | null;
+  gestureMatch: boolean | null;
+  sharpnessValid: boolean | null;
+  outcome: string;
+  failureReason: string | null;
+  createdAt: string;
+  images: AdminIdentityImageInfo[];
+}
+
+export interface AdminIdentityDetail extends AdminIdentitySummary {
+  resolutionOrigin: string | null;
+  resolutionNotes: string | null;
+  attempts: AdminIdentityAttempt[];
+}
+
+export interface AdminIdentityPageResponse {
+  content: AdminIdentitySummary[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
 }

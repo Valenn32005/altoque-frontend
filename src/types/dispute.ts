@@ -44,7 +44,14 @@ export interface LocalDisputeEvidenceFile {
   label?: 'Foto previa' | 'Foto posterior' | string;
 }
 
-export type DisputeStatus = 'OPEN' | 'UNDER_MEDIATION' | 'ADMIN_REVIEW' | 'RESOLVED' | 'CANCELLED';
+export type DisputeStatus =
+  | 'OPEN'
+  | 'RESPONDED'
+  | 'IN_MEDIATION'
+  | 'UNDER_MEDIATION'
+  | 'ADMIN_REVIEW'
+  | 'RESOLVED'
+  | 'CANCELLED';
 
 export interface JobDisputeDetail {
   id: number;
@@ -99,4 +106,6 @@ export interface SubmitDisputeEvidencePayload {
   descargo: string;
   photos: File[];
   chatLog?: string;
+  /** Archivo .txt con el chat exportado; se adjunta entero, sin límite de caracteres. */
+  chatFile?: File;
 }

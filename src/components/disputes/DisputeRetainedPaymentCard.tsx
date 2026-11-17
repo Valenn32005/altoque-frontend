@@ -24,34 +24,34 @@ export const DisputeRetainedPaymentCard: React.FC<DisputeRetainedPaymentCardProp
   const formattedDisputeId = `#REC-${disputeId.toString().padStart(4, '0')}`;
 
   return (
-    <div className="bg-white border border-gray-200/80 rounded-2xl p-5 shadow-sm text-left">
-      <div className="flex items-center gap-1.5 text-xs font-semibold text-blue-700 mb-1">
+    <div className="bg-white border border-brand-line rounded-card p-5 shadow-sm text-left">
+      <div className="flex items-center gap-1.5 text-xs font-semibold text-brand-blue mb-1">
         <span>En disputa</span>
         <span>•</span>
         <span>{formattedDisputeId}</span>
       </div>
 
-      <h3 className="text-base font-bold text-gray-900 leading-snug mb-3">
+      <h3 className="text-base font-bold text-brand-ink leading-snug mb-3">
         {serviceTitle}
       </h3>
 
-      <div className="text-xs text-gray-600 space-y-1 mb-4">
+      <div className="text-xs text-brand-muted space-y-1 mb-4">
         <div>
-          <span className="text-gray-500">Cliente:</span>{' '}
-          <span className="font-medium text-gray-800">{clientName}</span>
+          <span className="text-brand-muted">Cliente:</span>{' '}
+          <span className="font-medium text-brand-ink">{clientName}</span>
         </div>
         <div>
-          <span className="text-gray-500">Motivo:</span>{' '}
-          <span className="font-medium text-gray-800">{reasonLabel}</span>
+          <span className="text-brand-muted">Motivo:</span>{' '}
+          <span className="font-medium text-brand-ink">{reasonLabel}</span>
         </div>
       </div>
 
-      <div className="pt-3 border-t border-gray-100">
-        <div className="text-xs font-semibold text-gray-900">
-          Pago: <span className="text-amber-700">Pendiente de Liberación</span>
+      <div className="pt-3 border-t border-brand-line">
+        <div className="text-xs font-semibold text-brand-ink">
+          Pago: <span className="text-brand-warning-ink">Pendiente de Liberación</span>
         </div>
-        <div className="text-xs text-gray-500 mt-0.5">
-          <strong className="text-gray-800">{formattedAmount}</strong> retenidos hasta resolver
+        <div className="text-xs text-brand-muted mt-0.5">
+          <strong className="text-brand-ink">{formattedAmount}</strong> retenidos hasta resolver
         </div>
       </div>
     </div>

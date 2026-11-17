@@ -61,6 +61,8 @@ export interface FloatingSidebarProps {
   email?: string | null;
   avatarUrl?: string | null;
   unreadCount: number;
+  /** Conversaciones con mensajes sin leer (badge del botón Chats). */
+  chatUnreadCount?: number;
   canSwitchRole: boolean;
   isSwitchingRole: boolean;
   /** Rol activo, para rotular el cambio de rol. */
@@ -97,6 +99,7 @@ export function FloatingSidebar({
   email,
   avatarUrl,
   unreadCount,
+  chatUnreadCount = 0,
   canSwitchRole,
   isSwitchingRole,
   currentRole,
@@ -168,6 +171,7 @@ export function FloatingSidebar({
       label: 'Chats',
       icon: MessageCircle,
       isActive: path.startsWith(CHAT_PATH),
+      badge: chatUnreadCount,
     },
   ];
   const notifications: NavItem = {
@@ -369,7 +373,7 @@ export function FloatingSidebar({
                   <Icon size={20} aria-hidden="true" />
                   {badge !== undefined && badge > 0 && (
                     <span
-                      data-testid="sidebar-notification-unread-badge"
+                      data-testid={key === 'chat' ? 'sidebar-chat-unread-badge' : 'sidebar-notification-unread-badge'}
                       className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-red px-1 text-xs font-bold leading-none text-white shadow-sm"
                     >
                       {badge > 9 ? '9+' : badge}

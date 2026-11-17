@@ -9,12 +9,13 @@ import { DisputeEvidencePhotoUploader } from '../../components/disputes/DisputeE
 import { DisputeChatLogSection } from '../../components/disputes/DisputeChatLogSection';
 import { DisputeExpiredNoticeCard } from '../../components/disputes/DisputeExpiredNoticeCard';
 import { DashboardLayout } from '../../components/layout/DashboardLayout';
+import { PageContainer } from '../../components/ui/PageContainer';
 import {
   PROFESSIONAL_ACTIVE_JOBS_PATH,
   professionalDisputeConfirmationPath,
 } from '../../constants/routes';
 import type { LocalDisputeEvidenceFile } from '../../types/dispute';
-import { ArrowLeft, Clock, AlertTriangle, AlertCircle } from 'lucide-react';
+import { Clock, AlertTriangle, AlertCircle } from 'lucide-react';
 
 const MAX_DESCARGO_CHARS = 500;
 const MAX_CHAT_CHARS = 1000;
@@ -31,6 +32,7 @@ export const ProfessionalSubmitEvidencePage: React.FC = () => {
   const [descargo, setDescargo] = useState<string>('');
   const [evidenceFiles, setEvidenceFiles] = useState<LocalDisputeEvidenceFile[]>([]);
   const [chatLog, setChatLog] = useState<string>('');
+  const [chatFile, setChatFile] = useState<File | null>(null);
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState<boolean>(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -47,7 +49,8 @@ export const ProfessionalSubmitEvidencePage: React.FC = () => {
     );
   }
 
-  if (error || !dispute) {
+  // Solo un fallo de carga reemplaza la pantalla; un fallo de envío se muestra en el formulario.
+  if (!dispute) {
     return (
       <DashboardLayout variant="professional" backFallbackPath={PROFESSIONAL_ACTIVE_JOBS_PATH}>
         <div className="flex min-h-[40vh] items-center justify-center p-6">
@@ -57,7 +60,7 @@ export const ProfessionalSubmitEvidencePage: React.FC = () => {
             <p className="mb-6 text-sm text-brand-muted">{error || 'La disputa solicitada no existe o no tenés permisos para verla.'}</p>
             <button
               onClick={() => navigate(PROFESSIONAL_ACTIVE_JOBS_PATH)}
-              className="w-full rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-blue-dark"
+              className="w-full rounded-card bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-blue-dark"
             >
               Volver a mis trabajos
             </button>
@@ -78,11 +81,13 @@ export const ProfessionalSubmitEvidencePage: React.FC = () => {
   // Validaciones
   const validFiles = evidenceFiles.filter((f) => f.isValid);
   const invalidFiles = evidenceFiles.filter((f) => !f.isValid);
-  const isDescargoOverLimit = descargo.length > MAX_DESCARGO_CHARS;
-  const isChatOverLimit = chatLog.length > MAX_CHAT_CHARS;
+  const isDescargoEmpty = descargo.trim().length === 0;
+  const isDescargoOverLimit = descargo.trim().length > MAX_DESCARGO_CHARS;
+  const isChatOverLimit = chatFile === null && chatLog.trim().length > MAX_CHAT_CHARS;
   const hasZeroValidFiles = validFiles.length === 0;
 
   const hasValidationErrors =
+    isDescargoEmpty ||
     isDescargoOverLimit ||
     isChatOverLimit ||
     hasZeroValidFiles ||
@@ -90,7 +95,7 @@ export const ProfessionalSubmitEvidencePage: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isExpired) return;
+    if (isExpired || isSubmitting) return;
 
     setHasAttemptedSubmit(true);
     setSubmitError(null);
@@ -103,7 +108,8 @@ export const ProfessionalSubmitEvidencePage: React.FC = () => {
       await submitEvidence({
         descargo,
         photos: validFiles.map((f) => f.file),
-        chatLog: chatLog.trim() || undefined,
+        chatLog: chatFile ? undefined : chatLog.trim() || undefined,
+        chatFile: chatFile ?? undefined,
       });
 
       navigate(professionalDisputeConfirmationPath(dispute.id));
@@ -118,53 +124,20 @@ export const ProfessionalSubmitEvidencePage: React.FC = () => {
 
   return (
     <DashboardLayout variant="professional" backFallbackPath={PROFESSIONAL_ACTIVE_JOBS_PATH}>
-      <div className="mx-auto max-w-5xl">
-        {/* Breadcrumbs */}
-        <div className="flex items-center gap-2 mb-6 text-xs text-gray-500">
-          <button
-            onClick={() => navigate(-1)}
-            className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-100 transition text-gray-600 mr-2"
-            title="Volver"
-          >
-            <ArrowLeft className="w-4 h-4" />
-          </button>
-          <span className="font-semibold text-gray-700 uppercase tracking-wider">Profesional</span>
-          <span>/</span>
-          <span className="text-gray-500">Centro de Disputas</span>
-        </div>
-
-        {/* Title */}
-        <div className="mb-6 text-left">
-          {isExpired ? (
-            <>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
-                El plazo de respuesta terminó
-              </h1>
-              <p className="text-sm text-gray-600 mt-1">
-                La disputa continúa en revisión automática / administrador.
-              </p>
-            </>
-          ) : (
-            <>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
-                Presentar evidencias
-              </h1>
-              <p className="text-xs text-gray-500 mt-1">
-                Reclamo {formattedDisputeId} • Servicio {formattedRequestId} • {dispute.serviceTitle}
-              </p>
-            </>
-          )}
-        </div>
+      <PageContainer className="space-y-6">
+        <h1 className="sr-only">
+          {isExpired ? 'El plazo de respuesta terminó' : `Presentar evidencias · Reclamo ${formattedDisputeId} · Servicio ${formattedRequestId}`}
+        </h1>
 
         {/* Error Alert Banner: Client-Side Validation Error */}
         {!isExpired && hasAttemptedSubmit && hasValidationErrors && (
-          <div className="mb-6 bg-red-50 border border-red-200 rounded-2xl p-5 text-left flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+          <div className="mb-6 bg-brand-red-tint border border-brand-red/30 rounded-card p-5 text-left flex items-start gap-3">
+            <AlertCircle className="w-5 h-5 text-brand-red shrink-0 mt-0.5" />
             <div>
-              <h4 className="text-sm font-bold text-red-800">
+              <h4 className="text-sm font-bold text-brand-red">
                 Revisá tus evidencias
               </h4>
-              <p className="text-xs text-red-700 mt-0.5">
+              <p className="text-xs text-brand-red mt-0.5">
                 Hay campos que superan el límite o una foto no válida. Tu respuesta todavía no se envió.
               </p>
             </div>
@@ -173,7 +146,7 @@ export const ProfessionalSubmitEvidencePage: React.FC = () => {
 
         {/* Server Submit Error */}
         {submitError && (
-          <div className="mb-6 bg-red-50 border border-red-200 rounded-2xl p-4 text-left text-xs text-red-700">
+          <div className="mb-6 bg-brand-red-tint border border-brand-red/30 rounded-card p-4 text-left text-xs text-brand-red">
             {submitError}
           </div>
         )}
@@ -188,11 +161,11 @@ export const ProfessionalSubmitEvidencePage: React.FC = () => {
             ) : (
               <form onSubmit={handleSubmit} className="space-y-6">
                 {/* 1. Tu descargo */}
-                <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm text-left">
-                  <h3 className="text-base font-bold text-gray-900 mb-1">
-                    1. Tu descargo
+                <div className="bg-white border border-brand-line rounded-card p-6 shadow-sm text-left">
+                  <h3 className="text-base font-bold text-brand-ink mb-1">
+                    1. Tu descargo *
                   </h3>
-                  <p className="text-xs text-gray-500 mb-3">
+                  <p className="text-xs text-brand-muted mb-3">
                     Describí lo realizado y respondé al motivo del reclamo.
                   </p>
                   <textarea
@@ -200,33 +173,39 @@ export const ProfessionalSubmitEvidencePage: React.FC = () => {
                     value={descargo}
                     onChange={(e) => setDescargo(e.target.value)}
                     placeholder="Escribí tu versión de lo ocurrido..."
-                    className={`w-full p-3.5 text-xs rounded-xl border bg-gray-50/50 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 transition ${
+                    className={`w-full p-3.5 text-xs rounded-card border bg-brand-ice text-brand-ink placeholder-brand-muted focus:outline-none focus:ring-2 transition ${
                       isDescargoOverLimit
-                        ? 'border-red-300 focus:ring-red-200 bg-red-50/20'
-                        : 'border-gray-200 focus:ring-blue-100 focus:border-blue-400'
+                        ? 'border-brand-red/30 focus:ring-red-200 bg-brand-red-tint'
+                        : 'border-brand-line focus:ring-blue-100 focus:border-blue-400'
                     }`}
                   />
                   <div
                     className={`text-[11px] font-medium text-right mt-1 ${
-                      isDescargoOverLimit ? 'text-red-600' : 'text-gray-400'
+                      isDescargoOverLimit ? 'text-brand-red' : 'text-brand-muted'
                     }`}
                   >
-                    {descargo.length} / {MAX_DESCARGO_CHARS} caracteres
+                    {descargo.trim().length} / {MAX_DESCARGO_CHARS} caracteres
                   </div>
 
+                  {hasAttemptedSubmit && isDescargoEmpty && (
+                    <div className="mt-2 text-xs text-brand-red font-semibold">
+                      El descargo es obligatorio. Contanos tu versión de lo ocurrido.
+                    </div>
+                  )}
+
                   {isDescargoOverLimit && (
-                    <div className="mt-2 p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 font-medium">
+                    <div className="mt-2 p-3 bg-brand-red-tint border border-brand-red/30 rounded-card text-xs text-brand-red font-medium">
                       El texto ingresado supera el límite permitido. Reducí el descargo a un máximo de {MAX_DESCARGO_CHARS} caracteres.
                     </div>
                   )}
                 </div>
 
                 {/* 2. Fotos previas y posteriores * */}
-                <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm text-left">
-                  <h3 className="text-base font-bold text-gray-900 mb-1">
+                <div className="bg-white border border-brand-line rounded-card p-6 shadow-sm text-left">
+                  <h3 className="text-base font-bold text-brand-ink mb-1">
                     2. Fotos previas y posteriores *
                   </h3>
-                  <p className="text-xs text-gray-500 mb-4">
+                  <p className="text-xs text-brand-muted mb-4">
                     De 1 a 10 fotos • Hasta 5 MB por archivo
                   </p>
 
@@ -238,20 +217,22 @@ export const ProfessionalSubmitEvidencePage: React.FC = () => {
                   />
 
                   {hasAttemptedSubmit && hasZeroValidFiles && (
-                    <div className="mt-3 text-xs text-red-600 font-semibold">
+                    <div className="mt-3 text-xs text-brand-red font-semibold">
                       0 fotos válidas. Adjuntá al menos una foto.
                     </div>
                   )}
                 </div>
 
                 {/* 3. Registros de chat */}
-                <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm text-left">
-                  <h3 className="text-base font-bold text-gray-900 mb-1">
+                <div className="bg-white border border-brand-line rounded-card p-6 shadow-sm text-left">
+                  <h3 className="text-base font-bold text-brand-ink mb-1">
                     3. Registros de chat
                   </h3>
                   <DisputeChatLogSection
                     value={chatLog}
                     onChange={setChatLog}
+                    file={chatFile}
+                    onFileChange={setChatFile}
                     maxChars={MAX_CHAT_CHARS}
                   />
                 </div>
@@ -261,7 +242,7 @@ export const ProfessionalSubmitEvidencePage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full py-3.5 px-6 rounded-xl font-semibold text-sm text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                    className="w-full py-3.5 px-6 rounded-card font-semibold text-sm text-white bg-brand-blue hover:bg-brand-blue-dark shadow-sm transition active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                   >
                     {isSubmitting && <Clock className="w-4 h-4 animate-spin" />}
                     Enviar evidencias
@@ -271,7 +252,7 @@ export const ProfessionalSubmitEvidencePage: React.FC = () => {
                     type="button"
                     onClick={() => navigate(-1)}
                     disabled={isSubmitting}
-                    className="w-full py-3 px-6 rounded-xl font-semibold text-xs text-gray-600 border border-gray-200 hover:bg-gray-50 transition"
+                    className="w-full py-3 px-6 rounded-card font-semibold text-xs text-brand-muted border border-brand-line hover:bg-brand-ice transition"
                   >
                     Cancelar
                   </button>
@@ -299,7 +280,7 @@ export const ProfessionalSubmitEvidencePage: React.FC = () => {
             <DisputeImpartialReviewCard />
           </div>
         </div>
-      </div>
+      </PageContainer>
     </DashboardLayout>
   );
 };

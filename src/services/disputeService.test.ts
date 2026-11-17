@@ -69,6 +69,18 @@ describe('disputeServiceReal', () => {
       })
     );
     expect(result).toEqual(mockDetail);
+
+    // El backend lee el reclamo de la parte JSON "data" y las fotos de "photos".
+    const sent = vi.mocked(apiClient.post).mock.calls.at(-1)?.[1] as FormData;
+    const dataPart = sent.get('data') as Blob;
+    expect(dataPart).toBeInstanceOf(Blob);
+    expect(dataPart.type).toBe('application/json');
+    expect(JSON.parse(await dataPart.text())).toEqual({
+      reason: 'JOB_INCOMPLETE',
+      description: 'El trabajo no se terminó',
+    });
+    expect(sent.getAll('photos')).toHaveLength(1);
+    expect(sent.has('reason')).toBe(false);
   });
 
   it('getDisputeDetail retrieves a dispute by id', async () => {
@@ -96,54 +108,66 @@ describe('disputeServiceReal', () => {
     expect(result).toEqual(mockDetail);
   });
 
-  it('getProfessionalDispute calls professional disputes endpoint', async () => {
-    const mockDetail = {
+  const backendDispute = {
+    id: 87,
+    serviceRequestId: 2048,
+    serviceTitle: 'Reparación de pérdida en cocina',
+    clientName: 'Valentina Acosta',
+    reason: 'POOR_QUALITY',
+    clientDescription: 'El problema continúa.',
+    status: 'OPEN',
+    createdAt: '2026-11-13T09:41:00Z',
+    responseDeadline: '2026-11-16T09:41:00Z',
+    remainingSeconds: 3600,
+    canRespond: true,
+    retainedAmount: 45000,
+    clientEvidences: [
+      {
+        id: 1,
+        fileUrl: 'http://localhost:8080/media/a.png',
+        fileName: 'a.png',
+        contentType: 'image/png',
+        fileSizeBytes: 80,
+        tag: 'PREVIA',
+        createdAt: '2026-11-13T09:41:00Z',
+      },
+    ],
+    professionalResponse: null,
+  };
+
+  it('getProfessionalDispute adapta la respuesta del backend al modelo del frontend', async () => {
+    vi.mocked(apiClient.get).mockResolvedValueOnce({ data: backendDispute });
+
+    const result = await disputeServiceReal.getProfessionalDispute(87);
+
+    expect(apiClient.get).toHaveBeenCalledWith('/api/v1/professional/disputes/87');
+    expect(result).toMatchObject({
       id: 87,
-      serviceRequestId: 2048,
       serviceTitle: 'Reparación de pérdida en cocina',
-      clientName: 'Valentina Acosta',
       clientReasonLabel: 'El problema continúa',
-      clientDescription: 'El problema continúa.',
-      clientPhotos: [],
       retainedAmount: 45000,
-      status: 'OPEN' as const,
-      createdAt: '2026-11-13T09:41:00Z',
       deadlineAt: '2026-11-16T09:41:00Z',
       isExpired: false,
       professionalResponse: null,
-    };
-
-    vi.mocked(apiClient.get).mockResolvedValueOnce({ data: mockDetail });
-
-    const result = await disputeServiceReal.getProfessionalDispute(87);
-    expect(apiClient.get).toHaveBeenCalledWith('/api/v1/professional/disputes/87');
-    expect(result).toEqual(mockDetail);
+    });
+    expect(result.clientPhotos).toHaveLength(1);
+    expect(result.clientPhotos[0].label).toBe('Foto previa');
   });
 
-  it('submitDisputeEvidence sends formData with photos, descargo and chatLog', async () => {
-    const mockDetail = {
-      id: 87,
-      serviceRequestId: 2048,
-      serviceTitle: 'Reparación de pérdida en cocina',
-      clientName: 'Valentina Acosta',
-      clientReasonLabel: 'El problema continúa',
-      clientDescription: 'El problema continúa.',
-      clientPhotos: [],
-      retainedAmount: 45000,
-      status: 'UNDER_MEDIATION' as const,
-      createdAt: '2026-11-13T09:41:00Z',
-      deadlineAt: '2026-11-16T09:41:00Z',
-      isExpired: false,
-      professionalResponse: {
-        descargo: 'Descargo explicativo',
-        photos: [],
-        chatLog: 'Registro de chat',
-        submittedAt: '2026-11-13T09:42:00Z',
-        submittedOnTime: true,
+  it('submitDisputeEvidence envía la parte JSON "data" a /response y adapta la respuesta', async () => {
+    vi.mocked(apiClient.post).mockResolvedValueOnce({
+      data: {
+        ...backendDispute,
+        status: 'RESPONDED',
+        canRespond: false,
+        professionalResponse: {
+          statement: 'Descargo explicativo',
+          chatLog: 'Registro de chat',
+          createdAt: '2026-11-13T09:42:00Z',
+          evidences: [],
+        },
       },
-    };
-
-    vi.mocked(apiClient.post).mockResolvedValueOnce({ data: mockDetail });
+    });
 
     const dummyFile = new File(['content'], 'foto.jpg', { type: 'image/jpeg' });
     const result = await disputeServiceReal.submitDisputeEvidence({
@@ -154,12 +178,23 @@ describe('disputeServiceReal', () => {
     });
 
     expect(apiClient.post).toHaveBeenCalledWith(
-      '/api/v1/professional/disputes/87/evidence',
+      '/api/v1/professional/disputes/87/response',
       expect.any(FormData),
       expect.objectContaining({
         headers: { 'Content-Type': 'multipart/form-data' },
       })
     );
-    expect(result).toEqual(mockDetail);
+    const sent = vi.mocked(apiClient.post).mock.calls.at(-1)?.[1] as FormData;
+    expect(JSON.parse(await (sent.get('data') as Blob).text())).toEqual({
+      statement: 'Descargo explicativo',
+      chatLogText: 'Registro de chat',
+    });
+    expect(sent.getAll('photos')).toHaveLength(1);
+    expect(result.professionalResponse).toMatchObject({
+      descargo: 'Descargo explicativo',
+      chatLog: 'Registro de chat',
+      submittedOnTime: true,
+    });
+    expect(result.isExpired).toBe(false);
   });
 });

@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
-import { LogOut, ShieldAlert, LayoutDashboard, Settings, Flag, Bug } from 'lucide-react';
-import { ADMIN_BUGS_PATH, ADMIN_REPORTS_PATH, ADMIN_SETTINGS_PATH } from '../../constants/routes';
+import { LogOut, ShieldAlert, LayoutDashboard, Settings, Flag, Bug, Gavel, ScanFace } from 'lucide-react';
+import { ADMIN_BUGS_PATH, ADMIN_DISPUTES_PATH, ADMIN_IDENTITY_PATH, ADMIN_REPORTS_PATH, ADMIN_SETTINGS_PATH } from '../../constants/routes';
 
 export interface AdminLayoutProps {
   children: ReactNode;
@@ -14,6 +14,8 @@ export function AdminLayout({ children }: AdminLayoutProps) {
 
   const isPanelActive = location.pathname === '/admin';
   const isReportsActive = location.pathname.startsWith(ADMIN_REPORTS_PATH);
+  const isDisputesActive = location.pathname.startsWith(ADMIN_DISPUTES_PATH);
+  const isIdentityActive = location.pathname.startsWith(ADMIN_IDENTITY_PATH);
   const isBugsActive = location.pathname === ADMIN_BUGS_PATH;
   const isSettingsActive = location.pathname === ADMIN_SETTINGS_PATH;
 
@@ -70,6 +72,30 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                 >
                   <Flag className="h-4 w-4" aria-hidden="true" />
                   <span>Reportes</span>
+                </Link>
+                <Link
+                  to={ADMIN_DISPUTES_PATH}
+                  aria-current={isDisputesActive ? 'page' : undefined}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                    isDisputesActive
+                      ? 'bg-brand-night text-white border border-brand-night shadow-sm'
+                      : 'text-slate-300 hover:bg-brand-night/60 hover:text-white'
+                  }`}
+                >
+                  <Gavel className="h-4 w-4" aria-hidden="true" />
+                  <span>Reclamos</span>
+                </Link>
+                <Link
+                  to={ADMIN_IDENTITY_PATH}
+                  aria-current={isIdentityActive ? 'page' : undefined}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                    isIdentityActive
+                      ? 'bg-brand-night text-white border border-brand-night shadow-sm'
+                      : 'text-slate-300 hover:bg-brand-night/60 hover:text-white'
+                  }`}
+                >
+                  <ScanFace className="h-4 w-4" aria-hidden="true" />
+                  <span>Verificaciones</span>
                 </Link>
                 <Link
                   to={ADMIN_BUGS_PATH}

@@ -7,6 +7,7 @@ import { ProfessionalReviewPrompt } from '../ratings/ProfessionalReviewPrompt';
 import { suppressRatingPrompt } from '../ratings/ratingPromptSuppression';
 import { CompleteServiceDialog } from '../solicitudes/CompleteServiceDialog';
 import { useCompleteServiceRequest } from '../../hooks/useCompleteServiceRequest';
+import { professionalDisputeRespondPath } from '../../constants/routes';
 import { useMisSolicitudes } from '../../hooks/useMisSolicitudes';
 import { useProfessionalQuotations } from '../../hooks/useProfessionalQuotations';
 import {
@@ -166,7 +167,8 @@ function ProfessionalActiveJobs({ pageSize }: { readonly pageSize: number }) {
   const activeJobs = quotations.filter(
     (quotation) =>
       quotation.status === 'ACCEPTED' &&
-      quotation.serviceRequest.status === 'HIRED' &&
+      (quotation.serviceRequest.status === 'HIRED' ||
+        quotation.serviceRequest.status === 'IN_DISPUTE') &&
       !completedJobIds.has(quotation.serviceRequest.id),
   );
 
@@ -266,6 +268,11 @@ function ProfessionalActiveJobs({ pageSize }: { readonly pageSize: number }) {
               className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="min-w-0">
+                {job.serviceRequest.status === 'IN_DISPUTE' && (
+                  <span className="mb-1 inline-flex items-center rounded-full border border-brand-warning-line bg-brand-warning-tint px-2.5 py-0.5 text-xs font-semibold text-brand-warning-ink">
+                    En disputa
+                  </span>
+                )}
                 <div className="flex items-center gap-2">
                   <UserAvatar
                     name={job.client.fullName}
@@ -285,6 +292,17 @@ function ProfessionalActiveJobs({ pageSize }: { readonly pageSize: number }) {
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2 self-start">
+                {job.serviceRequest.status === 'IN_DISPUTE' ? (
+                  job.serviceRequest.disputeId != null && (
+                    <Link
+                      to={professionalDisputeRespondPath(job.serviceRequest.disputeId)}
+                      data-testid="present-dispute-evidence"
+                      className="inline-flex items-center justify-center rounded-full border border-brand-warning-line bg-brand-warning-tint px-3.5 py-1.5 text-xs font-bold text-brand-warning-ink transition hover:opacity-80"
+                    >
+                      Presentar pruebas
+                    </Link>
+                  )
+                ) : (
                 <button
                   type="button"
                   onClick={() =>
@@ -298,6 +316,7 @@ function ProfessionalActiveJobs({ pageSize }: { readonly pageSize: number }) {
                 >
                   Marcar como finalizado
                 </button>
+                )}
                 <button
                   type="button"
                   onClick={() =>

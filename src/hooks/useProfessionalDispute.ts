@@ -42,21 +42,15 @@ export function useProfessionalDispute(disputeId: number | undefined) {
 
     try {
       setIsSubmitting(true);
-      setError(null);
       const updated = await disputeService.submitDisputeEvidence({
         ...payload,
         disputeId,
       });
       setDispute(updated);
       return updated;
-    } catch (err: unknown) {
-      const message =
-        err instanceof Error
-          ? err.message
-          : 'Ocurrió un error al enviar las evidencias.';
-      setError(message);
-      throw err;
     } finally {
+      // El error de envío lo propaga el llamador y lo muestra el formulario: marcar `error`
+      // desmontaría la pantalla y haría perder lo que el profesional ya escribió y adjuntó.
       setIsSubmitting(false);
     }
   };

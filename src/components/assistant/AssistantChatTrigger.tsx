@@ -1,4 +1,5 @@
-import { MessageSquare, X } from 'lucide-react';
+import { X } from 'lucide-react';
+import { AssistantMascot } from './AssistantMascot';
 import { useAuth } from '../../hooks/useAuth';
 import { useFooterOffset } from '../../hooks/useFooterOffset';
 
@@ -33,7 +34,7 @@ export function AssistantChatTrigger({
     <button
       type="button"
       onClick={onToggle}
-      aria-label={isOpen ? 'Cerrar asistente de cotizaciones' : 'Abrir asistente de cotizaciones'}
+      aria-label={isOpen ? 'Cerrar asistente de cotizaciones (Zapi)' : 'Abrir asistente de cotizaciones (Zapi)'}
       aria-expanded={isOpen}
       style={{ bottom: `${24 + footerOffset}px` }}
       className="fixed right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-800 text-white shadow-xl transition-[bottom,transform] duration-200 hover:bg-emerald-900 hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:ring-offset-2"
@@ -41,7 +42,7 @@ export function AssistantChatTrigger({
       {isOpen ? (
         <X className="h-6 w-6 transition-transform" />
       ) : (
-        <MessageSquare className="h-6 w-6 transition-transform" />
+        <AssistantMascot size={36} />
       )}
     </button>
   );

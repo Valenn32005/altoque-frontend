@@ -3,7 +3,7 @@
  * presencia estimada por el heartbeat. La contraparte muestra su foto y su
  * ficha pública, y puede reportarse sin salir del chat.
  */
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Download } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { ConversationSummary } from '../../types/chat';
 import type { ReportTarget } from '../../types/reports';
@@ -13,9 +13,11 @@ import { ChatAvatar } from './ChatAvatar';
 export interface ChatThreadHeaderProps {
   readonly conversation: ConversationSummary | null;
   readonly onBack: () => void;
+  /** Si se informa, muestra el botón para exportar la conversación a .txt. */
+  readonly onExport?: () => void;
 }
 
-export function ChatThreadHeader({ conversation, onBack }: ChatThreadHeaderProps) {
+export function ChatThreadHeader({ conversation, onBack, onExport }: ChatThreadHeaderProps) {
   const counterpartName = conversation?.counterpartName ?? 'Conversación';
   const serviceTitle = conversation?.serviceRequestTitle ?? null;
   const isOnline = conversation?.counterpartOnline === true;
@@ -81,6 +83,18 @@ export function ChatThreadHeader({ conversation, onBack }: ChatThreadHeaderProps
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
+        {onExport && (
+          <button
+            type="button"
+            onClick={onExport}
+            data-testid="chat-export-button"
+            title="Exportar el chat como archivo .txt"
+            className="inline-flex items-center gap-1.5 rounded-full border border-brand-line bg-white px-3 py-1 text-xs font-semibold text-brand-ink transition hover:bg-brand-ice focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            Exportar chat
+          </button>
+        )}
         {reportTarget !== null && (
           <ReportUserButton target={reportTarget} targetFullName={counterpartName} />
         )}

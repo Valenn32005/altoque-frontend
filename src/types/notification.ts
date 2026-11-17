@@ -20,7 +20,10 @@ export type NotificationType =
   /** US 13: se acreditó un pago pero falta vincular la cuenta bancaria. */
   | 'PAYMENT_BANK_ACCOUNT_REQUIRED'
   /** Un administrador cambió la comisión de la plataforma: aviso a todos los profesionales. */
-  | 'PLATFORM_COMMISSION_UPDATED';
+  | 'PLATFORM_COMMISSION_UPDATED'
+  /** US 15: un cliente inició un reclamo sobre un trabajo del profesional. */
+  | 'DISPUTE_OPENED'
+  | 'DISPUTE_RESOLVED';
 
 /**
  * Categorías de filtrado de la bandeja de notificaciones (US 26).
@@ -52,6 +55,8 @@ export interface AppNotification {
   readonly isUrgent?: boolean;
   readonly urgencyDistanceKm?: number | null;
   readonly targetUrl?: string | null;
+  /** Ruta de navegación calculada por el backend (solo se usa para DISPUTE_OPENED). */
+  readonly deepLink?: string | null;
 }
 
 export type NotificationErrorCode =

@@ -18,7 +18,6 @@ export function ClientDisputeDetailPage() {
 
   const { solicitud, acceptedQuotation } = useClientSolicitudDetail(requestId);
   const [dispute, setDispute] = useState<JobDisputeDetail | null>(null);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let isMounted = true;
@@ -46,8 +45,6 @@ export function ClientDisputeDetailPage() {
             updatedAt: new Date().toISOString(),
           });
         }
-      } finally {
-        if (isMounted) setLoading(false);
       }
     };
 

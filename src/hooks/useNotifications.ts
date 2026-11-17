@@ -4,7 +4,7 @@
  * La bandeja inicial se carga por REST y las notificaciones nuevas llegan por
  * SSE o inyecciones locales de simulación. Soporta filtros por categoría y contadores.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { notificationService, resetMockNotifications } from '../services/notificationService';
 import { subscribeChatStream } from '../services/chatStream';
 import {
@@ -27,6 +27,35 @@ import {
 } from '../services/notificationService.mock';
 import { useAuth } from './useAuth';
 
+/**
+ * Store compartido de la bandeja: el header, la barra de navegación y la página
+ * de notificaciones usan este hook a la vez y deben ver siempre la misma lista,
+ * para que los contadores se actualicen al instante al marcar como leída.
+ */
+let sharedNotifications: readonly AppNotification[] = [];
+let sharedOwnerId: number | null | undefined;
+const sharedListeners = new Set<() => void>();
+
+function subscribeShared(listener: () => void): () => void {
+  sharedListeners.add(listener);
+  return () => {
+    sharedListeners.delete(listener);
+  };
+}
+
+function getSharedSnapshot(): readonly AppNotification[] {
+  return sharedNotifications;
+}
+
+function setSharedNotifications(
+  next:
+    | readonly AppNotification[]
+    | ((current: readonly AppNotification[]) => readonly AppNotification[]),
+): void {
+  sharedNotifications = typeof next === 'function' ? next(sharedNotifications) : next;
+  sharedListeners.forEach((listener) => listener());
+}
+
 export type NotificationInboxStatus = 'idle' | 'loading' | 'success' | 'error';
 
 export interface UseNotificationsResult {
@@ -34,6 +63,8 @@ export interface UseNotificationsResult {
   readonly notifications: readonly AppNotification[];
   readonly filteredNotifications: readonly AppNotification[];
   readonly unreadCount: number;
+  /** Conversaciones con mensajes sin leer: se muestran en el botón Chats, no en la bandeja. */
+  readonly chatUnreadCount: number;
   readonly selectedCategory: NotificationCategory;
   readonly setSelectedCategory: (category: NotificationCategory) => void;
   readonly categoryCounts: Record<NotificationCategory, number>;
@@ -77,7 +108,8 @@ export function useNotifications(enabled: boolean): UseNotificationsResult {
   );
 
   const [status, setStatus] = useState<NotificationInboxStatus>('idle');
-  const [notifications, setNotifications] = useState<readonly AppNotification[]>([]);
+  const notifications = useSyncExternalStore(subscribeShared, getSharedSnapshot);
+  const setNotifications = setSharedNotifications;
   const [selectedCategory, setSelectedCategory] = useState<NotificationCategory>('ALL');
   const [error, setError] = useState<NotificationUiError | null>(null);
   const mounted = useRef(true);
@@ -111,6 +143,15 @@ export function useNotifications(enabled: boolean): UseNotificationsResult {
       setStatus('success');
     }
   }, [enabled, defaultMockItems]);
+
+  // Al cambiar de usuario se descarta la bandeja del anterior.
+  const ownerId = user?.id ?? null;
+  useEffect(() => {
+    if (sharedOwnerId !== ownerId) {
+      sharedOwnerId = ownerId;
+      setSharedNotifications([]);
+    }
+  }, [ownerId]);
 
   useEffect(() => {
     if (!enabled) {
@@ -228,7 +269,11 @@ export function useNotifications(enabled: boolean): UseNotificationsResult {
   const markAllRead = useCallback(async (): Promise<void> => {
     const before = notifications;
     const now = new Date().toISOString();
-    setNotifications((current) => current.map((item) => ({ ...item, readAt: item.readAt ?? now })));
+    setNotifications((current) =>
+      current.map((item) =>
+        item.type === 'CHAT_MESSAGE' ? item : { ...item, readAt: item.readAt ?? now },
+      ),
+    );
     try {
       await notificationService.markAllRead();
       setError(null);
@@ -263,7 +308,7 @@ export function useNotifications(enabled: boolean): UseNotificationsResult {
 
   const deleteAll = useCallback(async (): Promise<boolean> => {
     const before = notifications;
-    setNotifications([]);
+    setNotifications((current) => current.filter((item) => item.type === 'CHAT_MESSAGE'));
     try {
       await notificationService.deleteAll();
       if (mounted.current) {
@@ -366,26 +411,41 @@ export function useNotifications(enabled: boolean): UseNotificationsResult {
     setNotifications([...defaultMockItems]);
   }, [defaultMockItems]);
 
+  // Los mensajes de chat no entran a la bandeja: tienen su propio contador en "Chats".
+  const inboxNotifications = useMemo(
+    () => notifications.filter((notification) => notification.type !== 'CHAT_MESSAGE'),
+    [notifications],
+  );
+
   const unreadCount = useMemo(
-    () => notifications.filter((notification) => notification.readAt === null).length,
+    () => inboxNotifications.filter((notification) => notification.readAt === null).length,
+    [inboxNotifications],
+  );
+
+  const chatUnreadCount = useMemo(
+    () =>
+      notifications.filter(
+        (notification) => notification.type === 'CHAT_MESSAGE' && notification.readAt === null,
+      ).length,
     [notifications],
   );
 
   const filteredNotifications = useMemo(
-    () => filterNotificationsByCategory(notifications, selectedCategory),
-    [notifications, selectedCategory],
+    () => filterNotificationsByCategory(inboxNotifications, selectedCategory),
+    [inboxNotifications, selectedCategory],
   );
 
   const categoryCounts = useMemo(
-    () => calculateCategoryUnreadCounts(notifications),
-    [notifications],
+    () => calculateCategoryUnreadCounts(inboxNotifications),
+    [inboxNotifications],
   );
 
   return {
     status,
-    notifications,
+    notifications: inboxNotifications,
     filteredNotifications,
     unreadCount,
+    chatUnreadCount,
     selectedCategory,
     setSelectedCategory,
     categoryCounts,

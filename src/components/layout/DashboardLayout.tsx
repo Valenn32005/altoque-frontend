@@ -110,7 +110,7 @@ export function DashboardLayout({
   backFallbackPath = DASHBOARD_PATH,
 }: DashboardLayoutProps) {
   const { user, logout, switchRole } = useAuth();
-  const { unreadCount } = useNotifications(true);
+  const { unreadCount, chatUnreadCount } = useNotifications(true);
   const navigate = useNavigate();
   const { goBack } = useBackNavigation(backFallbackPath);
   const [isSwitchingRole, setIsSwitchingRole] = useState(false);
@@ -164,6 +164,7 @@ export function DashboardLayout({
         email={user?.email}
         avatarUrl={avatarUrl}
         unreadCount={unreadCount}
+        chatUnreadCount={chatUnreadCount}
         canSwitchRole={Boolean(user?.roles && user.roles.length === 2)}
         isSwitchingRole={isSwitchingRole}
         currentRole={user?.role}

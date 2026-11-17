@@ -116,5 +116,11 @@ export const ADMIN_REPORTS_PATH = '/admin/reportes';
 /** Panel de administración: bugs reportados por usuarios. */
 export const ADMIN_BUGS_PATH = '/admin/bugs';
 
+/** Panel de administración: reclamos entre clientes y profesionales. */
+export const ADMIN_DISPUTES_PATH = '/admin/disputas';
+
+/** Panel de administración: verificaciones de identidad pendientes de revisión. */
+export const ADMIN_IDENTITY_PATH = '/admin/verificaciones';
+
 /** US 34: verificación de identidad del Profesional (solo Profesional). */
 export const IDENTITY_VERIFICATION_PATH = '/verificar-identidad';

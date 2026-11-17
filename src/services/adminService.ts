@@ -8,6 +8,13 @@ import axios from 'axios';
 import apiClient from './apiClient';
 import type {
   AdminDashboardSummary,
+  AdminDisputeDetail,
+  AdminIdentityDetail,
+  AdminIdentityPageResponse,
+  AdminIdentityStatus,
+  AdminDisputeResolution,
+  AdminDisputeStatus,
+  AdminDisputesPageResponse,
   AdminReportDetail,
   AdminReportsPageResponse,
   ApplySanctionRequest,
@@ -158,7 +165,34 @@ export interface GetBugReportsParams {
   size?: number;
 }
 
+export interface GetDisputesParams {
+  status?: AdminDisputeStatus;
+  /** Solo los reclamos que esperan decisión del admin. */
+  pending?: boolean;
+  page?: number;
+  size?: number;
+}
+
 export interface AdminServiceContract {
+  getIdentityVerifications(params?: {
+    status?: AdminIdentityStatus;
+    page?: number;
+    size?: number;
+  }): Promise<AdminIdentityPageResponse>;
+  getIdentityVerification(id: number): Promise<AdminIdentityDetail>;
+  getIdentityImageBlob(id: number, kind: string): Promise<Blob>;
+  resolveIdentityVerification(
+    id: number,
+    decision: 'APPROVED' | 'REJECTED',
+    notes?: string,
+  ): Promise<void>;
+  getDisputes(params?: GetDisputesParams): Promise<AdminDisputesPageResponse>;
+  getDispute(id: number): Promise<AdminDisputeDetail>;
+  resolveDispute(
+    id: number,
+    resolution: AdminDisputeResolution,
+    note?: string,
+  ): Promise<AdminDisputeDetail>;
   getBugReports(params?: GetBugReportsParams): Promise<BugReportsPageResponse>;
   updateBugReportStatus(id: number, status: BugReportStatus): Promise<BugReport>;
   getBugScreenshotBlob(id: number): Promise<Blob>;
@@ -173,6 +207,93 @@ export interface AdminServiceContract {
 }
 
 export const adminService: AdminServiceContract = {
+  async getIdentityVerifications(params) {
+    try {
+      const response = await apiClient.get<AdminIdentityPageResponse>(
+        '/api/v1/admin/identity-verifications',
+        { params: { status: params?.status, page: params?.page, size: params?.size } },
+      );
+      return response.data;
+    } catch (error: unknown) {
+      throw mapAdminError(error);
+    }
+  },
+
+  async getIdentityVerification(id) {
+    try {
+      const response = await apiClient.get<AdminIdentityDetail>(
+        `/api/v1/admin/identity-verifications/${id}`,
+      );
+      return response.data;
+    } catch (error: unknown) {
+      throw mapAdminError(error);
+    }
+  },
+
+  async getIdentityImageBlob(id, kind) {
+    try {
+      const response = await apiClient.get<Blob>(
+        `/api/v1/admin/identity-verifications/${id}/images/${kind}`,
+        { responseType: 'blob', timeout: 60000 },
+      );
+      return response.data;
+    } catch (error: unknown) {
+      throw mapAdminError(error);
+    }
+  },
+
+  async resolveIdentityVerification(id, decision, notes) {
+    try {
+      await apiClient.patch(`/api/v1/admin/identity-verifications/${id}/resolution`, {
+        decision,
+        notes: notes?.trim() ? notes.trim() : null,
+      });
+    } catch (error: unknown) {
+      throw mapAdminError(error);
+    }
+  },
+
+  async getDisputes(params?: GetDisputesParams): Promise<AdminDisputesPageResponse> {
+    try {
+      const response = await apiClient.get<AdminDisputesPageResponse>('/api/v1/admin/disputes', {
+        params: {
+          status: params?.status,
+          pending: params?.pending ? true : undefined,
+          page: params?.page,
+          size: params?.size,
+        },
+      });
+      return response.data;
+    } catch (error: unknown) {
+      throw mapAdminError(error);
+    }
+  },
+
+  async getDispute(id: number): Promise<AdminDisputeDetail> {
+    try {
+      const response = await apiClient.get<AdminDisputeDetail>(`/api/v1/admin/disputes/${id}`);
+      return response.data;
+    } catch (error: unknown) {
+      throw mapAdminError(error);
+    }
+  },
+
+  async resolveDispute(
+    id: number,
+    resolution: AdminDisputeResolution,
+    note?: string,
+  ): Promise<AdminDisputeDetail> {
+    try {
+      const response = await apiClient.post<AdminDisputeDetail>(
+        `/api/v1/admin/disputes/${id}/resolve`,
+        { resolution, note: note?.trim() ? note.trim() : null },
+      );
+      return response.data;
+    } catch (error: unknown) {
+      throw mapAdminError(error);
+    }
+  },
+
   async getBugReports(params?: GetBugReportsParams): Promise<BugReportsPageResponse> {
     try {
       const response = await apiClient.get<BugReportsPageResponse>('/api/v1/admin/bug-reports', {

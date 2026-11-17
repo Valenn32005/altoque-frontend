@@ -141,10 +141,26 @@ describe('AdminSummaryCards', () => {
       expect(link).toHaveTextContent('0');
     });
 
+    it('la tarjeta de reclamos pendientes enlaza a los reclamos por resolver', () => {
+      renderCards({ summary: { ...summary, pendingDisputes: 3 }, isLoading: false, error: null });
+
+      const link = screen.getByRole('link', { name: /Reclamos pendientes/i });
+      expect(link).toHaveAttribute('href', '/admin/disputas?estado=POR_RESOLVER');
+      expect(link).toHaveTextContent('3');
+    });
+
+    it('la tarjeta de verificaciones pendientes enlaza a la bandeja de revisión', () => {
+      renderCards({ summary: { ...summary, pendingIdentityVerifications: 2 }, isLoading: false, error: null });
+
+      const link = screen.getByRole('link', { name: /Verificaciones pendientes/i });
+      expect(link).toHaveAttribute('href', '/admin/verificaciones?estado=PENDIENTE_DE_REVISION');
+      expect(link).toHaveTextContent('2');
+    });
+
     it('las tarjetas sin pantalla destino en el router admin quedan estáticas (sin enlace)', () => {
       renderCards({ summary, isLoading: false, error: null });
 
-      expect(screen.getAllByRole('link')).toHaveLength(2);
+      expect(screen.getAllByRole('link')).toHaveLength(4);
       expect(screen.getByText('Clientes')).toBeInTheDocument();
       expect(screen.getByText('Profesionales')).toBeInTheDocument();
       expect(screen.getByText('Solicitudes publicadas')).toBeInTheDocument();

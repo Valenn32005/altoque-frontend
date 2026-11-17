@@ -118,8 +118,10 @@ describe('useNotifications (US 16 & US 26)', () => {
 
     emitStream({ type: 'notification', payload: chatNotification });
 
-    expect(result.current.notifications[0].id).toBe(42);
-    expect(result.current.unreadCount).toBe(1);
+    // El mensaje de chat no entra a la bandeja: suma al contador de Chats.
+    expect(result.current.notifications).toHaveLength(0);
+    expect(result.current.unreadCount).toBe(0);
+    expect(result.current.chatUnreadCount).toBe(1);
     expect(mockedToast).toHaveBeenCalledWith({
       title: chatNotification.title,
       message: chatNotification.message,
@@ -133,18 +135,18 @@ describe('useNotifications (US 16 & US 26)', () => {
     const { result } = renderHook(() => useNotifications(true));
     await waitFor(() => expect(result.current.status).toBe('success'));
 
-    expect(result.current.unreadCount).toBe(2);
-    expect(result.current.categoryCounts.ALL).toBe(2);
-    expect(result.current.categoryCounts.MESSAGES).toBe(1);
+    expect(result.current.unreadCount).toBe(1);
+    expect(result.current.chatUnreadCount).toBe(1);
+    expect(result.current.categoryCounts.ALL).toBe(1);
+    expect(result.current.categoryCounts.MESSAGES).toBe(0);
     expect(result.current.categoryCounts.QUOTES).toBe(1);
 
-    // Filtrar por MESSAGES
+    // Filtrar por MESSAGES: los chats no están en la bandeja
     act(() => {
       result.current.setSelectedCategory('MESSAGES');
     });
 
-    expect(result.current.filteredNotifications).toHaveLength(1);
-    expect(result.current.filteredNotifications[0].id).toBe(42);
+    expect(result.current.filteredNotifications).toHaveLength(0);
 
     // Filtrar por QUOTES
     act(() => {
@@ -238,6 +240,24 @@ describe('useNotifications (US 16 & US 26)', () => {
     expect(mockedService.markAllRead).toHaveBeenCalledTimes(1);
     expect(result.current.unreadCount).toBe(0);
     expect(result.current.categoryCounts.ALL).toBe(0);
+  });
+
+  it('comparte el contador entre instancias: marcar leída actualiza al instante a todas', async () => {
+    mockedService.list.mockResolvedValue([quotationNotification, chatNotification]);
+    mockedService.markRead.mockResolvedValue({ ...quotationNotification, readAt: '2026-10-30T22:00:00Z' });
+
+    const badge = renderHook(() => useNotifications(true));
+    const page = renderHook(() => useNotifications(true));
+    await waitFor(() => expect(badge.result.current.unreadCount).toBe(1));
+    await waitFor(() => expect(page.result.current.status).toBe('success'));
+
+    await act(async () => {
+      await page.result.current.markRead(quotationNotification.id);
+    });
+
+    expect(page.result.current.unreadCount).toBe(0);
+    expect(badge.result.current.unreadCount).toBe(0);
+    expect(badge.result.current.chatUnreadCount).toBe(1);
   });
 
   it('simula eventos interactivos (US 26)', async () => {

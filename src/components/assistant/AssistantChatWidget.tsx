@@ -1,5 +1,13 @@
-import { useCallback, useEffect, useRef, type KeyboardEvent } from 'react';
-import { X, Sparkles, AlertCircle, RotateCw } from 'lucide-react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
+import { X, AlertCircle, RotateCw } from 'lucide-react';
+import { AssistantMascot } from './AssistantMascot';
 import { useAssistantChat } from '../../hooks/useAssistantChat';
 import { useFooterOffset } from '../../hooks/useFooterOffset';
 import { ChatMessage } from './ChatMessage';
@@ -13,6 +21,10 @@ export interface AssistantChatWidgetProps {
   readonly onSelectQuotation?: (quotationId: number) => void;
   readonly onAcceptQuotation?: (quotationId: number) => void;
 }
+
+const DEFAULT_SIZE = { width: 390, height: 580 };
+const MIN_SIZE = { width: 320, height: 380 };
+const VIEWPORT_MARGIN = 32;
 
 const QUICK_SUGGESTIONS = [
   '¿Cuál es la más económica?',
@@ -43,6 +55,41 @@ export function AssistantChatWidget({
   const wasOpenRef = useRef(false);
 
   const footerOffset = useFooterOffset();
+
+  // Tamaño elegido por el usuario; el panel está anclado abajo a la derecha, así que
+  // se redimensiona arrastrando la esquina superior izquierda.
+  const [size, setSize] = useState(DEFAULT_SIZE);
+  const dragRef = useRef<{ x: number; y: number; width: number; height: number } | null>(null);
+
+  const handleResizeStart = (event: ReactPointerEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragRef.current = { x: event.clientX, y: event.clientY, ...size };
+  };
+
+  const handleResizeMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const start = dragRef.current;
+    if (!start) {
+      return;
+    }
+    const maxWidth = window.innerWidth - VIEWPORT_MARGIN;
+    const maxHeight = window.innerHeight - 96 - footerOffset - VIEWPORT_MARGIN;
+    setSize({
+      width: Math.round(
+        Math.min(maxWidth, Math.max(MIN_SIZE.width, start.width + (start.x - event.clientX))),
+      ),
+      height: Math.round(
+        Math.min(maxHeight, Math.max(MIN_SIZE.height, start.height + (start.y - event.clientY))),
+      ),
+    });
+  };
+
+  const handleResizeEnd = (event: ReactPointerEvent<HTMLDivElement>) => {
+    dragRef.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  };
 
   // Auto-scroll al final del hilo cuando cambian los mensajes o el estado de tipeo.
   // El scroll se acota al contenedor de mensajes para no mover la página.
@@ -149,22 +196,49 @@ export function AssistantChatWidget({
       aria-labelledby="assistant-widget-title"
       aria-modal="true"
       onKeyDown={handleKeyDown}
-      style={{ bottom: `${96 + footerOffset}px` }}
-      className="fixed right-4 z-50 flex h-[580px] w-[92vw] max-w-[390px] flex-col overflow-hidden rounded-2xl border border-brand-line/80 bg-white shadow-2xl transition-[bottom,opacity,transform] sm:right-6"
+      style={{
+        bottom: `${96 + footerOffset}px`,
+        width: `${size.width}px`,
+        height: `${size.height}px`,
+        maxWidth: 'calc(100vw - 2rem)',
+        maxHeight: `calc(100vh - ${96 + footerOffset + VIEWPORT_MARGIN}px)`,
+      }}
+      className="fixed right-4 z-50 flex flex-col overflow-hidden rounded-2xl border border-brand-line/80 bg-white shadow-2xl transition-[bottom,opacity,transform] sm:right-6"
     >
+      {/* Tirador de redimensionado (esquina superior izquierda) */}
+      <div
+        role="separator"
+        aria-label="Cambiar tamaño del asistente"
+        data-testid="assistant-resize-handle"
+        onPointerDown={handleResizeStart}
+        onPointerMove={handleResizeMove}
+        onPointerUp={handleResizeEnd}
+        onPointerCancel={handleResizeEnd}
+        onDoubleClick={() => setSize(DEFAULT_SIZE)}
+        title="Arrastrá para cambiar el tamaño (doble clic para restaurar)"
+        className="absolute left-0 top-0 z-10 h-5 w-5 cursor-nwse-resize touch-none"
+      >
+        <svg viewBox="0 0 20 20" className="h-5 w-5 text-white/70" aria-hidden="true">
+          <path d="M3 13 L13 3 M3 8 L8 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+      </div>
+
       {/* Header con estilo acorde a prototipo (bg verde oscuro AlToque) */}
       <div className="flex flex-shrink-0 items-center justify-between bg-emerald-800 px-4 py-3 text-white">
         <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-700/80">
-            <Sparkles className="h-4 w-4 text-emerald-200" />
+          <div className="ml-3 flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-700/80">
+            <AssistantMascot size={26} />
           </div>
           <div>
             <h3
               id="assistant-widget-title"
-              className="font-heading text-sm font-semibold tracking-wide"
+              className="font-heading text-sm font-semibold leading-tight tracking-wide"
             >
-              Asistente de cotizaciones
+              Zapi
             </h3>
+            <p className="text-[11px] leading-tight text-emerald-100">
+              Asistente de cotizaciones
+            </p>
           </div>
         </div>
 
@@ -196,8 +270,9 @@ export function AssistantChatWidget({
       >
         {messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center text-xs text-brand-muted px-4 space-y-2">
+            <AssistantMascot size={64} />
             <p className="leading-relaxed">
-              Hola, soy tu asistente contextual. Podés preguntarme qué cotización te conviene más según precio, tiempos, calificación o documentación.
+              ¡Hola! Soy Zapi, tu asistente. Podés preguntarme qué cotización te conviene más según precio, tiempos, calificación o documentación.
             </p>
           </div>
         ) : (

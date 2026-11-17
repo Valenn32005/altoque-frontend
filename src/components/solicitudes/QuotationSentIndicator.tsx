@@ -11,7 +11,7 @@ import type {
 } from '../../types/quotation';
 import { Link } from 'react-router-dom';
 import { chatConversationPath } from '../../constants/routes';
-import { formatDistanceBadge } from '../../utils/solicitudFormat';
+import { formatDistanceBadge, formatEstimatedTime } from '../../utils/solicitudFormat';
 
 /** Campos comunes que el indicador necesita de cualquier cotización. */
 export type QuotationSummaryLike = Pick<
@@ -90,7 +90,7 @@ export function QuotationSentIndicator({
             <dt className={`text-xs font-medium ${muted}`}>
               Tiempo estimado
             </dt>
-            <dd className="font-semibold">{quotation.estimatedMinutes} min</dd>
+            <dd className="font-semibold">{formatEstimatedTime(quotation.estimatedMinutes)}</dd>
           </div>
           {quotation.distanceKm !== null &&
             quotation.distanceKm !== undefined && (

@@ -93,7 +93,7 @@ describe('NotificationBell (US 9 & US 26)', () => {
   it('muestra el badge con la cantidad de no leídas', async () => {
     renderBell();
 
-    expect(await screen.findByTestId('notification-unread-badge')).toHaveTextContent('2');
+    expect(await screen.findByTestId('notification-unread-badge')).toHaveTextContent('1');
   });
 
   it('sin notificaciones pendientes no muestra el badge', async () => {
@@ -113,7 +113,7 @@ describe('NotificationBell (US 9 & US 26)', () => {
     expect(await screen.findByText('Notificaciones')).toBeInTheDocument();
     expect(screen.getByTestId('notification-mark-all')).toBeInTheDocument();
     expect(screen.getByText('Paula B. te envió una cotización de $80.000')).toBeInTheDocument();
-    expect(screen.getByText('Paula B.: ¿Puedo pasar mañana a la mañana?')).toBeInTheDocument();
+    expect(screen.queryByText('Paula B.: ¿Puedo pasar mañana a la mañana?')).not.toBeInTheDocument();
     // Los filtros por categoría viven solo en la página /notificaciones.
     expect(screen.queryByTestId(/^notification-tab-/)).not.toBeInTheDocument();
     expect(screen.getByTestId('notification-view-all-button')).toBeInTheDocument();
@@ -283,19 +283,12 @@ describe('NotificationBell (US 9 & US 26)', () => {
     expect(row.outerHTML).not.toMatch(/brand-blue-tint/);
   });
 
-  it('al hacer clic en una notificación de chat navega a la conversación', async () => {
+  it('los mensajes de chat no se listan en la bandeja', async () => {
     renderBell();
     await userEvent.click(await screen.findByTestId('notification-bell-button'));
-    await userEvent.click(
-      await screen.findByTestId(`notification-item-${chatNotification.id}`),
-    );
 
-    await waitFor(() => {
-      expect(screen.getByTestId('location')).toHaveTextContent(
-        '/chat?conversation=15',
-      );
-    });
-    expect(mockedService.markRead).toHaveBeenCalledWith(28);
+    await screen.findByText('Notificaciones');
+    expect(screen.queryByTestId(`notification-item-${chatNotification.id}`)).not.toBeInTheDocument();
   });
 
   it('marcar todas como leídas actualiza la UI y oculta el badge', async () => {

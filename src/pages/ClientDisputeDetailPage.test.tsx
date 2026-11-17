@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { ClientDisputeDetailPage } from './ClientDisputeDetailPage';
 import { disputeService } from '../services/disputeService';
@@ -26,6 +26,13 @@ vi.mock('../services/quotationService', () => ({
   },
 }));
 
+vi.mock('../hooks/useAuth', () => ({
+  useAuth: () => ({
+    user: { id: 501, fullName: 'Lucía Fernández', email: 'lucia@ejemplo.com', role: 'CLIENT', profilePhotoUrl: null },
+    isAuthenticated: true,
+  }),
+}));
+
 describe('ClientDisputeDetailPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -38,7 +45,7 @@ describe('ClientDisputeDetailPage', () => {
       status: 'IN_DISPUTE',
       address: 'Av. Cabildo 2450, Belgrano',
       createdAt: '2026-11-12T10:30:00Z',
-    } as any);
+    } as never);
 
     vi.mocked(quotationService.listForRequest).mockResolvedValue([
       {
@@ -46,7 +53,7 @@ describe('ClientDisputeDetailPage', () => {
         professionalName: 'Nicolás Herrera',
         amount: 45000,
         status: 'ACCEPTED',
-      } as any,
+      } as never,
     ]);
 
     vi.mocked(disputeService.getDisputeDetail).mockResolvedValue({
@@ -84,7 +91,7 @@ describe('ClientDisputeDetailPage', () => {
     expect(screen.getByText('Reclamo #REC-0087 · Servicio #SRV-2048')).toBeInTheDocument();
     expect(screen.getByText('Motivo: El problema continúa')).toBeInTheDocument();
     expect(screen.getByText('Se adjuntaron 2 fotos como evidencia.')).toBeInTheDocument();
-    expect(screen.getByText('Pendiente de Liberación')).toBeInTheDocument();
+    expect(screen.getAllByText('Pendiente de Liberación').length).toBeGreaterThan(0);
     expect(screen.getByText('Qué sigue')).toBeInTheDocument();
     expect(screen.getByText('El profesional tiene hasta 72 h para responder.')).toBeInTheDocument();
     expect(screen.getByText('Volver al servicio')).toBeInTheDocument();

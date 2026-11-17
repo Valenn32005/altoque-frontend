@@ -148,3 +148,24 @@ export function formatPreferredSchedule(
   }
   return dateLabel ?? slotLabel;
 }
+
+/**
+ * Tiempo estimado de una cotización, que se guarda en minutos pero el
+ * profesional lo ingresa en horas: se muestra en horas ("2 hs", "1 h 30 min").
+ * Solo los días exactos se expresan en días.
+ */
+export function formatEstimatedTime(minutes: number): string {
+  if (!Number.isFinite(minutes) || minutes <= 0) {
+    return 'A convenir';
+  }
+  if (minutes < 60) {
+    return `${minutes} min`;
+  }
+  if (minutes % 1440 === 0) {
+    const days = minutes / 1440;
+    return `${days} ${days === 1 ? 'día' : 'días'}`;
+  }
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest === 0 ? `${hours} ${hours === 1 ? 'h' : 'hs'}` : `${hours} h ${rest} min`;
+}

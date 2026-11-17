@@ -62,7 +62,7 @@ describe('SolicitudConfirmationPanel (US 12)', () => {
       screen.getByText(/Al entregárselo, permitís que Martín Sosa marque este trabajo como realizado\./),
     ).toBeInTheDocument();
 
-    expect(screen.getByText('¿No estás conforme?')).toBeInTheDocument();
+    expect(screen.getByText('¿Necesitás ayuda con este servicio?')).toBeInTheDocument();
     const claimButton = screen.getByRole('button', { name: /iniciar reclamo/i });
     expect(claimButton).toBeInTheDocument();
 
@@ -135,22 +135,28 @@ describe('SolicitudConfirmationPanel (US 12)', () => {
       expect(screen.queryByTestId('release-window-remaining')).not.toBeInTheDocument();
     });
 
-    it('en COMPLETED "Iniciar reclamo" queda deshabilitado con "Próximamente" y no abre el diálogo ni llama a la API', async () => {
+    it('en COMPLETED dentro del plazo "Iniciar reclamo" está habilitado y abre el reclamo', async () => {
       const { onOpenClaimModal } = renderPanel();
+
+      expect(screen.getByText('Todavía podés iniciar un reclamo')).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: /iniciar reclamo/i }));
+      expect(onOpenClaimModal).toHaveBeenCalledTimes(1);
+    });
+
+    it('en COMPLETED con el plazo vencido "Iniciar reclamo" queda deshabilitado', async () => {
+      const { onOpenClaimModal } = renderPanel({ isDisputeExpired: true });
 
       const button = screen.getByRole('button', { name: /iniciar reclamo/i });
       expect(button).toBeDisabled();
-      expect(screen.getByTestId('claim-coming-soon')).toHaveTextContent('Próximamente');
-      expect(button).toHaveAccessibleDescription(/Próximamente/);
+      expect(screen.getByText('El plazo para reclamar terminó')).toBeInTheDocument();
 
       await userEvent.click(button);
       expect(onOpenClaimModal).not.toHaveBeenCalled();
     });
 
-    it('en HIRED "Iniciar reclamo" sigue habilitado y sin leyenda "Próximamente"', async () => {
+    it('en HIRED "Iniciar reclamo" sigue habilitado', async () => {
       const { onOpenClaimModal } = renderPanel({ status: 'HIRED' });
 
-      expect(screen.queryByTestId('claim-coming-soon')).not.toBeInTheDocument();
       await userEvent.click(screen.getByRole('button', { name: /iniciar reclamo/i }));
       expect(onOpenClaimModal).toHaveBeenCalledTimes(1);
     });

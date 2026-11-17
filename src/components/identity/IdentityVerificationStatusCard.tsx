@@ -87,6 +87,15 @@ export function IdentityVerificationStatusCard({
           <dd className="mt-1 text-sm font-medium text-brand-ink">
             {status.attemptsRemaining}
           </dd>
+          {status.attemptsResetAt && status.attemptsUsed > 0 && (
+            <p className="mt-0.5 text-xs text-brand-muted">
+              Se reinician el{' '}
+              {new Intl.DateTimeFormat('es-AR', { dateStyle: 'short', timeStyle: 'short' }).format(
+                new Date(status.attemptsResetAt),
+              )}
+              .
+            </p>
+          )}
         </div>
       </dl>
 

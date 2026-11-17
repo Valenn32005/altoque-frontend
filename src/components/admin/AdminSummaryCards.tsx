@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   Bug,
+  Gavel,
+  ScanFace,
   Users,
   Briefcase,
   AlertTriangle,
@@ -14,13 +16,19 @@ import type { LucideIcon } from 'lucide-react';
 import { useAdminSummary } from '../../hooks/useAdminSummary';
 import type { AdminDashboardSummary } from '../../types/admin';
 import { Button } from '../ui/Button';
-import { ADMIN_BUGS_PATH, ADMIN_REPORTS_PATH } from '../../constants/routes';
+import { ADMIN_BUGS_PATH, ADMIN_DISPUTES_PATH, ADMIN_IDENTITY_PATH, ADMIN_REPORTS_PATH } from '../../constants/routes';
 
 /** Destino de la tarjeta de reportes: bandeja filtrada por estado pendiente. */
 export const ADMIN_PENDING_REPORTS_HREF = `${ADMIN_REPORTS_PATH}?estado=PENDIENTE`;
 
 /** Destino de la tarjeta de bugs: bandeja filtrada por estado pendiente. */
 export const ADMIN_PENDING_BUGS_HREF = `${ADMIN_BUGS_PATH}?estado=PENDIENTE`;
+
+/** Destino de la tarjeta de reclamos: los que esperan decisión del admin. */
+export const ADMIN_PENDING_DISPUTES_HREF = `${ADMIN_DISPUTES_PATH}?estado=POR_RESOLVER`;
+
+/** Destino de la tarjeta de verificaciones: las pendientes de revisión. */
+export const ADMIN_PENDING_IDENTITY_HREF = `${ADMIN_IDENTITY_PATH}?estado=PENDIENTE_DE_REVISION`;
 
 export interface AdminSummaryCardsProps {
   summary?: AdminDashboardSummary | null;
@@ -182,6 +190,20 @@ export function AdminSummaryCards(props: AdminSummaryCardsProps) {
         linkLabel="Ver bugs pendientes"
         count={summary.pendingBugReports ?? 0}
         icon={Bug}
+      />
+      <PendingLinkCard
+        to={ADMIN_PENDING_DISPUTES_HREF}
+        label="Reclamos pendientes"
+        linkLabel="Ver reclamos pendientes"
+        count={summary.pendingDisputes ?? 0}
+        icon={Gavel}
+      />
+      <PendingLinkCard
+        to={ADMIN_PENDING_IDENTITY_HREF}
+        label="Verificaciones pendientes"
+        linkLabel="Ver verificaciones pendientes"
+        count={summary.pendingIdentityVerifications ?? 0}
+        icon={ScanFace}
       />
     </div>
   );

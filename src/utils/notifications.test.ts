@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AppNotification } from '../types/notification';
-import { notificationDestination } from './notifications';
+import { notificationAction, notificationDestination } from './notifications';
 
 function notification(overrides: Partial<AppNotification> = {}): AppNotification {
   return {
@@ -16,6 +16,29 @@ function notification(overrides: Partial<AppNotification> = {}): AppNotification
     ...overrides,
   };
 }
+
+describe('notificationDestination — reclamo abierto (US 15)', () => {
+  const dispute = notification({
+    type: 'DISPUTE_OPENED',
+    serviceRequestId: 2020,
+    deepLink: '/profesional/disputas/2',
+  });
+
+  it('el clic sobre la notificación no navega', () => {
+    expect(notificationDestination(dispute, 'PROFESSIONAL')).toBeNull();
+  });
+
+  it('el botón "Presentar pruebas" lleva al formulario de descargo', () => {
+    expect(notificationAction(dispute, 'PROFESSIONAL')).toEqual({
+      label: 'Presentar pruebas',
+      to: '/profesional/disputas/2/responder',
+    });
+  });
+
+  it('otros roles no tienen botón', () => {
+    expect(notificationAction(dispute, 'CLIENT')).toBeNull();
+  });
+});
 
 describe('notificationDestination — destinos existentes', () => {
   it('chat: lleva a la conversación', () => {

@@ -5,8 +5,9 @@ import { DisputeRetainedPaymentCard } from '../../components/disputes/DisputeRet
 import { DisputeImpartialReviewCard } from '../../components/disputes/DisputeImpartialReviewCard';
 import { DisputeSubmittedSummaryCard } from '../../components/disputes/DisputeSubmittedSummaryCard';
 import { DashboardLayout } from '../../components/layout/DashboardLayout';
+import { PageContainer } from '../../components/ui/PageContainer';
 import { PROFESSIONAL_ACTIVE_JOBS_PATH } from '../../constants/routes';
-import { ArrowLeft, CheckCircle, Clock, AlertTriangle } from 'lucide-react';
+import { CheckCircle, Clock, AlertTriangle } from 'lucide-react';
 
 export const ProfessionalDisputeSubmittedPage: React.FC = () => {
   const { disputeId } = useParams<{ disputeId: string }>();
@@ -38,7 +39,7 @@ export const ProfessionalDisputeSubmittedPage: React.FC = () => {
             <p className="mb-6 text-sm text-brand-muted">{error || 'La disputa solicitada no existe o no tenés permisos para verla.'}</p>
             <button
               onClick={() => navigate(PROFESSIONAL_ACTIVE_JOBS_PATH)}
-              className="w-full rounded-xl bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-blue-dark"
+              className="w-full rounded-card bg-brand-blue px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-blue-dark"
             >
               Volver a mis trabajos
             </button>
@@ -68,41 +69,19 @@ export const ProfessionalDisputeSubmittedPage: React.FC = () => {
 
   return (
     <DashboardLayout variant="professional" backFallbackPath={PROFESSIONAL_ACTIVE_JOBS_PATH}>
-      <div className="mx-auto max-w-5xl">
-        {/* Breadcrumb */}
-        <div className="flex items-center gap-2 mb-6 text-xs text-gray-500">
-          <button
-            onClick={() => navigate(PROFESSIONAL_ACTIVE_JOBS_PATH)}
-            className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-100 transition text-gray-600 mr-2"
-            title="Volver"
-          >
-            <ArrowLeft className="w-4 h-4" />
-          </button>
-          <span className="font-semibold text-gray-700 uppercase tracking-wider">Profesional</span>
-          <span>/</span>
-          <span className="text-gray-500">Centro de Disputas</span>
-        </div>
-
-        {/* Title */}
-        <div className="mb-8 text-left">
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
-            Descargo enviado
-          </h1>
-          <p className="text-sm text-gray-600 mt-1">
-            Tus evidencias ya están disponibles para el mediador.
-          </p>
-        </div>
+      <PageContainer className="space-y-6">
+        <h1 className="sr-only">Descargo enviado</h1>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
           {/* Main Column */}
           <div className="lg:col-span-2 space-y-6">
-            <div className="bg-white border border-gray-200 rounded-2xl p-6 sm:p-7 shadow-sm text-left">
+            <div className="bg-white border border-brand-line rounded-card p-6 sm:p-7 shadow-sm text-left">
               {/* Green Check Status */}
               <div className="flex items-center gap-2 text-green-700 font-bold text-lg mb-1">
                 <CheckCircle className="w-6 h-6 text-green-600" />
                 <span>Recibimos tus evidencias</span>
               </div>
-              <div className="text-xs text-gray-500 mb-6">
+              <div className="text-xs text-brand-muted mb-6">
                 Enviado el {formatDate(response?.submittedAt || new Date().toISOString())} h
               </div>
 
@@ -110,18 +89,18 @@ export const ProfessionalDisputeSubmittedPage: React.FC = () => {
               {response ? (
                 <DisputeSubmittedSummaryCard response={response} />
               ) : (
-                <div className="text-xs text-gray-500 italic py-2">
+                <div className="text-xs text-brand-muted italic py-2">
                   Tus evidencias fueron registradas correctamente.
                 </div>
               )}
             </div>
 
             {/* In Review Banner */}
-            <div className="bg-blue-50/60 border border-blue-100 rounded-2xl p-5 text-left">
-              <h4 className="text-sm font-bold text-gray-900 mb-1">
+            <div className="bg-brand-blue-tint border border-brand-blue/20 rounded-card p-5 text-left">
+              <h4 className="text-sm font-bold text-brand-ink mb-1">
                 En revisión por el mediador
               </h4>
-              <p className="text-xs text-gray-600 leading-relaxed">
+              <p className="text-xs text-brand-muted leading-relaxed">
                 La disputa sigue abierta hasta su resolución. Te avisaremos cuando haya una decisión.
               </p>
             </div>
@@ -129,7 +108,7 @@ export const ProfessionalDisputeSubmittedPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate(PROFESSIONAL_ACTIVE_JOBS_PATH)}
-              className="w-full py-3.5 px-6 rounded-xl font-semibold text-sm text-blue-600 border border-blue-600 hover:bg-blue-50 transition active:scale-[0.99]"
+              className="w-full py-3.5 px-6 rounded-card font-semibold text-sm text-brand-blue border border-brand-blue hover:bg-brand-blue-tint transition active:scale-[0.99]"
             >
               Ir a mis trabajos
             </button>
@@ -138,17 +117,17 @@ export const ProfessionalDisputeSubmittedPage: React.FC = () => {
           {/* Right Sidebar */}
           <div className="space-y-6">
             {/* Enviado a tiempo Card */}
-            <div className="bg-blue-50/70 border border-blue-100 rounded-2xl p-5 shadow-sm text-left">
-              <div className="text-xs font-bold uppercase tracking-wider text-blue-700 mb-1">
+            <div className="bg-brand-blue-tint border border-brand-blue/20 rounded-card p-5 shadow-sm text-left">
+              <div className="text-xs font-bold uppercase tracking-wider text-brand-blue mb-1">
                 Tiempo para responder
               </div>
-              <div className="text-2xl sm:text-3xl font-extrabold text-blue-900 tracking-tight my-2">
+              <div className="text-2xl sm:text-3xl font-extrabold text-brand-blue tracking-tight my-2">
                 Enviado a tiempo
               </div>
-              <p className="text-xs text-gray-600 font-medium">
+              <p className="text-xs text-brand-muted font-medium">
                 Máximo: 72 h desde la apertura.
               </p>
-              <div className="mt-3 pt-3 border-t border-blue-100/60 text-[11px] text-gray-500 space-y-0.5">
+              <div className="mt-3 pt-3 border-t border-brand-blue/20 text-[11px] text-brand-muted space-y-0.5">
                 <div>Apertura: {formatDate(dispute.createdAt)} h</div>
                 <div>Vencimiento: {formatDate(dispute.deadlineAt)} h</div>
               </div>
@@ -165,7 +144,7 @@ export const ProfessionalDisputeSubmittedPage: React.FC = () => {
             <DisputeImpartialReviewCard />
           </div>
         </div>
-      </div>
+      </PageContainer>
     </DashboardLayout>
   );
 };

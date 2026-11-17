@@ -12,6 +12,12 @@ import { ChatImageLightbox } from '../components/chat/ChatImageLightbox';
 import { ChatMessageBubble } from '../components/chat/ChatMessageBubble';
 import { ChatThreadHeader } from '../components/chat/ChatThreadHeader';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
+import { useAuth } from '../hooks/useAuth';
+import {
+  buildChatExportText,
+  chatExportFilename,
+  downloadTextFile,
+} from '../utils/chatExport';
 import { useChatConversations, useChatMessages } from '../hooks/useChat';
 import {
   emitChatOpened,
@@ -123,6 +129,7 @@ function ConversationThread({
     sendImage,
     reload,
   } = useChatMessages(conversationId);
+  const { user } = useAuth();
   const [lightbox, setLightbox] = useState<ChatAttachment | null>(null);
   const listEndRef = useRef<HTMLDivElement | null>(null);
 
@@ -138,9 +145,20 @@ function ConversationThread({
     listEndRef.current?.scrollIntoView?.({ block: 'end' });
   }, [messages.length]);
 
+  const handleExport = (): void => {
+    downloadTextFile(
+      chatExportFilename(conversationId),
+      buildChatExportText(conversation, messages, user?.fullName ?? 'Yo'),
+    );
+  };
+
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <ChatThreadHeader conversation={conversation} onBack={onBack} />
+      <ChatThreadHeader
+        conversation={conversation}
+        onBack={onBack}
+        onExport={messages.length > 0 ? handleExport : undefined}
+      />
 
       {status === 'error' && error !== null && (
         <div

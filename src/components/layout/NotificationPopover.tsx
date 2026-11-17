@@ -8,6 +8,7 @@ interface NotificationPopoverProps {
   status: 'idle' | 'loading' | 'success' | 'error';
   onMarkAllRead: () => Promise<void>;
   onClickNotification: (notification: AppNotification) => void;
+  onActionNotification?: (notification: AppNotification, to: string) => void;
   onNavigateToHistory: () => void;
   onRetry: () => void;
   role?: string;
@@ -23,6 +24,7 @@ export function NotificationPopover({
   status,
   onMarkAllRead,
   onClickNotification,
+  onActionNotification,
   onNavigateToHistory,
   onRetry,
   role,
@@ -83,6 +85,7 @@ export function NotificationPopover({
               key={notification.id}
               notification={notification}
               onClick={onClickNotification}
+              onAction={onActionNotification}
               role={role}
             />
           ))}

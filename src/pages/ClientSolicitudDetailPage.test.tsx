@@ -65,6 +65,7 @@ function renderComponent(initialRoute = '/solicitudes/12') {
     <MemoryRouter initialEntries={[initialRoute]}>
       <Routes>
         <Route path="/solicitudes/:id" element={<ClientSolicitudDetailPage />} />
+        <Route path="/solicitudes/:id/reclamo" element={<div>Pantalla de iniciar reclamo</div>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -110,7 +111,7 @@ describe('ClientSolicitudDetailPage (US 12 Integration)', () => {
     expect(screen.getByText('Código de confirmación')).toBeInTheDocument();
     expect(screen.getByText('Solo vos podés verlo')).toBeInTheDocument();
     expect(screen.getByTestId('confirmation-code-display')).toHaveTextContent('739124');
-    expect(screen.getByText('¿No estás conforme?')).toBeInTheDocument();
+    expect(screen.getByText('¿Necesitás ayuda con este servicio?')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /iniciar reclamo/i })).toBeInTheDocument();
   });
 
@@ -160,48 +161,16 @@ describe('ClientSolicitudDetailPage (US 12 Integration)', () => {
     expect(screen.queryByRole('button', { name: /iniciar reclamo/i })).not.toBeInTheDocument();
   });
 
-  it('US2: abre el diálogo modal de reclamo, permite enviar la disconformidad y ejecuta la mutación', async () => {
+  it('US2: "Iniciar reclamo" lleva a la pantalla de iniciar reclamo de la solicitud', async () => {
     vi.mocked(solicitudService.getMy).mockResolvedValueOnce(mockHiredRequest);
     vi.mocked(quotationService.listForRequest).mockResolvedValueOnce([mockAcceptedQuotation]);
-    vi.mocked(solicitudService.initiateClaim).mockResolvedValueOnce({
-      requestId: 12,
-      claimInitiated: true,
-      message: 'Tu reclamo fue enviado.',
-    });
 
     renderComponent();
 
-    await waitFor(() => {
-      expect(screen.getByRole('heading', { name: 'Detalle de la solicitud' })).toBeInTheDocument();
-    });
-
-    // Clic en "Iniciar reclamo"
     const openClaimBtn = await screen.findByRole('button', { name: /iniciar reclamo/i });
     await userEvent.click(openClaimBtn);
 
-    // Modal abierto
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Iniciar reclamo' })).toBeInTheDocument();
-    expect(screen.getByText(/Contanos qué pasó con el trabajo de/)).toBeInTheDocument();
-
-    // Escribir motivo
-    const textarea = screen.getByLabelText(/descripción del problema/i);
-    await userEvent.type(textarea, 'El equipo pierde agua en el living.');
-
-    // Enviar reclamo
-    const submitBtn = screen.getByRole('button', { name: /enviar reclamo/i });
-    await userEvent.click(submitBtn);
-
-    expect(solicitudService.initiateClaim).toHaveBeenCalledWith(12, 'El equipo pierde agua en el living.');
-
-    // El modal se cierra y la solicitud pasa a estado en disputa
-    await waitFor(() => {
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    });
-
-    expect(screen.getByText('Tu reclamo fue enviado')).toBeInTheDocument();
-    expect(screen.getByText('En disputa')).toBeInTheDocument();
-    expect(screen.getByText('Confirmación no disponible')).toBeInTheDocument();
+    expect(await screen.findByText('Pantalla de iniciar reclamo')).toBeInTheDocument();
   });
 
   it('US3: muestra el estado en disputa, oculta el código numérico y exhibe la tarjeta de reclamo', async () => {
@@ -253,7 +222,7 @@ describe('ClientSolicitudDetailPage (US 12 Integration)', () => {
       creditedAt: null,
     };
 
-    it('COMPLETED con paymentId pasa el id al panel, pide el pago y muestra el reclamo "Próximamente"', async () => {
+    it('COMPLETED con paymentId pasa el id al panel, pide el pago y permite iniciar un reclamo dentro del plazo', async () => {
       vi.mocked(solicitudService.getMy).mockResolvedValueOnce({
         ...mockHiredRequest,
         status: 'COMPLETED',
@@ -267,8 +236,8 @@ describe('ClientSolicitudDetailPage (US 12 Integration)', () => {
       expect(await screen.findByTestId('payment-status-badge')).toHaveTextContent('Pagado');
       expect(screen.queryByTestId('release-window-remaining')).not.toBeInTheDocument();
       expect(paymentService.getClientPaymentDetail).toHaveBeenCalledWith(101);
-      expect(screen.getByRole('button', { name: /iniciar reclamo/i })).toBeDisabled();
-      expect(screen.getByTestId('claim-coming-soon')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /iniciar reclamo/i })).toBeEnabled();
+      expect(screen.getByText('Todavía podés iniciar un reclamo')).toBeInTheDocument();
     });
 
     it('sin paymentId (solicitud anterior a la US 13) opera como siempre y no consulta pagos', async () => {

@@ -1,10 +1,13 @@
 import { AlertTriangle, CheckCircle2, CircleDollarSign, CreditCard, FileText, MessageCircle } from 'lucide-react';
 import type { AppNotification } from '../../types/notification';
+import { notificationAction } from '../../utils/notifications';
 import { formatRelativeTime, getNotificationCategory } from '../../utils/notificationUtils';
 
 interface NotificationCardProps {
   notification: AppNotification;
   onClick: (notification: AppNotification) => void;
+  /** Se invoca al pulsar el botón de acción de la notificación (si tiene uno). */
+  onAction?: (notification: AppNotification, to: string) => void;
   /** Rol activo: el profesional ve sus no leídas en azul y el cliente en verde. */
   role?: string;
 }
@@ -19,7 +22,8 @@ const PAYMENT_EVENT_TYPES: ReadonlySet<string> = new Set([
   'PLATFORM_COMMISSION_UPDATED',
 ]);
 
-export function NotificationCard({ notification, onClick, role }: NotificationCardProps) {
+export function NotificationCard({ notification, onClick, onAction, role }: NotificationCardProps) {
+  const action = onAction ? notificationAction(notification, role) : null;
   const isProfessional = role === 'PROFESSIONAL';
   const isPaymentEvent = PAYMENT_EVENT_TYPES.has(notification.type);
   // Identidad por rol: azul para el profesional, verde para el cliente.
@@ -151,11 +155,12 @@ export function NotificationCard({ notification, onClick, role }: NotificationCa
   };
 
   return (
+    <div className="border-b border-brand-line last:border-b-0">
     <button
       type="button"
       data-testid={`notification-item-${notification.id}`}
       onClick={() => onClick(notification)}
-      className={`group relative flex w-full items-start gap-3 border-b border-brand-line p-3.5 text-left transition last:border-b-0 hover:bg-brand-ice ${getBackgroundColor()}`}
+      className={`group relative flex w-full items-start gap-3 p-3.5 text-left transition hover:bg-brand-ice ${getBackgroundColor()}`}
     >
       {renderIcon()}
 
@@ -202,5 +207,18 @@ export function NotificationCard({ notification, onClick, role }: NotificationCa
         />
       )}
     </button>
+    {action && (
+      <div className={`px-3.5 pb-3 pl-[3.75rem] ${getBackgroundColor()}`}>
+        <button
+          type="button"
+          data-testid={`notification-action-${notification.id}`}
+          onClick={() => onAction?.(notification, action.to)}
+          className="inline-flex items-center rounded-full border border-brand-warning-line bg-brand-warning-tint px-3.5 py-1.5 text-xs font-bold text-brand-warning-ink transition hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+        >
+          {action.label}
+        </button>
+      </div>
+    )}
+    </div>
   );
 }

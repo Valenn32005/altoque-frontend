@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  formatEstimatedTime,
   formatDistanceBadge,
   formatDistanceKm,
   formatSolicitudDate,
@@ -140,5 +141,20 @@ describe('fallbacks de texto', () => {
     expect(getSolicitudAvailability('Lunes a viernes, tarde')).toBe(
       'Lunes a viernes, tarde',
     );
+  });
+});
+
+describe('formatEstimatedTime', () => {
+  it.each([
+    [120, '2 hs'],
+    [60, '1 h'],
+    [90, '1 h 30 min'],
+    [45, '45 min'],
+    [1440, '1 día'],
+    [2880, '2 días'],
+    [2160, '36 hs'],
+    [0, 'A convenir'],
+  ])('%i min -> %s', (minutes, expected) => {
+    expect(formatEstimatedTime(minutes)).toBe(expected);
   });
 });

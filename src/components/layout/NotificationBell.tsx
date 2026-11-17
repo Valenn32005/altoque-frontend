@@ -69,6 +69,14 @@ export function NotificationBell() {
     }
   };
 
+  const handleActionNotification = (notification: AppNotification, to: string) => {
+    if (notification.readAt === null) {
+      void markRead(notification.id);
+    }
+    setIsOpen(false);
+    navigate(to);
+  };
+
   const handleNavigateToHistory = () => {
     setIsOpen(false);
     navigate(NOTIFICATIONS_PATH);
@@ -112,6 +120,7 @@ export function NotificationBell() {
           status={status}
           onMarkAllRead={markAllRead}
           onClickNotification={handleClickNotification}
+          onActionNotification={handleActionNotification}
           role={user?.role}
           onNavigateToHistory={handleNavigateToHistory}
           onRetry={refresh}

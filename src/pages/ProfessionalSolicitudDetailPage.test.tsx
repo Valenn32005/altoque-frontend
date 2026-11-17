@@ -381,6 +381,29 @@ describe('ProfessionalSolicitudDetailPage', () => {
       ).not.toBeInTheDocument();
   });
 
+  it('muestra el acceso a responder la disputa cuando el trabajo está en disputa (US 15)', () => {
+    mockedUseProfessionalSolicitudDetail.mockReturnValue(
+      createHookResult({
+        status: 'success',
+        solicitud: {
+          ...detail,
+          status: 'IN_DISPUTE',
+          disputeId: 87,
+        },
+      }),
+    );
+
+    renderPage();
+
+    expect(screen.getByTestId('professional-dispute-banner')).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Responder disputa' }),
+    ).toHaveAttribute('href', '/profesional/disputas/87');
+    expect(screen.getByTestId('solicitud-status-badge')).toHaveTextContent(
+      'En disputa',
+    );
+  });
+
   it('no expone datos privados ni acciones prohibidas', () => {
     mockedUseProfessionalSolicitudDetail.mockReturnValue(
       createHookResult({ status: 'success', solicitud: detail }),

@@ -10,6 +10,8 @@ export type ProfessionalServiceRequestStatus =
   | 'OPEN'
   | 'IN_QUOTATION'
   | 'HIRED'
+  /** US 15: el cliente inició un reclamo y el trabajo quedó retenido. */
+  | 'IN_DISPUTE'
   | 'COMPLETED'
   | 'CANCELLED'
   | 'CLOSED';
@@ -57,6 +59,11 @@ export interface ProfessionalServiceRequestDetail
   readonly hasQuotation?: boolean;
   /** US 4B: resumen de la cotización propia, si existe. */
   readonly myQuotation?: ProfessionalQuotationPreview | null;
+  /**
+   * US 15: identificador de la disputa abierta sobre el trabajo, si existe.
+   * Opcional para tolerar respuestas de backends previos a la US 15.
+   */
+  readonly disputeId?: number | null;
 }
 
 /** US 11: resultado de marcar el trabajo como finalizado. */

@@ -9,6 +9,8 @@ export type ServiceRequestStatus =
   | 'OPEN'
   | 'IN_QUOTATION'
   | 'HIRED'
+  /** US 14/15: el cliente inició un reclamo y el pago quedó retenido. */
+  | 'IN_DISPUTE'
   | 'COMPLETED'
   | 'CANCELLED'
   /** US 13: servicio finalizado y liquidado; no admite editar ni cancelar. */

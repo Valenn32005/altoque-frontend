@@ -14,7 +14,8 @@ import {
 import { MAX_PORTFOLIO_WORKS } from '../../../utils/portfolioValidation';
 import { toMediaSrc } from '../../../utils/mediaUrl';
 import { isValidMoneyAmount, MAX_VISIT_COST } from '../../../utils/moneyAmount';
-import { buildVisitCostCommissionHelperText } from '../../../utils/visitCostCommission';
+import { buildVisitCostCommissionHelperTextForPlan, resolveEffectiveCommission } from '../../../utils/visitCostCommission';
+import { useMySubscription } from '../../../hooks/useMySubscription';
 import { useCommissionRate } from '../../../hooks/useCommissionRate';
 import {
   validatePhone,
@@ -116,6 +117,16 @@ export function ProfessionalProfileEditForm({
   const [phone, setPhone] = useState('');
   const [visitCost, setVisitCost] = useState('');
   const { commissionRate } = useCommissionRate();
+  const { subscription } = useMySubscription();
+  const effectiveCommission = resolveEffectiveCommission({
+    subscriptionRate: subscription?.effectiveCommissionRate ?? null,
+    baseRate: commissionRate,
+    discountPct: null,
+  });
+  const commissionHelperText =
+    commissionRate === null && subscription?.effectiveCommissionRate == null
+      ? ''
+      : buildVisitCostCommissionHelperTextForPlan(visitCost, effectiveCommission);
   const [active, setActive] = useState(true);
 
   // US 19A refactor: cobertura geográfica con radio en km (0 a 100), gobernada
@@ -717,7 +728,7 @@ export function ProfessionalProfileEditForm({
           value={visitCost}
           onChange={(event) => setVisitCost(event.target.value)}
           placeholder="Ej. 15000"
-          helperText={`Es el importe que el cliente paga para contratarte. ${buildVisitCostCommissionHelperText(visitCost, commissionRate)}`.trim()}
+          helperText={`Es el importe que el cliente paga para contratarte. ${commissionHelperText}`.trim()}
         />
 
         {/* US 19A refactor: toggle de zona de cobertura + slider de radio.
@@ -948,6 +959,7 @@ export function ProfessionalProfileEditForm({
         <ChangeProfessionDialog
           fullName={profile?.fullName ?? fullName}
           currentTrades={profile?.trades ?? []}
+          maxTrades={subscription?.maxTrades ?? null}
           isSubmitting={isSubmitting}
           onCancel={() => setIsChangeProfessionOpen(false)}
           onConfirm={async (codes, accepted) => {

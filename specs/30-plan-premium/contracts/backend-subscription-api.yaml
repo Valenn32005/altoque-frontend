@@ -1,0 +1,530 @@
+openapi: 3.0.3
+info:
+  title: AlToque — API de Planes Premium (US 30) consumida por el frontend
+  version: 1.0.0
+  description: |
+    Contrato real verificado en el backend (../Backend_AlToque). Cubre los endpoints que el
+    frontend consume para US 30 y los códigos de error que debe interpretar.
+
+    Convención de errores: el código de negocio viaja en la clave `error` (no `code`).
+
+    Nota US 30: `GET /api/professionals/{id}` (ficha pública, contrato de US 31) ahora
+    incluye el campo `badge` (`PRO`/`MAX`/`null`) resuelto con el plan vigente, y
+    `ProfessionalSubscriptionResponse` expone `effectiveCommissionRate`.
+
+servers:
+  - url: /api
+    description: Proxy de Vite en desarrollo (backend en http://localhost:8080)
+
+paths:
+  /v1/subscriptions/plans:
+    get:
+      summary: Catálogo comparativo de planes (público)
+      operationId: getSubscriptionPlans
+      security: []
+      responses:
+        '200':
+          description: Lista de planes activos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SubscriptionPlanResponse'
+              example:
+                - code: ESTANDAR
+                  name: Plan Estándar
+                  description: Ideal para profesionales que inician en la plataforma
+                  monthlyPrice: 0.00
+                  annualPrice: 0.00
+                  maxTrades: 2
+                  visitCommissionDiscountPct: 0.00
+                  searchPriorityWeight: 0
+                  hasEarlyAlerts: false
+                  hasUrgentPriority: false
+                  hasMetricsDashboard: false
+                  badge: null
+                - code: PRO
+                  name: Plan Pro
+                  monthlyPrice: 4999.00
+                  annualPrice: 49990.00
+                  maxTrades: null
+                  visitCommissionDiscountPct: 50.00
+                  searchPriorityWeight: 10
+                  hasEarlyAlerts: true
+                  hasUrgentPriority: false
+                  hasMetricsDashboard: false
+                  badge: PRO
+                - code: MAX
+                  name: Plan Max
+                  monthlyPrice: 9999.00
+                  annualPrice: 99990.00
+                  maxTrades: null
+                  visitCommissionDiscountPct: 100.00
+                  searchPriorityWeight: 20
+                  hasEarlyAlerts: true
+                  hasUrgentPriority: true
+                  hasMetricsDashboard: true
+                  badge: MAX
+
+  /v1/professionals/me/subscription:
+    get:
+      summary: Suscripción vigente del profesional autenticado
+      operationId: getMySubscription
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Suscripción vigente (Estándar implícito si no hay plan pago)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfessionalSubscriptionResponse'
+              example:
+                id: null
+                planCode: ESTANDAR
+                planName: Plan Estándar
+                billingCycle: null
+                status: ACTIVE
+                startDate: null
+                endDate: null
+                autoRenew: false
+                nextBillingDate: null
+                badge: null
+                activeTradesCount: 2
+                maxTrades: 2
+                effectiveCommissionRate: 0.1000
+        '401':
+          description: No autenticado
+        '403':
+          description: El usuario no tiene rol PROFESIONAL
+
+  /v1/professionals/me/subscription/checkout:
+    post:
+      summary: Contratar o cambiar de plan (checkout simulado)
+      operationId: checkoutSubscription
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubscriptionCheckoutRequest'
+            example:
+              planCode: PRO
+              billingCycle: MENSUAL
+              paymentMethodCode: APRO
+      responses:
+        '200':
+          description: Suscripción activada (o idempotente si ya tenía ese plan)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionCheckoutResponse'
+              example:
+                subscriptionId: 101
+                planCode: PRO
+                status: ACTIVE
+                transactionReference: SIM-SUB-a1b2c3d4
+                paymentStatus: APPROVED
+                amount: 4999.00
+                startDate: '2026-11-17T12:00:00Z'
+                endDate: '2026-12-17T12:00:00Z'
+                message: Suscripción a Plan Pro activada exitosamente.
+        '400':
+          description: Payload inválido o pago rechazado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionErrorBody'
+              examples:
+                declined:
+                  value:
+                    error: PAYMENT_DECLINED
+                    message: 'El pago fue rechazado por el emisor (código: OTHE)'
+                invalid:
+                  value:
+                    error: VALIDATION_ERROR
+                    message: 'El plan a contratar debe ser PRO o MAX: el Plan Estándar no requiere suscripción.'
+        '401':
+          description: No autenticado
+        '422':
+          description: Fondos insuficientes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionErrorBody'
+              example:
+                error: INSUFFICIENT_FUNDS
+                message: 'Fondos insuficientes en el medio de pago seleccionado (código: FUND)'
+
+  /v1/professionals/me/subscription/cancel-renewal:
+    post:
+      summary: Cancelar la renovación automática
+      operationId: cancelSubscriptionRenewal
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Renovación cancelada; beneficios vigentes hasta `endDate`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CancelRenewalResponse'
+              example:
+                subscriptionId: 101
+                planCode: PRO
+                status: CANCELLED_PENDING_EXPIRATION
+                autoRenew: false
+                endDate: '2026-12-17T12:00:00Z'
+                message: La renovación automática fue desactivada. Tus beneficios se mantienen hasta el 2026-12-17T12:00:00Z.
+        '401':
+          description: No autenticado
+        '409':
+          description: Sin suscripción premium vigente o renovación ya cancelada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionErrorBody'
+              examples:
+                none:
+                  value:
+                    error: SUBSCRIPTION_CONFLICT
+                    message: No tenés una suscripción premium vigente para cancelar la renovación automática.
+                already:
+                  value:
+                    error: SUBSCRIPTION_CONFLICT
+                    message: La renovación automática ya está cancelada. Tus beneficios se mantienen hasta el 2026-12-17T12:00:00Z.
+
+  /v1/professionals/me/metrics:
+    get:
+      summary: Métricas e insights de mercado (exclusivo Plan Max)
+      operationId: getProfessionalMetrics
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Métricas calculadas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfessionalMetricsResponse'
+              example:
+                tradeCode: PLOMERIA
+                tradeName: Plomería
+                zoneName: Palermo / CABA
+                averageQuotationPrice: 24500.00
+                medianPrice: 23000.00
+                minPrice: 12000.00
+                maxPrice: 45000.00
+                totalCompletedRequestsInZone: 128
+                averageAwardTimeHours: 3.5
+                demandTrend: ALTA
+        '401':
+          description: No autenticado
+        '403':
+          description: El plan vigente no incluye el panel de métricas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionErrorBody'
+              example:
+                error: PLAN_UPGRADE_REQUIRED
+                message: Esta herramienta analítica es exclusiva para suscriptores del Plan Max.
+
+  /v1/professionals/me/trades:
+    put:
+      summary: Cambiar los oficios del profesional (firma nueva declaración jurada)
+      description: |
+        Endpoint existente. US 30 agrega la validación del tope de oficios del plan vigente.
+        El backend valida primero la declaración jurada y después el tope; todo en una
+        transacción, por lo que un rechazo no modifica oficios ni firma.
+      operationId: changeMyTrades
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [trades, declaration_accepted]
+              properties:
+                trades:
+                  type: array
+                  items:
+                    type: string
+                  description: Códigos del catálogo de oficios
+                declaration_accepted:
+                  type: boolean
+      responses:
+        '200':
+          description: Perfil actualizado con la nueva declaración
+        '400':
+          description: Declaración no aceptada o datos inválidos
+        '409':
+          description: Se superó el máximo de oficios activos del plan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionErrorBody'
+              example:
+                error: SUBSCRIPTION_LIMIT_EXCEEDED
+                message: El Plan Estándar permite un máximo de 2 oficios activos. Actualizá a Plan Pro o Max para oficios ilimitados.
+
+  /v1/register/professional:
+    post:
+      summary: Registro de profesional (email y contraseña)
+      description: |
+        Endpoint existente. El backend valida los oficios contra el Plan Estándar
+        (`professionalId = null`): máximo 2. Mismo contrato para
+        `POST /v1/register/professional/google`.
+      operationId: registerProfessional
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [full_name, email, password, dni, trades, declaration_accepted]
+              properties:
+                full_name:
+                  type: string
+                email:
+                  type: string
+                password:
+                  type: string
+                dni:
+                  type: string
+                trades:
+                  type: array
+                  items:
+                    type: string
+                declaration_accepted:
+                  type: boolean
+      responses:
+        '201':
+          description: Cuenta creada o perfil profesional vinculado
+        '400':
+          description: Datos inválidos o declaración no aceptada
+        '409':
+          description: Se superó el máximo de oficios del Plan Estándar
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionErrorBody'
+              example:
+                error: SUBSCRIPTION_LIMIT_EXCEEDED
+                message: El Plan Estándar permite un máximo de 2 oficios activos. Actualizá a Plan Pro o Max para oficios ilimitados.
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    SubscriptionPlanResponse:
+      type: object
+      required:
+        - code
+        - name
+        - monthlyPrice
+        - annualPrice
+        - visitCommissionDiscountPct
+        - hasEarlyAlerts
+        - hasUrgentPriority
+        - hasMetricsDashboard
+      properties:
+        code:
+          type: string
+          enum: [ESTANDAR, PRO, MAX]
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        monthlyPrice:
+          type: number
+        annualPrice:
+          type: number
+        maxTrades:
+          type: integer
+          nullable: true
+        visitCommissionDiscountPct:
+          type: number
+        searchPriorityWeight:
+          type: integer
+        hasEarlyAlerts:
+          type: boolean
+        hasUrgentPriority:
+          type: boolean
+        hasMetricsDashboard:
+          type: boolean
+        badge:
+          type: string
+          nullable: true
+          enum: [PRO, MAX, null]
+
+    ProfessionalSubscriptionResponse:
+      type: object
+      required: [planCode, planName, autoRenew, activeTradesCount]
+      properties:
+        id:
+          type: integer
+          nullable: true
+        planCode:
+          type: string
+          enum: [ESTANDAR, PRO, MAX]
+        planName:
+          type: string
+        billingCycle:
+          type: string
+          nullable: true
+          enum: [MENSUAL, ANUAL, null]
+        status:
+          type: string
+          nullable: true
+          enum: [ACTIVE, CANCELLED_PENDING_EXPIRATION, EXPIRED, null]
+        startDate:
+          type: string
+          format: date-time
+          nullable: true
+        endDate:
+          type: string
+          format: date-time
+          nullable: true
+        autoRenew:
+          type: boolean
+        nextBillingDate:
+          type: string
+          format: date-time
+          nullable: true
+        badge:
+          type: string
+          nullable: true
+          enum: [PRO, MAX, null]
+        activeTradesCount:
+          type: integer
+        maxTrades:
+          type: integer
+          nullable: true
+        effectiveCommissionRate:
+          type: number
+          nullable: true
+          description: >-
+            Tasa efectiva de comisión de visitas ya ajustada por el plan vigente
+            (escala 4, HALF_UP); null si la configuración base no está disponible.
+
+    SubscriptionCheckoutRequest:
+      type: object
+      required: [planCode, billingCycle, paymentMethodCode]
+      properties:
+        planCode:
+          type: string
+          enum: [PRO, MAX]
+        billingCycle:
+          type: string
+          enum: [MENSUAL, ANUAL]
+        paymentMethodCode:
+          type: string
+          enum: [APRO, WALLET]
+
+    SubscriptionCheckoutResponse:
+      type: object
+      required:
+        - subscriptionId
+        - planCode
+        - status
+        - transactionReference
+        - paymentStatus
+        - amount
+        - startDate
+        - endDate
+        - message
+      properties:
+        subscriptionId:
+          type: integer
+        planCode:
+          type: string
+        status:
+          type: string
+        transactionReference:
+          type: string
+        paymentStatus:
+          type: string
+        amount:
+          type: number
+        startDate:
+          type: string
+          format: date-time
+        endDate:
+          type: string
+          format: date-time
+        message:
+          type: string
+
+    CancelRenewalResponse:
+      type: object
+      required: [subscriptionId, planCode, status, autoRenew, endDate, message]
+      properties:
+        subscriptionId:
+          type: integer
+        planCode:
+          type: string
+        status:
+          type: string
+        autoRenew:
+          type: boolean
+        endDate:
+          type: string
+          format: date-time
+        message:
+          type: string
+
+    ProfessionalMetricsResponse:
+      type: object
+      required: [averageQuotationPrice, totalCompletedRequestsInZone]
+      properties:
+        tradeCode:
+          type: string
+          nullable: true
+        tradeName:
+          type: string
+          nullable: true
+        zoneName:
+          type: string
+          nullable: true
+        averageQuotationPrice:
+          type: number
+        medianPrice:
+          type: number
+          nullable: true
+        minPrice:
+          type: number
+          nullable: true
+        maxPrice:
+          type: number
+          nullable: true
+        totalCompletedRequestsInZone:
+          type: integer
+        averageAwardTimeHours:
+          type: number
+          nullable: true
+        demandTrend:
+          type: string
+          nullable: true
+          enum: [BAJA, MEDIA, ALTA, null]
+
+    SubscriptionErrorBody:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          description: Código de negocio (clave `error`, no `code`)
+        message:
+          type: string

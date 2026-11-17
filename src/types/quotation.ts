@@ -509,6 +509,8 @@ export interface ProfessionalQuotationSummary {
   readonly createdAt: string;
   readonly serviceRequest: ProfessionalQuotationSummaryServiceRequest;
   readonly client: ProfessionalQuotationSummaryClient;
+  /** US 30: insignia del plan vigente del profesional emisor. */
+  readonly badge?: 'PRO' | 'MAX' | null;
 }
 
 export interface PagedProfessionalQuotationSummary {

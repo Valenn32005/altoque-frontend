@@ -436,4 +436,13 @@ describe('ProfessionalProfilePage', () => {
     expect(screen.queryByAltText(/dni|selfie/i)).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /verificar identidad/i })).not.toBeInTheDocument();
   });
+
+  it('muestra la insignia del plan en la ficha pública', async () => {
+    mockAuthUser = null;
+    mockedGetProfile.mockResolvedValueOnce({ ...profile, badge: 'MAX' });
+
+    renderPage(profile.id);
+
+    expect(await screen.findByTestId('pro-badge')).toHaveAttribute('aria-label', 'Profesional MAX');
+  });
 });

@@ -19,6 +19,8 @@ export interface ProfessionalSummaryItem {
   readonly isVerified: boolean;
   /** US 19B: distancia aproximada al cliente en km; null si no se calculó. */
   readonly distanceKm?: number | null;
+  /** US 30: insignia del plan vigente; `null` en Plan Estándar. */
+  readonly badge?: 'PRO' | 'MAX' | null;
 }
 
 export interface ProfessionalSearchFilters {

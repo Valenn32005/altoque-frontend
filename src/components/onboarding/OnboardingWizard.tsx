@@ -40,7 +40,10 @@ import type {
 } from '../../types/onboarding';
 import { validateFullName, validatePhone } from '../../utils/profileValidation';
 import { isValidMoneyAmount, MAX_VISIT_COST } from '../../utils/moneyAmount';
-import { buildVisitCostCommissionHelperText } from '../../utils/visitCostCommission';
+import { buildVisitCostCommissionHelperTextForPlan, resolveEffectiveCommission } from '../../utils/visitCostCommission';
+import { useMySubscription } from '../../hooks/useMySubscription';
+import { buildTradeLimitState } from '../../utils/planBenefits';
+import { TradeLimitNotice } from '../plans/TradeLimitNotice';
 import { useCommissionRate } from '../../hooks/useCommissionRate';
 import {
   buildDeclarationText,
@@ -99,7 +102,22 @@ export function OnboardingWizard({
   const [phone, setPhone] = useState('');
   const [visitCost, setVisitCost] = useState('');
   const { commissionRate } = useCommissionRate();
+  const { subscription } = useMySubscription();
+  const effectiveCommission = resolveEffectiveCommission({
+    subscriptionRate: subscription?.effectiveCommissionRate ?? null,
+    baseRate: commissionRate,
+    discountPct: null,
+  });
+  const commissionHelperText =
+    commissionRate === null && subscription?.effectiveCommissionRate == null
+      ? ''
+      : buildVisitCostCommissionHelperTextForPlan(visitCost, effectiveCommission);
   const [selectedTradeCodes, setSelectedTradeCodes] = useState<string[]>([]);
+  const tradeLimit = buildTradeLimitState({
+    maxTrades: subscription?.maxTrades ?? null,
+    selectedCount: selectedTradeCodes.length,
+    showUpgradeCta: true,
+  });
   const [isTradeSelectionDirty, setIsTradeSelectionDirty] = useState(false);
   const [tradeDeclarationAccepted, setTradeDeclarationAccepted] = useState(false);
   // Paso 5 (profesionales): zona de cobertura con toggle y slider de radio.
@@ -638,7 +656,7 @@ export function OnboardingWizard({
             value={visitCost}
             onChange={(event) => setVisitCost(event.target.value)}
             error={errors.visitCost}
-            helperText={`Obligatorio. Es el importe que el cliente paga para contratarte. ${buildVisitCostCommissionHelperText(visitCost, commissionRate)}`.trim()}
+            helperText={`Obligatorio. Es el importe que el cliente paga para contratarte. ${commissionHelperText}`.trim()}
           />
         )}
       </div>
@@ -820,7 +838,7 @@ export function OnboardingWizard({
                   type="button"
                   role="checkbox"
                   aria-checked={isSelected}
-                  disabled={busy}
+                  disabled={busy || (tradeLimit.isAtLimit && !isSelected)}
                   onClick={() => toggleTrade(trade.code)}
                   className={`flex items-center gap-2.5 rounded-card border px-3.5 py-3 text-left text-sm font-medium transition focus:outline-none focus:ring-2 ${theme.focusRing} focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50 ${
                     isSelected
@@ -842,6 +860,7 @@ export function OnboardingWizard({
             })}
           </div>
         )}
+        <TradeLimitNotice notice={tradeLimit.notice} showUpgradeCta={tradeLimit.showUpgradeCta} />
         {tradeSelectionChanged && selectedTradeCodes.length > 0 && (
           <section
             aria-labelledby="onboarding-declaration-title"

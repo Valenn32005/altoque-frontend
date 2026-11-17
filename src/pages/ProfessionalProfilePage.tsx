@@ -9,6 +9,7 @@ import { ReviewsList } from '../components/profile/ReviewsList';
 import { PortfolioGallery } from '../components/profile/PortfolioGallery';
 import { ProfileSkeleton } from '../components/profile/ProfileSkeleton';
 import { ProfileErrorView } from '../components/profile/ProfileErrorView';
+import { ProBadge } from '../components/plans/ProBadge';
 
 export function ProfessionalProfilePage() {
   const { id } = useParams<{ id: string }>();
@@ -56,6 +57,10 @@ export function ProfessionalProfilePage() {
           disponibilidad.
         </p>
       )}
+
+      <div className="flex justify-center">
+        <ProBadge badge={profile.badge} />
+      </div>
 
       <ProfileHeader
         professionalId={profile.id ?? id}

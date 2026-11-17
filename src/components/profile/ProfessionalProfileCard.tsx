@@ -9,6 +9,7 @@ import { ReviewsList } from './ReviewsList';
 import { PortfolioGallery } from './PortfolioGallery';
 import type { ProfessionalProfileOwnResponse } from '../../types/professional';
 import { toMediaSrc } from '../../utils/mediaUrl';
+import { ProBadge } from '../plans/ProBadge';
 
 export interface ProfessionalProfileCardProps {
   profile: ProfessionalProfileOwnResponse;
@@ -154,6 +155,7 @@ export function ProfessionalProfileCard({
                 <h1 className="font-heading text-2xl font-bold tracking-tight text-brand-ink sm:text-3xl">
                   {profile.fullName}
                 </h1>
+                <ProBadge badge={profile.badge} />
                 <span className="inline-flex items-center rounded-full bg-brand-blue-tint px-2.5 py-0.5 text-xs font-semibold text-brand-blue-dark">
                   Rol Profesional
                 </span>

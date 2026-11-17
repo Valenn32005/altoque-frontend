@@ -69,6 +69,8 @@ export interface ProfessionalProfile {
   readonly visitCost?: number | null;
   /** US 34: true cuando el backend confirmó la identidad del profesional. */
   readonly identityVerified?: boolean | null;
+  /** US 30: insignia del plan vigente; `null` en Plan Estándar. */
+  readonly badge?: 'PRO' | 'MAX' | null;
   readonly trades: readonly Trade[];
   readonly specialties: readonly Specialty[];
   readonly credentials: readonly Credential[];

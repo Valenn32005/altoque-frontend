@@ -156,6 +156,12 @@ export function getProfileErrorMessage(
     case 413:
       return PROFILE_ERROR_MESSAGES.fileTooLarge;
 
+    case 409:
+      // US 30: el límite de oficios del plan viaja en `message`; no se reescribe.
+      return message && message.trim().length > 0
+        ? message
+        : 'No se pudo guardar el cambio por el límite de tu plan.';
+
     case 415:
       return context === 'photo-upload'
         ? PROFILE_ERROR_MESSAGES.unsupportedPhotoFormat

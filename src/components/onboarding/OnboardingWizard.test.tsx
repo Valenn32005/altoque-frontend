@@ -12,6 +12,19 @@ function render(ui: ReactElement) {
   return rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
 }
 
+const { subscriptionUnderTest } = vi.hoisted(() => ({
+  subscriptionUnderTest: { value: null as import('../../types/subscription').ProfessionalSubscription | null },
+}));
+
+vi.mock('../../hooks/useMySubscription', () => ({
+  useMySubscription: () => ({
+    subscription: subscriptionUnderTest.value,
+    isLoading: false,
+    error: null,
+    refetch: vi.fn(async () => null),
+  }),
+}));
+
 vi.mock('../../services/platformConfigService', () => ({
   platformConfigService: {
     getCommissionRate: vi.fn(async () => 0.1),
@@ -984,5 +997,117 @@ describe('OnboardingWizard - paso de zona de cobertura (profesional)', () => {
       dialog = screen.getByRole('dialog');
       assertRoleColors(dialog, 'CLIENT');
     });
+  });
+});
+
+describe('OnboardingWizard — límite de oficios por plan (US 30, T030)', () => {
+  const threeTrades: OnboardingTradesState & { reload: () => void } = {
+    trades: [
+      { code: 'electricidad', name: 'Electricidad' },
+      { code: 'plomeria', name: 'Plomería' },
+      { code: 'gas', name: 'Gas' },
+    ],
+    status: 'success',
+    error: null,
+    reload: vi.fn(),
+  };
+
+  beforeEach(() => {
+    subscriptionUnderTest.value = null;
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      writable: true,
+      value: vi.fn(() => 'blob:foto-prueba'),
+    });
+    Object.defineProperty(URL, 'revokeObjectURL', {
+      configurable: true,
+      writable: true,
+      value: vi.fn(),
+    });
+  });
+
+  async function renderTradeStep() {
+    const user = userEvent.setup();
+    render(
+      <OnboardingWizard
+        role="PROFESSIONAL"
+        bankAccount={LINKED_BANK_ACCOUNT}
+        profile={{
+          ...CLIENT_PROFILE,
+          fullName: 'Mariano Rodríguez',
+          phone: null,
+          photoUrl: null,
+          tradeNames: ['Electricidad', 'Plomería'],
+          tradeCodes: ['electricidad', 'plomeria'],
+        }}
+        isLoadingProfile={false}
+        loadError={null}
+        onRetryProfile={vi.fn()}
+        tradesState={threeTrades}
+        isSubmitting={false}
+        submitError={null}
+        onSubmit={vi.fn(async () => true)}
+        onFinished={vi.fn()}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: /Acepto y continuar/i }));
+    await user.click(screen.getByRole('button', { name: /Continuar/i }));
+    await user.click(screen.getByRole('button', { name: /Continuar/i }));
+    const file = new File(['imagen'], 'foto.png', { type: 'image/png' });
+    await user.upload(screen.getByLabelText(/Seleccionar foto/i), file);
+    await user.click(screen.getByRole('button', { name: /Continuar/i }));
+    expect(screen.getByRole('heading', { name: 'Confirmá tus oficios' })).toBeInTheDocument();
+    return user;
+  }
+
+  it('bloquea el tercer oficio y muestra el aviso con CTA en Plan Estándar', async () => {
+    subscriptionUnderTest.value = {
+      id: null,
+      planCode: 'ESTANDAR',
+      planName: 'Plan Estándar',
+      billingCycle: null,
+      status: 'ACTIVE',
+      startDate: null,
+      endDate: null,
+      autoRenew: false,
+      nextBillingDate: null,
+      badge: null,
+      activeTradesCount: 2,
+      maxTrades: 2,
+      effectiveCommissionRate: 0.1,
+    };
+
+    await renderTradeStep();
+
+    expect(screen.getByTestId('trade-limit-notice')).toHaveTextContent(
+      'El Plan Estándar incluye hasta 2 oficios activos; podés sumar más con Plan Pro o Max',
+    );
+    expect(screen.getByRole('link', { name: 'Elegí tu Plan Premium' })).toHaveAttribute('href', '/planes');
+    expect(screen.getByRole('checkbox', { name: 'Gas' })).toBeDisabled();
+    expect(screen.getByRole('checkbox', { name: 'Electricidad' })).toBeEnabled();
+  });
+
+  it('no bloquea oficios cuando el plan tiene maxTrades null', async () => {
+    subscriptionUnderTest.value = {
+      id: 1,
+      planCode: 'PRO',
+      planName: 'Plan Pro',
+      billingCycle: 'MENSUAL',
+      status: 'ACTIVE',
+      startDate: null,
+      endDate: null,
+      autoRenew: true,
+      nextBillingDate: null,
+      badge: 'PRO',
+      activeTradesCount: 2,
+      maxTrades: null,
+      effectiveCommissionRate: 0.05,
+    };
+
+    await renderTradeStep();
+
+    expect(screen.queryByTestId('trade-limit-notice')).not.toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'Gas' })).toBeEnabled();
   });
 });

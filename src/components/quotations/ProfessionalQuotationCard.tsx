@@ -5,6 +5,7 @@ import type { ProfessionalQuotationSummary } from '../../types/quotation';
 import { QuotationStatusBadge } from './QuotationStatusBadge';
 import { UserAvatar } from '../ui/UserAvatar';
 import { isActiveWorkQuotation } from '../../utils/quotationWorkState';
+import { ProBadge } from '../plans/ProBadge';
 
 export interface ProfessionalQuotationCardProps {
   readonly quotation: ProfessionalQuotationSummary;
@@ -66,6 +67,7 @@ export function ProfessionalQuotationCard({
             <h3 className="mt-0.5 font-heading text-base font-bold text-brand-ink line-clamp-1">
               {quotation.serviceRequest.title}
             </h3>
+            <ProBadge badge={quotation.badge} className="mt-1" />
           </div>
           <QuotationStatusBadge status={quotation.status} />
         </div>

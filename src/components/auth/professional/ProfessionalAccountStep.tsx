@@ -21,6 +21,7 @@ import {
 import { PasswordRequirementList } from '../PasswordRequirementList';
 import { GoogleRegisterButton } from './GoogleRegisterButton';
 import { TradeMultiSelect } from './TradeMultiSelect';
+import { TradeLimitNotice } from '../../plans/TradeLimitNotice';
 
 type AccountField = 'full_name' | 'email' | 'password' | 'dni';
 
@@ -39,6 +40,8 @@ export interface ProfessionalAccountStepProps {
   onGoogleIdentity: (idToken: string, identity: GoogleIdentity) => void;
   onGoogleStatusChange: (status: GoogleStatus, notice?: GoogleNotice | null) => void;
   googleNotice?: GoogleNotice | null;
+  /** US 30: tope fijo del Plan Estándar en el registro. */
+  maxTrades?: number | null;
 }
 
 export function ProfessionalAccountStep({
@@ -56,6 +59,7 @@ export function ProfessionalAccountStep({
   onGoogleIdentity,
   onGoogleStatusChange,
   googleNotice = null,
+  maxTrades = null,
 }: ProfessionalAccountStepProps) {
   const idPrefix = useId();
   const [showPassword, setShowPassword] = useState(false);
@@ -255,8 +259,16 @@ export function ProfessionalAccountStep({
         selectedCodes={selectedCodes}
         status={catalog.status}
         error={catalog.error}
+        maxTrades={maxTrades}
         onToggle={onToggleTrade}
         onRetry={onRetryCatalog}
+      />
+      <TradeLimitNotice
+        notice={
+          maxTrades !== null && selectedCodes.length >= maxTrades
+            ? 'El Plan Estándar incluye hasta 2 oficios activos; podés sumar más con Plan Pro o Max'
+            : null
+        }
       />
       {mergedErrors.trades && (
         <p className="err" role="alert">

@@ -2,9 +2,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildVisitCostCommissionHelperText,
+  buildVisitCostCommissionHelperTextForPlan,
   buildVisitCostCommissionNotice,
   estimateVisitCostCommission,
   formatCommissionPercent,
+  resolveEffectiveCommission,
 } from './visitCostCommission';
 
 describe('formatCommissionPercent', () => {
@@ -74,5 +76,42 @@ describe('buildVisitCostCommissionHelperText', () => {
       'Se aplicará una comisión del 12,5% sobre el valor de la visita técnica. ' +
         'Si cobrás $ 10.000,00, la plataforma retiene $ 1.250,00 (12,5%) y recibís $ 8.750,00.'
     );
+  });
+});
+
+describe('resolveEffectiveCommission', () => {
+  it('usa effectiveCommissionRate del backend sin derivarlo', () => {
+    const commission = resolveEffectiveCommission({
+      subscriptionRate: 0.05,
+      baseRate: 0.1,
+      discountPct: 50,
+    });
+    expect(commission).toEqual({
+      effectiveRate: 0.05,
+      isDerived: false,
+      baseRate: 0.1,
+      discountPct: 50,
+    });
+  });
+
+  it('deriva del catálogo solo cuando el backend no informó la tasa', () => {
+    expect(
+      resolveEffectiveCommission({ subscriptionRate: null, baseRate: 0.1, discountPct: 100 })
+        .effectiveRate,
+    ).toBe(0);
+    expect(
+      resolveEffectiveCommission({ subscriptionRate: null, baseRate: 0.1, discountPct: 50 })
+        .effectiveRate,
+    ).toBe(0.05);
+    expect(resolveEffectiveCommission({ subscriptionRate: null, baseRate: 0.1, discountPct: 50 }).isDerived).toBe(true);
+  });
+
+  it('el texto de ayuda usa la tasa efectiva del plan', () => {
+    const commission = resolveEffectiveCommission({
+      subscriptionRate: 0,
+      baseRate: 0.1,
+      discountPct: 100,
+    });
+    expect(buildVisitCostCommissionHelperTextForPlan('10000', commission)).toContain('0%');
   });
 });

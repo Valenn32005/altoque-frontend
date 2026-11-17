@@ -8,6 +8,7 @@ import {
   ChevronRight,
   ClipboardList,
   Clock,
+  Crown,
   FileText,
   Hammer,
   Heart,
@@ -18,6 +19,7 @@ import {
   Receipt,
   Search,
   Sun,
+  TrendingUp,
   Wallet,
 } from 'lucide-react';
 import {
@@ -28,6 +30,8 @@ import {
   FAVORITES_PATH,
   NEW_URGENT_SOLICITUD_PATH,
   NOTIFICATIONS_PATH,
+  METRICS_PATH,
+  PLANS_PATH,
   PROFESSIONAL_ACTIVE_JOBS_PATH,
   PROFESSIONAL_QUOTATIONS_PATH,
   PROFESSIONAL_SETTLEMENTS_PATH,
@@ -188,6 +192,20 @@ export function FloatingSidebar({
   const items: NavItem[] = isProfessional
     ? [
         ...common,
+        {
+          key: 'plans',
+          to: PLANS_PATH,
+          label: 'Planes Premium',
+          icon: Crown,
+          isActive: path.startsWith(PLANS_PATH),
+        },
+        {
+          key: 'metrics',
+          to: METRICS_PATH,
+          label: 'Métricas',
+          icon: TrendingUp,
+          isActive: path.startsWith(METRICS_PATH),
+        },
         {
           key: 'solicitudes',
           to: PROFESSIONAL_SOLICITUDES_PATH,

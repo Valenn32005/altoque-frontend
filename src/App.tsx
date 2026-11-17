@@ -26,6 +26,8 @@ import {
   CLIENT_WORK_HISTORY_PATH,
   IDENTITY_VERIFICATION_PATH,
   NOTIFICATIONS_PATH,
+  METRICS_PATH,
+  PLANS_PATH,
   DASHBOARD_PATH,
   DISPONIBILIDAD_PATH,
   FAVORITES_PATH,
@@ -45,6 +47,14 @@ import { PageContainer } from './components/ui/PageContainer';
 
 // Code-splitting por módulo: solo la portada y el login viajan en el paquete inicial;
 // el resto de las pantallas se descargan al visitarlas.
+const PlansPage = lazy(() =>
+  import('./pages/PlansPage').then((module) => ({ default: module.PlansPage }))
+);
+const ProfessionalMetricsPage = lazy(() =>
+  import('./pages/ProfessionalMetricsPage').then((module) => ({
+    default: module.ProfessionalMetricsPage,
+  }))
+);
 const ChatPage = lazy(() =>
   import('./pages/ChatPage').then((module) => ({ default: module.ChatPage }))
 );
@@ -484,6 +494,22 @@ export function AppRoutes() {
           element={
             <ProtectedRoute allowedRoles={['CLIENT', 'PROFESSIONAL']}>
               <ProfessionalActiveJobsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={PLANS_PATH}
+          element={
+            <ProtectedRoute allowedRoles={['PROFESSIONAL']}>
+              <PlansPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={METRICS_PATH}
+          element={
+            <ProtectedRoute allowedRoles={['PROFESSIONAL']}>
+              <ProfessionalMetricsPage />
             </ProtectedRoute>
           }
         />

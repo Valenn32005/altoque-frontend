@@ -4,6 +4,7 @@ import { MapPin } from 'lucide-react';
 import type { ProfessionalSummaryItem } from '../../types/search';
 import { toMediaSrc } from '../../utils/mediaUrl';
 import { Button } from '../ui/Button';
+import { ProBadge } from '../plans/ProBadge';
 
 export interface ProfessionalSearchCardProps {
   professional: ProfessionalSummaryItem;
@@ -165,6 +166,7 @@ export function ProfessionalSearchCard({ professional }: ProfessionalSearchCardP
             <h2 className="font-heading text-base font-bold text-brand-ink group-hover:text-brand-blue transition-colors truncate">
               {professional.fullName}
             </h2>
+            <ProBadge badge={professional.badge} />
 
             {professional.isVerified && (
               <span

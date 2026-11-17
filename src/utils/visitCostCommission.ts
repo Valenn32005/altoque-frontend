@@ -7,6 +7,7 @@
  */
 import { isValidMoneyAmount, MAX_VISIT_COST } from './moneyAmount';
 import { formatCurrency, formatPercent } from './paymentFormat';
+import type { EffectiveCommission } from '../types/subscription';
 
 /** `0.1` → `10%`, `0.125` → `12,5%` (sin el espacio que deja `formatPercent`). */
 export function formatCommissionPercent(commissionRate: number): string {
@@ -62,4 +63,39 @@ export function buildVisitCostCommissionHelperText(
     `la plataforma retiene ${formatCurrency(estimate.commissionAmount)} (${formatCommissionPercent(commissionRate)}) ` +
     `y recibís ${formatCurrency(estimate.netAmount)}.`
   );
+}
+
+/**
+ * US 30: la fuente primaria es `effectiveCommissionRate` de la suscripción.
+ * Solo se deriva del catálogo cuando el backend no informó la tasa.
+ */
+export function resolveEffectiveCommission(options: {
+  subscriptionRate: number | null;
+  baseRate: number | null;
+  discountPct: number | null;
+}): EffectiveCommission {
+  if (typeof options.subscriptionRate === 'number') {
+    return {
+      effectiveRate: options.subscriptionRate,
+      isDerived: false,
+      baseRate: options.baseRate,
+      discountPct: options.discountPct,
+    };
+  }
+  const base = options.baseRate ?? 0;
+  const discount = options.discountPct ?? 0;
+  return {
+    effectiveRate: Number((base * (1 - discount / 100)).toFixed(4)),
+    isDerived: true,
+    baseRate: options.baseRate,
+    discountPct: options.discountPct,
+  };
+}
+
+/** Texto de ayuda que usa la tasa efectiva del plan vigente. */
+export function buildVisitCostCommissionHelperTextForPlan(
+  rawVisitCost: string,
+  commission: EffectiveCommission,
+): string {
+  return buildVisitCostCommissionHelperText(rawVisitCost, commission.effectiveRate);
 }

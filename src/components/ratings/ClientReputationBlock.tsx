@@ -96,7 +96,7 @@ export function ClientReputationBlock({ clientId }: ClientReputationBlockProps) 
         <div data-testid="client-reputation-content">
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-2xl font-bold text-brand-ink">
-              {data.ratingSummary.hasReviews
+              {data.ratingSummary.hasReviews && data.ratingSummary.averageRating !== null
                 ? formatAverage(data.ratingSummary.averageRating)
                 : '—'}
             </span>
@@ -109,7 +109,7 @@ export function ClientReputationBlock({ clientId }: ClientReputationBlockProps) 
           </div>
 
           <div className="mt-2 space-y-1" aria-label="Distribución de calificaciones">
-            {data.ratingSummary.ratingDistribution.map((entry) => (
+            {(data.ratingSummary.ratingDistribution ?? []).map((entry) => (
               <DistributionBar
                 key={entry.rating}
                 entry={entry}

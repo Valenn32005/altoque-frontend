@@ -9,6 +9,8 @@ import {
 import { Alert } from '../../ui/Alert';
 import { Button } from '../../ui/Button';
 import { TradeMultiSelect } from '../../auth/professional/TradeMultiSelect';
+import { TradeLimitNotice } from '../../plans/TradeLimitNotice';
+import { buildTradeLimitState } from '../../../utils/planBenefits';
 
 export interface ChangeProfessionDialogProps {
   readonly fullName: string;
@@ -19,6 +21,8 @@ export interface ChangeProfessionDialogProps {
   readonly onConfirm: (codes: string[], accepted: boolean) => Promise<boolean>;
   /** Permite inyectar el catálogo de oficios para testing o composición. */
   readonly catalog?: UseTradesCatalogResult;
+  /** US 30: tope del plan vigente; `null` = ilimitado. */
+  readonly maxTrades?: number | null;
 }
 
 /**
@@ -33,6 +37,7 @@ export function ChangeProfessionDialog({
   onCancel,
   onConfirm,
   catalog,
+  maxTrades = null,
 }: ChangeProfessionDialogProps) {
   const defaultCatalog = useTradesCatalog();
   const { trades, status, error: catalogError, reload } = catalog ?? defaultCatalog;
@@ -81,11 +86,11 @@ export function ChangeProfessionDialog({
 
   const handleToggle = (code: string) => {
     setError(null);
-    setSelectedCodes((current) =>
-      current.includes(code)
-        ? current.filter((selected) => selected !== code)
-        : [...current, code],
-    );
+    setSelectedCodes((current) => {
+      if (current.includes(code)) return current.filter((selected) => selected !== code);
+      if (maxTrades !== null && current.length >= maxTrades) return current;
+      return [...current, code];
+    });
   };
 
   const selectedTrades = getSelectedTrades(trades, selectedCodes);
@@ -136,9 +141,18 @@ export function ChangeProfessionDialog({
             selectedCodes={selectedCodes}
             status={status}
             error={catalogError}
+            maxTrades={maxTrades}
             disabled={isSubmitting}
             onToggle={handleToggle}
             onRetry={reload}
+          />
+          <TradeLimitNotice
+            notice={buildTradeLimitState({
+              maxTrades,
+              selectedCount: selectedCodes.length,
+              showUpgradeCta: true,
+            }).notice}
+            showUpgradeCta
           />
 
           {selectedTrades.length > 0 && (

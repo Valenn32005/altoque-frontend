@@ -247,4 +247,24 @@ describe('ProfessionalProfileCard', () => {
       banner.compareDocumentPosition(phoneLabel) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
+
+  it('muestra la insignia del plan en el perfil propio', () => {
+    render(
+      <MemoryRouter>
+        <ProfessionalProfileCard profile={{ ...baseProfile, badge: 'PRO' }} />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByTestId('pro-badge')).toHaveAttribute('aria-label', 'Profesional PRO');
+  });
+
+  it('no muestra insignia en el Plan Estándar', () => {
+    render(
+      <MemoryRouter>
+        <ProfessionalProfileCard profile={baseProfile} />
+      </MemoryRouter>,
+    );
+
+    expect(screen.queryByTestId('pro-badge')).not.toBeInTheDocument();
+  });
 });

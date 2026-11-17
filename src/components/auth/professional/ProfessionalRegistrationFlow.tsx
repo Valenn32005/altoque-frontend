@@ -25,6 +25,7 @@ import {
   normalizeEmail,
   normalizeName,
 } from '../../../utils/professionalRegistration';
+import { STANDARD_MAX_TRADES_FALLBACK } from '../../../utils/planBenefits';
 import { sanitizeDni } from '../../../utils/dni';
 import { useTradesCatalog } from '../../../hooks/useTradesCatalog';
 import { ProfessionalAccountStep } from './ProfessionalAccountStep';
@@ -128,7 +129,7 @@ export function ProfessionalRegistrationFlow() {
     setSelectedCodes((current) =>
       current.includes(code)
         ? current.filter((item) => item !== code)
-        : current.length >= 8
+        : current.length >= STANDARD_MAX_TRADES_FALLBACK
           ? current
           : [...current, code],
     );
@@ -415,6 +416,7 @@ export function ProfessionalRegistrationFlow() {
         onBlur={handleBlur}
         onToggleTrade={handleToggleTrade}
         onRetryCatalog={catalog.reload}
+        maxTrades={STANDARD_MAX_TRADES_FALLBACK}
         onContinue={handleContinue}
         onGoogleIdentity={handleGoogleIdentity}
         onGoogleStatusChange={handleGoogleStatusChange}

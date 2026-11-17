@@ -214,3 +214,16 @@ describe('getProfileErrorMessage · Fallos de red, 5xx y errores desconocidos', 
     );
   });
 });
+
+describe('getProfileErrorMessage — 409 de límite de plan (US 30)', () => {
+  it('devuelve el message del backend tal cual', () => {
+    const message = 'El Plan Pro permite un máximo de 4 oficios activos.';
+    expect(getProfileErrorMessage({ status: 409, message })).toBe(message);
+  });
+
+  it('no cae al mensaje de red aunque falte el message', () => {
+    expect(getProfileErrorMessage({ status: 409 })).not.toBe(
+      PROFILE_ERROR_MESSAGES.networkOrServerError,
+    );
+  });
+});

@@ -1,0 +1,138 @@
+import { useState } from 'react';
+import { Button } from '../components/ui/Button';
+import { BillingCycleToggle } from '../components/plans/BillingCycleToggle';
+import { PlanCard } from '../components/plans/PlanCard';
+import { CheckoutModal } from '../components/plans/CheckoutModal';
+import { CancelRenewalDialog } from '../components/plans/CancelRenewalDialog';
+import { useSubscriptionPlans } from '../hooks/useSubscriptionPlans';
+import { useMySubscription } from '../hooks/useMySubscription';
+import { usePlanBenefits } from '../hooks/usePlanBenefits';
+import { formatDateTime } from '../utils/paymentFormat';
+import type { BillingCycle, SubscriptionPlan } from '../types/subscription';
+
+/** Comparativa de planes, estado del plan vigente y gestión de la renovación (US 30). */
+export function PlansPage() {
+  const { plans, isLoading: loadingPlans, error: plansError, retry: retryPlans } = useSubscriptionPlans();
+  const {
+    subscription,
+    isLoading: loadingSubscription,
+    error: subscriptionError,
+    refetch,
+  } = useMySubscription();
+  const benefits = usePlanBenefits(subscription, plans);
+
+  const [cycle, setCycle] = useState<BillingCycle>('MENSUAL');
+  const [checkoutPlan, setCheckoutPlan] = useState<SubscriptionPlan | null>(null);
+  const [showCancelDialog, setShowCancelDialog] = useState(false);
+
+  const isLoading = loadingPlans || loadingSubscription;
+  const isCurrent = (plan: SubscriptionPlan) => plan.code === benefits.planCode;
+  const showSubscriptionDates = subscription !== null && subscription.planCode !== 'ESTANDAR';
+  const canCancel =
+    showSubscriptionDates &&
+    subscription?.status === 'ACTIVE' &&
+    subscription.autoRenew === true;
+
+  const statusLabel =
+    subscription?.status === 'CANCELLED_PENDING_EXPIRATION'
+      ? `Cancelada (Vigente hasta ${formatDateTime(subscription.endDate)})`
+      : null;
+
+  return (
+    <main className="mx-auto max-w-6xl px-4 py-10">
+      <header className="text-center">
+        <h1 className="text-3xl font-extrabold text-brand-ink" data-testid="plans-title">
+          Elegí tu Plan Premium
+        </h1>
+        <p className="mt-2 text-brand-muted">
+          Potenciá tu trabajo y conseguí más clientes
+        </p>
+      </header>
+
+      <div className="mt-8 flex justify-center">
+        <BillingCycleToggle value={cycle} onChange={setCycle} disabled={isLoading} />
+      </div>
+
+      {subscriptionError && (
+        <p role="alert" className="mt-6 text-center text-sm text-brand-danger" data-testid="subscription-error">
+          {subscriptionError}
+        </p>
+      )}
+
+      {showSubscriptionDates && (
+        <section
+          className="mt-8 rounded-card border border-brand-line bg-brand-ice p-5 text-sm"
+          data-testid="current-subscription"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p className="font-bold text-brand-ink">Tu plan vigente: {subscription?.planName}</p>
+              <p className="mt-1 text-brand-muted">
+                Ciclo {subscription?.billingCycle === 'ANUAL' ? 'anual' : 'mensual'} · Inicio{' '}
+                {formatDateTime(subscription?.startDate)} · Fin {formatDateTime(subscription?.endDate)}
+              </p>
+              <p className="mt-1 text-brand-muted">
+                Próxima facturación: {formatDateTime(subscription?.nextBillingDate)}
+              </p>
+              {statusLabel && <p className="mt-1 font-semibold text-brand-warning-ink">{statusLabel}</p>}
+            </div>
+            {canCancel && (
+              <Button variant="outline" onClick={() => setShowCancelDialog(true)}>
+                Cancelar renovación
+              </Button>
+            )}
+          </div>
+        </section>
+      )}
+
+      {plansError ? (
+        <div className="mt-10 rounded-card border border-brand-danger-line bg-brand-danger-tint p-6 text-center">
+          <p className="text-sm text-brand-danger-ink" data-testid="plans-error">
+            {plansError}
+          </p>
+          <Button className="mt-4" variant="outline" onClick={() => void retryPlans()}>
+            Reintentar
+          </Button>
+        </div>
+      ) : isLoading ? (
+        <div className="mt-10 grid gap-6 md:grid-cols-3" role="status" aria-label="Cargando planes">
+          {[0, 1, 2].map((index) => (
+            <div key={index} className="h-96 animate-pulse rounded-card border border-brand-line bg-brand-ice" />
+          ))}
+        </div>
+      ) : (
+        <div className="mt-10 grid gap-6 md:grid-cols-3" data-testid="plans-grid">
+          {plans.map((plan) => (
+            <PlanCard
+              key={plan.code}
+              plan={plan}
+              cycle={cycle}
+              isCurrent={isCurrent(plan)}
+              onSubscribe={setCheckoutPlan}
+            />
+          ))}
+        </div>
+      )}
+
+      {checkoutPlan && (
+        <CheckoutModal
+          plan={checkoutPlan}
+          cycle={cycle}
+          onClose={() => setCheckoutPlan(null)}
+          onSuccess={() => void refetch()}
+        />
+      )}
+
+      {showCancelDialog && subscription && (
+        <CancelRenewalDialog
+          endDate={subscription.endDate}
+          onClose={() => setShowCancelDialog(false)}
+          onSuccess={() => {
+            setShowCancelDialog(false);
+            void refetch();
+          }}
+        />
+      )}
+    </main>
+  );
+}

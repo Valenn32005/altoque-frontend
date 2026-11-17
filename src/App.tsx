@@ -110,6 +110,21 @@ const ClientDisputeDetailPage = lazy(() =>
     default: module.ClientDisputeDetailPage,
   }))
 );
+const ProfessionalDisputeNotificationPage = lazy(() =>
+  import('./pages/disputes/ProfessionalDisputeNotificationPage').then((module) => ({
+    default: module.ProfessionalDisputeNotificationPage,
+  }))
+);
+const ProfessionalSubmitEvidencePage = lazy(() =>
+  import('./pages/disputes/ProfessionalSubmitEvidencePage').then((module) => ({
+    default: module.ProfessionalSubmitEvidencePage,
+  }))
+);
+const ProfessionalDisputeSubmittedPage = lazy(() =>
+  import('./pages/disputes/ProfessionalDisputeSubmittedPage').then((module) => ({
+    default: module.ProfessionalDisputeSubmittedPage,
+  }))
+);
 const AdminReportDetailPage = lazy(() =>
   import('./pages/admin/AdminReportDetailPage').then((module) => ({
     default: module.AdminReportDetailPage,
@@ -401,6 +416,30 @@ export function AppRoutes() {
           element={
             <ProtectedRoute allowedRoles={['CLIENT']}>
               <ClientDisputeDetailPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profesional/disputas/:disputeId"
+          element={
+            <ProtectedRoute allowedRoles={['PROFESSIONAL']}>
+              <ProfessionalDisputeNotificationPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profesional/disputas/:disputeId/responder"
+          element={
+            <ProtectedRoute allowedRoles={['PROFESSIONAL']}>
+              <ProfessionalSubmitEvidencePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profesional/disputas/:disputeId/confirmacion"
+          element={
+            <ProtectedRoute allowedRoles={['PROFESSIONAL']}>
+              <ProfessionalDisputeSubmittedPage />
             </ProtectedRoute>
           }
         />

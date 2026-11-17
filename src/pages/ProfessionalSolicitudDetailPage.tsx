@@ -3,7 +3,7 @@
  * de cotización (US-4B).
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Navigate, useParams } from 'react-router-dom';
+import { Navigate, useParams, Link } from 'react-router-dom';
 import { User } from 'lucide-react';
 import { Alert } from '../components/ui/Alert';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
@@ -19,7 +19,7 @@ import { Button } from '../components/ui/Button';
 import { CancelQuotationDialog } from '../components/quotations/CancelQuotationDialog';
 import { ClientReputationBlock } from '../components/ratings/ClientReputationBlock';
 import { quotationService } from '../services/quotationService';
-import { PROFESSIONAL_QUOTATIONS_PATH } from '../constants/routes';
+import { PROFESSIONAL_QUOTATIONS_PATH, professionalDisputeDetailPath } from '../constants/routes';
 import { ACTIVE_WORK_PATH } from '../utils/quotationWorkState';
 import { useAuth } from '../hooks/useAuth';
 import { useProfessionalSolicitudDetail } from '../hooks/useProfessionalSolicitudDetail';
@@ -375,6 +375,27 @@ export function ProfessionalSolicitudDetailPage() {
 
       {status === 'success' && solicitud !== null && (
         <article className="space-y-6">
+          {(solicitud.status === 'IN_DISPUTE' || solicitud.disputeId != null) && (
+            <div
+              data-testid="professional-dispute-banner"
+              className="rounded-card border border-brand-red/30 bg-brand-red-tint p-4 text-sm"
+            >
+              <p className="font-bold text-brand-red">Este trabajo tiene una disputa activa</p>
+              <p className="mt-1 text-xs text-brand-muted">
+                El cliente inició un reclamo y el pago quedó retenido. Presentá tu descargo y
+                evidencias dentro de las 72 horas.
+              </p>
+              {solicitud.disputeId != null && (
+                <Link
+                  to={professionalDisputeDetailPath(solicitud.disputeId)}
+                  className="mt-3 inline-flex items-center justify-center rounded-card bg-brand-blue px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-brand-blue-dark"
+                >
+                  Responder disputa
+                </Link>
+              )}
+            </div>
+          )}
+
           {quotationNotFound && (
             <Alert variant="error" title="La solicitud ya no está disponible">
               <p>{dialogError ?? 'No pudimos encontrar la solicitud para cotizar.'}</p>

@@ -95,6 +95,18 @@ export const clientDisputeDetailPath = (
   disputeId: number,
 ): string => `/solicitudes/${requestId}/reclamos/${disputeId}`;
 
+/** US 15: Notificación y detalle de reclamo para profesional. */
+export const professionalDisputeDetailPath = (disputeId: number): string =>
+  `/profesional/disputas/${disputeId}`;
+
+/** US 15: Formulario para responder y presentar evidencias por profesional. */
+export const professionalDisputeRespondPath = (disputeId: number): string =>
+  `/profesional/disputas/${disputeId}/responder`;
+
+/** US 15: Confirmación de descargo enviado. */
+export const professionalDisputeConfirmationPath = (disputeId: number): string =>
+  `/profesional/disputas/${disputeId}/confirmacion`;
+
 /** Panel de administración: configuración global de la plataforma (comisión). */
 export const ADMIN_SETTINGS_PATH = '/admin/configuracion';
 

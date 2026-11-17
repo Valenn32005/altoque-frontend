@@ -30,6 +30,7 @@ export interface DisputeEvidencePhoto {
   fileName: string;
   contentType: string;
   fileSizeBytes: number;
+  label?: 'Foto previa' | 'Foto posterior' | string;
   createdAt: string;
 }
 
@@ -40,9 +41,10 @@ export interface LocalDisputeEvidenceFile {
   size: number;
   isValid: boolean;
   error?: string;
+  label?: 'Foto previa' | 'Foto posterior' | string;
 }
 
-export type DisputeStatus = 'OPEN' | 'UNDER_MEDIATION' | 'RESOLVED' | 'CANCELLED';
+export type DisputeStatus = 'OPEN' | 'UNDER_MEDIATION' | 'ADMIN_REVIEW' | 'RESOLVED' | 'CANCELLED';
 
 export interface JobDisputeDetail {
   id: number;
@@ -66,4 +68,35 @@ export interface CreateJobDisputePayload {
   reason: DisputeReasonCode;
   description: string;
   photos: File[];
+}
+
+export interface DisputeProfessionalResponse {
+  descargo: string;
+  photos: DisputeEvidencePhoto[];
+  chatLog?: string | null;
+  submittedAt: string;
+  submittedOnTime: boolean;
+}
+
+export interface ProfessionalDisputeDetail {
+  id: number;
+  serviceRequestId: number;
+  serviceTitle: string;
+  clientName: string;
+  clientReasonLabel: string;
+  clientDescription: string;
+  clientPhotos: DisputeEvidencePhoto[];
+  retainedAmount: number;
+  status: DisputeStatus;
+  createdAt: string;
+  deadlineAt: string;
+  isExpired: boolean;
+  professionalResponse?: DisputeProfessionalResponse | null;
+}
+
+export interface SubmitDisputeEvidencePayload {
+  disputeId: number;
+  descargo: string;
+  photos: File[];
+  chatLog?: string;
 }

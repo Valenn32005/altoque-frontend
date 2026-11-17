@@ -28,7 +28,8 @@ export interface AuthContextType {
   login: (credentials: LoginRequest) => Promise<void>;
   loginWithGoogle: (idToken: string) => Promise<void>;
   selectRole: (role: UserRole) => Promise<void>;
-  switchRole: (role: UserRole) => Promise<void>;
+  /** Cambia de perfil; por defecto vuelve al inicio, o a `redirectTo` si se indica. */
+  switchRole: (role: UserRole, options?: { redirectTo?: string }) => Promise<void>;
   /**
    * Establece la sesión actual (sin credenciales) cuando ya se dispone de un
    * token emitido por el backend, por ejemplo al completar el registro
@@ -274,7 +275,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   );
 
   const switchRole = useCallback(
-    async (role: UserRole) => {
+    async (role: UserRole, options?: { redirectTo?: string }) => {
       if (!userRef.current || userRef.current.role === 'ADMIN') {
         return;
       }
@@ -297,7 +298,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       authService.saveSession(updatedSession);
       userRef.current = updatedSession;
       setUser(updatedSession);
-      navigate('/', { replace: true });
+      navigate(options?.redirectTo ?? '/', { replace: true });
     },
     [navigate],
   );

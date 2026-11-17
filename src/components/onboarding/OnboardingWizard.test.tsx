@@ -1061,7 +1061,7 @@ describe('OnboardingWizard — límite de oficios por plan (US 30, T030)', () =>
     return user;
   }
 
-  it('bloquea el tercer oficio y muestra el aviso con CTA en Plan Estándar', async () => {
+  it('bloquea el tercer oficio y muestra el aviso sin enlace a planes en Plan Estándar', async () => {
     subscriptionUnderTest.value = {
       id: null,
       planCode: 'ESTANDAR',
@@ -1083,7 +1083,9 @@ describe('OnboardingWizard — límite de oficios por plan (US 30, T030)', () =>
     expect(screen.getByTestId('trade-limit-notice')).toHaveTextContent(
       'El Plan Estándar incluye hasta 2 oficios activos; podés sumar más con Plan Pro o Max',
     );
-    expect(screen.getByRole('link', { name: 'Elegí tu Plan Premium' })).toHaveAttribute('href', '/planes');
+    // Sin enlace a /planes: salir del asistente permitiría saltearse el resto del perfil.
+    expect(screen.getByTestId('trade-limit-notice')).toHaveTextContent('Podrás elegir tu plan cuando termines');
+    expect(screen.queryByRole('link', { name: 'Elegí tu Plan Premium' })).not.toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: 'Gas' })).toBeDisabled();
     expect(screen.getByRole('checkbox', { name: 'Electricidad' })).toBeEnabled();
   });

@@ -276,7 +276,7 @@ export function ProfessionalAccountStep({
         </p>
       )}
 
-      <button className="go" type="submit">
+      <button className="go mt-6" type="submit">
         Continuar
       </button>
     </form>

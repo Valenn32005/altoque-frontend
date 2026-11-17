@@ -1324,6 +1324,66 @@
 }
 
 
+/* Superficies y bordes tintados con la paleta cruda de Tailwind (slate/blue/emerald/rose/green):
+   en oscuro se llevan a los tokens del tema para que el texto `brand-ink` mantenga contraste. */
+.dark .bg-slate-50,
+.dark .bg-slate-100,
+.dark .bg-slate-50\/70,
+.dark .bg-slate-50\/50,
+.dark .bg-slate-200\/80,
+.dark .hover\:bg-slate-50:hover {
+  background-color: rgb(var(--c-soft));
+}
+
+.dark .bg-blue-50,
+.dark .bg-blue-50\/60,
+.dark .bg-blue-50\/30 {
+  background-color: rgb(var(--c-blue-tint));
+}
+
+.dark .bg-emerald-50,
+.dark .bg-emerald-100,
+.dark .bg-green-50 {
+  background-color: rgb(var(--c-green-tint));
+}
+
+.dark .bg-rose-50,
+.dark .bg-rose-50\/80 {
+  background-color: rgb(var(--c-red-tint));
+}
+
+.dark .border-slate-100,
+.dark .border-blue-100,
+.dark .border-green-100,
+.dark .border-emerald-700\/30 {
+  border-color: rgb(var(--c-line));
+}
+
+.dark .border-red-200,
+.dark .border-rose-200 {
+  border-color: rgb(var(--c-danger-line));
+}
+
+.dark .text-emerald-700,
+.dark .text-emerald-800,
+.dark .text-green-600,
+.dark .text-green-700 {
+  color: rgb(108 203 156);
+}
+
+.dark .text-rose-700,
+.dark .text-rose-800,
+.dark .text-rose-900,
+.dark .text-red-500,
+.dark .text-red-600 {
+  color: rgb(var(--c-danger-ink));
+}
+
+.dark .text-slate-400 {
+  color: rgb(var(--c-muted));
+}
+
+
 /* ==========================================================================
    Fondo con herramientas del dashboard: patrón tenue en el color del rol
    (verde cliente, azul profesional). Las herramientas están dispersas, con

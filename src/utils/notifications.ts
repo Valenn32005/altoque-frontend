@@ -64,3 +64,40 @@ export function notificationAction(
     to: `${notification.deepLink.replace(/\/+$/, '')}/responder`,
   };
 }
+
+export type NotificationTargetRole = 'CLIENT' | 'PROFESSIONAL';
+
+const PROFESSIONAL_NOTIFICATION_TYPES: ReadonlySet<string> = new Set([
+  'QUOTATION_ACCEPTED',
+  'QUOTATION_REJECTED',
+  'SERVICE_REQUEST_OFFER',
+  'URGENT_REQUEST',
+  'URGENT_REQUEST_ALERT',
+  'NEW_SERVICE_REQUEST',
+  'SERVICE_REQUEST_UPDATED',
+  'WORK_CONFORMITY_CONFIRMED',
+  'PAYMENT_SETTLED',
+  'PAYMENT_BANK_ACCOUNT_REQUIRED',
+  'PLATFORM_COMMISSION_UPDATED',
+  'DISPUTE_OPENED',
+  'SUBSCRIPTION_ACTIVATED',
+  'SUBSCRIPTION_RENEWED',
+  'SUBSCRIPTION_CANCELLED',
+  'SUBSCRIPTION_EXPIRED',
+]);
+
+const CLIENT_NOTIFICATION_TYPES: ReadonlySet<string> = new Set([
+  'QUOTATION_RECEIVED',
+  'WORK_COMPLETED',
+]);
+
+/**
+ * Perfil al que pertenece una notificación. Una cuenta con los dos perfiles recibe todas en la
+ * misma bandeja, así que el tipo indica en cuál hay que estar para abrirla. `null` si sirve
+ * para cualquiera de los dos (por ejemplo, un mensaje de chat).
+ */
+export function notificationTargetRole(notification: AppNotification): NotificationTargetRole | null {
+  if (PROFESSIONAL_NOTIFICATION_TYPES.has(notification.type)) return 'PROFESSIONAL';
+  if (CLIENT_NOTIFICATION_TYPES.has(notification.type)) return 'CLIENT';
+  return null;
+}

@@ -654,7 +654,10 @@ export function OnboardingWizard({
             step="0.01"
             required
             value={visitCost}
-            onChange={(event) => setVisitCost(event.target.value)}
+            onChange={(event) => {
+              setVisitCost(event.target.value);
+              clearError('visitCost');
+            }}
             error={errors.visitCost}
             helperText={`Obligatorio. Es el importe que el cliente paga para contratarte. ${commissionHelperText}`.trim()}
           />
@@ -860,7 +863,14 @@ export function OnboardingWizard({
             })}
           </div>
         )}
-        <TradeLimitNotice notice={tradeLimit.notice} showUpgradeCta={tradeLimit.showUpgradeCta} />
+        {/* Sin enlace a /planes: salir del asistente permitiría saltearse el resto del perfil. */}
+        <TradeLimitNotice
+          notice={
+            tradeLimit.notice === null
+              ? null
+              : `${tradeLimit.notice}. Podrás elegir tu plan cuando termines de completar tu perfil.`
+          }
+        />
         {tradeSelectionChanged && selectedTradeCodes.length > 0 && (
           <section
             aria-labelledby="onboarding-declaration-title"

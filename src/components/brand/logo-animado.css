@@ -53,7 +53,7 @@
 /* Superficie clara: ficha de color con rayo blanco y texto oscuro. */
 .alt-logo[data-surface='light'] .alt-logo__tile { background: var(--c); animation-name: alt-hit-light; }
 .alt-logo[data-surface='light'] .alt-logo__bolt { fill: #fff; stroke: #fff; animation-name: alt-icon-light; }
-.alt-logo[data-surface='light'] .alt-logo__word { color: #0f172a; }
+.alt-logo[data-surface='light'] .alt-logo__word { color: rgb(var(--c-ink, 15 23 42)); }
 .alt-logo[data-surface='light'] .alt-logo__strike { filter: drop-shadow(0 0 5px #f59e0b) drop-shadow(0 0 2px #b45309); }
 .alt-logo[data-surface='light'] .alt-logo__strike polyline { stroke: #facc15; }
 

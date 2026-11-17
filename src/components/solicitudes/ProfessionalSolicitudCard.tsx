@@ -40,31 +40,32 @@ export function ProfessionalSolicitudCard({
 }: ProfessionalSolicitudCardProps) {
   const title = getSolicitudTitle(solicitud.title);
 
+  // Tamaño fijo: el texto se recorta para entrar en la tarjeta (no al revés) y los botones quedan abajo.
   return (
-    <article className="rounded-card border border-brand-line bg-white p-5 shadow-sm">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <article className="flex h-[17rem] flex-col overflow-hidden rounded-card border border-brand-line bg-white p-5 shadow-sm">
+      <div className="flex flex-shrink-0 items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wide text-brand-muted">
+          <p className="truncate text-xs font-semibold uppercase tracking-wide text-brand-muted">
             {getSolicitudTradeName(solicitud.tradeName)}
           </p>
           <h2 className="mt-1 truncate text-base font-bold text-brand-ink">
             {title}
           </h2>
         </div>
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <div className="flex flex-shrink-0 items-center justify-end gap-2">
           {solicitud.isUrgent && <UrgentBadge />}
           <SolicitudStatusBadge status={solicitud.status} />
         </div>
       </div>
 
-      <p className="mt-2 line-clamp-2 text-sm text-brand-muted">
+      <p className="mt-2 line-clamp-2 flex-shrink-0 text-sm text-brand-muted">
         {getSolicitudDescription(solicitud.description)}
       </p>
 
-      <dl className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-brand-muted">
-        <div>
+      <dl className="mt-3 flex flex-shrink-0 gap-x-4 overflow-hidden whitespace-nowrap text-xs text-brand-muted">
+        <div className="min-w-0 flex-shrink">
           <dt className="sr-only">Zona</dt>
-          <dd>{getSolicitudLocation(solicitud.serviceLocation)}</dd>
+          <dd className="truncate">{getSolicitudLocation(solicitud.serviceLocation)}</dd>
         </div>
         <div>
           <dt className="sr-only">Distancia</dt>
@@ -86,7 +87,7 @@ export function ProfessionalSolicitudCard({
         </div>
       </dl>
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-auto flex flex-wrap gap-2 pt-4">
         <Link
           to={professionalSolicitudDetailPath(solicitud.id)}
           aria-label={`Ver detalle de ${title}`}

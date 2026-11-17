@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Bell, FileText, Landmark, MessageCircle, Check, Trash2 } from 'lucide-react';
 import { DASHBOARD_PATH } from '../constants/routes';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { useNotifications } from '../hooks/useNotifications';
 import { notificationService } from '../services/notificationService';
-import { notificationAction, notificationDestination } from '../utils/notifications';
+import { notificationAction } from '../utils/notifications';
+import { useOpenNotification } from '../hooks/useOpenNotification';
 import { notificationTheme } from '../utils/notificationTheme';
 import {
   NOTIFICATION_CATEGORIES,
@@ -26,8 +26,8 @@ const dateFormatter = new Intl.DateTimeFormat('es-AR', { dateStyle: 'medium', ti
 
 export function NotificationsPage() {
   const inbox = useNotifications(true);
-  const navigate = useNavigate();
   const { user } = useAuth();
+  const { openNotification: openDestination, runNotificationAction } = useOpenNotification();
   const theme = notificationTheme(user?.role);
   const [isConfirmingDeleteAll, setIsConfirmingDeleteAll] = useState(false);
   const [isDeletingAll, setIsDeletingAll] = useState(false);
@@ -66,8 +66,7 @@ export function NotificationsPage() {
     try {
       const opened = await notificationService.get(notification.id);
       await inbox.markRead(opened.id);
-      const destination = notificationDestination(opened, user?.role);
-      if (destination) navigate(destination);
+      await openDestination(opened);
     } catch {
       // El hook conserva el estado y la pantalla permite reintentar la carga.
     }
@@ -165,7 +164,7 @@ export function NotificationsPage() {
                       const action = notificationAction(notification, user?.role);
                       if (!action) return;
                       if (unread) void inbox.markRead(notification.id);
-                      navigate(action.to);
+                      void runNotificationAction(notification, action.to);
                     }}
                     className="absolute bottom-3 left-14 inline-flex items-center rounded-full border border-brand-warning-line bg-brand-warning-tint px-3.5 py-1.5 text-xs font-bold text-brand-warning-ink transition hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
                   >

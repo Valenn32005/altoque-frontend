@@ -391,7 +391,7 @@ export function ProfessionalSolicitudesPage() {
                   className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
                 >
                   {requests.map((solicitud) => (
-                    <li key={solicitud.id}>
+                    <li key={solicitud.id} className="min-w-0">
                       <ProfessionalSolicitudCard
                         solicitud={solicitud}
                         hasSentQuotation={sentRequestIds.has(solicitud.id)}

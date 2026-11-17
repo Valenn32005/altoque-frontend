@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bell } from 'lucide-react';
-import { notificationDestination } from '../../utils/notifications';
+import { useOpenNotification } from '../../hooks/useOpenNotification';
 import { useAuth } from '../../hooks/useAuth';
 import { useNotifications } from '../../hooks/useNotifications';
 import type { AppNotification } from '../../types/notification';
@@ -27,6 +27,7 @@ export function NotificationBell() {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const navigate = useNavigate();
+  const { openNotification, runNotificationAction } = useOpenNotification();
 
   useEffect(() => {
     if (!isOpen) {
@@ -63,10 +64,7 @@ export function NotificationBell() {
       void markRead(notification.id);
     }
     setIsOpen(false);
-    const destination = notificationDestination(notification, user?.role);
-    if (destination) {
-      navigate(destination);
-    }
+    void openNotification(notification);
   };
 
   const handleActionNotification = (notification: AppNotification, to: string) => {
@@ -74,7 +72,7 @@ export function NotificationBell() {
       void markRead(notification.id);
     }
     setIsOpen(false);
-    navigate(to);
+    void runNotificationAction(notification, to);
   };
 
   const handleNavigateToHistory = () => {

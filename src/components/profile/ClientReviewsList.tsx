@@ -13,8 +13,6 @@ export interface ClientReviewsListProps {
   reviews: ClientReview[] | null;
   /** Total real de reseñas recibidas por el cliente (para el aviso de histórico recortado). */
   totalReviewsCount?: number;
-  /** Ajusta los textos cuando el cliente está viendo su propio perfil. */
-  isOwnProfile?: boolean;
 }
 
 export function formatReviewDate(isoDate: string): string {
@@ -34,7 +32,6 @@ export function formatReviewDate(isoDate: string): string {
 export function ClientReviewsList({
   reviews: rawReviews,
   totalReviewsCount,
-  isOwnProfile = false,
 }: ClientReviewsListProps) {
   const [showAll, setShowAll] = useState(false);
   const reviews = rawReviews ?? [];
@@ -45,24 +42,9 @@ export function ClientReviewsList({
 
   return (
     <section className="space-y-3">
-      <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-        <h3 className="text-base font-semibold text-brand-ink">
-          Comentarios y calificaciones de profesionales
-        </h3>
-        <span className="inline-flex items-center gap-1 text-xs font-medium text-brand-blue bg-brand-blue-tint border border-brand-blue/20 rounded-lg px-2.5 py-1">
-          <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-            />
-          </svg>
-          {isOwnProfile
-            ? 'Visible para la comunidad de profesionales'
-            : 'Visible únicamente para la comunidad de profesionales'}
-        </span>
-      </div>
+      <h3 className="text-base font-semibold text-brand-ink">
+        Comentarios y calificaciones de profesionales
+      </h3>
 
       {reviews.length === 0 ? (
         <div

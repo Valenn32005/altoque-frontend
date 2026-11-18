@@ -207,7 +207,6 @@ export function ClientProfileCard({
       <ClientReviewsList
         reviews={profile.reviews}
         totalReviewsCount={profile.totalReviewsCount}
-        isOwnProfile={isOwnProfile}
       />
 
       {/* Nota informativa exclusiva para vista de Profesionales */}

@@ -138,22 +138,11 @@ describe('ClientProfile Components', () => {
       }));
     }
 
-    it('muestra el aviso de que los comentarios son visibles únicamente para profesionales', () => {
+    it('no muestra ningún aviso de visibilidad de los comentarios', () => {
       render(<ClientReviewsList reviews={mockReviews} />);
 
       expect(
-        screen.getByText(/Visible únicamente para la comunidad de profesionales/i),
-      ).toBeInTheDocument();
-    });
-
-    it('adapta el aviso cuando el cliente ve su propio perfil', () => {
-      render(<ClientReviewsList reviews={mockReviews} isOwnProfile />);
-
-      expect(
-        screen.getByText('Visible para la comunidad de profesionales'),
-      ).toBeInTheDocument();
-      expect(
-        screen.queryByText(/Visible únicamente para la comunidad de profesionales/i),
+        screen.queryByText(/Visible (únicamente )?para la comunidad de profesionales/i),
       ).not.toBeInTheDocument();
     });
 

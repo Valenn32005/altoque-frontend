@@ -1,14 +1,16 @@
 export interface ClientRatingSummaryProps {
   averageRating: number;
   totalReviewsCount: number;
-  ratingDistribution?: { rating: number; count: number }[];
+  /** El backend puede enviar `null` (cliente sin calificaciones): se trata como lista vacía. */
+  ratingDistribution?: { rating: number; count: number }[] | null;
 }
 
 export function ClientRatingSummary({
   averageRating,
   totalReviewsCount,
-  ratingDistribution = [],
+  ratingDistribution: rawRatingDistribution,
 }: ClientRatingSummaryProps) {
+  const ratingDistribution = rawRatingDistribution ?? [];
   const hasReviews = totalReviewsCount > 0 && averageRating > 0;
   const roundedRating = Math.round(averageRating);
   const formattedScore = averageRating.toFixed(1).replace('.', ',');

@@ -9,7 +9,8 @@ const VISIBLE_REVIEWS_LIMIT = 5;
 const MAX_RETAINED_REVIEWS = 50;
 
 export interface ClientReviewsListProps {
-  reviews: ClientReview[];
+  /** El backend puede enviar `null`: se trata como lista vacía. */
+  reviews: ClientReview[] | null;
   /** Total real de reseñas recibidas por el cliente (para el aviso de histórico recortado). */
   totalReviewsCount?: number;
   /** Ajusta los textos cuando el cliente está viendo su propio perfil. */
@@ -31,11 +32,12 @@ export function formatReviewDate(isoDate: string): string {
 }
 
 export function ClientReviewsList({
-  reviews,
+  reviews: rawReviews,
   totalReviewsCount,
   isOwnProfile = false,
 }: ClientReviewsListProps) {
   const [showAll, setShowAll] = useState(false);
+  const reviews = rawReviews ?? [];
   const hasOverflow = reviews.length > VISIBLE_REVIEWS_LIMIT;
   const visibleReviews = hasOverflow && !showAll
     ? reviews.slice(0, VISIBLE_REVIEWS_LIMIT)

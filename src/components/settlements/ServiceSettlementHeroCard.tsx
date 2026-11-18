@@ -4,6 +4,10 @@ import { formatCurrency } from '../../utils/paymentFormat';
 export interface ServiceSettlementHeroCardProps {
   readonly status: WorkHistoryStatus;
   readonly amount: number;
+  /**
+   * Pago en custodia. El aviso de la página ya explica el estado, así que el
+   * héroe no repite que el pago está pendiente de liberación.
+   */
   readonly isPendingRelease?: boolean;
 }
 
@@ -18,7 +22,7 @@ export function ServiceSettlementHeroCard({
     : 'TOTAL COBRADO HASTA EL MOMENTO';
 
   const statusPill = isPendingRelease
-    ? '⏳ Servicio completado · Pago pendiente de liberación'
+    ? null
     : isCompleted
       ? '✓ Servicio completado · Importes cobrados'
       : '• En curso · Aún no hay cobro de cierre';
@@ -40,9 +44,11 @@ export function ServiceSettlementHeroCard({
         Pesos argentinos · ARS
       </p>
 
-      <div className="mt-4 flex items-center text-xs font-semibold text-brand-blue">
-        <span>{statusPill}</span>
-      </div>
+      {statusPill && (
+        <div className="mt-4 flex items-center text-xs font-semibold text-brand-blue">
+          <span>{statusPill}</span>
+        </div>
+      )}
     </div>
   );
 }

@@ -210,7 +210,7 @@ describe('WorkSettlementDetailPage', () => {
     expect(screen.getByText('Pagado')).toBeInTheDocument();
   });
 
-  it('muestra leyenda "Pago pendiente de liberación" y aclaración de acreditación automática cuando el pago está retenido (PENDING_RELEASE)', async () => {
+  it('menciona una sola vez el pago pendiente de liberación y explica la acreditación automática cuando el pago está retenido (PENDING_RELEASE)', async () => {
     mockedGetFinancialSummary.mockResolvedValueOnce(pendingReleaseSummary);
 
     renderComponent(2045);
@@ -220,15 +220,17 @@ describe('WorkSettlementDetailPage', () => {
     });
 
     const pendingLegends = screen.getAllByText(/Pago pendiente de liberación/i);
-    expect(pendingLegends.length).toBeGreaterThan(0);
+    expect(pendingLegends).toHaveLength(1);
     expect(
       screen.getByText(/La acreditación es automática una vez cumplido el plazo de liberación de fondos/i),
     ).toBeInTheDocument();
     expect(screen.getByText(/Acreditación automática al liberarse el pago/i)).toBeInTheDocument();
+    expect(screen.getByText('Aún no acreditado')).toBeInTheDocument();
+    expect(screen.queryByText(/Importes cobrados/)).not.toBeInTheDocument();
     expect(screen.queryByText('Pendiente de finalización')).not.toBeInTheDocument();
   });
 
-  it('muestra leyenda "Pago pendiente de liberación" cuando paymentStatus es RETAINED', async () => {
+  it('menciona una sola vez el pago pendiente de liberación cuando paymentStatus es RETAINED', async () => {
     mockedGetFinancialSummary.mockResolvedValueOnce(retainedSummary);
 
     renderComponent(2045);
@@ -238,7 +240,7 @@ describe('WorkSettlementDetailPage', () => {
     });
 
     const pendingLegends = screen.getAllByText(/Pago pendiente de liberación/i);
-    expect(pendingLegends.length).toBeGreaterThan(0);
+    expect(pendingLegends).toHaveLength(1);
     expect(screen.getAllByText(/\$ 8\.000/).length).toBe(2);
   });
 

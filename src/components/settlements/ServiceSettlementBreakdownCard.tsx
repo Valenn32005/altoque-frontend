@@ -70,7 +70,7 @@ export function ServiceSettlementBreakdownCard({
             isPendingRelease ? (
               <>
                 <div className="mt-1 font-heading text-lg font-bold text-amber-700">
-                  Pago pendiente de liberación
+                  Aún no acreditado
                 </div>
                 <p className="mt-1 text-xs text-brand-muted">
                   Acreditación automática al liberarse el pago.

@@ -142,7 +142,7 @@ export function BugReportModal({ isOpen, onClose }: BugReportModalProps) {
             </div>
 
             <div>
-              <span className="text-sm font-semibold text-brand-ink">Captura (opcional)</span>
+              <span className="block text-sm font-semibold text-brand-ink">Captura (opcional)</span>
               <input
                 ref={fileInputRef}
                 type="file"
@@ -155,7 +155,7 @@ export function BugReportModal({ isOpen, onClose }: BugReportModalProps) {
                 }}
               />
               {file ? (
-                <div className="mt-1 flex items-center justify-between rounded-lg border border-brand-line px-3 py-2 text-sm">
+                <div className="mt-2 flex items-center justify-between rounded-lg border border-brand-line px-3 py-2 text-sm">
                   <span className="truncate">{file.name}</span>
                   <button
                     type="button"
@@ -171,10 +171,10 @@ export function BugReportModal({ isOpen, onClose }: BugReportModalProps) {
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="mt-1"
+                  className="mt-2"
                   onClick={() => fileInputRef.current?.click()}
                 >
-                  <ImagePlus className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                  <ImagePlus className="h-4 w-4" aria-hidden="true" />
                   Adjuntar captura
                 </Button>
               )}

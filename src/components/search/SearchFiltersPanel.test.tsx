@@ -105,13 +105,14 @@ describe('SearchFiltersPanel', () => {
     ).toBeInTheDocument();
   });
 
-  it('el filtro de verificado sigue deshabilitado y ya no hay botón de cercanía', () => {
+  it('el filtro de verificado está habilitado y ya no hay botón de cercanía', async () => {
+    const updateDraft = vi.fn();
     render(
       <SearchFiltersPanel
         draftFilters={defaultDraft}
         errors={{}}
         isValid={true}
-        updateDraft={vi.fn()}
+        updateDraft={updateDraft}
         applyFilters={vi.fn()}
         resetFilters={vi.fn()}
         setTradeCode={vi.fn()}
@@ -119,8 +120,13 @@ describe('SearchFiltersPanel', () => {
     );
 
     const verifiedCheckbox = screen.getByRole('checkbox', { name: /Perfil verificado/i });
-    expect(verifiedCheckbox).toBeDisabled();
-    expect(screen.getByText('Próximamente')).toBeInTheDocument();
+    expect(verifiedCheckbox).toBeEnabled();
+    expect(screen.queryByText('Próximamente')).not.toBeInTheDocument();
+
+    const verifiedChip = screen.getByRole('button', { name: 'Perfil verificado' });
+    expect(verifiedChip).toBeEnabled();
+    await userEvent.click(verifiedChip);
+    expect(updateDraft).toHaveBeenCalledWith('isVerified', true);
 
     expect(
       screen.queryByRole('button', { name: /Buscar cerca de mí/i }),

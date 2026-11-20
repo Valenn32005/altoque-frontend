@@ -179,11 +179,6 @@ export function CardPaymentForm({
         )}
       </div>
 
-      <p data-testid="card-simulation-notice" className="text-xs text-brand-muted">
-        Tarjetas de prueba: 3333 3333 3333 3333 aprueba el pago, 1111 1111 1111 1111 lo
-        rechaza y 2222 2222 2222 2222 simula fondos insuficientes. Los datos no se envían.
-      </p>
-
       <Button
         type="submit"
         variant={accent === 'blue' ? 'brand-blue' : 'brand'}

@@ -124,14 +124,6 @@ describe('CardPaymentForm', () => {
     expect(screen.queryByText('Simulá el resultado')).not.toBeInTheDocument();
   });
 
-  it('indica con qué números de prueba se aprueba, se rechaza o falta saldo', () => {
-    renderForm();
-    const notice = screen.getByTestId('card-simulation-notice');
-    expect(notice).toHaveTextContent(/3333.*aprueba/i);
-    expect(notice).toHaveTextContent(/1111.*rechaza/i);
-    expect(notice).toHaveTextContent(/2222.*fondos insuficientes/i);
-  });
-
   it.each([
     ['3333333333333333', 'APRO'],
     ['1111111111111111', 'OTHE'],

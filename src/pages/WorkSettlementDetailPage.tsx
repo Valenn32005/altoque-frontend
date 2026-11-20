@@ -9,7 +9,10 @@ import { formatWorkDate } from '../../src/utils/workHistoryDate';
 
 export function WorkSettlementDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const serviceRequestId = id ? parseInt(id, 10) : 0;
+  const parsedId = id ? Number(id) : NaN;
+  // Un id no numérico (URL manuscrita o link viejo) debe caer en el estado de error,
+  // no dejar el skeleton de carga activo para siempre.
+  const serviceRequestId = Number.isInteger(parsedId) && parsedId > 0 ? parsedId : null;
 
   const { status, data, serviceDetail, error, reload } = useWorkFinancialSummary(serviceRequestId);
 

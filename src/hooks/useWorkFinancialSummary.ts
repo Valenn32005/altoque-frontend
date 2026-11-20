@@ -44,7 +44,7 @@ async function findHistoryItem(
   }
 }
 
-export function useWorkFinancialSummary(serviceRequestId: number): UseWorkFinancialSummaryResult {
+export function useWorkFinancialSummary(serviceRequestId: number | null): UseWorkFinancialSummaryResult {
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('loading');
   const [data, setData] = useState<WorkFinancialSummaryDTO | null>(null);
   const [serviceDetail, setServiceDetail] = useState<ProfessionalWorkHistoryItemDTO | null>(null);
@@ -58,14 +58,27 @@ export function useWorkFinancialSummary(serviceRequestId: number): UseWorkFinanc
   useEffect(() => {
     let isCancelled = false;
 
+    // Sin un id válido no hay nada que consultar: se termina en error para que la
+    // pantalla muestre el mensaje y las acciones de reintento/volver.
+    if (serviceRequestId === null || !Number.isFinite(serviceRequestId) || serviceRequestId <= 0) {
+      setStatus('error');
+      setError('El identificador del trabajo no es válido.');
+      setData(null);
+      setServiceDetail(null);
+      return;
+    }
+
+    // Constante local ya validada: TypeScript no estrecha el parámetro dentro del closure.
+    const requestId: number = serviceRequestId;
+
     async function fetchData() {
       setStatus('loading');
       setError(null);
 
       try {
         const [summary, found] = await Promise.all([
-          workHistoryService.getFinancialSummary(serviceRequestId),
-          findHistoryItem(serviceRequestId),
+          workHistoryService.getFinancialSummary(requestId),
+          findHistoryItem(requestId),
         ]);
 
         if (isCancelled) return;

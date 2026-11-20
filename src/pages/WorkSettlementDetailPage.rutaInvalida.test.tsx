@@ -17,14 +17,7 @@ vi.mock('../components/layout/DashboardLayout', () => ({
 }));
 
 describe('WorkSettlementDetailPage · ruta con identificador inválido', () => {
-  // BUG: WorkSettlementDetailPage calcula `parseInt('abc', 10) === NaN` y el hook
-  // useWorkFinancialSummary solo llama a `fetchData()` cuando `serviceRequestId`
-  // es truthy. Como NaN es falsy, el estado queda en 'loading' para siempre y el
-  // usuario ve el skeleton "Cargando liquidación" sin salida (ni error ni link
-  // para volver). Severidad estimada: MEDIA (ruta alcanzable por URL manual o
-  // link viejo; el usuario no puede recuperarse sin recargar/navegar).
-  // Repro: iniciar sesión como profesional y abrir /mis-trabajos/abc/liquidacion.
-  it.skip('BUG: un id no numérico en la URL deja la pantalla en carga indefinida en vez de mostrar un error', async () => {
+  it('muestra un error con acciones de salida cuando el id de la URL no es numérico', async () => {
     render(
       <MemoryRouter initialEntries={['/mis-trabajos/abc/liquidacion']}>
         <Routes>
@@ -38,8 +31,14 @@ describe('WorkSettlementDetailPage · ruta con identificador inválido', () => {
 
     expect(
       await screen.findByRole('heading', {
-        name: /liquidación no encontrada|ruta inválida/i,
+        name: /No pudimos cargar la liquidación/i,
       })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/El identificador del trabajo no es válido/i)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: /Volver al historial/i })
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('status', { name: 'Cargando liquidación' })

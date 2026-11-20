@@ -284,10 +284,10 @@ El reporte HTML de Playwright se genera en `playwright-report/index.html`. Se pu
 
 | Suite | Pruebas | Fallos | Skipped | Cobertura |
 | :--- | :--- | :---: | :---: | :--- |
-| Vitest (`npm test`) | 3237 | 0 | 1 | Statements **84,32 %**, ramas 77,19 %, funciones 84,80 %, líneas **84,87 %** |
+| Vitest (`npm test`) | 3238 | 0 | 0 | Statements **84,33 %**, ramas 77,20 %, funciones 84,83 %, líneas **84,88 %** |
 | Playwright (`npm run test:e2e`) | 8 | 0 | 2 | — (flujos críticos UI ↔ API) |
 
-Los tests omitidos son: un caso de ruta inválida marcado con `BUG:` (`WorkSettlementDetailPage` queda en carga infinita con un id no numérico) y dos E2E (`pago rechazado` y `verificación de identidad fallida`) que requieren una cotización aceptada y fixtures biométricas.
+Los dos E2E omitidos (`pago rechazado` y `verificación de identidad fallida`) requieren una cotización aceptada y fixtures biométricas. El caso de ruta inválida ya está corregido y cubierto: `/mis-trabajos/abc/liquidacion` muestra un error con acciones de salida en lugar de quedar en carga infinita.
 
 ---
 

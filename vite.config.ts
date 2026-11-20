@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tsconfigPaths from 'vite-tsconfig-paths'
-import vitest from 'vitest/config'
+import vitest, { configDefaults } from 'vitest/config'
 
 export default defineConfig({
   plugins: [react(), tsconfigPaths()],
@@ -29,5 +29,20 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
+    // Los specs de Playwright viven en e2e/ y no deben correr con Vitest.
+    exclude: [...configDefaults.exclude, 'e2e/**'],
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'html', 'lcov'],
+      reportsDirectory: './coverage',
+      exclude: [
+        'src/**/*.test.ts',
+        'src/**/*.test.tsx',
+        'src/test/**',
+        'dist/**',
+        'node_modules/**',
+        '**/*.config.*',
+      ],
+    },
   },
 })

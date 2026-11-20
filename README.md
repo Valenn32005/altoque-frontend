@@ -229,6 +229,68 @@ npx prettier --write src/ruta/al/archivo.tsx
 
 ---
 
+## Pruebas
+
+### Cómo ejecutarlas
+
+```bash
+# Unitarias y de componentes (Vitest + jsdom)
+npm test
+
+# Con reporte de cobertura (HTML en coverage/index.html)
+npm run test:coverage
+
+# End-to-end (Playwright)
+npm run test:e2e
+```
+
+Los E2E viven en este repositorio (`e2e/`) porque son los que conducen el navegador y validan lo que ve el usuario; el backend solo expone la API. Antes de `npm run test:e2e` hay que tener levantados los tres servicios:
+
+```bash
+# 1) Backend + PostgreSQL + Mailpit + verification-service (repo Backend_AlToque)
+cd ../Backend_AlToque
+docker compose up --build -d
+
+# 2) Frontend (este repo)
+cd ../Frontend_AlToque
+docker compose up --build -d
+
+# 3) Si Playwright aún no tiene el navegador:
+npx playwright install chromium
+
+# 4) Ejecutar E2E
+npm run test:e2e
+```
+
+El reporte HTML de Playwright se genera en `playwright-report/index.html`. Se puede apuntar a otro entorno con `E2E_BASE_URL`, `E2E_API_URL` y `E2E_MAILPIT_URL`.
+
+### Tipos de pruebas
+
+| Nivel | Framework | Qué cubre |
+| :--- | :--- | :--- |
+| Unitarias | Vitest | Validaciones, formateo, servicios con `apiClient` mockeado (URL, payload, 401/403/503). |
+| Componentes | React Testing Library | Render, interacción y estados de carga, error y vacío de pantallas principales. |
+| Rutas | Vitest + `MemoryRouter` | Redirección a `/login` sin sesión, roles `CLIENT`/`PROFESSIONAL`/`ADMIN`, denegación de acceso y usuario autenticado en `/login`. |
+| End-to-end | Playwright (Chromium) | Login correcto/incorrecto, persistencia de sesión, registro + verificación por correo (Mailpit), token inválido, backend caído y health check. |
+
+### Requisitos previos
+
+- Node.js 22.12+ y npm.
+- Docker daemon activo para los E2E (los servicios se levantan con Compose; requieren la red `altoque-network`).
+- `npx playwright install chromium` la primera vez.
+- Sin credenciales reales: se usan correos `@gmail.com` ficticios capturados por Mailpit y claves de prueba.
+
+### Resultados y cobertura (última ejecución)
+
+| Suite | Pruebas | Fallos | Skipped | Cobertura |
+| :--- | :--- | :---: | :---: | :--- |
+| Vitest (`npm test`) | 3237 | 0 | 1 | Statements **84,32 %**, ramas 77,19 %, funciones 84,80 %, líneas **84,87 %** |
+| Playwright (`npm run test:e2e`) | 8 | 0 | 2 | — (flujos críticos UI ↔ API) |
+
+Los tests omitidos son: un caso de ruta inválida marcado con `BUG:` (`WorkSettlementDetailPage` queda en carga infinita con un id no numérico) y dos E2E (`pago rechazado` y `verificación de identidad fallida`) que requieren una cotización aceptada y fixtures biométricas.
+
+---
+
 ## Relación con otros servicios/repos
 
 | Servicio | Repositorio | Dirección local | Rol |

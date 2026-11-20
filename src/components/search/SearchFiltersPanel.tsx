@@ -126,6 +126,10 @@ export function SearchFiltersPanel({
     updateDraft('hasDocument', !draftFilters.hasDocument ? true : undefined);
   };
 
+  const handleToggleVerifiedPill = () => {
+    updateDraft('isVerified', !draftFilters.isVerified ? true : undefined);
+  };
+
   // Sin orden elegido el selector muestra "Ordenar por".
   const currentSortKey: CombinedSortOption | '' =
     draftFilters.sortBy !== undefined
@@ -268,7 +272,7 @@ export function SearchFiltersPanel({
             </FilterSelect>
           </FilterField>
 
-          {/* 5. Pills de documentación y perfil verificado (este último deshabilitado según Figma) */}
+          {/* 5. Pills de documentación y perfil verificado (identidad verificada, US 34) */}
           <FilterField label="Más filtros" className="sm:col-span-2 lg:col-span-1">
             <div className="flex flex-wrap items-center gap-2">
               <FilterChip
@@ -280,9 +284,8 @@ export function SearchFiltersPanel({
                 Con documentación
               </FilterChip>
               <FilterChip
-                disabled
-                aria-disabled="true"
-                active={false}
+                onClick={handleToggleVerifiedPill}
+                active={Boolean(draftFilters.isVerified)}
                 tone="green"
                 className="h-10 px-4"
               >
@@ -377,13 +380,11 @@ export function SearchFiltersPanel({
           <label>
             <input
               type="checkbox"
-              disabled
-              checked={false}
-              onChange={() => {}}
+              checked={Boolean(draftFilters.isVerified)}
+              onChange={(e) => updateDraft('isVerified', e.target.checked ? true : undefined)}
               aria-label="Perfil verificado"
             />
             Perfil verificado
-            <span>Próximamente</span>
           </label>
         </div>
       </form>

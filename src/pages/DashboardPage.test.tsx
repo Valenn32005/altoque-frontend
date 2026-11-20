@@ -266,15 +266,22 @@ describe('DashboardPage', () => {
       .mockResolvedValueOnce([{ ...base, id: 1, title: 'A', status: 'OPEN' }])
       .mockResolvedValue([{ ...base, id: 1, title: 'A', status: 'HIRED' }]);
 
+    const realNow = Date.now;
+    let offsetMs = 0;
+    vi.spyOn(Date, 'now').mockImplementation(() => realNow() + offsetMs);
+
     renderDashboard();
 
     await waitFor(() => expect(screen.getByTestId('dashboard-metric-open')).toHaveTextContent('1'));
     expect(screen.getByTestId('dashboard-metric-hired')).toHaveTextContent('0');
 
+    // El guard de 30 s evita el refetch duplicado al volver enseguida.
+    offsetMs = 31_000;
     window.dispatchEvent(new Event('focus'));
 
     await waitFor(() => expect(screen.getByTestId('dashboard-metric-open')).toHaveTextContent('0'));
     expect(screen.getByTestId('dashboard-metric-hired')).toHaveTextContent('1');
+    vi.restoreAllMocks();
   });
 
   it('el dashboard del Cliente ya no incluye el contenedor "Cotizaciones recibidas"', async () => {

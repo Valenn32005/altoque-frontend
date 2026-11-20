@@ -132,6 +132,20 @@ describe('chatStream (US 16)', () => {
     unsubscribe();
   });
 
+  it('dos conexiones simultáneas comparten un solo pedido de ticket', async () => {
+    setStreamTicketForTests(null);
+    const post = vi.spyOn(apiClient, 'post').mockResolvedValue({
+      data: { ticket: 'ticket-unico', expiresInSeconds: 300 },
+    } as never);
+
+    connectChatStream();
+    connectChatStream();
+
+    await vi.waitFor(() => expect(FakeEventSource.instances).toHaveLength(1));
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(FakeEventSource.instances[0].url).toContain('token=ticket-unico');
+  });
+
   it('pide un ticket nuevo cuando no hay uno vigente en cache', async () => {
     setStreamTicketForTests(null);
     const post = vi.spyOn(apiClient, 'post').mockResolvedValue({

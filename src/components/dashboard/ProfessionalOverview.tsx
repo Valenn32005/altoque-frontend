@@ -8,6 +8,7 @@ import {
 } from '../../constants/routes';
 import { useDirectOffers } from '../../hooks/useDirectOffers';
 import { useRefreshOnFocus } from '../../hooks/useRefreshOnFocus';
+import { useProfessionalQuotationCounts } from '../../hooks/useProfessionalQuotationCounts';
 import { useProfessionalQuotations } from '../../hooks/useProfessionalQuotations';
 import { useProfessionalSettlements } from '../../hooks/useProfessionalSettlements';
 import { useUrgentSolicitudes } from '../../hooks/useUrgentSolicitudes';
@@ -31,19 +32,15 @@ function plural(count: number, singular: string, pluralForm: string): string {
 /** Zona resumen del dashboard del profesional: métricas y pendientes de las demás zonas. */
 export function ProfessionalOverview() {
   const active = useProfessionalQuotations({ initialFilter: 'ACCEPTED', pageSize: 50 });
-  // Cotizaciones enviadas: total histórico sin contar las canceladas.
-  const allQuotations = useProfessionalQuotations({ initialFilter: 'ALL', pageSize: 1 });
-  const cancelledQuotations = useProfessionalQuotations({ initialFilter: 'CANCELLED', pageSize: 1 });
-  const completedQuotations = useProfessionalQuotations({ initialFilter: 'COMPLETED', pageSize: 1 });
+  // Los cuatro contadores del resumen salen de un único endpoint agregado.
+  const quotationCounts = useProfessionalQuotationCounts();
   const urgent = useUrgentSolicitudes();
   const settlements = useProfessionalSettlements();
   const directOffers = useDirectOffers();
 
   useRefreshOnFocus(() => {
     void active.refetch();
-    void allQuotations.refetch();
-    void cancelledQuotations.refetch();
-    void completedQuotations.refetch();
+    void quotationCounts.refetch();
     void urgent.refetch();
     void directOffers.refetch();
   });
@@ -52,16 +49,16 @@ export function ProfessionalOverview() {
   const activeJobsCount = active.quotations.filter(
     (quotation) => quotation.status === 'ACCEPTED' && quotation.serviceRequest.status === 'HIRED',
   ).length;
+  // Cotizaciones enviadas: total histórico sin contar las canceladas.
   const sentCount = Math.max(
-    (allQuotations.pagination?.totalElements ?? 0) - (cancelledQuotations.pagination?.totalElements ?? 0),
+    (quotationCounts.counts?.total ?? 0) - (quotationCounts.counts?.cancelled ?? 0),
     0,
   );
   // Aceptadas: las que siguen en curso más las que ya se finalizaron.
   const acceptedCount =
-    (active.pagination?.totalElements ?? 0) + (completedQuotations.pagination?.totalElements ?? 0);
-  const quotationsLoading =
-    allQuotations.isLoading || cancelledQuotations.isLoading;
-  const acceptedLoading = active.isLoading || completedQuotations.isLoading;
+    (quotationCounts.counts?.accepted ?? 0) + (quotationCounts.counts?.completed ?? 0);
+  const quotationsLoading = quotationCounts.isLoading;
+  const acceptedLoading = active.isLoading || quotationCounts.isLoading;
   const urgentCount = urgent.totalElements;
 
   const settlementItems = settlements.data?.content ?? [];

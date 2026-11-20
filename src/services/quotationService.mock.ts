@@ -648,6 +648,26 @@ export const quotationMockService: IQuotationMockService = {
     );
   },
 
+  async getMyQuotationCounts(): Promise<{
+    total: number;
+    cancelled: number;
+    accepted: number;
+    completed: number;
+  }> {
+    const finished = (item: (typeof myMockQuotations)[number]): boolean =>
+      item.serviceRequest.status === 'COMPLETED' || item.serviceRequest.status === 'CLOSED';
+    return {
+      total: myMockQuotations.length,
+      cancelled: myMockQuotations.filter((item) => item.status === 'CANCELLED').length,
+      accepted: myMockQuotations.filter(
+        (item) => item.status === 'ACCEPTED' && !finished(item)
+      ).length,
+      completed: myMockQuotations.filter(
+        (item) => item.status === 'ACCEPTED' && finished(item)
+      ).length,
+    };
+  },
+
   reset(): void {
     quotations.clear();
     myMockQuotations = [...INITIAL_MOCK_QUOTATIONS];

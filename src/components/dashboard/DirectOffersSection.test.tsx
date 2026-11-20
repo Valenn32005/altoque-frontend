@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DirectOffersSection } from './DirectOffersSection';
 import { professionalSolicitudService } from '../../services/professionalSolicitudService';
+import { resetDirectOffersForTests } from '../../hooks/useDirectOffers';
 
 vi.mock('../../services/professionalSolicitudService', () => ({
   professionalSolicitudService: { listDirectOffers: vi.fn() },
@@ -21,6 +22,7 @@ function renderSection() {
 describe('DirectOffersSection', () => {
   beforeEach(() => {
     listDirectOffers.mockReset();
+    resetDirectOffersForTests();
   });
 
   it('muestra las ofertas directas recibidas', async () => {

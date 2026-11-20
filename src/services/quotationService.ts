@@ -6,6 +6,7 @@ import type {
   CreateQuotationRequest,
   PagedProfessionalQuotationSummary,
   ProfessionalQuotationDetail,
+  ProfessionalQuotationCounts,
   ProfessionalQuotationPreview,
   ProfessionalQuotationSummary,
   QuotationErrorCode,
@@ -68,6 +69,9 @@ export interface IQuotationService {
    * llamada HTTP en lugar de una por solicitud.
    */
   countSentForRequests(requestIds: readonly number[]): Promise<number>;
+
+  /** Conteos por estado del resumen profesional en una sola llamada. */
+  getMyQuotationCounts(): Promise<ProfessionalQuotationCounts>;
 
   /**
    * US 08: consulta unificada de la solicitud y sus cotizaciones recibidas.
@@ -553,6 +557,17 @@ export const quotationRealService: IQuotationService = {
           response.status
         );
       }
+      return response.data;
+    } catch (error: unknown) {
+      throw mapError(error);
+    }
+  },
+
+  async getMyQuotationCounts(): Promise<ProfessionalQuotationCounts> {
+    try {
+      const response = await apiClient.get<ProfessionalQuotationCounts>(
+        `${PROFESSIONAL_QUOTATIONS_BASE_PATH}/counts`
+      );
       return response.data;
     } catch (error: unknown) {
       throw mapError(error);

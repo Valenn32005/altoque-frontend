@@ -687,3 +687,11 @@ export function toQuotationUiError(error: unknown): QuotationUiError {
 
   return { code: 'UNKNOWN', message: QUOTATION_ERROR_MESSAGES.UNKNOWN };
 }
+
+/** Conteos agregados del resumen profesional (una sola llamada al backend). */
+export interface ProfessionalQuotationCounts {
+  readonly total: number;
+  readonly cancelled: number;
+  readonly accepted: number;
+  readonly completed: number;
+}

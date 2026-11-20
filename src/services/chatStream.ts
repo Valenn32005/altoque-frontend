@@ -69,6 +69,7 @@ let everConnected = false;
 let eventSourceFactory: EventSourceFactory | null = null;
 let streamTicket: string | null = null;
 let streamTicketExpiresAt = 0;
+let ticketInFlight: Promise<boolean> | null = null;
 
 function defaultEventSourceFactory(url: string): EventSource | null {
   if (typeof EventSource === 'undefined') {
@@ -93,24 +94,32 @@ function hasValidTicket(): boolean {
   return streamTicket !== null && Date.now() < streamTicketExpiresAt - TICKET_REFRESH_MARGIN_MS;
 }
 
-async function ensureStreamTicket(): Promise<boolean> {
+function ensureStreamTicket(): Promise<boolean> {
   if (hasValidTicket()) {
-    return true;
+    return Promise.resolve(true);
   }
   if (getAuthToken() === null) {
-    return false;
+    return Promise.resolve(false);
   }
-  try {
-    const response = await apiClient.post<{
-      ticket: string;
-      expiresInSeconds: number;
-    }>(STREAM_TICKET_PATH);
-    streamTicket = response.data.ticket;
-    streamTicketExpiresAt = Date.now() + response.data.expiresInSeconds * 1000;
-    return true;
-  } catch {
-    return false;
+  if (ticketInFlight !== null) {
+    return ticketInFlight;
   }
+  ticketInFlight = (async () => {
+    try {
+      const response = await apiClient.post<{
+        ticket: string;
+        expiresInSeconds: number;
+      }>(STREAM_TICKET_PATH);
+      streamTicket = response.data.ticket;
+      streamTicketExpiresAt = Date.now() + response.data.expiresInSeconds * 1000;
+      return true;
+    } catch {
+      return false;
+    } finally {
+      ticketInFlight = null;
+    }
+  })();
+  return ticketInFlight;
 }
 
 /** Precarga el ticket en tests; no forma parte del contrato público. */

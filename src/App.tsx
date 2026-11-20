@@ -280,6 +280,7 @@ function NotFoundPage() {
 
 function RootRoute() {
   const { user, isAuthenticated, isInitializing } = useAuth();
+  const { pathname } = useLocation();
 
   // Mientras se hidrata la sesión no mostramos la portada pública, para evitar
   // que un usuario autenticado vea el Home antes de ser redirigido.
@@ -302,9 +303,11 @@ function RootRoute() {
     return <Navigate to={DASHBOARD_PATH} replace />;
   }
 
+  // La landing completa solo existe en "/": en /login se monta únicamente el
+  // formulario, para no pagar sus observadores ni su carrusel con intervalo.
   return (
     <>
-      <HomePage />
+      {pathname === '/' && <HomePage />}
       <Outlet />
     </>
   );

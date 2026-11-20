@@ -1,5 +1,36 @@
-/* Las fuentes (Poppins y Figtree) se cargan desde index.html con <link>: evita el @import,
-   que bloquea el renderizado y descarga la misma hoja dos veces. */
+/* Fuentes auto-hospedadas: Vite les aplica hash y salen por /assets/ con
+   cache inmutable. Evitan el viaje extra a fonts.googleapis.com antes del paint. */
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./assets/fonts/figtree-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('./assets/fonts/poppins-500-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('./assets/fonts/poppins-600-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./assets/fonts/poppins-700-latin.woff2') format('woff2');
+}
 
 @tailwind base;
 @tailwind components;

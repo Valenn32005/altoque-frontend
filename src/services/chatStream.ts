@@ -240,8 +240,15 @@ function scheduleReconnect(): void {
       return;
     }
     void ensureStreamTicket().then((ok) => {
-      if (ok && !manualClose) {
+      if (manualClose) {
+        return;
+      }
+      if (ok) {
         openSource();
+      } else {
+        // Si falló el pedido del ticket, reintentar con backoff en vez de
+        // dejar el stream muerto para siempre.
+        scheduleReconnect();
       }
     });
   }, delay);
@@ -304,8 +311,13 @@ export function connectChatStream(): void {
     return;
   }
   void ensureStreamTicket().then((ok) => {
-    if (ok && !manualClose && source === null && reconnectTimer === null) {
+    if (manualClose) {
+      return;
+    }
+    if (ok && source === null && reconnectTimer === null) {
       openSource();
+    } else if (!ok) {
+      scheduleReconnect();
     }
   });
 }

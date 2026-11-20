@@ -145,6 +145,23 @@ describe('chatStream (US 16)', () => {
     expect(FakeEventSource.instances[0].url).toContain('token=ticket-fresco');
   });
 
+  it('reintenta pedir el ticket si falla y no abandona el stream', async () => {
+    setStreamTicketForTests(null);
+    const post = vi
+      .spyOn(apiClient, 'post')
+      .mockRejectedValueOnce(new Error('sin red'))
+      .mockResolvedValue({
+        data: { ticket: 'ticket-retry', expiresInSeconds: 300 },
+      } as never);
+
+    connectChatStream();
+
+    await vi.waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(post).toHaveBeenCalledTimes(2), { timeout: 3000 });
+    await vi.waitFor(() => expect(FakeEventSource.instances).toHaveLength(1));
+    expect(FakeEventSource.instances[0].url).toContain('token=ticket-retry');
+  });
+
   it('no abre el stream sin sesión', () => {
     localStorage.clear();
     connectChatStream();

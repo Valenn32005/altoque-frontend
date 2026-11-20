@@ -1,6 +1,6 @@
 /**
  * Tests de la página de pago de la contratación (US 13): resumen con el monto del
- * servidor, tarjeta visual con chips APRO/OTHE/FUND, saldo y recarga de billetera,
+ * servidor, tarjeta visual con resultado según el número (1111/2222/3333), saldo y recarga de billetera,
  * errores, idempotencia y seguridad de datos de tarjeta (solo valores falsos).
  */
 import { render, screen, waitFor, within } from '@testing-library/react';
@@ -50,6 +50,9 @@ const mockedTopUp = vi.mocked(walletService.topUp);
 
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const FAKE_NUMBER = '1111222233334444';
+const DECLINED_NUMBER = '1111111111111111';
+const NO_FUNDS_NUMBER = '2222222222222222';
+const APPROVED_NUMBER = '3333333333333333';
 const FAKE_NAME = 'ANA PRUEBA';
 const FAKE_CVV = '123';
 
@@ -141,8 +144,17 @@ function renderPage(path = CHECKOUT_PATH) {
   );
 }
 
-async function fillValidCard(user: ReturnType<typeof userEvent.setup>) {
-  await user.type(screen.getByLabelText('Número de tarjeta'), FAKE_NUMBER);
+async function setCardNumber(user: ReturnType<typeof userEvent.setup>, number: string) {
+  const field = screen.getByLabelText('Número de tarjeta');
+  await user.clear(field);
+  await user.type(field, number);
+}
+
+async function fillValidCard(
+  user: ReturnType<typeof userEvent.setup>,
+  number: string = FAKE_NUMBER,
+) {
+  await user.type(screen.getByLabelText('Número de tarjeta'), number);
   await user.type(screen.getByLabelText('Vencimiento'), '1235');
   await user.type(screen.getByLabelText('Titular'), FAKE_NAME);
   await user.type(screen.getByLabelText('CVV'), FAKE_CVV);
@@ -216,12 +228,12 @@ describe('ClientCheckoutPage — página de pago (US 13)', () => {
       expect(wallet).not.toBeChecked();
     });
 
-    it('con la tarjeta elegida muestra la tarjeta visual, el formulario y los chips', () => {
+    it('con la tarjeta elegida muestra la tarjeta visual, el formulario sin chips de simulación', () => {
       renderPage();
 
       expect(screen.getByTestId('card-visual-number')).toBeInTheDocument();
       expect(screen.getByLabelText('Número de tarjeta')).toBeInTheDocument();
-      expect(screen.getByRole('radio', { name: /APRO/ })).toBeChecked();
+      expect(screen.queryByRole('radio', { name: /APRO|OTHE|FUND/ })).not.toBeInTheDocument();
       expect(screen.getByRole('button', { name: CARD_PAY })).toBeInTheDocument();
     });
 
@@ -306,7 +318,7 @@ describe('ClientCheckoutPage — página de pago (US 13)', () => {
   });
 
   describe('método tarjeta', () => {
-    it('con APRO por defecto envía solo medio e idempotencyKey UUID v4 y vuelve a la lista con el pago', async () => {
+    it('con una tarjeta aprobada envía solo medio e idempotencyKey UUID v4 y vuelve a la lista con el pago', async () => {
       const user = userEvent.setup();
       mockedAcceptAndPay.mockResolvedValueOnce(approved);
       renderPage();
@@ -328,17 +340,16 @@ describe('ClientCheckoutPage — página de pago (US 13)', () => {
     });
 
     it.each([
-      ['OTHE', /OTHE/, 'PAYMENT_DECLINED_BY_ISSUER', 'Pago rechazado'],
-      ['FUND', /FUND/, 'PAYMENT_INSUFFICIENT_FUNDS', 'Fondos insuficientes'],
+      ['OTHE', DECLINED_NUMBER, 'PAYMENT_DECLINED_BY_ISSUER', 'Pago rechazado'],
+      ['FUND', NO_FUNDS_NUMBER, 'PAYMENT_INSUFFICIENT_FUNDS', 'Fondos insuficientes'],
     ] as const)(
-      'el chip %s envía su código y ante el 402 muestra el error correcto',
-      async (code, chip, errorCode, title) => {
+      'la tarjeta de prueba %s envía su código y ante el 402 muestra el error correcto',
+      async (code, cardNumber, errorCode, title) => {
         const user = userEvent.setup();
         mockedAcceptAndPay.mockRejectedValueOnce(apiError(errorCode, 402));
         renderPage();
 
-        await fillValidCard(user);
-        await user.click(screen.getByRole('radio', { name: chip }));
+        await fillValidCard(user, cardNumber);
         await user.click(screen.getByRole('button', { name: CARD_PAY }));
 
         const dialog = await screen.findByRole('alertdialog', { name: title });
@@ -406,17 +417,16 @@ describe('ClientCheckoutPage — página de pago (US 13)', () => {
       await screen.findByTestId('list-stub');
     });
 
-    it('tras un 402 permite pagar con otro chip usando una clave nueva', async () => {
+    it('tras un 402 permite pagar con otra tarjeta usando una clave nueva', async () => {
       const user = userEvent.setup();
       mockedAcceptAndPay.mockRejectedValueOnce(apiError('PAYMENT_INSUFFICIENT_FUNDS', 402));
       mockedAcceptAndPay.mockResolvedValueOnce(approved);
       renderPage();
 
-      await fillValidCard(user);
-      await user.click(screen.getByRole('radio', { name: /FUND/ }));
+      await fillValidCard(user, NO_FUNDS_NUMBER);
       await user.click(screen.getByRole('button', { name: CARD_PAY }));
       await user.click(await screen.findByRole('button', { name: 'Cerrar' }));
-      await user.click(screen.getByRole('radio', { name: /APRO/ }));
+      await setCardNumber(user, APPROVED_NUMBER);
       await user.click(screen.getByRole('button', { name: CARD_PAY }));
 
       await waitFor(() => expect(mockedAcceptAndPay).toHaveBeenCalledTimes(2));
@@ -427,14 +437,13 @@ describe('ClientCheckoutPage — página de pago (US 13)', () => {
       expect(second.idempotencyKey).not.toBe(first.idempotencyKey);
     });
 
-    it('tras un 402 con el MISMO chip también renueva la clave', async () => {
+    it('tras un 402 con la MISMA tarjeta también renueva la clave', async () => {
       const user = userEvent.setup();
       mockedAcceptAndPay.mockRejectedValueOnce(apiError('PAYMENT_DECLINED_BY_ISSUER', 402));
       mockedAcceptAndPay.mockResolvedValueOnce(approved);
       renderPage();
 
-      await fillValidCard(user);
-      await user.click(screen.getByRole('radio', { name: /OTHE/ }));
+      await fillValidCard(user, DECLINED_NUMBER);
       await user.click(screen.getByRole('button', { name: CARD_PAY }));
       await user.click(await screen.findByRole('button', { name: 'Cerrar' }));
       await user.click(screen.getByRole('button', { name: CARD_PAY }));
@@ -668,15 +677,14 @@ describe('ClientCheckoutPage — página de pago (US 13)', () => {
       mockedAcceptAndPay.mockRejectedValueOnce(apiError('PAYMENT_INSUFFICIENT_FUNDS', 402));
       renderPage();
 
-      await fillValidCard(user);
-      await user.click(screen.getByRole('radio', { name: /FUND/ }));
+      await fillValidCard(user, NO_FUNDS_NUMBER);
       await user.click(screen.getByRole('button', { name: CARD_PAY }));
       await screen.findByRole('alertdialog');
 
       for (const spy of spies) {
         for (const call of spy.mock.calls) {
           const text = JSON.stringify(call);
-          for (const secret of [FAKE_NUMBER, FAKE_NAME, FAKE_CVV]) {
+          for (const secret of [NO_FUNDS_NUMBER, FAKE_NAME, FAKE_CVV]) {
             expect(text).not.toContain(secret);
           }
         }

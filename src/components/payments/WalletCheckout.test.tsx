@@ -48,9 +48,9 @@ describe('WalletCheckout', () => {
     expect(screen.getByTestId('wallet-balance')).not.toHaveClass('text-brand-green-dark');
   });
 
-  it('usa "Cuenta de prueba" si falta el correo', () => {
+  it('usa "Cuenta AlToque" si falta el correo', () => {
     renderWallet({ customerEmail: null });
-    expect(screen.getByText('Cuenta de prueba')).toBeInTheDocument();
+    expect(screen.getByText('Cuenta AlToque')).toBeInTheDocument();
   });
 
   it('muestra esqueleto y error con reintento durante la carga del saldo', async () => {

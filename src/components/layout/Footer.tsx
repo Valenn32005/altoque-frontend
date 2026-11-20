@@ -40,7 +40,7 @@ export function Footer({ variant = 'page' }: FooterProps) {
               onClick={() => setIsBugModalOpen(true)}
               className="font-medium text-brand-blue transition-colors hover:text-brand-blue-dark hover:underline"
             >
-              Reportar un bug
+              Reportar un problema
             </button>
           )}
           <Link

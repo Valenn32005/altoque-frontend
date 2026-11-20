@@ -59,14 +59,14 @@ describe('Footer', () => {
     ).toBeInTheDocument();
   });
 
-  it('muestra el botón Reportar un bug junto a Términos solo con sesión iniciada y abre el modal', async () => {
+  it('muestra el botón Reportar un problema junto a Términos solo con sesión iniciada y abre el modal', async () => {
     const user = userEvent.setup();
     renderFooter();
-    expect(screen.queryByRole('button', { name: 'Reportar un bug' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Reportar un problema' })).not.toBeInTheDocument();
 
     mockAuth(true);
     renderFooter();
-    await user.click(screen.getByRole('button', { name: 'Reportar un bug' }));
-    expect(screen.getByRole('dialog', { name: 'Reportar un bug' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Reportar un problema' }));
+    expect(screen.getByRole('dialog', { name: 'Reportar un problema' })).toBeInTheDocument();
   });
 });

@@ -186,8 +186,8 @@ export function AdminSummaryCards(props: AdminSummaryCardsProps) {
       />
       <PendingLinkCard
         to={ADMIN_PENDING_BUGS_HREF}
-        label="Bugs pendientes"
-        linkLabel="Ver bugs pendientes"
+        label="Problemas pendientes"
+        linkLabel="Ver problemas pendientes"
         count={summary.pendingBugReports ?? 0}
         icon={Bug}
       />

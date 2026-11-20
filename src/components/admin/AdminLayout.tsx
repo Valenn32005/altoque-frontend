@@ -107,7 +107,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                   }`}
                 >
                   <Bug className="h-4 w-4" aria-hidden="true" />
-                  <span>Bugs</span>
+                  <span>Problemas</span>
                 </Link>
                 <Link
                   to={ADMIN_SETTINGS_PATH}

@@ -50,7 +50,7 @@ export function AdminBugReportsPage() {
       setTotalPages(data.totalPages);
       setTotalElements(data.totalElements);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'No se pudieron cargar los bugs.');
+      setError(err instanceof Error ? err.message : 'No se pudieron cargar los problemas.');
     } finally {
       setIsLoading(false);
     }
@@ -83,15 +83,15 @@ export function AdminBugReportsPage() {
 
   return (
     <AdminLayout>
-      <section aria-label="Bugs reportados" className="space-y-4">
+      <section aria-label="Problemas reportados" className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="font-heading text-2xl font-extrabold text-brand-ink">Bugs reportados</h1>
+            <h1 className="font-heading text-2xl font-extrabold text-brand-ink">Problemas reportados</h1>
             <p className="text-xs text-brand-muted mt-0.5">
               {totalElements} {totalElements === 1 ? 'reporte' : 'reportes'}
             </p>
           </div>
-          <nav aria-label="Filtro de bugs por estado" className="flex flex-wrap gap-1.5">
+          <nav aria-label="Filtro de problemas por estado" className="flex flex-wrap gap-1.5">
             {(['TODOS', ...STATUSES] as Filter[]).map((option) => (
               <FilterChip
                 key={option}
@@ -123,11 +123,11 @@ export function AdminBugReportsPage() {
 
         {isLoading ? (
           <p role="status" className="py-10 text-center text-sm text-brand-muted">
-            Cargando bugs…
+            Cargando problemas…
           </p>
         ) : bugs.length === 0 && !error ? (
           <p className="rounded-card border border-brand-line bg-white p-10 text-center text-sm text-brand-muted">
-            No hay bugs reportados.
+            No hay problemas reportados.
           </p>
         ) : (
           <div className="overflow-x-auto rounded-card border border-brand-line bg-white shadow-sm">

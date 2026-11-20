@@ -98,7 +98,7 @@ export function BugReportModal({ isOpen, onClose }: BugReportModalProps) {
             className="flex items-center gap-2 font-heading text-lg font-bold text-brand-ink"
           >
             <Bug className="h-5 w-5 text-brand-blue" aria-hidden="true" />
-            Reportar un bug
+            Reportar un problema
           </h2>
           <button
             type="button"
@@ -133,7 +133,7 @@ export function BugReportModal({ isOpen, onClose }: BugReportModalProps) {
                 onChange={(e) => setDescription(e.target.value)}
                 maxLength={BUG_REPORT_MAX_LENGTH}
                 rows={5}
-                placeholder="Describí el error y los pasos para reproducirlo"
+                placeholder="Contanos qué pasó y qué estabas haciendo cuando ocurrió"
                 className="mt-1 w-full rounded-lg border border-brand-line p-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue"
               />
               <p className="mt-1 text-right text-xs text-brand-muted">

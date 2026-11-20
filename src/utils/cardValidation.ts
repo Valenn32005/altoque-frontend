@@ -47,3 +47,16 @@ export function formatExpiryInput(raw: string): string {
   const digits = raw.replace(/\D/g, '').slice(0, 4);
   return digits.length <= 2 ? digits : `${digits.slice(0, 2)}/${digits.slice(2)}`;
 }
+
+/** Resultado que devuelve la pasarela según el número de tarjeta ingresado. */
+export type CardResultCode = 'APRO' | 'OTHE' | 'FUND';
+
+/**
+ * Tarjetas de prueba de la pasarela: todo unos → rechazada por el emisor, todo dos →
+ * fondos insuficientes y cualquier otra (por ejemplo todo tres) → aprobada.
+ */
+export function resolveCardResult(digits: string): CardResultCode {
+  if (/^1{16}$/.test(digits)) return 'OTHE';
+  if (/^2{16}$/.test(digits)) return 'FUND';
+  return 'APRO';
+}

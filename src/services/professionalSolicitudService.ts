@@ -175,6 +175,18 @@ function mapCompleteError(error: unknown): ProfessionalSolicitudApiError {
       );
     }
 
+    // Demasiados intentos fallidos: el backend bloquea la finalización unos minutos.
+    if (statusCode === 429) {
+      return new ProfessionalSolicitudApiError(
+        message ??
+          'Superaste el máximo de intentos del código. Probá de nuevo en unos minutos.',
+        'INVALID_CONFIRMATION_CODE',
+        statusCode,
+        false,
+        apiError,
+      );
+    }
+
     if (statusCode === 409) {
       return new ProfessionalSolicitudApiError(
         message ?? PROFESSIONAL_SOLICITUD_ERROR_MESSAGES.SERVICE_NOT_COMPLETABLE,

@@ -1,5 +1,5 @@
 /**
- * "Checkout de billetera virtual" (US 13): billetera SIMULADA con saldo y recarga.
+ * "Checkout de billetera virtual" (US 13): billetera con saldo y recarga.
  * El saldo viene siempre del servidor (nunca se calcula ni se escribe a mano). Los límites
  * de recarga los valida el backend: acá solo se valida la forma del importe.
  * Pantalla de cliente: verde de marca, sin azul.
@@ -78,7 +78,7 @@ export function WalletCheckout(props: WalletCheckoutProps) {
         <div data-testid="wallet-customer-name" className="text-lg font-semibold">
           {props.customerName}
         </div>
-        <div className="text-xs opacity-80">{props.customerEmail || 'Cuenta de prueba'}</div>
+        <div className="text-xs opacity-80">{props.customerEmail || 'Cuenta AlToque'}</div>
       </div>
 
       {props.walletStatus === 'loading' ? (
@@ -220,7 +220,7 @@ export function WalletCheckout(props: WalletCheckoutProps) {
       </Button>
 
       <p className="text-xs text-brand-muted">
-        Simulación de billetera virtual. El saldo se actualiza solo en este entorno de pruebas.
+        El saldo se actualiza al instante después de cada recarga o pago.
       </p>
 
       {props.topUpError ? (

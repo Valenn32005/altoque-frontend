@@ -330,6 +330,14 @@ export function AssistantChatWidget({
         </div>
       )}
 
+      <p
+        data-testid="assistant-disclaimer"
+        className="flex-shrink-0 border-t border-brand-line/60 bg-slate-50/70 px-4 py-1.5 text-[11px] leading-snug text-brand-muted"
+      >
+        Zapi usa inteligencia artificial y puede equivocarse: verificá los datos antes de
+        decidir. Hay un límite de consultas por minuto; si lo alcanzás, esperá unos segundos.
+      </p>
+
       {/* Input inferior */}
       <ChatInput onSendMessage={sendMessage} isProcessing={isProcessing} />
     </div>

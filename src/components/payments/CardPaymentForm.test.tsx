@@ -1,6 +1,6 @@
 /**
  * Tests del formulario de tarjeta del checkout (US 13): tarjeta visual, validaciones,
- * chips APRO/OTHE/FUND y seguridad de datos. Los datos de tarjeta son decorativos y
+ * resultado según el número (APRO/OTHE/FUND) y seguridad de datos. Los datos de tarjeta son decorativos y
  * solo se usan valores obviamente falsos.
  */
 import { render, screen } from '@testing-library/react';
@@ -117,35 +117,34 @@ describe('CardPaymentForm', () => {
     expect(screen.queryByText('Requerido')).not.toBeInTheDocument();
   });
 
-  it('APRO viene elegido por defecto y los tres chips están disponibles', () => {
+  it('no muestra chips para simular el resultado', () => {
     renderForm();
 
-    expect(screen.getByRole('radio', { name: /APRO/ })).toBeChecked();
-    expect(screen.getByRole('radio', { name: /OTHE/ })).not.toBeChecked();
-    expect(screen.getByRole('radio', { name: /FUND/ })).not.toBeChecked();
-    expect(screen.getByText('Aprobado')).toBeInTheDocument();
-    expect(screen.getByText('Rechazado')).toBeInTheDocument();
-    expect(screen.getByText('Sin fondos')).toBeInTheDocument();
-    expect(screen.getByText('Simulá el resultado')).toBeInTheDocument();
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+    expect(screen.queryByText('Simulá el resultado')).not.toBeInTheDocument();
   });
 
-  it('aclara que es un entorno de pruebas y que los datos de la tarjeta no se envían', () => {
+  it('indica con qué números de prueba se aprueba, se rechaza o falta saldo', () => {
     renderForm();
-    expect(screen.getByTestId('card-simulation-notice')).toHaveTextContent(
-      /entorno de pruebas.*resultado.*chip.*no se envían/i,
-    );
+    const notice = screen.getByTestId('card-simulation-notice');
+    expect(notice).toHaveTextContent(/3333.*aprueba/i);
+    expect(notice).toHaveTextContent(/1111.*rechaza/i);
+    expect(notice).toHaveTextContent(/2222.*fondos insuficientes/i);
   });
 
   it.each([
-    ['APRO', /APRO/],
-    ['OTHE', /OTHE/],
-    ['FUND', /FUND/],
-  ])('con el chip %s y datos válidos emite ese código', async (code, name) => {
+    ['3333333333333333', 'APRO'],
+    ['1111111111111111', 'OTHE'],
+    ['2222222222222222', 'FUND'],
+    ['4111111111111234', 'APRO'],
+  ])('con la tarjeta %s y datos válidos emite %s', async (number, code) => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const { onSubmit } = renderForm();
 
-    await fillValid(user);
-    await user.click(screen.getByRole('radio', { name }));
+    await user.type(screen.getByLabelText('Número de tarjeta'), number);
+    await user.type(screen.getByLabelText('Vencimiento'), '1230');
+    await user.type(screen.getByLabelText('Titular'), 'ana prueba');
+    await user.type(screen.getByLabelText('CVV'), FAKE_CVV);
     await user.click(screen.getByRole('button', { name: 'Pagar con tarjeta de prueba →' }));
 
     expect(onSubmit).toHaveBeenCalledTimes(1);

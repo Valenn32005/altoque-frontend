@@ -15,7 +15,7 @@ export interface AdminDashboardSummary {
   completedJobs: number;
   /** Volumen bruto transaccionado (ARS), excluye pagos reembolsados. */
   transactedVolume: number;
-  /** Bugs reportados en estado PENDIENTE; ausente en backends anteriores. */
+  /** Problemas reportados en estado PENDIENTE; ausente en backends anteriores. */
   pendingBugReports?: number;
   /** Reclamos que esperan decisión del admin; ausente en backends anteriores. */
   pendingDisputes?: number;

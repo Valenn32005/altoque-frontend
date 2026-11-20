@@ -1,18 +1,19 @@
 /**
- * Método tarjeta del checkout (US 13): tarjeta visual, formulario validado y chips
- * "Simulá el resultado" (APRO, OTHE, FUND).
+ * Método tarjeta del checkout (US 13): tarjeta visual y formulario validado. El resultado
+ * de la pasarela (APRO, OTHE, FUND) lo define el número de tarjeta ingresado.
  *
  * SEGURIDAD: este componente es el ÚNICO dueño de los datos de tarjeta (número,
  * titular, vencimiento y CVV) y son decorativos. Viven solo en su estado local: hacia
- * afuera únicamente sale el `paymentMethodCode` elegido en el chip. Nunca se guardan
+ * afuera únicamente sale el `paymentMethodCode` resuelto a partir del número. Nunca se guardan
  * (ni `localStorage` ni `sessionStorage`), ni se registran en logs, ni van en la URL, y
  * se descartan al desmontar el componente.
  */
 import { useId, useState } from 'react';
-import type { PaymentMethodCode } from '../../types/payment';
+import type { CardResultCode } from '../../utils/cardValidation';
 import {
   formatCardNumber,
   formatExpiryInput,
+  resolveCardResult,
   validateCardName,
   validateCardNumber,
   validateCvv,
@@ -21,14 +22,7 @@ import {
 import { Button } from '../ui/Button';
 import { CardVisual } from './CardVisual';
 
-/** Códigos que simula la tarjeta de prueba. */
-export type CardResultCode = Extract<PaymentMethodCode, 'APRO' | 'OTHE' | 'FUND'>;
-
-const RESULT_CHIPS: readonly { code: CardResultCode; label: string }[] = [
-  { code: 'APRO', label: 'Aprobado' },
-  { code: 'OTHE', label: 'Rechazado' },
-  { code: 'FUND', label: 'Sin fondos' },
-];
+export type { CardResultCode };
 
 type CardField = 'number' | 'expiry' | 'name' | 'cvv';
 const ALL_FIELDS: readonly CardField[] = ['number', 'expiry', 'name', 'cvv'];
@@ -63,7 +57,6 @@ export function CardPaymentForm({
   const [expiry, setExpiry] = useState('');
   const [name, setName] = useState('');
   const [cvv, setCvv] = useState('');
-  const [result, setResult] = useState<CardResultCode>('APRO');
   const [touched, setTouched] = useState<Partial<Record<CardField, boolean>>>({});
   const baseId = useId();
 
@@ -83,7 +76,7 @@ export function CardPaymentForm({
       setTouched({ number: true, expiry: true, name: true, cvv: true });
       return;
     }
-    onSubmit(result);
+    onSubmit(resolveCardResult(number));
   };
 
   const fieldProps = (field: CardField, label: string) => {
@@ -186,41 +179,10 @@ export function CardPaymentForm({
         )}
       </div>
 
-      <fieldset disabled={isSubmitting}>
-        <legend className="text-sm font-semibold text-brand-ink">Simulá el resultado</legend>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {RESULT_CHIPS.map((chip) => {
-            const selected = result === chip.code;
-            return (
-              <label
-                key={chip.code}
-                className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition focus-within:ring-2 ${accent === 'blue' ? 'focus-within:ring-brand-blue/40' : 'focus-within:ring-brand-green/40'} ${
-                  selected
-                    ? accent === 'blue'
-                      ? 'border-brand-blue bg-brand-blue-tint text-brand-blue-dark'
-                      : 'border-brand-green bg-brand-green-tint text-brand-green-dark'
-                    : 'border-brand-line bg-white text-brand-ink hover:bg-brand-ice'
-                }`}
-              >
-                <input
-                  type="radio"
-                  name={`${baseId}-result`}
-                  value={chip.code}
-                  checked={selected}
-                  onChange={() => setResult(chip.code)}
-                  className="sr-only"
-                />
-                <span className="font-mono font-semibold">{chip.code}</span>
-                <span className="text-xs">{chip.label}</span>
-              </label>
-            );
-          })}
-        </div>
-        <p data-testid="card-simulation-notice" className="mt-2 text-xs text-brand-muted">
-          Entorno de pruebas: el resultado lo define el chip elegido y los datos de la tarjeta
-          no se envían.
-        </p>
-      </fieldset>
+      <p data-testid="card-simulation-notice" className="text-xs text-brand-muted">
+        Tarjetas de prueba: 3333 3333 3333 3333 aprueba el pago, 1111 1111 1111 1111 lo
+        rechaza y 2222 2222 2222 2222 simula fondos insuficientes. Los datos no se envían.
+      </p>
 
       <Button
         type="submit"

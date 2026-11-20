@@ -62,6 +62,6 @@ describe('AdminDashboardPage', () => {
       </MemoryRouter>,
     );
     expect(screen.getByRole('link', { name: 'Reportes' })).toHaveAttribute('href', '/admin/reportes');
-    expect(screen.getByRole('link', { name: 'Bugs' })).toHaveAttribute('href', '/admin/bugs');
+    expect(screen.getByRole('link', { name: 'Problemas' })).toHaveAttribute('href', '/admin/bugs');
   });
 });

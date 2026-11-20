@@ -124,10 +124,10 @@ describe('AdminSummaryCards', () => {
       );
     });
 
-    it('la tarjeta de bugs pendientes es un enlace a la bandeja de bugs filtrada por PENDIENTE', () => {
+    it('la tarjeta de problemas pendientes es un enlace a la bandeja de problemas filtrada por PENDIENTE', () => {
       renderCards({ summary: { ...summary, pendingBugReports: 4 }, isLoading: false, error: null });
 
-      const link = screen.getByRole('link', { name: /Bugs pendientes/i });
+      const link = screen.getByRole('link', { name: /Problemas pendientes/i });
       expect(link).toHaveAttribute('href', '/admin/bugs?estado=PENDIENTE');
       expect(link).toHaveTextContent('4');
       expect(link).toHaveTextContent('Requieren atención');
@@ -136,7 +136,7 @@ describe('AdminSummaryCards', () => {
     it('la tarjeta de bugs muestra 0 y sigue siendo enlace si el backend no informa el conteo', () => {
       renderCards({ summary, isLoading: false, error: null });
 
-      const link = screen.getByRole('link', { name: /Bugs pendientes/i });
+      const link = screen.getByRole('link', { name: /Problemas pendientes/i });
       expect(link).toHaveAttribute('href', '/admin/bugs?estado=PENDIENTE');
       expect(link).toHaveTextContent('0');
     });

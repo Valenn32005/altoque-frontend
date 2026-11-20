@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { quotationService } from '../services/quotationService';
 
-/** Tope de solicitudes consultadas para no disparar demasiadas llamadas. */
+/** Tope de solicitudes incluidas en la consulta agregada del dashboard. */
 const MAX_REQUESTS = 20;
 
 export interface UseReceivedQuotationsCountResult {
@@ -34,22 +34,23 @@ export function useReceivedQuotationsCount(
 
     let cancelled = false;
     setIsLoading(true);
-    void Promise.allSettled(
-      ids.map((id) => quotationService.listForRequest(id, { status: 'SENT' })),
-    ).then((results) => {
-      if (cancelled) {
-        return;
-      }
-      const total = results.reduce(
-        (sum, result) =>
-          result.status === 'fulfilled'
-            ? sum + result.value.filter((quotation) => quotation.status === 'SENT').length
-            : sum,
-        0,
-      );
-      setCount(total);
-      setIsLoading(false);
-    });
+    void quotationService
+      .countSentForRequests(ids)
+      .then((total) => {
+        if (cancelled) {
+          return;
+        }
+        setCount(total);
+        setIsLoading(false);
+      })
+      .catch(() => {
+        // Como antes con allSettled, un fallo parcial no aporta al conteo.
+        if (cancelled) {
+          return;
+        }
+        setCount(0);
+        setIsLoading(false);
+      });
 
     return () => {
       cancelled = true;

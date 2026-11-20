@@ -18,6 +18,7 @@ vi.mock('../services/quotationService', async (importOriginal) => {
     quotationService: {
       ...actual.quotationService,
       listForRequest: vi.fn(),
+      countSentForRequests: vi.fn(),
       listMyQuotations: vi.fn(),
       getMyQuotationDetail: vi.fn(),
     },
@@ -182,10 +183,7 @@ describe('DashboardPage', () => {
       { id: 2, title: 'B', description: 'd', tradeCode: null, tradeName: null, serviceLocation: 'x', availability: null, status: 'HIRED', photos: [], createdAt: '2026-11-01T10:00:00Z', cancelReason: null, cancelledAt: null },
     ]);
 
-    vi.mocked(quotationService.listForRequest).mockResolvedValue([
-      { id: 1, status: 'SENT' },
-      { id: 2, status: 'SENT' },
-    ] as never);
+    vi.mocked(quotationService.countSentForRequests).mockResolvedValue(2);
 
     renderDashboard();
 
@@ -197,8 +195,9 @@ describe('DashboardPage', () => {
       expect(screen.getByTestId('dashboard-metric-quotations')).toHaveTextContent('2'),
     );
     expect(screen.getByTestId('dashboard-metric-quotations')).toHaveTextContent('Cotizaciones recibidas');
-    expect(quotationService.listForRequest).toHaveBeenCalledTimes(1);
-    expect(quotationService.listForRequest).toHaveBeenCalledWith(1, { status: 'SENT' });
+    expect(quotationService.countSentForRequests).toHaveBeenCalledTimes(1);
+    expect(quotationService.countSentForRequests).toHaveBeenCalledWith([1]);
+    expect(quotationService.listForRequest).not.toHaveBeenCalled();
     expect(screen.getByTestId('dashboard-metric-hired')).toHaveTextContent('1');
     expect(screen.getByTestId('dashboard-metric-hired')).toHaveAttribute('href', '/trabajos-activos');
     expect(screen.getByTestId('dashboard-attention-hired')).toHaveAttribute('href', '/trabajos-activos');

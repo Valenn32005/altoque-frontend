@@ -34,6 +34,8 @@ export const PROFESSIONAL_QUOTATIONS_BASE_PATH =
 export const CLIENT_QUOTATION_BASE_PATH = '/api/v1/clients/me/service-requests';
 export const CLIENT_RECENT_QUOTATIONS_PATH =
   '/api/v1/clients/me/quotations/recent';
+export const CLIENT_QUOTATIONS_COUNT_PATH =
+  '/api/v1/clients/me/quotations/count';
 
 export interface IQuotationService {
   /**
@@ -60,6 +62,12 @@ export interface IQuotationService {
       sortBy?: QuotationSortBy;
     }
   ): Promise<readonly QuotationSummary[]>;
+
+  /**
+   * Total de cotizaciones SENT en un lote de solicitudes propias, con una sola
+   * llamada HTTP en lugar de una por solicitud.
+   */
+  countSentForRequests(requestIds: readonly number[]): Promise<number>;
 
   /**
    * US 08: consulta unificada de la solicitud y sus cotizaciones recibidas.
@@ -525,6 +533,27 @@ export const quotationRealService: IQuotationService = {
       }
 
       return normalizeRecentClientQuotations(response.data);
+    } catch (error: unknown) {
+      throw mapError(error);
+    }
+  },
+
+  async countSentForRequests(requestIds: readonly number[]): Promise<number> {
+    if (requestIds.length === 0) {
+      return 0;
+    }
+    try {
+      const response = await apiClient.get<unknown>(CLIENT_QUOTATIONS_COUNT_PATH, {
+        params: { requestIds: [...requestIds].join(',') },
+      });
+      if (typeof response.data !== 'number' || !Number.isFinite(response.data)) {
+        throw new QuotationApiError(
+          QUOTATION_ERROR_MESSAGES.UNKNOWN,
+          'UNKNOWN',
+          response.status
+        );
+      }
+      return response.data;
     } catch (error: unknown) {
       throw mapError(error);
     }

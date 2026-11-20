@@ -637,6 +637,17 @@ export const quotationMockService: IQuotationMockService = {
     return mockRecent.slice(0, limit);
   },
 
+  async countSentForRequests(requestIds: readonly number[]): Promise<number> {
+    const batches = await Promise.all(
+      requestIds.map((id) => this.listForRequest(id, { status: 'SENT' }))
+    );
+    return batches.reduce(
+      (sum, items) =>
+        sum + items.filter((quotation) => quotation.status === 'SENT').length,
+      0
+    );
+  },
+
   reset(): void {
     quotations.clear();
     myMockQuotations = [...INITIAL_MOCK_QUOTATIONS];

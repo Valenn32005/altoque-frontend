@@ -5,8 +5,11 @@
  * backend. `EventSource` se reconecta con backoff exponencial y, al volver,
  * emite `connected` con `reconnected: true` para que los hooks resincronicen
  * el historial y la bandeja (sin polling periódico).
+ *
+ * La URL lleva un ticket de 5 minutos pedido con el JWT por header, nunca el
+ * JWT de sesión: EventSource no permite cabeceras propias.
  */
-import { getAuthToken } from './apiClient';
+import apiClient, { getAuthToken } from './apiClient';
 import { isChatMessage, type ChatMessage } from '../types/chat';
 import {
   isAppNotification,
@@ -49,6 +52,8 @@ export type ChatStreamEvent =
 type ChatStreamListener = (event: ChatStreamEvent) => void;
 
 const STREAM_PATH = '/api/v1/chat/stream';
+const STREAM_TICKET_PATH = '/api/v1/chat/stream-ticket';
+const TICKET_REFRESH_MARGIN_MS = 30_000;
 const MAX_RECONNECT_DELAY_MS = 30_000;
 const BASE_RECONNECT_DELAY_MS = 1_000;
 
@@ -62,6 +67,8 @@ let manualClose = false;
 let connected = false;
 let everConnected = false;
 let eventSourceFactory: EventSourceFactory | null = null;
+let streamTicket: string | null = null;
+let streamTicketExpiresAt = 0;
 
 function defaultEventSourceFactory(url: string): EventSource | null {
   if (typeof EventSource === 'undefined') {
@@ -80,6 +87,36 @@ export function setEventSourceFactory(
 function buildStreamUrl(token: string): string {
   const base = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '');
   return `${base}${STREAM_PATH}?token=${encodeURIComponent(token)}`;
+}
+
+function hasValidTicket(): boolean {
+  return streamTicket !== null && Date.now() < streamTicketExpiresAt - TICKET_REFRESH_MARGIN_MS;
+}
+
+async function ensureStreamTicket(): Promise<boolean> {
+  if (hasValidTicket()) {
+    return true;
+  }
+  if (getAuthToken() === null) {
+    return false;
+  }
+  try {
+    const response = await apiClient.post<{
+      ticket: string;
+      expiresInSeconds: number;
+    }>(STREAM_TICKET_PATH);
+    streamTicket = response.data.ticket;
+    streamTicketExpiresAt = Date.now() + response.data.expiresInSeconds * 1000;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Precarga el ticket en tests; no forma parte del contrato público. */
+export function setStreamTicketForTests(ticket: string | null, expiresInSeconds = 300): void {
+  streamTicket = ticket;
+  streamTicketExpiresAt = ticket === null ? 0 : Date.now() + expiresInSeconds * 1000;
 }
 
 function emit(event: ChatStreamEvent): void {
@@ -198,17 +235,24 @@ function scheduleReconnect(): void {
   reconnectAttempt += 1;
   reconnectTimer = window.setTimeout(() => {
     reconnectTimer = null;
-    openSource();
+    if (hasValidTicket()) {
+      openSource();
+      return;
+    }
+    void ensureStreamTicket().then((ok) => {
+      if (ok && !manualClose) {
+        openSource();
+      }
+    });
   }, delay);
 }
 
 function openSource(): void {
-  const token = getAuthToken();
-  if (token === null) {
+  if (streamTicket === null) {
     return;
   }
   const createSource = eventSourceFactory ?? defaultEventSourceFactory;
-  const next = createSource(buildStreamUrl(token));
+  const next = createSource(buildStreamUrl(streamTicket));
   if (next === null) {
     return;
   }
@@ -252,16 +296,26 @@ function openSource(): void {
 /** Abre el canal si hay sesión; idempotente. */
 export function connectChatStream(): void {
   manualClose = false;
-  if (source !== null || reconnectTimer !== null) {
+  if (getAuthToken() === null || source !== null || reconnectTimer !== null) {
     return;
   }
-  openSource();
+  if (hasValidTicket()) {
+    openSource();
+    return;
+  }
+  void ensureStreamTicket().then((ok) => {
+    if (ok && !manualClose && source === null && reconnectTimer === null) {
+      openSource();
+    }
+  });
 }
 
 /** Cierra el canal y detiene las reconexiones (logout o desmontaje). */
 export function disconnectChatStream(): void {
   manualClose = true;
   connected = false;
+  streamTicket = null;
+  streamTicketExpiresAt = 0;
   if (reconnectTimer !== null) {
     window.clearTimeout(reconnectTimer);
     reconnectTimer = null;

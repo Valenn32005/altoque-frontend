@@ -3,13 +3,14 @@
  * reconexión con backoff y cierre manual.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { SESSION_STORAGE_KEY } from './apiClient';
+import apiClient, { SESSION_STORAGE_KEY } from './apiClient';
 import {
   connectChatStream,
   disconnectChatStream,
   isChatStreamConnected,
   resetChatStreamForTests,
   setEventSourceFactory,
+  setStreamTicketForTests,
   subscribeChatStream,
   type ChatStreamEvent,
 } from './chatStream';
@@ -104,11 +105,13 @@ describe('chatStream (US 16)', () => {
       JSON.stringify({ token: 'jwt-token-123' }),
     );
     setEventSourceFactory(createSource);
+    setStreamTicketForTests('stream-ticket-test', 300);
   });
 
   afterEach(() => {
     resetChatStreamForTests();
     vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   it('abre el stream con el token de la sesión y avisa la conexión', () => {
@@ -119,7 +122,7 @@ describe('chatStream (US 16)', () => {
     expect(FakeEventSource.instances).toHaveLength(1);
     const source = FakeEventSource.instances[0];
     expect(source.url).toBe(
-      'http://localhost:8080/api/v1/chat/stream?token=jwt-token-123',
+      'http://localhost:8080/api/v1/chat/stream?token=stream-ticket-test',
     );
 
     source.open();
@@ -127,6 +130,19 @@ describe('chatStream (US 16)', () => {
     expect(events).toContainEqual({ type: 'connected', reconnected: false });
     expect(isChatStreamConnected()).toBe(true);
     unsubscribe();
+  });
+
+  it('pide un ticket nuevo cuando no hay uno vigente en cache', async () => {
+    setStreamTicketForTests(null);
+    const post = vi.spyOn(apiClient, 'post').mockResolvedValue({
+      data: { ticket: 'ticket-fresco', expiresInSeconds: 300 },
+    } as never);
+
+    connectChatStream();
+
+    await vi.waitFor(() => expect(FakeEventSource.instances).toHaveLength(1));
+    expect(post).toHaveBeenCalledWith('/api/v1/chat/stream-ticket');
+    expect(FakeEventSource.instances[0].url).toContain('token=ticket-fresco');
   });
 
   it('no abre el stream sin sesión', () => {

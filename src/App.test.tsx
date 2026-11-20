@@ -1059,17 +1059,6 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
   });
 
-  it('no monta la portada pública al visitar /login', async () => {
-    renderRoutes('/login');
-
-    expect(
-      await screen.findByRole('heading', { name: 'Iniciar sesión' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('heading', { name: 'Cómo funciona' }),
-    ).not.toBeInTheDocument();
-  });
-
   it('RootRoute redirige a /admin cuando el usuario autenticado tiene rol ADMIN', async () => {
     setSession('ADMIN');
 

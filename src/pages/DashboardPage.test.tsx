@@ -10,6 +10,9 @@ import { favoritesService } from '../services/favoritesService';
 import { solicitudService } from '../services/solicitudService';
 import { professionalSolicitudService } from '../services/professionalSolicitudService';
 import type { PaginatedFavoritesResponse } from '../types/favorites';
+import { resetDirectOffersForTests } from '../hooks/useDirectOffers';
+import { resetUrgentSolicitudesForTests } from '../hooks/useUrgentSolicitudes';
+import { resetProfessionalQuotationCountsForTests } from '../hooks/useProfessionalQuotationCounts';
 
 vi.mock('../services/quotationService', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../services/quotationService')>();
@@ -120,6 +123,9 @@ function renderDashboard() {
 describe('DashboardPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    resetDirectOffersForTests();
+    resetUrgentSolicitudesForTests();
+    resetProfessionalQuotationCountsForTests();
     localStorage.clear();
     localStorage.setItem(
       SESSION_STORAGE_KEY,

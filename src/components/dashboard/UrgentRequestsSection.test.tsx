@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { UrgentRequestsSection } from './UrgentRequestsSection';
 import { professionalSolicitudService } from '../../services/professionalSolicitudService';
 import { quotationService } from '../../services/quotationService';
+import { resetUrgentSolicitudesForTests } from '../../hooks/useUrgentSolicitudes';
 import type { ProfessionalServiceRequestSummary } from '../../types/professionalSolicitud';
 
 vi.mock('../../services/professionalService', () => ({
@@ -69,7 +70,10 @@ function renderSection() {
 }
 
 describe('UrgentRequestsSection', () => {
-  beforeEach(() => mockedList.mockReset());
+  beforeEach(() => {
+    mockedList.mockReset();
+    resetUrgentSolicitudesForTests();
+  });
 
   it('pide solo urgentes y muestra solo solicitudes urgentes', async () => {
     mockedList.mockResolvedValueOnce(page([summary(1, true), summary(2, false)]));

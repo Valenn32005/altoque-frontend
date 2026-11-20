@@ -105,6 +105,23 @@ describe('useNotifications (US 16 & US 26)', () => {
     expect(result.current.unreadCount).toBe(1);
   });
 
+  it('hace una sola llamada REST aunque monten tres instancias a la vez', async () => {
+    mockedService.list.mockResolvedValue([quotationNotification]);
+
+    const layout = renderHook(() => useNotifications(true));
+    const bell = renderHook(() => useNotifications(true));
+    const page = renderHook(() => useNotifications(true));
+
+    await waitFor(() => expect(page.result.current.status).toBe('success'));
+    await waitFor(() => expect(layout.result.current.status).toBe('success'));
+    await waitFor(() => expect(bell.result.current.status).toBe('success'));
+
+    expect(mockedService.list).toHaveBeenCalledTimes(1);
+    expect(layout.result.current.notifications).toHaveLength(1);
+    expect(bell.result.current.notifications).toHaveLength(1);
+    expect(page.result.current.notifications).toHaveLength(1);
+  });
+
   it('no carga nada si está deshabilitado', () => {
     renderHook(() => useNotifications(false));
     expect(mockedService.list).not.toHaveBeenCalled();

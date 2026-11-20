@@ -58,6 +58,19 @@ function setSharedNotifications(
 
 export type NotificationInboxStatus = 'idle' | 'loading' | 'success' | 'error';
 
+type SharedLoadResult = {
+  readonly data: readonly AppNotification[];
+  readonly error: NotificationUiError | null;
+};
+
+/**
+ * Carga en vuelo compartida por todas las instancias del hook. El layout, la
+ * campana y la página montan el hook a la vez; sin este guard cada una haría
+ * su propio GET /notifications.
+ */
+let sharedLoad: Promise<SharedLoadResult> | null = null;
+let sharedLoadOwnerId: number | null | undefined;
+
 export interface UseNotificationsResult {
   readonly status: NotificationInboxStatus;
   readonly notifications: readonly AppNotification[];
@@ -97,6 +110,7 @@ function toUiError(error: unknown): NotificationUiError {
 
 export function useNotifications(enabled: boolean): UseNotificationsResult {
   const { user } = useAuth();
+  const ownerId = user?.id ?? null;
   const isProfessional = user?.role === 'PROFESSIONAL';
 
   const defaultMockItems = useMemo(
@@ -125,27 +139,38 @@ export function useNotifications(enabled: boolean): UseNotificationsResult {
     if (!enabled) {
       return;
     }
-    try {
-      const data = await notificationService.list();
-      if (!mounted.current) {
-        return;
-      }
-      setNotifications(data);
-      setError(null);
-      setStatus('success');
-    } catch (cause) {
-      if (!mounted.current) {
-        return;
-      }
-      // Si la API falla (ej. backend apagado en dev), proveemos las notificaciones mock iniciales
-      setNotifications(defaultMockItems);
-      setError(toUiError(cause));
-      setStatus('success');
+    if (sharedLoad && sharedLoadOwnerId !== ownerId) {
+      sharedLoad = null;
     }
-  }, [enabled, defaultMockItems]);
+    if (!sharedLoad) {
+      sharedLoadOwnerId = ownerId;
+      // Si la API falla (ej. backend apagado en dev), usamos las notificaciones
+      // mock iniciales. El resultado se comparte entre todas las instancias.
+      const pending = notificationService
+        .list()
+        .then((data) => ({ data, error: null }))
+        .catch((cause: unknown) => ({
+          data: defaultMockItems,
+          error: toUiError(cause),
+        }));
+      sharedLoad = pending;
+      void pending.finally(() => {
+        // No limpiar una carga nueva que haya empezado mientras esta terminaba.
+        if (sharedLoad === pending) {
+          sharedLoad = null;
+        }
+      });
+    }
+    const result = await sharedLoad;
+    if (!mounted.current) {
+      return;
+    }
+    setNotifications(result.data);
+    setError(result.error);
+    setStatus('success');
+  }, [enabled, defaultMockItems, ownerId]);
 
   // Al cambiar de usuario se descarta la bandeja del anterior.
-  const ownerId = user?.id ?? null;
   useEffect(() => {
     if (sharedOwnerId !== ownerId) {
       sharedOwnerId = ownerId;

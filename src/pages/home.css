@@ -14,10 +14,166 @@
   transform: none;
 }
 
+/* ── Landing juguetona: tipografía, botones y hero ───────────────────────── */
+
+.landing {
+  font-family: 'Poppins', system-ui, sans-serif;
+  scroll-behavior: smooth;
+}
+
+.landing-body {
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.6;
+  max-width: 60ch;
+}
+
+/* Titular del hero: enorme y corto. */
+.landing-hero-title {
+  font-size: clamp(3rem, 9vw, 6.5rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.landing-h2 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* Hero a pantalla completa con degradé de la paleta de marca. */
+.landing-hero {
+  background:
+    radial-gradient(60% 50% at 85% 10%, rgb(var(--c-cyan2) / 0.55), transparent 70%),
+    radial-gradient(50% 50% at 10% 95%, rgb(var(--c-green) / 0.6), transparent 70%),
+    linear-gradient(135deg, rgb(var(--c-blue-dark)), rgb(var(--c-blue)) 55%, rgb(var(--c-cyan)));
+}
+
+/* Botones píldora. */
+.landing-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 16px 32px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-size: 0.875rem;
+  line-height: 1;
+  text-align: center;
+  transition:
+    transform 200ms ease,
+    box-shadow 200ms ease,
+    background-color 200ms ease;
+}
+
+.landing-btn:hover {
+  transform: scale(1.04);
+  box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.45);
+}
+
+.landing-btn:active {
+  transform: scale(0.99);
+}
+
+.landing-btn-outline {
+  border: 2px solid currentColor;
+  background: transparent;
+}
+
+/* Foco de teclado visible en todo lo interactivo de la landing. */
+.landing a:focus-visible,
+.landing button:focus-visible {
+  outline: 3px solid rgb(var(--c-warning));
+  outline-offset: 3px;
+}
+
+/* Tarjetas y piezas con esquinas muy redondeadas. */
+.landing-card {
+  border-radius: 24px;
+  box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.18);
+  transition:
+    transform 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.landing-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 38px -12px rgba(15, 23, 42, 0.28);
+}
+
+/* Pista de scroll. */
+@keyframes landing-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+.landing-scroll-hint span {
+  display: inline-block;
+  animation: landing-bounce 1.6s ease-in-out infinite;
+}
+
+/* Banda en movimiento. */
+@keyframes landing-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.landing-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: landing-marquee 28s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+
+  .landing {
+    scroll-behavior: auto;
+  }
+
+  .landing-scroll-hint span {
+    animation: none;
+  }
+
+  /* Sin movimiento: la banda queda quieta y se ve una sola vez, envuelta en renglones. */
+  .landing-marquee-track {
+    animation: none;
+    width: auto;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .landing-marquee-dup {
+    display: none;
+  }
+
+  .landing-btn,
+  .landing-card {
+    transition: none;
+  }
+
+  .landing-btn:hover,
+  .landing-card:hover {
+    transform: none;
   }
 }

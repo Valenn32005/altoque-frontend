@@ -472,9 +472,11 @@ describe('App', () => {
     mockedUseClientSolicitudDetail.mockReturnValue(clientDetailIdleResult);
   });
 
-  it('renderiza el header con el branding AlToque', async () => {
+  it('renderiza la navbar de la portada con el branding AlToque', async () => {
     render(<App />);
-    expect(screen.getByText('AlToque')).toBeInTheDocument();
+    expect(screen.getByTestId('landing-navbar')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'AlToque, inicio' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Iniciar sesión' })).toBeInTheDocument();
     expect(
       screen.queryByRole('link', { name: 'Registrarme como profesional' }),
     ).not.toBeInTheDocument();
@@ -484,7 +486,7 @@ describe('App', () => {
     );
     await waitFor(() => {
       expect(
-        screen.getByText('Del boca a boca a encontrar, al toque, quién te lo resuelve.'),
+        screen.getAllByText('Del boca a boca a encontrar, al toque, quién te lo resuelve.')[0],
       ).toBeInTheDocument();
     });
   });
@@ -496,11 +498,9 @@ describe('App', () => {
 
   it('renderiza el hero y las secciones de la HomePage', async () => {
     render(<App />);
-    expect(
-      screen.getByText('Del boca a boca a encontrar, al toque, quién te lo resuelve.'),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Resolvelo, al toque.' })).toBeInTheDocument();
     expect(screen.getByText('¿Qué necesitás arreglar?')).toBeInTheDocument();
-    expect(screen.getByText('Una misma plataforma, dos formas de usarla')).toBeInTheDocument();
+    expect(screen.getByText('Una plataforma, dos formas de usarla')).toBeInTheDocument();
     await waitFor(() => {
       expect(screen.getByText('Profesionales en AlToque')).toBeInTheDocument();
     });

@@ -764,6 +764,11 @@ function AppLayout() {
   const content =
     isDashboard || isPortfolio || isAdmin ? (
       <AppRoutes />
+    ) : isHome ? (
+      // La portada trae su propia navbar y su propio footer (ver HomePage).
+      <main className="w-full overflow-x-hidden bg-white">
+        <AppRoutes />
+      </main>
     ) : isAuthenticatedProfileScreen ? (
       <DashboardLayout>
         <AppRoutes />
@@ -771,15 +776,9 @@ function AppLayout() {
     ) : (
       <div className="flex min-h-screen flex-col bg-white">
         <Header variant={headerVariant} />
-        {isHome ? (
-          <main className="w-full flex-1 overflow-x-hidden">
-            <AppRoutes />
-          </main>
-        ) : (
-          <PageContainer as="main" padded className="flex-1 py-8">
-            <AppRoutes />
-          </PageContainer>
-        )}
+        <PageContainer as="main" padded className="flex-1 py-8">
+          <AppRoutes />
+        </PageContainer>
         <Footer />
       </div>
     );

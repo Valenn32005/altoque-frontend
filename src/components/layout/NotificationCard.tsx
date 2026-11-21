@@ -20,6 +20,7 @@ const PAYMENT_EVENT_TYPES: ReadonlySet<string> = new Set([
   'PAYMENT_SETTLED',
   'PAYMENT_BANK_ACCOUNT_REQUIRED',
   'PLATFORM_COMMISSION_UPDATED',
+  'PLATFORM_PLANS_UPDATED',
 ]);
 
 export function NotificationCard({ notification, onClick, onAction, role }: NotificationCardProps) {

@@ -7,6 +7,8 @@ import { notificationService } from '../services/notificationService';
 import { notificationAction } from '../utils/notifications';
 import { useOpenNotification } from '../hooks/useOpenNotification';
 import { notificationTheme } from '../utils/notificationTheme';
+import { isPlatformNotification } from '../utils/platformNotification';
+import { PlatformNoticeBanner } from '../components/layout/PlatformNoticeBanner';
 import {
   NOTIFICATION_CATEGORIES,
   PROFESSIONAL_NOTIFICATION_CATEGORIES,
@@ -149,6 +151,20 @@ export function NotificationsPage() {
           <ul className="divide-y divide-brand-line overflow-hidden rounded-card border border-brand-line bg-white">
             {visibleNotifications.map((notification) => {
               const unread = notification.readAt === null;
+              // Los avisos de la plataforma se destacan con un cartel amarillo y blanco.
+              if (isPlatformNotification(notification)) {
+                return (
+                  <li key={notification.id} className="p-3 sm:p-4">
+                    <PlatformNoticeBanner
+                      notification={notification}
+                      onOpen={(item) => void openNotification(item)}
+                      onMarkRead={(item) => void inbox.markRead(item.id)}
+                      onDelete={(item) => void deleteOne(item)}
+                      formatDate={(iso) => dateFormatter.format(new Date(iso))}
+                    />
+                  </li>
+                );
+              }
               return <li key={notification.id} className={`relative flex items-start gap-3 p-4 pb-12 sm:p-5 sm:pb-12 ${unread ? theme.unreadRow : ''}`}>
                 <span className="mt-1 text-brand-blue" aria-hidden="true">{notification.type.startsWith('CHAT') ? <MessageCircle size={19} /> : notification.type.startsWith('QUOTATION') ? <FileText size={19} /> : notification.type.startsWith('PAYMENT') ? <Landmark size={19} /> : <Bell size={19} />}</span>
                 <button type="button" onClick={() => void openNotification(notification)} className="min-w-0 flex-1 rounded text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue">

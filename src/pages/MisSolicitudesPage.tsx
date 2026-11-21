@@ -14,7 +14,11 @@ import { IMMEDIATE_AVAILABILITY_LABEL } from '../types/solicitud';
 import { CancelSolicitudDialog } from '../components/solicitudes/CancelSolicitudDialog';
 import { useMisSolicitudes } from '../hooks/useMisSolicitudes';
 import { useCancelSolicitud } from '../hooks/useCancelSolicitud';
-import { clientQuotationListPath } from '../constants/routes';
+import {
+  CLIENT_WORK_HISTORY_PATH,
+  PROFESSIONAL_ACTIVE_JOBS_PATH,
+  clientQuotationListPath,
+} from '../constants/routes';
 import {
   isEditableStatus,
   isCancelableStatus,
@@ -25,6 +29,12 @@ import { CANCEL_REASON_OPTIONS, type ServiceRequest, type ServiceRequestCancelRe
 import { PageContainer } from '../components/ui/PageContainer';
 
 export const MIS_SOLICITUDES_PATH = '/solicitudes';
+
+/**
+ * Solo las solicitudes abiertas o en cotización viven en esta pantalla. El resto se ve en su
+ * sección: trabajos en curso en "Trabajos activos" y los terminados en "Historial de trabajos".
+ */
+const LISTED_STATUSES: readonly ServiceRequest['status'][] = ['OPEN', 'IN_QUOTATION'];
 
 function formatDate(isoDate: string): string {
   try {
@@ -47,6 +57,8 @@ export function MisSolicitudesPage() {
     cancelled,
   } = useCancelSolicitud();
   const [targetToCancel, setTargetToCancel] = useState<ServiceRequest | null>(null);
+  const listed = requests.filter((request) => LISTED_STATUSES.includes(request.status));
+  const movedCount = requests.length - listed.length;
 
   const openCancelDialog = (request: ServiceRequest) => {
     setTargetToCancel(request);
@@ -76,7 +88,7 @@ export function MisSolicitudesPage() {
           <div>
             <h1 className="font-heading text-2xl font-bold text-brand-ink">Mis solicitudes</h1>
             <p className="mt-1 text-sm text-brand-muted">
-              Seguí el estado de tus solicitudes y editá las que todavía están activas.
+              Tus solicitudes abiertas y en cotización. Los trabajos en curso y terminados están en sus secciones.
             </p>
           </div>
           <Link to="/solicitudes/nueva" data-testid="new-solicitud-link">
@@ -107,26 +119,39 @@ export function MisSolicitudesPage() {
           </div>
         )}
 
-        {status === 'success' && requests.length === 0 && (
+        {status === 'success' && cancelled && (
+          <div className="mt-6">
+            <Alert variant="success" title="Solicitud cancelada">
+              La solicitud quedó en estado Cancelada.
+            </Alert>
+          </div>
+        )}
+
+        {status === 'success' && listed.length === 0 && (
           <div className="mt-8 rounded-card border border-brand-line bg-white p-8 text-center shadow-sm">
             <h2 className="text-base font-semibold text-brand-ink">
-              Todavía no publicaste solicitudes
+              {requests.length === 0
+                ? 'Todavía no publicaste solicitudes'
+                : 'No tenés solicitudes abiertas'}
             </h2>
             <p className="mt-1 text-sm text-brand-muted">
-              Cuando publiques una, vas a poder seguir su estado desde acá.
+              {requests.length === 0
+                ? 'Cuando publiques una, vas a poder seguir su estado desde acá.'
+                : 'Publicá una nueva solicitud para recibir cotizaciones.'}
             </p>
             <Link to="/solicitudes/nueva" className="mt-4 inline-block">
-              <Button variant="brand">Publicar mi primera solicitud</Button>
+              <Button variant="brand">
+                {requests.length === 0 ? 'Publicar mi primera solicitud' : 'Nueva solicitud'}
+              </Button>
             </Link>
           </div>
         )}
 
-        {status === 'success' && requests.length > 0 && (
+        {status === 'success' && listed.length > 0 && (
           <ul className="mt-6 space-y-4" aria-label="Listado de solicitudes">
-            {requests.map((request) => {
+            {listed.map((request) => {
               const editable = isEditableStatus(request.status);
               const cancelable = isCancelableStatus(request.status);
-              const isJustCancelled = cancelled?.id === request.id;
               return (
                 <li
                   key={request.id}
@@ -168,13 +193,6 @@ export function MisSolicitudesPage() {
                         <p className="mt-2 text-xs text-brand-muted" data-testid="cancel-reason-info">
                           Cancelada por: {cancelReasonLabel(request.cancelReason)}
                         </p>
-                      )}
-                      {isJustCancelled && (
-                        <div className="mt-3">
-                          <Alert variant="success" title="Solicitud cancelada">
-                            La solicitud quedó en estado Cancelada.
-                          </Alert>
-                        </div>
                       )}
                       {!editable && (
                         <p className="mt-2 text-xs font-medium text-brand-muted" data-testid="not-editable-hint">
@@ -234,6 +252,29 @@ export function MisSolicitudesPage() {
               );
             })}
           </ul>
+        )}
+
+        {status === 'success' && movedCount > 0 && (
+          <p
+            data-testid="moved-requests-hint"
+            className="mt-6 text-center text-sm text-brand-muted"
+          >
+            Tus trabajos en curso están en{' '}
+            <Link
+              to={PROFESSIONAL_ACTIVE_JOBS_PATH}
+              className="font-semibold text-brand-green-dark underline"
+            >
+              Trabajos activos
+            </Link>{' '}
+            y los terminados en{' '}
+            <Link
+              to={CLIENT_WORK_HISTORY_PATH}
+              className="font-semibold text-brand-green-dark underline"
+            >
+              Historial de trabajos
+            </Link>
+            .
+          </p>
         )}
 
         {targetToCancel && status !== 'loading' && (

@@ -93,10 +93,10 @@ describe('MisSolicitudesPage (US 17)', () => {
     expect(screen.getByRole('link', { name: /publicar mi primera solicitud/i })).toBeInTheDocument();
   });
 
-  it('lista las solicitudes con su estado y habilita la edición en activas', async () => {
+  it('lista solo las solicitudes abiertas y en cotización, con la edición habilitada', async () => {
     mockedListMy.mockResolvedValueOnce([
       solicitudOf({ id: 1, title: 'Cerradura', status: 'OPEN' }),
-      solicitudOf({ id: 2, title: 'Pintura', status: 'HIRED', tradeName: 'Pintura' }),
+      solicitudOf({ id: 2, title: 'Pintura', status: 'IN_QUOTATION' }),
     ]);
     renderPage();
 
@@ -106,22 +106,55 @@ describe('MisSolicitudesPage (US 17)', () => {
     const badges = screen.getAllByTestId('solicitud-status-badge');
     expect(badges).toHaveLength(2);
     expect(badges[0]).toHaveTextContent('Abierta');
-    expect(badges[1]).toHaveTextContent('Con cotización aceptada');
 
     const editLinks = screen.getAllByRole('link', { name: 'Editar' });
     expect(editLinks[0]).toHaveAttribute('href', '/solicitudes/1/editar');
-    expect(editLinks[1]).not.toHaveAttribute('href', '/solicitudes/2/editar');
+    expect(editLinks[1]).toHaveAttribute('href', '/solicitudes/2/editar');
 
     expect(screen.getByTestId('view-quotations-1')).toHaveAttribute(
       'href',
       '/solicitudes/1/presupuestos',
     );
-    expect(screen.getByTestId('view-quotations-2')).toHaveAttribute(
-      'href',
-      '/solicitudes/2/presupuestos',
-    );
+    expect(screen.queryByTestId('not-editable-hint')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('moved-requests-hint')).not.toBeInTheDocument();
+  });
 
-    expect(screen.getAllByTestId('not-editable-hint')).toHaveLength(1);
+  it.each(['HIRED', 'IN_DISPUTE', 'COMPLETED', 'CLOSED', 'CANCELLED'] as const)(
+    'una solicitud %s no aparece acá: se ve en su sección',
+    async (status) => {
+      mockedListMy.mockResolvedValueOnce([
+        solicitudOf({ id: 1, title: 'Cerradura', status: 'OPEN' }),
+        solicitudOf({ id: 2, title: 'Otro trabajo', status }),
+      ]);
+      renderPage();
+
+      expect(await screen.findByText('Cerradura')).toBeInTheDocument();
+      expect(screen.queryByText('Otro trabajo')).not.toBeInTheDocument();
+      expect(screen.getAllByTestId('solicitud-status-badge')).toHaveLength(1);
+
+      const hint = screen.getByTestId('moved-requests-hint');
+      expect(within(hint).getByRole('link', { name: 'Trabajos activos' })).toHaveAttribute(
+        'href',
+        '/trabajos-activos',
+      );
+      expect(within(hint).getByRole('link', { name: 'Historial de trabajos' })).toHaveAttribute(
+        'href',
+        '/mi-historial',
+      );
+    },
+  );
+
+  it('si solo hay solicitudes en otros estados muestra que no hay abiertas y enlaza a sus secciones', async () => {
+    mockedListMy.mockResolvedValueOnce([
+      solicitudOf({ id: 2, title: 'Pintura', status: 'HIRED' }),
+      solicitudOf({ id: 3, title: 'Plomería', status: 'CLOSED' }),
+    ]);
+    renderPage();
+
+    expect(await screen.findByText('No tenés solicitudes abiertas')).toBeInTheDocument();
+    expect(screen.queryByText('Pintura')).not.toBeInTheDocument();
+    expect(screen.getByTestId('moved-requests-hint')).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Nueva solicitud' }).length).toBeGreaterThanOrEqual(2);
   });
 
   it('US 37: muestra la insignia Urgente y "Lo antes posible" solo en solicitudes urgentes', async () => {
@@ -242,39 +275,10 @@ describe('MisSolicitudesPage (US 17)', () => {
 
     await waitFor(() => expect(mockedCancel).toHaveBeenCalledWith(1, 'BUDGET_TOO_HIGH'));
     expect(await screen.findByText('Solicitud cancelada')).toBeInTheDocument();
-    expect(
-      screen.getByText('Cancelada por: El monto de las cotizaciones fue muy alto'),
-    ).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(screen.getByTestId('solicitud-status-badge')).toHaveTextContent('Cancelada');
-  });
-
-  it('deshabilita Cancelar y bloquea el diálogo cuando la solicitud no es cancelable', async () => {
-    mockedListMy.mockResolvedValueOnce([
-      solicitudOf({ id: 2, title: 'Pintura', status: 'HIRED' }),
-    ]);
-    renderPage();
-
-    expect(await screen.findByText('Pintura')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Cancelar solicitud Pintura' })).toBeDisabled();
-    expect(screen.getByTitle(/no puede cancelarse/i)).toBeInTheDocument();
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-  });
-
-  it('US 13: una solicitud CLOSED muestra "Cerrado" y no ofrece editar ni cancelar', async () => {
-    mockedListMy.mockResolvedValueOnce([
-      solicitudOf({ id: 3, title: 'Plomería', status: 'CLOSED' }),
-    ]);
-    renderPage();
-
-    expect(await screen.findByText('Plomería')).toBeInTheDocument();
-    expect(screen.getByTestId('solicitud-status-badge')).toHaveTextContent('Cerrado');
-    expect(screen.getByRole('button', { name: 'Cancelar solicitud Plomería' })).toBeDisabled();
-    expect(screen.getByTestId('not-editable-hint')).toHaveTextContent(
-      'Esta solicitud está cerrada y no puede editarse.',
-    );
-    expect(screen.getByTitle(/ya fue completada y cerrada/i)).toBeInTheDocument();
-    expect(mockedCancel).not.toHaveBeenCalled();
+    // La solicitud cancelada deja de listarse acá.
+    expect(screen.queryByTestId('solicitud-status-badge')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cancelar solicitud Cerradura' })).not.toBeInTheDocument();
   });
 
   it('cancela la operación de baja al volver del diálogo', async () => {
@@ -322,7 +326,7 @@ describe('MisSolicitudesPage — sin calificación manual', () => {
     ]);
     renderPage();
 
-    expect(await screen.findByText('Cerradura')).toBeInTheDocument();
+    expect(await screen.findByText('Plomería')).toBeInTheDocument();
 
     expect(screen.queryByRole('button', { name: /calificar/i })).not.toBeInTheDocument();
     expect(screen.queryByText(/calificar/i)).not.toBeInTheDocument();

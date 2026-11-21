@@ -162,7 +162,10 @@ export function CoverageRadiusSection({
             }}
             disabled={radiusDisabled}
             aria-describedby="coverage-radius-value"
-            className="h-2 w-full cursor-pointer appearance-none rounded-full bg-brand-line accent-brand-blue disabled:opacity-50"
+            style={{
+              '--slider-fill': `${((radiusKm - MIN_COVERAGE_RADIUS_KM) / (MAX_COVERAGE_RADIUS_KM - MIN_COVERAGE_RADIUS_KM)) * 100}%`,
+            } as React.CSSProperties}
+            className="distance-slider distance-slider--blue w-full cursor-pointer disabled:opacity-50"
           />
           <span
             id="coverage-radius-value"

@@ -119,7 +119,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                   }`}
                 >
                   <Settings className="h-4 w-4" aria-hidden="true" />
-                  <span>Configuración</span>
+                  <span>Configuración de precios</span>
                 </Link>
               </nav>
 

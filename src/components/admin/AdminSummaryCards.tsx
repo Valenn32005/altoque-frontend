@@ -10,7 +10,6 @@ import {
   RefreshCw,
   FileText,
   CheckCircle2,
-  Wallet,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useAdminSummary } from '../../hooks/useAdminSummary';
@@ -38,11 +37,6 @@ export interface AdminSummaryCardsProps {
 }
 
 const numberFormatter = new Intl.NumberFormat('es-AR');
-const currencyFormatter = new Intl.NumberFormat('es-AR', {
-  style: 'currency',
-  currency: 'ARS',
-  maximumFractionDigits: 2,
-});
 
 export function AdminSummaryCards(props: AdminSummaryCardsProps) {
   const hookResult = useAdminSummary();
@@ -93,7 +87,7 @@ export function AdminSummaryCards(props: AdminSummaryCardsProps) {
         aria-label="Cargando métricas del panel"
         className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
       >
-        {[1, 2, 3, 4, 5, 6, 7].map((key) => (
+        {[1, 2, 3, 4, 5, 6, 7, 8].map((key) => (
           <div
             key={key}
             className="rounded-card border border-brand-line bg-white p-6 shadow-sm animate-pulse"
@@ -160,19 +154,6 @@ export function AdminSummaryCards(props: AdminSummaryCardsProps) {
         </div>
         <p className="mt-4 font-heading text-3xl font-extrabold tracking-tight text-brand-ink">
           {numberFormatter.format(summary.completedJobs ?? 0)}
-        </p>
-      </div>
-
-      {/* Tarjeta: Volumen financiero */}
-      <div className="rounded-card border border-brand-line bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
-        <div className="flex items-center justify-between">
-          <span className="text-sm font-semibold text-brand-muted">Volumen transaccionado</span>
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-ice text-brand-ink">
-            <Wallet className="h-5 w-5" aria-hidden="true" />
-          </div>
-        </div>
-        <p className="mt-4 font-heading text-3xl font-extrabold tracking-tight text-brand-ink">
-          {currencyFormatter.format(summary.transactedVolume ?? 0)}
         </p>
       </div>
 

@@ -165,7 +165,8 @@ describe('AdminSummaryCards', () => {
       expect(screen.getByText('Profesionales')).toBeInTheDocument();
       expect(screen.getByText('Solicitudes publicadas')).toBeInTheDocument();
       expect(screen.getByText('Trabajos completados')).toBeInTheDocument();
-      expect(screen.getByText('Volumen transaccionado')).toBeInTheDocument();
+      // El volumen transaccionado ya no es una tarjeta: es un gráfico propio del dashboard.
+      expect(screen.queryByText('Volumen transaccionado')).not.toBeInTheDocument();
     });
   });
 });

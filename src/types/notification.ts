@@ -23,6 +23,8 @@ export type NotificationType =
   | 'PAYMENT_BANK_ACCOUNT_REQUIRED'
   /** Un administrador cambió la comisión de la plataforma: aviso a todos los profesionales. */
   | 'PLATFORM_COMMISSION_UPDATED'
+  /** Un administrador cambió los precios de los planes premium: aviso a todos los profesionales. */
+  | 'PLATFORM_PLANS_UPDATED'
   /** US 15: un cliente inició un reclamo sobre un trabajo del profesional. */
   | 'DISPUTE_OPENED'
   | 'DISPUTE_RESOLVED';

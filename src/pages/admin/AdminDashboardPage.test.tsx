@@ -9,6 +9,7 @@ vi.mock('../../services/adminService', () => ({
   adminService: {
     getSummary: vi.fn(),
     getReports: vi.fn(),
+    getTransactedVolume: vi.fn(),
   },
   AdminApiError: class extends Error {},
 }));
@@ -32,6 +33,16 @@ describe('AdminDashboardPage', () => {
       completedJobs: 80,
       transactedVolume: 1500000,
     });
+    vi.mocked(adminService.getTransactedVolume).mockResolvedValue({
+      from: '2026-11-01',
+      to: '2026-11-30',
+      granularity: 'DAY',
+      total: 1500000,
+      points: [
+        { period: '2026-11-01', amount: 500000 },
+        { period: '2026-11-02', amount: 1000000 },
+      ],
+    });
   });
 
   it('muestra solo las métricas, sin el listado de reportes', async () => {
@@ -48,7 +59,7 @@ describe('AdminDashboardPage', () => {
       expect(screen.getByText('45')).toBeInTheDocument();
       expect(screen.getByText('300')).toBeInTheDocument();
       expect(screen.getByText('80')).toBeInTheDocument();
-      expect(screen.getByText(/1\.500\.000/)).toBeInTheDocument();
+      expect(screen.getByTestId('volume-total')).toHaveTextContent(/1\.500\.000/);
     });
 
     expect(screen.queryByRole('table')).not.toBeInTheDocument();

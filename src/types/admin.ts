@@ -23,6 +23,21 @@ export interface AdminDashboardSummary {
   pendingIdentityVerifications?: number;
 }
 
+/** Punto del gráfico de volumen: `period` es `yyyy-MM-dd` (por día) o `yyyy-MM` (por mes). */
+export interface AdminVolumePoint {
+  period: string;
+  amount: number;
+}
+
+/** Volumen transaccionado por período (`GET /api/v1/admin/dashboard/volume`). */
+export interface AdminTransactedVolume {
+  from: string;
+  to: string;
+  granularity: 'DAY' | 'MONTH';
+  total: number;
+  points: AdminVolumePoint[];
+}
+
 /** Estados de resolución de un bug reportado. */
 export type BugReportStatus = 'PENDIENTE' | 'EN_REVISION' | 'RESUELTO';
 

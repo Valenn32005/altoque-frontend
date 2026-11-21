@@ -1,5 +1,6 @@
 import { AdminLayout } from '../../components/admin/AdminLayout';
 import { AdminSummaryCards } from '../../components/admin/AdminSummaryCards';
+import { TransactedVolumeChart } from '../../components/admin/TransactedVolumeChart';
 
 export function AdminDashboardPage() {
   return (
@@ -16,6 +17,10 @@ export function AdminDashboardPage() {
 
         <section aria-label="Métricas del sistema">
           <AdminSummaryCards />
+        </section>
+
+        <section aria-label="Volumen transaccionado">
+          <TransactedVolumeChart />
         </section>
       </div>
     </AdminLayout>

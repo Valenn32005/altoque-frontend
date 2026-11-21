@@ -120,6 +120,13 @@ vi.mock('./services/adminService', () => ({
       totalProfessionals: 5,
       pendingReports: 1,
     }),
+    getTransactedVolume: vi.fn().mockResolvedValue({
+      from: '2026-11-01',
+      to: '2026-11-30',
+      granularity: 'DAY',
+      total: 0,
+      points: [],
+    }),
     getReports: vi.fn().mockResolvedValue({
       content: [],
       page: 0,

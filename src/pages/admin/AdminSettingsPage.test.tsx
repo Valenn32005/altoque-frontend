@@ -1,23 +1,29 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdminSettingsPage } from './AdminSettingsPage';
 import { platformConfigService } from '../../services/platformConfigService';
+import type { SubscriptionPlan } from '../../types/subscription';
 
 vi.mock('../../services/platformConfigService', () => ({
   platformConfigService: {
     getCommissionRate: vi.fn(),
     updateCommissionRate: vi.fn(),
+    getPremiumPlans: vi.fn(),
+    updatePlanPrices: vi.fn(),
   },
   PLATFORM_CONFIG_ERROR_MESSAGES: {
     LOAD: 'No pudimos obtener la comisión de la plataforma. Intentá nuevamente.',
     SAVE: 'No pudimos guardar la comisión de la plataforma. Intentá nuevamente.',
     INVALID: 'La comisión debe ser mayor a 0 % y no superar el 100 %, con hasta dos decimales.',
     SAME_RATE: 'Ingresá un porcentaje distinto a la comisión vigente.',
-    MESSAGE_REQUIRED: 'El mensaje para los profesionales es obligatorio.',
+    PLANS_LOAD: 'No pudimos obtener los planes premium. Intentá nuevamente.',
+    PLANS_SAVE: 'No pudimos guardar los precios de los planes premium. Intentá nuevamente.',
+    PLANS_INVALID:
+      'Cada plan premium necesita un precio mensual y uno anual mayores a 0, con hasta dos decimales.',
+    PLANS_SAME: 'Modificá al menos un precio para guardar los cambios.',
   },
-  PROFESSIONAL_MESSAGE_MAX_LENGTH: 1000,
 }));
 
 vi.mock('../../hooks/useAuth', () => ({
@@ -29,6 +35,27 @@ vi.mock('../../hooks/useAuth', () => ({
 
 const getCommissionRate = vi.mocked(platformConfigService.getCommissionRate);
 const updateCommissionRate = vi.mocked(platformConfigService.updateCommissionRate);
+const getPremiumPlans = vi.mocked(platformConfigService.getPremiumPlans);
+const updatePlanPrices = vi.mocked(platformConfigService.updatePlanPrices);
+
+function plan(code: 'PRO' | 'MAX', name: string, monthly: number, annual: number): SubscriptionPlan {
+  return {
+    code,
+    name,
+    description: null,
+    monthlyPrice: monthly,
+    annualPrice: annual,
+    maxTrades: null,
+    visitCommissionDiscountPct: 0,
+    searchPriorityWeight: 1,
+    hasEarlyAlerts: false,
+    hasUrgentPriority: false,
+    hasMetricsDashboard: false,
+    badge: code,
+  };
+}
+
+const PLANS = [plan('PRO', 'Plan Pro', 10000, 100000), plan('MAX', 'Plan Max', 20000, 200000)];
 
 function renderPage() {
   return render(
@@ -42,119 +69,224 @@ describe('AdminSettingsPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     getCommissionRate.mockResolvedValue(0.1);
+    getPremiumPlans.mockResolvedValue(PLANS);
   });
 
-  it('muestra la comisión vigente y marca la pestaña Configuración como activa', async () => {
+  it('el botón del header se llama "Configuración de precios" y está activo', async () => {
     renderPage();
 
     expect(await screen.findByTestId('current-commission')).toHaveTextContent('10%');
-    expect(screen.getByLabelText(/Comisión \(%\)/)).toHaveValue('10');
-    expect(screen.getByRole('link', { name: 'Configuración' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Configuración de precios' })).toHaveAttribute(
       'aria-current',
       'page'
     );
+    expect(screen.getByRole('heading', { name: 'Configuración de precios' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Panel' })).not.toHaveAttribute('aria-current');
   });
 
-  it('guarda el porcentaje como fracción junto con el mensaje para los profesionales', async () => {
-    const user = userEvent.setup();
-    updateCommissionRate.mockResolvedValue(0.125);
+  it('ya no pide un mensaje para los profesionales: el aviso es automático', async () => {
     renderPage();
 
-    const field = await screen.findByLabelText(/Comisión \(%\)/);
-    await user.clear(field);
-    await user.type(field, '12,5');
-    const messageField = screen.getByLabelText(/Mensaje para los profesionales/);
-    expect(messageField).toBeRequired();
-    await user.type(messageField, '  Ajuste por mejoras en la plataforma.  ');
-    await user.click(screen.getByRole('button', { name: 'Guardar comisión' }));
-
-    await waitFor(() =>
-      expect(updateCommissionRate).toHaveBeenCalledWith(
-        0.125,
-        'Ajuste por mejoras en la plataforma.'
-      )
-    );
-    expect(await screen.findByRole('status')).toHaveTextContent(
-      'Comisión actualizada al 12,5%. Los profesionales recibieron la notificación con tu mensaje.'
-    );
-    expect(screen.getByTestId('current-commission')).toHaveTextContent('12,5%');
-    expect(messageField).toHaveValue('');
+    await screen.findByLabelText(/Comisión \(%\)/);
+    expect(screen.queryByLabelText(/Mensaje para los profesionales/)).not.toBeInTheDocument();
   });
 
-  it.each(['', '0', '-5', '100,01', '10,123', 'abc'])(
-    'no guarda si el porcentaje es "%s"',
-    async (typed) => {
+  describe('comisión', () => {
+    it('pide doble confirmación y recién después guarda el porcentaje como fracción', async () => {
+      const user = userEvent.setup();
+      updateCommissionRate.mockResolvedValue(0.125);
+      renderPage();
+
+      const field = await screen.findByLabelText(/Comisión \(%\)/);
+      await user.clear(field);
+      await user.type(field, '12,5');
+      await user.click(screen.getByRole('button', { name: 'Guardar comisión' }));
+
+      const dialog = await screen.findByRole('dialog');
+      expect(within(dialog).getByText('Paso 1 de 2')).toBeInTheDocument();
+      expect(dialog).toHaveTextContent('10%');
+      expect(dialog).toHaveTextContent('12,5%');
+      expect(updateCommissionRate).not.toHaveBeenCalled();
+
+      await user.click(within(dialog).getByRole('button', { name: 'Continuar' }));
+      expect(within(dialog).getByText('Paso 2 de 2')).toBeInTheDocument();
+      expect(updateCommissionRate).not.toHaveBeenCalled();
+
+      await user.click(
+        within(dialog).getByRole('button', { name: 'Sí, cambiar comisión y notificar' })
+      );
+
+      await waitFor(() => expect(updateCommissionRate).toHaveBeenCalledWith(0.125));
+      expect(await screen.findByRole('status')).toHaveTextContent(
+        'Comisión actualizada al 12,5%. Los profesionales recibieron la notificación.'
+      );
+      expect(screen.getByTestId('current-commission')).toHaveTextContent('12,5%');
+    });
+
+    it('cancelar en cualquier paso no guarda nada', async () => {
       const user = userEvent.setup();
       renderPage();
 
       const field = await screen.findByLabelText(/Comisión \(%\)/);
       await user.clear(field);
-      if (typed) await user.type(field, typed);
-      await user.type(screen.getByLabelText(/Mensaje para los profesionales/), 'Aviso.');
+      await user.type(field, '20');
       await user.click(screen.getByRole('button', { name: 'Guardar comisión' }));
 
+      let dialog = await screen.findByRole('dialog');
+      await user.click(within(dialog).getByRole('button', { name: 'Continuar' }));
+      await user.click(within(dialog).getByRole('button', { name: 'Volver' }));
+      expect(within(dialog).getByText('Paso 1 de 2')).toBeInTheDocument();
+      await user.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
+
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
       expect(updateCommissionRate).not.toHaveBeenCalled();
-      expect(screen.getByRole('alert')).toHaveTextContent(/mayor a 0 % y no superar el 100 %/);
-    }
-  );
 
-  it.each(['', '   '])('no guarda si el mensaje para los profesionales es "%s"', async (typed) => {
-    const user = userEvent.setup();
-    renderPage();
+      await user.click(screen.getByRole('button', { name: 'Guardar comisión' }));
+      dialog = await screen.findByRole('dialog');
+      expect(within(dialog).getByText('Paso 1 de 2')).toBeInTheDocument();
+    });
 
-    const field = await screen.findByLabelText(/Comisión \(%\)/);
-    await user.clear(field);
-    await user.type(field, '20');
-    if (typed) await user.type(screen.getByLabelText(/Mensaje para los profesionales/), typed);
-    await user.click(screen.getByRole('button', { name: 'Guardar comisión' }));
+    it.each(['', '0', '-5', '100,01', '10,123', 'abc'])(
+      'no abre la confirmación si el porcentaje es "%s"',
+      async (typed) => {
+        const user = userEvent.setup();
+        renderPage();
 
-    expect(updateCommissionRate).not.toHaveBeenCalled();
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'El mensaje para los profesionales es obligatorio.'
+        const field = await screen.findByLabelText(/Comisión \(%\)/);
+        await user.clear(field);
+        if (typed) await user.type(field, typed);
+        await user.click(screen.getByRole('button', { name: 'Guardar comisión' }));
+
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        expect(updateCommissionRate).not.toHaveBeenCalled();
+        expect(screen.getByRole('alert')).toHaveTextContent(/mayor a 0 % y no superar el 100 %/);
+      }
     );
+
+    it('no abre la confirmación si el porcentaje es igual a la comisión vigente', async () => {
+      const user = userEvent.setup();
+      renderPage();
+
+      await screen.findByLabelText(/Comisión \(%\)/);
+      await user.click(screen.getByRole('button', { name: 'Guardar comisión' }));
+
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'Ingresá un porcentaje distinto a la comisión vigente.'
+      );
+    });
+
+    it('muestra el error del backend si no se pudo guardar y conserva la comisión', async () => {
+      const user = userEvent.setup();
+      updateCommissionRate.mockRejectedValue(new Error('No tenés permiso de administrador.'));
+      renderPage();
+
+      const field = await screen.findByLabelText(/Comisión \(%\)/);
+      await user.clear(field);
+      await user.type(field, '20');
+      await user.click(screen.getByRole('button', { name: 'Guardar comisión' }));
+      const dialog = await screen.findByRole('dialog');
+      await user.click(within(dialog).getByRole('button', { name: 'Continuar' }));
+      await user.click(
+        within(dialog).getByRole('button', { name: 'Sí, cambiar comisión y notificar' })
+      );
+
+      expect(await screen.findByText('No tenés permiso de administrador.')).toBeInTheDocument();
+      expect(screen.getByTestId('current-commission')).toHaveTextContent('10%');
+    });
+
+    it('si falla la carga muestra el error y permite reintentar', async () => {
+      const user = userEvent.setup();
+      getCommissionRate.mockRejectedValueOnce(new Error('No pudimos obtener la comisión.'));
+      renderPage();
+
+      expect(await screen.findByText('No pudimos obtener la comisión.')).toBeInTheDocument();
+      expect(screen.queryByLabelText(/Comisión \(%\)/)).not.toBeInTheDocument();
+
+      const retryButtons = screen.getAllByRole('button', { name: 'Reintentar' });
+      await user.click(retryButtons[0]);
+      expect(await screen.findByTestId('current-commission')).toHaveTextContent('10%');
+    });
   });
 
-  it('no guarda si el porcentaje es igual a la comisión vigente', async () => {
-    const user = userEvent.setup();
-    renderPage();
+  describe('planes premium', () => {
+    it('muestra todos los planes premium en un solo formulario', async () => {
+      renderPage();
 
-    await screen.findByLabelText(/Comisión \(%\)/);
-    await user.type(screen.getByLabelText(/Mensaje para los profesionales/), 'Aviso.');
-    await user.click(screen.getByRole('button', { name: 'Guardar comisión' }));
+      expect(await screen.findByLabelText('Precio mensual ($)', { selector: '#admin-plan-PRO-monthly' }))
+        .toHaveValue('10000');
+      expect(screen.getByLabelText('Precio anual ($)', { selector: '#admin-plan-PRO-annual' })).toHaveValue(
+        '100000'
+      );
+      expect(screen.getByLabelText('Precio mensual ($)', { selector: '#admin-plan-MAX-monthly' })).toHaveValue(
+        '20000'
+      );
+      expect(screen.getAllByRole('button', { name: 'Guardar precios de los planes' })).toHaveLength(1);
+    });
 
-    expect(updateCommissionRate).not.toHaveBeenCalled();
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'Ingresá un porcentaje distinto a la comisión vigente.'
-    );
-  });
+    it('guarda todos los precios juntos recién después de la doble confirmación', async () => {
+      const user = userEvent.setup();
+      updatePlanPrices.mockResolvedValue([
+        plan('PRO', 'Plan Pro', 12500, 100000),
+        plan('MAX', 'Plan Max', 20000, 200000),
+      ]);
+      renderPage();
 
-  it('muestra el error del backend si no se pudo guardar y conserva la comisión y el mensaje', async () => {
-    const user = userEvent.setup();
-    updateCommissionRate.mockRejectedValue(new Error('No tenés permiso de administrador.'));
-    renderPage();
+      const proMonthly = await screen.findByLabelText('Precio mensual ($)', {
+        selector: '#admin-plan-PRO-monthly',
+      });
+      await user.clear(proMonthly);
+      await user.type(proMonthly, '12500');
+      await user.click(screen.getByRole('button', { name: 'Guardar precios de los planes' }));
 
-    const field = await screen.findByLabelText(/Comisión \(%\)/);
-    await user.clear(field);
-    await user.type(field, '20');
-    const messageField = screen.getByLabelText(/Mensaje para los profesionales/);
-    await user.type(messageField, 'Aviso.');
-    await user.click(screen.getByRole('button', { name: 'Guardar comisión' }));
+      const dialog = await screen.findByRole('dialog');
+      expect(within(dialog).getByText('Paso 1 de 2')).toBeInTheDocument();
+      expect(dialog).toHaveTextContent('Plan Pro');
+      expect(dialog).toHaveTextContent('Plan Max');
+      expect(updatePlanPrices).not.toHaveBeenCalled();
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('No tenés permiso de administrador.');
-    expect(screen.getByTestId('current-commission')).toHaveTextContent('10%');
-    expect(messageField).toHaveValue('Aviso.');
-  });
+      await user.click(within(dialog).getByRole('button', { name: 'Continuar' }));
+      expect(updatePlanPrices).not.toHaveBeenCalled();
+      await user.click(
+        within(dialog).getByRole('button', { name: 'Sí, cambiar precios y notificar' })
+      );
 
-  it('si falla la carga muestra el error y permite reintentar', async () => {
-    const user = userEvent.setup();
-    getCommissionRate.mockRejectedValueOnce(new Error('No pudimos obtener la comisión.'));
-    renderPage();
+      await waitFor(() =>
+        expect(updatePlanPrices).toHaveBeenCalledWith([
+          { code: 'PRO', monthlyPrice: 12500, annualPrice: 100000 },
+          { code: 'MAX', monthlyPrice: 20000, annualPrice: 200000 },
+        ])
+      );
+      expect(
+        await screen.findByText('Precios actualizados. Los profesionales recibieron la notificación.')
+      ).toBeInTheDocument();
+    });
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos obtener la comisión.');
-    expect(screen.queryByLabelText(/Comisión \(%\)/)).not.toBeInTheDocument();
+    it('no abre la confirmación si no cambió ningún precio', async () => {
+      const user = userEvent.setup();
+      renderPage();
 
-    await user.click(screen.getByRole('button', { name: 'Reintentar' }));
-    expect(await screen.findByTestId('current-commission')).toHaveTextContent('10%');
+      await screen.findByLabelText('Precio mensual ($)', { selector: '#admin-plan-PRO-monthly' });
+      await user.click(screen.getByRole('button', { name: 'Guardar precios de los planes' }));
+
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(screen.getByText('Modificá al menos un precio para guardar los cambios.')).toBeInTheDocument();
+      expect(updatePlanPrices).not.toHaveBeenCalled();
+    });
+
+    it('no abre la confirmación si falta algún precio', async () => {
+      const user = userEvent.setup();
+      renderPage();
+
+      const proAnnual = await screen.findByLabelText('Precio anual ($)', {
+        selector: '#admin-plan-PRO-annual',
+      });
+      await user.clear(proAnnual);
+      await user.click(screen.getByRole('button', { name: 'Guardar precios de los planes' }));
+
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(screen.getByText(/necesita un precio mensual y uno anual/)).toBeInTheDocument();
+      expect(updatePlanPrices).not.toHaveBeenCalled();
+    });
   });
 });

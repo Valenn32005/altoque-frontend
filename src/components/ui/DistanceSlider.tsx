@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react';
+
 /**
  * Slider reutilizable para filtros de distancia. Replica el control de radio
  * de cobertura usado en `/mi-perfil/editar` (US 19A): rango nativo con el
@@ -32,6 +34,8 @@ export function DistanceSlider({
   unlimitedLabel = 'Sin límite',
   tone = 'blue',
 }: DistanceSliderProps) {
+  const range = max - min;
+  const fillPercent = range > 0 ? Math.min(100, Math.max(0, ((value - min) / range) * 100)) : 0;
   const valueLabel = value > 0 ? `${value} km` : unlimitedLabel;
 
   return (
@@ -57,7 +61,8 @@ export function DistanceSlider({
             const next = Number(event.target.value);
             onChange(Number.isFinite(next) ? next : 0);
           }}
-          className={`block h-2 w-full cursor-pointer appearance-none rounded-full bg-brand-line ${tone === 'green' ? 'accent-brand-green' : 'accent-brand-blue'} disabled:cursor-not-allowed disabled:opacity-50`}
+          style={{ '--slider-fill': `${fillPercent}%` } as CSSProperties}
+          className={`distance-slider distance-slider--${tone} block w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-50`}
         />
       </div>
       <span

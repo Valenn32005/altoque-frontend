@@ -8,6 +8,7 @@ import axios from 'axios';
 import apiClient from './apiClient';
 import type {
   AdminDashboardSummary,
+  AdminTransactedVolume,
   AdminDisputeDetail,
   AdminIdentityDetail,
   AdminIdentityPageResponse,
@@ -197,6 +198,11 @@ export interface AdminServiceContract {
   updateBugReportStatus(id: number, status: BugReportStatus): Promise<BugReport>;
   getBugScreenshotBlob(id: number): Promise<Blob>;
   getSummary(): Promise<AdminDashboardSummary>;
+  getTransactedVolume(params: {
+    from: string;
+    to: string;
+    granularity?: 'DAY' | 'MONTH';
+  }): Promise<AdminTransactedVolume>;
   getReports(params?: GetReportsParams): Promise<AdminReportsPageResponse>;
   getActiveUserReports(userId: number): Promise<AdminReportedUserReport[]>;
   getReport(id: number): Promise<AdminReportDetail>;
@@ -339,6 +345,17 @@ export const adminService: AdminServiceContract = {
   async getSummary(): Promise<AdminDashboardSummary> {
     try {
       const response = await apiClient.get<AdminDashboardSummary>('/api/v1/admin/dashboard/summary');
+      return response.data;
+    } catch (error: unknown) {
+      throw mapAdminError(error);
+    }
+  },
+
+  async getTransactedVolume(params) {
+    try {
+      const response = await apiClient.get<AdminTransactedVolume>('/api/v1/admin/dashboard/volume', {
+        params: { from: params.from, to: params.to, granularity: params.granularity },
+      });
       return response.data;
     } catch (error: unknown) {
       throw mapAdminError(error);

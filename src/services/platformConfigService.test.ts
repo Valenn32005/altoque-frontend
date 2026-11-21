@@ -43,32 +43,58 @@ describe('platformConfigService', () => {
     }
   );
 
-  it('guarda la tasa con el mensaje para los profesionales y devuelve la guardada', async () => {
+  it('guarda la tasa (sin mensaje: el aviso es automático) y devuelve la guardada', async () => {
     mockPut.mockResolvedValue({ data: { commissionRate: 0.125 } });
 
-    await expect(
-      platformConfigService.updateCommissionRate(0.125, 'Ajuste por mejoras.')
-    ).resolves.toBe(0.125);
+    await expect(platformConfigService.updateCommissionRate(0.125)).resolves.toBe(0.125);
     expect(mockPut).toHaveBeenCalledWith('/api/v1/admin/platform/commission-rate', {
       commissionRate: 0.125,
-      professionalMessage: 'Ajuste por mejoras.',
     });
   });
 
   it('traduce los errores del backend al guardar', async () => {
     mockPut.mockRejectedValueOnce(httpError(400));
-    await expect(platformConfigService.updateCommissionRate(5, 'Aviso.')).rejects.toThrow(
+    await expect(platformConfigService.updateCommissionRate(5)).rejects.toThrow(
       PLATFORM_CONFIG_ERROR_MESSAGES.BAD_REQUEST
     );
 
     mockPut.mockRejectedValueOnce(httpError(403));
-    await expect(platformConfigService.updateCommissionRate(0.2, 'Aviso.')).rejects.toThrow(
+    await expect(platformConfigService.updateCommissionRate(0.2)).rejects.toThrow(
       PLATFORM_CONFIG_ERROR_MESSAGES.FORBIDDEN
     );
 
     mockPut.mockRejectedValueOnce(new AxiosError('Network Error'));
-    await expect(platformConfigService.updateCommissionRate(0.2, 'Aviso.')).rejects.toThrow(
+    await expect(platformConfigService.updateCommissionRate(0.2)).rejects.toThrow(
       PLATFORM_CONFIG_ERROR_MESSAGES.NETWORK
+    );
+  });
+
+  it('lista los planes premium del administrador', async () => {
+    mockGet.mockResolvedValue({ data: [{ code: 'PRO' }] });
+
+    await expect(platformConfigService.getPremiumPlans()).resolves.toEqual([{ code: 'PRO' }]);
+    expect(mockGet).toHaveBeenCalledWith('/api/v1/admin/platform/subscription-plans');
+  });
+
+  it('guarda los precios de todos los planes juntos en una sola llamada', async () => {
+    mockPut.mockResolvedValue({ data: [] });
+    const prices = [
+      { code: 'PRO', monthlyPrice: 12500, annualPrice: 125000 },
+      { code: 'MAX', monthlyPrice: 20000, annualPrice: 200000 },
+    ];
+
+    await platformConfigService.updatePlanPrices(prices);
+
+    expect(mockPut).toHaveBeenCalledTimes(1);
+    expect(mockPut).toHaveBeenCalledWith('/api/v1/admin/platform/subscription-plans/prices', {
+      plans: prices,
+    });
+  });
+
+  it('traduce los errores al guardar los precios de los planes', async () => {
+    mockPut.mockRejectedValueOnce(httpError(403));
+    await expect(platformConfigService.updatePlanPrices([])).rejects.toThrow(
+      PLATFORM_CONFIG_ERROR_MESSAGES.FORBIDDEN
     );
   });
 });

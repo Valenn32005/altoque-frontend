@@ -40,6 +40,7 @@ export function getNotificationCategory(notification: AppNotification): Notifica
       return 'REQUEST_STATUS';
     case 'PAYMENT_RELEASED':
     case 'PLATFORM_COMMISSION_UPDATED':
+    case 'PLATFORM_PLANS_UPDATED':
       return 'PAYMENTS';
     default:
       return 'ALL';

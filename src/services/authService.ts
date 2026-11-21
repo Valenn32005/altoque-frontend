@@ -471,6 +471,30 @@ export const authService: AuthServiceContract = {
     }
   },
 
+  async forgotPassword(email: string): Promise<ResendVerificationResponse> {
+    try {
+      const response = await apiClient.post<ResendVerificationResponse>(
+        '/api/v1/forgot-password',
+        { email: normalizeEmail(email) },
+      );
+      return response.data;
+    } catch (error) {
+      throw toAuthServiceError(error);
+    }
+  },
+
+  async resetPassword(token: string, password: string): Promise<ResendVerificationResponse> {
+    try {
+      const response = await apiClient.post<ResendVerificationResponse>(
+        '/api/v1/reset-password',
+        { token, password },
+      );
+      return response.data;
+    } catch (error) {
+      throw toAuthServiceError(error);
+    }
+  },
+
   /* --- Sesión de login (specs/004) --- */
 
   /** Persiste la sesión activa en `localStorage`. */

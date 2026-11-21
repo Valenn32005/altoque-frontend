@@ -383,6 +383,10 @@ export interface AuthServiceContract {
   login(credentials: LoginRequest): Promise<LoginResponse>;
   loginWithGoogle(request: GoogleLoginRequest): Promise<LoginResponse>;
   resendVerificationEmail(email: string): Promise<ResendVerificationResponse>;
+  /** Pide el correo de recuperación de contraseña. `POST /api/v1/forgot-password` */
+  forgotPassword(email: string): Promise<ResendVerificationResponse>;
+  /** Cambia la contraseña con el token del correo. `POST /api/v1/reset-password` */
+  resetPassword(token: string, password: string): Promise<ResendVerificationResponse>;
   saveSession(session: UserSession): void;
   getStoredSession(): UserSession | null;
   clearSession(): void;

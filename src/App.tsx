@@ -237,6 +237,12 @@ const ProfessionalRegisterPage = lazy(() =>
 const RegisterPage = lazy(() =>
   import('./pages/RegisterPage').then((module) => ({ default: module.RegisterPage })),
 );
+const ForgotPasswordPage = lazy(() =>
+  import('./pages/ForgotPasswordPage').then((module) => ({ default: module.ForgotPasswordPage })),
+);
+const ResetPasswordPage = lazy(() =>
+  import('./pages/ResetPasswordPage').then((module) => ({ default: module.ResetPasswordPage })),
+);
 const VerifyAccountPage = lazy(() =>
   import('./pages/VerifyAccountPage').then((module) => ({ default: module.VerifyAccountPage })),
 );
@@ -354,6 +360,8 @@ export function AppRoutes() {
           element={<TermsAndConditionsPage />}
         />
         <Route path="/verificar-cuenta" element={<VerifyAccountPage />} />
+        <Route path="/olvide-contrasena" element={<ForgotPasswordPage />} />
+        <Route path="/restablecer-contrasena" element={<ResetPasswordPage />} />
         <Route path="/clients/:clientId" element={<ClientProfilePage />} />
         <Route path="/clientes/:clientId" element={<ClientProfilePage />} />
         <Route

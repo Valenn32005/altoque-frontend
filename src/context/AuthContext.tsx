@@ -10,6 +10,12 @@ import {
 import { clientProfileService } from '../services/clientProfile';
 import { professionalService } from '../services/professionalService';
 import {
+  ACTIVITY_HEARTBEAT_MS,
+  clearLastActive,
+  isSessionIdleExpired,
+  touchLastActive,
+} from '../utils/sessionActivity';
+import {
   isAuthServiceError,
   type LoginRequest,
   type PendingRoleSelection,
@@ -96,7 +102,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
   // Hidratación inicial desde localStorage (preserva la sesión al recargar).
   useEffect(() => {
     let active = true;
-    const stored = authService.getStoredSession();
+    let stored = authService.getStoredSession();
+    // Más de 12 hs sin abrir la web: se descarta la sesión y se muestra la presentación.
+    if (stored && isSessionIdleExpired()) {
+      authService.clearSession();
+      clearLastActive();
+      setAuthToken(null);
+      stored = null;
+    }
     setUser(stored);
     setIsInitializing(false);
 
@@ -360,8 +373,38 @@ export function AuthProvider({ children }: AuthProviderProps) {
     // Limpia también el token que persiste el flujo de registro (`authToken`),
     // para que el interceptor de apiClient deje de enviarlo tras cerrar sesión.
     setAuthToken(null);
+    clearLastActive();
     setUser(null);
   }, []);
+
+  // Mientras hay sesión y la página está abierta se renueva la marca de actividad. Al
+  // volver a la pestaña (por ejemplo tras suspender el equipo) se revisa el vencimiento.
+  const isLoggedIn = user !== null;
+  useEffect(() => {
+    if (!isLoggedIn) {
+      return;
+    }
+    const checkAndTouch = () => {
+      if (isSessionIdleExpired()) {
+        logout();
+        navigate('/', { replace: true });
+        return;
+      }
+      touchLastActive();
+    };
+    touchLastActive();
+    const interval = window.setInterval(checkAndTouch, ACTIVITY_HEARTBEAT_MS);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        checkAndTouch();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [isLoggedIn, logout, navigate]);
 
   // Escucha del evento global de cuenta sancionada (403 ACCOUNT_BANNED / ACCOUNT_RESTRICTED).
   useEffect(() => {

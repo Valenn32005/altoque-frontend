@@ -73,6 +73,8 @@ export interface FloatingSidebarProps {
   currentRole?: 'CLIENT' | 'PROFESSIONAL' | 'ADMIN';
   onSwitchRole: () => void | Promise<void>;
   onLogout: () => void;
+  /** Profesional con plan Max: muestra el acceso a Métricas. */
+  hasMetricsAccess?: boolean;
 }
 
 function readStored(key: string): string | null {
@@ -109,6 +111,7 @@ export function FloatingSidebar({
   currentRole,
   onSwitchRole,
   onLogout,
+  hasMetricsAccess = false,
 }: FloatingSidebarProps) {
   const location = useLocation();
   const path = location.pathname;
@@ -189,23 +192,29 @@ export function FloatingSidebar({
   const solicitudesActive =
     path.startsWith(PROFESSIONAL_SOLICITUDES_PATH) && !isNewSolicitud && !isNewUrgentSolicitud;
 
+  const workHistory = (key: string, to: string): NavItem => ({
+    key,
+    to,
+    label: 'Historial de trabajos',
+    icon: Clock,
+    isActive: path.startsWith(to),
+  });
+  const activeJobs: NavItem = {
+    key: 'active-jobs',
+    to: PROFESSIONAL_ACTIVE_JOBS_PATH,
+    label: 'Trabajos activos',
+    icon: Hammer,
+    isActive: path.startsWith(PROFESSIONAL_ACTIVE_JOBS_PATH),
+  };
+  const chats: NavItem = common[1];
+  const dashboard: NavItem = common[0];
+
+  // Orden profesional: dashboard, notificaciones, solicitudes, cotizaciones, chats,
+  // trabajos activos, historial, liquidaciones y, al final, planes y métricas (solo Max).
   const items: NavItem[] = isProfessional
     ? [
-        ...common,
-        {
-          key: 'plans',
-          to: PLANS_PATH,
-          label: 'Planes Premium',
-          icon: Crown,
-          isActive: path.startsWith(PLANS_PATH),
-        },
-        {
-          key: 'metrics',
-          to: METRICS_PATH,
-          label: 'Métricas',
-          icon: TrendingUp,
-          isActive: path.startsWith(METRICS_PATH),
-        },
+        dashboard,
+        notifications,
         {
           key: 'solicitudes',
           to: PROFESSIONAL_SOLICITUDES_PATH,
@@ -214,27 +223,15 @@ export function FloatingSidebar({
           isActive: solicitudesActive,
         },
         {
-          key: 'active-jobs',
-          to: PROFESSIONAL_ACTIVE_JOBS_PATH,
-          label: 'Trabajos activos',
-          icon: Hammer,
-          isActive: path.startsWith(PROFESSIONAL_ACTIVE_JOBS_PATH),
-        },
-        {
           key: 'quotations',
           to: PROFESSIONAL_QUOTATIONS_PATH,
           label: 'Mis cotizaciones',
           icon: FileText,
           isActive: path.startsWith(PROFESSIONAL_QUOTATIONS_PATH),
         },
-        {
-          key: 'work-history',
-          to: PROFESSIONAL_WORK_HISTORY_PATH,
-          label: 'Historial de trabajos',
-          icon: Clock,
-          isActive: path.startsWith(PROFESSIONAL_WORK_HISTORY_PATH),
-        },
-        notifications,
+        chats,
+        activeJobs,
+        workHistory('work-history', PROFESSIONAL_WORK_HISTORY_PATH),
         {
           key: 'settlements',
           to: PROFESSIONAL_SETTLEMENTS_PATH,
@@ -242,9 +239,30 @@ export function FloatingSidebar({
           icon: Wallet,
           isActive: path.startsWith(PROFESSIONAL_SETTLEMENTS_PATH),
         },
+        {
+          key: 'plans',
+          to: PLANS_PATH,
+          label: 'Planes Premium',
+          icon: Crown,
+          isActive: path.startsWith(PLANS_PATH),
+        },
+        ...(hasMetricsAccess
+          ? [
+              {
+                key: 'metrics',
+                to: METRICS_PATH,
+                label: 'Métricas',
+                icon: TrendingUp,
+                isActive: path.startsWith(METRICS_PATH),
+              },
+            ]
+          : []),
       ]
     : [
-        ...common,
+        // Orden cliente: dashboard, notificaciones, buscar, nueva, urgente, ver solicitudes,
+        // chats, trabajos activos, historial, mis pagos y favoritos.
+        dashboard,
+        notifications,
         {
           key: 'search',
           to: '/buscar',
@@ -252,14 +270,6 @@ export function FloatingSidebar({
           icon: Search,
           isActive: path.startsWith('/buscar'),
         },
-        {
-          key: 'favorites',
-          to: FAVORITES_PATH,
-          label: 'Favoritos',
-          icon: Heart,
-          isActive: path.startsWith(FAVORITES_PATH),
-        },
-        notifications,
         {
           key: 'new',
           to: '/solicitudes/nueva',
@@ -282,13 +292,9 @@ export function FloatingSidebar({
           icon: ClipboardList,
           isActive: solicitudesActive,
         },
-        {
-          key: 'active-jobs',
-          to: PROFESSIONAL_ACTIVE_JOBS_PATH,
-          label: 'Trabajos activos',
-          icon: Hammer,
-          isActive: path.startsWith(PROFESSIONAL_ACTIVE_JOBS_PATH),
-        },
+        chats,
+        activeJobs,
+        workHistory('client-work-history', CLIENT_WORK_HISTORY_PATH),
         {
           key: 'payments',
           to: CLIENT_PAYMENTS_PATH,
@@ -297,11 +303,11 @@ export function FloatingSidebar({
           isActive: path.startsWith(CLIENT_PAYMENTS_PATH),
         },
         {
-          key: 'client-work-history',
-          to: CLIENT_WORK_HISTORY_PATH,
-          label: 'Historial de trabajos',
-          icon: Clock,
-          isActive: path.startsWith(CLIENT_WORK_HISTORY_PATH),
+          key: 'favorites',
+          to: FAVORITES_PATH,
+          label: 'Favoritos',
+          icon: Heart,
+          isActive: path.startsWith(FAVORITES_PATH),
         },
       ];
 

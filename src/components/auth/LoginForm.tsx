@@ -235,6 +235,12 @@ export function LoginForm({ onSuccess, initialEmail = '', initialFeedback }: Log
           Registrate
         </Link>
       </p>
+
+      <p className="text-center text-sm text-brand-muted">
+        <Link to="/olvide-contrasena" className="font-semibold text-brand-blue underline hover:opacity-80">
+          ¿Te olvidaste tu contraseña?
+        </Link>
+      </p>
     </form>
   );
 }

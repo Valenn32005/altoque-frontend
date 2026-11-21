@@ -4,6 +4,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { DASHBOARD_PATH } from '../../constants/routes';
 import { useAuth } from '../../hooks/useAuth';
+import { useHasMaxPlan } from '../../hooks/useHasMaxPlan';
 import { useBackNavigation } from '../../hooks/useBackNavigation';
 import { useNotifications } from '../../hooks/useNotifications';
 import { useChatStreamStatus } from '../../hooks/useChatStreamStatus';
@@ -117,6 +118,7 @@ export function DashboardLayout({
   const isProfessional =
     variant === 'professional' ||
     (variant === 'auto' && user?.role === 'PROFESSIONAL');
+  const hasMetricsAccess = useHasMaxPlan(isProfessional && user?.role !== 'ADMIN', user?.id);
   if (user?.role === 'ADMIN') {
     return <Navigate to="/admin" replace />;
   }
@@ -170,6 +172,7 @@ export function DashboardLayout({
         currentRole={user?.role}
         onSwitchRole={handleSwitchRole}
         onLogout={handleLogout}
+        hasMetricsAccess={hasMetricsAccess}
       />
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">

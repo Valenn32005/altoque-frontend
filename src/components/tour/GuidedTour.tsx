@@ -22,6 +22,24 @@ const CARD_WIDTH = 340;
 const GAP = 16;
 const MARGIN = 12;
 const BUBBLE = 38;
+/** Qué tan oculto queda lo que todavía no se descubrió (más alto = más oscuro). */
+const DIM_OPACITY = 0.88;
+const BLUR_PX = 7;
+const CORNER = 14;
+
+/** Rectángulo redondeado como subtrayecto de un path SVG. */
+function roundedRectPath(box: Box): string {
+  const x = box.left - 4;
+  const y = box.top - 4;
+  const w = box.width + 8;
+  const h = box.height + 8;
+  const r = Math.min(CORNER, w / 2, h / 2);
+  return (
+    `M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w} ${y + r}V${y + h - r}` +
+    `A${r} ${r} 0 0 1 ${x + w - r} ${y + h}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + h - r}` +
+    `V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`
+  );
+}
 
 /** Busca el elemento a resaltar: un botón del menú lateral o una sección marcada del dashboard. */
 function findTarget(target: TourTarget): HTMLElement | null {
@@ -114,6 +132,9 @@ export function GuidedTour({ role, onClose }: GuidedTourProps) {
   const cardW = Math.min(CARD_WIDTH, viewportW - MARGIN * 2);
   const isNav = step.target !== undefined && 'nav' in step.target;
 
+  // Capa desenfocada con "agujeros" en lo ya descubierto (el desenfoque no se puede enmascarar con SVG).
+  const blurClip = `path(evenodd, 'M0 0H${viewportW}V${viewportH}H0Z${cleared.map(roundedRectPath).join('')}')`;
+
   let cardStyle: React.CSSProperties;
   if (current && isNav && current.left + current.width + GAP + cardW + MARGIN <= viewportW) {
     cardStyle = {
@@ -146,6 +167,18 @@ export function GuidedTour({ role, onClose }: GuidedTourProps) {
 
   return (
     <div data-testid="guided-tour" className="fixed inset-0 z-[70]">
+      {/* Lo que todavía no se descubrió queda desenfocado y casi invisible. */}
+      <div
+        aria-hidden="true"
+        data-testid="tour-blur"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          clipPath: blurClip,
+          WebkitClipPath: blurClip,
+          backdropFilter: `blur(${BLUR_PX}px)`,
+          WebkitBackdropFilter: `blur(${BLUR_PX}px)`,
+        }}
+      />
       {/* La pantalla se atenúa; cada sección ya visitada queda despejada. */}
       <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full">
         <defs>
@@ -160,20 +193,20 @@ export function GuidedTour({ role, onClose }: GuidedTourProps) {
                 y={box.top - 4}
                 width={box.width + 8}
                 height={box.height + 8}
-                rx={14}
+                rx={CORNER}
                 fill="black"
               />
             ))}
           </mask>
         </defs>
-        <rect width="100%" height="100%" fill="rgba(0,0,0,0.62)" mask={`url(#${maskId})`} />
+        <rect width="100%" height="100%" fill={`rgba(0,0,0,${DIM_OPACITY})`} mask={`url(#${maskId})`} />
         {current && (
           <rect
             x={current.left - 4}
             y={current.top - 4}
             width={current.width + 8}
             height={current.height + 8}
-            rx={14}
+            rx={CORNER}
             fill="none"
             stroke="rgba(255,255,255,0.95)"
             strokeWidth={2.5}

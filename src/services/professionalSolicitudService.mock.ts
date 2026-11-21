@@ -520,7 +520,7 @@ function throwForbidden(): never {
 
 function throwCoverageNotConfigured(): never {
   throw new ProfessionalSolicitudApiError(
-    'El perfil profesional no tiene configurada una zona y radio de cobertura.',
+    'Todavía no configuraste tu zona y radio de cobertura. Completalos en tu perfil para ver las solicitudes cerca tuyo.',
     'COVERAGE_NOT_CONFIGURED',
     409,
   );

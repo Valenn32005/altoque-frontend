@@ -67,7 +67,9 @@ describe('GuidedTour (burbuja que despeja)', () => {
     mountPage(CLIENT_LABELS, ['dash-overview', 'dash-favorites']);
     render(<GuidedTour role="CLIENT" onClose={vi.fn()} />);
 
-    expect(screen.queryByTestId('tour-bubble')).not.toBeInTheDocument();
+    // Zapi habla desde el primer paso, con la colita del globo hacia él.
+    expect(screen.getByTestId('tour-bubble')).toBeInTheDocument();
+    expect(screen.getByTestId('tour-tail')).toBeInTheDocument();
     expect(screen.queryAllByTestId('tour-cleared')).toHaveLength(0);
 
     await user.click(screen.getByRole('button', { name: 'Siguiente' }));

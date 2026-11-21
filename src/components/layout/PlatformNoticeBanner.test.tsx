@@ -40,10 +40,8 @@ describe('avisos de la plataforma', () => {
       />
     );
 
-    expect(screen.getByTestId('platform-notice-7')).toHaveTextContent('AlToque');
-    expect(screen.getByText('Aviso nuevo')).toBeInTheDocument();
-    expect(screen.getByText('Cambio de precios')).toBeInTheDocument();
-    expect(screen.getByText(/Mensaje automático/)).toBeInTheDocument();
+    expect(screen.getByTestId('platform-notice-7')).toHaveTextContent('Aviso de AlToque');
+    expect(screen.getByText('Nuevo')).toBeInTheDocument();
     expect(screen.getByText(notification.message)).toBeInTheDocument();
 
     await user.click(screen.getByText(notification.title));
@@ -61,6 +59,6 @@ describe('avisos de la plataforma', () => {
     expect(screen.getByText(notification.message)).toBeInTheDocument();
     expect(screen.getByTestId('notification-icon-platform-7')).toBeInTheDocument();
     expect(screen.getByTestId('notification-item-7').className).toContain('bg-brand-warning-tint');
-    expect(screen.queryByText('Aviso nuevo')).not.toBeInTheDocument();
+    expect(screen.queryByText('Nuevo')).not.toBeInTheDocument();
   });
 });

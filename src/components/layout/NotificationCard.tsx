@@ -1,7 +1,8 @@
-import { AlertTriangle, CheckCircle2, CircleDollarSign, CreditCard, FileText, MessageCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, CircleDollarSign, CreditCard, FileText, Megaphone, MessageCircle } from 'lucide-react';
 import type { AppNotification } from '../../types/notification';
 import { notificationAction } from '../../utils/notifications';
 import { formatRelativeTime, getNotificationCategory } from '../../utils/notificationUtils';
+import { isPlatformNotification } from '../../utils/platformNotification';
 
 interface NotificationCardProps {
   notification: AppNotification;
@@ -32,6 +33,8 @@ export function NotificationCard({ notification, onClick, onAction, role }: Noti
     ? { tint: 'bg-brand-blue-tint', text: 'text-brand-blue', dark: 'text-brand-blue-dark', solid: 'bg-brand-blue' }
     : { tint: 'bg-brand-green-tint', text: 'text-brand-green', dark: 'text-brand-green-dark', solid: 'bg-brand-green' };
   const isUnread = notification.readAt === null;
+  // Avisos de la plataforma: se distinguen en amarillo del resto de la bandeja.
+  const isPlatform = isPlatformNotification(notification);
   const isUrgent =
     Boolean(notification.isUrgent) ||
     notification.type === 'URGENT_REQUEST' ||
@@ -56,6 +59,16 @@ export function NotificationCard({ notification, onClick, onAction, role }: Noti
   };
 
   const renderIcon = () => {
+    if (isPlatform) {
+      return (
+        <div
+          data-testid={`notification-icon-platform-${notification.id}`}
+          className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-brand-warning-line text-brand-warning-ink"
+        >
+          <Megaphone className="h-4 w-4" aria-hidden="true" />
+        </div>
+      );
+    }
     if (isPaymentEvent) {
       return (
         <div
@@ -123,6 +136,9 @@ export function NotificationCard({ notification, onClick, onAction, role }: Noti
   };
 
   const getBackgroundColor = () => {
+    if (isPlatform) {
+      return isUnread ? 'bg-brand-warning-tint' : 'bg-brand-warning-tint/50';
+    }
     if (!isUnread) {
       return 'bg-white';
     }
@@ -136,6 +152,9 @@ export function NotificationCard({ notification, onClick, onAction, role }: Noti
   };
 
   const getDotColor = () => {
+    if (isPlatform) {
+      return 'bg-brand-warning';
+    }
     if (isUrgent) {
       return 'bg-brand-red';
     }
@@ -161,7 +180,9 @@ export function NotificationCard({ notification, onClick, onAction, role }: Noti
       type="button"
       data-testid={`notification-item-${notification.id}`}
       onClick={() => onClick(notification)}
-      className={`group relative flex w-full items-start gap-3 p-3.5 text-left transition hover:bg-brand-ice ${getBackgroundColor()}`}
+      className={`group relative flex w-full items-start gap-3 p-3.5 text-left transition hover:bg-brand-ice ${
+        isPlatform ? 'border-l-4 border-brand-warning' : ''
+      } ${getBackgroundColor()}`}
     >
       {renderIcon()}
 
@@ -174,7 +195,7 @@ export function NotificationCard({ notification, onClick, onAction, role }: Noti
           )}
           <p
             className={`text-xs font-bold leading-snug line-clamp-2 ${
-              isUnread && isProfessional ? accent.dark : 'text-brand-ink'
+              isPlatform ? 'text-brand-warning-ink' : isUnread && isProfessional ? accent.dark : 'text-brand-ink'
             }`}
           >
             {notification.title}

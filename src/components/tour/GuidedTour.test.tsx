@@ -73,12 +73,12 @@ describe('GuidedTour (burbuja que despeja)', () => {
     expect(screen.queryAllByTestId('tour-cleared')).toHaveLength(0);
 
     await user.click(screen.getByRole('button', { name: 'Siguiente' }));
-    expect(screen.getByRole('heading', { name: 'Tu punto de partida' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Acá arrancamos' })).toBeInTheDocument();
     expect(screen.getByTestId('tour-bubble')).toBeInTheDocument();
     expect(screen.getAllByTestId('tour-cleared')).toHaveLength(1);
 
     await user.click(screen.getByRole('button', { name: 'Siguiente' }));
-    expect(screen.getByRole('heading', { name: 'Todo lo que pasa, al toque' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Yo te aviso, al toque' })).toBeInTheDocument();
     expect(screen.getAllByTestId('tour-cleared')).toHaveLength(2);
 
     await user.click(screen.getByRole('button', { name: 'Anterior' }));
@@ -143,7 +143,7 @@ describe('GuidedTour (burbuja que despeja)', () => {
     expect(screen.getByText('Paso 1 de 14')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Siguiente' }));
     const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByRole('heading', { name: 'Tu punto de partida' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('heading', { name: 'Acá arrancamos' })).toBeInTheDocument();
   });
 
   it('los pasos usan rótulos del menú que existen en la barra lateral', () => {

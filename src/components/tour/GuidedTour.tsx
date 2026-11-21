@@ -21,7 +21,10 @@ interface Box {
 const CARD_WIDTH = 340;
 const GAP = 16;
 const MARGIN = 12;
-const BUBBLE = 44;
+/** Zapi grande, asomado sobre el globo de texto. */
+const ZAPI = 104;
+/** Lo que Zapi sobresale por encima del cartel. */
+const ZAPI_HANG = 82;
 /** Qué tan oculto queda lo que todavía no se descubrió (más alto = más oscuro). */
 const DIM_OPACITY = 0.88;
 const BLUR_PX = 7;
@@ -136,57 +139,41 @@ export function GuidedTour({ role, onClose }: GuidedTourProps) {
   const blurClip = `path(evenodd, 'M0 0H${viewportW}V${viewportH}H0Z${cleared.map(roundedRectPath).join('')}')`;
 
   let cardStyle: React.CSSProperties;
-  let placement: 'right' | 'below' | 'above' | 'center';
   if (current && isNav && current.left + current.width + GAP + cardW + MARGIN <= viewportW) {
-    placement = 'right';
     cardStyle = {
-      top: Math.min(Math.max(MARGIN, current.top - 8), Math.max(MARGIN, viewportH - cardHeight - MARGIN)),
+      top: Math.min(
+        Math.max(MARGIN + ZAPI_HANG, current.top - 8),
+        Math.max(MARGIN + ZAPI_HANG, viewportH - cardHeight - MARGIN),
+      ),
       left: current.left + current.width + GAP,
       width: cardW,
     };
   } else if (current) {
     const below = current.top + current.height + GAP;
     const fitsBelow = below + cardHeight <= viewportH - MARGIN;
-    const top = fitsBelow ? below : Math.max(MARGIN, current.top - cardHeight - GAP);
-    placement = fitsBelow ? 'below' : 'above';
+    const top = fitsBelow ? below : Math.max(MARGIN + ZAPI_HANG, current.top - cardHeight - GAP);
     cardStyle = {
       top,
       left: Math.min(Math.max(MARGIN, current.left), Math.max(MARGIN, viewportW - cardW - MARGIN)),
       width: cardW,
     };
   } else {
-    placement = 'center';
     cardStyle = {
-      top: Math.max(MARGIN + BUBBLE + 12, (viewportH - cardHeight) / 2),
+      top: Math.max(MARGIN + ZAPI_HANG, (viewportH - cardHeight) / 2),
       left: Math.max(MARGIN, (viewportW - cardW) / 2),
       width: cardW,
     };
   }
 
-  const bubbleStyle: React.CSSProperties = current
-    ? {
-        left: Math.min(Math.max(4, current.left + current.width - BUBBLE * 0.6), viewportW - BUBBLE - 4),
-        top: Math.max(4, current.top - BUBBLE * 0.45),
-      }
-    : {
-        left: Number(cardStyle.left) + cardW / 2 - BUBBLE / 2,
-        top: Number(cardStyle.top) - BUBBLE - 12,
-      };
-
-  // Colita del globo: apunta hacia Zapi (a un costado, arriba o abajo del cartel).
-  const tailCenterX = Math.min(
-    Math.max(18, bubbleStyle.left as number + BUBBLE / 2 - Number(cardStyle.left)),
-    cardW - 18,
+  // Globo de texto: la colita sube hacia Zapi, que se asoma sobre el cartel.
+  const tail = (
+    <span
+      aria-hidden="true"
+      data-testid="tour-tail"
+      className={`absolute h-4 w-4 rotate-45 border-l-2 border-t-2 bg-white ${accentBorder}`}
+      style={{ top: -9, left: 62 }}
+    />
   );
-  const tailBase = `absolute h-3.5 w-3.5 rotate-45 bg-white ${accentBorder}`;
-  const tail =
-    placement === 'right' ? (
-      <span aria-hidden="true" data-testid="tour-tail" className={`${tailBase} border-b-2 border-l-2`} style={{ left: -8, top: 22 }} />
-    ) : placement === 'above' ? (
-      <span aria-hidden="true" data-testid="tour-tail" className={`${tailBase} border-b-2 border-r-2`} style={{ bottom: -8, left: tailCenterX - 7 }} />
-    ) : (
-      <span aria-hidden="true" data-testid="tour-tail" className={`${tailBase} border-l-2 border-t-2`} style={{ top: -8, left: tailCenterX - 7 }} />
-    );
 
   return (
     <div data-testid="guided-tour" className="fixed inset-0 z-[70]">
@@ -255,17 +242,6 @@ export function GuidedTour({ role, onClose }: GuidedTourProps) {
       )}
 
       <div
-        aria-hidden="true"
-        data-testid="tour-bubble"
-        className="tour-bubble pointer-events-none absolute"
-        style={{ ...bubbleStyle, width: BUBBLE, height: BUBBLE }}
-      >
-        <div className="tour-bubble-inner flex h-full w-full items-center justify-center drop-shadow-lg">
-          <AssistantMascot size={BUBBLE} />
-        </div>
-      </div>
-
-      <div
         ref={cardRef}
         role="dialog"
         aria-modal="true"
@@ -273,10 +249,18 @@ export function GuidedTour({ role, onClose }: GuidedTourProps) {
         className={`tour-card absolute rounded-card border-2 bg-white p-4 text-brand-ink shadow-xl ${accentBorder}`}
         style={cardStyle}
       >
+        <div
+          key={`zapi-${index}`}
+          aria-hidden="true"
+          data-testid="tour-bubble"
+          className="tour-zapi pointer-events-none absolute"
+          style={{ left: 18, top: -ZAPI_HANG - 12, width: ZAPI, height: ZAPI }}
+        >
+          <AssistantMascot size={ZAPI} />
+        </div>
         {tail}
         <div className="flex items-center gap-2 text-xs font-semibold text-brand-muted">
-          <AssistantMascot size={22} animated={false} />
-          <span className="text-brand-ink">Zapi</span>
+          <span className="text-brand-ink">Zapi dice</span>
           <span aria-hidden="true">·</span>
           <span>
             Paso {index + 1} de {steps.length}

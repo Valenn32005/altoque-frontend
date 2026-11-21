@@ -245,7 +245,7 @@ export const identityVerificationMockService: IIdentityVerificationMockService =
       attemptsRemaining: Math.max(MAX_ATTEMPTS - state.attemptsUsed, 0),
       gestureExpected: expected,
       gestureDetected: null,
-      failureReasons: ['La foto del frente del DNI no es legible. Volvé a tomarla con buena luz.'],
+      failureReasons: ['La foto del frente del DNI no es legible. Volvé a subirla, sacada con buena luz.'],
       message: exhausted
         ? 'Agotaste los intentos. Un administrador revisará tu solicitud.'
         : 'No pudimos verificar tu identidad. Revisá las fotos e intentá nuevamente.',

@@ -77,7 +77,7 @@ export function GestureChallengeCard({
         </div>
       ) : (
         <p className="mt-3 text-sm text-brand-muted">
-          Generá un gesto para poder tomarte la selfie de verificación.
+          Generá un gesto para poder adjuntar tu selfie de verificación.
         </p>
       )}
 

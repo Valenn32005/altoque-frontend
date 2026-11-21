@@ -59,7 +59,7 @@ describe('GuidedTour (burbuja que despeja)', () => {
 
     // Bienvenida + 11 botones del menú + 2 secciones del dashboard.
     expect(screen.getByText('Paso 1 de 14')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Bienvenido a AlToque' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '¡Hola! Soy Zapi' })).toBeInTheDocument();
   });
 
   it('avanza paso a paso: la burbuja aparece y cada sección visitada queda despejada', async () => {

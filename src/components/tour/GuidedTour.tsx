@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { Zap } from 'lucide-react';
+import { AssistantMascot } from '../assistant/AssistantMascot';
 import { tourStepsFor } from './tourSteps';
 import type { TourStep, TourTarget } from './tourSteps';
 import type { TourRole } from '../../utils/guidedTour';
@@ -21,7 +21,7 @@ interface Box {
 const CARD_WIDTH = 340;
 const GAP = 16;
 const MARGIN = 12;
-const BUBBLE = 38;
+const BUBBLE = 44;
 /** Qué tan oculto queda lo que todavía no se descubrió (más alto = más oscuro). */
 const DIM_OPACITY = 0.88;
 const BLUR_PX = 7;
@@ -68,7 +68,7 @@ function usableSteps(role: TourRole): readonly TourStep[] {
 }
 
 /**
- * Recorrido guiado de primer ingreso. La pantalla se atenúa y una burbuja con el rayo de AlToque
+ * Recorrido guiado de primer ingreso. La pantalla se atenúa y Zapi, la mascota de AlToque,
  * va de botón en botón (y de sección en sección) despejándolos: lo que ya viste queda nítido, así
  * se ve el avance. Si un elemento no está visible, su paso se omite.
  */
@@ -238,10 +238,8 @@ export function GuidedTour({ role, onClose }: GuidedTourProps) {
           className="tour-bubble pointer-events-none absolute"
           style={{ ...bubbleStyle, width: BUBBLE, height: BUBBLE }}
         >
-          <div
-            className={`tour-bubble-inner flex h-full w-full items-center justify-center rounded-full text-white shadow-lg ${accent}`}
-          >
-            <Zap className="h-5 w-5" aria-hidden="true" />
+          <div className="tour-bubble-inner flex h-full w-full items-center justify-center drop-shadow-lg">
+            <AssistantMascot size={BUBBLE} />
           </div>
         </div>
       )}
@@ -254,9 +252,14 @@ export function GuidedTour({ role, onClose }: GuidedTourProps) {
         className={`tour-card absolute rounded-card border-2 bg-white p-4 text-brand-ink shadow-xl ${accentBorder}`}
         style={cardStyle}
       >
-        <p className="text-xs font-semibold text-brand-muted">
-          Paso {index + 1} de {steps.length}
-        </p>
+        <div className="flex items-center gap-2 text-xs font-semibold text-brand-muted">
+          <AssistantMascot size={22} animated={false} />
+          <span className="text-brand-ink">Zapi</span>
+          <span aria-hidden="true">·</span>
+          <span>
+            Paso {index + 1} de {steps.length}
+          </span>
+        </div>
         <h2 id="guided-tour-title" className="mt-1 font-heading text-lg font-bold">
           {step.title}
         </h2>
@@ -267,15 +270,7 @@ export function GuidedTour({ role, onClose }: GuidedTourProps) {
           ))}
         </ul>
 
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex max-w-[110px] flex-wrap gap-1" aria-hidden="true">
-            {steps.map((_, dot) => (
-              <span
-                key={dot}
-                className={`h-1.5 w-1.5 rounded-full ${dot <= index ? accent : 'bg-brand-line'}`}
-              />
-            ))}
-          </div>
+        <div className="flex items-center justify-end gap-2">
           <div className="flex gap-1.5">
             <button
               type="button"

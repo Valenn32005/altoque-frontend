@@ -1,12 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Camera, ImagePlus, Trash2, Video } from 'lucide-react';
+import { ImagePlus, Paperclip, Trash2 } from 'lucide-react';
 import {
   IDENTITY_IMAGE_ACCEPT,
   IDENTITY_IMAGE_KIND_LABELS,
 } from '../../types/identityVerification';
 import type { IdentityVerificationImageKind } from '../../types/identityVerification';
 import { DniSideIllustration } from './DniSideIllustration';
-import { SelfieCamera } from './SelfieCamera';
 
 export interface IdentityImageUploaderProps {
   readonly kind: IdentityVerificationImageKind;
@@ -24,7 +23,7 @@ const TITLES: Record<IdentityVerificationImageKind, string> = {
   SELFIE: 'Selfie con el gesto',
 };
 
-/** US 34: un espacio de imagen con adjuntar/capturar, previsualización privada y error propio. */
+/** US 34: un espacio de imagen para adjuntar una foto ya sacada, con previsualización privada y error propio. */
 export function IdentityImageUploader({
   kind,
   file,
@@ -38,7 +37,6 @@ export function IdentityImageUploader({
   const errorId = `${inputId}-error`;
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [isCameraOpen, setIsCameraOpen] = useState(false);
 
   // El Object URL vive solo mientras exista el archivo: se revoca al reemplazar,
   // quitar, descartar tras el envío o desmontar.
@@ -55,7 +53,6 @@ export function IdentityImageUploader({
   }, [file]);
 
   const label = IDENTITY_IMAGE_KIND_LABELS[kind];
-  const capture = kind === 'SELFIE' ? 'user' : 'environment';
   const hasError = Boolean(error);
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -84,15 +81,6 @@ export function IdentityImageUploader({
         </label>
       </div>
 
-      {isCameraOpen && kind === 'SELFIE' ? (
-        <SelfieCamera
-          onCapture={(captured) => {
-            onSelect(kind, captured);
-            setIsCameraOpen(false);
-          }}
-          onClose={() => setIsCameraOpen(false)}
-        />
-      ) : (
       <div className={`mx-auto mt-3 flex w-full items-center justify-center overflow-hidden rounded-lg border-2 border-dashed border-brand-line bg-brand-ice/70 ${
           kind === 'SELFIE' ? 'h-52 max-w-lg' : 'h-44'
         }`}>
@@ -109,14 +97,12 @@ export function IdentityImageUploader({
           </span>
         )}
       </div>
-      )}
 
       <input
         ref={inputRef}
         id={inputId}
         type="file"
         accept={IDENTITY_IMAGE_ACCEPT}
-        capture={capture}
         disabled={disabled}
         aria-invalid={hasError}
         aria-describedby={hasError ? errorId : undefined}
@@ -131,21 +117,10 @@ export function IdentityImageUploader({
           onClick={() => inputRef.current?.click()}
           className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-brand-line px-3 py-2 text-sm font-medium text-brand-ink transition-colors hover:bg-brand-ice focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <Camera className="h-4 w-4" aria-hidden="true" />
-          {file ? 'Reemplazar' : 'Adjuntar o tomar foto'}
+          <Paperclip className="h-4 w-4" aria-hidden="true" />
+          {file ? 'Reemplazar' : 'Adjuntar foto'}
           <span className="sr-only"> {label}</span>
         </button>
-        {kind === 'SELFIE' && !isCameraOpen && (
-          <button
-            type="button"
-            disabled={disabled}
-            onClick={() => setIsCameraOpen(true)}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-brand-blue px-3 py-2 text-sm font-medium text-brand-blue transition-colors hover:bg-brand-blue-tint focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <Video className="h-4 w-4" aria-hidden="true" />
-            Sacarme la selfie ahora
-          </button>
-        )}
         {file && (
           <button
             type="button"

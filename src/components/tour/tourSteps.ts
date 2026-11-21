@@ -14,9 +14,9 @@ export interface TourStep {
 }
 
 const WELCOME: TourStep = {
-  title: 'Bienvenido a AlToque',
+  title: '¡Hola! Soy Zapi',
   description:
-    'Te mostramos en un minuto qué hace cada botón del menú y cada sección del dashboard. Podés saltarlo cuando quieras.',
+    'Te explico en un minuto para qué sirve cada zona del menú y del dashboard. Podés saltarlo cuando quieras.',
   bullets: ['Se muestra una sola vez', 'Lo podés repetir desde tu menú de usuario'],
 };
 

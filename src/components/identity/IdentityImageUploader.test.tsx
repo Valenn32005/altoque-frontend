@@ -8,7 +8,7 @@ const jpg = (name = 'f.jpg') => new File(['x'], name, { type: 'image/jpeg' });
 describe('IdentityImageUploader', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('expone un input etiquetado con accept y capture', () => {
+  it('expone un input etiquetado con accept y sin capture', () => {
     render(
       <IdentityImageUploader
         kind="SELFIE"
@@ -22,7 +22,9 @@ describe('IdentityImageUploader', () => {
       'accept',
       '.jpg,.jpeg,.png,image/jpeg,image/png'
     );
-    expect(input).toHaveAttribute('capture', 'user');
+    expect(input).not.toHaveAttribute('capture');
+    expect(screen.getByRole('button', { name: /Adjuntar foto/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /selfie ahora|tomar/i })).not.toBeInTheDocument();
   });
 
   it('notifica la selección', () => {

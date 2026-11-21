@@ -14,6 +14,8 @@ import {
   disconnectChatStream,
 } from '../../services/chatStream';
 import { RealtimeToasts } from '../ui/RealtimeToasts';
+import { GuidedTour } from '../tour/GuidedTour';
+import { START_TOUR_EVENT, isTourPending, markTourDone, requestTourStart } from '../../utils/guidedTour';
 import { FloatingSidebar } from './FloatingSidebar';
 import { Footer } from './Footer';
 import { NotificationBell } from './NotificationBell';
@@ -98,6 +100,42 @@ function RealtimeStatusBanner() {
 }
 
 /**
+ * Recorrido guiado de primer ingreso: aparece una vez al terminar el onboarding y se puede
+ * repetir desde el menú de usuario.
+ */
+function GuidedTourHost() {
+  const { user } = useAuth();
+  const role = user?.role === 'CLIENT' || user?.role === 'PROFESSIONAL' ? user.role : null;
+  const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    if (role && user?.profileCompleted === true && isTourPending(user.id, role)) {
+      setIsOpen(true);
+    }
+  }, [role, user?.id, user?.profileCompleted]);
+
+  useEffect(() => {
+    const open = () => setIsOpen(true);
+    window.addEventListener(START_TOUR_EVENT, open);
+    return () => window.removeEventListener(START_TOUR_EVENT, open);
+  }, []);
+
+  if (!isOpen || !role) {
+    return null;
+  }
+
+  return (
+    <GuidedTour
+      role={role}
+      onClose={() => {
+        markTourDone(user?.id, role);
+        setIsOpen(false);
+      }}
+    />
+  );
+}
+
+/**
  * Layout privado del Dashboard. El tema cambia según el rol: verde para
  * clientes y azul para profesionales. El buscador de oficios y el ítem
  * "Buscar" solo se muestran en la experiencia de cliente; el profesional
@@ -159,6 +197,7 @@ export function DashboardLayout({
       {isProfessional && <ProfessionalLocationSync />}
       <RealtimeChatBridge />
       <RealtimeToasts />
+      <GuidedTourHost />
       <FloatingSidebar
         isProfessional={isProfessional}
         fullName={fullName}
@@ -172,6 +211,7 @@ export function DashboardLayout({
         currentRole={user?.role}
         onSwitchRole={handleSwitchRole}
         onLogout={handleLogout}
+        onStartTour={requestTourStart}
         hasMetricsAccess={hasMetricsAccess}
       />
 

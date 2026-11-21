@@ -394,6 +394,8 @@ describe('DashboardPage', () => {
 
     const stored = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) ?? '{}');
     expect(stored.profileCompleted).toBe(true);
+    // Al terminar el onboarding queda pendiente el recorrido guiado (se muestra una sola vez).
+    expect(localStorage.getItem('al_toque_tour_pending_101_CLIENT')).toBe('1');
   });
 
   it('no abre el onboarding en sesiones legadas sin profileCompleted', async () => {

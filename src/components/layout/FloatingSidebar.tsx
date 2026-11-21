@@ -73,6 +73,8 @@ export interface FloatingSidebarProps {
   currentRole?: 'CLIENT' | 'PROFESSIONAL' | 'ADMIN';
   onSwitchRole: () => void | Promise<void>;
   onLogout: () => void;
+  /** Abre el recorrido guiado de las secciones (se ofrece también desde el menú de usuario). */
+  onStartTour?: () => void;
   /** Profesional con plan Max: muestra el acceso a Métricas. */
   hasMetricsAccess?: boolean;
 }
@@ -111,6 +113,7 @@ export function FloatingSidebar({
   currentRole,
   onSwitchRole,
   onLogout,
+  onStartTour,
   hasMetricsAccess = false,
 }: FloatingSidebarProps) {
   const location = useLocation();
@@ -547,6 +550,19 @@ export function FloatingSidebar({
                       : currentRole === 'CLIENT'
                         ? 'Cambiar a Profesional'
                         : 'Cambiar a Cliente'}
+                  </button>
+                )}
+                {onStartTour && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setIsMenuOpen(false);
+                      onStartTour();
+                    }}
+                    className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium transition hover:bg-brand-soft"
+                  >
+                    Ver tutorial
                   </button>
                 )}
                 <button

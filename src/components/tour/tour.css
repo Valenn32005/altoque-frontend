@@ -1,0 +1,77 @@
+/* Recorrido guiado: la pantalla se atenúa y una burbuja va despejando cada sección. */
+
+.tour-clear {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tour-pop 560ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes tour-pop {
+  0% {
+    transform: scale(0.9);
+  }
+  60% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.tour-bubble {
+  transition:
+    left 650ms cubic-bezier(0.5, -0.2, 0.3, 1.3),
+    top 650ms cubic-bezier(0.5, -0.2, 0.3, 1.3);
+}
+
+.tour-bubble-inner {
+  animation: tour-bob 1.6s ease-in-out infinite;
+}
+
+@keyframes tour-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.tour-ripple {
+  animation: tour-ripple 700ms ease-out 450ms both;
+}
+
+@keyframes tour-ripple {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.2);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+.tour-card {
+  transition:
+    left 500ms cubic-bezier(0.4, 0, 0.2, 1),
+    top 500ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-clear,
+  .tour-bubble-inner,
+  .tour-ripple {
+    animation: none;
+  }
+
+  .tour-ripple {
+    display: none;
+  }
+
+  .tour-bubble,
+  .tour-card {
+    transition: none;
+  }
+}

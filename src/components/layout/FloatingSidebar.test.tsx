@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { FloatingSidebar } from './FloatingSidebar';
@@ -33,5 +34,41 @@ describe('FloatingSidebar badges', () => {
     renderSidebar(0, 0);
 
     expect(screen.queryByTestId('sidebar-chat-unread-badge')).not.toBeInTheDocument();
+  });
+});
+
+describe('FloatingSidebar tutorial', () => {
+  it('el menú de usuario ofrece "Ver tutorial" y lo abre', async () => {
+    const user = userEvent.setup();
+    const onStartTour = vi.fn();
+    render(
+      <MemoryRouter>
+        <FloatingSidebar
+          isProfessional={false}
+          fullName="Ana Test"
+          initials="AT"
+          unreadCount={0}
+          canSwitchRole={false}
+          isSwitchingRole={false}
+          onSwitchRole={vi.fn()}
+          onLogout={vi.fn()}
+          onStartTour={onStartTour}
+        />
+      </MemoryRouter>,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Menú de Ana Test' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Ver tutorial' }));
+
+    expect(onStartTour).toHaveBeenCalledTimes(1);
+  });
+
+  it('sin onStartTour no muestra la opción', async () => {
+    const user = userEvent.setup();
+    renderSidebar(0, 0);
+
+    await user.click(screen.getByRole('button', { name: 'Menú de Ana Test' }));
+
+    expect(screen.queryByRole('menuitem', { name: 'Ver tutorial' })).not.toBeInTheDocument();
   });
 });

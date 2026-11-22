@@ -401,7 +401,7 @@ export function FloatingSidebar({
                   {badge !== undefined && badge > 0 && (
                     <span
                       data-testid={key === 'chat' ? 'sidebar-chat-unread-badge' : 'sidebar-notification-unread-badge'}
-                      className="absolute -right-3.5 -top-3 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-red px-1 text-xs font-bold leading-none text-white shadow-sm"
+                      className="absolute -right-2.5 -top-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-red px-1 text-xs font-bold leading-none text-white shadow-sm"
                     >
                       {badge > 9 ? '9+' : badge}
                     </span>

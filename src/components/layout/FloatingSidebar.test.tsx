@@ -34,7 +34,7 @@ describe('FloatingSidebar badges', () => {
     renderSidebar(2, 0);
 
     const badge = screen.getByTestId('sidebar-notification-unread-badge');
-    expect(badge.className).toMatch(/-right-3\.5/);
+    expect(badge.className).toMatch(/-right-2\.5/);
     expect(badge.className).not.toMatch(/-right-2(\s|$)/);
   });
 

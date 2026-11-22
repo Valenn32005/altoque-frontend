@@ -9,15 +9,19 @@ import type { ConversationSummary } from '../../types/chat';
 import type { ReportTarget } from '../../types/reports';
 import { ReportUserButton } from '../reports/ReportUserButton';
 import { ChatAvatar } from './ChatAvatar';
+import { chatTheme } from '../../utils/chatTheme';
 
 export interface ChatThreadHeaderProps {
   readonly conversation: ConversationSummary | null;
   readonly onBack: () => void;
   /** Si se informa, muestra el botón para exportar la conversación a .txt. */
   readonly onExport?: () => void;
+  /** Rol activo: define los colores de acento (verde cliente, azul profesional). */
+  readonly role?: string;
 }
 
-export function ChatThreadHeader({ conversation, onBack, onExport }: ChatThreadHeaderProps) {
+export function ChatThreadHeader({ conversation, onBack, onExport, role }: ChatThreadHeaderProps) {
+  const theme = chatTheme(role);
   const counterpartName = conversation?.counterpartName ?? 'Conversación';
   const serviceTitle = conversation?.serviceRequestTitle ?? null;
   const isOnline = conversation?.counterpartOnline === true;
@@ -54,7 +58,7 @@ export function ChatThreadHeader({ conversation, onBack, onExport }: ChatThreadH
         type="button"
         onClick={onBack}
         aria-label="Volver a los chats"
-        className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-brand-muted transition hover:bg-brand-soft lg:hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+        className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-brand-muted transition hover:bg-brand-soft lg:hidden focus:outline-none focus-visible:ring-2 ${theme.focusRing}`}
       >
         <ArrowLeft className="h-5 w-5" aria-hidden="true" />
       </button>
@@ -91,7 +95,7 @@ export function ChatThreadHeader({ conversation, onBack, onExport }: ChatThreadH
             onClick={onExport}
             data-testid="chat-export-button"
             title="Exportar el chat como archivo .txt"
-            className="inline-flex items-center gap-1.5 rounded-full border border-brand-line bg-white px-3 py-1 text-xs font-semibold text-brand-ink transition hover:bg-brand-ice focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+            className={`inline-flex items-center gap-1.5 rounded-full border border-brand-line bg-white px-3 py-1 text-xs font-semibold text-brand-ink transition hover:bg-brand-ice focus:outline-none focus-visible:ring-2 ${theme.focusRing}`}
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             Exportar chat
@@ -104,7 +108,7 @@ export function ChatThreadHeader({ conversation, onBack, onExport }: ChatThreadH
           data-testid="chat-presence"
           className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${
             isOnline
-              ? 'bg-brand-green-tint text-brand-green'
+              ? theme.presenceOnline
               : 'bg-brand-soft text-brand-muted'
           }`}
         >

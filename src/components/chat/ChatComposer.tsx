@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { formatFileSize, validateChatImage } from '../../utils/chatValidation';
+import { chatTheme } from '../../utils/chatTheme';
 
 export interface ChatComposerProps {
   readonly isSending: boolean;
@@ -20,6 +21,8 @@ export interface ChatComposerProps {
   readonly readOnly: boolean;
   readonly onSendText: (content: string) => Promise<boolean>;
   readonly onSendImage: (file: File) => Promise<boolean>;
+  /** Rol activo: define los colores de acento (verde cliente, azul profesional). */
+  readonly role?: string;
 }
 
 type AttachmentStatus = 'pending' | 'sending' | 'sent' | 'error';
@@ -46,7 +49,9 @@ export function ChatComposer({
   readOnly,
   onSendText,
   onSendImage,
+  role,
 }: ChatComposerProps) {
+  const theme = chatTheme(role);
   const [draft, setDraft] = useState('');
   const [panel, setPanel] = useState<'attach' | 'location' | null>(null);
   const [rows, setRows] = useState<readonly AttachmentRow[]>([]);
@@ -203,7 +208,7 @@ export function ChatComposer({
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={isBusy}
-            className="mt-3 w-full rounded-card border border-dashed border-brand-line px-3 py-3 text-sm font-semibold text-brand-green transition hover:border-brand-green hover:bg-brand-green-tint disabled:cursor-not-allowed disabled:opacity-50"
+            className={`mt-3 w-full rounded-card border border-dashed border-brand-line px-3 py-3 text-sm font-semibold ${theme.dashedButton} disabled:cursor-not-allowed disabled:opacity-50`}
           >
             Elegir fotos
           </button>
@@ -239,7 +244,7 @@ export function ChatComposer({
                       <p className="text-xs text-brand-muted">Enviando...</p>
                     )}
                     {row.status === 'sent' && (
-                      <p className="text-xs font-medium text-brand-green">
+                      <p className={`text-xs font-medium ${theme.accentText}`}>
                         Enviada
                       </p>
                     )}
@@ -296,7 +301,7 @@ export function ChatComposer({
             placeholder="Ej: Timbre 3B o https://maps.app.goo.gl/..."
             aria-label="Ubicación a compartir"
             data-testid="chat-location-input"
-            className="mt-3 w-full rounded-card border border-brand-line px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green"
+            className={`mt-3 w-full rounded-card border border-brand-line px-3 py-2 text-sm focus:outline-none focus:ring-2 ${theme.fieldRing}`}
           />
 
           {locationError !== null && (
@@ -345,7 +350,7 @@ export function ChatComposer({
           disabled={isBusy}
           aria-label="Adjuntar foto"
           aria-expanded={panel === 'attach'}
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-card border border-brand-line text-brand-muted transition hover:border-brand-green hover:text-brand-green disabled:cursor-not-allowed disabled:opacity-50"
+          className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-card border border-brand-line text-brand-muted transition ${theme.iconButton} disabled:cursor-not-allowed disabled:opacity-50`}
         >
           <Paperclip className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -359,7 +364,7 @@ export function ChatComposer({
           disabled={isBusy}
           aria-label="Compartir ubicación"
           aria-expanded={panel === 'location'}
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-card border border-brand-line text-brand-muted transition hover:border-brand-green hover:text-brand-green disabled:cursor-not-allowed disabled:opacity-50"
+          className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-card border border-brand-line text-brand-muted transition ${theme.iconButton} disabled:cursor-not-allowed disabled:opacity-50`}
         >
           <MapPin className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -372,7 +377,7 @@ export function ChatComposer({
           aria-label="Nuevo mensaje"
           maxLength={2000}
           disabled={isTextDisabled}
-          className="h-10 flex-1 rounded-full border border-brand-line px-4 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green disabled:cursor-not-allowed disabled:opacity-60"
+          className={`h-10 flex-1 rounded-full border border-brand-line px-4 text-sm focus:outline-none focus:ring-2 ${theme.fieldRing} disabled:cursor-not-allowed disabled:opacity-60`}
         />
 
         <button
@@ -380,7 +385,7 @@ export function ChatComposer({
           data-testid="send-chat-message"
           disabled={isTextDisabled || draft.trim().length === 0}
           aria-label="Enviar mensaje"
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-card border border-brand-line text-brand-ink transition hover:border-brand-green hover:text-brand-green disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+          className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-card border border-brand-line text-brand-ink transition ${theme.iconButton} disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 ${theme.focusRing}`}
         >
           <Send className="h-5 w-5" aria-hidden="true" />
         </button>

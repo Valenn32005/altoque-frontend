@@ -445,4 +445,83 @@ describe('ChatPage (US 9, extendido en US 16)', () => {
       ).not.toBeInTheDocument();
     });
   });
+
+  describe('colores por rol', () => {
+    function setRole(role: 'CLIENT' | 'PROFESSIONAL') {
+      localStorage.setItem(
+        SESSION_STORAGE_KEY,
+        JSON.stringify({
+          id: 303,
+          fullName: role === 'CLIENT' ? 'Cliente' : 'Profesional',
+          email: 'usuario@altoque.com',
+          role,
+          token: 'jwt-token-789',
+          authenticatedAt: Date.now(),
+        }),
+      );
+      mockedChatService.listConversations.mockResolvedValue([{ ...conversation, myRole: role }]);
+    }
+
+    it('el profesional ve el ícono del estado vacío en azul, no en verde', async () => {
+      setRole('PROFESSIONAL');
+      renderPage('/chat');
+
+      const heading = await screen.findByRole('heading', { name: 'Elegí una conversación' });
+      const iconBox = heading.previousElementSibling as HTMLElement;
+      expect(iconBox.className).toMatch(/text-brand-blue/);
+      expect(iconBox.className).not.toMatch(/green/);
+    });
+
+    it('el cliente conserva el ícono del estado vacío en verde', async () => {
+      setRole('CLIENT');
+      renderPage('/chat');
+
+      const heading = await screen.findByRole('heading', { name: 'Elegí una conversación' });
+      expect((heading.previousElementSibling as HTMLElement).className).toMatch(/text-brand-green/);
+    });
+
+    it('el profesional ve en azul la conversación seleccionada, sus mensajes y el estado "En línea"', async () => {
+      setRole('PROFESSIONAL');
+      const { container } = renderPage('/chat?conversation=15');
+
+      const selected = await screen.findByRole('link', { current: 'page' });
+      expect(selected.className).toMatch(/bg-brand-blue-tint/);
+      expect(selected.className).not.toMatch(/green/);
+
+      const bubble = await waitFor(() => {
+        const element = container.querySelector('.rounded-br-lg') as HTMLElement | null;
+        expect(element).not.toBeNull();
+        return element as HTMLElement;
+      });
+      expect(bubble.className).toMatch(/bg-brand-blue/);
+      expect(bubble.className).not.toMatch(/green/);
+
+      expect(screen.getByTestId('chat-presence').className).toMatch(/text-brand-blue/);
+      expect(screen.getByTestId('chat-presence').className).not.toMatch(/green/);
+    });
+
+    it('el cliente conserva en verde la conversación seleccionada, sus mensajes y el estado "En línea"', async () => {
+      setRole('CLIENT');
+      const { container } = renderPage('/chat?conversation=15');
+
+      const selected = await screen.findByRole('link', { current: 'page' });
+      expect(selected.className).toMatch(/bg-brand-green-tint/);
+
+      await waitFor(() => {
+        expect((container.querySelector('.rounded-br-lg') as HTMLElement | null)?.className).toMatch(
+          /bg-brand-green/,
+        );
+      });
+      expect(screen.getByTestId('chat-presence').className).toMatch(/text-brand-green/);
+    });
+
+    it('el compositor del profesional usa azul en los controles y el anillo de foco del campo', async () => {
+      setRole('PROFESSIONAL');
+      renderPage('/chat?conversation=15');
+
+      const field = await screen.findByPlaceholderText(/mensaje/i);
+      expect(field.className).toMatch(/focus:ring-brand-blue/);
+      expect(field.className).not.toMatch(/green/);
+    });
+  });
 });

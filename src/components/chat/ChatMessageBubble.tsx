@@ -4,6 +4,7 @@
  */
 import type { ChatAttachment, ChatMessage } from '../../types/chat';
 import { toMediaSrc } from '../../utils/mediaUrl';
+import { chatTheme } from '../../utils/chatTheme';
 
 const timeFormatter = new Intl.DateTimeFormat('es-AR', {
   hour: '2-digit',
@@ -34,12 +35,16 @@ function renderText(content: string) {
 export interface ChatMessageBubbleProps {
   readonly message: ChatMessage;
   readonly onOpenImage?: (attachment: ChatAttachment) => void;
+  /** Rol activo: define el color de los mensajes propios (verde cliente, azul profesional). */
+  readonly role?: string;
 }
 
 export function ChatMessageBubble({
   message,
   onOpenImage,
+  role,
 }: ChatMessageBubbleProps) {
+  const theme = chatTheme(role);
   const attachment = message.attachment;
   const isImage = message.type === 'IMAGE' && attachment !== null;
   const authorLabel = message.mine ? 'vos' : 'la contraparte';
@@ -52,7 +57,7 @@ export function ChatMessageBubble({
       <div
         className={`max-w-[78%] rounded-card px-4 py-2.5 text-sm shadow-sm sm:max-w-[70%] ${
           message.mine
-            ? 'rounded-br-lg bg-brand-green text-white'
+            ? `rounded-br-lg ${theme.ownBubble}`
             : 'rounded-bl-lg border border-brand-line bg-white text-brand-ink'
         }`}
       >

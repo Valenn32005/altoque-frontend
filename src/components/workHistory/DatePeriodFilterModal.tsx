@@ -7,12 +7,35 @@ import {
   getMonthAndYearLabel,
   validateDateRange,
 } from '../../utils/workHistoryDate';
+import type { WorkHistoryTone } from './workHistoryTone';
+
+const MODAL_TONES: Readonly<Record<WorkHistoryTone, {
+  selected: string;
+  radio: string;
+  field: string;
+  primary: string;
+}>> = {
+  blue: {
+    selected: 'border-brand-blue bg-blue-50/30',
+    radio: 'text-brand-blue focus:ring-brand-blue',
+    field: 'focus:border-brand-blue focus:ring-brand-blue/20',
+    primary: 'bg-brand-blue hover:bg-blue-700 focus:ring-brand-blue/20',
+  },
+  green: {
+    selected: 'border-brand-green bg-brand-green-tint/40',
+    radio: 'text-brand-green focus:ring-brand-green',
+    field: 'focus:border-brand-green focus:ring-brand-green/20',
+    primary: 'bg-brand-green hover:bg-brand-green-dark focus:ring-brand-green/20',
+  },
+};
 
 export interface DatePeriodFilterModalProps {
   readonly isOpen: boolean;
   readonly currentFilter: DatePeriodFilter;
   readonly onApply: (newFilter: DatePeriodFilter) => void;
   readonly onClose: () => void;
+  /** Color según el rol: azul (profesional, por defecto) o verde (cliente). */
+  readonly tone?: WorkHistoryTone;
 }
 
 export function DatePeriodFilterModal({
@@ -20,7 +43,9 @@ export function DatePeriodFilterModal({
   currentFilter,
   onApply,
   onClose,
+  tone = 'blue',
 }: DatePeriodFilterModalProps) {
+  const palette = MODAL_TONES[tone];
   const [selectedType, setSelectedType] = useState<
     'all' | 'current_month' | 'custom_range'
   >(currentFilter.type);
@@ -92,7 +117,7 @@ export function DatePeriodFilterModal({
           <label
             className={`flex cursor-pointer items-center justify-between rounded-xl border p-4 transition ${
               selectedType === 'all'
-                ? 'border-brand-blue bg-blue-50/30'
+                ? palette.selected
                 : 'border-brand-line hover:border-slate-300'
             }`}
           >
@@ -108,7 +133,7 @@ export function DatePeriodFilterModal({
                 setSelectedType('all');
                 setValidationError(null);
               }}
-              className="h-4 w-4 text-brand-blue focus:ring-brand-blue"
+              className={`h-4 w-4 ${palette.radio}`}
             />
           </label>
 
@@ -116,7 +141,7 @@ export function DatePeriodFilterModal({
           <label
             className={`flex cursor-pointer items-center justify-between rounded-xl border p-4 transition ${
               selectedType === 'current_month'
-                ? 'border-brand-blue bg-blue-50/30'
+                ? palette.selected
                 : 'border-brand-line hover:border-slate-300'
             }`}
           >
@@ -132,7 +157,7 @@ export function DatePeriodFilterModal({
                 setSelectedType('current_month');
                 setValidationError(null);
               }}
-              className="h-4 w-4 text-brand-blue focus:ring-brand-blue"
+              className={`h-4 w-4 ${palette.radio}`}
             />
           </label>
 
@@ -140,7 +165,7 @@ export function DatePeriodFilterModal({
           <div
             className={`rounded-xl border p-4 transition ${
               selectedType === 'custom_range'
-                ? 'border-brand-blue bg-blue-50/30'
+                ? palette.selected
                 : 'border-brand-line'
             }`}
           >
@@ -154,7 +179,7 @@ export function DatePeriodFilterModal({
                 value="custom_range"
                 checked={selectedType === 'custom_range'}
                 onChange={() => setSelectedType('custom_range')}
-                className="h-4 w-4 text-brand-blue focus:ring-brand-blue"
+                className={`h-4 w-4 ${palette.radio}`}
               />
             </label>
 
@@ -176,7 +201,7 @@ export function DatePeriodFilterModal({
                         setFromDate(e.target.value);
                         setValidationError(null);
                       }}
-                      className="mt-1 block w-full rounded-xl border border-brand-line bg-white px-3 py-2 text-sm text-brand-ink focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/20"
+                      className={`mt-1 block w-full rounded-xl border border-brand-line bg-white px-3 py-2 text-sm text-brand-ink focus:outline-none focus:ring-2 ${palette.field}`}
                     />
                   </div>
                   <div>
@@ -194,7 +219,7 @@ export function DatePeriodFilterModal({
                         setToDate(e.target.value);
                         setValidationError(null);
                       }}
-                      className="mt-1 block w-full rounded-xl border border-brand-line bg-white px-3 py-2 text-sm text-brand-ink focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/20"
+                      className={`mt-1 block w-full rounded-xl border border-brand-line bg-white px-3 py-2 text-sm text-brand-ink focus:outline-none focus:ring-2 ${palette.field}`}
                     />
                   </div>
                 </div>
@@ -218,7 +243,7 @@ export function DatePeriodFilterModal({
           <button
             type="button"
             onClick={handleApply}
-            className="flex-1 rounded-xl bg-brand-blue py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-brand-blue/20"
+            className={`flex-1 rounded-xl py-2.5 text-sm font-semibold text-white shadow-sm transition focus:outline-none focus:ring-2 ${palette.primary}`}
           >
             Aplicar período
           </button>

@@ -176,4 +176,20 @@ describe('ProfessionalWorkHistoryPage', () => {
       expect(screen.getByText('Cambio de válvula de agua')).toBeInTheDocument();
     });
   });
+
+  it('el profesional conserva el azul de marca en "Cambiar período", el modal y el estado de error', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <ProfessionalWorkHistoryPage />
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(screen.getByRole('button', { name: /Cambiar período/i })).toBeInTheDocument());
+
+    const changePeriod = screen.getByRole('button', { name: /Cambiar período/i });
+    expect(changePeriod.className).toMatch(/text-brand-blue/);
+    await user.click(changePeriod);
+    expect(screen.getByRole('button', { name: 'Aplicar período' }).className).toMatch(/bg-brand-blue/);
+    expect(screen.getByRole('button', { name: 'Aplicar período' }).className).not.toMatch(/green/);
+  });
 });

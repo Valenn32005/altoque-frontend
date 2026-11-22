@@ -10,7 +10,7 @@ export function PlanBenefitsList({ benefits }: PlanBenefitsListProps) {
     <ul className="space-y-2" data-testid="plan-benefits">
       {benefits.map((benefit) => (
         <li key={benefit} className="flex items-start gap-2 text-sm text-brand-ink">
-          <Check aria-hidden="true" className="mt-0.5 h-4 w-4 flex-none text-brand-green" />
+          <Check aria-hidden="true" className="mt-0.5 h-4 w-4 flex-none text-brand-blue" />
           <span>{benefit}</span>
         </li>
       ))}

@@ -8,6 +8,7 @@ import { chatConversationPath } from '../../constants/routes';
 import { useAuth } from '../../hooks/useAuth';
 import type { ChatUiError, ConversationSummary } from '../../types/chat';
 import { ChatAvatar } from './ChatAvatar';
+import { chatTheme } from '../../utils/chatTheme';
 
 const dateFormatter = new Intl.DateTimeFormat('es-AR', {
   dateStyle: 'short',
@@ -20,6 +21,8 @@ export interface ChatConversationListProps {
   readonly error: ChatUiError | null;
   readonly selectedId: number | null;
   readonly onRetry: () => void;
+  /** Rol activo: define el color de la conversación seleccionada (verde cliente, azul profesional). */
+  readonly role?: string;
 }
 
 export function ChatConversationList({
@@ -28,7 +31,9 @@ export function ChatConversationList({
   error,
   selectedId,
   onRetry,
+  role,
 }: ChatConversationListProps) {
+  const theme = chatTheme(role);
   const { user } = useAuth();
   const emptyStateMessage =
     user?.role === 'PROFESSIONAL'
@@ -53,7 +58,7 @@ export function ChatConversationList({
             <button
               type="button"
               onClick={onRetry}
-              className="ml-2 font-semibold text-brand-danger-ink underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+              className={`ml-2 font-semibold text-brand-danger-ink underline focus:outline-none focus-visible:ring-2 ${theme.focusRing}`}
             >
               Reintentar
             </button>
@@ -87,7 +92,7 @@ export function ChatConversationList({
                     aria-current={isSelected ? 'page' : undefined}
                     className={`flex items-start gap-3 px-4 py-3 transition-colors ${
                       isSelected
-                        ? 'bg-brand-green-tint'
+                        ? theme.selectedRow
                         : 'hover:bg-brand-ice'
                     }`}
                   >

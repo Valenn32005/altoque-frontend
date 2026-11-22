@@ -6,16 +6,21 @@ import { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import type { ChatAttachment } from '../../types/chat';
 import { toMediaSrc } from '../../utils/mediaUrl';
+import { chatTheme } from '../../utils/chatTheme';
 
 export interface ChatImageLightboxProps {
   readonly attachment: ChatAttachment;
   readonly onClose: () => void;
+  /** Rol activo: define el anillo de foco (verde cliente, azul profesional). */
+  readonly role?: string;
 }
 
 export function ChatImageLightbox({
   attachment,
   onClose,
+  role,
 }: ChatImageLightboxProps) {
+  const theme = chatTheme(role);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const previouslyFocusedRef = useRef<HTMLElement | null>(null);
   const onCloseRef = useRef(onClose);
@@ -65,7 +70,7 @@ export function ChatImageLightbox({
           type="button"
           onClick={onClose}
           aria-label="Cerrar imagen"
-          className="absolute -right-2 -top-2 flex h-9 w-9 items-center justify-center rounded-full bg-white text-brand-ink shadow-md transition hover:bg-brand-ice focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+          className={`absolute -right-2 -top-2 flex h-9 w-9 items-center justify-center rounded-full bg-white text-brand-ink shadow-md transition hover:bg-brand-ice focus:outline-none focus-visible:ring-2 ${theme.focusRing}`}
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>

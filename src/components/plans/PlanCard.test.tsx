@@ -30,4 +30,16 @@ describe('PlanCard', () => {
     await user.click(screen.getByRole('button', { name: 'Suscribirse' }));
     expect(onSubscribe).toHaveBeenCalledWith(pro);
   });
+
+  it('el botón y los tildes de beneficios usan el azul de marca del profesional, sin verde', () => {
+    const { container } = render(
+      <PlanCard plan={pro} cycle="MENSUAL" isCurrent={false} onSubscribe={vi.fn()} />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Suscribirse' })).toHaveClass('bg-brand-blue');
+    expect(screen.getByTestId('plan-benefits').querySelector('svg')?.getAttribute('class')).toContain(
+      'text-brand-blue',
+    );
+    expect(container.innerHTML).not.toMatch(/brand-green/);
+  });
 });

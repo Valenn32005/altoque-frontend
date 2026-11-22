@@ -1,8 +1,12 @@
+import { WORK_HISTORY_PRIMARY_BUTTON, type WorkHistoryTone } from './workHistoryTone';
+
 export interface WorkHistoryErrorStateProps {
   readonly onRetry: () => void;
+  /** Color según el rol: azul (profesional, por defecto) o verde (cliente). */
+  readonly tone?: WorkHistoryTone;
 }
 
-export function WorkHistoryErrorState({ onRetry }: WorkHistoryErrorStateProps) {
+export function WorkHistoryErrorState({ onRetry, tone = 'blue' }: WorkHistoryErrorStateProps) {
   return (
     <div
       data-testid="work-history-error-state"
@@ -19,7 +23,7 @@ export function WorkHistoryErrorState({ onRetry }: WorkHistoryErrorStateProps) {
         <button
           type="button"
           onClick={onRetry}
-          className="rounded-xl bg-brand-blue px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+          className={`rounded-xl px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition ${WORK_HISTORY_PRIMARY_BUTTON[tone]}`}
         >
           Reintentar
         </button>

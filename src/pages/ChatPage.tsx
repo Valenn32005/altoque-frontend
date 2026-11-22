@@ -24,6 +24,7 @@ import {
   setActiveConversationId,
 } from '../services/realtimeEvents';
 import type { ChatAttachment, ConversationSummary } from '../types/chat';
+import { chatTheme } from '../utils/chatTheme';
 
 export function ChatPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -33,6 +34,7 @@ export function ChatPage() {
       ? Number(rawConversationId)
       : null;
 
+  const { user } = useAuth();
   const { status, conversations, error, reload } = useChatConversations();
   const selectedConversation =
     conversationId !== null
@@ -66,6 +68,7 @@ export function ChatPage() {
             error={error}
             selectedId={conversationId}
             onRetry={reload}
+            role={user?.role}
           />
         </aside>
 
@@ -75,7 +78,7 @@ export function ChatPage() {
           }`}
         >
           {conversationId === null ? (
-            <EmptyThread />
+            <EmptyThread role={user?.role} />
           ) : (
             <ConversationThread
               key={conversationId}
@@ -90,10 +93,11 @@ export function ChatPage() {
   );
 }
 
-function EmptyThread() {
+function EmptyThread({ role }: { readonly role?: string }) {
+  const theme = chatTheme(role);
   return (
     <div className="flex h-full flex-col items-center justify-center px-6 text-center">
-      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-brand-green shadow-sm">
+      <span className={`flex h-16 w-16 items-center justify-center rounded-full bg-white ${theme.emptyIcon} shadow-sm`}>
         <MessageCircle className="h-7 w-7" aria-hidden="true" />
       </span>
       <h2 className="mt-4 font-heading text-lg font-bold text-brand-ink">
@@ -158,6 +162,7 @@ function ConversationThread({
         conversation={conversation}
         onBack={onBack}
         onExport={messages.length > 0 ? handleExport : undefined}
+        role={user?.role}
       />
 
       {status === 'error' && error !== null && (
@@ -169,7 +174,7 @@ function ConversationThread({
           <button
             type="button"
             onClick={reload}
-            className="ml-3 font-semibold text-brand-danger-ink underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+            className={`ml-3 font-semibold text-brand-danger-ink underline focus:outline-none focus-visible:ring-2 ${chatTheme(user?.role).focusRing}`}
           >
             Reintentar
           </button>
@@ -196,6 +201,7 @@ function ConversationThread({
             key={message.id}
             message={message}
             onOpenImage={setLightbox}
+            role={user?.role}
           />
         ))}
         <div ref={listEndRef} />
@@ -216,12 +222,14 @@ function ConversationThread({
         readOnly={readOnly}
         onSendText={send}
         onSendImage={sendImage}
+        role={user?.role}
       />
 
       {lightbox !== null && (
         <ChatImageLightbox
           attachment={lightbox}
           onClose={() => setLightbox(null)}
+          role={user?.role}
         />
       )}
     </div>

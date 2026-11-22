@@ -1,13 +1,18 @@
+import { WORK_HISTORY_PRIMARY_BUTTON, type WorkHistoryTone } from './workHistoryTone';
+
 export interface WorkHistoryEmptyStateProps {
   readonly periodLabel: string;
   readonly onResetToCurrentMonth: () => void;
   readonly onChangePeriod: () => void;
+  /** Color según el rol: azul (profesional, por defecto) o verde (cliente). */
+  readonly tone?: WorkHistoryTone;
 }
 
 export function WorkHistoryEmptyState({
   periodLabel,
   onResetToCurrentMonth,
   onChangePeriod,
+  tone = 'blue',
 }: WorkHistoryEmptyStateProps) {
   const statusText = 'completados';
 
@@ -28,7 +33,7 @@ export function WorkHistoryEmptyState({
         <button
           type="button"
           onClick={onResetToCurrentMonth}
-          className="w-full rounded-xl bg-brand-blue px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 sm:w-auto"
+          className={`w-full rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition sm:w-auto ${WORK_HISTORY_PRIMARY_BUTTON[tone]}`}
         >
           Restablecer este mes
         </button>

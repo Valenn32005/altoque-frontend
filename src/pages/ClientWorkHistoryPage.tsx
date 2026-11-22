@@ -61,7 +61,7 @@ export function ClientWorkHistoryPage() {
           <button
             type="button"
             onClick={() => setIsFilterModalOpen(true)}
-            className="text-sm font-semibold text-brand-blue transition hover:underline"
+            className="text-sm font-semibold text-brand-green transition hover:underline"
           >
             Cambiar período
           </button>
@@ -85,13 +85,14 @@ export function ClientWorkHistoryPage() {
               </div>
             )}
 
-            {status === 'error' && <WorkHistoryErrorState onRetry={reload} />}
+            {status === 'error' && <WorkHistoryErrorState onRetry={reload} tone="green" />}
 
             {status === 'success' && items.length === 0 && (
               <WorkHistoryEmptyState
                 periodLabel={periodFilter.label}
                 onResetToCurrentMonth={handleResetToCurrentMonth}
                 onChangePeriod={() => setIsFilterModalOpen(true)}
+                tone="green"
               />
             )}
 
@@ -154,6 +155,7 @@ export function ClientWorkHistoryPage() {
             setIsFilterModalOpen(false);
           }}
           onClose={() => setIsFilterModalOpen(false)}
+          tone="green"
         />
       </PageContainer>
     </DashboardLayout>

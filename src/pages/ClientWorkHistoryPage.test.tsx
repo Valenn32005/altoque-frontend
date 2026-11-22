@@ -174,4 +174,50 @@ describe('ClientWorkHistoryPage', () => {
     expect(screen.getByRole('button', { name: /Anterior/i })).toBeDisabled();
     expect(screen.getByRole('button', { name: /Siguiente/i })).toBeEnabled();
   });
+
+  describe('identidad de cliente (verde)', () => {
+    it('"Cambiar período" y el modal de filtrado usan el verde, sin azul', async () => {
+      const user = userEvent.setup();
+      render(
+        <MemoryRouter>
+          <ClientWorkHistoryPage />
+        </MemoryRouter>,
+      );
+      await waitFor(() => expect(screen.getByText('Instalación de estantería')).toBeInTheDocument());
+
+      const changePeriod = screen.getByRole('button', { name: /Cambiar período/i });
+      expect(changePeriod.className).toMatch(/text-brand-green/);
+      expect(changePeriod.className).not.toMatch(/blue/);
+
+      await user.click(changePeriod);
+      const apply = screen.getByRole('button', { name: 'Aplicar período' });
+      expect(apply.className).toMatch(/bg-brand-green/);
+      expect(apply.className).not.toMatch(/blue/);
+      const dialog = apply.closest('[role="dialog"]') ?? apply.parentElement?.parentElement;
+      expect(dialog?.innerHTML).not.toMatch(/brand-blue|blue-50|blue-700/);
+    });
+
+    it('el estado vacío y el de error usan el botón verde', async () => {
+      mockedGetWorkHistory.mockResolvedValueOnce({ content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 });
+      const empty = render(
+        <MemoryRouter>
+          <ClientWorkHistoryPage />
+        </MemoryRouter>,
+      );
+      expect((await screen.findByRole('button', { name: 'Restablecer este mes' })).className).toMatch(
+        /bg-brand-green/,
+      );
+      empty.unmount();
+
+      mockedGetWorkHistory.mockRejectedValueOnce(new Error('Connection lost'));
+      render(
+        <MemoryRouter>
+          <ClientWorkHistoryPage />
+        </MemoryRouter>,
+      );
+      const retry = await screen.findByRole('button', { name: 'Reintentar' });
+      expect(retry.className).toMatch(/bg-brand-green/);
+      expect(retry.className).not.toMatch(/blue/);
+    });
+  });
 });

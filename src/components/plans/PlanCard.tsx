@@ -63,7 +63,7 @@ export function PlanCard({ plan, cycle, isCurrent, isScheduled = false, onSubscr
       </div>
 
       <Button
-        variant={plan.badge === 'MAX' ? 'secondary' : 'brand'}
+        variant={plan.badge === 'MAX' ? 'secondary' : 'brand-blue'}
         size="lg"
         shape="pill"
         className="mt-6 w-full"

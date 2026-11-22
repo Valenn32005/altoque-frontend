@@ -72,7 +72,7 @@ El sistema actúa como un intermediario de confianza que simplifica la contratac
 Desarrollado por el **Grupo 1** para el segundo cuatrimestre de **GDSI (FIUBA)**:
 
 - Garcia Vazquez, Valentino
-- Alonso Franco, Martin
+- Alonso, Franco Martin
 - Beltrame Labanca, Agustin
 - Van de Velde, Tomas
 - Savone, Federico Miguel

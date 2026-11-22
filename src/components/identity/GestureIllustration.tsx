@@ -1,8 +1,8 @@
-import closedFist from '../../assets/identity/gesture-closed-fist.png';
-import openPalm from '../../assets/identity/gesture-open-palm.png';
-import pointingUp from '../../assets/identity/gesture-pointing-up.png';
-import thumbsUp from '../../assets/identity/gesture-thumbs-up.png';
-import victory from '../../assets/identity/gesture-victory.png';
+import closedFist from '../../assets/identity/gesture-closed-fist.webp';
+import openPalm from '../../assets/identity/gesture-open-palm.webp';
+import pointingUp from '../../assets/identity/gesture-pointing-up.webp';
+import thumbsUp from '../../assets/identity/gesture-thumbs-up.webp';
+import victory from '../../assets/identity/gesture-victory.webp';
 import type { IdentityVerificationGestureCode } from '../../types/identityVerification';
 
 const GESTURE_IMAGES: Record<IdentityVerificationGestureCode, string> = {

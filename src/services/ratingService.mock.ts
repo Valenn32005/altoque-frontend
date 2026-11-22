@@ -39,14 +39,6 @@ const COMMUNITY_CLIENT_PROFILE = {
   clientName: 'Mariana Gómez',
 };
 
-export function setMockPendingReviews(list: readonly PendingReviewDto[]): void {
-  mockPendingReviews = [...list];
-}
-
-export function resetMockPendingReviews(): void {
-  mockPendingReviews = [];
-}
-
 function buildDistribution(entries: StoredReview[]): RatingDistributionEntry[] {
   const counts = new Map<number, number>([
     [5, 0], [4, 0], [3, 0], [2, 0], [1, 0],

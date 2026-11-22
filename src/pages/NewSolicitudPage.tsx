@@ -11,8 +11,6 @@ import { useTradesCatalog } from '../hooks/useTradesCatalog';
 import { useCreateSolicitud } from '../hooks/useCreateSolicitud';
 import { PageContainer } from '../components/ui/PageContainer';
 
-export const NEW_SOLICITUD_PATH = '/solicitudes/nueva';
-
 export function NewSolicitudPage() {
   const [searchParams] = useSearchParams();
   const targetProfessionalId = searchParams.get('profesional') ?? undefined;

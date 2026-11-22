@@ -16,6 +16,7 @@ import {
   getSolicitudTitle,
   getSolicitudTradeName,
 } from '../../utils/solicitudFormat';
+import { formatArs } from '../../utils/formatters';
 
 export interface ActiveJobsSectionProps {
   readonly isProfessional: boolean;
@@ -23,14 +24,6 @@ export interface ActiveJobsSectionProps {
   readonly pageSize?: number;
   /** Oculta visualmente el título cuando la página ya lo muestra. */
   readonly hideHeading?: boolean;
-}
-
-function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat('es-AR', {
-    style: 'currency',
-    currency: 'ARS',
-    maximumFractionDigits: 0,
-  }).format(amount);
 }
 
 function EmptyState() {
@@ -288,7 +281,7 @@ function ProfessionalActiveJobs({ pageSize }: { readonly pageSize: number }) {
                   {getSolicitudTitle(job.serviceRequest.title)}
                 </h3>
                 <p className="text-xs text-brand-muted">
-                  {formatCurrency(job.amount)} ·{' '}
+                  {formatArs(job.amount)} ·{' '}
                   {formatSolicitudDate(job.createdAt)}
                 </p>
               </div>

@@ -2,7 +2,7 @@
  * Avatar circular de la contraparte del chat (US 16). Delega en el avatar
  * reutilizable para mostrar la foto real o, si no hay, las iniciales.
  */
-import { UserAvatar, getUserInitials } from '../ui/UserAvatar';
+import { UserAvatar } from '../ui/UserAvatar';
 import type { UserAvatarSize } from '../ui/UserAvatar';
 import { ProfessionalPhoto } from '../plans/ProfessionalPhoto';
 
@@ -16,10 +16,6 @@ export interface ChatAvatarProps {
   readonly identityVerified?: boolean | null;
   /** Rol activo: las iniciales van en azul para el profesional y en verde para el cliente. */
   readonly role?: string;
-}
-
-export function getChatInitials(name: string): string {
-  return getUserInitials(name);
 }
 
 export function ChatAvatar({

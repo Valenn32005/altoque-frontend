@@ -23,14 +23,6 @@ export interface ProfessionalFieldErrors {
   declaration_accepted?: string;
 }
 
-export type ProfessionalField =
-  | 'full_name'
-  | 'email'
-  | 'password'
-  | 'dni'
-  | 'trades'
-  | 'declaration_accepted';
-
 export interface GoogleIdentity {
   /** Nombre derivado del `id_token`; se muestra, no se edita. */
   full_name: string;

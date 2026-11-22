@@ -3,6 +3,7 @@ import { Button } from '../ui/Button';
 import { CHAT_PATH } from '../../constants/routes';
 import { toMediaSrc } from '../../utils/mediaUrl';
 import { ProfessionalPhoto } from '../plans/ProfessionalPhoto';
+import { getInitials } from '../../utils/initials';
 
 export interface SolicitudAcceptedQuotationCardProps {
   readonly amount: number;
@@ -26,15 +27,6 @@ function formatPlazo(minutes: number): string {
   }
   const hours = Math.round(minutes / 60);
   return `${hours} ${hours === 1 ? 'hora' : 'horas'}`;
-}
-
-function getInitials(name: string): string {
-  return name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? '')
-    .join('');
 }
 
 export function SolicitudAcceptedQuotationCard({

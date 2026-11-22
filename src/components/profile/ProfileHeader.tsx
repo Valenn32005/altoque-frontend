@@ -5,6 +5,7 @@ import { FavoriteButton } from './FavoriteButton';
 import { ReportUserButton } from '../reports/ReportUserButton';
 import { IdentityVerifiedBadge } from './IdentityVerifiedBadge';
 import { ProfessionalPhoto } from '../plans/ProfessionalPhoto';
+import { getInitials } from '../../utils/initials';
 
 export interface ProfileHeaderProps {
   professionalId?: string;
@@ -20,15 +21,6 @@ export interface ProfileHeaderProps {
   badge?: 'PRO' | 'MAX' | null;
   onContactClick?: () => void;
   onBackClick?: () => void;
-}
-
-function getInitials(fullName: string): string {
-  return fullName
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
-    .join('');
 }
 
 export function ProfileHeader({

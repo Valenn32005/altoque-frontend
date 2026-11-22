@@ -52,5 +52,3 @@ export interface ReportSummaryResponse {
   createdAt: string;
 }
 
-/** Alias para compatibilidad con contratos de diseño. */
-export type ReportResponse = ReportSummaryResponse;

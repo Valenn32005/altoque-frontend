@@ -341,12 +341,6 @@ export function isRecentClientQuotation(
   );
 }
 
-export function isRecentClientQuotationList(
-  value: unknown,
-): value is readonly RecentClientQuotation[] {
-  return Array.isArray(value) && value.every(isRecentClientQuotation);
-}
-
 /**
  * Normaliza de forma defensiva un elemento devuelto por GET /api/v1/clients/me/quotations/recent.
  * Si los campos obligatorios indispensables no están presentes o son inválidos, devuelve null.

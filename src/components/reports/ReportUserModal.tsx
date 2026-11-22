@@ -9,6 +9,7 @@ import {
   type ReportReason,
   type ReportTarget,
 } from '../../types/reports';
+import { formatBytes } from '../../utils/formatters';
 
 export interface ReportUserModalProps {
   isOpen: boolean;
@@ -23,16 +24,6 @@ const REASON_OPTIONS: Array<{ value: ReportReason; label: string }> = [
   { value: 'FRAUDE', label: 'Fraude' },
   { value: 'OTRO', label: 'Otro (escribir detalle)' },
 ];
-
-function formatFileSize(bytes: number): string {
-  if (bytes < 1024) {
-    return `${bytes} B`;
-  }
-  if (bytes < 1024 * 1024) {
-    return `${(bytes / 1024).toFixed(1)} KB`;
-  }
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
 
 export function ReportUserModal({
   isOpen,
@@ -369,7 +360,7 @@ export function ReportUserModal({
                             {item.file.name}
                           </span>
                           <span className="text-xs text-brand-muted">
-                            {formatFileSize(item.file.size)}
+                            {formatBytes(item.file.size)}
                           </span>
                         </div>
                         <button

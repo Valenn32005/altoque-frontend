@@ -1,4 +1,3 @@
-import React from 'react';
 import { Eye, FileCheck, Pencil, Plus, ShieldCheck, Trash2, Upload } from 'lucide-react';
 import { Button } from '../../ui/Button';
 import type { Credential, CredentialType } from '../../../types/professional';

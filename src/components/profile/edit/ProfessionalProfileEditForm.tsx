@@ -36,6 +36,7 @@ import type {
   Specialty,
   UpdateProfessionalProfileRequest,
 } from '../../../types/professional';
+import { getInitials } from '../../../utils/initials';
 
 export interface ProfessionalProfileEditFormProps {
   /** Permite inyectar el hook useMyProfessionalProfile para testing o composición */
@@ -52,17 +53,6 @@ export interface ProfessionalProfileEditFormProps {
 
 /** Límites del rango de cobertura: ver {@link CoverageRadiusSection} (DEFAULT/MIN/MAX se reexportan desde ahí). */
 export { DEFAULT_COVERAGE_RADIUS_KM, MAX_COVERAGE_RADIUS_KM, MIN_COVERAGE_RADIUS_KM };
-
-function getInitials(fullName: string): string {
-  return (
-    fullName
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part.charAt(0).toUpperCase())
-      .join('') || 'P'
-  );
-}
 
 function PortfolioLink({ count }: { count: number }) {
   const inRouter = useInRouterContext();
@@ -517,7 +507,7 @@ export function ProfessionalProfileEditForm({
   // La vista previa local del archivo seleccionado tiene prioridad sobre la foto ya guardada
   const previewSrc = photoPreviewUrl ?? currentPhotoUrl;
   const showPreviewImg = Boolean(previewSrc.trim() && !previewError);
-  const initials = getInitials(fullName || 'Profesional');
+  const initials = getInitials(fullName || 'Profesional', 'P');
   const activeError = generalError || errorMessage;
   const specialties = profile?.specialties ?? [];
   const canDeleteSpecialty = specialties.length > 1;

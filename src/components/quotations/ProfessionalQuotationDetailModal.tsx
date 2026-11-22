@@ -15,6 +15,7 @@ import { useProfessionalQuotationDetail } from '../../hooks/useProfessionalQuota
 import { UserAvatar } from '../ui/UserAvatar';
 import { QuotationStatusBadge } from './QuotationStatusBadge';
 import { Button } from '../ui/Button';
+import { formatArs, formatDateTimeShort } from '../../utils/formatters';
 
 export interface ProfessionalQuotationDetailModalProps {
   readonly quotationId: number | null;
@@ -22,29 +23,6 @@ export interface ProfessionalQuotationDetailModalProps {
   readonly serviceRequestId?: number | null;
   /** Título del trabajo para el fallback de trabajo activo. */
   readonly onClose: () => void;
-}
-
-function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat('es-AR', {
-    style: 'currency',
-    currency: 'ARS',
-    maximumFractionDigits: 0,
-  }).format(amount);
-}
-
-function formatDate(isoDate: string): string {
-  try {
-    const date = new Date(isoDate);
-    return new Intl.DateTimeFormat('es-AR', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(date);
-  } catch {
-    return isoDate;
-  }
 }
 
 export function ProfessionalQuotationDetailModal({
@@ -194,7 +172,7 @@ export function ProfessionalQuotationDetailModal({
                   <span className="text-xs text-brand-muted">Monto Presupuestado</span>
                   <div className="mt-1 flex items-center gap-1 font-heading text-xl font-bold text-brand-ink">
                     <DollarSign size={18} className="text-brand-blue" aria-hidden="true" />
-                    <span>{formatCurrency(quotation.amount)}</span>
+                    <span>{formatArs(quotation.amount)}</span>
                   </div>
                 </div>
 
@@ -312,9 +290,9 @@ export function ProfessionalQuotationDetailModal({
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-brand-line/60 pt-3 text-xs text-brand-muted">
                 <span className="flex items-center gap-1">
                   <Calendar size={13} aria-hidden="true" />
-                  Enviada: {formatDate(quotation.createdAt)}
+                  Enviada: {formatDateTimeShort(quotation.createdAt)}
                 </span>
-                <span>Última actualización: {formatDate(quotation.updatedAt)}</span>
+                <span>Última actualización: {formatDateTimeShort(quotation.updatedAt)}</span>
               </div>
             </div>
           )}

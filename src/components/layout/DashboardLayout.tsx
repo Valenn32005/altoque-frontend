@@ -19,6 +19,7 @@ import { START_TOUR_EVENT, isTourPending, markTourDone, requestTourStart } from 
 import { FloatingSidebar } from './FloatingSidebar';
 import { Footer } from './Footer';
 import { NotificationBell } from './NotificationBell';
+import { getInitials } from '../../utils/initials';
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -39,12 +40,6 @@ interface DashboardLayoutProps {
    * un acceso directo por URL). Por defecto, el Dashboard.
    */
   backFallbackPath?: string;
-}
-
-function getInitials(fullName: string) {
-  const parts = fullName.trim().split(/\s+/).filter(Boolean);
-  const initials = parts.slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join('');
-  return initials || 'A';
 }
 
 /**
@@ -178,7 +173,7 @@ export function DashboardLayout({
   };
 
   const fullName = user?.fullName ?? 'Usuario de AlToque';
-  const initials = getInitials(fullName);
+  const initials = getInitials(fullName, 'A');
   const avatarUrl =
     user?.role === 'PROFESSIONAL'
       ? user.professionalProfileImageUrl

@@ -50,7 +50,3 @@ export function useHasMaxPlan(enabled: boolean, userKey: string | number | undef
   return hasMax;
 }
 
-/** Descarta el plan cacheado (por ejemplo, tras contratar o cambiar de plan). */
-export function resetHasMaxPlanCache(): void {
-  cache = null;
-}

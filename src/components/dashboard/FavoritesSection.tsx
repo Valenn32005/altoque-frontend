@@ -4,15 +4,7 @@ import { useFavoritesList } from '../../hooks/useFavoritesList';
 import { FAVORITES_PATH } from '../../constants/routes';
 import { toMediaSrc } from '../../utils/mediaUrl';
 import { ProfessionalPhoto } from '../plans/ProfessionalPhoto';
-
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  const initials = parts
-    .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
-    .join('');
-  return initials || 'P';
-}
+import { getInitials } from '../../utils/initials';
 
 function formatRating(rating: number): string {
   return new Intl.NumberFormat('es-AR', {
@@ -117,7 +109,7 @@ export function FavoritesSection() {
                       aria-hidden="true"
                       className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-brand-green text-xs font-bold text-white"
                     >
-                      {getInitials(favorite.fullName)}
+                      {getInitials(favorite.fullName, 'P')}
                     </span>
                   )}
                   </ProfessionalPhoto>

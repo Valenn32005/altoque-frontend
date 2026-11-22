@@ -6,6 +6,10 @@ import { toMediaSrc } from '../../utils/mediaUrl';
 import { Button } from '../ui/Button';
 import { ProBadge } from '../plans/ProBadge';
 import { ProfessionalPhoto } from '../plans/ProfessionalPhoto';
+import { formatArs } from '../../utils/formatters';
+
+/** Compatibilidad: reexporta el formateador compartido. */
+export const formatCurrency = formatArs;
 
 export interface ProfessionalSearchCardProps {
   professional: ProfessionalSummaryItem;
@@ -24,17 +28,6 @@ export function getInitials(fullName: string): string {
     return parts[0].substring(0, 2).toUpperCase();
   }
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-}
-
-/**
- * Formatea un monto numérico a pesos argentinos (ARS), ej: "$15.000".
- */
-export function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat('es-AR', {
-    style: 'currency',
-    currency: 'ARS',
-    maximumFractionDigits: 0,
-  }).format(amount);
 }
 
 /**
@@ -110,7 +103,7 @@ export function ProfessionalSearchCard({ professional }: ProfessionalSearchCardP
 
   const visitCostText =
     professional.visitCost !== null && professional.visitCost !== undefined
-      ? formatCurrency(professional.visitCost)
+      ? formatArs(professional.visitCost)
       : 'A convenir';
 
   const reviewsText =

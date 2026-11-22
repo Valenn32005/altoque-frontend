@@ -20,17 +20,6 @@ import { useClientSolicitudDetail } from './hooks/useClientSolicitudDetail';
 import type { UseClientSolicitudDetailResult } from './hooks/useClientSolicitudDetail';
 import type { ProfessionalServiceRequestDetail } from './types/professionalSolicitud';
 
-vi.mock('./services/health', () => ({
-  healthService: {
-    getHealthStatus: vi.fn().mockResolvedValue({
-      status: 'UP',
-      timestamp: '2026-10-15T22:30:00Z',
-      version: '1.0.0',
-      components: { database: { status: 'UP' } },
-    }),
-  },
-}));
-
 vi.mock('./services/ratingService', () => ({
   ratingService: {
     getPendingReviews: vi.fn().mockResolvedValue([]),

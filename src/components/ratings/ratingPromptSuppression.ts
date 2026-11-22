@@ -41,13 +41,6 @@ export function deactivateLocalRatingPrompt(): void {
   notify();
 }
 
-export function isRatingPromptSuppressed(
-  serviceRequestId: number,
-  role: RatingPromptRole,
-): boolean {
-  return suppressedKeys.has(promptKey(serviceRequestId, role));
-}
-
 export function suppressRatingPrompt(
   serviceRequestId: number,
   role: RatingPromptRole,
@@ -59,14 +52,6 @@ export function suppressRatingPrompt(
   const next = new Set(suppressedKeys);
   next.add(key);
   suppressedKeys = next;
-  notify();
-}
-
-export function clearSuppressedRatingPrompts(): void {
-  if (suppressedKeys.size === 0) {
-    return;
-  }
-  suppressedKeys = new Set();
   notify();
 }
 

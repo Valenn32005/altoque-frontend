@@ -15,13 +15,6 @@
 export type WorkHistoryStatus = 'HIRED' | 'COMPLETED' | 'CLOSED';
 
 /**
- * Filtro de estado seleccionado en la UI del historial.
- * Acepta únicamente los estados terminados; cualquier otro valor (p. ej.
- * 'HIRED') es rechazado por el backend con 400.
- */
-export type WorkHistoryStatusFilter = 'COMPLETED' | 'CLOSED';
-
-/**
  * Ítem del historial de trabajos del profesional (US 22 - contrato §1).
  * <p>
  * Muestra la información principal del servicio: título/descripción, cliente

@@ -2,7 +2,6 @@
  * Tipos y errores del módulo de solicitudes de servicio (US 5).
  * Paridad con los DTOs JSON de `ServiceRequestDTO` (backend, camelCase).
  */
-import type { Trade } from './auth';
 import type { ScheduleDay } from './schedule';
 
 export type ServiceRequestStatus =
@@ -115,9 +114,6 @@ export const TIME_SLOT_OPTIONS: readonly {
   { value: 'AFTERNOON', label: 'Tarde (12 a 17)' },
   { value: 'EVENING', label: 'Noche (17 a 21)' },
 ];
-
-/** Oficio del catálogo mostrado en la pantalla de nueva solicitud. */
-export type RequestTrade = Trade;
 
 export interface CreateServiceRequestRequest {
   /** US 37: marca la solicitud como urgente (se envía `is_urgent=true`). */

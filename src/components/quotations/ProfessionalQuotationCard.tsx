@@ -6,35 +6,13 @@ import { QuotationStatusBadge } from './QuotationStatusBadge';
 import { UserAvatar } from '../ui/UserAvatar';
 import { isActiveWorkQuotation } from '../../utils/quotationWorkState';
 import { ProBadge } from '../plans/ProBadge';
+import { formatArs, formatDateTimeShort } from '../../utils/formatters';
 
 export interface ProfessionalQuotationCardProps {
   readonly quotation: ProfessionalQuotationSummary;
   readonly onOpenDetail: (quotationId: number) => void;
   /** Pide cancelar la cotización; solo se ofrece cuando está en estado Enviada. */
   readonly onCancel?: (quotation: ProfessionalQuotationSummary) => void;
-}
-
-function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat('es-AR', {
-    style: 'currency',
-    currency: 'ARS',
-    maximumFractionDigits: 0,
-  }).format(amount);
-}
-
-function formatDate(isoDate: string): string {
-  try {
-    const date = new Date(isoDate);
-    return new Intl.DateTimeFormat('es-AR', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(date);
-  } catch {
-    return isoDate;
-  }
 }
 
 export function ProfessionalQuotationCard({
@@ -75,7 +53,7 @@ export function ProfessionalQuotationCard({
         <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
           <div className="flex items-center gap-2 text-brand-ink">
             <DollarSign size={16} className="text-brand-blue" aria-hidden="true" />
-            <span className="font-bold">{formatCurrency(quotation.amount)}</span>
+            <span className="font-bold">{formatArs(quotation.amount)}</span>
           </div>
           <div className="flex items-center gap-2 text-brand-muted">
             <Clock size={16} className="text-brand-muted" aria-hidden="true" />
@@ -93,7 +71,7 @@ export function ProfessionalQuotationCard({
         </div>
 
         <div className="mt-3 text-xs text-brand-muted">
-          Enviada: {formatDate(quotation.createdAt)}
+          Enviada: {formatDateTimeShort(quotation.createdAt)}
         </div>
       </div>
 

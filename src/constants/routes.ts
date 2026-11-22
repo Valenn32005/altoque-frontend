@@ -26,7 +26,6 @@ export const PROFESSIONAL_URGENT_SOLICITUDES_PATH = '/solicitudes?filtro=urgente
 
 /** Trabajos activos: del profesional (cotización aceptada) o del cliente (solicitud contratada). */
 export const PROFESSIONAL_ACTIVE_JOBS_PATH = '/trabajos-activos';
-export const ACTIVE_JOBS_PATH = PROFESSIONAL_ACTIVE_JOBS_PATH;
 
 /** US 23: listado de cotizaciones realizadas por el profesional autenticado. */
 export const PROFESSIONAL_QUOTATIONS_PATH = '/mis-cotizaciones';

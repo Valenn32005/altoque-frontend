@@ -34,6 +34,3 @@ export const SCHEDULE_DAYS: readonly ScheduleDayOption[] = [
   { value: 'SUNDAY', label: 'Domingo' },
 ];
 
-export function getScheduleDayLabel(day: ScheduleDay): string {
-  return SCHEDULE_DAYS.find((option) => option.value === day)?.label ?? day;
-}

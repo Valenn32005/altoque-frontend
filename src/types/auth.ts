@@ -219,9 +219,6 @@ export interface ApiFieldError {
   message: string;
 }
 
-/** Alias histórico del flujo de login; misma forma que `ApiFieldError`. */
-export type AuthFieldError = ApiFieldError;
-
 /** Estructura estándar de error del backend para registro / verificación. */
 export interface ApiErrorResponse {
   code: AuthErrorCode | string;
@@ -291,15 +288,6 @@ export interface UserSession {
   authenticatedAt: number;
 }
 
-/** Estado global reactivo gestionado por `AuthContext`. */
-export interface AuthState {
-  user: UserSession | null;
-  isAuthenticated: boolean;
-  isInitializing: boolean;
-  isAuthenticating: boolean;
-  authError: string | null;
-}
-
 /** Errores de validación del formulario de login. */
 export interface LoginFormErrors {
   email?: string;
@@ -323,15 +311,6 @@ export interface StatusFeedback {
   message: string;
   canResendVerification?: boolean;
   endsAt?: string;
-}
-
-export interface LoginFormState {
-  email: string;
-  password: string;
-  errors: LoginFormErrors;
-  feedback: StatusFeedback;
-  isSubmitting: boolean;
-  isResendingVerification: boolean;
 }
 
 // ==========================================

@@ -7,21 +7,10 @@
  */
 import { useClientCommunityReviews } from '../../hooks/useClientCommunityReviews';
 import type { RatingDistributionEntry } from '../../types/rating';
+import { formatDateNumeric } from '../../utils/formatters';
 
 export interface ClientReputationBlockProps {
   readonly clientId: number | null;
-}
-
-function formatDate(isoDate: string): string {
-  try {
-    return new Intl.DateTimeFormat('es-AR', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-    }).format(new Date(isoDate));
-  } catch {
-    return isoDate;
-  }
 }
 
 function formatAverage(average: number): string {
@@ -140,7 +129,7 @@ export function ClientReputationBlock({ clientId }: ClientReputationBlockProps) 
                       {'★'.repeat(entry.rating ?? 0) || 'Sin estrellas'}
                     </span>
                     <span className="text-xs text-brand-muted">
-                      {formatDate(entry.createdAt)}
+                      {formatDateNumeric(entry.createdAt)}
                     </span>
                   </div>
                   {entry.comment !== null && entry.comment.length > 0 && (

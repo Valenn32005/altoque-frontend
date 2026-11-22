@@ -11,8 +11,6 @@ import type {
 } from '../../../types/professionalRegistration';
 import { sanitizeDni, validateDni } from '../../../utils/dni';
 import {
-  normalizeEmail,
-  normalizeName,
   validateEmail,
   validateName,
   validatePassword,
@@ -283,11 +281,3 @@ export function ProfessionalAccountStep({
   );
 }
 
-export function normalizeAccountValues(values: ProfessionalAccountValues): ProfessionalAccountValues {
-  return {
-    full_name: normalizeName(values.full_name),
-    email: normalizeEmail(values.email),
-    password: values.password,
-    dni: sanitizeDni(values.dni),
-  };
-}

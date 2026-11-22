@@ -46,12 +46,6 @@ export interface OnboardingServiceContract {
   completeOnboarding(): Promise<ProfileCompletionResponse>;
 }
 
-/** Descriptor de paso para el indicador de progreso. */
-export interface OnboardingStepDescriptor {
-  readonly number: number;
-  readonly label: string;
-}
-
 export type OnboardingRole = Extract<UserRole, 'CLIENT' | 'PROFESSIONAL'>;
 
 /** Permite reutilizar el catálogo de oficios sin acoplar el wizard al hook. */

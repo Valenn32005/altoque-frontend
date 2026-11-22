@@ -127,29 +127,6 @@ export function getTimeSlotLabel(
 }
 
 /**
- * US 4B: describe la disponibilidad preferente combinando fecha y franja;
- * devuelve null cuando la solicitud legada no registra datos estructurados.
- */
-export function formatPreferredSchedule(
-  preferredDate: string | null | undefined,
-  preferredTimeSlot: string | null | undefined,
-): string | null {
-  const slotLabel = getTimeSlotLabel(preferredTimeSlot);
-  if (!preferredDate && !slotLabel) {
-    return null;
-  }
-
-  const dateLabel = preferredDate
-    ? formatSolicitudDate(`${preferredDate}${preferredDate.length === 10 ? 'T12:00:00' : ''}`)
-    : null;
-
-  if (dateLabel && slotLabel) {
-    return `${dateLabel} · ${slotLabel}`;
-  }
-  return dateLabel ?? slotLabel;
-}
-
-/**
  * Tiempo estimado de una cotización, que se guarda en minutos pero el
  * profesional lo ingresa en horas: se muestra en horas ("2 hs", "1 h 30 min").
  * Solo los días exactos se expresan en días.

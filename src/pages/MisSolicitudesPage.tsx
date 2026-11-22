@@ -27,6 +27,7 @@ import {
 } from '../utils/solicitudStatus';
 import { CANCEL_REASON_OPTIONS, type ServiceRequest, type ServiceRequestCancelReason } from '../types/solicitud';
 import { PageContainer } from '../components/ui/PageContainer';
+import { formatDateNumeric } from '../utils/formatters';
 
 export const MIS_SOLICITUDES_PATH = '/solicitudes';
 
@@ -35,18 +36,6 @@ export const MIS_SOLICITUDES_PATH = '/solicitudes';
  * sección: trabajos en curso en "Trabajos activos" y los terminados en "Historial de trabajos".
  */
 const LISTED_STATUSES: readonly ServiceRequest['status'][] = ['OPEN', 'IN_QUOTATION'];
-
-function formatDate(isoDate: string): string {
-  try {
-    return new Intl.DateTimeFormat('es-AR', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-    }).format(new Date(isoDate));
-  } catch {
-    return isoDate;
-  }
-}
 
 export function MisSolicitudesPage() {
   const { status, requests, error, reload } = useMisSolicitudes();
@@ -177,7 +166,7 @@ export function MisSolicitudesPage() {
                       </p>
                       <p className="mt-2 text-xs text-brand-muted">
                         {request.tradeName ? `${request.tradeName} · ` : ''}
-                        {request.serviceLocation} · Publicada el {formatDate(request.createdAt)}
+                        {request.serviceLocation} · Publicada el {formatDateNumeric(request.createdAt)}
                         {request.photos.length > 0
                           ? ` · ${request.photos.length} ${
                               request.photos.length === 1 ? 'foto' : 'fotos'

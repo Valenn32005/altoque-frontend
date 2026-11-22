@@ -4,20 +4,12 @@ import { Heart, Star } from 'lucide-react';
 import type { FavoriteProfessionalItem } from '../../types/favorites';
 import { toMediaSrc } from '../../utils/mediaUrl';
 import { ProfessionalPhoto } from '../plans/ProfessionalPhoto';
+import { getInitials } from '../../utils/initials';
 
 export interface FavoriteCardProps {
   professional: FavoriteProfessionalItem;
   onRemove: (professionalId: string) => Promise<void | boolean>;
   isRemoving?: boolean;
-}
-
-function getInitials(fullName: string): string {
-  return fullName
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
-    .join('');
 }
 
 export function FavoriteCard({

@@ -11,6 +11,7 @@ import type { ProfessionalProfileOwnResponse } from '../../types/professional';
 import { toMediaSrc } from '../../utils/mediaUrl';
 import { ProBadge } from '../plans/ProBadge';
 import { ProfessionalPhoto } from '../plans/ProfessionalPhoto';
+import { getInitials } from '../../utils/initials';
 
 export interface ProfessionalProfileCardProps {
   profile: ProfessionalProfileOwnResponse;
@@ -18,17 +19,6 @@ export interface ProfessionalProfileCardProps {
   onEdit?: () => void;
   /** US 34: banner de verificación de identidad, entre los oficios y los datos de contacto. */
   identityBanner?: ReactNode;
-}
-
-function getInitials(fullName: string): string {
-  return (
-    fullName
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part.charAt(0).toUpperCase())
-      .join('') || 'P'
-  );
 }
 
 /**
@@ -96,7 +86,7 @@ export function ProfessionalProfileCard({
   const [imgError, setImgError] = useState(false);
 
   const showImage = Boolean(profile.profileImageUrl && !imgError);
-  const initials = getInitials(profile.fullName);
+  const initials = getInitials(profile.fullName, 'P');
 
   return (
     <article className="space-y-6">

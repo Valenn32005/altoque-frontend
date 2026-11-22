@@ -13,20 +13,11 @@ import {
   type AdminEvidenceItemState,
 } from '../../hooks/useAdminEvidence';
 import { Button } from '../ui/Button';
+import { formatBytes } from '../../utils/formatters';
 
 export interface AdminEvidenceGalleryProps {
   reportId: number;
   evidences: AdminEvidence[];
-}
-
-function formatFileSize(bytes: number): string {
-  if (bytes < 1024) {
-    return `${bytes} B`;
-  }
-  if (bytes < 1024 * 1024) {
-    return `${(bytes / 1024).toFixed(1)} KB`;
-  }
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 export function AdminEvidenceGallery({
@@ -186,7 +177,7 @@ export function AdminEvidenceGallery({
                   {evidence.originalFilename}
                 </span>
                 <span className="flex-shrink-0 text-xs text-brand-muted">
-                  {formatFileSize(evidence.fileSize)}
+                  {formatBytes(evidence.fileSize)}
                 </span>
               </div>
             </div>
@@ -213,7 +204,7 @@ export function AdminEvidenceGallery({
                   {selectedItem.evidence.originalFilename}
                 </h4>
                 <p className="text-xs text-brand-muted mt-0.5">
-                  Tamaño: {formatFileSize(selectedItem.evidence.fileSize)} · Tipo:{' '}
+                  Tamaño: {formatBytes(selectedItem.evidence.fileSize)} · Tipo:{' '}
                   {selectedItem.evidence.mimeType}
                 </p>
               </div>

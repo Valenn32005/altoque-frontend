@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { createVerifiedClient, API_URL, loginInUi, TEST_PASSWORD } from './helpers/api'
+import { API_URL, TEST_PASSWORD } from './helpers/api'
 
 test.describe('Flujos de error y resiliencia', () => {
   test('muestra un mensaje comprensible cuando el backend no responde', async ({ page }) => {

@@ -4,6 +4,7 @@ import reactPlugin from 'eslint-plugin-react';
 import { defineConfig } from 'eslint/config';
 
 export default defineConfig([
+  { ignores: ['dist/**', 'coverage/**', 'node_modules/**', 'scripts/**', '.agents/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

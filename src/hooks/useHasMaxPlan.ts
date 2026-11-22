@@ -44,7 +44,6 @@ export function useHasMaxPlan(enabled: boolean, userKey: string | number | undef
     return () => {
       active = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, key]);
 
   return hasMax;

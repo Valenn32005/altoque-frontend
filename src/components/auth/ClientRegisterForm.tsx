@@ -19,6 +19,7 @@ import {
 } from '../../utils/googleIdentityButton';
 import { PasswordRequirementList } from './PasswordRequirementList';
 import { TermsCheckbox } from './TermsCheckbox';
+import { validateEmail, validatePassword } from '../../utils/professionalRegistration';
 
 export interface ClientRegisterFormProps {
   onSubmit: (values: RegisterClientRequest) => Promise<void>;
@@ -34,7 +35,6 @@ type FieldErrors = Partial<Record<FieldName, string>>;
 type GoogleStatus = 'idle' | 'authorizing' | 'ready' | 'expired' | 'unavailable' | 'error';
 type Notice = { type: 'info' | 'error'; message: string };
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const RESEND_COOLDOWN_SECONDS = 30;
 const GOOGLE_AUTOCOMPLETE_NOTICE =
   'Completá contraseña y DNI para terminar tu registro. El nombre y el email de Google no se pueden editar.';
@@ -51,29 +51,6 @@ function validateName(value: string): string {
   return value.trim().length >= 2
     ? ''
     : 'El nombre completo debe tener al menos 2 caracteres.';
-}
-
-function validateEmail(value: string): string {
-  return EMAIL_RE.test(value.trim()) ? '' : 'Ingresá un correo electrónico válido.';
-}
-
-function validatePassword(value: string): string {
-  if (value.length < 8 || value.length > 20) {
-    return 'La contraseña debe tener entre 8 y 20 caracteres.';
-  }
-  if (!/[A-Z]/.test(value)) {
-    return 'La contraseña debe incluir al menos una letra mayúscula.';
-  }
-  if (!/[a-z]/.test(value)) {
-    return 'La contraseña debe incluir al menos una letra minúscula.';
-  }
-  if (!/^[A-Za-z0-9/#$%]+$/.test(value)) {
-    return 'La contraseña solo admite letras, números y los caracteres / # $ %.';
-  }
-  if (!/[/#$%]/.test(value)) {
-    return 'La contraseña debe incluir al menos un carácter especial (/ # $ %).';
-  }
-  return '';
 }
 
 function GoogleIcon() {

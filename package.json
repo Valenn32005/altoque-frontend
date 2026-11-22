@@ -13,7 +13,9 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint . --ext ts,tsx"
+    "lint": "eslint . --ext ts,tsx",
+    "typecheck:unused": "tsc -p tsconfig.unused.json",
+    "check:dead": "node scripts/find-dead-code.cjs"
   },
   "repository": {
     "type": "git",

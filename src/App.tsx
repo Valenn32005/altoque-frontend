@@ -1,4 +1,4 @@
-import { Suspense, lazy, type ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import {
   BrowserRouter,
   Link,
@@ -45,213 +45,59 @@ import {
 } from './constants/routes';
 import { PageContainer } from './components/ui/PageContainer';
 
-// Code-splitting por módulo: solo la portada y el login viajan en el paquete inicial;
-// el resto de las pantallas se descargan al visitarlas.
-const PlansPage = lazy(() =>
-  import('./pages/PlansPage').then((module) => ({ default: module.PlansPage }))
-);
-const ProfessionalMetricsPage = lazy(() =>
-  import('./pages/ProfessionalMetricsPage').then((module) => ({
-    default: module.ProfessionalMetricsPage,
-  }))
-);
-const ChatPage = lazy(() =>
-  import('./pages/ChatPage').then((module) => ({ default: module.ChatPage }))
-);
-const NewSolicitudPage = lazy(() =>
-  import('./pages/NewSolicitudPage').then((module) => ({
-    default: module.NewSolicitudPage,
-  }))
-);
-const NewUrgentSolicitudPage = lazy(() =>
-  import('./pages/NewUrgentSolicitudPage').then((module) => ({
-    default: module.NewUrgentSolicitudPage,
-  })),
-);
-const EditSolicitudPage = lazy(() =>
-  import('./pages/EditSolicitudPage').then((module) => ({
-    default: module.EditSolicitudPage,
-  }))
-);
-const SolicitudesIndexPage = lazy(() =>
-  import('./pages/SolicitudesIndexPage').then((module) => ({
-    default: module.SolicitudesIndexPage,
-  }))
-);
-const SolicitudDetailRouterPage = lazy(() =>
-  import('./pages/SolicitudDetailRouterPage').then((module) => ({
-    default: module.SolicitudDetailRouterPage,
-  }))
-);
-const ClientQuotationsPage = lazy(() =>
-  import('./pages/ClientQuotationsPage').then((module) => ({
-    default: module.ClientQuotationsPage,
-  }))
-);
-const ClientCheckoutPage = lazy(() =>
-  import('./pages/ClientCheckoutPage').then((module) => ({
-    default: module.ClientCheckoutPage,
-  }))
-);
-const AdminDashboardPage = lazy(() =>
-  import('./pages/admin/AdminDashboardPage').then((module) => ({
-    default: module.AdminDashboardPage,
-  }))
-);
-const AdminReportsPage = lazy(() =>
-  import('./pages/admin/AdminReportsPage').then((module) => ({
-    default: module.AdminReportsPage,
-  }))
-);
-const SubscriptionCheckoutPage = lazy(() =>
-  import('./pages/SubscriptionCheckoutPage').then((module) => ({
-    default: module.SubscriptionCheckoutPage,
-  })),
-);
-const AdminIdentityVerificationsPage = lazy(() =>
-  import('./pages/admin/AdminIdentityVerificationsPage').then((module) => ({
-    default: module.AdminIdentityVerificationsPage,
-  })),
-);
-const AdminIdentityVerificationDetailPage = lazy(() =>
-  import('./pages/admin/AdminIdentityVerificationDetailPage').then((module) => ({
-    default: module.AdminIdentityVerificationDetailPage,
-  })),
-);
-const AdminDisputesPage = lazy(() =>
-  import('./pages/admin/AdminDisputesPage').then((module) => ({
-    default: module.AdminDisputesPage,
-  })),
-);
-const AdminDisputeDetailPage = lazy(() =>
-  import('./pages/admin/AdminDisputeDetailPage').then((module) => ({
-    default: module.AdminDisputeDetailPage,
-  })),
-);
-const AdminBugReportsPage = lazy(() =>
-  import('./pages/admin/AdminBugReportsPage').then((module) => ({
-    default: module.AdminBugReportsPage,
-  }))
-);
-const AdminSettingsPage = lazy(() =>
-  import('./pages/admin/AdminSettingsPage').then((module) => ({
-    default: module.AdminSettingsPage,
-  }))
-);
-const ClientInitiateClaimPage = lazy(() =>
-  import('./pages/ClientInitiateClaimPage').then((module) => ({
-    default: module.ClientInitiateClaimPage,
-  }))
-);
-const ClientDisputeDetailPage = lazy(() =>
-  import('./pages/ClientDisputeDetailPage').then((module) => ({
-    default: module.ClientDisputeDetailPage,
-  }))
-);
-const ProfessionalDisputeNotificationPage = lazy(() =>
-  import('./pages/disputes/ProfessionalDisputeNotificationPage').then((module) => ({
-    default: module.ProfessionalDisputeNotificationPage,
-  }))
-);
-const ProfessionalSubmitEvidencePage = lazy(() =>
-  import('./pages/disputes/ProfessionalSubmitEvidencePage').then((module) => ({
-    default: module.ProfessionalSubmitEvidencePage,
-  }))
-);
-const ProfessionalDisputeSubmittedPage = lazy(() =>
-  import('./pages/disputes/ProfessionalDisputeSubmittedPage').then((module) => ({
-    default: module.ProfessionalDisputeSubmittedPage,
-  }))
-);
-const AdminReportDetailPage = lazy(() =>
-  import('./pages/admin/AdminReportDetailPage').then((module) => ({
-    default: module.AdminReportDetailPage,
-  }))
-);
-const AdminUserReportsPage = lazy(() =>
-  import('./pages/admin/AdminUserReportsPage').then((module) => ({
-    default: module.AdminUserReportsPage,
-  }))
-);
-
-const MyProfilePage = lazy(() =>
-  import('./pages/MyProfilePage').then((module) => ({ default: module.MyProfilePage })),
-);
-const EditProfilePage = lazy(() =>
-  import('./pages/EditProfilePage').then((module) => ({ default: module.EditProfilePage })),
-);
-const ClientProfilePage = lazy(() =>
-  import('./pages/ClientProfilePage').then((module) => ({ default: module.ClientProfilePage })),
-);
-const ProfessionalProfilePage = lazy(() =>
-  import('./pages/ProfessionalProfilePage').then((module) => ({ default: module.ProfessionalProfilePage })),
-);
-const ClientPaymentsPage = lazy(() =>
-  import('./pages/ClientPaymentsPage').then((module) => ({ default: module.ClientPaymentsPage })),
-);
-const ClientPaymentDetailPage = lazy(() =>
-  import('./pages/ClientPaymentDetailPage').then((module) => ({ default: module.ClientPaymentDetailPage })),
-);
-const ProfessionalSettlementsPage = lazy(() =>
-  import('./pages/ProfessionalSettlementsPage').then((module) => ({ default: module.ProfessionalSettlementsPage })),
-);
-const ProfessionalWorkHistoryPage = lazy(() =>
-  import('./pages/ProfessionalWorkHistoryPage').then((module) => ({ default: module.ProfessionalWorkHistoryPage })),
-);
-const ClientWorkHistoryPage = lazy(() =>
-  import('./pages/ClientWorkHistoryPage').then((module) => ({ default: module.ClientWorkHistoryPage })),
-);
-const WorkSettlementDetailPage = lazy(() =>
-  import('./pages/WorkSettlementDetailPage').then((module) => ({ default: module.WorkSettlementDetailPage })),
-);
-const IdentityVerificationPage = lazy(() =>
-  import('./pages/IdentityVerificationPage').then((module) => ({
-    default: module.IdentityVerificationPage,
-  })),
-);
-const MyPortfolioPage = lazy(() =>
-  import('./pages/MyPortfolioPage').then((module) => ({ default: module.MyPortfolioPage })),
-);
-
-const DashboardPage = lazy(() =>
-  import('./pages/DashboardPage').then((module) => ({ default: module.DashboardPage })),
-);
-const SearchPage = lazy(() =>
-  import('./pages/SearchPage').then((module) => ({ default: module.SearchPage })),
-);
-const ProfessionalQuotationsPage = lazy(() =>
-  import('./pages/ProfessionalQuotationsPage').then((module) => ({ default: module.ProfessionalQuotationsPage })),
-);
-const ProfessionalActiveJobsPage = lazy(() =>
-  import('./pages/ProfessionalActiveJobsPage').then((module) => ({ default: module.ProfessionalActiveJobsPage })),
-);
-const NotificationsPage = lazy(() =>
-  import('./pages/NotificationsPage').then((module) => ({ default: module.NotificationsPage })),
-);
-const ClientRegisterPage = lazy(() =>
-  import('./pages/ClientRegisterPage').then((module) => ({ default: module.ClientRegisterPage })),
-);
-const ProfessionalRegisterPage = lazy(() =>
-  import('./pages/ProfessionalRegisterPage').then((module) => ({ default: module.ProfessionalRegisterPage })),
-);
-const RegisterPage = lazy(() =>
-  import('./pages/RegisterPage').then((module) => ({ default: module.RegisterPage })),
-);
-const ForgotPasswordPage = lazy(() =>
-  import('./pages/ForgotPasswordPage').then((module) => ({ default: module.ForgotPasswordPage })),
-);
-const ResetPasswordPage = lazy(() =>
-  import('./pages/ResetPasswordPage').then((module) => ({ default: module.ResetPasswordPage })),
-);
-const VerifyAccountPage = lazy(() =>
-  import('./pages/VerifyAccountPage').then((module) => ({ default: module.VerifyAccountPage })),
-);
-const MyFavoritesPage = lazy(() =>
-  import('./pages/MyFavoritesPage').then((module) => ({ default: module.MyFavoritesPage })),
-);
-const TermsAndConditionsPage = lazy(() =>
-  import('./pages/TermsAndConditionsPage').then((module) => ({ default: module.TermsAndConditionsPage })),
-);
+import {
+  PlansPage,
+  ProfessionalMetricsPage,
+  ChatPage,
+  NewSolicitudPage,
+  NewUrgentSolicitudPage,
+  EditSolicitudPage,
+  SolicitudesIndexPage,
+  SolicitudDetailRouterPage,
+  ClientQuotationsPage,
+  ClientCheckoutPage,
+  AdminDashboardPage,
+  AdminReportsPage,
+  SubscriptionCheckoutPage,
+  AdminIdentityVerificationsPage,
+  AdminIdentityVerificationDetailPage,
+  AdminDisputesPage,
+  AdminDisputeDetailPage,
+  AdminBugReportsPage,
+  AdminSettingsPage,
+  ClientInitiateClaimPage,
+  ClientDisputeDetailPage,
+  ProfessionalDisputeNotificationPage,
+  ProfessionalSubmitEvidencePage,
+  ProfessionalDisputeSubmittedPage,
+  AdminReportDetailPage,
+  AdminUserReportsPage,
+  MyProfilePage,
+  EditProfilePage,
+  ClientProfilePage,
+  ProfessionalProfilePage,
+  ClientPaymentsPage,
+  ClientPaymentDetailPage,
+  ProfessionalSettlementsPage,
+  ProfessionalWorkHistoryPage,
+  ClientWorkHistoryPage,
+  WorkSettlementDetailPage,
+  IdentityVerificationPage,
+  MyPortfolioPage,
+  DashboardPage,
+  SearchPage,
+  ProfessionalQuotationsPage,
+  ProfessionalActiveJobsPage,
+  NotificationsPage,
+  ClientRegisterPage,
+  ProfessionalRegisterPage,
+  RegisterPage,
+  ForgotPasswordPage,
+  ResetPasswordPage,
+  VerifyAccountPage,
+  MyFavoritesPage,
+  TermsAndConditionsPage,
+} from './routes/lazyPages';
 
 function RouteFallback() {
   return (

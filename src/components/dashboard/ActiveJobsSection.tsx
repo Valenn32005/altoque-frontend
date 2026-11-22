@@ -278,6 +278,7 @@ function ProfessionalActiveJobs({ pageSize }: { readonly pageSize: number }) {
                     name={job.client.fullName}
                     imageUrl={job.client.profilePhotoUrl}
                     size="xs"
+                    tone="blue"
                   />
                   <p className="text-xs font-semibold uppercase tracking-wide text-brand-muted">
                     Cliente: {job.client.fullName}

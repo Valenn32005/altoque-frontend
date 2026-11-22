@@ -102,6 +102,7 @@ export function ChatConversationList({
                       size="sm"
                       badge={conversation.counterpartBadge}
                       identityVerified={conversation.counterpartIdentityVerified}
+                      role={role}
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline justify-between gap-2">

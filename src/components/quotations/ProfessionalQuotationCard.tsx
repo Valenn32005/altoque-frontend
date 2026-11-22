@@ -86,6 +86,7 @@ export function ProfessionalQuotationCard({
               name={quotation.client.fullName}
               imageUrl={quotation.client.profilePhotoUrl}
               size="xs"
+              tone="blue"
             />
             <span className="truncate">Cliente: {quotation.client.fullName}</span>
           </div>

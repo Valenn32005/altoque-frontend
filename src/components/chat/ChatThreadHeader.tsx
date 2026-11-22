@@ -49,6 +49,7 @@ export function ChatThreadHeader({ conversation, onBack, onExport, role }: ChatT
       imageUrl={conversation?.counterpartImageUrl ?? null}
       badge={conversation?.counterpartBadge}
       identityVerified={conversation?.counterpartIdentityVerified}
+      role={role}
     />
   );
 

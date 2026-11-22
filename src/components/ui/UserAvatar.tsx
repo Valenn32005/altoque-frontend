@@ -7,12 +7,22 @@ import { toMediaSrc } from '../../utils/mediaUrl';
 
 export type UserAvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
+/** Color de las iniciales según el rol de quien mira: verde (cliente, por defecto) o azul (profesional). */
+export type UserAvatarTone = 'green' | 'blue';
+
+const TONE_CLASSES: Record<UserAvatarTone, string> = {
+  green: 'bg-brand-green-tint text-brand-green',
+  blue: 'bg-brand-blue-tint text-brand-blue',
+};
+
 export interface UserAvatarProps {
   readonly name: string;
   readonly imageUrl?: string | null;
   readonly size?: UserAvatarSize;
   readonly className?: string;
   readonly testId?: string;
+  /** Color de las iniciales cuando no hay foto. Por defecto, verde. */
+  readonly tone?: UserAvatarTone;
 }
 
 const SIZE_CLASSES: Record<UserAvatarSize, string> = {
@@ -40,6 +50,7 @@ export function UserAvatar({
   size = 'md',
   className = '',
   testId = 'user-avatar',
+  tone = 'green',
 }: UserAvatarProps) {
   const sizeClasses = SIZE_CLASSES[size];
   const normalizedImageUrl = imageUrl?.trim();
@@ -65,7 +76,7 @@ export function UserAvatar({
     <span
       aria-hidden="true"
       data-testid={testId}
-      className={`flex flex-shrink-0 items-center justify-center rounded-full bg-brand-green-tint font-semibold text-brand-green ${sizeClasses} ${className}`}
+      className={`flex flex-shrink-0 items-center justify-center rounded-full font-semibold ${TONE_CLASSES[tone]} ${sizeClasses} ${className}`}
     >
       {getUserInitials(name)}
     </span>

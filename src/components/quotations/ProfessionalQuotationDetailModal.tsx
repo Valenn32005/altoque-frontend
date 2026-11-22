@@ -241,6 +241,7 @@ export function ProfessionalQuotationDetailModal({
                       name={quotation.client.fullName}
                       imageUrl={quotation.client.profilePhotoUrl}
                       size="sm"
+                      tone="blue"
                     />
                     <div>
                       <div className="text-sm font-bold text-brand-ink">

@@ -34,4 +34,24 @@ describe('UserAvatar', () => {
     expect(getUserInitials('  martin   alonso  ')).toBe('MA');
     expect(getUserInitials('')).toBe('AL');
   });
+
+  describe('color de las iniciales según el rol', () => {
+    it('por defecto usa el verde de marca (cliente), sin azul', () => {
+      render(<UserAvatar name="Mailen Gonzalez" />);
+
+      const avatar = screen.getByTestId('user-avatar');
+      expect(avatar.className).toMatch(/bg-brand-green-tint/);
+      expect(avatar.className).toMatch(/text-brand-green/);
+      expect(avatar.className).not.toMatch(/blue/);
+    });
+
+    it('con tone="blue" usa el azul de marca (profesional), sin verde', () => {
+      render(<UserAvatar name="Mailen Gonzalez" tone="blue" />);
+
+      const avatar = screen.getByTestId('user-avatar');
+      expect(avatar.className).toMatch(/bg-brand-blue-tint/);
+      expect(avatar.className).toMatch(/text-brand-blue/);
+      expect(avatar.className).not.toMatch(/green/);
+    });
+  });
 });

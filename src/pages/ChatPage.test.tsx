@@ -515,6 +515,25 @@ describe('ChatPage (US 9, extendido en US 16)', () => {
       expect(screen.getByTestId('chat-presence').className).toMatch(/text-brand-green/);
     });
 
+    it('las iniciales del avatar de la contraparte son azules para el profesional y verdes para el cliente', async () => {
+      setRole('PROFESSIONAL');
+      const professional = renderPage('/chat?conversation=15');
+      const professionalAvatars = await screen.findAllByTestId('chat-avatar');
+      for (const avatar of professionalAvatars) {
+        expect(avatar.className).toMatch(/text-brand-blue/);
+        expect(avatar.className).not.toMatch(/green/);
+      }
+      professional.unmount();
+
+      setRole('CLIENT');
+      renderPage('/chat?conversation=15');
+      const clientAvatars = await screen.findAllByTestId('chat-avatar');
+      for (const avatar of clientAvatars) {
+        expect(avatar.className).toMatch(/text-brand-green/);
+        expect(avatar.className).not.toMatch(/blue/);
+      }
+    });
+
     it('el compositor del profesional usa azul en los controles y el anillo de foco del campo', async () => {
       setRole('PROFESSIONAL');
       renderPage('/chat?conversation=15');

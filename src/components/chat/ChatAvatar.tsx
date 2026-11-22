@@ -14,6 +14,8 @@ export interface ChatAvatarProps {
   /** Insignias del profesional contraparte (US 30 y US 34). */
   readonly badge?: 'PRO' | 'MAX' | null;
   readonly identityVerified?: boolean | null;
+  /** Rol activo: las iniciales van en azul para el profesional y en verde para el cliente. */
+  readonly role?: string;
 }
 
 export function getChatInitials(name: string): string {
@@ -27,6 +29,7 @@ export function ChatAvatar({
   className = '',
   badge = null,
   identityVerified = null,
+  role,
 }: ChatAvatarProps) {
   const photoSize = size === 'xs' || size === 'sm' ? 'sm' : size === 'xl' ? 'lg' : 'md';
   return (
@@ -37,6 +40,7 @@ export function ChatAvatar({
         size={size}
         className={className}
         testId="chat-avatar"
+        tone={role === 'PROFESSIONAL' ? 'blue' : 'green'}
       />
     </ProfessionalPhoto>
   );

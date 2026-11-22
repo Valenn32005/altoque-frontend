@@ -8,6 +8,78 @@ El frontend cubre registro y verificación de cuentas, publicación y búsqueda 
 
 ---
 
+## Tabla de contenidos
+
+1. [Descripción de la aplicación](#descripción-de-la-aplicación)
+2. [Visión del producto](#visión-del-producto)
+3. [Alcance (Es / No Es / Hace / No Hace)](#alcance-es--no-es--hace--no-hace)
+4. [Características principales del MVP](#características-principales-del-mvp)
+5. [Equipo](#equipo)
+6. [Stack y tecnologías](#stack-y-tecnologías)
+7. [Requisitos previos](#requisitos-previos)
+8. [Estructura del proyecto](#estructura-del-proyecto)
+9. [Variables de entorno](#variables-de-entorno)
+10. [Instalación paso a paso](#instalación-paso-a-paso)
+11. [Ejecución local](#ejecución-local)
+12. [Cómo correr los tests](#cómo-correr-los-tests)
+13. [Pruebas](#pruebas)
+14. [Relación con otros servicios/repos](#relación-con-otros-serviciosrepos)
+15. [Problemas comunes y soluciones](#problemas-comunes-y-soluciones)
+16. [Despliegue](#despliegue)
+
+---
+
+## Descripción de la aplicación
+**AlToque** es una plataforma web desarrollada en el marco de la materia **Gestión del Desarrollo de Sistemas de Información (GDSI)** de la **Facultad de Ingeniería de la Universidad de Buenos Aires (FIUBA)**. 
+
+El sistema actúa como un intermediario de confianza que simplifica la contratación de servicios del hogar. Resuelve el problema clásico de la falta de referencias o contactos de confianza al centralizar la publicación de necesidades por parte de los clientes, la recepción y comparación de presupuestos (cotizaciones) de distintos profesionales, la gestión de pagos con retención de fondos (*escrow*), un sistema de resolución de disputas y un esquema robusto de reputación basado en calificaciones y reseñas verificadas.
+
+---
+
+## Visión del producto
+* **Para:** Personas que necesitan resolver reparaciones, mantenimiento o mejoras en su hogar, y profesionales de oficio que buscan nuevas oportunidades de trabajo.
+* **Quienes:** Necesitan encontrar un profesional confiable para resolver una necesidad concreta sin contar necesariamente con contactos previos, y profesionales que desean ofrecer sus servicios y conseguir nuevos clientes de forma directa.
+* **Nuestro producto ("AlToque"):** Es un marketplace de servicios que conecta clientes con profesionales de distintos oficios.
+* **Que:** Facilita a los clientes encontrar profesionales adecuados, comparar propuestas y contratar de manera segura, permitiendo a los prestadores construir reputación y acceder a nuevas oportunidades laborales.
+* **Diferente a:** Alternativas como recomendaciones personales, grupos de WhatsApp, redes sociales, buscadores tradicionales y otras plataformas del mercado.
+* **Nuestro valor diferencial:** Se destaca mediante un sistema de *matching* y recomendación según oficio, ubicación y disponibilidad, perfiles verificados, propuestas comparables, reputación basada en trabajos reales y herramientas de gestión de contratación y disputas.
+
+---
+
+## Alcance (Es / No Es / Hace / No Hace)
+
+| **Es** | **No Es** |
+| :--- | :--- |
+| • Un marketplace que conecta la demanda de trabajos con la oferta de profesionales verificados.<br>• Un intermediario de confianza entre clientes y profesionales.<br>• Un espacio donde los profesionales construyen y muestran su reputación. | • Una empresa de oficios que ejecuta los trabajos directamente.<br>• Una red social o lista de contactos tradicional.<br>• Un organismo oficial de certificación o matriculación. |
+
+| **Hace** | **No Hace** |
+| :--- | :--- |
+| • Publicación de necesidades y búsqueda de profesionales por oficio y zona.<br>• Envío, recepción y comparación de cotizaciones competitivas.<br>• Contratación y pago con retención temporal de fondos.<br>• Gestión de disputas, calificaciones y reseñas bidireccionales. | • No ejecuta los trabajos ni garantiza por sí mismo el resultado final.<br>• No fija obligatoriamente los precios ni decide qué profesional debe elegir el usuario.<br>• No otorga matrículas o certificaciones oficiales. |
+
+---
+
+## Características principales del MVP
+* **Gestión de Cuentas y Perfiles:** Registro diferenciado para Clientes y Profesionales, validación de credenciales, declaraciones juradas de experiencia y carga de *portfolio*.
+* **Solicitudes y Búsqueda:** Publicación de requerimientos de mantenimiento/reparación, filtros avanzados por zona, precio, calificación y marcado de disponibilidad para trabajos urgentes.
+* **Cotizaciones y Chat:** Intercambio de propuestas económicas, estimaciones de tiempo, resumen comparativo y chat interno en tiempo real.
+* **Pagos y Seguridad:** Pasarela de pagos con retención de fondos como garantía hasta la conformidad del servicio, historial de transacciones y comprobantes digitales.
+* **Disputas y Reputación:** Sistema de apertura de reclamos con aporte de evidencias y calificaciones mutuas (1 a 5 estrellas con reseñas).
+
+---
+
+## Equipo
+
+Desarrollado por el **Grupo 1** para el segundo cuatrimestre de **GDSI (FIUBA)**:
+
+- Garcia Vazquez, Valentino
+- Alonso Franco, Martin
+- Beltrame Labanca, Agustin
+- Van de Velde, Tomas
+- Savone, Federico Miguel
+- Gonzalez, Mailen
+
+---
+
 ## Stack y tecnologías
 
 | Capa | Tecnología | Versión |
@@ -31,9 +103,9 @@ Arquitectura en capas: `components/pages` → `hooks` → `services` → `apiCli
 
 | Requisito | Versión concreta | Observaciones |
 | :--- | :--- | :--- |
-| **Node.js** | **22.12 o superior** (recomendado) | Vite 8.3.4 exige `^20.19.0 \|\| >=22.12.0` y Vitest 5.0.5 exige `^22.12.0 \|\| ^24.0.0 \|\| >=26.0.0`. Node 18 **no funciona** con esta versión de las dependencias, aunque el README anterior lo indicara. |
+| **Node.js** | **22.12 o superior** (recomendado) | Vite 8.3.4 exige `^20.19.0 \|\| >=22.12.0` y Vitest 5.0.5 exige `^22.12.0 \|\| ^24.0.0 \|\| >=26.0.0`. Node 18 **no funciona** con esta versión de las dependencias. |
 | **npm** | 10.x (el incluido con Node 22) | `package.json` no declara `engines` ni hay `.nvmrc`/`.node-version`. El proyecto usa `package-lock.json` v3. |
-| **Docker y Docker Compose v2** | Opcional | Solo para ejecución en contenedor. Requiere la red externa `altoque-network`. Versión mínima no declarada en el repo: `TODO: confirmar versión mínima de Docker Engine / Compose Plugin`. |
+| **Docker y Docker Compose v2** | Opcional | Solo para ejecución en contenedor. Requiere la red externa `altoque-network`. Se recomienda Docker 24 o superior. |
 | **Backend de AlToque** | Rama `dev` de `Backend_AlToque` | Debe estar escuchando en `http://localhost:8080`. Muchos flujos fallan sin él. |
 
 Verificá tu entorno con:
@@ -101,7 +173,7 @@ cp .env.example .env
 | `VITE_APP_TITLE` | Título de la aplicación. Declarada y tipada, pero actualmente no se consume en `src/`. | No | `AlToque` |
 | `VITE_ENABLE_MOCK_API` | Cuando es `true`, los servicios con variante mock usan implementación en memoria en lugar de HTTP. | No | `false` |
 | `VITE_GOOGLE_CLIENT_ID` | Client ID público de Google Identity Services. Si está vacío, el botón de Google queda en modo informativo. **Nunca incluyas un `client_secret` en el frontend.** | No | `<TU_CLIENT_ID_DE_GOOGLE>.apps.googleusercontent.com` |
-| `BACKEND_URL` | URL del backend inyectada en `nginx.conf.template` mediante `envsubst` en el despliegue (Render). No se usa en el entorno local con `nginx.conf`. | Solo en deploy | `https://backend-altoque.onrender.com` (`TODO: confirmar valor exacto en el dashboard de Render; no consta en el repo`) |
+| `BACKEND_URL` | URL del backend inyectada en `nginx.conf.template` mediante `envsubst` en el despliegue (Render). No se usa en el entorno local con `nginx.conf`. | Solo en deploy | `https://backend-altoque.onrender.com` |
 
 ### Secretos
 
@@ -217,7 +289,7 @@ Secuencia recomendada antes de cerrar una tarea: `npm run lint` → `npm run typ
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | `eslint . --ext ts,tsx` |
 
-Los tests son unitarios y de componentes (React Testing Library + jsdom, ~355 archivos). **No requieren backend ni servicios externos**. Configuración en `vite.config.ts` (`globals: true`, `environment: 'jsdom'`, `setupFiles: './src/test/setup.ts'`). No hay configuración de cobertura ni workflow de CI en el repo: `TODO: definir reporte de cobertura e integración continua si se requieren`.
+Los tests son unitarios y de componentes (React Testing Library + jsdom, ~360 archivos). **No requieren backend ni servicios externos**. Configuración en `vite.config.ts` (`globals: true`, `environment: 'jsdom'`, `setupFiles: './src/test/setup.ts'`). La cobertura se genera con `npm run test:coverage`. El repositorio no tiene integración continua configurada.
 
 Al montar `AuthProvider` en un test se disparan `getStoredSession`, `getMyProfessionalProfile` y `getMyClientProfile`: mockeá esos módulos o el test puede fallar/colgar.
 
@@ -284,7 +356,7 @@ El reporte HTML de Playwright se genera en `playwright-report/index.html`. Se pu
 
 | Suite | Pruebas | Fallos | Skipped | Cobertura |
 | :--- | :--- | :---: | :---: | :--- |
-| Vitest (`npm test`) | 3238 | 0 | 0 | Statements **84,33 %**, ramas 77,20 %, funciones 84,83 %, líneas **84,88 %** |
+| Vitest (`npm test`) | 3289 | 0 | 0 | Statements **84,40 %**, ramas 77,40 %, funciones 84,64 %, líneas **84,94 %** |
 | Playwright (`npm run test:e2e`) | 8 | 0 | 2 | — (flujos críticos UI ↔ API) |
 
 Los dos E2E omitidos (`pago rechazado` y `verificación de identidad fallida`) requieren una cotización aceptada y fixtures biométricas. El caso de ruta inválida ya está corregido y cubierto: `/mis-trabajos/abc/liquidacion` muestra un error con acciones de salida en lugar de quedar en carga infinita.
@@ -353,19 +425,6 @@ El deploy de producción se realiza en **Render** (no hay `render.yaml` en el re
 
 - El servicio frontend compila con `npm run build` y sirve `dist/` mediante Nginx.
 - Antes del build deben estar definidas `VITE_GOOGLE_CLIENT_ID` y cualquier otra `VITE_*` (se hornean en el bundle).
-- En runtime, si `BACKEND_URL` está definida, el `CMD` del Dockerfile aplica `envsubst` sobre `nginx.conf.template` y reemplaza la configuración fija; el proxy apunta a esa URL. Valor esperado: la URL pública del backend (`TODO: confirmar en el dashboard de Render`).
+- En runtime, si `BACKEND_URL` está definida, el `CMD` del Dockerfile aplica `envsubst` sobre `nginx.conf.template` y reemplaza la configuración fija; el proxy apunta a esa URL. Valor esperado: la URL pública del backend (por ejemplo `https://backend-altoque.onrender.com`).
 - `VITE_*` exige **rebuild**; el resto de variables solo requiere redeploy.
 - El CORS del backend debe incluir el dominio público del frontend.
-
----
-
-## Equipo
-
-Grupo 1 — GDSI (FIUBA), segundo cuatrimestre:
-
-- Garcia Vazquez, Valentino
-- Alonso Franco, Martin
-- Beltrame Labanca, Agustin
-- Van de Velde, Tomas
-- Savone, Federico Miguel
-- Gonzalez, Mailen

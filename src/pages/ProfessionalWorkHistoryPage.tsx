@@ -40,7 +40,7 @@ export function ProfessionalWorkHistoryPage() {
 
   return (
     <DashboardLayout variant="professional">
-      <PageContainer variant="contained" className="space-y-6">
+      <PageContainer className="space-y-6">
         <div>
           <nav className="text-xs font-bold uppercase tracking-wider text-brand-blue">
             PROFESIONAL / MIS TRABAJOS
@@ -53,6 +53,8 @@ export function ProfessionalWorkHistoryPage() {
           </p>
         </div>
 
+        {/* El título va contra la esquina, como en el resto de las pantallas; el contenido queda contenido y centrado. */}
+        <PageContainer variant="contained" className="space-y-6">
         {/* Barra de período activo */}
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-line bg-white p-4 shadow-sm">
           <span className="text-sm font-medium text-brand-ink">
@@ -152,6 +154,7 @@ export function ProfessionalWorkHistoryPage() {
           }}
           onClose={() => setIsFilterModalOpen(false)}
         />
+        </PageContainer>
       </PageContainer>
     </DashboardLayout>
   );

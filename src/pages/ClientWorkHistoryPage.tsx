@@ -40,7 +40,7 @@ export function ClientWorkHistoryPage() {
 
   return (
     <DashboardLayout variant="client">
-      <PageContainer variant="contained" className="space-y-6">
+      <PageContainer className="space-y-6">
         <div>
           <nav className="text-xs font-bold uppercase tracking-wider text-brand-green">
             CLIENTE / MI HISTORIAL
@@ -53,6 +53,8 @@ export function ClientWorkHistoryPage() {
           </p>
         </div>
 
+        {/* El título va contra la esquina, como en el resto de las pantallas; el contenido queda contenido y centrado. */}
+        <PageContainer variant="contained" className="space-y-6">
         {/* Barra de período activo */}
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-line bg-white p-4 shadow-sm">
           <span className="text-sm font-medium text-brand-ink">
@@ -157,6 +159,7 @@ export function ClientWorkHistoryPage() {
           onClose={() => setIsFilterModalOpen(false)}
           tone="green"
         />
+        </PageContainer>
       </PageContainer>
     </DashboardLayout>
   );

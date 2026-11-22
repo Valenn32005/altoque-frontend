@@ -162,4 +162,31 @@ describe('NotificationCard — cambio de la comisión de la plataforma', () => {
     render(<NotificationCard notification={fromBackend} onClick={() => undefined} role="PROFESSIONAL" />);
     expect(screen.getByText('¡Nueva solicitud urgente en tu zona!')).toBeInTheDocument();
   });
+
+  it('el ícono de una cotización aceptada sigue el color del rol: verde para el cliente, azul para el profesional', () => {
+    const accepted: AppNotification = {
+      id: 3,
+      type: 'QUOTATION_ACCEPTED',
+      title: 'Cotización aceptada',
+      message: 'Tu cotización fue aceptada',
+      quotationId: 1,
+      serviceRequestId: 2,
+      conversationId: null,
+      readAt: null,
+      createdAt: '2026-10-30T21:01:00Z',
+    };
+
+    const client = render(<NotificationCard notification={accepted} onClick={() => undefined} role="CLIENT" />);
+    const clientIcon = client.container.querySelector('svg')?.parentElement as HTMLElement;
+    expect(clientIcon.className).toMatch(/text-brand-green/);
+    expect(clientIcon.className).not.toMatch(/blue/);
+    client.unmount();
+
+    const professional = render(
+      <NotificationCard notification={accepted} onClick={() => undefined} role="PROFESSIONAL" />,
+    );
+    const professionalIcon = professional.container.querySelector('svg')?.parentElement as HTMLElement;
+    expect(professionalIcon.className).toMatch(/text-brand-blue/);
+    expect(professionalIcon.className).not.toMatch(/green/);
+  });
 });

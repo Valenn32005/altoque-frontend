@@ -257,6 +257,29 @@ describe('NotificationsPage', () => {
       expect(row.className).toMatch(/bg-brand-green-tint/);
       expect(screen.getByText('No leída').className).toMatch(/text-brand-green-dark/);
     });
+
+    it('los íconos de las notificaciones del cliente son verdes y sin azul', () => {
+      mockRole = 'CLIENT';
+      const { container } = render(<MemoryRouter><NotificationsPage /></MemoryRouter>);
+
+      const icon = (screen.getByText('Nuevo mensaje').closest('li') as HTMLElement).querySelector(
+        'span[aria-hidden="true"]',
+      ) as HTMLElement;
+      expect(icon.className).toMatch(/text-brand-green/);
+      expect(icon.className).not.toMatch(/blue/);
+      expect(container.querySelectorAll('li span[aria-hidden="true"][class*="text-brand-blue"]')).toHaveLength(0);
+    });
+
+    it('los íconos de las notificaciones del profesional siguen en azul de marca', () => {
+      mockRole = 'PROFESSIONAL';
+      render(<MemoryRouter><NotificationsPage /></MemoryRouter>);
+
+      const icon = (screen.getByText('Nuevo mensaje').closest('li') as HTMLElement).querySelector(
+        'span[aria-hidden="true"]',
+      ) as HTMLElement;
+      expect(icon.className).toMatch(/text-brand-blue/);
+      expect(icon.className).not.toMatch(/green/);
+    });
   });
 });
 

@@ -37,7 +37,7 @@ export function ReviewCard({ review }: ReviewCardProps) {
         </time>
       </div>
 
-      <div className="mt-2 flex items-center gap-0.5 text-brand-green-dark">
+      <div className="mt-2 flex items-center gap-0.5 text-brand-warning">
         {Array.from({ length: 5 }, (_, index) => (
           <Star
             key={index}

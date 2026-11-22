@@ -122,3 +122,12 @@ describe('ReviewCard', () => {
     expect(screen.queryByRole('button', { name: 'Ver más' })).not.toBeInTheDocument();
   });
 });
+
+describe('estrellas de las opiniones', () => {
+  it('se muestran en dorado (warning) y no en el color de rol', () => {
+    const { container } = render(<ReviewCard review={review} />);
+    const stars = container.querySelector('svg')?.parentElement;
+    expect(stars?.className).toContain('text-brand-warning');
+    expect(stars?.className).not.toMatch(/brand-(green|blue)/);
+  });
+});

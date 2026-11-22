@@ -139,7 +139,7 @@ export function ProfileHeader({
           </div>
 
           <div className="mt-5 flex items-center gap-2 text-sm">
-            <Star className="h-5 w-5 fill-current text-brand-green-dark" aria-hidden="true" />
+            <Star className="h-5 w-5 fill-current text-brand-warning" aria-hidden="true" />
             {hasReviews && averageRating !== null ? (
               <span className="font-semibold text-brand-ink">
                 {averageRating.toFixed(1)}

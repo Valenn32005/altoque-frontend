@@ -23,7 +23,7 @@ export function RatingSummaryCard({ ratingSummary }: RatingSummaryCardProps) {
             <span className="mb-1 text-sm text-brand-muted">de 5 estrellas</span>
           </div>
 
-          <div className="mt-2 flex items-center gap-1 text-brand-green-dark">
+          <div className="mt-2 flex items-center gap-1 text-brand-warning">
             {Array.from({ length: 5 }, (_, index) => (
               <Star
                 key={index}

@@ -270,6 +270,26 @@ describe('NotificationsPage', () => {
       expect(container.querySelectorAll('li span[aria-hidden="true"][class*="text-brand-blue"]')).toHaveLength(0);
     });
 
+    it('las categorías (Todas, Cotizaciones…) del profesional van en azul, como el filtro de lectura, y sin verde', () => {
+      mockRole = 'PROFESSIONAL';
+      render(<MemoryRouter><NotificationsPage /></MemoryRouter>);
+
+      const selectedCategory = screen.getByTestId('notification-tab-ALL');
+      expect(selectedCategory.className).toMatch(/blue/);
+      expect(selectedCategory.className).not.toMatch(/green/);
+      const unreadFilter = screen.getByTestId('notification-read-filter-UNREAD');
+      expect(unreadFilter.className).not.toMatch(/green/);
+    });
+
+    it('las categorías del cliente siguen en verde y sin azul', () => {
+      mockRole = 'CLIENT';
+      render(<MemoryRouter><NotificationsPage /></MemoryRouter>);
+
+      const selectedCategory = screen.getByTestId('notification-tab-ALL');
+      expect(selectedCategory.className).toMatch(/green/);
+      expect(selectedCategory.className).not.toMatch(/blue/);
+    });
+
     it('la tilde de "Marcar como leída" del cliente es verde, con foco verde y sin azul', () => {
       mockRole = 'CLIENT';
       render(<MemoryRouter><NotificationsPage /></MemoryRouter>);

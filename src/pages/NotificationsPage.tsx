@@ -137,6 +137,7 @@ export function NotificationsPage() {
               onSelectCategory={inbox.setSelectedCategory}
               categoryCounts={inbox.categoryCounts}
               categories={user?.role === 'PROFESSIONAL' ? PROFESSIONAL_NOTIFICATION_CATEGORIES : NOTIFICATION_CATEGORIES}
+              tone={chipTone}
             />
             <div role="group" aria-label="Filtrar por estado de lectura" className="flex items-center gap-1.5 border-t border-brand-line px-4 py-2.5">
               <FilterChip data-testid="notification-read-filter-UNREAD" tone={chipTone} active={readFilter === 'UNREAD'} aria-pressed={readFilter === 'UNREAD'} onClick={() => toggleReadFilter('UNREAD')}>No leídas</FilterChip>

@@ -10,6 +10,8 @@ interface NotificationCategoryPillsProps {
   onSelectCategory: (category: NotificationCategory) => void;
   categoryCounts: Record<NotificationCategory, number>;
   categories?: readonly CategoryTabConfig[];
+  /** Color según el rol: verde (cliente, por defecto) o azul (profesional). */
+  tone?: 'blue' | 'green';
 }
 
 export function NotificationCategoryPills({
@@ -17,6 +19,7 @@ export function NotificationCategoryPills({
   onSelectCategory,
   categoryCounts,
   categories = NOTIFICATION_CATEGORIES,
+  tone = 'green',
 }: NotificationCategoryPillsProps) {
   return (
     <div className="flex items-center gap-1.5 overflow-x-auto px-4 py-2.5 scrollbar-none">
@@ -29,7 +32,7 @@ export function NotificationCategoryPills({
             key={cat.id}
             data-testid={`notification-tab-${cat.id}`}
             active={isSelected}
-            tone="green"
+            tone={tone}
             count={unread}
             countTestId={`notification-badge-${cat.id}`}
             onClick={() => onSelectCategory(cat.id)}

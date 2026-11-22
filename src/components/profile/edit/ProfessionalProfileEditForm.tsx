@@ -18,7 +18,6 @@ import { buildVisitCostCommissionHelperTextForPlan, resolveEffectiveCommission }
 import { useMySubscription } from '../../../hooks/useMySubscription';
 import { useCommissionRate } from '../../../hooks/useCommissionRate';
 import {
-  validatePhone,
   validateProfessionalFullName,
   validateProfilePhotoFile,
 } from '../../../utils/profileValidation';
@@ -114,7 +113,6 @@ export function ProfessionalProfileEditForm({
   // Estados locales de los campos editables
   const [fullName, setFullName] = useState('');
   const [description, setDescription] = useState('');
-  const [phone, setPhone] = useState('');
   const [visitCost, setVisitCost] = useState('');
   const { commissionRate } = useCommissionRate();
   const { subscription } = useMySubscription();
@@ -160,7 +158,6 @@ export function ProfessionalProfileEditForm({
   // Errores de validación sincrónica local
   const [fieldErrors, setFieldErrors] = useState<{
     fullName?: string;
-    phone?: string;
   }>({});
   const [generalError, setGeneralError] = useState<string | null>(null);
 
@@ -175,7 +172,6 @@ export function ProfessionalProfileEditForm({
       if (!newSpecialtyTradeCode) {
         setNewSpecialtyTradeCode(profile.trades.find((trade) => trade.code)?.code ?? '');
       }
-      setPhone(profile.phone ?? '');
       setVisitCost(profile.visitCost == null ? '' : String(profile.visitCost));
       setActive(profile.active ?? true);
       setCoverageLatitude(profile.coverageLatitude ?? null);
@@ -199,7 +195,6 @@ export function ProfessionalProfileEditForm({
     profile != null &&
     (fullName !== (profile.fullName ?? '') ||
       description !== (profile.description ?? '') ||
-      phone !== (profile.phone ?? '') ||
       visitCost !== (profile.visitCost == null ? '' : String(profile.visitCost)) ||
       active !== (profile.active ?? true) ||
       photoFile !== null ||
@@ -407,14 +402,6 @@ export function ProfessionalProfileEditForm({
       return;
     }
 
-    const phoneValidation = validatePhone(phone);
-    if (!phoneValidation.valid) {
-      const msg = phoneValidation.message;
-      setFieldErrors({ phone: msg });
-      setGeneralError(msg ?? null);
-      return;
-    }
-
     const parsedVisitCost = visitCost.trim() === '' ? null : Number(visitCost);
     if (parsedVisitCost === null || !isValidMoneyAmount(parsedVisitCost)) {
       const msg = 'El costo de visita es obligatorio, debe ser mayor a cero y admitir hasta dos decimales.';
@@ -481,7 +468,6 @@ export function ProfessionalProfileEditForm({
     const payload: UpdateProfessionalProfileRequest = {
       full_name: fullName.trim(),
       description: description.trim(),
-      phone: phone.trim(),
       ...(parsedVisitCost !== null ? { visit_cost: parsedVisitCost } : {}),
       active,
       ...(hasCoordinates
@@ -697,24 +683,6 @@ export function ProfessionalProfileEditForm({
           disabled
           readOnly
           helperText="Es el email con el que ingresás; no se puede cambiar desde acá."
-        />
-
-        {/* Teléfono (opcional) */}
-        <Input
-          id="pro-phone"
-          label="Teléfono"
-          type="tel"
-          maxLength={30}
-          value={phone}
-          onChange={(e) => {
-            setPhone(e.target.value);
-            if (fieldErrors.phone) {
-              setFieldErrors((prev) => ({ ...prev, phone: undefined }));
-            }
-          }}
-          placeholder="Ej. +54 11 1234-5678"
-          error={fieldErrors.phone}
-          autoComplete="tel"
         />
 
         <Input

@@ -27,19 +27,6 @@ describe('ClientProfile Components', () => {
       expect(screen.getByText('Rol Cliente')).toBeInTheDocument();
     });
 
-    it('muestra el teléfono cuando está disponible', () => {
-      render(
-        <ClientProfileHeader
-          fullName="Valentina Rossi"
-          phone="+541112345678"
-          avatarUrl={null}
-          approximateZone="Villa Urquiza, CABA"
-        />,
-      );
-
-      expect(screen.getByText('+541112345678')).toBeInTheDocument();
-    });
-
     it('muestra el avatar por defecto con las iniciales cuando avatarUrl es null', () => {
       render(
         <ClientProfileHeader
@@ -371,11 +358,10 @@ describe('ClientProfile Components', () => {
       expect(handleBack).toHaveBeenCalledTimes(1);
     });
 
-    it('muestra la variante de perfil propio con teléfono y sin la nota para profesionales', () => {
+    it('muestra la variante de perfil propio sin teléfono y sin la nota para profesionales', () => {
       const mockProfile: ClientProfile = {
         clientId: 1001,
         fullName: 'Martín Alonso',
-        phone: '+541112345678',
         avatarUrl: null,
         approximateZone: 'Recoleta, CABA',
         memberSince: '2026-01-20T00:00:00Z',
@@ -388,7 +374,6 @@ describe('ClientProfile Components', () => {
 
       render(<ClientProfileCard profile={mockProfile} isOwnProfile />);
 
-      expect(screen.getByText('+541112345678')).toBeInTheDocument();
       expect(screen.getByText('Tu perfil de cliente')).toBeInTheDocument();
       expect(
         screen.queryByText('Información para Profesionales'),

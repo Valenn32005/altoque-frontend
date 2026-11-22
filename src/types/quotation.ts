@@ -544,8 +544,6 @@ export interface ProfessionalQuotationDetailServiceRequest {
 export interface ProfessionalQuotationDetailClient {
   readonly id: number;
   readonly fullName: string;
-  readonly email: string;
-  readonly phone?: string | null;
   readonly profilePhotoUrl?: string | null;
   /** `null` en clientes que se registraron sin indicar su zona (por ejemplo, con Google). */
   readonly locationZone: string | null;
@@ -661,8 +659,6 @@ export function isProfessionalQuotationDetail(
     !cl ||
     !isFiniteNumber(cl.id) ||
     typeof cl.fullName !== 'string' ||
-    typeof cl.email !== 'string' ||
-    (cl.phone != null && typeof cl.phone !== 'string') ||
     (cl.profilePhotoUrl != null && typeof cl.profilePhotoUrl !== 'string') ||
     (cl.locationZone != null && typeof cl.locationZone !== 'string')
   ) {

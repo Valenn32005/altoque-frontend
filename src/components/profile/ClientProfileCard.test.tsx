@@ -16,7 +16,6 @@ const mockCompleteProfile: ClientProfile = {
   clientId: 101,
   fullName: 'Valentina Rossi',
   avatarUrl: 'https://example.com/valentina.jpg',
-  phone: '+54 11 4455-6677',
   approximateZone: 'Palermo, CABA',
   memberSince: '2026-02-10T12:00:00Z',
   averageRating: 4.8,
@@ -44,7 +43,6 @@ describe('ClientProfileCard', () => {
 
     expect(screen.getByText('Valentina Rossi')).toBeInTheDocument();
     expect(screen.getByText('Rol Cliente')).toBeInTheDocument();
-    expect(screen.getByText('+54 11 4455-6677')).toBeInTheDocument();
     expect(screen.getByText('Palermo, CABA')).toBeInTheDocument();
     expect(screen.getByText(/febrero de 2026/i)).toBeInTheDocument();
     expect(screen.getByText('4,8')).toBeInTheDocument();
@@ -65,19 +63,14 @@ describe('ClientProfileCard', () => {
     expect(screen.queryByTestId('report-user-btn')).not.toBeInTheDocument();
   });
 
-  it('muestra "Sin completar" cuando el teléfono está ausente, es null o está compuesto por espacios', () => {
-    const profileWithoutPhone: ClientProfile = {
-      ...mockCompleteProfile,
-      phone: null,
-    };
-
+  it('no muestra el teléfono en el perfil propio', () => {
     render(
       <MemoryRouter>
-        <ClientProfileCard profile={profileWithoutPhone} />
+        <ClientProfileCard profile={mockCompleteProfile} isOwnProfile />
       </MemoryRouter>,
     );
 
-    expect(screen.getByText('Sin completar')).toBeInTheDocument();
+    expect(screen.queryByText('Teléfono')).not.toBeInTheDocument();
   });
 
   it('muestra "Sin completar" cuando la ubicación está ausente, es null o contiene solo espacios', () => {

@@ -11,7 +11,6 @@ import {
   CREDENTIAL_TITLE_MAX_LENGTH,
   LOCATION_ZONE_MAX_LENGTH,
   MAX_FILE_SIZE_BYTES,
-  PHONE_MAX_LENGTH,
   PROFESSIONAL_NAME_MAX_LENGTH,
   PROFESSIONAL_PHOTO_URL_MAX_LENGTH,
   isValidHttpUrl,
@@ -24,7 +23,6 @@ import {
   validateCredentialYear,
   validateFullName,
   validateLocationZone,
-  validatePhone,
   validatePhotoUrl,
   validateProfessionalFullName,
   validateProfessionalPhotoUrl,
@@ -100,32 +98,6 @@ describe('validateFullName', () => {
       valid: false,
       code: 'TEXT_TOO_LONG',
       message: 'El nombre no puede superar los 150 caracteres.',
-    });
-  });
-});
-
-describe('validatePhone', () => {
-  it('acepta valores vacíos, nulos o no definidos (opcional)', () => {
-    expect(validatePhone('')).toEqual({ valid: true });
-    expect(validatePhone('   ')).toEqual({ valid: true });
-    expect(validatePhone(null)).toEqual({ valid: true });
-    expect(validatePhone(undefined)).toEqual({ valid: true });
-  });
-
-  it('acepta teléfonos válidos en el límite exacto de 30 caracteres', () => {
-    const validPhone = '+54 11 1234-5678 (int. 99)';
-    expect(validatePhone(validPhone)).toEqual({ valid: true });
-
-    const atLimit = '1'.repeat(PHONE_MAX_LENGTH);
-    expect(validatePhone(atLimit)).toEqual({ valid: true });
-  });
-
-  it('rechaza teléfonos que superan los 30 caracteres', () => {
-    const exceeded = '1'.repeat(PHONE_MAX_LENGTH + 1);
-    expect(validatePhone(exceeded)).toEqual({
-      valid: false,
-      code: 'TEXT_TOO_LONG',
-      message: 'El teléfono no puede superar los 30 caracteres.',
     });
   });
 });

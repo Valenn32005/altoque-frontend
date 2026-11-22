@@ -7,7 +7,6 @@ import {
 import {
   validateClientFullName,
   validateLocationZone,
-  validatePhone,
   validateProfilePhotoFile,
 } from '../../../utils/profileValidation';
 import { getInitials } from '../ClientProfileHeader';
@@ -58,7 +57,6 @@ export function ClientProfileEditForm({
 
   // Estados locales de los campos editables
   const [fullName, setFullName] = useState('');
-  const [phone, setPhone] = useState('');
   const [locationZone, setLocationZone] = useState('');
 
   // Foto de perfil: archivo seleccionado, vista previa local y error de validación
@@ -71,7 +69,6 @@ export function ClientProfileEditForm({
   // Errores de validación sincrónica local
   const [fieldErrors, setFieldErrors] = useState<{
     fullName?: string;
-    phone?: string;
     locationZone?: string;
   }>({});
   const [generalError, setGeneralError] = useState<string | null>(null);
@@ -83,7 +80,6 @@ export function ClientProfileEditForm({
   useEffect(() => {
     if (profile) {
       setFullName(profile.fullName ?? '');
-      setPhone(profile.phone ?? '');
       setLocationZone(profile.approximateZone ?? '');
       setPreviewError(false);
     }
@@ -251,14 +247,6 @@ export function ClientProfileEditForm({
       return;
     }
 
-    const phoneValidation = validatePhone(phone);
-    if (!phoneValidation.valid) {
-      const msg = phoneValidation.message;
-      setFieldErrors({ phone: msg });
-      setGeneralError(msg ?? null);
-      return;
-    }
-
     const zoneValidation = validateLocationZone(locationZone);
     if (!zoneValidation.valid) {
       const msg = zoneValidation.message;
@@ -283,7 +271,6 @@ export function ClientProfileEditForm({
     // carga de imagen, por lo que no se envía su URL en el PATCH del perfil.
     const payload: UpdateClientProfileRequest = {
       full_name: fullName.trim(),
-      phone: phone.trim(),
       location_zone: locationZone.trim(),
     };
 
@@ -477,22 +464,6 @@ export function ClientProfileEditForm({
             Es el email con el que ingresás; no se puede cambiar desde acá.
           </p>
         </div>
-
-        {/* Teléfono (opcional) */}
-        <Input
-          id="client-phone"
-          label="Teléfono"
-          type="tel"
-          maxLength={30}
-          value={phone}
-          onChange={(e) => {
-            setPhone(e.target.value);
-            if (fieldErrors.phone) setFieldErrors((prev) => ({ ...prev, phone: undefined }));
-          }}
-          placeholder="Tu teléfono de contacto"
-          error={fieldErrors.phone}
-          autoComplete="tel"
-        />
 
         {/* Ubicación / Zona aproximada (opcional) */}
         <Input

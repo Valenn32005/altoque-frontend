@@ -30,6 +30,14 @@ describe('FloatingSidebar badges', () => {
     expect(screen.getByTestId('sidebar-notification-unread-badge')).toHaveTextContent('2');
   });
 
+  it('el badge de notificaciones queda separado del ícono de la campana', () => {
+    renderSidebar(2, 0);
+
+    const badge = screen.getByTestId('sidebar-notification-unread-badge');
+    expect(badge.className).toMatch(/-right-3\.5/);
+    expect(badge.className).not.toMatch(/-right-2(\s|$)/);
+  });
+
   it('sin mensajes nuevos no muestra el badge de Chats', () => {
     renderSidebar(0, 0);
 

@@ -95,8 +95,6 @@ export function ProfessionalProfileCard({
 }: ProfessionalProfileCardProps) {
   const [imgError, setImgError] = useState(false);
 
-  const displayPhone =
-    profile.phone && profile.phone.trim() ? profile.phone : 'Sin completar';
   const showImage = Boolean(profile.profileImageUrl && !imgError);
   const initials = getInitials(profile.fullName);
 
@@ -196,14 +194,8 @@ export function ProfessionalProfileCard({
 
         {identityBanner}
 
-        {/* Datos de contacto, disponibilidad y cobertura */}
-        <dl className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3 rounded-lg border border-brand-line bg-brand-ice/70 p-4">
-          <div>
-            <dt className="text-xs font-semibold uppercase tracking-wider text-brand-muted">
-              Teléfono
-            </dt>
-            <dd className="mt-1 text-sm font-medium text-brand-ink">{displayPhone}</dd>
-          </div>
+        {/* Disponibilidad y cobertura */}
+        <dl className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 rounded-lg border border-brand-line bg-brand-ice/70 p-4">
           <div>
             <dt className="text-xs font-semibold uppercase tracking-wider text-brand-muted">
               Disponibilidad operativa

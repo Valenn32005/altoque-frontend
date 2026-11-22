@@ -6,7 +6,6 @@ export const CLOSE_ANIMATION_MS = 220;
 /** Errores de validación por campo de los pasos de datos, foto y oficios. */
 export interface FormErrors {
   fullName?: string;
-  phone?: string;
   visitCost?: string;
   photo?: string;
   trades?: string;

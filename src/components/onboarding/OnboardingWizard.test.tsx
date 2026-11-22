@@ -74,7 +74,6 @@ const LINKED_BANK_ACCOUNT: ProfessionalBankAccount = {
 
 const CLIENT_PROFILE: OnboardingProfileSummary = {
   fullName: 'Carlos Gómez',
-  phone: '+541155554444',
   photoUrl: null,
   tradeNames: [],
   tradeCodes: [],
@@ -188,7 +187,6 @@ describe('OnboardingWizard', () => {
       expect(onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({
           fullName: 'Carlos Gómez',
-          phone: '+541155554444',
           photoFile: null,
           tradeCodes: null,
         }),
@@ -242,7 +240,6 @@ describe('OnboardingWizard', () => {
         profile={{
           ...CLIENT_PROFILE,
           fullName: 'Mariano Rodríguez',
-          phone: null,
           photoUrl: null,
           tradeNames: [],
           tradeCodes: [],
@@ -333,7 +330,6 @@ describe('OnboardingWizard', () => {
         bankAccount={LINKED_BANK_ACCOUNT}
         profile={{
           fullName: 'Mariano Rodríguez',
-          phone: null,
           photoUrl: '/uploads/foto-mariano.jpg',
           visitCost: 15000,
           tradeNames: ['Electricidad'],
@@ -388,7 +384,6 @@ describe('OnboardingWizard', () => {
         bankAccount={LINKED_BANK_ACCOUNT}
         profile={{
           fullName: 'Mariano Rodríguez',
-          phone: null,
           photoUrl: '/uploads/foto-mariano.jpg',
           visitCost: 15000,
           tradeNames: ['Electricidad'],
@@ -524,7 +519,6 @@ describe('OnboardingWizard - costo de visita obligatorio (profesional)', () => {
         bankAccount={LINKED_BANK_ACCOUNT}
         profile={{
           fullName: 'Mariano Rodríguez',
-          phone: null,
           photoUrl: null,
           visitCost: null,
           tradeNames: [],
@@ -560,7 +554,6 @@ describe('OnboardingWizard - costo de visita obligatorio (profesional)', () => {
         bankAccount={LINKED_BANK_ACCOUNT}
         profile={{
           fullName: 'Mariano Rodríguez',
-          phone: null,
           photoUrl: null,
           visitCost: null,
           tradeNames: [],
@@ -607,7 +600,6 @@ describe('OnboardingWizard - paso de cuenta bancaria (profesional)', () => {
         bankAccount={null}
         profile={{
           fullName: 'Mariano Rodríguez',
-          phone: null,
           photoUrl: '/uploads/foto-mariano.jpg',
           visitCost: 15000,
           tradeNames: ['Electricidad'],
@@ -668,7 +660,6 @@ describe('OnboardingWizard - CUIT que no corresponde al DNI (profesional)', () =
         ]}
         profile={{
           fullName: 'Mariano Rodríguez',
-          phone: null,
           photoUrl: '/uploads/foto-mariano.jpg',
           visitCost: 15000,
           tradeNames: ['Electricidad'],
@@ -736,7 +727,6 @@ describe('OnboardingWizard - paso de zona de cobertura (profesional)', () => {
         bankAccount={LINKED_BANK_ACCOUNT}
         profile={{
           fullName: 'Mariano Rodríguez',
-          phone: null,
           photoUrl: '/uploads/foto-mariano.jpg',
           visitCost: 15000,
           tradeNames: ['Electricidad'],
@@ -899,7 +889,6 @@ describe('OnboardingWizard - paso de zona de cobertura (profesional)', () => {
           profile={{
             ...CLIENT_PROFILE,
             fullName: 'Mariano Rodríguez',
-            phone: '+541155554444',
             photoUrl: null,
             tradeNames: ['Electricidad'],
             tradeCodes: ['electricidad'],
@@ -1045,7 +1034,6 @@ describe('OnboardingWizard — límite de oficios por plan (US 30, T030)', () =>
         profile={{
           ...CLIENT_PROFILE,
           fullName: 'Mariano Rodríguez',
-          phone: null,
           photoUrl: null,
           tradeNames: ['Electricidad', 'Plomería'],
           tradeCodes: ['electricidad', 'plomeria'],

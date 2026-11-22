@@ -166,7 +166,6 @@ vi.mock('./services/clientProfile', () => {
   const profile = {
     clientId: 1001,
     fullName: 'Carlos Gómez',
-    phone: '+541112345678',
     avatarUrl: null,
     approximateZone: 'Palermo, CABA',
     memberSince: '2026-01-15T00:00:00Z',
@@ -186,7 +185,6 @@ vi.mock('./services/clientProfile', () => {
       clientId: 1001,
       fullName: 'Carlos Gómez',
       avatarUrl: null,
-      phone: '+54 11 9876-5432',
       approximateZone: 'Palermo, CABA',
       memberSince: '2026-01-15T00:00:00Z',
       averageRating: 4.8,
@@ -248,7 +246,6 @@ vi.mock('./services/professionalService', () => ({
       id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479',
       fullName: 'Mariano Rodríguez',
       profileImageUrl: null,
-      phone: '+54 11 1122-3344',
       active: true,
       trades: [],
       specialties: [],
@@ -549,7 +546,6 @@ describe('App', () => {
       expect(screen.getByRole('heading', { name: 'Carlos Gómez' })).toBeInTheDocument();
     });
     expect(screen.getByText('Tu perfil de cliente')).toBeInTheDocument();
-    expect(screen.getByText('+541112345678')).toBeInTheDocument();
   });
 
   it('renderiza el perfil al navegar a /profesionales/:id', async () => {

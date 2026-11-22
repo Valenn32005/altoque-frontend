@@ -18,7 +18,6 @@ const mockProfileWithUrgent: ProfessionalProfileOwnResponse = {
   id: 'pro-1',
   fullName: 'Daniel Pérez',
   profileImageUrl: null,
-  phone: '+541144556677',
   active: true,
   acceptsUrgent: true,
   trades: [],

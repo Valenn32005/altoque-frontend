@@ -416,8 +416,6 @@ describe('quotationRealService (US 4B)', () => {
       client: {
         id: 12,
         fullName: 'Juan Pérez',
-        email: 'juan@example.com',
-        phone: null,
         profilePhotoUrl: null,
         locationZone: 'Palermo, CABA',
       },
@@ -466,8 +464,6 @@ describe('quotationRealService (US 4B)', () => {
       client: {
         id: 12,
         fullName: 'Juan Pérez',
-        email: 'juan@example.com',
-        phone: null,
         profilePhotoUrl: null,
         locationZone: null,
       },

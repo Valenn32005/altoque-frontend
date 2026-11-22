@@ -78,7 +78,6 @@ const mockProfile: ProfessionalProfileOwnResponse = {
   id: 'pro-201',
   fullName: 'Esteban Quito',
   profileImageUrl: 'https://cdn.altoque.com/avatars/esteban.jpg',
-  phone: '+54 11 5566-7788',
   visitCost: 12500,
   active: true,
   trades: [{ id: 'trade-1', name: 'Electricidad', code: 'electricidad' }],
@@ -201,8 +200,7 @@ describe('ProfessionalProfileEditForm', () => {
       screen.getByText('Es el email con el que ingresás; no se puede cambiar desde acá.'),
     ).toBeInTheDocument();
 
-    const phoneInput = screen.getByLabelText(/Teléfono/i);
-    expect(phoneInput).toHaveValue('+54 11 5566-7788');
+    expect(screen.queryByLabelText(/Teléfono/i)).not.toBeInTheDocument();
 
     const photoInput = screen.getByLabelText(/Imagen de perfil/i);
     expect(photoInput).toHaveAttribute('type', 'file');
@@ -237,7 +235,6 @@ describe('ProfessionalProfileEditForm', () => {
     expect(updateProfileMock).toHaveBeenCalledTimes(1);
     expect(updateProfileMock).toHaveBeenCalledWith({
       full_name: 'Esteban Julio Quito',
-      phone: '+54 11 5566-7788',
       description: '',
       visit_cost: 12500,
       active: false,
@@ -334,11 +331,11 @@ describe('ProfessionalProfileEditForm', () => {
     expect(screen.getAllByText('El nombre no puede quedar vacío.').length).toBeGreaterThanOrEqual(1);
   });
 
-  it('tolera teléfono ausente y envía cadenas vacías al limpiar campos opcionales', async () => {
+  it('envía cadenas vacías al limpiar campos opcionales', async () => {
     const user = userEvent.setup();
     const updateProfileMock = vi.fn().mockResolvedValue(true);
     const hook = createMockHook({
-      profile: { ...mockProfile, phone: null },
+      profile: { ...mockProfile },
       updateProfile: updateProfileMock,
     });
 
@@ -348,15 +345,11 @@ describe('ProfessionalProfileEditForm', () => {
       </MemoryRouter>,
     );
 
-    const phoneInput = screen.getByLabelText(/Teléfono/i);
-    expect(phoneInput).toHaveValue('');
-
     const submitBtn = screen.getByRole('button', { name: /Guardar cambios/i });
     await user.click(submitBtn);
 
     expect(updateProfileMock).toHaveBeenCalledWith({
       full_name: 'Esteban Quito',
-      phone: '',
       description: '',
       visit_cost: 12500,
       active: true,

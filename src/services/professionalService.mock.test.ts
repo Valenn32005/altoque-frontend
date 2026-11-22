@@ -8,14 +8,13 @@ describe('professionalMockService', () => {
   });
 
   describe('getMyProfile', () => {
-    it('obtiene el perfil propio inicial con disponibilidad, teléfono y especialidades', async () => {
+    it('obtiene el perfil propio inicial con disponibilidad y especialidades', async () => {
       const profile = await professionalMockService.getMyProfile();
 
       expect(profile).toMatchObject({
         id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479',
         fullName: 'Mariano Rodríguez',
         profileImageUrl: 'https://cdn.altoque.com/avatars/mariano.jpg',
-        phone: '+541155554444',
         active: true,
       });
       expect(profile.specialties.length).toBeGreaterThanOrEqual(2);
@@ -56,22 +55,18 @@ describe('professionalMockService', () => {
     it('actualiza campos de texto e imagen', async () => {
       const updated = await professionalMockService.updateMyProfile({
         full_name: 'Mariano Alejandro Rodríguez',
-        phone: '+541199998888',
         profile_image_url: 'https://cdn.altoque.com/avatars/nuevo.jpg',
       });
 
       expect(updated.fullName).toBe('Mariano Alejandro Rodríguez');
-      expect(updated.phone).toBe('+541199998888');
       expect(updated.profileImageUrl).toBe('https://cdn.altoque.com/avatars/nuevo.jpg');
     });
 
-    it('limpia phone y profile_image_url al enviar cadena vacía', async () => {
+    it('limpia profile_image_url al enviar cadena vacía', async () => {
       const updated = await professionalMockService.updateMyProfile({
-        phone: '',
         profile_image_url: '',
       });
 
-      expect(updated.phone).toBeNull();
       expect(updated.profileImageUrl).toBeNull();
     });
 

@@ -34,8 +34,6 @@ const sampleDetail = {
   client: {
     id: 12,
     fullName: 'Juan Pérez',
-    email: 'juan@example.com',
-    phone: '+5491112345678',
     profilePhotoUrl: null,
     locationZone: 'Palermo, CABA',
   },

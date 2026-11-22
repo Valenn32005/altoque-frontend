@@ -61,7 +61,6 @@ vi.mock('../../hooks/useMyClientProfile', () => ({
       clientId: 1,
       fullName: 'Ana Cliente',
       avatarUrl: null,
-      phone: '+541155554444',
       approximateZone: null,
       memberSince: '2026-01-01T00:00:00Z',
       averageRating: 0,
@@ -88,7 +87,6 @@ vi.mock('../../hooks/useMyProfessionalProfile', () => ({
       fullName: 'Mariano Profesional',
       profileImageUrl: '/uploads/foto-mariano.jpg',
       visitCost: 15000,
-      phone: null,
       active: true,
       trades: flowMocks.profileTrades,
       specialties: [],
@@ -179,7 +177,6 @@ describe('OnboardingFlow', () => {
     await waitFor(() =>
       expect(flowMocks.updateProfile).toHaveBeenCalledWith({
         full_name: 'Ana Cliente',
-        phone: '+541155554444',
       }),
     );
     expect(flowMocks.uploadPhoto).not.toHaveBeenCalled();
@@ -207,7 +204,6 @@ describe('OnboardingFlow', () => {
     await waitFor(() =>
       expect(flowMocks.updateProfile).toHaveBeenCalledWith({
         full_name: 'Mariano Profesional',
-        phone: null,
         visit_cost: 15000,
       }),
     );
@@ -241,7 +237,6 @@ describe('OnboardingFlow', () => {
     // El PATCH del perfil ya no lleva los oficios: solo se cambian con la declaración.
     expect(flowMocks.updateProfile).toHaveBeenCalledWith({
       full_name: 'Mariano Profesional',
-      phone: null,
       visit_cost: 15000,
     });
     expect(flowMocks.changeTrades.mock.invocationCallOrder[0]).toBeLessThan(
@@ -295,7 +290,6 @@ describe('OnboardingFlow', () => {
     await waitFor(() =>
       expect(flowMocks.updateProfile).toHaveBeenCalledWith({
         full_name: 'Mariano Profesional',
-        phone: null,
         visit_cost: 15000,
         coverage_latitude: -34.6037,
         coverage_longitude: -58.3816,

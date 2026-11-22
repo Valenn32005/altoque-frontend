@@ -396,6 +396,14 @@ describe('ChatPage (US 9, extendido en US 16)', () => {
     expect(screen.getByTestId('chat-presence')).toHaveTextContent('En línea');
   });
 
+  it('muestra el trabajo a realizar en cursiva en la cabecera y en la lista', async () => {
+    renderPage('/chat?conversation=15');
+
+    await screen.findByTestId('chat-message');
+    expect(screen.getByText('Reparación de parches · Cotización aceptada')).toHaveClass('italic');
+    expect(screen.getAllByText('Reparación de parches').some((el) => el.classList.contains('italic'))).toBe(true);
+  });
+
   it('adjunta varias fotos y marca los archivos inválidos', async () => {
     renderPage('/chat?conversation=15');
     await screen.findByTestId('chat-message');

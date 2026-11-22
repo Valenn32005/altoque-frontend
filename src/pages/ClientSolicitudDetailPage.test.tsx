@@ -115,6 +115,16 @@ describe('ClientSolicitudDetailPage (US 12 Integration)', () => {
     expect(screen.getByRole('button', { name: /iniciar reclamo/i })).toBeInTheDocument();
   });
 
+  it('no muestra el texto "Publicada por vos"', async () => {
+    vi.mocked(solicitudService.getMy).mockResolvedValueOnce(mockHiredRequest);
+    vi.mocked(quotationService.listForRequest).mockResolvedValueOnce([mockAcceptedQuotation]);
+
+    renderComponent();
+
+    await screen.findByRole('heading', { name: 'Detalle de la solicitud' });
+    expect(screen.queryByText('Publicada por vos')).not.toBeInTheDocument();
+  });
+
   it('US 37: muestra la insignia Urgente y la disponibilidad inmediata en el detalle', async () => {
     vi.mocked(solicitudService.getMy).mockResolvedValueOnce({
       ...mockHiredRequest,

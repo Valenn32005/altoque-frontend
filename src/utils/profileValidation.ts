@@ -6,7 +6,6 @@ export { MAX_FILE_SIZE_BYTES };
 
 export const CLIENT_NAME_MAX_LENGTH = 255;
 export const PROFESSIONAL_NAME_MAX_LENGTH = 150;
-export const PHONE_MAX_LENGTH = 30;
 export const CLIENT_PHOTO_URL_MAX_LENGTH = 512;
 export const PROFESSIONAL_PHOTO_URL_MAX_LENGTH = 500;
 export const LOCATION_ZONE_MAX_LENGTH = 150;
@@ -95,23 +94,6 @@ export function validateClientFullName(value: string): ProfileValidationResult {
 
 export function validateProfessionalFullName(value: string): ProfileValidationResult {
   return validateFullName(value, 'PROFESSIONAL');
-}
-
-/** Valida el teléfono de contacto (opcional; si se provee, máximo 30 caracteres). */
-export function validatePhone(value?: string | null): ProfileValidationResult {
-  if (!value || value.trim().length === 0) {
-    return { valid: true };
-  }
-
-  if (value.trim().length > PHONE_MAX_LENGTH) {
-    return {
-      valid: false,
-      code: 'TEXT_TOO_LONG',
-      message: `El teléfono no puede superar los ${PHONE_MAX_LENGTH} caracteres.`,
-    };
-  }
-
-  return { valid: true };
 }
 
 /** Valida la URL de fotografía de perfil (opcional; si se provee, URL válida http/https y límite según rol). */

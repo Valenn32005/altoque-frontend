@@ -42,10 +42,7 @@ export interface UseMyProfessionalProfileResult {
 function normalizeProfile(
   raw: ProfessionalProfileOwnResponse,
 ): ProfessionalProfileOwnResponse {
-  return {
-    ...raw,
-    phone: raw.phone ?? null,
-  };
+  return { ...raw };
 }
 
 function getSessionId(user: UserSession | null | undefined): string | null {

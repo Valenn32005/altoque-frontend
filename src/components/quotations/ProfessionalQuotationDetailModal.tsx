@@ -247,11 +247,6 @@ export function ProfessionalQuotationDetailModal({
                       <div className="text-sm font-bold text-brand-ink">
                         {quotation.client.fullName}
                       </div>
-                      {quotation.client.phone && (
-                        <div className="text-xs text-brand-muted">
-                          {quotation.client.phone}
-                        </div>
-                      )}
                     </div>
                   </div>
                 </div>

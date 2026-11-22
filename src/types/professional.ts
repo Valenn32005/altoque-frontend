@@ -59,7 +59,6 @@ export interface ProfessionalProfile {
   readonly profileImageUrl: string | null;
   /** Descripción profesional visible en la ficha pública y en las cotizaciones. */
   readonly description?: string | null;
-  readonly phone?: string | null;
   readonly active?: boolean;
   /** US 19A: centro y radio de cobertura; solo los expone el perfil propio. */
   readonly coverageLatitude?: number | null;
@@ -81,10 +80,9 @@ export interface ProfessionalProfile {
 
 /**
  * Perfil propio del profesional autenticado (GET /api/v1/professionals/me/profile).
- * Extiende ProfessionalProfile agregando disponibilidad operativa y teléfono de contacto.
+ * Extiende ProfessionalProfile agregando disponibilidad operativa .
  */
 export interface ProfessionalProfileOwnResponse extends ProfessionalProfile {
-  readonly phone?: string | null;
   readonly active: boolean;
 }
 
@@ -94,7 +92,6 @@ export interface ProfessionalProfileOwnResponse extends ProfessionalProfile {
  */
 export interface UpdateProfessionalProfileRequest {
   readonly full_name?: string | null;
-  readonly phone?: string | null;
   readonly profile_image_url?: string | null;
   /** Descripción profesional libre (máximo 1000 caracteres). */
   readonly description?: string | null;

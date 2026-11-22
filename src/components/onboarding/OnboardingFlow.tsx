@@ -28,7 +28,6 @@ function buildClientSummary(
   }
   return {
     fullName: profile.fullName,
-    phone: profile.phone ?? null,
     photoUrl: profile.avatarUrl,
     tradeNames: [],
     tradeCodes: [],
@@ -43,7 +42,6 @@ function buildProfessionalSummary(
   }
   return {
     fullName: profile.fullName,
-    phone: profile.phone ?? null,
     photoUrl: profile.profileImageUrl,
     tradeNames: profile.trades.map((trade) => trade.name),
     visitCost: profile.visitCost ?? null,
@@ -71,7 +69,6 @@ function ClientOnboardingFlow({ onFinished }: Pick<OnboardingFlowProps, 'onFinis
       try {
         const profileUpdated = await updateProfile({
           full_name: values.fullName,
-          phone: values.phone.length > 0 ? values.phone : null,
           ...(values.visitCost !== null ? { visit_cost: values.visitCost } : {}),
         });
         if (!profileUpdated) {
@@ -152,7 +149,6 @@ function ProfessionalOnboardingFlow({ onFinished }: Pick<OnboardingFlowProps, 'o
 
         const profileUpdated = await updateProfile({
           full_name: values.fullName,
-          phone: values.phone.length > 0 ? values.phone : null,
           ...(values.visitCost !== null ? { visit_cost: values.visitCost } : {}),
           // Zona de cobertura capturada en el paso 5 (solo activada → se envía).
           ...(values.coverage !== null

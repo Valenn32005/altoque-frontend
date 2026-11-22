@@ -206,7 +206,6 @@ export function ClientSolicitudDetailPage() {
                       </div>
                     )}
                     <div>
-                      <p className="text-xs text-brand-muted">Publicada por vos</p>
                       <p className="text-xs font-semibold text-brand-ink">
                         {user?.fullName ?? 'Lucía Fernández'} (vos)
                       </p>

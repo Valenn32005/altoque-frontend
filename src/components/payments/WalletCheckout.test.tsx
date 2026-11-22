@@ -42,6 +42,16 @@ describe('WalletCheckout', () => {
     expect(screen.getByTestId('wallet-balance')).toHaveClass('text-brand-green-dark');
   });
 
+  it('la tarjeta de la billetera usa el degradé de marca (verde para cliente, azul para profesional)', () => {
+    const green = renderWallet();
+    expect(screen.getByTestId('wallet-card').className).toMatch(/from-brand-green to-brand-green-dark/);
+    expect(screen.getByTestId('wallet-card').className).not.toContain('${');
+    green.unmount();
+
+    renderWallet({ accent: 'blue' });
+    expect(screen.getByTestId('wallet-card').className).toMatch(/from-brand-blue to-brand-blue-dark/);
+  });
+
   it('pone el saldo en rojo cuando no alcanza para el pago', () => {
     renderWallet({ wallet: { balance: 100, currency: 'ARS' } });
     expect(screen.getByTestId('wallet-balance')).toHaveClass('text-brand-red');

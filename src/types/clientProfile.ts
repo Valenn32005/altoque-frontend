@@ -19,8 +19,6 @@ export interface ClientProfile {
   clientId: number;
   fullName: string;
   avatarUrl: string | null;
-  /** Teléfono de contacto personal (opcional / nullable para perfil propio en US 29). */
-  phone?: string | null;
   approximateZone: string | null;
   memberSince: string; // ISO 8601 date string
   averageRating: number;
@@ -38,7 +36,6 @@ export interface ClientProfile {
  */
 export interface UpdateClientProfileRequest {
   full_name?: string | null;
-  phone?: string | null;
   profile_photo_url?: string | null;
   location_zone?: string | null;
 }

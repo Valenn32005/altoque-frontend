@@ -89,8 +89,6 @@ describe('tipos de cotización (US 4B)', () => {
       client: {
         id: 12,
         fullName: 'Juan Pérez',
-        email: 'juan@example.com',
-        phone: '+5491112345678',
         profilePhotoUrl: null,
         locationZone: 'Palermo, CABA',
       },
@@ -128,10 +126,9 @@ describe('tipos de cotización (US 4B)', () => {
       }
     });
 
-    it('acepta un cliente sin zona, teléfono ni foto (por ejemplo, registrado con Google)', () => {
+    it('acepta un cliente sin zona ni foto (por ejemplo, registrado con Google)', () => {
       const clientWithoutProfile = {
         ...detail.client,
-        phone: null,
         profilePhotoUrl: null,
         locationZone: null,
       };

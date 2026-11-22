@@ -73,7 +73,9 @@ export function WalletCheckout(props: WalletCheckoutProps) {
         Checkout de billetera virtual
       </h2>
 
-      <div className="flex min-h-[110px] flex-col justify-between rounded-card bg-gradient-to-br ${isBlue ? 'from-brand-blue to-brand-blue-dark' : 'from-brand-green to-brand-green-dark'} p-5 text-white shadow-sm">
+      <div className={`flex min-h-[110px] flex-col justify-between rounded-card bg-gradient-to-br ${isBlue ? 'from-brand-blue to-brand-blue-dark' : 'from-brand-green to-brand-green-dark'} p-5 text-white shadow-sm`}
+        data-testid="wallet-card"
+      >
         <div className="text-xs font-medium uppercase tracking-[0.15em] opacity-75">Tu billetera</div>
         <div data-testid="wallet-customer-name" className="text-lg font-semibold">
           {props.customerName}

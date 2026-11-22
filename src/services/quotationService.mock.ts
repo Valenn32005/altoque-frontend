@@ -50,8 +50,6 @@ const INITIAL_MOCK_QUOTATIONS: readonly ProfessionalQuotationDetail[] = [
     client: {
       id: 501,
       fullName: 'Mariana Gómez',
-      email: 'mariana@example.com',
-      phone: '+5491145678901',
       profilePhotoUrl: null,
       locationZone: 'Palermo, CABA',
     },
@@ -77,8 +75,6 @@ const INITIAL_MOCK_QUOTATIONS: readonly ProfessionalQuotationDetail[] = [
     client: {
       id: 502,
       fullName: 'Carlos Benítez',
-      email: 'carlos@example.com',
-      phone: '+5491187654321',
       profilePhotoUrl: null,
       locationZone: 'Belgrano, CABA',
     },
@@ -105,8 +101,6 @@ const INITIAL_MOCK_QUOTATIONS: readonly ProfessionalQuotationDetail[] = [
     client: {
       id: 503,
       fullName: 'Lucía Fernández',
-      email: 'lucia@example.com',
-      phone: '+5491167891234',
       profilePhotoUrl: null,
       locationZone: 'Almagro, CABA',
     },
@@ -132,8 +126,6 @@ const INITIAL_MOCK_QUOTATIONS: readonly ProfessionalQuotationDetail[] = [
     client: {
       id: 504,
       fullName: 'Martín Rossi',
-      email: 'martin@example.com',
-      phone: null,
       profilePhotoUrl: null,
       locationZone: 'Colegiales, CABA',
     },

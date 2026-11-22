@@ -48,7 +48,6 @@ const INITIAL_PROFESSIONAL_PROFILE: ProfessionalProfileOwnResponse = {
   id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479',
   fullName: 'Mariano Rodríguez',
   profileImageUrl: 'https://cdn.altoque.com/avatars/mariano.jpg',
-  phone: '+541155554444',
   active: true,
   acceptsUrgent: false,
   identityVerified: false,
@@ -157,15 +156,6 @@ export const professionalMockService: IProfessionalMockService = {
     // active: conmutar disponibilidad operativa
     if (typeof payload.active === 'boolean') {
       currentProfile = { ...currentProfile, active: payload.active };
-    }
-
-    // phone: "" limpia a null, texto actualiza, null u omitido conserva
-    if (payload.phone !== undefined) {
-      if (payload.phone === '') {
-        currentProfile = { ...currentProfile, phone: null };
-      } else if (payload.phone !== null) {
-        currentProfile = { ...currentProfile, phone: payload.phone.trim() };
-      }
     }
 
     // profile_image_url: "" limpia a null, texto actualiza, null u omitido conserva

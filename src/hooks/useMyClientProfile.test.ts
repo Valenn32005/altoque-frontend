@@ -32,7 +32,6 @@ const mockProfile: ClientProfile = {
   clientId: 101,
   fullName: 'Juan Pérez',
   avatarUrl: 'https://cdn.altoque.com/avatars/juan.jpg',
-  phone: '+541198765432',
   approximateZone: 'Palermo, CABA',
   memberSince: '2026-01-15T10:00:00Z',
   averageRating: 4.8,

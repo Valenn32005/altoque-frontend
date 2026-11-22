@@ -39,7 +39,6 @@ const INITIAL_CLIENT_PROFILE: ClientProfile = {
   clientId: 101,
   fullName: 'Juan Pérez (Cliente)',
   avatarUrl: null,
-  phone: '+541198765432',
   approximateZone: 'Palermo, CABA',
   memberSince: '2026-01-15T10:00:00Z',
   averageRating: 4.8,
@@ -110,7 +109,7 @@ export const clientProfileMockService: IClientProfileMockService = {
       );
     }
 
-    // La vista pública de US 32 no expone el teléfono del cliente
+    // La vista pública de US 32 no expone datos de contacto del cliente
     const profile = cloneProfile(currentProfile);
     return {
       clientId: profile.clientId,
@@ -153,15 +152,6 @@ export const clientProfileMockService: IClientProfileMockService = {
         );
       }
       currentProfile.fullName = trimmedName;
-    }
-
-    // phone: "" limpia el campo (guarda null); texto actualiza; null u omitido conserva.
-    if (payload.phone !== undefined) {
-      if (payload.phone === '') {
-        currentProfile.phone = null;
-      } else if (payload.phone !== null) {
-        currentProfile.phone = payload.phone.trim();
-      }
     }
 
     // profile_photo_url: "" limpia el campo; texto actualiza; null u omitido conserva.

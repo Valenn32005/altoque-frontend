@@ -21,7 +21,6 @@ const mockProfile: ClientProfile = {
   clientId: 101,
   fullName: 'Valentina Rossi',
   avatarUrl: 'https://example.com/avatar.jpg',
-  phone: '+54 11 5555-1234',
   approximateZone: 'Palermo, CABA',
   memberSince: '2026-01-15T10:00:00Z',
   averageRating: 4.8,

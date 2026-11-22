@@ -17,7 +17,6 @@ const baseProfile: ProfessionalProfileOwnResponse = {
   id: 'pro-1',
   fullName: 'Carlos Gómez',
   profileImageUrl: 'https://cdn.altoque.com/avatars/carlos.jpg',
-  phone: '+54 11 1234-5678',
   active: true,
   trades: [
     { id: 'trade-1', name: 'Plomería' },
@@ -121,29 +120,14 @@ describe('ProfessionalProfileCard', () => {
     expect(unavailableElements.length).toBeGreaterThanOrEqual(1);
   });
 
-  it('muestra el teléfono cuando está presente', () => {
+  it('no muestra el teléfono del profesional', () => {
     render(
       <MemoryRouter>
         <ProfessionalProfileCard profile={baseProfile} />
       </MemoryRouter>,
     );
 
-    expect(screen.getByText('+54 11 1234-5678')).toBeInTheDocument();
-  });
-
-  it('tolera teléfono ausente, nulo o vacío mostrando "Sin completar"', () => {
-    const profileWithoutPhone: ProfessionalProfileOwnResponse = {
-      ...baseProfile,
-      phone: null,
-    };
-
-    render(
-      <MemoryRouter>
-        <ProfessionalProfileCard profile={profileWithoutPhone} />
-      </MemoryRouter>,
-    );
-
-    expect(screen.getByText('Sin completar')).toBeInTheDocument();
+    expect(screen.queryByText('Teléfono')).not.toBeInTheDocument();
   });
 
   it('renderiza avatar con imagen y hace fallback a iniciales si la imagen falla o no tiene URL', () => {
@@ -232,7 +216,7 @@ describe('ProfessionalProfileCard', () => {
     expect(screen.queryByLabelText('Cuenta con identidad verificada')).not.toBeInTheDocument();
   });
 
-  it('renderiza el banner de identidad entre los oficios y los datos de contacto (US 34)', () => {
+  it('renderiza el banner de identidad entre los oficios y los datos de disponibilidad (US 34)', () => {
     render(
       <MemoryRouter>
         <ProfessionalProfileCard
@@ -242,9 +226,9 @@ describe('ProfessionalProfileCard', () => {
       </MemoryRouter>,
     );
     const banner = screen.getByTestId('identity-banner');
-    const phoneLabel = screen.getByText('Teléfono');
+    const availabilityLabel = screen.getByText('Disponibilidad operativa');
     expect(
-      banner.compareDocumentPosition(phoneLabel) & Node.DOCUMENT_POSITION_FOLLOWING,
+      banner.compareDocumentPosition(availabilityLabel) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
 

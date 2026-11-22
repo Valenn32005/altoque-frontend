@@ -6,7 +6,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
-import { Button } from '../components/ui/Button';
 import { Alert } from '../components/ui/Alert';
 import { SolicitudStatusBadge } from '../components/solicitudes/SolicitudStatusBadge';
 import { SolicitudForm } from '../components/solicitudes/SolicitudForm';
@@ -139,6 +138,7 @@ export function EditSolicitudPage() {
           isSubmitting={updateStatus === 'submitting'}
           submitLabel="Guardar cambios"
           submittingLabel="Guardando..."
+          onCancel={() => navigate('/solicitudes')}
           apiError={updateError?.message}
           initialValues={{
             title: solicitud.title,
@@ -164,15 +164,6 @@ export function EditSolicitudPage() {
           onSubmit={handleSubmit}
         />
 
-        <div className="mt-4 flex justify-end">
-          <Button
-            variant="secondary"
-            onClick={() => navigate('/solicitudes')}
-            data-testid="cancel-edit"
-          >
-            Cancelar
-          </Button>
-        </div>
         </PageContainer>
       </PageContainer>
     </DashboardLayout>

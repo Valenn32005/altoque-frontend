@@ -9,7 +9,6 @@ export interface ProfileCompletionResponse {
 /** Resumen normalizado del perfil que consume el wizard, sin importar el rol. */
 export interface OnboardingProfileSummary {
   readonly fullName: string;
-  readonly phone: string | null;
   readonly photoUrl: string | null;
   readonly tradeNames: readonly string[];
   /** Códigos de los oficios ya declarados en el registro/perfil. */
@@ -20,7 +19,6 @@ export interface OnboardingProfileSummary {
 /** Datos reunidos por el wizard y enviados al backend al finalizar. */
 export interface OnboardingSubmission {
   readonly fullName: string;
-  readonly phone: string;
   readonly photoFile: File | null;
   /** `null` cuando el profesional no modificó los oficios ya registrados. */
   readonly tradeCodes: readonly string[] | null;

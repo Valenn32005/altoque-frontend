@@ -233,7 +233,6 @@ describe('AuthContext', () => {
     mockGetMyClientProfile.mockResolvedValueOnce({
       clientId: 1,
       fullName: 'Juan Pérez',
-      phone: '+541112345678',
       avatarUrl: null,
       approximateZone: 'Palermo, CABA',
       memberSince: '2026-01-10T00:00:00Z',

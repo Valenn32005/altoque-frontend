@@ -45,7 +45,6 @@ vi.mock('../hooks/useClientProfile', () => ({
       clientId: 987654,
       fullName: 'Cliente Solicitante',
       avatarUrl: null,
-      phone: null,
       approximateZone: 'Caballito',
       memberSince: '2026-01-01T00:00:00Z',
       averageRating: 5,
@@ -550,7 +549,6 @@ describe('ProfessionalSolicitudDetailPage', () => {
       client: {
         id: 987654,
         fullName: 'Cliente Solicitante',
-        email: 'cliente@altoque.com',
         locationZone: null,
       },
     };
@@ -597,7 +595,6 @@ describe('ProfessionalSolicitudDetailPage', () => {
       JSON.stringify({
         id: 303,
         fullName: 'Cliente',
-        email: 'cliente@altoque.com',
         role: 'CLIENT',
         token: 'jwt-token-789',
         authenticatedAt: Date.now(),

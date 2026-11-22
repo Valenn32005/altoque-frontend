@@ -212,7 +212,7 @@ describe('ClientProfilePage', () => {
     expect(handleRetry).toHaveBeenCalledTimes(1);
   });
 
-  it('renderiza el perfil propio en /clientes/me con teléfono y sin la nota para profesionales', () => {
+  it('renderiza el perfil propio en /clientes/me sin teléfono y sin la nota para profesionales', () => {
     mockUseAuth.mockReturnValue({
       user: { id: 1001, role: 'CLIENT' },
       isAuthenticated: true,
@@ -225,7 +225,7 @@ describe('ClientProfilePage', () => {
     });
     mockUseClientProfile.mockReturnValue({
       isLoading: false,
-      data: { ...mockProfile, phone: '+541112345678' },
+      data: { ...mockProfile },
       errorType: null,
       errorMessage: null,
       statusCode: 200,
@@ -235,7 +235,6 @@ describe('ClientProfilePage', () => {
     renderWithRouter('/clientes/me');
 
     expect(screen.getByRole('heading', { name: 'Esteban Quito' })).toBeInTheDocument();
-    expect(screen.getByText('+541112345678')).toBeInTheDocument();
     expect(screen.getByText('Tu perfil de cliente')).toBeInTheDocument();
     expect(screen.queryByText('Información para Profesionales')).not.toBeInTheDocument();
     expect(mockUseClientProfile).toHaveBeenCalledWith('me', {

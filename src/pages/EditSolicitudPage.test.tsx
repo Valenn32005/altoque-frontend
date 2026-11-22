@@ -157,6 +157,17 @@ describe('EditSolicitudPage (US 17)', () => {
     ).toBeInTheDocument();
   });
 
+  it('el botón Cancelar está dentro del formulario, a la izquierda de Guardar cambios', async () => {
+    mockedGetMy.mockResolvedValueOnce(solicitud);
+    renderPage();
+
+    const save = await screen.findByRole('button', { name: 'Guardar cambios' });
+    const cancel = screen.getByTestId('cancel-edit');
+    expect(cancel.closest('form')).not.toBeNull();
+    expect(cancel).toHaveAttribute('type', 'button');
+    expect(cancel.compareDocumentPosition(save) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('US 37 (FR-015): editar una solicitud urgente no envía ni altera isUrgent', async () => {
     mockedGetMy.mockResolvedValueOnce({ ...solicitud, isUrgent: true });
     mockedUpdate.mockResolvedValueOnce({ ...updatedSolicitud, isUrgent: true });

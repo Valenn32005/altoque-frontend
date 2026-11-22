@@ -262,14 +262,12 @@ describe('clientProfileService', () => {
     it('debe invocar PATCH a /api/v1/clients/me/profile con el payload en snake_case y retornar el perfil actualizado', async () => {
       const payload: UpdateClientProfileRequest = {
         full_name: 'Martín Gómez Editado',
-        phone: '+541198765432',
         profile_photo_url: 'https://ejemplo.com/nueva-foto.jpg',
         location_zone: 'Belgrano, CABA',
       };
       const updatedProfile: ClientProfile = {
         ...mockProfile,
         fullName: 'Martín Gómez Editado',
-        phone: '+541198765432',
         avatarUrl: 'https://ejemplo.com/nueva-foto.jpg',
         approximateZone: 'Belgrano, CABA',
       };

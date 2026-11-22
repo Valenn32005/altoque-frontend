@@ -75,18 +75,14 @@ describe('useMyProfessionalProfile', () => {
     mockUser = undefined;
   });
 
-  it('obtiene el perfil propio tolerando ausencia del campo phone (asigna null)', async () => {
-    // Simulamos respuesta sin propiedad phone
-    const rawResponse = { ...mockBaseProfile };
-    delete (rawResponse as { phone?: string | null }).phone;
-    mockedGetMyProfile.mockResolvedValueOnce(rawResponse as ProfessionalProfileOwnResponse);
+  it('obtiene el perfil propio', async () => {
+    mockedGetMyProfile.mockResolvedValueOnce({ ...mockBaseProfile });
 
     const { result } = renderHook(() => useMyProfessionalProfile());
     expect(result.current.isFetching).toBe(true);
 
     await waitFor(() => expect(result.current.isFetching).toBe(false));
 
-    expect(result.current.profile?.phone).toBeNull();
     expect(result.current.profile?.fullName).toBe('Mariano Rodríguez');
     expect(result.current.errorMessage).toBeNull();
   });
@@ -119,18 +115,6 @@ describe('useMyProfessionalProfile', () => {
       trade_code: 'electricidad',
       name: specialty.name,
     });
-  });
-
-  it('obtiene el perfil propio con phone presente', async () => {
-    mockedGetMyProfile.mockResolvedValueOnce({
-      ...mockBaseProfile,
-      phone: '+541155554444',
-    });
-
-    const { result } = renderHook(() => useMyProfessionalProfile());
-    await waitFor(() => expect(result.current.isFetching).toBe(false));
-
-    expect(result.current.profile?.phone).toBe('+541155554444');
   });
 
   it('actualiza disponibilidad y sincroniza sesión con updateSessionUser', async () => {

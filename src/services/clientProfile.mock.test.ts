@@ -7,13 +7,12 @@ describe('clientProfileMockService', () => {
   });
 
   describe('getMyProfile', () => {
-    it('obtiene el perfil propio inicial con teléfono incluido', async () => {
+    it('obtiene el perfil propio inicial', async () => {
       const profile = await clientProfileMockService.getMyProfile();
 
       expect(profile).toMatchObject({
         clientId: 101,
         fullName: 'Juan Pérez (Cliente)',
-        phone: '+541198765432',
         avatarUrl: null,
         approximateZone: 'Palermo, CABA',
         memberSince: '2026-01-15T10:00:00Z',
@@ -38,20 +37,17 @@ describe('clientProfileMockService', () => {
     it('actualiza campos de texto provistos', async () => {
       const updated = await clientProfileMockService.updateMyProfile({
         full_name: 'Juan Carlos Pérez',
-        phone: '+541100001111',
         profile_photo_url: 'https://cdn.altoque.com/avatars/juan.jpg',
         location_zone: 'Belgrano, CABA',
       });
 
       expect(updated.fullName).toBe('Juan Carlos Pérez');
-      expect(updated.phone).toBe('+541100001111');
       expect(updated.avatarUrl).toBe('https://cdn.altoque.com/avatars/juan.jpg');
       expect(updated.approximateZone).toBe('Belgrano, CABA');
     });
 
     it('conserva valores existentes cuando los campos son null o se omiten', async () => {
       await clientProfileMockService.updateMyProfile({
-        phone: '+541100001111',
       });
 
       const updated = await clientProfileMockService.updateMyProfile({
@@ -61,26 +57,22 @@ describe('clientProfileMockService', () => {
       });
 
       expect(updated.fullName).toBe('Juan Pérez (Cliente)');
-      expect(updated.phone).toBe('+541100001111');
       expect(updated.approximateZone).toBe('Palermo, CABA');
     });
 
     it('limpia campos opcionales a null cuando se envía cadena vacía', async () => {
       // Primero asignamos valores
       await clientProfileMockService.updateMyProfile({
-        phone: '+541100001111',
         profile_photo_url: 'https://cdn.altoque.com/avatars/juan.jpg',
         location_zone: 'Belgrano, CABA',
       });
 
       // Luego enviamos cadenas vacías
       const updated = await clientProfileMockService.updateMyProfile({
-        phone: '',
         profile_photo_url: '',
         location_zone: '',
       });
 
-      expect(updated.phone).toBeNull();
       expect(updated.avatarUrl).toBeNull();
       expect(updated.approximateZone).toBeNull();
     });
@@ -140,7 +132,6 @@ describe('clientProfileMockService', () => {
 
       expect(publicProfile.clientId).toBe(101);
       expect(publicProfile.fullName).toBe('Juan Pérez (Cliente)');
-      expect(publicProfile.phone).toBeUndefined();
       expect(publicProfile.approximateZone).toBe('Palermo, CABA');
     });
 
@@ -178,14 +169,12 @@ describe('clientProfileMockService', () => {
     it('restaura el perfil inicial después de mutaciones', async () => {
       await clientProfileMockService.updateMyProfile({
         full_name: 'Nombre Cambiado',
-        phone: '+541188887777',
       });
 
       clientProfileMockService.reset();
 
       const profile = await clientProfileMockService.getMyProfile();
       expect(profile.fullName).toBe('Juan Pérez (Cliente)');
-      expect(profile.phone).toBe('+541198765432');
     });
   });
 });

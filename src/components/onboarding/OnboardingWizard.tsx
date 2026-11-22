@@ -39,7 +39,7 @@ import type {
   OnboardingSubmission,
   OnboardingTradesState,
 } from '../../types/onboarding';
-import { validateFullName, validatePhone } from '../../utils/profileValidation';
+import { validateFullName } from '../../utils/profileValidation';
 import { isValidMoneyAmount, MAX_VISIT_COST } from '../../utils/moneyAmount';
 import { buildVisitCostCommissionHelperTextForPlan, resolveEffectiveCommission } from '../../utils/visitCostCommission';
 import { useMySubscription } from '../../hooks/useMySubscription';
@@ -100,7 +100,6 @@ export function OnboardingWizard({
   const totalSteps = steps.length;
   const [step, setStep] = useState(1);
   const [fullName, setFullName] = useState('');
-  const [phone, setPhone] = useState('');
   const [visitCost, setVisitCost] = useState('');
   const { commissionRate } = useCommissionRate();
   const { subscription } = useMySubscription();
@@ -158,7 +157,7 @@ export function OnboardingWizard({
       selectedTradeCodes.length !== initialTradeCodes.length ||
       selectedTradeCodes.some((code) => !initialTradeCodes.includes(code)));
 
-  const profileKey = profile ? [profile.fullName, profile.phone ?? '', profile.tradeNames.join('|')].join('~') : null;
+  const profileKey = profile ? [profile.fullName, profile.tradeNames.join('|')].join('~') : null;
 
   useEffect(() => {
     if (!profile || profileKey === null || initializedProfileRef.current === profileKey) {
@@ -166,7 +165,6 @@ export function OnboardingWizard({
     }
     initializedProfileRef.current = profileKey;
     setFullName(profile.fullName);
-    setPhone(profile.phone ?? '');
     setVisitCost(profile.visitCost == null ? '' : String(profile.visitCost));
   }, [profile, profileKey]);
 
@@ -300,10 +298,6 @@ export function OnboardingWizard({
       if (!nameResult.valid && nameResult.message) {
         nextErrors.fullName = nameResult.message;
       }
-      const phoneResult = validatePhone(phone);
-      if (!phoneResult.valid && phoneResult.message) {
-        nextErrors.phone = phoneResult.message;
-      }
       if (isProfessional && visitCost.trim() === '') {
         nextErrors.visitCost = 'El costo de visita es obligatorio.';
       } else if (isProfessional && !isValidMoneyAmount(Number(visitCost))) {
@@ -340,7 +334,6 @@ export function OnboardingWizard({
     hasExistingTrades,
     isProfessional,
     isTradeSelectionDirty,
-    phone,
     visitCost,
     photoFile,
     profile?.photoUrl,
@@ -380,7 +373,6 @@ export function OnboardingWizard({
       const hasCoverageCoordinates = coverageEnabled && coverageLatitude !== null && coverageLongitude !== null;
       const completed = await onSubmit({
         fullName: fullName.trim(),
-        phone: phone.trim(),
         visitCost: isProfessional && visitCost.trim() !== '' ? Number(visitCost) : null,
         photoFile,
         // `null` indica que los oficios ya registrados no se modificaron.
@@ -416,7 +408,6 @@ export function OnboardingWizard({
       const hasCoverageCoordinates = coverageEnabled && coverageLatitude !== null && coverageLongitude !== null;
       const completed = await onSubmit({
         fullName: fullName.trim(),
-        phone: phone.trim(),
         visitCost: visitCost.trim() ? Number(visitCost) : null,
         photoFile,
         tradeCodes: tradeSelectionChanged ? selectedTradeCodes : null,
@@ -629,20 +620,6 @@ export function OnboardingWizard({
           helperText="Usá tu nombre real para generar confianza."
           autoComplete="name"
           required
-        />
-        <Input
-          tone={isProfessional ? 'blue' : 'green'}
-          id="onboarding-phone"
-          label="Teléfono de contacto"
-          value={phone}
-          onChange={(event) => {
-            setPhone(event.target.value);
-            clearError('phone');
-          }}
-          error={errors.phone}
-          helperText="Opcional. Lo usamos solo para coordinar el servicio."
-          autoComplete="tel"
-          inputMode="tel"
         />
         {isProfessional && (
           <Input

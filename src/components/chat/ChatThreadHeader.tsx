@@ -82,7 +82,7 @@ export function ChatThreadHeader({ conversation, onBack, onExport, role }: ChatT
             counterpartName
           )}
         </h2>
-        <p className="truncate text-sm text-brand-muted">
+        <p className="truncate text-sm italic text-brand-muted">
           {serviceTitle !== null
             ? `${serviceTitle} · Cotización aceptada`
             : 'Cotización aceptada'}

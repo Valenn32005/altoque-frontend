@@ -44,7 +44,6 @@ const mockClientProfile: ClientProfile = {
   clientId: 101,
   fullName: 'Valentina Rossi',
   avatarUrl: null,
-  phone: '+54 11 4455-6677',
   approximateZone: 'Palermo, CABA',
   memberSince: '2026-01-10T12:00:00Z',
   averageRating: 4.8,
@@ -58,7 +57,6 @@ const mockProfessionalProfile: ProfessionalProfileOwnResponse = {
   id: 'pro-201',
   fullName: 'Esteban Quito',
   profileImageUrl: null,
-  phone: '+54 11 5566-7788',
   active: true,
   trades: [{ id: 'trade-1', name: 'Electricidad' }],
   specialties: [

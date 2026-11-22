@@ -69,6 +69,8 @@ export interface SolicitudFormProps {
   readonly isSubmitting: boolean;
   readonly submitLabel: string;
   readonly submittingLabel: string;
+  /** Si se informa, muestra un botón «Cancelar» a la izquierda del botón de envío. */
+  readonly onCancel?: () => void;
   /** Mensaje del backend cuando la publicación/edición fue rechazada. */
   readonly apiError?: string | null;
   /** Valores iniciales para la edición (US 17); en creación van vacíos. */
@@ -139,6 +141,7 @@ export function SolicitudForm({
   isSubmitting,
   submitLabel,
   submittingLabel,
+  onCancel,
   apiError,
   initialValues,
   existingPhotos,
@@ -935,7 +938,18 @@ export function SolicitudForm({
           </div>
         )}
 
-        <div className="flex justify-end pt-2">
+        <div className="flex justify-end gap-3 pt-2">
+          {onCancel && (
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={onCancel}
+              disabled={isSubmitting}
+              data-testid="cancel-edit"
+            >
+              Cancelar
+            </Button>
+          )}
           <Button type="submit" variant="brand" isLoading={isSubmitting}>
             {isSubmitting ? submittingLabel : submitLabel}
           </Button>

@@ -121,7 +121,7 @@ export function ChatConversationList({
                           </time>
                         )}
                       </div>
-                      <p className="truncate text-xs text-brand-muted">
+                      <p className="truncate text-xs italic text-brand-muted">
                         {conversation.serviceRequestTitle}
                       </p>
                       {conversation.lastMessagePreview !== null && (

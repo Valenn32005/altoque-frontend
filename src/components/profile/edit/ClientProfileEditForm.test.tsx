@@ -26,7 +26,6 @@ const mockProfile: ClientProfile = {
   clientId: 101,
   fullName: 'Valentina Rossi',
   avatarUrl: 'https://cdn.altoque.com/avatars/valen.jpg',
-  phone: '+54 11 4455-6677',
   approximateZone: 'Palermo, CABA',
   memberSince: '2026-01-10T12:00:00Z',
   averageRating: 4.8,
@@ -104,8 +103,7 @@ describe('ClientProfileEditForm', () => {
       screen.getByText('Es el email con el que ingresás; no se puede cambiar desde acá.'),
     ).toBeInTheDocument();
 
-    const phoneInput = screen.getByLabelText(/Teléfono/i);
-    expect(phoneInput).toHaveValue('+54 11 4455-6677');
+    expect(screen.queryByLabelText(/Teléfono/i)).not.toBeInTheDocument();
 
     const locationInput = screen.getByLabelText(/Ubicación/i);
     expect(locationInput).toHaveValue('Palermo, CABA');
@@ -131,17 +129,12 @@ describe('ClientProfileEditForm', () => {
     await user.clear(nameInput);
     await user.type(nameInput, 'Valentina María Rossi');
 
-    const phoneInput = screen.getByLabelText(/Teléfono/i);
-    await user.clear(phoneInput);
-    await user.type(phoneInput, '+54 11 9988-7766');
-
     const submitBtn = screen.getByRole('button', { name: /Guardar cambios/i });
     await user.click(submitBtn);
 
     expect(updateProfileMock).toHaveBeenCalledTimes(1);
     expect(updateProfileMock).toHaveBeenCalledWith({
       full_name: 'Valentina María Rossi',
-      phone: '+54 11 9988-7766',
       location_zone: 'Palermo, CABA',
     });
   });
@@ -183,9 +176,6 @@ describe('ClientProfileEditForm', () => {
       />,
     );
 
-    const phoneInput = screen.getByLabelText(/Teléfono/i);
-    await user.clear(phoneInput);
-
     const locationInput = screen.getByLabelText(/Ubicación/i);
     await user.clear(locationInput);
 
@@ -194,7 +184,6 @@ describe('ClientProfileEditForm', () => {
 
     expect(updateProfileMock).toHaveBeenCalledWith({
       full_name: 'Valentina Rossi',
-      phone: '',
       location_zone: '',
     });
   });

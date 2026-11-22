@@ -80,7 +80,6 @@ const profile: ProfessionalProfile = {
 
 const ownProfile: ProfessionalProfileOwnResponse = {
   ...profile,
-  phone: '+541155554444',
   active: true,
 };
 
@@ -121,7 +120,6 @@ describe('professionalService', () => {
       expect(mockedGet).toHaveBeenCalledWith('/api/v1/professionals/me/profile');
       expect(result).toEqual(ownProfile);
       expect(result.active).toBe(true);
-      expect(result.phone).toBe('+541155554444');
     });
 
     it('mapea errores 401, 403, 404 y de red a ProfessionalApiError', async () => {
@@ -149,7 +147,6 @@ describe('professionalService', () => {
     it('invoca PATCH a /api/v1/professionals/me/profile con payload snake_case', async () => {
       const payload: UpdateProfessionalProfileRequest = {
         full_name: 'Mariano Rodríguez Editado',
-        phone: '+541133332222',
         profile_image_url: 'https://ejemplo.com/avatar.jpg',
         active: false,
         specialty_ids: ['spec-1', 'spec-2'],
@@ -157,7 +154,6 @@ describe('professionalService', () => {
       const updatedProfile: ProfessionalProfileOwnResponse = {
         ...ownProfile,
         fullName: 'Mariano Rodríguez Editado',
-        phone: '+541133332222',
         profileImageUrl: 'https://ejemplo.com/avatar.jpg',
         active: false,
       };

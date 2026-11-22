@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Bug, CheckCircle2, ImagePlus, Trash2, X } from 'lucide-react';
+import { useAuth } from '../../hooks/useAuth';
 import { Button } from '../ui/Button';
 import { Alert } from '../ui/Alert';
 import {
@@ -17,6 +18,13 @@ export interface BugReportModalProps {
 
 export function BugReportModal({ isOpen, onClose }: BugReportModalProps) {
   const [description, setDescription] = useState('');
+  const { user } = useAuth();
+  // Identidad por rol: verde para el cliente; el resto conserva el azul de marca.
+  const isClient = user?.role === 'CLIENT';
+  const iconClass = isClient ? 'text-brand-green' : 'text-brand-blue';
+  const focusRingClass = isClient ? 'focus-visible:ring-brand-green' : 'focus-visible:ring-brand-blue';
+  const fieldRingClass = isClient ? 'focus:ring-brand-green' : 'focus:ring-brand-blue';
+  const primaryVariant = isClient ? 'brand' : 'primary';
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -97,14 +105,14 @@ export function BugReportModal({ isOpen, onClose }: BugReportModalProps) {
             id="bug-report-title"
             className="flex items-center gap-2 font-heading text-lg font-bold text-brand-ink"
           >
-            <Bug className="h-5 w-5 text-brand-blue" aria-hidden="true" />
+            <Bug className={`h-5 w-5 ${iconClass}`} aria-hidden="true" />
             Reportar un problema
           </h2>
           <button
             type="button"
             onClick={handleClose}
             aria-label="Cerrar"
-            className="rounded p-1 text-brand-muted hover:text-brand-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+            className={`rounded p-1 text-brand-muted hover:text-brand-ink focus:outline-none focus-visible:ring-2 ${focusRingClass}`}
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -116,7 +124,7 @@ export function BugReportModal({ isOpen, onClose }: BugReportModalProps) {
             <p role="status" className="text-sm text-brand-ink">
               ¡Gracias! Recibimos tu reporte y lo vamos a revisar.
             </p>
-            <Button type="button" onClick={handleClose}>
+            <Button type="button" variant={primaryVariant} onClick={handleClose}>
               Cerrar
             </Button>
           </div>
@@ -134,7 +142,7 @@ export function BugReportModal({ isOpen, onClose }: BugReportModalProps) {
                 maxLength={BUG_REPORT_MAX_LENGTH}
                 rows={5}
                 placeholder="Contanos qué pasó y qué estabas haciendo cuando ocurrió"
-                className="mt-1 w-full rounded-lg border border-brand-line p-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue"
+                className={`mt-1 w-full rounded-lg border border-brand-line p-3 text-sm focus:outline-none focus:ring-2 ${fieldRingClass}`}
               />
               <p className="mt-1 text-right text-xs text-brand-muted">
                 {description.length}/{BUG_REPORT_MAX_LENGTH} (mínimo {BUG_REPORT_MIN_LENGTH})
@@ -186,7 +194,7 @@ export function BugReportModal({ isOpen, onClose }: BugReportModalProps) {
               <Button type="button" variant="outline" onClick={handleClose} disabled={isSubmitting}>
                 Cancelar
               </Button>
-              <Button type="submit" disabled={!isValid || isSubmitting}>
+              <Button type="submit" variant={primaryVariant} disabled={!isValid || isSubmitting}>
                 {isSubmitting ? 'Enviando…' : 'Enviar reporte'}
               </Button>
             </div>

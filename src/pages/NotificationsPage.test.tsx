@@ -270,6 +270,29 @@ describe('NotificationsPage', () => {
       expect(container.querySelectorAll('li span[aria-hidden="true"][class*="text-brand-blue"]')).toHaveLength(0);
     });
 
+    it('la tilde de "Marcar como leída" del cliente es verde, con foco verde y sin azul', () => {
+      mockRole = 'CLIENT';
+      render(<MemoryRouter><NotificationsPage /></MemoryRouter>);
+
+      const check = screen.getByRole('button', { name: /Marcar como leída: Nuevo mensaje/ });
+      expect(check.className).toMatch(/text-brand-green/);
+      expect(check.className).toMatch(/hover:bg-brand-green-tint/);
+      expect(check.className).toMatch(/ring-brand-green/);
+      expect(check.className).not.toMatch(/blue/);
+      // El botón que abre la notificación tampoco usa el azul en el foco.
+      expect((screen.getByText('Nuevo mensaje').closest('button') as HTMLElement).className).not.toMatch(/blue/);
+    });
+
+    it('la tilde de "Marcar como leída" del profesional sigue en azul de marca', () => {
+      mockRole = 'PROFESSIONAL';
+      render(<MemoryRouter><NotificationsPage /></MemoryRouter>);
+
+      const check = screen.getByRole('button', { name: /Marcar como leída: Nuevo mensaje/ });
+      expect(check.className).toMatch(/text-brand-blue/);
+      expect(check.className).toMatch(/ring-brand-blue/);
+      expect(check.className).not.toMatch(/green/);
+    });
+
     it('los íconos de las notificaciones del profesional siguen en azul de marca', () => {
       mockRole = 'PROFESSIONAL';
       render(<MemoryRouter><NotificationsPage /></MemoryRouter>);

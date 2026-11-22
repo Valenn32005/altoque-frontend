@@ -403,6 +403,48 @@ describe('SolicitudForm — ubicación estructurada y disponibilidad (US 4B)', (
   });
 });
 
+describe('SolicitudForm — identidad de cliente (verde)', () => {
+  function renderForm() {
+    return render(
+      <SolicitudForm
+        isSubmitting={false}
+        submitLabel="Publicar solicitud"
+        submittingLabel="Publicando..."
+        requireLocation
+        mode="create"
+        trades={[]}
+        tradesStatus="success"
+        tradesError={null}
+        onReloadTrades={vi.fn()}
+        onSubmit={vi.fn()}
+      />,
+    );
+  }
+
+  it('el botón "Buscar" de la ubicación es verde', () => {
+    renderForm();
+
+    const search = screen.getByTestId('solicitud-address-search-button');
+    expect(search.className).toContain('bg-brand-green');
+    expect(search.className).not.toMatch(/blue/);
+  });
+
+  it('el botón para subir archivos es verde', () => {
+    renderForm();
+
+    const fileInput = document.getElementById('solicitud-photos') as HTMLInputElement;
+    expect(fileInput.className).toContain('file:bg-brand-green-tint');
+    expect(fileInput.className).toContain('file:text-brand-green');
+    expect(fileInput.className).not.toMatch(/blue/);
+  });
+
+  it('el formulario completo no usa el azul de marca', () => {
+    const { container } = renderForm();
+
+    expect(container.innerHTML).not.toMatch(/brand-blue/);
+  });
+});
+
 describe('SolicitudForm — carga de fotos', () => {
   afterEach(() => {
     Object.defineProperty(navigator, 'geolocation', {

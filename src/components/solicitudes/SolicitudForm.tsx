@@ -523,6 +523,7 @@ export function SolicitudForm({
         )}
 
         <Input
+          tone="green"
           id="solicitud-title"
           label="Título"
           required
@@ -560,7 +561,7 @@ export function SolicitudForm({
             className={`w-full rounded-lg border px-3 py-2 text-sm text-brand-ink shadow-sm transition-colors placeholder:text-brand-muted focus:outline-none focus:ring-2 focus:ring-offset-0 disabled:cursor-not-allowed disabled:bg-brand-ice ${
               fieldErrors.description
                 ? 'border-brand-red focus:border-brand-red focus:ring-brand-red/30'
-                : 'border-brand-line focus:border-brand-blue focus:ring-brand-blue'
+                : 'border-brand-line focus:border-brand-green focus:ring-brand-green'
             }`}
           />
           {fieldErrors.description ? (
@@ -582,7 +583,7 @@ export function SolicitudForm({
             value={tradeCode ?? ''}
             disabled={isSubmitting || tradesStatus === 'loading'}
             onChange={(event) => setTradeCode(event.target.value)}
-            className="w-full rounded-lg border border-brand-line px-3 py-2 text-sm text-brand-ink shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-blue focus:ring-offset-0 disabled:cursor-not-allowed disabled:bg-brand-ice"
+            className="w-full rounded-lg border border-brand-line px-3 py-2 text-sm text-brand-ink shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-green focus:ring-offset-0 disabled:cursor-not-allowed disabled:bg-brand-ice"
           >
             <option value="">Sin oficio específico</option>
             {trades.map((trade) => (
@@ -601,7 +602,7 @@ export function SolicitudForm({
                 <button
                   type="button"
                   onClick={onReloadTrades}
-                  className="ml-2 font-semibold text-brand-blue hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+                  className="ml-2 font-semibold text-brand-green hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-green"
                 >
                   Reintentar
                 </button>
@@ -642,7 +643,7 @@ export function SolicitudForm({
             aria-disabled={isSubmitting}
             className={`rounded-lg border-2 border-dashed p-2 transition-colors ${
               isDragging
-                ? 'border-brand-blue bg-brand-blue-tint'
+                ? 'border-brand-green bg-brand-green-tint'
                 : 'border-brand-line bg-brand-ice/60'
             } ${isSubmitting ? 'cursor-not-allowed opacity-70' : ''}`}
           >
@@ -654,7 +655,7 @@ export function SolicitudForm({
               accept=".jpg,.jpeg,.png,image/jpeg,image/png"
               disabled={isSubmitting}
               onChange={handleFileChange}
-              className="block w-full cursor-pointer rounded-lg border border-brand-line bg-white p-2 text-sm text-brand-ink file:mr-3 file:rounded-lg file:border-0 file:bg-brand-blue-tint file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-brand-blue disabled:cursor-not-allowed disabled:opacity-60"
+              className="block w-full cursor-pointer rounded-lg border border-brand-line bg-white p-2 text-sm text-brand-ink file:mr-3 file:rounded-lg file:border-0 file:bg-brand-green-tint file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-brand-green disabled:cursor-not-allowed disabled:opacity-60"
             />
             <p className="mt-2 text-xs text-brand-muted">
               Arrastrá una foto acá, pegala con Ctrl+V o elegí un archivo.
@@ -730,7 +731,7 @@ export function SolicitudForm({
                       setProvince(event.target.value);
                       setSelectedCandidate(null);
                     }}
-                    className="w-full rounded-lg border border-brand-line bg-white px-3 py-2 text-sm text-brand-ink shadow-sm transition-colors focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue focus:ring-offset-0 disabled:cursor-not-allowed disabled:bg-brand-ice"
+                    className="w-full rounded-lg border border-brand-line bg-white px-3 py-2 text-sm text-brand-ink shadow-sm transition-colors focus:border-brand-green focus:outline-none focus:ring-2 focus:ring-brand-green focus:ring-offset-0 disabled:cursor-not-allowed disabled:bg-brand-ice"
                   >
                     {ARGENTINA_PROVINCES.map((option) => (
                       <option key={option.value} value={option.value}>
@@ -770,6 +771,7 @@ export function SolicitudForm({
             </div>
 
             <Input
+              tone="green"
               id="solicitud-location-notes"
               label="Apto / Timbre (opcional)"
               placeholder="Ej: Timbre 3B, blanco con portón gris"

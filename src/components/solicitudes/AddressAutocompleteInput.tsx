@@ -169,10 +169,11 @@ export function AddressAutocompleteInput({
           className={`w-full rounded-lg border px-3 py-2 text-sm text-brand-ink shadow-sm transition-colors placeholder:text-brand-muted focus:outline-none focus:ring-2 focus:ring-offset-0 disabled:cursor-not-allowed disabled:bg-brand-ice ${
             error
               ? 'border-brand-red focus:border-brand-red focus:ring-brand-red/30'
-              : 'border-brand-line focus:border-brand-blue focus:ring-brand-blue'
+              : 'border-brand-line focus:border-brand-green focus:ring-brand-green'
           }`}
         />
         <Button
+          variant="brand"
           data-testid="solicitud-address-search-button"
           disabled={!canSearch || status === 'loading'}
           onClick={runSearch}
@@ -231,8 +232,8 @@ export function AddressAutocompleteInput({
                   onMouseEnter={() => setHighlightedIndex(index)}
                   className={`w-full px-3 py-2 text-left text-sm ${
                     index === highlightedIndex
-                      ? 'bg-brand-blue-tint text-brand-blue-dark'
-                      : 'text-brand-ink hover:bg-brand-blue-tint'
+                      ? 'bg-brand-green-tint text-brand-green-dark'
+                      : 'text-brand-ink hover:bg-brand-green-tint'
                   }`}
                 >
                   <span className="block font-medium">{candidate.address}</span>

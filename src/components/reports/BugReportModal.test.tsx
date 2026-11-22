@@ -3,14 +3,44 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BugReportModal } from './BugReportModal';
 import { submitBugReport } from '../../services/bugReportService';
+import { useAuth } from '../../hooks/useAuth';
 
 vi.mock('../../services/bugReportService', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../services/bugReportService')>()),
   submitBugReport: vi.fn(),
 }));
 
+vi.mock('../../hooks/useAuth', () => ({ useAuth: vi.fn() }));
+
+function mockRole(role: string | undefined) {
+  vi.mocked(useAuth).mockReturnValue({
+    user: role === undefined ? null : { role },
+  } as unknown as ReturnType<typeof useAuth>);
+}
+
 describe('BugReportModal', () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockRole('CLIENT');
+  });
+
+  it('para el cliente usa el verde de marca (ícono, foco y botón) y nada de azul', () => {
+    render(<BugReportModal isOpen onClose={vi.fn()} />);
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.innerHTML).toMatch(/brand-green/);
+    expect(dialog.innerHTML).not.toMatch(/brand-blue/);
+    expect(screen.getByRole('button', { name: 'Enviar reporte' })).toHaveClass('bg-brand-green');
+  });
+
+  it('para el profesional conserva el azul de marca', () => {
+    mockRole('PROFESSIONAL');
+    render(<BugReportModal isOpen onClose={vi.fn()} />);
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.innerHTML).toMatch(/brand-blue/);
+    expect(screen.getByRole('button', { name: 'Enviar reporte' })).toHaveClass('bg-brand-blue');
+  });
 
   it('no renderiza nada si está cerrado', () => {
     render(<BugReportModal isOpen={false} onClose={vi.fn()} />);

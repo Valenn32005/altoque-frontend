@@ -146,7 +146,7 @@ export function NotificationCard({ notification, onClick, onAction, role }: Noti
       return 'bg-brand-red-tint/75';
     }
     if (isQuotationAccepted) {
-      return 'bg-brand-blue-tint/75';
+      return isProfessional ? 'bg-brand-blue-tint/75' : 'bg-brand-green-tint/75';
     }
     return isProfessional ? 'bg-brand-blue-tint' : 'bg-brand-green-tint/70';
   };
@@ -158,18 +158,12 @@ export function NotificationCard({ notification, onClick, onAction, role }: Noti
     if (isUrgent) {
       return 'bg-brand-red';
     }
-    if (isQuotationAccepted) {
-      return 'bg-brand-blue';
-    }
     return accent.solid;
   };
 
   const getRequestTitleColor = () => {
-    if (isUrgent) {
-      return 'text-brand-blue';
-    }
-    if (isQuotationAccepted || isPayment) {
-      return 'text-brand-blue';
+    if (isUrgent || isQuotationAccepted || isPayment) {
+      return accent.text;
     }
     return accent.dark;
   };

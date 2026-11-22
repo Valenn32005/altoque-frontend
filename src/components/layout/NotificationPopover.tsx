@@ -1,5 +1,6 @@
 import type { AppNotification } from '../../types/notification';
 import { NotificationCard } from './NotificationCard';
+import { notificationTheme } from '../../utils/notificationTheme';
 
 interface NotificationPopoverProps {
   /** Notificaciones a listar, ya ordenadas de la más nueva a la más vieja. */
@@ -29,6 +30,7 @@ export function NotificationPopover({
   onRetry,
   role,
 }: NotificationPopoverProps) {
+  const theme = notificationTheme(role);
   return (
     <div
       data-testid="notification-panel"
@@ -42,7 +44,7 @@ export function NotificationPopover({
             type="button"
             data-testid="notification-mark-all"
             onClick={() => void onMarkAllRead()}
-            className="text-xs font-semibold text-brand-blue hover:underline"
+            className={`text-xs font-semibold ${theme.link} hover:underline`}
           >
             Marcar todas como leídas
           </button>
@@ -63,7 +65,7 @@ export function NotificationPopover({
             <button
               type="button"
               onClick={onRetry}
-              className="font-semibold text-brand-blue hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+              className={`font-semibold ${theme.link} hover:underline focus:outline-none focus-visible:ring-2 ${theme.focusRing}`}
             >
               Reintentar
             </button>
@@ -97,7 +99,7 @@ export function NotificationPopover({
           type="button"
           data-testid="notification-view-all-button"
           onClick={onNavigateToHistory}
-          className="rounded-full border border-brand-green px-5 py-1.5 text-xs font-semibold text-brand-green transition hover:bg-brand-green-tint focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+          className={`rounded-full border px-5 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 ${theme.outlineButton}`}
         >
           Ver todas las notificaciones
         </button>

@@ -167,7 +167,7 @@ export function NotificationsPage() {
               }
               return <li key={notification.id} className={`relative flex items-start gap-3 p-4 pb-12 sm:p-5 sm:pb-12 ${unread ? theme.unreadRow : ''}`}>
                 <span className={`mt-1 ${notification.type.startsWith('CHAT') ? theme.chatIcon : theme.accentIcon}`} aria-hidden="true">{notification.type.startsWith('CHAT') ? <MessageCircle size={19} /> : notification.type.startsWith('QUOTATION') ? <FileText size={19} /> : notification.type.startsWith('PAYMENT') ? <Landmark size={19} /> : <Bell size={19} />}</span>
-                <button type="button" onClick={() => void openNotification(notification)} className="min-w-0 flex-1 rounded text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue">
+                <button type="button" onClick={() => void openNotification(notification)} className={`min-w-0 flex-1 rounded text-left focus:outline-none focus-visible:ring-2 ${theme.focusRing}`}>
                   <span className="flex items-center gap-2"><span className={`text-sm ${unread ? 'font-bold text-brand-ink' : 'font-semibold text-brand-ink'}`}>{notification.title}</span>{unread && <span className={`rounded-full ${theme.unreadBadge} px-2 py-0.5 text-xs font-bold uppercase tracking-wide`}>No leída</span>}</span>
                   <span className="mt-1 block text-sm text-brand-muted">{notification.message}</span>
                   <time className="mt-2 block text-xs text-brand-muted" dateTime={notification.createdAt}>{dateFormatter.format(new Date(notification.createdAt))}</time>
@@ -187,7 +187,7 @@ export function NotificationsPage() {
                     {notificationAction(notification, user?.role)?.label}
                   </button>
                 )}
-                {unread && <button type="button" aria-label={`Marcar como leída: ${notification.title}`} onClick={() => void inbox.markRead(notification.id)} className="rounded-full p-2 text-brand-blue hover:bg-brand-blue-tint focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"><Check size={18} aria-hidden="true" /></button>}
+                {unread && <button type="button" aria-label={`Marcar como leída: ${notification.title}`} onClick={() => void inbox.markRead(notification.id)} className={`rounded-full p-2 ${theme.iconButton} focus:outline-none focus-visible:ring-2 ${theme.focusRing}`}><Check size={18} aria-hidden="true" /></button>}
                 <button
                   type="button"
                   aria-label={`Eliminar notificación: ${notification.title}`}

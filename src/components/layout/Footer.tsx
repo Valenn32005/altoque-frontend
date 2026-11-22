@@ -15,7 +15,12 @@ interface FooterProps {
 
 export function Footer({ variant = 'page' }: FooterProps) {
   const isFloating = variant === 'floating';
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
+  // Identidad por rol: verde para el cliente; el resto conserva el azul de marca.
+  const linkClass =
+    user?.role === 'CLIENT'
+      ? 'font-medium text-brand-green transition-colors hover:text-brand-green-dark hover:underline'
+      : 'font-medium text-brand-blue transition-colors hover:text-brand-blue-dark hover:underline';
   const [isBugModalOpen, setIsBugModalOpen] = useState(false);
 
   return (
@@ -38,14 +43,14 @@ export function Footer({ variant = 'page' }: FooterProps) {
             <button
               type="button"
               onClick={() => setIsBugModalOpen(true)}
-              className="font-medium text-brand-blue transition-colors hover:text-brand-blue-dark hover:underline"
+              className={linkClass}
             >
               Reportar un problema
             </button>
           )}
           <Link
             to={TERMS_AND_CONDITIONS_PATH}
-            className="font-medium text-brand-blue transition-colors hover:text-brand-blue-dark hover:underline"
+            className={linkClass}
           >
             Términos y Condiciones
           </Link>

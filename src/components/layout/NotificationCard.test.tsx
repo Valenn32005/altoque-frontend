@@ -42,7 +42,7 @@ describe('NotificationCard (US 27 Variantes visuales)', () => {
     expect(button).toHaveClass('bg-brand-red-tint/75');
   });
 
-  it('renderiza la cotización aceptada con fondo azul y punto azul de no leída', () => {
+  it('renderiza la cotización aceptada con el color del rol: verde para el cliente y azul para el profesional', () => {
     const quoteNotification: AppNotification = {
       id: 2,
       type: 'QUOTATION_ACCEPTED',
@@ -56,18 +56,27 @@ describe('NotificationCard (US 27 Variantes visuales)', () => {
       createdAt: '2026-11-09T02:00:00Z',
     };
 
-    render(<NotificationCard notification={quoteNotification} onClick={vi.fn()} />);
+    const client = render(<NotificationCard notification={quoteNotification} onClick={vi.fn()} role="CLIENT" />);
 
     expect(
       screen.getByText('José Carlos S. aceptó tu cotización de $80.000'),
     ).toBeInTheDocument();
     expect(screen.getByText('Solicitud: Cerradura rota')).toBeInTheDocument();
 
-    const dot = screen.getByTestId(`notification-unread-dot-${quoteNotification.id}`);
-    expect(dot).toHaveClass('bg-brand-blue');
+    // Cliente: verde de marca en el punto, el fondo y el título del trabajo; nada de azul.
+    expect(screen.getByTestId(`notification-unread-dot-${quoteNotification.id}`)).toHaveClass('bg-brand-green');
+    expect(screen.getByTestId(`notification-item-${quoteNotification.id}`)).toHaveClass('bg-brand-green-tint/75');
+    expect(screen.getByText('Solicitud: Cerradura rota').className).toMatch(/text-brand-green/);
+    expect(client.container.innerHTML).not.toMatch(/brand-blue/);
+    client.unmount();
 
-    const button = screen.getByTestId(`notification-item-${quoteNotification.id}`);
-    expect(button).toHaveClass('bg-brand-blue-tint/75');
+    // Profesional: conserva el azul de marca.
+    const professional = render(
+      <NotificationCard notification={quoteNotification} onClick={vi.fn()} role="PROFESSIONAL" />,
+    );
+    expect(screen.getByTestId(`notification-unread-dot-${quoteNotification.id}`)).toHaveClass('bg-brand-blue');
+    expect(screen.getByTestId(`notification-item-${quoteNotification.id}`)).toHaveClass('bg-brand-blue-tint/75');
+    expect(professional.container.innerHTML).not.toMatch(/brand-green/);
   });
 
   it('renderiza pago liberado con fondo blanco y sin punto de no leída cuando está leída', () => {

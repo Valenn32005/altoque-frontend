@@ -8,8 +8,11 @@ import { useAuth } from '../../hooks/useAuth';
 
 vi.mock('../../hooks/useAuth', () => ({ useAuth: vi.fn() }));
 
-function mockAuth(isAuthenticated: boolean) {
-  vi.mocked(useAuth).mockReturnValue({ isAuthenticated } as unknown as ReturnType<typeof useAuth>);
+function mockAuth(isAuthenticated: boolean, role?: string) {
+  vi.mocked(useAuth).mockReturnValue({
+    isAuthenticated,
+    user: role === undefined ? null : { role },
+  } as unknown as ReturnType<typeof useAuth>);
 }
 
 function renderFooter() {
@@ -68,5 +71,32 @@ describe('Footer', () => {
     renderFooter();
     await user.click(screen.getByRole('button', { name: 'Reportar un problema' }));
     expect(screen.getByRole('dialog', { name: 'Reportar un problema' })).toBeInTheDocument();
+  });
+
+  describe('colores por rol de los enlaces', () => {
+    it('el cliente ve "Reportar un problema" y "Términos y Condiciones" en verde', () => {
+      mockAuth(true, 'CLIENT');
+      renderFooter();
+
+      for (const element of [
+        screen.getByRole('button', { name: 'Reportar un problema' }),
+        screen.getByRole('link', { name: 'Términos y Condiciones' }),
+      ]) {
+        expect(element.className).toMatch(/text-brand-green/);
+        expect(element.className).not.toMatch(/blue/);
+      }
+    });
+
+    it('el profesional y el público conservan el azul de marca', () => {
+      mockAuth(true, 'PROFESSIONAL');
+      const professional = renderFooter();
+      expect(screen.getByRole('link', { name: 'Términos y Condiciones' }).className).toMatch(/text-brand-blue/);
+      expect(screen.getByRole('button', { name: 'Reportar un problema' }).className).toMatch(/text-brand-blue/);
+      professional.unmount();
+
+      mockAuth(false);
+      renderFooter();
+      expect(screen.getByRole('link', { name: 'Términos y Condiciones' }).className).toMatch(/text-brand-blue/);
+    });
   });
 });

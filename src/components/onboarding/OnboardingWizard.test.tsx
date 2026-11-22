@@ -1,3 +1,4 @@
+import { TOUR_BLUR_PX, TOUR_DIM_OPACITY } from '../tour/tourBackdrop';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render as rtlRender, screen, waitFor } from '@testing-library/react';
 import type { ReactElement } from 'react';
@@ -208,6 +209,15 @@ describe('OnboardingWizard', () => {
     expect(
       screen.getByRole('heading', { name: 'Confirmá tus datos personales' }),
     ).toBeInTheDocument();
+  });
+
+  it('usa el mismo fondo atenuado y desenfocado que el recorrido guiado, sin desvanecerlo', () => {
+    renderClientWizard();
+
+    const backdrop = screen.getByTestId('onboarding-backdrop');
+    expect(backdrop.style.backgroundColor).toBe(`rgba(0, 0, 0, ${TOUR_DIM_OPACITY})`);
+    expect(backdrop.style.backdropFilter).toBe(`blur(${TOUR_BLUR_PX}px)`);
+    expect(backdrop.className).not.toContain('transition-opacity');
   });
 
   it('no se cierra con Escape ni con clic en el fondo', async () => {

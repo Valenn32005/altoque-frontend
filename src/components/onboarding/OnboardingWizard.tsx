@@ -1,3 +1,4 @@
+import { TOUR_BLUR_PX, TOUR_DIM_OPACITY } from '../tour/tourBackdrop';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { LogoAnimado } from '../brand/LogoAnimado';
 import {
@@ -1036,11 +1037,17 @@ export function OnboardingWizard({
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6">
+      {/* Mismo fondo que el recorrido guiado y sin desvanecerse al cerrar, para que el paso de uno
+          al otro no tenga saltos en el fondo. */}
       <div
         aria-hidden="true"
-        className={`absolute inset-0 bg-black/50 backdrop-blur-md transition-opacity duration-200 ${
-          isClosing ? 'opacity-0' : 'opacity-100'
-        }`}
+        data-testid="onboarding-backdrop"
+        className="absolute inset-0"
+        style={{
+          backgroundColor: `rgba(0,0,0,${TOUR_DIM_OPACITY})`,
+          backdropFilter: `blur(${TOUR_BLUR_PX}px)`,
+          WebkitBackdropFilter: `blur(${TOUR_BLUR_PX}px)`,
+        }}
       />
 
       <div

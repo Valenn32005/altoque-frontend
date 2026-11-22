@@ -62,7 +62,7 @@ describe('GuidedTour (burbuja que despeja)', () => {
     expect(screen.getByRole('heading', { name: '¡Hola! Soy Zapi' })).toBeInTheDocument();
   });
 
-  it('avanza paso a paso: la burbuja aparece y cada sección visitada queda despejada', async () => {
+  it('avanza paso a paso: solo la sección que Zapi explica queda despejada; las ya explicadas se apagan', async () => {
     const user = userEvent.setup();
     mountPage(CLIENT_LABELS, ['dash-overview', 'dash-favorites']);
     render(<GuidedTour role="CLIENT" onClose={vi.fn()} />);
@@ -70,20 +70,55 @@ describe('GuidedTour (burbuja que despeja)', () => {
     // Zapi habla desde el primer paso, con la colita del globo hacia él.
     expect(screen.getByTestId('tour-bubble')).toBeInTheDocument();
     expect(screen.getByTestId('tour-tail')).toBeInTheDocument();
+    // El cartel es una burbuja de diálogo que brota de Zapi.
+    expect(screen.getByTestId('tour-speech')).toBeInTheDocument();
     expect(screen.queryAllByTestId('tour-cleared')).toHaveLength(0);
 
     await user.click(screen.getByRole('button', { name: 'Siguiente' }));
     expect(screen.getByRole('heading', { name: 'Acá arrancamos' })).toBeInTheDocument();
     expect(screen.getByTestId('tour-bubble')).toBeInTheDocument();
     expect(screen.getAllByTestId('tour-cleared')).toHaveLength(1);
+    // Globo de cómic al costado de Zapi (a la derecha de él, con la colita hacia la izquierda).
+    expect(screen.getByTestId('tour-group')).toHaveAttribute('data-side', 'left');
 
     await user.click(screen.getByRole('button', { name: 'Siguiente' }));
     expect(screen.getByRole('heading', { name: 'Yo te aviso, al toque' })).toBeInTheDocument();
-    expect(screen.getAllByTestId('tour-cleared')).toHaveLength(2);
+    // Dashboard ya explicado: se apaga; solo queda despejado el botón actual.
+    expect(screen.getAllByTestId('tour-cleared')).toHaveLength(1);
 
     await user.click(screen.getByRole('button', { name: 'Anterior' }));
     expect(screen.getByText(/Paso 2 de 14/)).toBeInTheDocument();
     expect(screen.getAllByTestId('tour-cleared')).toHaveLength(1);
+  });
+
+  it('si el elemento queda a la derecha, Zapi pasa al lado derecho y la burbuja se invierte', async () => {
+    const user = userEvent.setup();
+    mountPage(CLIENT_LABELS, ['dash-overview', 'dash-favorites']);
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
+      top: 100,
+      left: 800,
+      width: 160,
+      height: 40,
+      right: 960,
+      bottom: 140,
+      x: 800,
+      y: 100,
+      toJSON: () => ({}),
+    } as DOMRect);
+    render(<GuidedTour role="CLIENT" onClose={vi.fn()} />);
+
+    await user.click(screen.getByRole('button', { name: 'Siguiente' }));
+    expect(screen.getByTestId('tour-group')).toHaveAttribute('data-side', 'right');
+  });
+
+  it('en pantallas angostas Zapi y la burbuja se apilan', () => {
+    const original = window.innerWidth;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 480 });
+    mountPage(CLIENT_LABELS, []);
+    render(<GuidedTour role="CLIENT" onClose={vi.fn()} />);
+
+    expect(screen.getByTestId('tour-group')).toHaveAttribute('data-side', 'top');
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: original });
   });
 
   it('el último paso ofrece Empezar y cierra el recorrido', async () => {
@@ -96,7 +131,7 @@ describe('GuidedTour (burbuja que despeja)', () => {
       await user.click(screen.getByRole('button', { name: 'Siguiente' }));
     }
     expect(screen.getByText('Paso 14 de 14')).toBeInTheDocument();
-    expect(screen.getAllByTestId('tour-cleared')).toHaveLength(13);
+    expect(screen.getAllByTestId('tour-cleared')).toHaveLength(1);
     await user.click(screen.getByRole('button', { name: 'Empezar' }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });

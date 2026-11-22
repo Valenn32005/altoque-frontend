@@ -106,21 +106,19 @@ function RealtimeStatusBanner() {
 function GuidedTourHost() {
   const { user } = useAuth();
   const role = user?.role === 'CLIENT' || user?.role === 'PROFESSIONAL' ? user.role : null;
-  const [isOpen, setIsOpen] = useState(false);
+  const [isRequested, setIsRequested] = useState(false);
+  // Pendiente: se calcula en el render (no en un efecto) para que el recorrido aparezca en el mismo
+  // instante en que desaparece el onboarding, sin un cuadro intermedio sin fondo atenuado.
+  const isPending =
+    role !== null && user?.profileCompleted === true && isTourPending(user.id, role);
 
   useEffect(() => {
-    if (role && user?.profileCompleted === true && isTourPending(user.id, role)) {
-      setIsOpen(true);
-    }
-  }, [role, user?.id, user?.profileCompleted]);
-
-  useEffect(() => {
-    const open = () => setIsOpen(true);
+    const open = () => setIsRequested(true);
     window.addEventListener(START_TOUR_EVENT, open);
     return () => window.removeEventListener(START_TOUR_EVENT, open);
   }, []);
 
-  if (!isOpen || !role) {
+  if (!role || !(isPending || isRequested)) {
     return null;
   }
 
@@ -129,7 +127,7 @@ function GuidedTourHost() {
       role={role}
       onClose={() => {
         markTourDone(user?.id, role);
-        setIsOpen(false);
+        setIsRequested(false);
       }}
     />
   );

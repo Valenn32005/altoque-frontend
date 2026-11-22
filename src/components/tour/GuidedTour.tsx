@@ -3,6 +3,7 @@ import { AssistantMascot } from '../assistant/AssistantMascot';
 import { tourStepsFor } from './tourSteps';
 import type { TourStep, TourTarget } from './tourSteps';
 import type { TourRole } from '../../utils/guidedTour';
+import { TOUR_BLUR_PX, TOUR_DIM_OPACITY } from './tourBackdrop';
 import './tour.css';
 
 interface GuidedTourProps {
@@ -18,17 +19,18 @@ interface Box {
   readonly height: number;
 }
 
-const CARD_WIDTH = 340;
 const GAP = 16;
 const MARGIN = 12;
-/** Zapi grande, asomado sobre el globo de texto. */
-const ZAPI = 104;
-/** Lo que Zapi sobresale por encima del cartel. */
-const ZAPI_HANG = 82;
-/** Qué tan oculto queda lo que todavía no se descubrió (más alto = más oscuro). */
-const DIM_OPACITY = 0.88;
-const BLUR_PX = 7;
 const CORNER = 14;
+/** Zapi, con la burbuja de cómic a su costado. */
+const ZAPI = 96;
+const BUBBLE_WIDTH = 300;
+const ZAPI_BUBBLE_GAP = 8;
+const GROUP_WIDTH = ZAPI + ZAPI_BUBBLE_GAP + BUBBLE_WIDTH;
+/** Por debajo de este ancho no entra Zapi al lado de la burbuja: se apilan. */
+const SIDE_BY_SIDE_MIN_VIEWPORT = 600;
+/** En modo apilado, lo que Zapi sobresale por encima de la burbuja. */
+const STACKED_HANG = 82;
 
 /** Rectángulo redondeado como subtrayecto de un path SVG. */
 function roundedRectPath(box: Box): string {
@@ -71,16 +73,36 @@ function usableSteps(role: TourRole): readonly TourStep[] {
 }
 
 /**
- * Recorrido guiado de primer ingreso. La pantalla se atenúa y Zapi, la mascota de AlToque,
- * va de botón en botón (y de sección en sección) despejándolos: lo que ya viste queda nítido, así
- * se ve el avance. Si un elemento no está visible, su paso se omite.
+ * Recorrido guiado de primer ingreso. La pantalla se atenúa y Zapi, la mascota de AlToque, va de
+ * botón en botón (y de sección en sección) con una burbuja de cómic a su costado. Solo queda
+ * despejado lo que Zapi está explicando: lo que ya explicó se vuelve a apagar. Si un elemento no
+ * está visible, su paso se omite.
  */
 export function GuidedTour({ role, onClose }: GuidedTourProps) {
-  const [steps] = useState<readonly TourStep[]>(() => usableSteps(role));
+  const [steps, setSteps] = useState<readonly TourStep[] | null>(null);
+
+  // Los pasos se calculan recién cuando el menú y el dashboard ya están en pantalla (al cargar la
+  // página con el recorrido pendiente, durante el primer render todavía no existen). Es un efecto
+  // de layout: corre antes de pintar, así no hay un cuadro intermedio.
+  useLayoutEffect(() => {
+    setSteps(usableSteps(role));
+  }, [role]);
+
+  if (steps === null) {
+    return null;
+  }
+  return <TourBody role={role} steps={steps} onClose={onClose} />;
+}
+
+interface TourBodyProps extends GuidedTourProps {
+  readonly steps: readonly TourStep[];
+}
+
+function TourBody({ role, steps, onClose }: TourBodyProps) {
   const [index, setIndex] = useState(0);
-  const [boxes, setBoxes] = useState<ReadonlyArray<Box | null>>([]);
-  const [cardHeight, setCardHeight] = useState(240);
-  const cardRef = useRef<HTMLDivElement | null>(null);
+  const [current, setCurrent] = useState<Box | null>(null);
+  const [groupHeight, setGroupHeight] = useState(240);
+  const groupRef = useRef<HTMLDivElement | null>(null);
   const nextRef = useRef<HTMLButtonElement | null>(null);
   const maskId = useId();
   const step = steps[index];
@@ -89,7 +111,7 @@ export function GuidedTour({ role, onClose }: GuidedTourProps) {
   const accentBorder = role === 'PROFESSIONAL' ? 'border-brand-blue' : 'border-brand-green';
 
   const measure = useCallback(() => {
-    setBoxes(steps.slice(0, index + 1).map((item) => boxOf(item.target)));
+    setCurrent(boxOf(steps[index].target));
   }, [steps, index]);
 
   // Lleva el elemento actual a la vista y lo mide.
@@ -98,7 +120,7 @@ export function GuidedTour({ role, onClose }: GuidedTourProps) {
       findTarget(step.target)?.scrollIntoView?.({ block: 'nearest' });
     }
     measure();
-    if (cardRef.current) setCardHeight(cardRef.current.offsetHeight);
+    if (groupRef.current) setGroupHeight(groupRef.current.offsetHeight);
   }, [measure, step]);
 
   useEffect(() => {
@@ -118,62 +140,93 @@ export function GuidedTour({ role, onClose }: GuidedTourProps) {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
       if (event.key === 'ArrowRight') {
-        setIndex((current) => Math.min(current + 1, steps.length - 1));
+        setIndex((value) => Math.min(value + 1, steps.length - 1));
       }
       if (event.key === 'ArrowLeft') {
-        setIndex((current) => Math.max(current - 1, 0));
+        setIndex((value) => Math.max(value - 1, 0));
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [onClose, steps.length]);
 
-  const current = boxes[index] ?? null;
-  const cleared = boxes.filter((box): box is Box => box !== null);
+  // Solo la sección actual queda despejada; las ya explicadas vuelven a apagarse.
+  const cleared: readonly Box[] = current ? [current] : [];
   const viewportW = typeof window === 'undefined' ? 1024 : window.innerWidth;
   const viewportH = typeof window === 'undefined' ? 768 : window.innerHeight;
-  const cardW = Math.min(CARD_WIDTH, viewportW - MARGIN * 2);
+  const sideBySide = viewportW >= SIDE_BY_SIDE_MIN_VIEWPORT;
+  const groupW = sideBySide ? GROUP_WIDTH : Math.min(BUBBLE_WIDTH + 40, viewportW - MARGIN * 2);
+  const hang = sideBySide ? 0 : STACKED_HANG;
   const isNav = step.target !== undefined && 'nav' in step.target;
 
   // Capa desenfocada con "agujeros" en lo ya descubierto (el desenfoque no se puede enmascarar con SVG).
   const blurClip = `path(evenodd, 'M0 0H${viewportW}V${viewportH}H0Z${cleared.map(roundedRectPath).join('')}')`;
 
-  let cardStyle: React.CSSProperties;
-  if (current && isNav && current.left + current.width + GAP + cardW + MARGIN <= viewportW) {
-    cardStyle = {
-      top: Math.min(
-        Math.max(MARGIN + ZAPI_HANG, current.top - 8),
-        Math.max(MARGIN + ZAPI_HANG, viewportH - cardHeight - MARGIN),
-      ),
+  const clampLeft = (left: number) =>
+    Math.min(Math.max(MARGIN, left), Math.max(MARGIN, viewportW - groupW - MARGIN));
+  const clampTop = (top: number) =>
+    Math.min(Math.max(MARGIN + hang, top), Math.max(MARGIN + hang, viewportH - groupHeight - MARGIN));
+
+  let groupStyle: React.CSSProperties;
+  if (current && isNav && current.left + current.width + GAP + groupW + MARGIN <= viewportW) {
+    groupStyle = {
+      top: clampTop(current.top - 8),
       left: current.left + current.width + GAP,
-      width: cardW,
+      width: groupW,
     };
   } else if (current) {
     const below = current.top + current.height + GAP;
-    const fitsBelow = below + cardHeight <= viewportH - MARGIN;
-    const top = fitsBelow ? below : Math.max(MARGIN + ZAPI_HANG, current.top - cardHeight - GAP);
-    cardStyle = {
-      top,
-      left: Math.min(Math.max(MARGIN, current.left), Math.max(MARGIN, viewportW - cardW - MARGIN)),
-      width: cardW,
+    const fitsBelow = below + groupHeight <= viewportH - MARGIN;
+    groupStyle = {
+      top: clampTop(fitsBelow ? below : current.top - groupHeight - GAP),
+      left: clampLeft(current.left),
+      width: groupW,
     };
   } else {
-    cardStyle = {
-      top: Math.max(MARGIN + ZAPI_HANG, (viewportH - cardHeight) / 2),
-      left: Math.max(MARGIN, (viewportW - cardW) / 2),
-      width: cardW,
+    groupStyle = {
+      top: clampTop((viewportH - groupHeight) / 2),
+      left: clampLeft((viewportW - groupW) / 2),
+      width: groupW,
     };
   }
 
-  // Globo de texto: la colita sube hacia Zapi, que se asoma sobre el cartel.
-  const tail = (
-    <span
+  // Si el grupo queda en la mitad derecha, Zapi pasa al lado derecho y la colita apunta hacia él.
+  const groupLeft = typeof groupStyle.left === 'number' ? groupStyle.left : 0;
+  const flip = sideBySide && groupLeft + groupW / 2 > viewportW / 2;
+
+  const zapi = (
+    <div
+      key={`zapi-${index}`}
       aria-hidden="true"
-      data-testid="tour-tail"
-      className={`absolute h-4 w-4 rotate-45 border-l-2 border-t-2 bg-white ${accentBorder}`}
-      style={{ top: -9, left: 62 }}
-    />
+      data-testid="tour-bubble"
+      className="tour-zapi pointer-events-none flex-none"
+      style={
+        sideBySide
+          ? { width: ZAPI, height: ZAPI, marginTop: 10 }
+          : {
+              width: ZAPI,
+              height: ZAPI,
+              marginLeft: 18,
+              marginTop: -STACKED_HANG - 12,
+              position: 'absolute',
+            }
+      }
+    >
+      <AssistantMascot size={ZAPI} />
+    </div>
   );
+
+  // Colita del globo de cómic: apunta hacia Zapi (a la izquierda, a la derecha o hacia arriba).
+  const tailClass = sideBySide
+    ? flip
+      ? `border-r-[3px] border-t-[3px] ${accentBorder}`
+      : `border-b-[3px] border-l-[3px] ${accentBorder}`
+    : `border-l-[3px] border-t-[3px] ${accentBorder}`;
+  const tailStyle: React.CSSProperties = sideBySide
+    ? flip
+      ? { right: -13, top: 40 }
+      : { left: -13, top: 40 }
+    : { top: -13, left: 60 };
 
   return (
     <div data-testid="guided-tour" className="fixed inset-0 z-[70]">
@@ -185,11 +238,11 @@ export function GuidedTour({ role, onClose }: GuidedTourProps) {
         style={{
           clipPath: blurClip,
           WebkitClipPath: blurClip,
-          backdropFilter: `blur(${BLUR_PX}px)`,
-          WebkitBackdropFilter: `blur(${BLUR_PX}px)`,
+          backdropFilter: `blur(${TOUR_BLUR_PX}px)`,
+          WebkitBackdropFilter: `blur(${TOUR_BLUR_PX}px)`,
         }}
       />
-      {/* La pantalla se atenúa; cada sección ya visitada queda despejada. */}
+      {/* La pantalla se atenúa; solo la sección que Zapi explica queda despejada. */}
       <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full">
         <defs>
           <mask id={maskId}>
@@ -209,7 +262,7 @@ export function GuidedTour({ role, onClose }: GuidedTourProps) {
             ))}
           </mask>
         </defs>
-        <rect width="100%" height="100%" fill={`rgba(0,0,0,${DIM_OPACITY})`} mask={`url(#${maskId})`} />
+        <rect width="100%" height="100%" fill={`rgba(0,0,0,${TOUR_DIM_OPACITY})`} mask={`url(#${maskId})`} />
         {current && (
           <rect
             x={current.left - 4}
@@ -242,42 +295,52 @@ export function GuidedTour({ role, onClose }: GuidedTourProps) {
       )}
 
       <div
-        ref={cardRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="guided-tour-title"
-        className={`tour-card absolute rounded-card border-2 bg-white p-4 text-brand-ink shadow-xl ${accentBorder}`}
-        style={cardStyle}
+        ref={groupRef}
+        data-testid="tour-group"
+        data-side={sideBySide ? (flip ? 'right' : 'left') : 'top'}
+        className={`tour-card absolute flex items-start ${
+          sideBySide ? `gap-2 ${flip ? 'flex-row-reverse' : 'flex-row'}` : 'flex-col'
+        }`}
+        style={groupStyle}
       >
+        {zapi}
+        {/* Globo de cómic: brota desde Zapi cada vez que cambia de paso. */}
         <div
-          key={`zapi-${index}`}
-          aria-hidden="true"
-          data-testid="tour-bubble"
-          className="tour-zapi pointer-events-none absolute"
-          style={{ left: 18, top: -ZAPI_HANG - 12, width: ZAPI, height: ZAPI }}
+          key={`bubble-${index}`}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="guided-tour-title"
+          data-testid="tour-speech"
+          className={`tour-speech relative min-w-0 flex-1 rounded-[26px] border-[3px] bg-white p-5 text-brand-ink shadow-[5px_5px_0_rgba(0,0,0,0.28)] ${accentBorder}`}
+          style={{
+            transformOrigin: sideBySide ? (flip ? '100% 52px' : '0 52px') : '70px -12px',
+            width: sideBySide ? undefined : '100%',
+          }}
         >
-          <AssistantMascot size={ZAPI} />
-        </div>
-        {tail}
-        <div className="flex items-center gap-2 text-xs font-semibold text-brand-muted">
-          <span className="text-brand-ink">Zapi dice</span>
-          <span aria-hidden="true">·</span>
-          <span>
-            Paso {index + 1} de {steps.length}
-          </span>
-        </div>
-        <h2 id="guided-tour-title" className="mt-1 font-heading text-lg font-bold">
-          {step.title}
-        </h2>
-        <p className="mt-1 text-sm text-brand-muted">{step.description}</p>
-        <ul className="mb-4 mt-2 list-disc space-y-0.5 pl-5 text-sm">
-          {step.bullets.map((bullet) => (
-            <li key={bullet}>{bullet}</li>
-          ))}
-        </ul>
+          <span
+            aria-hidden="true"
+            data-testid="tour-tail"
+            className={`absolute h-6 w-6 rotate-45 rounded-bl-[10px] bg-white ${tailClass}`}
+            style={tailStyle}
+          />
+          <div className="flex items-center gap-2 text-xs font-semibold text-brand-muted">
+            <span className="text-brand-ink">Zapi dice</span>
+            <span aria-hidden="true">·</span>
+            <span>
+              Paso {index + 1} de {steps.length}
+            </span>
+          </div>
+          <h2 id="guided-tour-title" className="mt-1 font-heading text-lg font-bold">
+            {step.title}
+          </h2>
+          <p className="mt-1 text-sm text-brand-muted">{step.description}</p>
+          <ul className="mb-4 mt-2 list-disc space-y-0.5 pl-5 text-sm">
+            {step.bullets.map((bullet) => (
+              <li key={bullet}>{bullet}</li>
+            ))}
+          </ul>
 
-        <div className="flex items-center justify-end gap-2">
-          <div className="flex gap-1.5">
+          <div className="flex items-center justify-end gap-1.5">
             <button
               type="button"
               onClick={onClose}

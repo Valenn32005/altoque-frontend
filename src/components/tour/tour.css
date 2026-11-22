@@ -101,3 +101,29 @@
     animation: none;
   }
 }
+
+/* La burbuja de diálogo brota desde Zapi (de la colita hacia afuera) en cada paso. */
+.tour-speech {
+  transform-origin: 70px -12px;
+  animation: tour-speech-in 420ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+@keyframes tour-speech-in {
+  0% {
+    transform: scale(0.15);
+    opacity: 0;
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-speech {
+    animation: none;
+  }
+}

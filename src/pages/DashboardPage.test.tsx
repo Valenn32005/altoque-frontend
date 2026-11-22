@@ -396,6 +396,9 @@ describe('DashboardPage', () => {
     expect(stored.profileCompleted).toBe(true);
     // Al terminar el onboarding queda pendiente el recorrido guiado (se muestra una sola vez).
     expect(localStorage.getItem('al_toque_tour_pending_101_CLIENT')).toBe('1');
+    // Y el recorrido arranca enseguida, sobre el mismo fondo atenuado del onboarding.
+    expect(await screen.findByRole('dialog', { name: '¡Hola! Soy Zapi' })).toBeInTheDocument();
+    expect(screen.getByTestId('guided-tour')).toBeInTheDocument();
   });
 
   it('no abre el onboarding en sesiones legadas sin profileCompleted', async () => {

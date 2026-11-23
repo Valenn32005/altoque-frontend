@@ -399,6 +399,13 @@ describe('DashboardPage', () => {
     // Y el recorrido arranca enseguida, sobre el mismo fondo atenuado del onboarding.
     expect(await screen.findByRole('dialog', { name: '¡Hola! Soy Zapi' })).toBeInTheDocument();
     expect(screen.getByTestId('guided-tour')).toBeInTheDocument();
+
+    // Regresión: "Saltar" debía cerrar el recorrido pendiente (antes no hacía nada).
+    await user.click(screen.getByRole('button', { name: 'Saltar' }));
+    await waitFor(() => {
+      expect(screen.queryByTestId('guided-tour')).not.toBeInTheDocument();
+    });
+    expect(localStorage.getItem('al_toque_tour_pending_101_CLIENT')).toBeNull();
   });
 
   it('no abre el onboarding en sesiones legadas sin profileCompleted', async () => {

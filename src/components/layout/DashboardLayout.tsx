@@ -107,13 +107,19 @@ function GuidedTourHost() {
   const { user } = useAuth();
   const role = user?.role === 'CLIENT' || user?.role === 'PROFESSIONAL' ? user.role : null;
   const [isRequested, setIsRequested] = useState(false);
+  // Al cerrar (Saltar / Empezar) hay que forzar un nuevo render: la marca "pendiente" vive en
+  // localStorage y borrarla no re-renderiza, así que sin esto el recorrido pendiente no se iba.
+  const [isDismissed, setIsDismissed] = useState(false);
   // Pendiente: se calcula en el render (no en un efecto) para que el recorrido aparezca en el mismo
   // instante en que desaparece el onboarding, sin un cuadro intermedio sin fondo atenuado.
   const isPending =
-    role !== null && user?.profileCompleted === true && isTourPending(user.id, role);
+    !isDismissed && role !== null && user?.profileCompleted === true && isTourPending(user.id, role);
 
   useEffect(() => {
-    const open = () => setIsRequested(true);
+    const open = () => {
+      setIsDismissed(false);
+      setIsRequested(true);
+    };
     window.addEventListener(START_TOUR_EVENT, open);
     return () => window.removeEventListener(START_TOUR_EVENT, open);
   }, []);
@@ -127,6 +133,7 @@ function GuidedTourHost() {
       role={role}
       onClose={() => {
         markTourDone(user?.id, role);
+        setIsDismissed(true);
         setIsRequested(false);
       }}
     />

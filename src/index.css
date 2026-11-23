@@ -193,6 +193,120 @@
   color: var(--on-accent);
 }
 
+/* Recuperar / restablecer contraseña: fondo degradé verde-azul y tarjeta con más presencia.
+   Solo aplica a las vistas con .reg-recovery; login y registro no se tocan. */
+.reg-view.reg-recovery {
+  background:
+    radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.16), transparent 42%),
+    radial-gradient(circle at 88% 82%, rgba(3, 92, 151, 0.55), transparent 48%),
+    linear-gradient(135deg, #1f8a5b 0%, #17766f 45%, #035c97 100%);
+}
+
+.reg-recovery .brand-bar {
+  background: transparent;
+}
+
+.reg-recovery .reg-lay {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+}
+
+.reg-recovery .card-wrap {
+  grid-column: 1;
+  max-width: 440px;
+  margin-top: 0;
+}
+
+.reg-recovery .card {
+  border-radius: 24px;
+  padding: 36px 36px 32px;
+  border-top: 5px solid transparent;
+  background:
+    linear-gradient(var(--card), var(--card)) padding-box,
+    linear-gradient(90deg, #1f8a5b, #035c97) border-box;
+  box-shadow:
+    0 24px 60px rgba(2, 30, 60, 0.35),
+    0 2px 0 rgba(255, 255, 255, 0.4) inset;
+  animation: recovery-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.reg-recovery .card h2 {
+  font-size: 27px;
+  margin-bottom: 8px;
+}
+
+.reg-recovery .card p.sub {
+  line-height: 1.5;
+}
+
+.recovery-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 0 18px;
+  color: #ffffff;
+  background: linear-gradient(135deg, #1f8a5b, #035c97);
+  box-shadow: 0 10px 22px rgba(3, 92, 151, 0.35);
+}
+
+.reg-recovery .fl input[type='email'],
+.reg-recovery .fl input[type='password'],
+.reg-recovery .fl input[type='text'] {
+  height: 50px;
+  border-radius: 12px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.reg-recovery .fl input:focus {
+  outline: none;
+  border-color: #17766f;
+  box-shadow: 0 0 0 4px rgba(23, 118, 111, 0.18);
+}
+
+.reg-recovery .go {
+  background: linear-gradient(90deg, #1f8a5b, #035c97);
+  color: #ffffff;
+  height: 54px;
+  border-radius: 14px;
+  box-shadow: 0 10px 22px rgba(3, 92, 151, 0.3);
+  text-decoration: none;
+}
+
+.reg-recovery .go:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.reg-recovery .card a.underline {
+  color: #035c97;
+}
+
+@keyframes recovery-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reg-recovery .card {
+    animation: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .reg-recovery .card {
+    padding: 28px 22px 26px;
+  }
+}
+
 /* Identidad visual de Profesional (azul) */
 .reg-view.reg-pro {
   --accent: var(--cblue);

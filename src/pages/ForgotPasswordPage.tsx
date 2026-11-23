@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+import { KeyRound, MailCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { LogoAnimado } from '../components/brand/LogoAnimado';
 import { authService } from '../services/authService';
@@ -36,7 +37,7 @@ export function ForgotPasswordPage() {
   };
 
   return (
-    <section className="reg-view" aria-label="Recuperar contraseña">
+    <section className="reg-view reg-recovery" aria-label="Recuperar contraseña">
       <div className="brand-bar">
         <div className="logo inv">
           <LogoAnimado role="professional" surface="dark" scale={0.6} />
@@ -47,6 +48,9 @@ export function ForgotPasswordPage() {
         <div className="reg-lay">
           <div className="card-wrap">
             <div className="card">
+              <div className="recovery-icon" aria-hidden="true">
+                {sent ? <MailCheck size={30} /> : <KeyRound size={30} />}
+              </div>
               {sent ? (
                 <>
                   <h2>Revisá tu correo</h2>

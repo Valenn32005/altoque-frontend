@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+import { ShieldCheck } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { LogoAnimado } from '../components/brand/LogoAnimado';
 import { PasswordRequirementList } from '../components/auth/PasswordRequirementList';
@@ -48,7 +49,7 @@ export function ResetPasswordPage() {
   };
 
   return (
-    <section className="reg-view" aria-label="Restablecer contraseña">
+    <section className="reg-view reg-recovery" aria-label="Restablecer contraseña">
       <div className="brand-bar">
         <div className="logo inv">
           <LogoAnimado role="professional" surface="dark" scale={0.6} />
@@ -59,6 +60,9 @@ export function ResetPasswordPage() {
         <div className="reg-lay">
           <div className="card-wrap">
             <div className="card">
+              <div className="recovery-icon" aria-hidden="true">
+                <ShieldCheck size={30} />
+              </div>
               {!token ? (
                 <>
                   <h2>Enlace no válido</h2>

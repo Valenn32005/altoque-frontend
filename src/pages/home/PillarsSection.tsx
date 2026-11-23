@@ -40,7 +40,7 @@ export function PillarsSection() {
             Pensado para que estés tranquilo
           </h2>
         </Reveal>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="snap-row grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {PILLARS.map(({ icon: Icon, title, text }, index) => (
             <Reveal key={title} delay={index * 100} className="h-full">
               <div className="landing-card h-full bg-white p-7">

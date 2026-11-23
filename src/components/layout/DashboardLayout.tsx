@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Menu } from 'lucide-react';
 import { DASHBOARD_PATH } from '../../constants/routes';
 import { useAuth } from '../../hooks/useAuth';
 import { useHasMaxPlan } from '../../hooks/useHasMaxPlan';
@@ -40,6 +40,11 @@ interface DashboardLayoutProps {
    * un acceso directo por URL). Por defecto, el Dashboard.
    */
   backFallbackPath?: string;
+  /**
+   * Con `fullBleed`: en celular el contenido ocupa toda la pantalla (sin cabecera ni márgenes).
+   * Se usa para la conversación abierta del chat.
+   */
+  mobileImmersive?: boolean;
 }
 
 /**
@@ -140,12 +145,14 @@ export function DashboardLayout({
   fullBleed = false,
   fullBleedHeader,
   backFallbackPath = DASHBOARD_PATH,
+  mobileImmersive = false,
 }: DashboardLayoutProps) {
   const { user, logout, switchRole } = useAuth();
   const { unreadCount, chatUnreadCount } = useNotifications(true);
   const navigate = useNavigate();
   const { goBack } = useBackNavigation(backFallbackPath);
   const [isSwitchingRole, setIsSwitchingRole] = useState(false);
+  const [isNavOpen, setIsNavOpen] = useState(false);
   const isProfessional =
     variant === 'professional' ||
     (variant === 'auto' && user?.role === 'PROFESSIONAL');
@@ -185,7 +192,7 @@ export function DashboardLayout({
     <div
       className={`tools-pattern ${
         isProfessional ? 'tools-pattern-blue' : 'tools-pattern-green'
-      } relative flex h-screen overflow-hidden bg-brand-ice text-brand-ink`}
+      } relative flex h-[100dvh] overflow-hidden bg-brand-ice md:h-screen text-brand-ink`}
     >
       {isProfessional && <ProfessionalLocationSync />}
       <RealtimeChatBridge />
@@ -206,14 +213,26 @@ export function DashboardLayout({
         onLogout={handleLogout}
         onStartTour={requestTourStart}
         hasMetricsAccess={hasMetricsAccess}
+        isMobileOpen={isNavOpen}
+        onMobileClose={() => setIsNavOpen(false)}
       />
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <RealtimeStatusBanner />
         {/* Cabecera flotante: mismo margen, radio y sombra que la barra lateral, y alineada con su borde superior. */}
-        <div className="flex-shrink-0 px-4 pb-4 pt-4">
+        <div
+          className={`flex-shrink-0 px-4 pb-4 pt-4 ${fullBleed && mobileImmersive ? 'max-md:hidden' : ''}`}
+        >
         <header className="flex h-16 items-center justify-between rounded-[20px] bg-white px-4 shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.45)] sm:px-6">
           <div className="flex flex-1 items-center gap-3 sm:gap-4">
+            <button
+              type="button"
+              onClick={() => setIsNavOpen(true)}
+              aria-label="Abrir menú"
+              className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-brand-ice text-brand-muted transition hover:bg-brand-line focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue md:hidden"
+            >
+              <Menu size={18} aria-hidden="true" />
+            </button>
             <button
               type="button"
               onClick={goBack}
@@ -228,9 +247,17 @@ export function DashboardLayout({
         </header>
         </div>
         {fullBleed ? (
-          <main className="flex min-h-0 flex-1 flex-col px-4 pb-4 sm:px-8 lg:px-12">
+          <main
+            className={`flex min-h-0 flex-1 flex-col px-4 pb-4 sm:px-8 lg:px-12 ${
+              mobileImmersive ? 'max-md:p-0' : ''
+            }`}
+          >
             {fullBleedHeader}
-            <div className="min-h-0 flex-1 overflow-hidden rounded-[20px] bg-white shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.45)]">
+            <div
+              className={`min-h-0 flex-1 overflow-hidden rounded-[20px] bg-white shadow-[0_4px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.45)] ${
+                mobileImmersive ? 'max-md:rounded-none max-md:shadow-none' : ''
+              }`}
+            >
               {children}
             </div>
           </main>

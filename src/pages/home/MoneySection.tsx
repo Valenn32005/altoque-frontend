@@ -33,7 +33,7 @@ export function MoneySection() {
             tres estados, siempre a la vista de los dos.
           </p>
         </Reveal>
-        <ol className="m-0 grid list-none grid-cols-1 gap-10 p-0 md:grid-cols-3 md:gap-0">
+        <ol className="snap-row m-0 grid list-none grid-cols-1 gap-10 p-0 md:grid-cols-3 md:gap-0">
           {MONEY_STAGES.map((stage, index) => (
             <Reveal
               as="li"

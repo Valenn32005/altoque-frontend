@@ -42,7 +42,7 @@ export function ProfessionalsSection() {
             Perfiles de ejemplo para explorar la plataforma.
           </p>
         </Reveal>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+        <div className="snap-row grid grid-cols-1 gap-6 sm:grid-cols-3">
           {SAMPLE_PROS.map((pro, index) => (
             <Reveal key={pro.name} delay={index * 110} className="h-full">
               <div className="landing-card h-full border border-brand-line bg-white p-6">

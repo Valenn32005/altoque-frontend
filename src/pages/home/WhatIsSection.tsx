@@ -16,7 +16,7 @@ export function WhatIsSection() {
             reseñas verificadas y cobros protegidos.
           </p>
         </Reveal>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <div className="snap-row grid grid-cols-1 gap-6 sm:grid-cols-2">
           <Reveal className="h-full">
             <div className="flex h-full flex-col rounded-[32px] bg-brand-green p-8 text-white shadow-[0_24px_44px_-26px_rgba(17,102,63,0.7)] sm:p-10">
               <span className="mb-4 self-start rounded-full bg-white/20 px-3 py-1 text-xs font-bold">

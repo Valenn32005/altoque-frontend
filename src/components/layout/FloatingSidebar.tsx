@@ -41,6 +41,7 @@ import {
 import { useTheme } from '../../hooks/useTheme';
 import { LogoAnimado } from '../brand/LogoAnimado';
 import { toMediaSrc } from '../../utils/mediaUrl';
+import { useIsMobile } from '../../hooks/useIsMobile';
 
 const EXPANDED_STORAGE_KEY = 'al_toque_sidebar_expanded';
 
@@ -77,6 +78,10 @@ export interface FloatingSidebarProps {
   onStartTour?: () => void;
   /** Profesional con plan Max: muestra el acceso a Métricas. */
   hasMetricsAccess?: boolean;
+  /** Solo celular: la barra es un menú deslizable que se abre desde el encabezado. */
+  isMobileOpen?: boolean;
+  /** Solo celular: cierra el menú (al navegar o al tocar fuera). */
+  onMobileClose?: () => void;
 }
 
 function readStored(key: string): string | null {
@@ -115,16 +120,26 @@ export function FloatingSidebar({
   onLogout,
   onStartTour,
   hasMetricsAccess = false,
+  isMobileOpen = false,
+  onMobileClose,
 }: FloatingSidebarProps) {
   const location = useLocation();
   const path = location.pathname;
-  const [isExpanded, setIsExpanded] = useState(
+  const [storedExpanded, setIsExpanded] = useState(
     () => readStored(EXPANDED_STORAGE_KEY) === 'true'
   );
+  const isMobile = useIsMobile();
+  // En celular el menú siempre se muestra completo (íconos y rótulos).
+  const isExpanded = storedExpanded || isMobile;
   const { isDarkMode, toggleTheme } = useTheme();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+
+  // Al cambiar de pantalla el menú de celular se cierra solo.
+  useEffect(() => {
+    onMobileClose?.();
+  }, [path]);
 
   useEffect(() => {
     if (!isMenuOpen) {
@@ -333,7 +348,20 @@ export function FloatingSidebar({
   const labelClass = 'overflow-hidden whitespace-nowrap';
 
   return (
-    <div className="flex-shrink-0 py-4 pl-4">
+    <>
+      {isMobileOpen && (
+        <div
+          aria-hidden="true"
+          data-testid="sidebar-backdrop"
+          onClick={onMobileClose}
+          className="fixed inset-0 z-30 bg-black/50 md:hidden"
+        />
+      )}
+    <div
+      className={`flex-shrink-0 py-4 pl-4 max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-40 max-md:py-3 max-md:pl-3 ${
+        isMobileOpen ? 'max-md:animate-drawer-in' : 'max-md:hidden'
+      }`}
+    >
       <aside
         data-testid="floating-sidebar"
         data-expanded={isExpanded}
@@ -510,7 +538,7 @@ export function FloatingSidebar({
                 ref={menuRef}
                 role="menu"
                 aria-label="Menú de usuario"
-                className="absolute bottom-0 left-full z-50 ml-4 w-56 rounded-card border border-brand-line bg-white p-1.5 text-brand-ink shadow-lg"
+                className="absolute bottom-full left-0 z-50 mb-2 w-56 md:bottom-0 md:left-full md:mb-0 md:ml-4 rounded-card border border-brand-line bg-white p-1.5 text-brand-ink shadow-lg"
               >
                 <div className="border-b border-brand-line px-3 py-2">
                   <p className="truncate text-sm font-semibold">{fullName}</p>
@@ -582,5 +610,6 @@ export function FloatingSidebar({
         </div>
       </aside>
     </div>
+    </>
   );
 }

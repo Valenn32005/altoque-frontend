@@ -177,3 +177,38 @@
     transform: none;
   }
 }
+
+/* Celular: lo que en escritorio va en columnas se muestra como carrusel horizontal
+   deslizable (en vez de apilarse una tarjeta encima de otra). */
+@media (max-width: 639px) {
+  .snap-row {
+    display: flex !important;
+    gap: 16px !important;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    margin-left: -16px;
+    margin-right: -16px;
+    padding: 4px 16px 16px;
+    scroll-padding-left: 16px;
+    scrollbar-width: none;
+  }
+
+  .snap-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .snap-row > * {
+    flex: 0 0 84%;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+}
+
+@media (max-width: 639px) {
+  .landing-btn {
+    padding: 14px 16px;
+    font-size: 0.75rem;
+    letter-spacing: 0.03em;
+  }
+}

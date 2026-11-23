@@ -89,7 +89,7 @@ export function HowItWorksSection() {
             Cuatro pasos para cada lado, con el pago protegido de punta a punta.
           </p>
         </Reveal>
-        <div className="grid grid-cols-1 gap-14 lg:grid-cols-2 lg:gap-20">
+        <div className="snap-row grid grid-cols-1 gap-14 lg:grid-cols-2 lg:gap-20">
           <div>
             <h3 className="mb-7 font-heading text-xl font-bold text-brand-green-dark">
               Si necesitás un servicio

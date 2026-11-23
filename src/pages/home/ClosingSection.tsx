@@ -15,7 +15,7 @@ export function ClosingSection() {
             Creá tu cuenta en minutos, ya sea para pedir un arreglo o para
             conseguir tus próximos trabajos.
           </p>
-          <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
+          <div className="flex flex-row items-center justify-center gap-3 sm:gap-4">
             <Link
               to="/registro/cliente"
               className="landing-btn bg-brand-green text-white sm:!px-10 sm:!py-5"

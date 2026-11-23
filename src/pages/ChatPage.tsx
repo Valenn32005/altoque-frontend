@@ -45,8 +45,9 @@ export function ChatPage() {
   return (
     <DashboardLayout
       fullBleed
+      mobileImmersive={conversationId !== null}
       fullBleedHeader={
-        <header className="mb-4 flex-shrink-0">
+        <header className={`mb-4 flex-shrink-0 ${conversationId !== null ? 'max-md:hidden' : ''}`}>
           <h1 className="font-heading text-2xl font-bold text-brand-ink">
             Mensajes
           </h1>

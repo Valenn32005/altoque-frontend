@@ -35,7 +35,7 @@ export function PlanCard({ plan, cycle, isCurrent, isScheduled = false, onSubscr
     <article
       aria-labelledby={headingId}
       data-testid={`plan-card-${plan.code}`}
-      className={`relative flex flex-col rounded-card border bg-white p-6 shadow-sm ${
+      className={`relative flex w-[82%] flex-none snap-center flex-col rounded-card border bg-white p-6 shadow-sm md:w-auto md:flex-initial ${
         plan.badge === 'MAX' ? 'border-brand-warning-line' : 'border-brand-line'
       }`}
     >

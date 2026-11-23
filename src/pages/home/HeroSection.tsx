@@ -13,7 +13,7 @@ export function HeroSection() {
       <p className="landing-body mt-6 text-lg text-white/90 sm:text-xl">
         Plomeros, electricistas, gasistas y más, cerca tuyo. Con el pago a salvo.
       </p>
-      <div className="mt-10 flex w-full max-w-md flex-col gap-4 sm:w-auto sm:max-w-none sm:flex-row">
+      <div className="mt-10 flex w-full max-w-md flex-row gap-3 sm:w-auto sm:max-w-none sm:gap-4">
         <Link
           to="/registro"
           className="landing-btn bg-white text-brand-blue-dark shadow-lg"

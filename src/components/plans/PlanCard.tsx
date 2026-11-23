@@ -39,7 +39,7 @@ export function PlanCard({ plan, cycle, isCurrent, isScheduled = false, onSubscr
         plan.badge === 'MAX' ? 'border-brand-warning-line' : 'border-brand-line'
       }`}
     >
-      {plan.badge === 'PRO' && (
+      {plan.mostPopular === true && (
         <span className="absolute -top-3 left-6 rounded-full bg-brand-warning px-3 py-1 text-xs font-bold text-white">
           ¡Más Popular!
         </span>

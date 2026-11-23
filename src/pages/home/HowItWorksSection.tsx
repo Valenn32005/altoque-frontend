@@ -55,23 +55,23 @@ function Timeline({
           as="li"
           key={title}
           delay={index * 110}
-          className="relative flex gap-4 pb-8 last:pb-0"
+          className="relative flex gap-2.5 pb-6 last:pb-0 sm:gap-4 sm:pb-8"
         >
           {index < steps.length - 1 && (
             <span
               aria-hidden="true"
-              className="absolute left-[19px] top-10 h-[calc(100%-2.5rem)] w-0.5 bg-brand-line"
+              className="absolute left-[13px] top-7 h-[calc(100%-1.75rem)] w-0.5 bg-brand-line sm:left-[19px] sm:top-10 sm:h-[calc(100%-2.5rem)]"
             />
           )}
           <span
             aria-hidden="true"
-            className={`relative z-10 flex h-10 w-10 flex-none items-center justify-center rounded-full text-sm font-bold text-white ${dot}`}
+            className={`relative z-10 flex h-7 w-7 flex-none items-center justify-center rounded-full text-xs font-bold text-white sm:h-10 sm:w-10 sm:text-sm ${dot}`}
           >
             {index + 1}
           </span>
-          <div className="pt-1.5">
-            <b className="block text-lg font-bold text-brand-ink">{title}</b>
-            <span className="text-base font-medium text-brand-muted">{desc}</span>
+          <div className="min-w-0 pt-0.5 sm:pt-1.5">
+            <b className="block text-[13px] font-bold leading-snug text-brand-ink sm:text-lg">{title}</b>
+            <span className="text-[12px] font-medium leading-snug text-brand-muted sm:text-base">{desc}</span>
           </div>
         </Reveal>
       ))}
@@ -89,15 +89,15 @@ export function HowItWorksSection() {
             Cuatro pasos para cada lado, con el pago protegido de punta a punta.
           </p>
         </Reveal>
-        <div className="snap-row grid grid-cols-1 gap-14 lg:grid-cols-2 lg:gap-20">
+        <div className="grid grid-cols-2 gap-4 sm:gap-8 lg:gap-20">
           <div>
-            <h3 className="mb-7 font-heading text-xl font-bold text-brand-green-dark">
+            <h3 className="mb-5 font-heading text-base font-bold leading-snug text-brand-green-dark sm:mb-7 sm:text-xl">
               Si necesitás un servicio
             </h3>
             <Timeline steps={CLIENT_STEPS} tone="green" />
           </div>
           <div>
-            <h3 className="mb-7 font-heading text-xl font-bold text-brand-blue">
+            <h3 className="mb-5 font-heading text-base font-bold leading-snug text-brand-blue sm:mb-7 sm:text-xl">
               Si ofrecés un oficio
             </h3>
             <Timeline steps={PROFESSIONAL_STEPS} tone="blue" />

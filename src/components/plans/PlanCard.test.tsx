@@ -7,7 +7,7 @@ import { PlanCard } from './PlanCard';
 const pro: SubscriptionPlan = {
   code: 'PRO', name: 'Plan Pro', monthlyPrice: 4999, annualPrice: 49990,
   maxTrades: null, visitCommissionDiscountPct: 50, searchPriorityWeight: 10,
-  hasEarlyAlerts: true, hasUrgentPriority: false, hasMetricsDashboard: false, badge: 'PRO',
+  hasEarlyAlerts: true, hasUrgentPriority: false, hasMetricsDashboard: false, badge: 'PRO', mostPopular: true,
 };
 
 describe('PlanCard', () => {
@@ -16,6 +16,11 @@ describe('PlanCard', () => {
     expect(screen.getByText('¡Más Popular!')).toBeInTheDocument();
     expect(screen.getByTestId('plan-benefits')).toHaveTextContent('Oficios ilimitados');
     expect(screen.getByTestId('plan-price-PRO')).toHaveTextContent('4.999');
+  });
+
+  it('no muestra ¡Más Popular! si el backend no marca el plan', () => {
+    render(<PlanCard plan={{ ...pro, mostPopular: false }} cycle="MENSUAL" isCurrent={false} onSubscribe={vi.fn()} />);
+    expect(screen.queryByText('¡Más Popular!')).not.toBeInTheDocument();
   });
 
   it('el plan vigente muestra Tu Plan Actual deshabilitado', () => {

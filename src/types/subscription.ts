@@ -25,6 +25,8 @@ export interface SubscriptionPlan {
   readonly hasUrgentPriority: boolean;
   readonly hasMetricsDashboard: boolean;
   readonly badge: PlanBadge | null;
+  /** Solo el plan premium con más suscripciones vigentes. Ausente en backends anteriores. */
+  readonly mostPopular?: boolean;
 }
 
 /** Suscripción vigente: `GET /api/v1/professionals/me/subscription`. */

@@ -1,9 +1,24 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HomePage } from './HomePage';
 import { LANDING_NAV_LINKS } from '../components/home/LandingNavbar';
+import { getFeaturedProfessionals } from '../services/featuredProfessionalsService';
+
+vi.mock('../services/featuredProfessionalsService', () => ({
+  getFeaturedProfessionals: vi.fn(),
+}));
+
+const FEATURED = [
+  { displayName: 'Diego P.', tradeName: 'Gasista', photoUrl: '/media/diego.webp', description: 'Más de 15 años de experiencia.' },
+  { displayName: 'Marina S.', tradeName: 'Pintora', photoUrl: '/media/marina.webp', description: null },
+  { displayName: 'Carlos R.', tradeName: 'Cerrajero', photoUrl: '/media/carlos.webp', description: null },
+];
+
+beforeEach(() => {
+  vi.mocked(getFeaturedProfessionals).mockResolvedValue(FEATURED);
+});
 
 function renderHome() {
   return render(
@@ -14,8 +29,9 @@ function renderHome() {
 }
 
 describe('HomePage (portada)', () => {
-  it('mantiene todas las secciones de la portada', () => {
+  it('mantiene todas las secciones de la portada', async () => {
     renderHome();
+    await screen.findByRole('heading', { name: 'Profesionales en AlToque' });
 
     expect(screen.getByRole('heading', { level: 1, name: 'Resolvelo, al toque.' })).toBeInTheDocument();
     for (const text of [
@@ -55,8 +71,9 @@ describe('HomePage (portada)', () => {
     }
   });
 
-  it('los links de la navbar apuntan a secciones que existen', () => {
+  it('los links de la navbar apuntan a secciones que existen', async () => {
     renderHome();
+    await screen.findByRole('heading', { name: 'Profesionales en AlToque' });
 
     for (const { href } of LANDING_NAV_LINKS) {
       expect(document.getElementById(href.slice(1))).not.toBeNull();
@@ -104,5 +121,23 @@ describe('HomePage (portada)', () => {
     const footer = screen.getByRole('contentinfo');
     expect(within(footer).getByRole('link', { name: 'Términos y Condiciones' })).toBeInTheDocument();
     expect(within(footer).getByRole('navigation', { name: 'Tu cuenta' })).toBeInTheDocument();
+  });
+
+  it('muestra a los profesionales reales con su foto, sin enlaces', async () => {
+    renderHome();
+
+    const section = (await screen.findByRole('heading', { name: 'Profesionales en AlToque' })).closest(
+      'section',
+    ) as HTMLElement;
+    expect(within(section).getAllByAltText('Foto de Diego P.').length).toBeGreaterThan(0);
+    expect(within(section).queryAllByRole('link')).toHaveLength(0);
+  });
+
+  it('oculta la sección si no hay profesionales o falla la carga', async () => {
+    vi.mocked(getFeaturedProfessionals).mockRejectedValue(new Error('sin conexión'));
+    renderHome();
+
+    await waitFor(() => expect(getFeaturedProfessionals).toHaveBeenCalled());
+    expect(screen.queryByRole('heading', { name: 'Profesionales en AlToque' })).not.toBeInTheDocument();
   });
 });

@@ -213,3 +213,58 @@
     letter-spacing: 0.03em;
   }
 }
+
+/* Profesionales: carrusel automático (se frena al pasar el mouse o tocar). */
+.pros-card {
+  width: 300px;
+  flex: none;
+}
+
+.pros-viewport {
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  padding: 4px 0;
+}
+
+.pros-track {
+  display: flex;
+  width: max-content;
+  animation: landing-marquee linear infinite;
+}
+
+.pros-track > .pros-card,
+.pros-dup > .pros-card {
+  margin-right: 24px;
+}
+
+.pros-dup {
+  display: flex;
+}
+
+.pros-track:hover,
+.pros-track:active {
+  animation-play-state: paused;
+}
+
+@media (max-width: 639px) {
+  .pros-card {
+    width: 260px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pros-viewport {
+    overflow-x: auto;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+
+  .pros-track {
+    animation: none;
+  }
+
+  .pros-dup {
+    display: none;
+  }
+}

@@ -1,6 +1,22 @@
 import { ArrowRight } from 'lucide-react';
 import { Reveal } from '../../components/home/Reveal';
 import { SECTION_PAD, INNER } from './homeShared';
+import juanPhoto from '../../assets/people/juan.webp';
+import lauraPhoto from '../../assets/people/laura.webp';
+import carlosPhoto from '../../assets/people/carlos.webp';
+
+function PersonPhoto({ src, name }: { src: string; name: string }) {
+  return (
+    <img
+      src={src}
+      alt={`Foto de ${name}`}
+      width={44}
+      height={44}
+      loading="lazy"
+      className="h-11 w-11 flex-none rounded-full object-cover"
+    />
+  );
+}
 
 /* ─── Fila de feature: imagen a un lado, texto al otro ─────────────────── */
 function FeatureRow({
@@ -59,9 +75,7 @@ function QuotesPanel() {
 
       <div className="landing-card mt-3 border border-brand-line bg-white p-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-brand-green text-sm font-bold text-white">
-            JP
-          </div>
+          <PersonPhoto src={juanPhoto} name="Juan P." />
           <div className="min-w-0 flex-1">
             <b className="block text-base font-bold text-brand-ink">Juan P.</b>
             <small className="text-sm text-brand-muted">Plomero, a 1,2 km</small>
@@ -85,9 +99,7 @@ function QuotesPanel() {
 
       <div className="landing-card mt-3 border border-brand-line bg-white p-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-brand-green text-sm font-bold text-white">
-            LM
-          </div>
+          <PersonPhoto src={lauraPhoto} name="Laura M." />
           <div className="min-w-0 flex-1">
             <b className="block text-base font-bold text-brand-ink">Laura M.</b>
             <small className="text-sm text-brand-muted">Plomera, a 2,4 km</small>
@@ -125,9 +137,7 @@ function UrgentPanel() {
       </p>
       <div className="landing-card mt-3 border border-brand-line bg-white p-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-brand-blue text-sm font-bold text-white">
-            CR
-          </div>
+          <PersonPhoto src={carlosPhoto} name="Carlos R." />
           <div className="min-w-0 flex-1">
             <b className="block text-base font-bold text-brand-ink">Carlos R.</b>
             <small className="text-sm text-brand-muted">Cerrajero, a 2,1 km</small>

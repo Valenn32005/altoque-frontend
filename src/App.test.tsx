@@ -2,6 +2,12 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import App, { AppRoutes } from './App';
+
+vi.mock('./services/featuredProfessionalsService', () => ({
+  getFeaturedProfessionals: vi.fn().mockResolvedValue([
+    { displayName: 'Diego P.', tradeName: 'Gasista', photoUrl: '/media/diego.webp', description: null },
+  ]),
+}));
 import { AuthProvider } from './context/AuthContext';
 import { SESSION_STORAGE_KEY } from './services/apiClient';
 import { useProfessionalSolicitudes } from './hooks/useProfessionalSolicitudes';

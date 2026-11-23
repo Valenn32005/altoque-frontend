@@ -9,10 +9,10 @@ describe('TermsAndConditionsPage', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'Términos y Condiciones de Uso' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Última actualización: 26 de octubre de 2026')).toBeInTheDocument();
+    expect(screen.getByText('Última actualización: 23 de noviembre de 2026')).toBeInTheDocument();
   });
 
-  it('muestra los seis apartados legales requeridos', () => {
+  it('muestra los siete apartados legales requeridos', () => {
     render(<TermsAndConditionsPage />);
 
     const expectedSections = [
@@ -20,8 +20,9 @@ describe('TermsAndConditionsPage', () => {
       '2. Relación entre clientes y profesionales',
       '3. Responsabilidades sobre los servicios',
       '4. Tratamiento y protección de datos personales',
-      '5. Deslinde y limitación de responsabilidad',
-      '6. Vigencia y modificaciones',
+      '5. Uso de la imagen de los profesionales',
+      '6. Deslinde y limitación de responsabilidad',
+      '7. Vigencia y modificaciones',
     ];
 
     expectedSections.forEach((title) => {

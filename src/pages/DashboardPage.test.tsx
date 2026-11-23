@@ -98,13 +98,18 @@ vi.mock('../components/onboarding/OnboardingFlow', () => ({
   OnboardingFlow: ({
     role,
     onFinished,
+    onCancel,
   }: {
     role: 'CLIENT' | 'PROFESSIONAL';
     onFinished: () => void;
+    onCancel?: () => void;
   }) => (
     <div role="dialog" aria-label={`Onboarding ${role}`}>
       <button type="button" onClick={onFinished}>
         Completar onboarding
+      </button>
+      <button type="button" onClick={onCancel}>
+        Cancelar registro
       </button>
     </div>
   ),
@@ -406,6 +411,31 @@ describe('DashboardPage', () => {
       expect(screen.queryByTestId('guided-tour')).not.toBeInTheDocument();
     });
     expect(localStorage.getItem('al_toque_tour_pending_101_CLIENT')).toBeNull();
+  });
+
+  it('el onboarding permite cancelar el registro cierra la sesión', async () => {
+    const user = userEvent.setup();
+    localStorage.setItem(
+      SESSION_STORAGE_KEY,
+      JSON.stringify({
+        id: 102,
+        fullName: 'Carlos Gómez',
+        email: 'carlos@altoque.com',
+        role: 'CLIENT',
+        profileCompleted: false,
+        token: 'jwt-token-123',
+        authenticatedAt: Date.now(),
+      }),
+    );
+
+    renderDashboard();
+
+    await user.click(screen.getByRole('button', { name: 'Cancelar registro' }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'Onboarding CLIENT' })).not.toBeInTheDocument();
+    });
+    expect(localStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
   });
 
   it('no abre el onboarding en sesiones legadas sin profileCompleted', async () => {

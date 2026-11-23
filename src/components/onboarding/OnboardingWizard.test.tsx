@@ -228,6 +228,25 @@ describe('OnboardingWizard', () => {
     ).toBeInTheDocument();
   });
 
+  it('permite cancelar el registro: pide confirmación y recién entonces invoca onCancel', async () => {
+    const user = userEvent.setup();
+    const onCancel = vi.fn();
+    renderClientWizard({ onCancel });
+
+    await user.click(screen.getByRole('button', { name: 'Cancelar registro' }));
+    await user.click(screen.getByRole('button', { name: 'Seguir registrándome' }));
+    expect(onCancel).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'Cancelar registro' }));
+    await user.click(screen.getByRole('button', { name: 'Sí, salir' }));
+    expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it('no muestra "Cancelar registro" si no se pasa onCancel', () => {
+    renderClientWizard();
+    expect(screen.queryByRole('button', { name: 'Cancelar registro' })).not.toBeInTheDocument();
+  });
+
   it('para profesionales exige foto y oficios, sin zona de cobertura textual', async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn(async () => true);

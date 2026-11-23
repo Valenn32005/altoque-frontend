@@ -72,6 +72,8 @@ export interface OnboardingWizardProps {
   submitError: string | null;
   onSubmit: (values: OnboardingSubmission) => Promise<boolean>;
   onFinished: () => void;
+  /** Si se pasa, se muestra "Cancelar registro" (con confirmación). */
+  onCancel?: () => void;
   bankAccount?: ProfessionalBankAccount | null;
   bankAccountLoadStatus?: BankAccountLoadStatus;
   bankAccountLoadError?: string | null;
@@ -90,6 +92,7 @@ export function OnboardingWizard({
   submitError,
   onSubmit,
   onFinished,
+  onCancel,
   bankAccount = null,
   bankAccountLoadStatus = 'ready',
   bankAccountLoadError = null,
@@ -130,6 +133,7 @@ export function OnboardingWizard({
   const [localSubmitError, setLocalSubmitError] = useState<string | null>(null);
   const [isFinalizing, setIsFinalizing] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
+  const [confirmingCancel, setConfirmingCancel] = useState(false);
 
   const dialogRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -1085,7 +1089,32 @@ export function OnboardingWizard({
         </div>
 
         <footer className="flex flex-shrink-0 flex-col gap-3 border-t border-brand-line bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
-          <div>
+          <div className="flex flex-wrap items-center gap-2">
+            {onCancel &&
+              (confirmingCancel ? (
+                <div
+                  role="alertdialog"
+                  aria-label="Confirmar cancelación del registro"
+                  className="flex flex-wrap items-center gap-2 text-sm"
+                >
+                  <span className="text-brand-muted">¿Salir del registro?</span>
+                  <Button type="button" variant="outline" onClick={onCancel} disabled={busy}>
+                    Sí, salir
+                  </Button>
+                  <Button type="button" variant="outline" onClick={() => setConfirmingCancel(false)}>
+                    Seguir registrándome
+                  </Button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmingCancel(true)}
+                  disabled={busy}
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400 disabled:opacity-50"
+                >
+                  Cancelar registro
+                </button>
+              ))}
             {step > 1 && (
               <Button
                 type="button"

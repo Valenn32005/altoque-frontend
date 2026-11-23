@@ -17,7 +17,7 @@ import { markTourPending } from '../utils/guidedTour';
  * tipografía de la aplicación.
  */
 export function DashboardPage() {
-  const { user, updateSessionUser } = useAuth();
+  const { user, updateSessionUser, logout } = useAuth();
   const dashboardRef = useRef<HTMLDivElement>(null);
   const isProfessional = user?.role === 'PROFESSIONAL';
   const onboardingPending = user?.profileCompleted === false;
@@ -86,6 +86,7 @@ export function DashboardPage() {
         <OnboardingFlow
           role={user.role}
           onFinished={handleOnboardingFinished}
+          onCancel={logout}
         />
       )}
     </>

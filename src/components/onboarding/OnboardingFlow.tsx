@@ -11,6 +11,8 @@ export interface OnboardingFlowProps {
   role: OnboardingRole;
   /** Se invoca cuando el backend confirmó la finalización y terminó la animación de cierre. */
   onFinished: () => void;
+  /** Cancelar el registro: el contenedor decide qué hacer (p. ej. cerrar sesión). */
+  onCancel?: () => void;
 }
 
 function getErrorMessage(error: unknown): string {
@@ -51,7 +53,7 @@ function buildProfessionalSummary(
   };
 }
 
-function ClientOnboardingFlow({ onFinished }: Pick<OnboardingFlowProps, 'onFinished'>) {
+function ClientOnboardingFlow({ onFinished, onCancel }: Pick<OnboardingFlowProps, 'onFinished' | 'onCancel'>) {
   const { profile, isFetching, errorMessage, updateProfile, uploadPhoto, refetch } = useMyClientProfile();
   const [isFinalizing, setIsFinalizing] = useState(false);
   const [finalizeError, setFinalizeError] = useState<string | null>(null);
@@ -111,11 +113,12 @@ function ClientOnboardingFlow({ onFinished }: Pick<OnboardingFlowProps, 'onFinis
       submitError={summary ? (finalizeError ?? errorMessage) : finalizeError}
       onSubmit={handleSubmit}
       onFinished={onFinished}
+      onCancel={onCancel}
     />
   );
 }
 
-function ProfessionalOnboardingFlow({ onFinished }: Pick<OnboardingFlowProps, 'onFinished'>) {
+function ProfessionalOnboardingFlow({ onFinished, onCancel }: Pick<OnboardingFlowProps, 'onFinished' | 'onCancel'>) {
   const { profile, isFetching, errorMessage, updateProfile, changeTrades, uploadPhoto, refetch } =
     useMyProfessionalProfile();
   const { trades, status: tradesStatus, error: tradesError, reload: reloadTrades } = useTradesCatalog();
@@ -210,6 +213,7 @@ function ProfessionalOnboardingFlow({ onFinished }: Pick<OnboardingFlowProps, 'o
       submitError={summary ? (finalizeError ?? errorMessage) : finalizeError}
       onSubmit={handleSubmit}
       onFinished={onFinished}
+      onCancel={onCancel}
       bankAccount={bankAccountState.account}
       bankAccountLoadStatus={bankAccountState.loadStatus}
       bankAccountLoadError={bankAccountState.loadError?.message ?? null}
@@ -223,10 +227,10 @@ function ProfessionalOnboardingFlow({ onFinished }: Pick<OnboardingFlowProps, 'o
  * Punto de entrada del onboarding. Separa los contenedores por rol para que
  * cada uno utilice únicamente el hook de perfil que le corresponde.
  */
-export function OnboardingFlow({ role, onFinished }: OnboardingFlowProps) {
+export function OnboardingFlow({ role, onFinished, onCancel }: OnboardingFlowProps) {
   return role === 'PROFESSIONAL' ? (
-    <ProfessionalOnboardingFlow onFinished={onFinished} />
+    <ProfessionalOnboardingFlow onFinished={onFinished} onCancel={onCancel} />
   ) : (
-    <ClientOnboardingFlow onFinished={onFinished} />
+    <ClientOnboardingFlow onFinished={onFinished} onCancel={onCancel} />
   );
 }

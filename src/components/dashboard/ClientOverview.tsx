@@ -92,9 +92,9 @@ export function ClientOverview() {
   }
 
   return (
-    <>
+    <div className="space-y-6">
       <DashboardMetricsRow metrics={metrics} accent="green" />
       <DashboardAttentionList items={attention} isLoading={receivedLoading} accent="green" />
-    </>
+    </div>
   );
 }

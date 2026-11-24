@@ -142,9 +142,9 @@ export function ProfessionalOverview() {
     active.isLoading || urgent.isLoading || settlements.status === 'loading' || directOffers.isLoading;
 
   return (
-    <>
+    <div className="space-y-6">
       <DashboardMetricsRow metrics={metrics} accent="blue" />
       <DashboardAttentionList items={attention} isLoading={isLoading} accent="blue" />
-    </>
+    </div>
   );
 }

@@ -160,7 +160,7 @@ async function fillValidCard(
   await user.type(screen.getByLabelText('CVV'), FAKE_CVV);
 }
 
-const CARD_PAY = 'Pagar con tarjeta de prueba →';
+const CARD_PAY = 'Pagar con tarjeta →';
 
 describe('ClientCheckoutPage — página de pago (US 13)', () => {
   beforeEach(() => {
@@ -191,13 +191,14 @@ describe('ClientCheckoutPage — página de pago (US 13)', () => {
   });
 
   describe('estructura y resumen', () => {
-    it('muestra el encabezado, el aviso de entorno de pruebas y el resumen con el monto del servidor', () => {
+    it('muestra el encabezado, el resumen con el monto del servidor', () => {
       renderPage();
 
       expect(screen.getByRole('heading', { level: 1, name: 'Contratar y pagar' })).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: '← Volver' })).not.toBeInTheDocument();
       expect(screen.getByTestId('checkout-breadcrumb')).toHaveTextContent('Juan García › Pago');
-      expect(screen.getByTestId('test-environment-notice')).toHaveTextContent('Entorno de pruebas');
+      expect(screen.queryByText(/entorno de pruebas/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/de prueba|simulaci/i)).not.toBeInTheDocument();
       expect(screen.getByTestId('checkout-service')).toHaveTextContent('Instalación de aire acondicionado');
       expect(screen.getByTestId('checkout-professional')).toHaveTextContent('Juan García');
       expect(screen.getByTestId('checkout-amount')).toHaveTextContent('15.000,00');

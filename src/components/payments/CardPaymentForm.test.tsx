@@ -16,7 +16,7 @@ function renderForm(overrides: Partial<React.ComponentProps<typeof CardPaymentFo
   const utils = render(
     <CardPaymentForm
       isSubmitting={false}
-      submitLabel="Pagar con tarjeta de prueba →"
+      submitLabel="Pagar con tarjeta →"
       onSubmit={onSubmit}
       {...overrides}
     />,
@@ -137,7 +137,7 @@ describe('CardPaymentForm', () => {
     await user.type(screen.getByLabelText('Vencimiento'), '1230');
     await user.type(screen.getByLabelText('Titular'), 'ana prueba');
     await user.type(screen.getByLabelText('CVV'), FAKE_CVV);
-    await user.click(screen.getByRole('button', { name: 'Pagar con tarjeta de prueba →' }));
+    await user.click(screen.getByRole('button', { name: 'Pagar con tarjeta →' }));
 
     expect(onSubmit).toHaveBeenCalledTimes(1);
     expect(onSubmit).toHaveBeenCalledWith(code);
@@ -148,7 +148,7 @@ describe('CardPaymentForm', () => {
     const { onSubmit } = renderForm();
 
     await fillValid(user);
-    await user.click(screen.getByRole('button', { name: 'Pagar con tarjeta de prueba →' }));
+    await user.click(screen.getByRole('button', { name: 'Pagar con tarjeta →' }));
 
     expect(onSubmit.mock.calls[0]).toEqual(['APRO']);
     const serialized = JSON.stringify(onSubmit.mock.calls);
@@ -161,7 +161,7 @@ describe('CardPaymentForm', () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const { onSubmit } = renderForm();
 
-    await user.click(screen.getByRole('button', { name: 'Pagar con tarjeta de prueba →' }));
+    await user.click(screen.getByRole('button', { name: 'Pagar con tarjeta →' }));
 
     expect(onSubmit).not.toHaveBeenCalled();
     expect(screen.getAllByText('Requerido')).toHaveLength(4);
@@ -186,7 +186,7 @@ describe('CardPaymentForm', () => {
 
     const { onSubmit } = renderForm();
     await fillValid(user);
-    await user.click(screen.getByRole('button', { name: 'Pagar con tarjeta de prueba →' }));
+    await user.click(screen.getByRole('button', { name: 'Pagar con tarjeta →' }));
 
     expect(onSubmit).toHaveBeenCalled();
     expect(setItem).not.toHaveBeenCalled();

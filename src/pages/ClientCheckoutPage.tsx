@@ -18,7 +18,6 @@ import { CardPaymentForm } from '../components/payments/CardPaymentForm';
 import { CheckoutSummary } from '../components/payments/CheckoutSummary';
 import { PaymentErrorModal } from '../components/payments/PaymentErrorModal';
 import { WalletCheckout } from '../components/payments/WalletCheckout';
-import { Alert } from '../components/ui/Alert';
 import { clientQuotationListPath } from '../constants/routes';
 import { useAcceptAndPay } from '../hooks/useAcceptAndPay';
 import { useAuth } from '../hooks/useAuth';
@@ -41,7 +40,7 @@ const HIRABLE_STATUSES = new Set(['OPEN', 'IN_QUOTATION']);
 
 type CheckoutView = 'methods' | 'wallet';
 
-const CARD_PAY_LABEL = 'Pagar con tarjeta de prueba →';
+const CARD_PAY_LABEL = 'Pagar con tarjeta →';
 const WALLET_PAY_LABEL = 'Pagar con billetera virtual';
 
 export function ClientCheckoutPage() {
@@ -225,7 +224,7 @@ export function ClientCheckoutPage() {
                     Tarjeta de crédito/débito
                   </span>
                   <span className="block text-xs text-brand-muted">
-                    Pagás con una tarjeta de prueba y elegís el resultado de la simulación.
+                    Pagá con tu tarjeta de crédito o débito.
                   </span>
                 </span>
               </label>
@@ -312,15 +311,8 @@ export function ClientCheckoutPage() {
           <h1 className="font-heading text-2xl font-bold text-brand-ink">Contratar y pagar</h1>
         </header>
 
-        {/* El aviso y el cuerpo del pago comparten ancho: centrados y un 20 % más anchos que Nueva solicitud. */}
+        {/* El cuerpo del pago va centrado y un 20 % más ancho que Nueva solicitud. */}
         <PageContainer variant="wide" className="space-y-6">
-          <Alert variant="warning" title="Entorno de pruebas">
-            <span data-testid="test-environment-notice">
-              Entorno de pruebas — No se requieren datos reales de tarjeta ni se realiza ningún
-              cobro monetario efectivo.
-            </span>
-          </Alert>
-
           {renderBody()}
         </PageContainer>
 

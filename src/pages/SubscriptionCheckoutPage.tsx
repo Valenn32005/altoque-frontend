@@ -177,7 +177,7 @@ export function SubscriptionCheckoutPage() {
             <div role="radiogroup" aria-labelledby="payment-method-title" className="space-y-2">
               {(
                 [
-                  ['CARD', 'Tarjeta de crédito/débito', 'Pagás con una tarjeta de prueba y elegís el resultado de la simulación.'],
+                  ['CARD', 'Tarjeta de crédito/débito', 'Pagá con tu tarjeta de crédito o débito.'],
                   ['WALLET', 'Billetera virtual', 'Débito simulado desde tu billetera.'],
                 ] as const
               ).map(([value, label, description]) => (
@@ -219,7 +219,7 @@ export function SubscriptionCheckoutPage() {
               <CardPaymentForm
                 accent="blue"
                 isSubmitting={isSubmitting}
-                submitLabel={isSubmitting ? 'Procesando pago...' : `Pagar ${formatCurrency(amount)} con tarjeta de prueba →`}
+                submitLabel={isSubmitting ? 'Procesando pago...' : `Pagar ${formatCurrency(amount)} con tarjeta →`}
                 submitDisabled={alreadyScheduled && isChange}
                 onSubmit={(code) => void pay(code)}
               />
@@ -304,10 +304,6 @@ export function SubscriptionCheckoutPage() {
         </header>
 
         <PageContainer variant="wide" className="space-y-6">
-          <Alert variant="warning" title="Entorno de pruebas">
-            Entorno de pruebas — No se requieren datos reales de tarjeta ni se realiza ningún cobro
-            monetario efectivo.
-          </Alert>
           {renderBody()}
         </PageContainer>
       </PageContainer>
